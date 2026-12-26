@@ -213,9 +213,14 @@ type Lucru = {
   /** Formele decodate (felia 3.Bx-2) și octeții lor ținuți. */
   readonly formeDecodate: Map<Flux, Uint8Array | null>;
   octetiTinuti: number;
+  /** Stiva conținutului marcat, una pe toată pagina (felia 3.Bx-3): o formă o lasă cum a găsit-o. */
+  readonly marcat: Marcat[];
 };
 
-/** Stiva conținutului marcat: fiecare BDC / BMC pune vizibilitatea și stratul lui; ascuns dacă unul de deasupra e oprit. */
+/**
+ * Un nivel al conținutului marcat (BDC / BMC), cu ce moștenește de dedesubt deja adunat: ascuns dacă el sau unul de sub el
+ * e oprit, iar stratul e al celui mai de sus care are unul. Deci vârful stivei spune tot, oricât de adâncă ar fi.
+ */
 type Marcat = { readonly vizibil: boolean; readonly strat: string | null };
 
 /** Vârfurile produse de toată citirea trec de plafon (`PLAFON_IMPORT.varfuriLucru`): citirea se oprește. */
@@ -253,21 +258,18 @@ async function formaDecodata(w: Lucru, f: Flux): Promise<Uint8Array | null> {
  * matricea lui de start (a formei, compusă cu cea a apelantului). `forme`: XObject-urile de pe drum (cicluri), adâncimea.
  */
 async function interpreteaza(
-  w: Lucru, continut: Uint8Array, resurse: Dict, pagina: Matrice, ctm0: Matrice, marcat0: readonly Marcat[], forme: ReadonlySet<number>,
+  w: Lucru, continut: Uint8Array, resurse: Dict, pagina: Matrice, ctm0: Matrice, forme: ReadonlySet<number>,
 ): Promise<void> {
   const doc = w.doc, n = w.n;
   const stiva: Matrice[] = [];
   let ctm = ctm0;
   let D = compune(pagina, ctm);
-  const marcat: Marcat[] = [...marcat0];
-  const ascuns = (): boolean => marcat.some((x) => !x.vizibil);
-  const strat = (): string | null => {
-    for (let i = marcat.length - 1; i >= 0; i--) {
-      const s = (marcat[i] as Marcat).strat;
-      if (s !== null) return s;
-    }
-    return null;
-  };
+  const marcat = w.marcat;
+  // Ce era pus înaintea acestui flux rămâne: un EMC în plus nu scoate, iar la ieșire stiva revine aici.
+  const baza = marcat.length;
+  const ascuns = (): boolean => marcat.length > 0 && !(marcat[marcat.length - 1] as Marcat).vizibil;
+  const strat = (): string | null => marcat.length > 0 ? (marcat[marcat.length - 1] as Marcat).strat : null;
+  const pune = (x: Marcat): void => { marcat.push({ vizibil: x.vizibil && !ascuns(), strat: x.strat ?? strat() }); };
   let subcai: Subcale[] = [];
   let curenta: Subcale | null = null;
   let decupaj = false;
@@ -364,11 +366,11 @@ async function interpreteaza(
       ? { a: numar(m[0], 1), b: numar(m[1], 0), c: numar(m[2], 0), d: numar(m[3], 1), e: numar(m[4], 0), f: numar(m[5], 0) }
       : IDENTITATE;
     const r = await doc.rezolva(f.dict.get('Resources'));
-    await interpreteaza(w, date, esteDict(r) ? r : resurse, pagina, compune(ctm, fm), marcat, new Set([...forme, id]));
+    await interpreteaza(w, date, esteDict(r) ? r : resurse, pagina, compune(ctm, fm), new Set([...forme, id]));
   };
   const marcheaza = async (eticheta: string, props: Val): Promise<void> => {
     if (eticheta !== 'OC') {
-      marcat.push({ vizibil: true, strat: null });
+      pune({ vizibil: true, strat: null });
       return;
     }
     let p: Val = props;
@@ -376,7 +378,7 @@ async function interpreteaza(
       const pr = await doc.rezolva(resurse.get('Properties'));
       p = esteDict(pr) ? (pr.get(props.v) ?? null) : null;
     }
-    marcat.push(await vizibilitate(doc, w.straturi, p));
+    pune(await vizibilitate(doc, w.straturi, p));
   };
 
   for (let t: Jeton = c.jeton(); t !== null; t = c.jeton()) {
@@ -463,17 +465,18 @@ async function interpreteaza(
         if (!ascuns()) n['sarit-imagine']++;
         break;
       case 'sh': if (!ascuns()) n['sarit-umbrire']++; break;
-      case 'BMC': marcat.push({ vizibil: true, strat: null }); break;
+      case 'BMC': pune({ vizibil: true, strat: null }); break;
       case 'BDC': {
         const eticheta = operanzi[operanzi.length - 2];
         await marcheaza(eticheta instanceof Nume ? eticheta.v : '', operanzi[operanzi.length - 1] ?? null);
         break;
       }
-      case 'EMC': if (marcat.length > marcat0.length) marcat.pop(); break;
+      case 'EMC': if (marcat.length > baza) marcat.pop(); break;
       default: break;
     }
     operanzi.length = 0;
   }
+  marcat.length = baza;
 }
 
 /**
@@ -589,10 +592,10 @@ async function paginaInterpretata(octeti: Uint8Array, optiuni: OptiuniPdf, n: Nu
     const p = lista[nr - 1];
     if (!p || !Number.isInteger(nr)) return { ok: false, cod: 'pagina', ...pag };
     const harta = hartaPaginii(p);
-    const w: Lucru = { doc, straturi: await straturi(doc, catalog), n, forme: [], imagini: [], varfuri: 0, formeDecodate: new Map(), octetiTinuti: 0 };
+    const w: Lucru = { doc, straturi: await straturi(doc, catalog), n, forme: [], imagini: [], varfuri: 0, formeDecodate: new Map(), octetiTinuti: 0, marcat: [] };
     const continut = await continutPagina(doc, p, n);
     try {
-      await interpreteaza(w, continut, p.resurse, harta.m, IDENTITATE, [], new Set());
+      await interpreteaza(w, continut, p.resurse, harta.m, IDENTITATE, new Set());
     } catch (e) {
       if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: 'varfuri', ...pag, avertismente: n };
       throw e;
