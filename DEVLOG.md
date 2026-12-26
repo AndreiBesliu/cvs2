@@ -24659,3 +24659,14 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+## 2026-12-26 — Felia 20.2↑a: decuparea 3D (linia „Decupare 3D”, `wip/20.2-decupare-3d`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, pe linia nouă a 3D-ului cerută de owner („Vreau sa avansam mai repede pa partea de 3d
+in general”, „Cu recomandările”): felia 20.2↑, Decupare 3D (rândul 102 din prag), ADR 0352; oracolul întâi, apoi codul cu
+probele întâi; fără decupare, programul de azi, octet cu octet; documentul v48, dat de sesiunea principală; pornirea nu crește.
+
+**Started:** 26.12, 14:20 UTC.
+
+**Completed:** 26.12. Decuparea 3D pe silueta reliefului sau a modelului (ADR 0352, propus, cu recomandările implementate),
+documentul v48, rolul „Relief 3D decupat”, rândul exportului, manualul. Otrăvurile: `test/otravuri/20.2.py`. Rămân 20.2↑b–d.
