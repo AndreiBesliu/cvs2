@@ -42,7 +42,10 @@ export async function desfaWoff(octeti: Uint8Array): Promise<Uint8Array> {
   for (let k = 0; k < n; k++) {
     const r = 44 + 20 * k;
     const tag = o.u32(r), pos = o.u32(r + 4), comprimat = o.u32(r + 8), lungime = o.u32(r + 12), suma = o.u32(r + 16);
-    declarat += (lungime + 3) & ~3;
+    // Fiecare lungime se judecă întâi singură, iar rotunjirea nu trece prin operatori pe biți (lucrează pe 32 de biți cu
+    // semn: de la 2^31 − 3 termenul ieșea negativ sau 0, iar plafonul se ocolea; recenzia lui 3.Bx).
+    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);
+    declarat += Math.ceil(lungime / 4) * 4;
     if (declarat > PLAFON_WOFF) throw new FontStricat('fontul despachetat e prea mare');
     const sursa = o.felie(pos, comprimat);
     const date = comprimat < lungime ? await inflate(sursa, lungime, k) : sursa;
@@ -54,7 +57,7 @@ export async function desfaWoff(octeti: Uint8Array): Promise<Uint8Array> {
   let pos = 12 + 16 * n;
   const locuri = tabele.map((t) => {
     const p = pos;
-    pos += (t.date.byteLength + 3) & ~3;
+    pos += Math.ceil(t.date.byteLength / 4) * 4;
     return p;
   });
   const iesire = new Uint8Array(pos);

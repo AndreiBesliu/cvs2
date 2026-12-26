@@ -32,7 +32,47 @@ test('mărimile care cer memorie fără măsură sunt refuzate cu nume', async (
   assert.deepEqual(await refuz(tiff(etichete(200_001, 1, 1))), ['nesprijinit', '200001 × 1 pixeli (o latură peste 200000)']);
   assert.deepEqual(await refuz(tiff(etichete(1, 200_001, 1))), ['nesprijinit', '1 × 200001 pixeli (o latură peste 200000)']);
   assert.deepEqual(await refuz(tiff(etichete(8, 8, 1, 17))), ['nesprijinit', 'SamplesPerPixel=17 (peste 16)']);
-  assert.deepEqual(await refuz(tiff(etichete(40_000, 25_000, 1, 2))), ['nesprijinit', 'bandă sau placă de 1908 MB (peste 1 GB)']);
+  assert.deepEqual(await refuz(tiff(etichete(40_000, 25_000, 1, 2))), ['nesprijinit', 'benzi sau plăci de 1908 MB într-un rând (peste 1 GB)']);
   assert.deepEqual(await refuz(tiff(etichete(8, 8, 1, 1, [[322, 4, [300_000]], [323, 4, [8]]]), new Uint8Array(16), true)),
     ['nesprijinit', 'placa 300000 × 8 (o latură peste 200000)']);
+});
+
+/** Câte tablouri de cel puțin `prag` octeți se cer cât rulează `f`. */
+async function alocariMari(prag: number, f: () => Promise<unknown>): Promise<number> {
+  const Orig = globalThis.Uint8Array;
+  let mari = 0;
+  globalThis.Uint8Array = new Proxy(Orig, {
+    construct(tinta, a: unknown[], nou) {
+      if (typeof a[0] === 'number' && a[0] >= prag) mari++;
+      return Reflect.construct(tinta, a, nou) as object;
+    },
+  });
+  try {
+    await f();
+  } finally {
+    globalThis.Uint8Array = Orig;
+  }
+  return mari;
+}
+
+test('o bandă Deflate mai scurtă decât imaginea: un singur tablou de mărimea ei', async () => {
+  const o = tiff(etichete(8192, 8192, 8), await zerouri(0));
+  const mari = await alocariMari(64 << 20, async () => assert.ok((await decodeazaTiff(o)).ok));
+  assert.equal(mari, 1);
+});
+
+test('mai multe benzi ținute deodată (pe planuri sau plăci) au un plafon comun; placa înaltă se taie la imagine', async () => {
+  const planuri: Eticheta[] = [[256, 4, [65_536]], [257, 4, [8192]], [258, 3, Array<number>(16).fill(16)], [259, 3, [1]], [262, 3, [1]],
+    [277, 3, [16]], [278, 4, [8192]], [284, 3, [2]]];
+  const o = scrieTiff([{ etichete: planuri, bucati: Array.from({ length: 16 }, () => new Uint8Array(2)) }]);
+  const mari = await alocariMari(64 << 20, async () => assert.deepEqual(await refuz(o), ['nesprijinit', 'benzi sau plăci de 16384 MB într-un rând (peste 1 GB)']));
+  assert.equal(mari, 0);
+  // O placă de 16 × 100 000 pe o imagine de 8 × 8: se desfac doar 8 rânduri.
+  const inalta = tiff(etichete(8, 8, 1, 1, [[322, 4, [16]], [323, 4, [100_000]]]), new Uint8Array(16 * 8).fill(7), true);
+  const m2 = await alocariMari(100_000, async () => {
+    const r = await decodeazaTiff(inalta);
+    if (!r.ok) assert.fail(r.detaliu);
+    assert.deepEqual([r.latime, r.inaltime, r.img.date[0]], [8, 8, 7]);
+  });
+  assert.equal(m2, 0);
 });

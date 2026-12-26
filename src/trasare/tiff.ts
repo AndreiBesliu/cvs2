@@ -154,7 +154,7 @@ function lzw(d: Uint8Array, n: number): Uint8Array {
 }
 
 /**
- * Cel mult `n` octeți dintr-un flux Deflate: bucata are o mărime știută, iar ce e peste ea se tăia oricum (`laMarime`), deci
+ * Exact `n` octeți dintr-un flux Deflate (cu zerouri după capătul lui): bucata are o mărime știută, iar ce e peste ea se tăia oricum (`laMarime`), deci
  * dezarhivarea se oprește acolo (felia 3.Bx: o bucată de câțiva KB se dezarhiva în gigaocteți).
  */
 async function inflate(d: Uint8Array, n: number): Promise<Uint8Array> {
@@ -163,7 +163,7 @@ async function inflate(d: Uint8Array, n: number): Promise<Uint8Array> {
   let total = 0;
   while (total < n) {
     const { done, value } = await cititor.read();
-    if (done) return out.subarray(0, total);
+    if (done) return out;
     const loc = Math.min(value.length, n - total);
     out.set(value.subarray(0, loc), total);
     total += loc;
@@ -300,9 +300,12 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   if (!offs) throw new Stricat(placi ? 'fără TileOffsets' : 'fără StripOffsets');
   if (tw > LATURA_MAXIMA || th > LATURA_MAXIMA) throw new Nesprijinit(`placa ${tw} × ${th} (o latură peste ${LATURA_MAXIMA})`);
   const spc = planar === 2 ? 1 : spp, pr = Math.ceil((tw * spc * biti) / 8);
-  if (th * pr > BUCATA_MAXIMA) throw new Nesprijinit(`bandă sau placă de ${Math.ceil((th * pr) / 1048576)} MB (peste 1 GB)`);
   const peRand = placi ? Math.ceil(W / tw) : 1, peImagine = peRand * Math.ceil(H / th), planuri = planar === 2 ? spp : 1;
   if (offs.length < peImagine * planuri) throw new Stricat(`${offs.length} bucăți în loc de ${peImagine * planuri}`);
+  // Bucățile unui rând de plăci (pe toate planurile) stau în memorie deodată, deci plafonul e pe toate la un loc; o placă
+  // mai înaltă decât imaginea se desface doar până la capătul ei.
+  const rand = planuri * peRand * Math.min(th, H) * pr;
+  if (rand > BUCATA_MAXIMA) throw new Nesprijinit(`benzi sau plăci de ${Math.ceil(rand / 1048576)} MB într-un rând (peste 1 GB)`);
   const desface = async (k: number, randuri: number): Promise<Uint8Array> => {
     const n = randuri * pr, o = offs[k] ?? 0;
     const c = cnts?.[k] ?? (compresie === 1 ? n : -1);
@@ -388,7 +391,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
     const buc: Uint8Array[][] = [];
     for (let p = 0; p < planuri; p++) {
       const linie: Uint8Array[] = [];
-      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, placi ? th : randuri));
+      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, randuri));
       buc.push(linie);
     }
     for (let r = 0; r < randuri; r++) {

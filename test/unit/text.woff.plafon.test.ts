@@ -54,3 +54,12 @@ test('mărimea întreagă declarată peste plafon: refuz înaintea dezarhivării
   const mb = await varfMemorie(() => desfaWoff(woff([...trei, ...trei, ...trei])).catch(() => undefined));
   assert.ok(mb < 100, `vârful de memorie: ${mb.toFixed(0)} MB`);
 });
+
+test('lungimi declarate de peste 2 GB (32 de biți cu semn): refuz imediat, fără alocare', async () => {
+  const date = deflateSync(new Uint8Array(1000));
+  for (const lungime of [2 ** 31 - 3, 2 ** 31, 2 ** 32 - 1, PLAFON_WOFF + 1]) {
+    const t = performance.now();
+    await assert.rejects(desfaWoff(woff([{ tag: 1, date, lungime }])), /prea mare/, String(lungime));
+    assert.ok(performance.now() - t < 1000);
+  }
+});
