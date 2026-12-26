@@ -1617,6 +1617,10 @@
       "ro": "Forma „cale”",
       "en": "The “path” shape"
     },
+    "27c76eeb4dea01f4": {
+      "ro": "**Partea dintr-un fișier declarat** (ADR 0156): `trimite` primește doar părți ale fișierelor lipsă, cu mărimea de la `incepe`; proba (un fișier declarat de 1 octet; unul într-o parte trimis ca al unuia în două), roșie înainte; proba veche a lui `resource-exhausted` folosește acum o a treia trimitere.",
+      "en": "**A part of a declared file** (ADR 0156): `trimite` accepts only parts of the missing files, with the size given at `incepe`; the test (a file declared as 1 byte; a one-part file sent as a two-part one) failed before; the old `resource-exhausted` test now uses a third send."
+    },
     "27d8295c5bf88fef": {
       "ro": "Textul pe curbă, adus din etapa 7, și proba fonturilor",
       "en": "Text on a curve, brought forward from stage 7, and the font samples"
@@ -1784,6 +1788,10 @@
     "2c34f30c9be189f1": {
       "ro": "Exportul 2D: PDF și EPS, adus din etapa 9",
       "en": "2D export: PDF and EPS, brought forward from stage 9"
+    },
+    "2c4d6708a0949158": {
+      "ro": "Curățarea proiectelor din cont",
+      "en": "Cleanup of account projects"
     },
     "2c5146f3dd598845": {
       "ro": "Textul și fonturile",
@@ -2000,6 +2008,10 @@
     "31b38616a119cb37": {
       "ro": "Oracolul zonelor 3D",
       "en": "The 3D zones oracle"
+    },
+    "31b912f5ce28a40a": {
+      "ro": "Probele codurilor pe server și otrăvurile",
+      "en": "Server code tests and poisons"
     },
     "31be8b6747b1ed77": {
       "ro": "**Abonamentele, partea pură** (fără mașină; ADR 0400 §A, §C, §G, acceptat cu Q1–Q7, apoi cu Q8–Q11 (felia n-o schimbă); în sesiunea cloud a liniei Abonamentelor, pe `wip/29.A-abonamente`). `shared/abonamente.ts`: forma catalogului (nivelurile, prețurile în cenți EUR, reducerile) și judecata lui, cu codurile greșelilor; catalogul de pornire (Hobby 9,99 / 99,99, Pro 19,99 / 199, Atelier 49,99 / 499; capabilitățile din Q2 a); abonamentul în vigoare cu grația (1 zi; anularea la capăt fără grație; plata eșuată, de la începutul perioadei neplătite); planul efectiv cu abonamentul. Capabilitățile noi `3d`, `planse`, `posturi-atelier`; planul `abonament` în drept (ținut de aplicație până la `pana`), în textele contului și în API-ul extensiilor. Proba întâi (`abonamente.test.ts`, 6 teste); otrăvurile `29.A-a`, 26 / 26 (`A.5` U01 mutată). Nimic pe server încă; editorul nu importă catalogul.",
@@ -2645,6 +2657,10 @@
       "ro": "**Lungimea liberă și coada în „Frezele mele”, copiate în proiect odată cu tăișul** (ADR 0392 §1). Pe freza din bibliotecă, două câmpuri opționale, cu marginile ușii; în editor, grupul „Prinderea în mandrină” (cu nota: se măsoară pe mașina ta), pe fișă, în JSON și în CSV (coloanele `lungime_libera`, `coada`), în cont fără nimic nou pe server (sincronizarea îmbină orice câmp). Alegerea în proiect (Tăierea, rândurile exportului, frezele în plus) le copiază ca pe tăiș; „Scrisă de mână” le scoate, iar o freză fără ele le șterge pe ale celei de dinainte; nota bibliotecii le compară; „Pune-o înapoi în bibliotecă” le păstrează. Fără ele, totul ca înainte. Otrăvurile `21.A-b.py` (cu b-1), 18 / 18, plus martorul (F04, a doua pază a formei frezei, practic echivalentă, scoasă; F11, originea citită din document fără lungimea liberă, scăpase: proba nouă din `exportFrezeNota.spec.ts`, luată pe rând, exportată, redeschisă fără notă, apoi schimbată în bibliotecă).",
       "en": "**Stick-out and shank in “My bits”, copied into the project along with the cutting length** (ADR 0392 §1). On the library bit, two optional fields, with the door’s bounds; in the editor, the group “Holding in the collet” (with the note: measured on your machine), on the card, in JSON and in CSV (the columns `lungime_libera`, `coada`), in the account with nothing new on the server (sync merges any field). Picking in the project (Cutting, the export rows, the extra bits) copies them like the cutting length; “Hand-written” removes them, and a bit without them clears the previous one’s; the library note compares them; “Put it back in the library” keeps them. Without them, everything as before. The poisons `21.A-b.py` (with b-1), 18 / 18, plus the witness (F04, the second guard of the bit’s shape, practically equivalent, removed; F11, the origin read from the document without the stick-out, had escaped: the new probe in `exportFrezeNota.spec.ts`, picked on a row, exported, reopened without a note, then changed in the library)."
     },
+    "41a19126c30b6d94": {
+      "ro": "Partea dintr-un fișier declarat",
+      "en": "A part of a declared file"
+    },
     "41c9395dc659b7fa": {
       "ro": "Triajul otrăvurilor scăpate",
       "en": "Triage of the escaped poisons"
@@ -2884,6 +2900,10 @@
     "481bfc92065c5b2f": {
       "ro": "Easy 3Draw 18.32.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Roți → **Șurub melc**. Printează melcul Ø8 de 2 știfturi și pe cel Ø16, în picioare, și roata de 24 (cu „Fă perechea”). Spune dacă flancul de jos al spirei iese curat fără suport (și la ce grosime de strat), dacă melcul Ø8 rămâne întreg când intră pe ax (miezul lui e subțire) și dacă întoarce roata fără să se înțepenească, cu axele la 16 mm (2 știfturi)",
       "en": "Easy 3Draw 18.32.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): Wheels tab → **Worm screw**. Print the Ø8 worm, 2 studs long, and the Ø16 one, standing up, and the 24-tooth gear (with “Make the pair”). Say whether the lower flank of the thread comes out clean without supports (and at what layer height), whether the Ø8 worm stays in one piece when it goes on the axle (its core is thin) and whether it turns the gear without jamming, with the axes 16 mm apart (2 studs)"
+    },
+    "482613b8e68cae91": {
+      "ro": "Refuzurile serverului în limba omului",
+      "en": "Server refusals in the user’s language"
     },
     "48278f09ad2102af": {
       "ro": "Podeaua pe v45, după zonele din `main`",
@@ -3785,6 +3805,10 @@
       "ro": "25.6↑",
       "en": "25.6↑"
     },
+    "5d3272f5502848d8": {
+      "ro": "**Probele codurilor pe server și otrăvurile** (`test/otravuri/3.Bw.py`); ancorele a 15 otrăvuri vechi (`15.B-a`, `15.C-e1`, `15.C-e2`, `29.A-c2`) mutate pe codul nou.",
+      "en": "**Server code tests and poisons** (`test/otravuri/3.Bw.py`); the anchors of 15 old poisons (`15.B-a`, `15.C-e1`, `15.C-e2`, `29.A-c2`) moved to the new code."
+    },
     "5d3cbdafca2f2edb": {
       "ro": "Alegerea aranjamentului și densitatea, citite înaintea primei randări",
       "en": "The layout choice and density, read before the first render"
@@ -3844,6 +3868,10 @@
     "5e9847bf9a529a79": {
       "ro": "**„Diferit de catalog”** (fără mașină; ADR 0400 §G 23). Webhook-ul ține din evenimentele `product.*`, `price.*`, `coupon.*` doar o copie mică a obiectului (`stripeObiecte`, fără conturi, fără să citească Stripe; o copie veche nu calcă peste una nouă), iar citirea catalogului dă diferențele de acum, socotite atunci, nu la eveniment (un obiect al nostru poate sosi înaintea catalogului): prețul străin pe un produs al nostru, prețul, produsul sau cuponul nostru oprite, cuponul străin. Un obiect făcut de server poartă `metadata.cncvs2` și nu e străin. În fila Abonamente, lista, cu „Lasă” (cu audit; o schimbare nouă a obiectului îl arată din nou); „Ia-l în catalog” în 29.A↑f-8. Colecția nouă, închisă clientului (proba regulilor). Probele întâi: unitare 5, pe emulatorul Firestore 4, regulile, una în browser. Otrăvurile `29.A-f7` 22 / 22 (13 unitare, 7 pe emulatoare, 2 în browser), plus martorul.",
       "en": "**„Different from the catalogue”** (no machine; ADR 0400 §G 23). From the `product.*`, `price.*`, `coupon.*` events the webhook keeps only a small copy of the object (`stripeObiecte`, no accounts, without reading Stripe; an old copy does not overwrite a newer one), and reading the catalogue gives the current differences, computed then rather than at the event (one of our objects can arrive before the catalogue): a foreign price on one of our products, our price, product or coupon stopped, a foreign coupon. An object made by the server carries `metadata.cncvs2` and is never foreign. In the Subscriptions tab, the list, with „Dismiss” (audited; a new change of the object shows it again); „Take it into the catalogue” in 29.A↑f-8. The new collection is closed to the client (rules test). Tests first: 5 unit, 4 on the Firestore emulator, the rules, one in the browser. Poisons `29.A-f7` 22 / 22 (13 unit, 7 on emulators, 2 in the browser), plus the witness."
+    },
+    "5ea9d6e1ad21d260": {
+      "ro": "**Curățarea de noapte și salvarea** (ADR 0156; felia 7 din auditul din 21.12): `incepe` crește `nrUrcari` înaintea verificării fișierelor, iar `incheie` mai cere o dată fișierele găsite în cont. Două probe pe emulatoare forțează ordinea rea (instantaneu dinaintea salvării, lot după verificare; curățare întreagă între verificare și urcare), roșii înainte.",
+      "en": "**Night cleanup and saving** (ADR 0156; slice 7 of the 21.12 audit): `incepe` bumps `nrUrcari` before checking the files, and `incheie` asks again for the files found in the account. Two emulator tests force the bad order (snapshot before the save, batch after the check; a whole cleanup between check and upload), failing before."
     },
     "5ead90306f40b791": {
       "ro": "Piesele plate pe imprimantă",
@@ -3916,6 +3944,10 @@
     "5ff34beaa097669e": {
       "ro": "**Proiectele în cont: fereastra „Proiectele”** (fără mașină, fără schemă; ADR 0371 §1–§3). Cu contul deschis, pe fiecare proiect **„Salvează în cont”** (scheletul versiunii și doar resursele pe care contul nu le are, în părți de cel mult 4 MiB, câte cel mult 6 MiB pe cerere), secțiunea **„În cont”** (proiectele, versiunea, mărimea, spațiul folosit; fără `cloud`, doar de adus) cu **„Adu aici”** (scheletul, apoi resursele care nu sunt în browser, puse în bazele lor; proiectul nou, legat de cel din cont), starea față de cont pe cartonaș și întrebarea la o versiune mai nouă în cont („Scrie ca versiune nouă”, „Adu-o pe cea din cont ca proiect nou”). Scheletul e arhiva `.cvs2` cu `resurseAfara` (manifestul numește resursele, fără octeții lor); legătura stă în înregistrarea proiectului din listă (`cont`); cererile, prin bucata contului (`cheamaProiectele`). **Probele:** `test/unit/proiecte.cont.test.ts` (7) și, pe emulatoare, `test/e2e-emulator/proiecte.emulator.spec.ts` (două browsere ale aceluiași cont, o imagine pe foaie: salvarea, aducerea cu imaginea, versiunea din B, întrebarea și „Scrie ca versiune nouă” în A); vecinii (fișierul `.cvs2`, lista, legătura cu fișierul, contul), 101 / 101. **Otrăvurile:** `15.C-e3.py`, 20 / 20 (12 ale părții pure, 8 ale ferestrei, pe emulatoare).",
       "en": "**Projects in the account: the “Projects” window** (no machine, no schema; ADR 0371 §1–§3). With the account open, on each project **“Save to account”** (the version's skeleton and only the resources the account lacks, in parts of at most 4 MiB, at most 6 MiB per request), the **“In my account”** section (the projects, the version, the size, the space used; without `cloud`, only to bring) with **“Bring here”** (the skeleton, then the resources not in the browser, put into their stores; the new project, linked to the one in the account), the state against the account on the card and the question when the account has a newer version (“Write as new version”, “Bring the one from the account as a new project”). The skeleton is the `.cvs2` archive with `resurseAfara` (the manifest names the resources, without their bytes); the link lives in the project's record in the list (`cont`); the requests go through the account chunk (`cheamaProiectele`). **Tests:** `test/unit/proiecte.cont.test.ts` (7) and, on the emulators, `test/e2e-emulator/proiecte.emulator.spec.ts` (two browsers of the same account, an image on the sheet: the save, bringing it with the image, the version from B, the question and “Write as new version” in A); the neighbours (the `.cvs2` file, the list, the file link, the account), 101 / 101. **Poisons:** `15.C-e3.py`, 20 / 20 (12 of the pure part, 8 of the window, on the emulators)."
+    },
+    "6065517cde0d6680": {
+      "ro": "Otrăvurile lui 3.Bw, rulate",
+      "en": "The poisons of 3.Bw, run"
     },
     "610ce3bd7bf8be37": {
       "ro": "Numele probei dominoului, la zi",
@@ -5285,6 +5317,10 @@
       "ro": "Clasicul: un meniu deschis are mereu focusul în bară sau în meniuri",
       "en": "Classic: an open menu always has the focus in the bar or in the menus"
     },
+    "86445bbd195993fb": {
+      "ro": "Recenziile lui 3.Bw",
+      "en": "The reviews of 3.Bw"
+    },
     "86b25daa8ebc943a": {
       "ro": "„Toate foile” cu operațiile fiecărei foi, în fereastra exportului",
       "en": "“All sheets” with the operations of each sheet, in the export window"
@@ -6441,6 +6477,10 @@
       "ro": "**„Fă relief din model”** (fără mașină, fără schemă; ADR 0350 §1, „Implementarea (20.1↑k)”; după formatele vechi, pe același cuvânt al sesiunii principale din 15.12): în secțiunea Modelul a panoului, butonul face, în același loc și într-un pas de anulare, din model un relief pe aceeași grilă (celula modelului), cu un singur strat, „Din model”, din câmpul conservativ; operațiile piesei rămân, iar Ctrl+Z aduce modelul înapoi. Cererea nouă `din-grila` a workerului reliefului. Rețeaua lipsă din browser se spune. Totalul +0,8 kB (1 192,1 / 1 200), pornirea neschimbată.",
       "en": "**“Make a relief from the model”** (no machine, no schema; ADR 0350 §1, “Implementation (20.1↑k)”; after the old formats, on the same word from the main session on 15.12): in the Model section of the panel, the button turns the model, in the same place and in one undo step, into a relief on the same grid (the model's cell), with a single layer, “From the model”, made from the conservative field; the part's operations stay, and Ctrl+Z brings the model back. The new `din-grila` request of the relief worker. A mesh missing from the browser is reported. Total +0.8 kB (1,192.1 / 1,200), startup unchanged."
     },
+    "a6167961442b0d0d": {
+      "ro": "Regula tichetelor",
+      "en": "The ticket rule"
+    },
     "a62dc022d3dfd9b5": {
       "ro": "**Piesele plate, feliate în cvs2** (fără imprimantă; ADR 0191, acceptat cu toate opțiunile care pot sta împreună: „vreau sa le faci pe toate cele care pot functiona ca optiuni diferite”; în worktree-ul `imprimanta`). În fereastra Imprimanta, **Din desen…** (și fără imprimantă legată): piesele foii, cele selectate sau una singură, ridicate la o înălțime (implicit, grosimea foii), feliate pentru K1C cu valorile profilelor OrcaSlicer (5 calități, 11 materiale K1), „Simplu” și „Avansat” (42 de setări, pe grupuri); straturile văzute de sus, cu un glisor și culorile pe rol; avertismentele (căile deschise, ce nu încape, ce e mai îngust decât o linie); **Salvează .gcode** și **Trimite la imprimantă** (prin verificarea și trimiterea de la 3.6h). Fișierul are doar comenzile pe care OrcaSlicer le scrie pentru K1C. Codul în `src/cam/feliere/` (regula importurilor ține `src/machine/` fără document), adus la primul clic. **Probe:** `imprimanta.feliere.test.ts` (18, pe hârtie), manualul (fiecare control și fiecare setare din „Avansat”), `imprimanta.spec.ts` +2. **Mărimea:** totalul 549,6 / 550 (+14,7, peste estimarea de 8–12 kB), pornirea 101,8; după recenzie +1,2 (550,8 pe ramură, peste vechiul plafon), iar cu `main` adus în ramură, 550,8 / 600 (plafonul ridicat de owner, ADR 0143). **Găsit pe drum:** unirea formelor peste un gol apărut din unire (acum pe componente) și încetinirea pentru răcire pe piesele mici (acum prin înjumătățire). **Recenzia cu agenți** (8 agenți, 51 de constatări, 49 confirmate, toate reparate și probate): brim-ul în verificarea patului și comun pentru grup, primul strat fără trăsături pierdute, temperaturile din Simplu și pe primul strat, prima deplasare la Z1, umplerea pe insule, unirea fără dependență de ordine, ventilatorul ca OrcaSlicer, dialogul unic, desenul reîmprospătat; +22 de probe unitare; otrăvurile 50, toate prinse (R09 după o probă mai strictă).",
       "en": "**Flat parts, sliced in cvs2** (no machine; ADR 0191, accepted with every option that can coexist: “vreau sa le faci pe toate cele care pot functiona ca optiuni diferite”; in the `imprimanta` worktree). In the Printer window, **From drawing…** (also with no printer connected): the parts of the sheet, the selected ones or a single part, raised to a height (by default, the sheet thickness), sliced for the K1C with the values of the OrcaSlicer profiles (5 qualities, 11 K1 materials), “Simple” and “Advanced” (42 settings, in groups); the layers seen from above, with a slider and colours by role; the warnings (open paths, what does not fit, what is narrower than one line); **Save .gcode** and **Send to the printer** (through the checking and sending of 3.6h). The file has only the commands OrcaSlicer writes for the K1C. The code in `src/cam/feliere/` (the import rules keep `src/machine/` without the document), loaded on first click. **Proofs:** `imprimanta.feliere.test.ts` (18, on paper), the manual (every control and every “Advanced” setting), `imprimanta.spec.ts` +2. **Size:** total 549.6 / 550 (+14.7, above the 8–12 kB estimate), startup 101.8; after the review +1.2 (550.8 on the branch, over the old ceiling), and with `main` brought into the branch, 550.8 / 600 (the ceiling raised by the owner, ADR 0143). **Found on the way:** joining shapes over a hole made by a union (now by components) and the cooling slowdown on small parts (now by bisection). **The review with agents** (8 agents, 51 findings, 49 confirmed, all fixed and proven): the brim in the bed check and shared by the group, the first layer without lost features, the Simple temperatures also on the first layer, the first travel at Z1, infill per island, joining independent of order, the fan as in OrcaSlicer, a single dialog, the drawing refreshed; +22 unit proofs; 50 poisons, all caught (R09 after a stricter proof)."
@@ -6456,6 +6496,10 @@
     "a66d6f133a44a8f3": {
       "ro": "Sumele veniturilor și jobul lor de noapte",
       "en": "Revenue totals and their nightly job"
+    },
+    "a6885e8731da8a2c": {
+      "ro": "**Otrăvurile lui 3.Bw, rulate:** setul `server` punea trei fișiere de emulator în același `node --test`, deci baza era roșie; separate, iar T06 (o `DOMException` are `code` numeric) prinsă cu proba ei. 19 / 19 prinse, plus cele 15 ancore mutate, 15 / 15.",
+      "en": "**The poisons of 3.Bw, run:** the `server` set put three emulator files in one `node --test`, so the baseline was red; split, and T06 (a `DOMException` has a numeric `code`) caught with its test. 19 / 19 caught, plus the 15 moved anchors, 15 / 15."
     },
     "a6ae6e459977da35": {
       "ro": "Escape oriunde ar fi focusul, în dialogurile rămase",
@@ -7081,6 +7125,10 @@
       "ro": "3.Cj-4 (șurubul melc, ADR 0284)",
       "en": "3.Cj-4 (the worm screw, ADR 0284)"
     },
+    "b61e2b004c356305": {
+      "ro": "**Regula tichetelor** (ADR 0156): autorul nu mai citește documentul (cu cine din echipă a răspuns) și nici poza; probele regulilor, roșii înainte.",
+      "en": "**The ticket rule** (ADR 0156): the author no longer reads the document (with who on the team answered) or the screenshot; rule tests failed before."
+    },
     "b6265b8a79871725": {
       "ro": "Rezultatul conversiei, în zona „mesaj”",
       "en": "The conversion result, in the “message” zone"
@@ -7160,6 +7208,10 @@
     "b7f90ce6c20d54b9": {
       "ro": "Foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri",
       "en": "The fitted sheet goes around Snap and Grid, the right-click menu over the panels"
+    },
+    "b7ff89a50e0c72a0": {
+      "ro": "**Recenziile lui 3.Bw** (ADR 0156): un `incepe` refuzat (rata, plafoanele) nu mai atinge `nrUrcari`, deci nu mai oprește curățarea; o urcare expirată în timpul curățării nu mai pune fișiere fără părți; o parte nu se mai rescrie cât merge încheierea (urcare marcată, scrieri numărate). Textul general nu mai dă vina pe cont la o legătură căzută; instanța fără conturi are textul ei. Probele întâi, roșii pe `ff9563ce4` (șase pe emulatoare, plus cele ale textelor). Otrăvurile `3.Bw` N01–N10, T07, T08.",
+      "en": "**The reviews of 3.Bw** (ADR 0156): a refused `incepe` (rate, limits) no longer touches `nrUrcari`, so it no longer stops the cleanup; an upload that expires during the cleanup no longer adds files without parts; a part is no longer rewritten while the commit runs (upload marked, writes counted). The generic text no longer blames the account for a dropped connection; an instance without accounts has its own text. Tests first, red on `ff9563ce4` (six on emulators, plus the texts). Poisons `3.Bw` N01–N10, T07, T08."
     },
     "b810006f73300058": {
       "ro": "Clasicul: meniul foii nu ocolește modul urechilor",
@@ -7500,6 +7552,10 @@
     "bfca81120058bffa": {
       "ro": "**Măsurarea pe un laptop de atelier** (bancul s6-V, cu pragurile din T13).",
       "en": "**Measuring on a workshop laptop** (the s6-V bench, with the thresholds from T13)."
+    },
+    "bfd42906b212a8c0": {
+      "ro": "Curățarea de noapte și salvarea",
+      "en": "Night cleanup and saving"
     },
     "bfddb116cedaaa8a": {
       "ro": "Utilizarea aplicației",
@@ -8840,6 +8896,10 @@
     "e61ac19a16a54870": {
       "ro": "**Ascunsul pe aceleași benzi** (ADR 0350, „Implementarea (20.1↑j-2)”; ADR 0393; la propunerea sesiunii principale): „Unde nu ajunge freza” nu mai trimite toată rețeaua fiecărei benzi: rețeaua se împarte o dată, iar fiecare bandă primește doar triunghiurile ei, cu cutia întregii rețele. Ascunsul, identic, celulă cu celulă. Otrăvurile `20.1j-2.py` 6 / 6. Fără schemă, fără mașină, pornirea neschimbată.",
       "en": "**The hidden map on the same bands** (ADR 0350, “Implementation (20.1↑j-2)”; ADR 0393; at the main session’s suggestion): “Where the tool can’t reach” no longer sends the whole mesh to every band: the mesh is split once, and each band gets only its triangles, with the box of the whole mesh. The hidden map, identical, cell by cell. Poisons `20.1j-2.py` 6 / 6. No schema, no machine, startup unchanged."
+    },
+    "e6367348168579d0": {
+      "ro": "**Refuzurile serverului în limba omului** (ADR 0156): cod în `details` (mesajul rămâne pentru clienții vechi), textul în aplicație; un cod necunoscut, mesajul general. Proba din browser, în engleză, roșie înainte („cel mult 60 salvări în cont pe oră” în interfața în engleză).",
+      "en": "**Server refusals in the user’s language** (ADR 0156): a code in `details` (the message stays for old clients), the text in the app; an unknown code gets a general message. The browser test, in English, failed before (“cel mult 60 salvări în cont pe oră” in the English interface)."
     },
     "e63f44c0afa0e343": {
       "ro": "Easy 3Draw 18.43.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Cărămizi**, deschide **„Placă turnantă”** și apasă **„Fă placa turnantă”** (baza și partea de sus); tipărește-le pe amândouă, culcate, fără suport, și pune partea de sus pe pivotul bazei. Spune: se rotește ușor, dar fără să se clatine? stă pe pivot sau iese prea ușor? Dacă nu, schimbă „Jocul pivotului” cu 0,05 mm (mai mare dacă se rotește greu, mai mic dacă iese ușor) și spune-mi valoarea bună. Și: e bine pivotul ca un capăt de știft Technic (nu un disc pe disc, ca la LEGO)? ajung mărimile 2 × 2 și 4 × 4?",

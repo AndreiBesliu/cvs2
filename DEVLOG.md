@@ -24580,3 +24580,14 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+
+## 2026-12-26 — Felia 3.Bw: proiectele în cont și tichetele (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: felia 7 din auditul din 21.12, „Proiectele în cont și tichetele” (curățarea de noapte
+față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la ADR; refuzurile serverului în limba omului), pe
+`wip/audit-7-cont`, cu proba întâi.
+
+**Started:** 26.12, 09:25 UTC.
+
+**Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
+(funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
