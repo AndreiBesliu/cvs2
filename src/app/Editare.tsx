@@ -101,6 +101,9 @@ import { capatDeLegat, type CapatCale } from '../model/legareCapat.ts';
 import { PanouLegare } from './PanouLegare.tsx';
 import { motivLegare, textLegare } from './textLegare.ts';
 
+// Focusul înapoi pe ce a deschis o fereastră, ascultat înaintea uneltelor desenului (felia 28.1↑v-12; fără `document`, nimic).
+instaleazaFocusInapoi();
+
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
 export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
@@ -1042,7 +1045,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   }, [ancoraInPanou?.x, ancoraInPanou?.y, mutaAncoraStabil]);
   useEffect(() => () => { ancoraPanou.pune(null); }, []);
   // Focusul înapoi pe ce a deschis o fereastră (felia 28.1↑v): o dată pe pagină.
-  useEffect(() => { instaleazaFocusInapoi(); urmaresteDensitatea(); }, []);
+  useEffect(() => { urmaresteDensitatea(); }, []);
   const [liniiDesen, setLiniiDesen] = useState<readonly LinieGhid[]>([]);
   // Liniile de aliniere ale mânerului lipit (ADR 0055), cât se trage.
   const [liniiManere, setLiniiManere] = useState<readonly LinieGhid[]>([]);

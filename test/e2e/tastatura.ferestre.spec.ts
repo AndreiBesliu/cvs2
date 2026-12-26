@@ -471,6 +471,137 @@ test('„Salvează în fișier” pe un proiect nelegat deschide „Proiectele�
   await tastaturaPePagina(page);
 });
 
+/** Ține bucata lui Ctrl+S până la `da()`: fereastra „Proiectele” vine după promisiune, iar între timp vin alte gesturi. */
+async function tineCtrlS(page: Page): Promise<() => void> {
+  let da = (): void => undefined;
+  const gata = new Promise<void>((r) => { da = r; });
+  await page.route('**/assets/proiectLegat-*.js', async (ruta) => { await gata; await ruta.continue(); });
+  return () => { da(); };
+}
+
+async function enterPeCtrlS(page: Page): Promise<void> {
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await page.locator('[data-actiune="vedere.paleta"]:visible').first().click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('salveaza in fisier');
+  await expect(paleta.locator('[role="option"][aria-selected="true"]')).toHaveAttribute('data-icona', 'vedere.salveaza-fisier');
+  await page.keyboard.press('Enter');
+  await expect(paleta).toHaveCount(0);
+}
+
+test('Enter pe „Salvează în fișier”, apoi „Setări…” cu mausul cât se așteaptă: „Proiectele” nu iau gestul de dinainte (28.1↑v-12)', async ({ page }) => {
+  // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await enterPeCtrlS(page);
+  await page.locator('[data-editare="cont"]').click();
+  await page.getByTestId('meniu-cont').locator('[data-meniu-cont="setari"]').click();
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await tastaturaPePagina(page);
+});
+
+test('Enter pe „Salvează în fișier”, apoi un clic pe pagină cât se așteaptă: „Proiectele” nu iau gestul de dinainte (28.1↑v-12)', async ({ page }) => {
+  // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await enterPeCtrlS(page);
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await page.getByTestId('panza').click();
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await tastaturaPePagina(page);
+});
+
+test('Enter pe „Salvează în fișier”, apoi biblioteca din adresă cât se așteaptă: „Proiectele” nu iau gestul peste ea (28.1↑v-12)', async ({ page }) => {
+  // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await enterPeCtrlS(page);
+  await page.evaluate(() => { location.hash = '#biblioteca=trenulet'; });
+  await expect(page.getByTestId('fereastra-biblioteca')).toBeVisible();
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  // Cele două se închid cu Escape, oricare întâi.
+  const deschise = page.locator('[data-testid="dialog-proiecte"], [data-testid="fereastra-biblioteca"]');
+  await page.keyboard.press('Escape');
+  await expect(deschise).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(deschise).toHaveCount(0);
+  await tastaturaPePagina(page);
+});
+
+test('paleta deschisă cu mausul, Enter pe „Frezele mele”, „Setări”, „Proiectele” și „Instalează din fișier”: la Escape, focusul revine pe butonul paletei (28.1↑v-12)', async ({ page }) => {
+  test.setTimeout(60_000); // patru ferestre aduse la cerere, în CI peste 15 s
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  const ferestre = [
+    ['frezele mele', 'vedere.freze', 'dialog-freze'],
+    ['setari', 'vedere.setari', 'dialog-setari'],
+    ['proiectele', 'vedere.proiecte', 'dialog-proiecte'],
+    ['instaleaza din fisier', 'extensii.din-fisier', 'extensii-instalare'],
+  ] as const;
+  for (const [cauta, id, dialog] of ferestre) {
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+    await buton.click();
+    await expect(paleta).toBeVisible();
+    await page.keyboard.type(cauta);
+    await expect(paleta.locator('[role="option"][aria-selected="true"]'), id).toHaveAttribute('data-icona', id);
+    if (id === 'extensii.din-fisier') {
+      const [alegere] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+      await alegere.setFiles({ name: 'nu-e.zip', mimeType: 'application/zip', buffer: Buffer.from('nu e o arhivă') });
+    } else await page.keyboard.press('Enter');
+    await expect(page.getByTestId(dialog), id).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId(dialog)).toHaveCount(0);
+    await expect(buton, id).toBeFocused();
+  }
+});
+
+test('exportul deschis din tastatură, clic pe „Raportul foilor” din el: la Escape, focusul rămâne pe pagină (28.1↑v-12)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await adauga(page, 'dreptunghi');
+  const exporta = page.locator('.insula.bara [data-actiune="export.gcode"]').first();
+  await exporta.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.dialog-export')).toBeVisible();
+  await page.locator('.dialog-export [data-buton="raport"]').click();
+  await expect(page.getByTestId('dialog-raport')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-raport')).toHaveCount(0);
+  await tastaturaPePagina(page);
+});
+
+test('un clic din tastatură (`detail` 0, ca al unui cititor de ecran) pe un rând al paletei e tastatura (28.1↑v-12)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('setari');
+  const rand = paleta.locator('[role="option"][data-icona="vedere.setari"]');
+  await expect(rand).toHaveAttribute('aria-selected', 'true');
+  await rand.evaluate((el) => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 })); });
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await expect(buton).toBeFocused();
+});
+
 test('după Enter pe „Grila” în paletă, „Setări…” ales cu mausul din meniul contului lasă focusul pe pagină (28.1↑v-11)', async ({ page }) => {
   await pregateste(page, 'modern');
   await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
