@@ -677,3 +677,21 @@ test('o tranzacție a lui incepe reîncercată după un commit ambiguu nu cade �
   for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
   assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
 });
+
+// Felia 3.Bw-9: spațiul se judecă din nou în tranzacția urcării (între timp altă salvare poate l-a umplut), cu lista ei.
+test('spațiul umplut între verificare și urcare: refuzat în tranzacția urcării, cu lista socotită', async () => {
+  const id = (await urca('ana', null, 0, schelet(1), [])).incheiat;
+  if (id.stare !== 'pusa') throw new Error('v1');
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
+  const sch = schelet(2);
+  const lista = octetiLista(sch, [], [sch]);
+  for (const liber of [-1, sch.f.marime + lista - 1]) {
+    await db.doc('conturi/ana/sincron/proiecte').set({ folosit: 0 }, { merge: true });
+    const fI: typeof fisiere = {
+      ...fisiere,
+      scrie: async (cale, o, tip) => { await fisiere.scrie(cale, o, tip); if (cale.includes('/liste/')) await db.doc('conturi/ana/sincron/proiecte').set({ folosit: 10 * MB - (liber < 0 ? 0 : liber) }, { merge: true }); },
+    };
+    assert.equal(await cod(trateazaProiectele(db, fI, 'ana', { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: sch.f, resurse: [] }, new Date(ceas += 1000))), 'resource-exhausted', `liber ${liber}`);
+  }
+  assert.equal((await db.collection('conturi/ana/urcariProiecte').get()).size, 0);
+});

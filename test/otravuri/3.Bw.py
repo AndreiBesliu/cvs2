@@ -113,6 +113,7 @@ o('L02', A, "const listeSchimbare = octetiListaUrcarii - octetiListe([noua, ...v
 o('L03', A, "folosit: Math.max(0, s.folosit - liste), ", "", 'server', 'ștergerea de tot nu scoate listele din spațiu')
 o('L04', C3, "deMaturat: true, folosit: FieldValue.increment(-liste) }", "deMaturat: true }", 'curatare', 'coșul vechi nu scoate listele din spațiu')
 o('L05', A, "const adaug = nevoie(deVerificat) + octetiListaUrcarii;", "const adaug = nevoie(deVerificat);", 'server', 'încheierea nu judecă lista în spațiu')
+o('L06', A, "if (s.folosit + deUrcat + octeti.length > spatiu)", "if (s.folosit + deUrcat > spatiu)", 'server', 'urcarea nu judecă lista în spațiu')
 o('M01', A, "moarta(a) - moarta(b) || ", "", 'server', 'urcarea moartă nu pleacă întâi')
 o('M02', A, "[`scrieri.${scriere}`]: acum + (Date.now() - pornit) });", "[`scrieri.${scriere}`]: acum });", 'server', 'marcajul ține clipa cererii, nu a tranzacției')
 o('M03', A, "'application/octet-stream', TERMEN_SCRIERE_MS);", "'application/octet-stream');", 'server', 'scrierea în Storage n-are termen')
