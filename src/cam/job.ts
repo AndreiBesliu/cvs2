@@ -868,14 +868,14 @@ export function programDinDocument(
    * rază ρ pornite de pe buclă, spre deșeu, deci capătul lor e la ρ√2 de punctul de pornire și la cel mult ρ√2 de buclă (la un
    * colț convex al buclei, aproape atât: √((R_v + ρ)² + ρ²) − R_v); ρ e raza cerută (cea mai mare încercată). Locul lor se
    * alege abia la program, deci o degajare a altei tăieturi ține și de ele: pragul față de o vecină cu intrări e prag + ρ√2,
-   * oricare ar fi frezele (și cu freza vecinei mai groasă). Afară de freze egale: atunci rămâne D + 1, ca pe `main`, iar
-   * intrările vecinei rămân limita scrisă în ADR 0032 (cu ρ√2, 6 programe ale corpusului 2.6, cu o singură freză, ar omite
-   * colțuri pe care `main` le taie). Proba e măsura programului exportat (`cam.degajari.masura.test.ts`), nu formula.
+   * oricare ar fi frezele, și cu aceeași freză (felia 10.9↑g-12, decizia owner-ului: până atunci, cu freze egale rămânea
+   * D + 1, iar intrarea vecinei putea tăia până la ρ√2 în fanta degajării). Proba e măsura programului exportat
+   * (`cam.degajari.masura.test.ts`, `cam.degajari.masura.egale.test.ts`), nu formula.
    */
   const pragCuIntrari = (iu: number, ib: number): number => {
     const p = pragIntre(iu, ib), u = taieturi[ib];
     const rho = ib !== iu && u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;
-    return rho === 0 || diametruDe(ib) === diametruDe(iu) ? p : p + rho * Math.SQRT2;
+    return p + rho * Math.SQRT2;
   };
   // Incrustațiile cu pereți drepți (ADR 0171): o regiune pe piesă, instanță și valori, tăiată odată (mai jos, la program).
   const cheieDreapta = (u: Taietura): string => {

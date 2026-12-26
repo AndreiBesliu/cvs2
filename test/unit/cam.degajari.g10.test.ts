@@ -155,16 +155,16 @@ test('felia 10.9↑g-11 (regresia lui g-7): intrările unui profil vecin ies cu 
   }
 });
 
-test('felia 10.9↑g-11: pragul cu intrări n-are plafon, afară de freze egale (limita din ADR 0032, ca pe `main`)', () => {
-  // Freze egale (Ø12), ρ = 3: pragul rămâne D + 1 = 13, fără intrări (limita; cu ele, 6 programe ale corpusului 2.6, cu o
-  // singură freză, ar fi omis colțuri pe care `main` le taie). E e la (c − 35,7574)√2 − 6 de buclă: c = 49,9 → 14 (rămâne);
-  // c = 48,4 → 11,88 (se omite).
+test('felia 10.9↑g-12: pragul cu intrări n-are plafon, nici cu freze egale', () => {
+  // Freze egale (Ø12), ρ = 3 (felia 10.9↑g-12; pe g-11, pragul rămânea D + 1 = 13): 13 + 4,243 = 17,243; E e la
+  // (c − 35,7574)√2 − 6 de buclă: c ≥ 52,1924. c = 49,9 → 14 (se omite acum; pe g-11, păstrată); c = 52,1 → 17,11 (se omite);
+  // c = 52,3 → 17,39 (rămâne).
   // Freza vecinei Ø3, ρ = 5: pragul 8,5 + 7,071 = 15,571, nu plafonul D + 1 = 13 al lui g-10: c ≥ 47,8287. c = 46,2 → 13,27
   // (se omite acum; pe g-10, păstrată, cu intrarea la −0,78 mm în crestătură); c = 47,9 → 15,67 (rămâne).
   // Freza vecinei mai groasă (gaura Ø3, E la (38,9393; 38,9393); vecina Ø12, ρ = 3): pragul 7,5 + 1 + 4,243 = 12,743; E e la
   // (c − 38,9393)√2 − 6 de buclă: c ≥ 52,1924. Pe g-10, min(P + ρ, D + 1) = 4 < P lăsa pragul 8,5: la c = 51,5 (11,76),
   // păstrată, cu intrarea la 2 mm în crestătură; acum se omite; c = 52,3 → 12,90 (rămâne).
-  const cazuri = [[49.9, 12, 12, 3, false], [48.4, 12, 12, 3, true], [46.2, 12, 3, 5, true], [47.9, 12, 3, 5, false],
+  const cazuri = [[49.9, 12, 12, 3, true], [52.1, 12, 12, 3, true], [52.3, 12, 12, 3, false], [46.2, 12, 3, 5, true], [47.9, 12, 3, 5, false],
     [51.5, 3, 12, 3, true], [52.3, 3, 12, 3, false]] as const;
   for (const [c, dA, dC, raza, omisa] of cazuri) {
     const d = cuVecina(c, dA, dC, raza);

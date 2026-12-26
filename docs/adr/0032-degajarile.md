@@ -237,14 +237,27 @@ l-ar prinde singură și e felia ei.
   = 5: 7,5 + 7,07 = 14,57, tăiat la 13, deci intrarea la −0,91 mm în crestătură), iar cu freza vecinei mai groasă, min(P + ρ,
   D + 1) < P, deci ρ dispărea cu totul (gaura Ø3 lângă Ø12, ρ = 3: −2,14 mm). **Pragul față de bucla unui profil cu intrări
   e acum P + ρ√2, cu ρ raza cerută (cea mai mare încercată), oricare ar fi frezele, afară de freze egale, unde rămâne D + 1,
-  ca pe `main`.** Plafonul avea un singur motiv: cu ρ adăugat, 6 programe din corpusul 2.6 (din 110), toate cu o singură freză,
+  ca pe `main`** (felia g-11; excepția a plecat în g-12, mai jos). Plafonul avea un singur motiv: cu ρ adăugat, 6 programe din corpusul 2.6 (din 110), toate cu o singură freză,
   ar fi omis colțuri pe care `main` le taie; pe o foaie cu o singură freză, frezele sunt egale, deci excepția îl păstrează
-  exact acolo, iar intrările cu freze egale rămân limita de mai jos. **Proba e măsura programului exportat**
+  exact acolo, iar intrările cu freze egale rămâneau o limită (reparată în g-12). **Proba e măsura programului exportat**
   (`test/oracles/degajariMasura.ts`, fără importuri din `src/`, în `cam.degajari.masura.test.ts`): o degajare păstrată lasă
   ≥ 1 mm între zona măturată de drumul ei (centrele frezei din programul cu `colturi` care lipsesc din cel fără, sub fața de
   sus) și orice mișcare de tăiere a vecinei, pe scanarea recenzentului (c pe o grilă, gaura Ø12 / Ø3 / Ø6, vecina Ø1 / Ø3 /
   Ø12, ρ 3–5, colțul vecinei rotit cu 0° și ±20°): pe g-10 cade (169 de cazuri din 1 569 pe grila deasă), pe g-11 trece.
   Oracolul condițiilor ia ρ din document și aceeași formulă, doar ca a doua judecată.
+- **Intrările unei vecine cu aceeași freză (felia 10.9↑g-12, decizia owner-ului din 26.12.2026: „Da, felie separată”).**
+  Excepția de mai sus pleacă: pragul față de bucla unui profil cu intrări e P + ρ√2 și cu freze egale, deci (D + D) / 2 + 1 +
+  ρ√2. De ce: cu excepția, intrarea vecinei putea tăia până la ρ√2 în fanta degajării (măsurat pe program, gaura Ø12 lângă un
+  pătrat tăiat tot cu Ø12, ρ = 5, colțul rotit cu −20°, c = 49,5: −4,65 mm), deci o degajare păstrată nu mai ținea promisiunea
+  „măcar 1 mm de material”. Pragul rămâne cel de la freze diferite, fără altă formulă: scanarea măsurii cu perechile Ø12 / Ø12,
+  Ø6 / Ø6 și Ø3 / Ø3 (ρ 3–5, colțul rotit cu 0° și ±20°, c din 0,5 în 0,5; `cam.degajari.masura.egale.test.ts`) cade pe g-11 și
+  trece acum. **Ce se schimbă:** programele cu o singură freză, doar unde degajarea ar sta lângă bucla unei vecine cu intrări;
+  în corpusul 2.6 (110 programe) 5 programe omit câte două colțuri pe care g-11 le tăia (C04, C54, C104, C107, C108), iar la C73,
+  cu programul același, motivul avertismentului devine acesta; restul corpusului, cazurile §8 și aurul plăcilor rămân octet cu
+  octet. Lista e în `cam.degajari.g12.corpus.test.ts`. **Costul:** pragul nu știe unde vor cădea intrările vecinei (le alege
+  programul, după degajări), deci presupune locul cel mai rău; măsurat pe programele de pe g-11, colțurile omise acum lăsau
+  1,19–5 mm, fiindcă intrările căzuseră în altă parte a buclei. O degajare păstrată cu intrarea mutată departe de ea (condiția
+  c a intrărilor, ADR 0030 §3, judecată și față de degajările vecinelor) ar păstra colțurile acestea: felia ei, dacă e nevoie.
 - **Marginile oracolului pentru incrustația dreaptă, exact.** Aplicația măsoară față de locaș (închiderea), care cuprinde
   tăietura. Locașul nivelului de sus e închiderea cu ρ a desenului lărgit cu s, deci cuprinde desenul lărgit cu s și stă în
   desenul lărgit cu ρ + s: acestea sunt marginile oracolului. Fraza din g-9 („cel puțin desenul lărgit cu max(0, s − R)”) privea
@@ -255,9 +268,6 @@ l-ar prinde singură și e felia ei.
 Limite scrise, dinainte, la fel pe `main`:
 - o degajare aflată **în interiorul** conturului unei vecine neprofil sau al grilei unui relief nu e judecată: pragul e față
   de contur; la relief, pernă și textură, interiorul nu e golit tot, deci n-ar fi un gol în care să cadă crestătura;
-- intrările unei vecine cu **aceeași freză** pot ajunge cu până la ρ√2 în crestătură: pragul rămâne D + 1, ca pe `main`
-  (măsurat pe program, gaura Ø12 lângă un pătrat tăiat tot cu Ø12, ρ = 5, colțul rotit cu −20°: −4,65 mm); repararea ei
-  schimbă programele foilor cu o singură freză, deci cere cuvântul owner-ului;
 - ieșirea unei vecine poate intra în desenul altei tăieturi (condiția c citește doar buclele cu urechi);
 - umărul spre exterior al unei incrustații drepte poate trece peste tăietura principală a unei găuri, fără refuz.
 

@@ -11,16 +11,16 @@ def o(id, fis, vechi, nou, set, ce):
 J = 'src/cam/job.ts'
 D = 'test/oracles/degajari.ts'
 M = 'test/oracles/degajariMasura.ts'
-P = "    return rho === 0 || diametruDe(ib) === diametruDe(iu) ? p : p + rho * Math.SQRT2;"
+P = "    return p + rho * Math.SQRT2;"  # mutate la g-12 (excepția freze egale a plecat)
 
 # Aplicația.
-o('R01', J, P, "    return rho === 0 || diametruDe(ib) === diametruDe(iu) ? p : p + rho;", 'app', 'ρ în loc de ρ√2 (capătul sfertului la ρ, ca pe g-10)')
-o('R02', J, P, "    return rho === 0 || diametruDe(ib) === diametruDe(iu) ? p : Math.max(p, Math.min(p + rho * Math.SQRT2, pragDe(iu)));", 'app', 'plafonul D + 1 înapoi')
-o('R03', J, P, "    return rho === 0 || diametruDe(ib) >= diametruDe(iu) ? p : p + rho * Math.SQRT2;", 'app', 'freza vecinei mai groasă: ρ uitat (ramura D_v > D)')
-o('R04', J, P, "    return rho === 0 || diametruDe(ib) === diametruDe(iu) ? p : p + rho * Math.SQRT1_2;", 'app', 'ρ / √2')
+o('R01', J, P, "    return p + rho;", 'app', 'ρ în loc de ρ√2 (capătul sfertului la ρ, ca pe g-10)')
+o('R02', J, P, "    return Math.max(p, Math.min(p + rho * Math.SQRT2, pragDe(iu)));", 'app', 'plafonul D + 1 înapoi')
+o('R03', J, P, "    return diametruDe(ib) > diametruDe(iu) ? p : p + rho * Math.SQRT2;", 'app', 'freza vecinei mai groasă: ρ uitat (ramura D_v > D)')
+o('R04', J, P, "    return p + rho * Math.SQRT1_2;", 'app', 'ρ / √2')
 # Oracolul condițiilor.
-o('R05', D, "    const P = rho > 0 && b.D !== 2 * x.R ? P0 + rho * Math.SQRT2 : P0;", "    const P = rho > 0 && b.D !== 2 * x.R ? P0 + rho : P0;", 'oracol', 'oracolul: ρ în loc de ρ√2')
-o('R06', D, "    const P = rho > 0 && b.D !== 2 * x.R ? P0 + rho * Math.SQRT2 : P0;", "    const P = rho > 0 && b.D < 2 * x.R ? P0 + rho * Math.SQRT2 : P0;", 'oracol', 'oracolul: ramura D_v > D uitată')
+o('R05', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = P0 + rho;", 'oracol', 'oracolul: ρ în loc de ρ√2')
+o('R06', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = b.D > 2 * x.R ? P0 : P0 + rho * Math.SQRT2;", 'oracol', 'oracolul: ramura D_v > D uitată')
 # Măsura.
 o('R07', M, "  return { material: best - (da + db) / 2, a: pa, b: pb };", "  return { material: raza - (da + db) / 2, a: pa, b: pb };", 'masura', 'măsura dezactivată (mereu „departe”)')
 o('R08', M, "    if (e.tip !== 'mutare' || e.m.cod === 0 || !e.m.startCunoscut) continue;", "    if (e.tip !== 'mutare' || e.m.cod !== 1 || !e.m.startCunoscut) continue;", 'masura', 'arcele (sferturile intrărilor) sărite')

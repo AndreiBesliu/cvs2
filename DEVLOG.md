@@ -24749,3 +24749,17 @@ plafonul D + 1 șterge ρ cu freza vecinei mai groasă; oracolul copia formula a
 (D + 1, ca pe `main`; limita, în ADR 0032, măsurată). Oracolul nou citește G-code-ul exportat și măsoară materialul dintre
 drumul degajării (ce taie programul cu `colturi` în plus față de cel fără) și orice tăiere a vecinei; scanarea recenzentului
 cade pe g-10 și trece pe g-11. Martorul măsurii, pe un program scris de mână. Corpusul și plăcile, octet cu octet.
+
+## 2026-12-26 — Felia 10.9↑g-12: pragul față de intrările vecinei și cu aceeași freză (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după decizia owner-ului („Da, felie separată”): cu aceeași freză, o degajare nu mai rămâne
+unde intrarea unei vecine ar tăia în ea sau ar lăsa sub 1 mm; pragul cel măsurat, fără excepția pentru freze egale; ADR 0032
+întâi, scanarea extinsă cu frezele egale, lista programelor schimbate, restul octet cu octet.
+
+**Started:** 26.12, 21:08.
+
+**Completed:** 26.12, 21:27. Pragul față de bucla unui profil cu intrări e P + ρ√2 și cu freze egale. Scanarea măsurii pe
+perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (până la −4,65 mm) și trece acum. Din corpusul 2.6, 5
+programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
+corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
+
