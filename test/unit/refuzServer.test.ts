@@ -61,6 +61,7 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   schimbaLimba('en');
   const general = t('proiecte.cont.refuz.necunoscut');
   assert.equal(text(refuzProiecte(eroare('functions/failed-precondition', { refuz: 'cod-de-maine' }), '', mb)), general);
+  assert.equal(text(refuzProiecte(eroare('functions/failed-precondition', { refuz: 'constructor' }), '', mb)), general);
   assert.equal(text(refuzProiecte(eroare('functions/resource-exhausted'), '', mb)), general);
   assert.equal(text(refuzProiecte(eroare('functions/internal', 'un text'), '', mb)), general);
   assert.equal(text(refuzAbonament(eroare('functions/invalid-argument'))), t('abonament.refuz.necunoscut'));

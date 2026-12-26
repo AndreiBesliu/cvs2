@@ -1,0 +1,62 @@
+# Lista de otrăvuri a feliei 3.Bw (auditul din 21.12, felia 7; ADR 0156), 26.12.2026, aleasă de autor: salvarea și curățarea
+# de noapte care se calcă (numărul urcărilor înaintea verificării, reverificarea la încheiere), partea care trebuie să fie a
+# unui fișier cerut, autorul unui tichet fără citire din Firestore, codurile refuzurilor și textul lor în limba omului.
+# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit. Seturile `server` și `reguli` în
+# `firebase emulators:exec --only auth,firestore,storage --project demo-cncvs2`; `e2e` cu `scripts/otravuri-emulatoare.py`.
+# o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
+O = []
+
+
+def o(id, fis, vechi, nou, set, ce):
+    O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
+
+
+A = 'functions/src/proiecte/actiuni.ts'
+P = 'functions/src/abonamente/plata.ts'
+R = 'firestore.rules'
+RP = 'src/app/refuzProiecte.ts'
+RA = 'src/app/refuzAbonament.ts'
+FP = 'src/app/Proiectele.tsx'
+
+# ── Cursa salvării cu curățarea ──────────────────────────────────────────────────────────────────────────────────────
+o('K01', A, "    tx.set(refSincron(db, uid), { nrUrcari: FieldValue.increment(1) }, { merge: true });\n", '', 'server',
+  'numărul urcărilor nu crește înaintea verificării: lotul curățării dintre verificare și urcare șterge fișierul')
+o('K02', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some(() => false)) {", 'server',
+  'încheierea nu mai cere fișierele găsite în cont: versiunea numește un fișier scos')
+o('K03', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some((x) => !inCont.has(x.sha256))) {", 'server',
+  'și fișierele de urcat sunt cerute în cont: nicio salvare cu fișiere noi nu se mai încheie')
+# ── Partea unui fișier cerut ──────────────────────────────────────────────────────────────────────────────────────────
+o('S01', A, "    if (lipsa.get(p.sha256) !== p.marime) throw", "    if (false) throw", 'server', 'o parte trece cu orice mărime și pentru orice fișier')
+o('S02', A, "    if (lipsa.get(p.sha256) !== p.marime) throw", "    if (!lipsa.has(p.sha256)) throw", 'server', 'mărimea declarată nu se mai cere')
+# ── Autorul și tichetul ──────────────────────────────────────────────────────────────────────────────────────────────
+o('R01', R, "      allow read: if are('tichete.citeste') || are('tichete.raspunde');\n\n      // Poza planșei",
+  "      allow read: if are('tichete.citeste') || are('tichete.raspunde') || (request.auth != null && resource.data.autor == request.auth.uid);\n\n      // Poza planșei",
+  'reguli', 'autorul iar citește documentul, cu cine din echipă a răspuns')
+o('R02', R, "        allow get: if are('tichete.citeste') || are('tichete.raspunde');",
+  "        allow get: if are('tichete.citeste') || are('tichete.raspunde') || (request.auth != null && get(/databases/$(database)/documents/tichete/$(id)).data.autor == request.auth.uid);",
+  'reguli', 'autorul iar citește poza din Firestore')
+# ── Codurile (server) ────────────────────────────────────────────────────────────────────────────────────────────────
+o('C01', A, "codRefuz('plin-spatiu', { folosit: folosit + adaug, spatiu })", "codRefuz('plin-spatiu', { folosit: adaug, spatiu })", 'server',
+  'spațiul arătat nu cuprinde ce e deja în cont')
+o('C02', A, "codRefuz('plin-numar', { maxim: l.proiecte }));\n      }", "codRefuz('plin-spatiu'));\n      }", 'server', 'plafonul proiectelor spune alt cod')
+o('C03', A, "codRefuz('prea-des', { maxim: l.urcariPeOra })", "codRefuz('prea-des')", 'server', 'rata nu mai poartă plafonul')
+o('C04', A, "new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi', codRefuz('in-cos'))", "new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi')",
+  'server', 'proiectul din coș fără cod: textul devine cel general')
+o('C05', P, "'confirmă întâi adresa de e-mail', codRefuz('email-neconfirmat')", "'confirmă întâi adresa de e-mail'", 'server', 'adresa neconfirmată fără cod')
+# ── Textul (aplicația) ───────────────────────────────────────────────────────────────────────────────────────────────
+o('T01', RP, "  if (refuz !== null) {\n", "  if (refuz !== null && cod !== 'functions/resource-exhausted') {\n", 'ui',
+  'plafoanele nu mai au textul codului lor')
+o('T02', RP, "  return { cheie: 'proiecte.cont.refuz.necunoscut' };", "  return null;", 'ui', 'un cod necunoscut lasă mesajul serverului la vedere')
+o('T03', RP, "Object.hasOwn(CHEI, d.refuz)", "d.refuz in CHEI", 'ui', 'un cod ca „constructor” trece de tabel')
+o('T04', RA, "  return { cheie: 'abonament.refuz.necunoscut' };", "  return null;", 'ui', 'abonamentul: un cod necunoscut lasă mesajul serverului')
+o('T05', RA, "  if (cod === 'cont/altul') return { cheie: 'abonament.refuz.altul' };\n", '', 'ui', 'contul schimbat arată mesajul intern, în română')
+o('T06', RP, "  if (!cod.startsWith('functions/')) return null;\n", '', 'ui', 'o eroare a browserului primește mesajul contului')
+o('E01', FP, "  return r === null ? motiv(e) : t(r.cheie, r.val);", "  return motiv(e);", 'e2e', 'fereastra Proiectele arată iar mesajul serverului')
+
+SETURI = {
+    'server': ['functions/test/proiecte.emulator.test.ts', 'functions/test/proiecte.curatare.emulator.test.ts', 'functions/test/abonament.emulator.test.ts'],
+    'reguli': ['functions/test/reguli.emulator.test.ts'],
+    'ui': ['test/unit/refuzServer.test.ts'],
+}
+E2E = ['test/e2e-emulator/proiecte.emulator.spec.ts']
+GREP = {'E01': 'un refuz al contului'}

@@ -368,3 +368,17 @@ test('un abonament viu în Stripe, fără nicio sesiune de-a noastră (făcut î
   assert.equal(r.fel, 'portal');
   assert.equal(s.sesiuni.size, 0);
 });
+
+// Felia 3.Bw-4 (ADR 0156): refuzul poartă un cod în `details`, după care panoul alege textul, în limba omului.
+test('refuzurile spun codul lor', async () => {
+  const refuz = async (p: Promise<unknown>): Promise<unknown> => p.then(() => 'fără eroare', (e: unknown) => (e as HttpsError).details);
+  const s = new StripeFals();
+  const plata = { actiune: 'plateste', nivel: 'pro', perioada: 'an' } as const;
+  assert.deepEqual(await refuz(cheama(plata, { stripe: s, token: { email: 'om@exemplu.ro', email_verified: false } })), { refuz: 'email-neconfirmat' });
+  assert.deepEqual(await refuz(cheama(plata, { stripe: s, uid: 'nou' })), { refuz: 'cont-neconfirmat' });
+  assert.deepEqual(await refuz(cheama({ actiune: 'portal' }, { stripe: s })), { refuz: 'fara-abonament' });
+  assert.deepEqual(await refuz(cheama({ actiune: 'plateste', nivel: 'atelier', perioada: 'luna' }, { stripe: s })), { refuz: 'nivel-indisponibil' });
+  assert.deepEqual(await refuz(cheama(plata, { stripe: null })), { refuz: 'plata-indisponibila' });
+  await db.doc('conturi/om').set({ stripe: { client: 'cus_x' } }, { merge: true });
+  assert.deepEqual(await refuz(cheama({ actiune: 'portal' }, { stripe: null })), { refuz: 'plata-indisponibila' });
+});

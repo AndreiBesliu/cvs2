@@ -24,14 +24,14 @@ o('F04', C, '    if (date.length !== 4 * Math.ceil(marimeParte(marime, n) / 3)) 
 o('F05', C, "  return n.length > 0 && n.length <= NUME_MAX ? n : null;", '  return n;', 'server', 'numele gol sau prea lung trece')
 
 # Dreptul și contul.
-o('D01', A, "    if (!(await poateScrie(tx, db, uid, acum))) {\n      throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce');",
-  "    if (false && !(await poateScrie(tx, db, uid, acum))) {\n      throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce');",
+o('D01', A, "    if (!(await poateScrie(tx, db, uid, acum))) {\n      throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce', codRefuz('fara-drept'));",
+  "    if (false && !(await poateScrie(tx, db, uid, acum))) {\n      throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce', codRefuz('fara-drept'));",
   'server', 'proba trecută începe o salvare în cont')
-o('D02', A, "  if (!(await refCont(db, uid).get()).exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă; confirmă adresa');\n", '',
+o('D02', A, "  if (!(await refCont(db, uid).get()).exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă; confirmă adresa', codRefuz('cont-neconfirmat'));\n", '',
   'server', 'coborârea fără cont deschis')
 
 # Versiunea văzută.
-o('V01', A, "    return p !== null && intreg(p.get('versiune')) !== c.vazuta ? conflict(p) : null;", '    return null;', 'server',
+o('V01', A, "    if (p !== null && intreg(p.get('versiune')) !== c.vazuta) return conflict(p);\n", '', 'server',
   'o versiune văzută mai veche nu e conflict la începere')
 o('V02', A, "    if (intreg(p.get('versiune')) !== vazuta || (!p.exists && u.get('nou') !== true)) {",
   "    if (!p.exists && u.get('nou') !== true) {", 'server', 'a doua salvare de pe aceeași versiune o acoperă pe prima')
@@ -40,11 +40,11 @@ o('V03', A, "  return { ok: true, stare: 'conflict', versiune: pr?.versiune ?? 0
 
 # Ce lipsește și amprentele.
 o('L01', A, '  const lipsa = toate.filter((x) => !inCont.has(x.sha256));', '  const lipsa = toate;', 'server', 'urcă și fișierele pe care contul le are')
-o('L02', A, "    if (partiFisier(p.marime) === 1 && sha256(o) !== p.sha256) throw new HttpsError('invalid-argument', 'partea: octeții nu au amprenta fișierului');",
+o('L02', A, "    if (partiFisier(p.marime) === 1 && sha256(o) !== p.sha256) throw new HttpsError('invalid-argument', 'partea: octeții nu au amprenta fișierului', codRefuz('fisier-stricat'));",
   '    void sha256;', 'server', 'o parte unică cu alți octeți decât amprenta trece la trimitere')
-o('L03', A, "  if (h.digest('hex') !== x.sha256) throw new HttpsError('invalid-argument', 'octeții unui fișier al salvării nu au amprenta lui');\n", '',
+o('L03', A, "  if (h.digest('hex') !== x.sha256) throw new HttpsError('invalid-argument', 'octeții unui fișier al salvării nu au amprenta lui', codRefuz('fisier-stricat'));\n", '',
   'server', 'un fișier în mai multe părți, schimbat, trece la încheiere')
-o('L04', A, "    if (i === 0 && eSchelet && !ZIP.every((b, k) => o[k] === b)) throw new HttpsError('invalid-argument', 'scheletul versiunii nu e o arhivă .cvs2');\n", '',
+o('L04', A, "    if (i === 0 && eSchelet && !ZIP.every((b, k) => o[k] === b)) throw new HttpsError('invalid-argument', 'scheletul versiunii nu e o arhivă .cvs2', codRefuz('fisier-stricat'));\n", '',
   'server', 'un schelet care nu e arhivă trece')
 o('L05', A, '    if (!primite.has(`${prefix}/${i}`)) throw', '    if (false) throw', 'server', 'o parte lipsă nu se vede')
 o('L06', A, '  if (n === 1 && !eSchelet) return;', '  if (n === 1 || !eSchelet) return;', 'server', 'fișierele mari nu se mai citesc la încheiere')
@@ -67,7 +67,7 @@ o('P10', A, '        if (docs[k]?.exists) return;\n', '', 'server', 'un fișier 
 
 # Urcările și fișierele altui cont, expirarea.
 o('U01', A, "  if (acum > intreg(u.get('expira'))) throw", '  if (false) throw', 'server', 'urcarea expirată se folosește')
-o('U02', A, "    if (!d) throw new HttpsError('not-found', 'un fișier cerut nu e în cont');", "    if (!d) continue;", 'server',
+o('U02', A, "    if (!d) throw new HttpsError('not-found', 'un fișier cerut nu e în cont', codRefuz('lipsa-din-cont'));", "    if (!d) continue;", 'server',
   'coborârea sare fișierele care nu sunt în cont')
 o('U03', A, "    if (c.n >= partiFisier(marime)) throw new HttpsError('invalid-argument', 'partea cerută nu e a fișierului');\n", '', 'server',
   'o parte în afara fișierului se cere')

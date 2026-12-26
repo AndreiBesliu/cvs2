@@ -315,3 +315,36 @@ test('fișierele se țin în Storage sub contul omului; Firestore ține fișiere
   assert.equal((await db.collection('conturi/ana/fisiereProiecte').get()).size, 2);
   assert.equal((await db.collection('conturi/ana/urcariProiecte').get()).size, 0, 'urcarea încheiată pleacă');
 });
+
+// Felia 3.Bw-4 (ADR 0156): refuzul poartă un cod în `details`, după care aplicația alege textul, în limba omului.
+const refuz = async (p: Promise<unknown>): Promise<unknown> => {
+  try {
+    await p;
+    return 'fără eroare';
+  } catch (e) {
+    return (e as HttpsError).details;
+  }
+};
+
+test('refuzurile spun codul lor, cu datele de care are nevoie textul', async () => {
+  const sch = schelet(1);
+  const id = (await urca('ana', null, 0, sch, [])).incheiat;
+  assert.equal(id.stare, 'pusa');
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [fis(2, 11 * MB)])), { refuz: 'plin-spatiu', folosit: sch.f.marime + schelet(2).f.marime + 11 * MB, spatiu: 10 * MB });
+  await db.doc('setari/conturi').delete();
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [], 'Al doilea', { proiecte: 1, versiuni: 10, urcariPeOra: 100 })), { refuz: 'plin-numar', maxim: 1 });
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [], 'x', { proiecte: 200, versiuni: 10, urcariPeOra: 1 })), { refuz: 'prea-des', maxim: 1 });
+  assert.deepEqual(await refuz(incepe('exp', null, 0, schelet(2), [])), { refuz: 'fara-drept' });
+  assert.deepEqual(await refuz(fa('necunoscut', { actiune: 'lista' })), { refuz: 'cont-neconfirmat' });
+  assert.deepEqual(await refuz(incheie('ana', 'nuexista')), { refuz: 'intrerupta' });
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'descarca', parti: [{ sha256: schelet(9).f.sha256, n: 0 }] })), { refuz: 'lipsa-din-cont' });
+  if (id.stare !== 'pusa') return;
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'stergeDeTot', proiect: id.proiect })), { refuz: 'doar-din-cos' });
+  await fa('ana', { actiune: 'sterge', proiect: id.proiect });
+  assert.deepEqual(await refuz(incepe('ana', id.proiect, 1, schelet(3), [])), { refuz: 'in-cos' });
+  const r = await incepe('ana', null, 0, schelet(4), []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const rea = { ...schelet(4).f, n: 0, date: schelet(5).octeti.toString('base64') };
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'trimite', urcare: r.urcare, parti: [rea] })), { refuz: 'fisier-stricat' });
+});

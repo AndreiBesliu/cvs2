@@ -17,12 +17,12 @@ C = 'functions/src/proiecte/curatare.ts'
 
 # Coșul.
 o('K01', A, "      tx.set(rs, { numar: Math.max(0, s.numar - 1), schimbatLa: cand }, { merge: true });\n", '', 'server', 'un proiect din coș se numără încă')
-o('K02', A, '    if (inCos(p)) throw refuzCos();\n    return p !== null', '    return p !== null', 'server', 'se scrie peste un proiect din coș')
-o('K03', A, "      if (s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`);\n      tx.update(rp, { stersLa: FieldValue.delete() });",
+o('K02', A, '    if (inCos(p)) throw refuzCos();\n    if (p !== null', '    if (p !== null', 'server', 'se scrie peste un proiect din coș')
+o('K03', A, "      if (s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`, codRefuz('plin-numar', { maxim: l.proiecte }));\n      tx.update(rp, { stersLa: FieldValue.delete() });",
   "      tx.update(rp, { stersLa: FieldValue.delete() });", 'server', 'readus peste plafon')
-o('K04', A, "      if (!scrie) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont');\n      if (s.numar",
+o('K04', A, "      if (!scrie) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont', codRefuz('fara-drept'));\n      if (s.numar",
   '      if (s.numar', 'server', 'readus fără `cloud`')
-o('K05', A, "      throw new HttpsError('failed-precondition', 'doar un proiect din coș se șterge de tot; șterge-l întâi');",
+o('K05', A, "      throw new HttpsError('failed-precondition', 'doar un proiect din coș se șterge de tot; șterge-l întâi', codRefuz('doar-din-cos'));",
   "      tx.delete(rp); return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'șters de tot din afara coșului')
 o('K06', A, "    tx.set(rs, { deMaturat: true, schimbatLa: cand }, { merge: true });\n    curata();\n    return { ok: true, proiect, stersLa: null, sters: true };",
   "    return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'ștergerea de tot nu cere curățarea')
