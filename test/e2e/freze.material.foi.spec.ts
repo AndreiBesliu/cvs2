@@ -122,8 +122,8 @@ test('seturile schimbate în bibliotecă: „Pe toate (2)” dă fiecărui rând
   await page.locator('[data-actiune="export.gcode"]').click();
   await page.locator('[data-foi="toate"]').click();
   const nota = (cheie: string): Locator => fisa(page, cheie).locator('[data-nota="biblioteca-schimbata"]');
-  await expect(nota(mdf)).toContainText('avansul 2.600 (aici 2.500)');
-  await expect(nota(fag)).toContainText('avansul 1.300 (aici 1.200)');
+  await expect(nota(mdf)).toContainText('avansul 2600 (aici 2500)');
+  await expect(nota(fag)).toContainText('avansul 1300 (aici 1200)');
   await expect(nota(mdf).locator('[data-buton="ia-valorile-noi-toate"]')).toHaveText('Pe toate (2)');
   // Apăsat pe rândul de MDF: și rândul de fag își ia valorile lui, nu pe ale MDF-ului.
   await nota(mdf).locator('[data-buton="ia-valorile-noi-toate"]').click();

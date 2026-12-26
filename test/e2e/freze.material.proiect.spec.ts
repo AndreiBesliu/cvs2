@@ -85,8 +85,8 @@ test('fără potrivire, valorile de lucru; materialul schimbat după alegere ara
   await page.locator('[data-actiune="export.gcode"]').click();
   const op = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   const nota = op.locator('[data-nota="biblioteca-schimbata"]');
-  await expect(nota).toContainText('turația 20.000 (aici 18.000)');
-  await expect(nota).toContainText('avansul 2.500 (aici 1.000)');
+  await expect(nota).toContainText('turația 20000 (aici 18000)');
+  await expect(nota).toContainText('avansul 2500 (aici 1000)');
   await expect(op.locator('[data-nota="freza-material"]')).toHaveCount(0);
   expect(await exporta(page)).toMatch(/^M3 S18000$/m);
   await nota.locator('[data-buton="ia-valorile-noi"]').click();

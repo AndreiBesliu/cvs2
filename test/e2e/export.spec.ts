@@ -393,7 +393,7 @@ test('rampa (ADR 0029): bifată pe dreptunghi, freza coboară pe buclă, nu drep
   await expect(lungime).toHaveValue('10');
   // O lungime care nu e număr oprește exportul, cu motivul rampei.
   await lungime.fill('zece');
-  await expect(page.getByTestId('export-invalid')).toHaveText(/^Rampa: lungimea trebuie să fie un număr între 1 și 10\.000 mm/);
+  await expect(page.getByTestId('export-invalid')).toHaveText(/^Rampa: lungimea trebuie să fie un număr între 1 și 10000 mm/);
   // Sub rampa minimă (1 mm), tot invalidă: ar fi o plonjare.
   await lungime.fill('0,5');
   await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
@@ -439,7 +439,7 @@ test('intrările (ADR 0030): bifate pe dreptunghi, freza plonjează în deșeu �
   const raza = page.locator('[data-intrari="e1/e1"] [data-camp="intrari-raza"]');
   await expect(raza).toHaveValue('3');
   await raza.fill('0,4');
-  await expect(page.getByTestId('export-invalid')).toHaveText(/^Intrările: raza trebuie să fie un număr între 0,5 și 10\.000 mm/);
+  await expect(page.getByTestId('export-invalid')).toHaveText(/^Intrările: raza trebuie să fie un număr între 0,5 și 10000 mm/);
   await raza.fill('3');
   // Pe linie, bifa se oprește: nu există parte de deșeu.
   await rand.locator('input[data-camp="latura"][value="pe-linie"]').check();
@@ -492,7 +492,7 @@ test('intrările cu rampă (ADR 0031): rampa coboară pe sfertul intrării, la f
   // Cu rampă, raza are pragul ei: sfertul de cel puțin 1 mm, adică 2/π mm (0,6 trece fără rampă, aici nu).
   const raza = page.locator('[data-intrari="e1/e1"] [data-camp="intrari-raza"]');
   await raza.fill('0,6');
-  await expect(page.getByTestId('export-invalid')).toHaveText(/^Intrările: cu rampă, raza trebuie să fie un număr între 0,637 și 10\.000 mm/);
+  await expect(page.getByTestId('export-invalid')).toHaveText(/^Intrările: cu rampă, raza trebuie să fie un număr între 0,637 și 10000 mm/);
   await rand.locator('[data-camp="rampa"]').uncheck();
   await expect(page.getByTestId('export-invalid')).toHaveCount(0);
   await rand.locator('[data-camp="rampa"]').check();

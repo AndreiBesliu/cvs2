@@ -2595,6 +2595,12 @@ nav button[aria-pressed='true'] {
   padding-bottom: var(--sp-1);
 }
 
+/* Greșeala dintr-un antet (numele stratului) e o frază, nu un titlu (M10). */
+.dx-laser th .eroare {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .dx-laser th,
 .dx-laser td {
   text-align: left;

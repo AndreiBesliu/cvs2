@@ -46,7 +46,7 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
     return () => { viu = false; window.removeEventListener('afterprint', gata); };
   }, []);
   const loc = limba === 'ro' ? 'ro-RO' : 'en-GB';
-  const n = new Intl.NumberFormat(loc, { maximumFractionDigits: 2, useGrouping: false });
+  const n = new Intl.NumberFormat(loc, { maximumFractionDigits: 3, useGrouping: false });
   const data = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
   const timp = (s: number): string => durata(s, limba);
   const foaiaTitlului = (p: PaginaTipar): string => !p.numeFoaie ? '' : ` · ${p.identice.length > 0

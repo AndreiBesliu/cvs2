@@ -43,7 +43,7 @@ test('rezumatul: timpul fișierului descărcat, pe implicitele GRBL 1.1h, cu fie
   await expect(rez.locator('[data-rezumat="limitat"]')).toHaveClass('nota');
   await expect(rez.locator('tr[data-operatie]')).toHaveCount(2);
   await expect(rez.locator('tr[data-rand="restul"] td[data-col="timp"]')).toHaveText(/\d+,\d s/);
-  await expect(rez.locator('tr[data-rand="total"] td[data-col="taiere"]')).toHaveText(new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(e.total.taiere));
+  await expect(rez.locator('tr[data-rand="total"] td[data-col="taiere"]')).toHaveText(new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0, useGrouping: false }).format(e.total.taiere));
   await expect(rez.locator('[data-rezumat="scule"] tr[data-scula="1"] th')).toHaveText('T1 freză plată, Ø6');
   // Tabelele au nume, iar rândurile antet (cititorul de ecran spune operația lângă fiecare cifră).
   await expect(page.getByRole('table', { name: 'Timpul pe operații' })).toBeVisible();
@@ -70,7 +70,7 @@ test('`$$` lipit: rezumatul vechi dispare, exportul nou estimează pe mașina li
   expect(e.ok).toBe(true);
   if (!e.ok) return;
   await expect(rez.locator('[data-rezumat="masina"]')).toHaveAttribute('data-sursa', 'setari');
-  await expect(rez.locator('[data-rezumat="masina"]')).toContainText('viteza maximă X 5.000, Y 5.000, Z 1.000 mm/min');
+  await expect(rez.locator('[data-rezumat="masina"]')).toContainText('viteza maximă X 5000, Y 5000, Z 1000 mm/min');
   await expect(rez.locator('[data-rezumat="timp"]')).toHaveText(`Timpul estimat: ${e.total.secunde < 59.95 ? `${new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(e.total.secunde)} s` : minSec(e.total.secunde)}`);
   expect(await rez.locator('[data-rezumat="timp"]').textContent()).not.toBe(implicit);
   await expect(rez.locator('[data-rezumat="limitat"]')).toHaveCount(0);

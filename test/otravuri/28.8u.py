@@ -28,10 +28,10 @@ o('U04', FL, "freza: d?.freza ?? '—'", "freza: d?.freza ?? ''", 'fisa', 'o ope
 o('U05', FL, "    restul: r.restul.secunde,\n    total: r.total.secunde,", "    restul: r.restul.secunde,\n    total: r.total.secunde - r.restul.secunde,", 'fisa',
   'timpul întreg fără pornire și final')
 # Fereastra și tipărirea.
-o('E01', DE, "m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`",
-  "m.set(o.cheie, { nume: o.cheie, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`", 'e2e', 'operațiile cu cheia, nu cu numele')
-o('E02', DE, "freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`, adancime: hartieRandului",
-  "freza: `T${sau(p.diametruScula)} Ø${sau(p.numarScula)}`, adancime: hartieRandului", 'e2e', 'freza cu T-ul și Ø-ul încurcate')
+o('E01', DE, "m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${diametru(p.diametruScula)}`",
+  "m.set(o.cheie, { nume: o.cheie, freza: `T${sau(p.numarScula)} Ø${diametru(p.diametruScula)}`", 'e2e', 'operațiile cu cheia, nu cu numele')
+o('E02', DE, "freza: `T${sau(p.numarScula)} Ø${diametru(p.diametruScula)}`, adancime: hartieRandului",
+  "freza: `T${sau(p.diametruScula)} Ø${diametru(p.numarScula)}`, adancime: hartieRandului", 'e2e', 'freza cu T-ul și Ø-ul încurcate')
 o('E03', DE, ": [{ nume: stare.nume ?? '', sha256: stare.sha256 }],", ": [{ nume: stare.nume ?? '', sha256: '' }],", 'e2e',
   'fișierul fără amprentă')
 o('E04', DE, "z0={t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}", "z0={t(z0 === 'sus' ? 'export.lista.z0.jos' : 'export.lista.z0.sus')}", 'e2e',

@@ -330,8 +330,8 @@ function Rezumat({ r, operatii, limba, alte, foaie }: {
       : (r.linie > 0 ? 'export.rezumat.eroare.program' : 'export.rezumat.eroare');
     return <p role="status" className="avertisment" {...marca}>{t(cheie, { linie: r.linie, motiv: r.motiv })}</p>;
   }
-  const nr = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 0 });
-  const zec = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3 });
+  const nr = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 0, useGrouping: false });
+  const zec = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false });
   const descriere = new Map(operatii.map((o) => [o.cheie, o.descriere]));
   const celule = (p: TimpPortiune) => (
     <>
@@ -888,7 +888,7 @@ export function DialogExport(
   });
   const randuri = operatii.map((o) => randBun(param[o.cheie]));
   const sculeBune = randuri.every((b) => b.scula);
-  const fmtFreza = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3 });
+  const fmtFreza = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false });
   /** Motivul decalării pe un rând (ADR 0306 §5, felia 16.B↑a): cu marginile ei, din silueta frezei. */
   const mesajDecalare = (p: Rand): string => {
     const m = motivDecalareRand(p);
@@ -942,7 +942,7 @@ export function DialogExport(
   // Marginile din greșelile pe câmp (felia 28.8↑j), fără gruparea miilor: „1.000 mm” s-ar citi un milimetru.
   const fmtMargine = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false });
   // Cât scoate o trecere, rotunjit la sutime (ca într-o fișă de atelier); lucrarea folosește valoarea exactă.
-  const fmtTrecere = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2 });
+  const fmtTrecere = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2, useGrouping: false });
   // Frezele rândurilor (ADR 0084): același număr cu două diametre (sau două forme, ADR 0090) ar fi două freze sub același T.
   // Freza se compară după valorile exacte; în motiv apare scrisă după limbă.
   // Și turația (recenzia lui 16.A↑g-4): același T cu două turații e refuzat de lucrare, deci tot două freze (`cheieFrezaT`).
@@ -2091,14 +2091,16 @@ export function DialogExport(
   // Fișa de lucru (ADR 0293, felia 28.8↑u): ce spune fereastra despre fiecare rând (numele, freza, adâncimea pe care o taie
   // lucrarea), unite cu rezumatul jobului după cheie; foaia (mărimea, desenul) o cere aplicația abia la clic.
   const dateFisa = (): ReadonlyMap<string, DateOperatieFisa> => {
+    // Diametrul scris ca în tabelul frezelor (M8), nu cum l-a tastat omul.
+    const diametru = (x: string): string => { const v = citesteNumar(x); return v === null ? '—' : fmtFreza.format(v); };
     const m = new Map<string, DateOperatieFisa>();
     for (const o of operatii) {
       const p = param[o.cheie];
-      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
+      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${diametru(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
     }
     for (const f of finisari) {
       const r = paramRelief[f.cheie];
-      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${sau(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
+      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${diametru(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
     }
     return m;
   };

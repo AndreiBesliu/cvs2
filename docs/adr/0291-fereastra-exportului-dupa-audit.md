@@ -714,3 +714,10 @@ plonjarea ale fiecărei freze; Z-ul sigur din „Mașina și fișierul”; `$$`-
 vitezei). Pe RichAuto, nota numelui numește fișierele pe freză (`CV1T….NC, CV2T….NC`) sau arhiva foilor. Pasul aliniat al
 reliefului spune „mărit la o celulă”, nimic sau „rotunjit în jos” (`felPasAliniat`, `src/cam/celuleAliniate.ts`). Găurirea
 numai pe elice își explică elicea. Pragul: rândurile timpului și simulării, la zi.
+
+## Implementarea 28.9↑h-4 (26.12): numerele și literele
+
+Din auditul din 26.12 (M7, M8, M10). Un singur fel de a scrie numerele în fereastră și pe fișa de lucru: fără separator de
+mii (câmpurile refuză „18.000”, ADR 0291 §2a și 28.9↑f, deci nici afișarea nu-l folosește), cu cel mult trei zecimale pentru
+diametre, în ambele tabele ale fișei, din valoarea citită, nu din textul tastat. Greșeala din antetul tabelului straturilor
+(laser, „Personalizat”) nu moștenește majusculele antetului.

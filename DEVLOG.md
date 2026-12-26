@@ -24623,3 +24623,12 @@ deocamdată”, scos din fereastră și din manual, în ambele limbi), M3, M5, M
 **Started:** 26.12, 15:00 UTC.
 
 **Completed:** 26.12. `wip/roadmap-la-zi` (unirea 362) nu atinsese rândurile 93 și 120.
+
+## 2026-12-26 — Felia 28.9↑h-4: numerele și literele (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-4, felia 7, numerele și literele: M7 (miile scrise într-un singur fel), M8
+(același diametru scris la fel pe fișă; numele frezei cu diacritice, 5a), M10.”
+
+**Started:** 26.12, 17:30 UTC.
+
+**Completed:** 26.12. Numele frezei cu diacritice (5a) era deja în 28.9↑h-2.
