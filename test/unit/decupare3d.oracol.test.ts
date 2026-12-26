@@ -75,6 +75,7 @@ test('bucla bună trece: urechile, piesa ținută, pasul, marginea', () => {
   assert.ok(Math.abs(j.masuri.minDistanta - 3.1) < 0.003, `distanța ${j.masuri.minDistanta}`);
   assert.ok(j.masuri.maxMargine <= 0.1 + 0.003, `marginea ${j.masuri.maxMargine}`);
   assert.equal(j.masuri.urechi, 2);
+  assert.equal(j.masuri.fragmente, 0, 'pe un drum aliniat cu grila, nicio așchie');
   assert.ok(j.masuri.tinuta);
   assert.ok(Math.abs(j.masuri.adancimeMax - 6) < 0.01);
 });

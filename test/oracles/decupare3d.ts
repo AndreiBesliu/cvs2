@@ -21,8 +21,9 @@
  *    decât pasul (plus rotunjirea), iar o rapidă nu atinge lemnul.
  * 4. **străpunsă**: coloanele tăiate până la fundul plăcii stau toate la cel mult R (plus o celulă a grilei) de pozițiile de
  *    jos ale decupării, și niciuna în amprentă: placa e străpunsă doar de decupare, pe drumul ei.
- * 5. **urechile**: sub drumul decupării (la mai puțin de R de el), coloanele netăiate până la fund sunt urechile; fiecare
- *    componentă are undeva cel puțin grosimea cerută. Piesa e legată de marginea ferestrei prin lemnul de la fund (umplerea
+ * 5. **urechile**: sub drumul decupării (la mai puțin de R de el), coloanele netăiate până la fund; o componentă a lor care
+ *    leagă lemnul de la fund dinspre piesă de cel dinspre placă (o punte) e o ureche și are undeva cel puțin grosimea cerută;
+ *    restul (așchiile de pe fundul canalului, la frontul de lângă flancurile urechilor) se numără deoparte. Piesa e legată de marginea ferestrei prin lemnul de la fund (umplerea
  *    din margine, prin coloanele cu lemn): cu urechi, nu cade.
  *
  * Ce nu judecă: frezele de alt fel pe decupare (decuparea se taie cu o freză plată), subtăierile (simulatorul are o singură
@@ -271,6 +272,8 @@ export type MasuriD = {
   /** Componentele urechilor (coloane netăiate până la fund, sub drumul decupării) și cea mai mică dintre grosimile lor maxime. */
   readonly urechi: number;
   readonly grosimeUrechiMin: number;
+  /** Componentele sub drum care nu sunt punți (nu ating lemnul de ambele părți): așchii de pe fundul canalului, nu urechi. */
+  readonly fragmente: number;
   /** Piesa e legată de marginea ferestrei prin lemnul de la fund. */
   readonly tinuta: boolean;
 };
@@ -360,12 +363,18 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   // mai jos, la mai puțin de R − o celulă de el; acolo freza a trecut, deci coloana e sub față).
   const sub = new Uint8Array(nx * ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (H[j * nx + i]! > -G + EPS && H[j * nx + i]! < -EPS && ixJos.distanta(cx(i), cy(j), R - pg) !== Infinity) sub[j * nx + i] = 1;
+  // O ureche e o PUNTE: componenta atinge lemnul de la fund din afara benzii de ambele părți, spre piesă (o coloană la mai puțin
+  // de R de amprentă) și spre placă. O așchie rămasă pe fundul canalului, la marginea frontului de lângă flancul unei urechi
+  // (sub 0,2 mm, între coloane străpunse), nu leagă nimic: se numără deoparte (`fragmente`), nu ca ureche.
   const vazut = new Uint8Array(nx * ny);
-  let urechi = 0, grosimeUrechiMin = Infinity;
+  let urechi = 0, fragmente = 0, grosimeUrechiMin = Infinity;
+  const spre = (k: number, a: number, b: number): 0 | 1 | 2 => {
+    if (sub[k] || !(H[k]! > -G + EPS)) return 0;
+    return caz.amprenta.distanta(cx(a), cy(b), R) < R ? 1 : 2;
+  };
   for (let s = 0; s < nx * ny; s++) {
     if (!sub[s] || vazut[s]) continue;
-    urechi++;
-    let max = 0;
+    let max = 0, laPiesa = false, laPlaca = false;
     const stiva = [s];
     vazut[s] = 1;
     while (stiva.length > 0) {
@@ -373,11 +382,18 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
       max = Math.max(max, H[c]! + G);
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         const a = i + di, b = j + dj, k = b * nx + a;
-        if (a < 0 || b < 0 || a >= nx || b >= ny || !sub[k] || vazut[k]) continue;
+        if (a < 0 || b < 0 || a >= nx || b >= ny || vazut[k]) continue;
+        if (!sub[k]) {
+          const d = spre(k, a, b);
+          if (d === 1) laPiesa = true; else if (d === 2) laPlaca = true;
+          continue;
+        }
         vazut[k] = 1;
         stiva.push(k);
       }
     }
+    if (!(laPiesa && laPlaca)) { fragmente++; continue; }
+    urechi++;
     grosimeUrechiMin = Math.min(grosimeUrechiMin, max);
   }
   if (caz.urechi) {
@@ -409,7 +425,7 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   if (caz.urechi && !tinuta) inc.push({ fel: 'desprinsa', mesaj: 'piesa nu mai e legată de placă: cade la decupare' });
   return {
     incalcari: inc,
-    masuri: { pozitii, minDistanta, maxMargine, adancimeMax, rapidaMax, strapunse, urechi, grosimeUrechiMin, tinuta },
+    masuri: { pozitii, minDistanta, maxMargine, adancimeMax, rapidaMax, strapunse, urechi, fragmente, grosimeUrechiMin, tinuta },
   };
 }
 

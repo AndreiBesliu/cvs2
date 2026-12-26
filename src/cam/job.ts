@@ -1,6 +1,7 @@
-import { esteCaleDeschisa, type Document, type FrezaRest } from '../model/document.ts';
+import { esteCaleDeschisa, faraContur, type Document, type FormaModel, type FormaRelief, type FrezaRest } from '../model/document.ts';
 import { oglindeste } from '../model/parte.ts';
 import { conturDeTaiat } from './contur.ts';
+import { conturDecupare } from './decupare3d.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
 import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
@@ -551,6 +552,22 @@ function avertismentLaturi(regula: 'lungi' | 'scurte', putine: readonly BuclaPut
 }
 
 /**
+ * Ce nu merge pe o decupare 3D (ADR 0352 §3), cu motivul, sau null: doar profilul pe dinafară (ușa v48 o cere oricum); fără
+ * despărțirea foii, degajări (conturul nu e desenat de om: colțurile siluetei sunt trepte), decalare, capetele canelurii,
+ * încrucișări și direcție (ale altor profile). Urechile, rampa și intrările rămân ale ei, ca la orice profil pe dinafară.
+ */
+function refuzDecupare(t: Taietura): string | null {
+  const ce = t.forma.tip === 'model' ? 'un model 3D' : 'un relief';
+  if (t.tip !== 'profil' || t.latura !== 'exterior') return `${t.idLume}: pe ${ce} se taie doar decuparea 3D, un profil pe dinafară`;
+  if (t.despartire) return `${t.idLume}: decuparea 3D nu e o despărțire a foii`;
+  if (t.colturi) return `${t.idLume}: decuparea 3D se taie fără degajări: colțurile siluetei sunt treptele grilei, nu colțuri desenate`;
+  if (t.decalare !== undefined || t.canelura !== undefined || t.incrucisari !== undefined) {
+    return `${t.idLume}: decalarea, capetele canelurii și încrucișările nu sunt ale decupării 3D`;
+  }
+  return null;
+}
+
+/**
  * `supracursa`: cât are voie o operație sub fața de jos a foii (mm, 0 … `SUPRACURSA_MAXIMA`), din fereastra exportului
  * (ADR 0176); traseul și vederea 3D calculează fără ea (0). `prinFoaie` (bifa de lângă ea, ADR 0177): și tăieturile scrise cât
  * foaia trec cu supracursa, ca scrise grosime plus supracursă. `lemn` (ADR 0211, b): pentru urechile „unde ține”, `'fara'` în
@@ -707,9 +724,20 @@ export function programDinDocument(
   const scula: Scula = sculaIR(primaScula);
   // Conturul de tăiat al fiecărui element (ADR 0034 §6): o singură dată, în lume, cu cubicele ca biarce (ADR 0033 §7).
   // Același contur îl folosesc regiunea păstrată, profilul, degajările și avertismentele.
+  // Decuparea 3D (ADR 0352, v48): un profil pe dinafară pe un model sau pe un relief; conturul e silueta lui văzută de sus, din
+  // grila lui (resursele aduse de firul principal), refăcută la fiecare calcul. Restul ce ține de contur (despărțirea foii,
+  // degajările, decalarea, capetele canelurii, încrucișările) nu e al ei.
   const contururi = new Map<string, Contur>();
   for (const t of taieturi) {
     if (contururi.has(t.idLume)) continue;
+    if (faraContur(t.forma)) {
+      const refuz = refuzDecupare(t);
+      if (refuz) return { ok: false, motiv: refuz };
+      const r = conturDecupare({ nod: t.nod, idLume: t.idLume, forma: t.forma as FormaRelief | FormaModel, matrice: t.matrice }, reliefuri);
+      if (!r.ok) return { ok: false, motiv: r.motiv };
+      contururi.set(t.idLume, r.contur);
+      continue;
+    }
     const r = conturDeTaiat(t);
     if (!r.ok) return { ok: false, motiv: `${t.idLume}: ${r.motiv}` };
     contururi.set(t.idLume, r.contur);
@@ -1658,7 +1686,8 @@ export function programDinDocument(
     if (!tr.ok) return { ok: false, motiv: `${t.idLume}: ${tr.motiv}` };
     montata(t);
     miscari.push({
-      tip: 'eticheta', text: `${t.idLume}: ${t.forma.tip}, ${latura}, ${t.adancime} mm`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}`,
+      tip: 'eticheta', text: faraContur(t.forma) ? `${t.idLume}: decupare 3D, ${t.adancime} mm` : `${t.idLume}: ${t.forma.tip}, ${latura}, ${t.adancime} mm`,
+      element: t.idLume, operatie: `${t.piesa}/${t.operatie}`,
     });
     // Fără `push(...listă)`: o listă foarte lungă depășește stiva de argumente.
     for (const m of tr.miscari) miscari.push(m);

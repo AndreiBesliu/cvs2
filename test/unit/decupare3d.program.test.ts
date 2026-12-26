@@ -1,0 +1,189 @@
+/**
+ * Decuparea 3D prin lucrare (felia 20.2↑a, ADR 0352; documentul v48): un profil pe dinafară pe un model 3D sau pe un relief,
+ * pe silueta lui văzută de sus, prin toată placa, cu urechi. Programul exportat (`calculeazaExportul`, în proces, ca workerul
+ * CAM) e judecat de oracolul decupării (`test/oracles/decupare3d.ts`, fără importuri din `src/`) pe amprenta de pe hârtie a
+ * piesei: freza nu intră în piesă, peretele e strâns, pasul pe material, placa străpunsă doar pe drum, urechile țin piesa.
+ * Cazurile: o cutie (dreaptă și rotită cu 30°), o semisferă degroșată și finisată înainte, o calotă de relief (rotită); apoi
+ * refuzurile cu motiv (ușa: alt fel decât profilul pe dinafară; lucrarea: degajări, despărțire, două bucăți, felia, resursa
+ * lipsă) și ordinea (degroșarea, finisarea, apoi decuparea).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { incarca } from '../../src/model/incarcare.ts';
+import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
+import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
+import { cheieCampModel, decupariFoaie, hartiFinisare, modeleFinisare } from '../../src/model/finisare.ts';
+import { campConservativ } from '../../src/model3d/camp.ts';
+import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
+import { stratDinGrila } from '../../src/relief/strat.ts';
+import { textProgram } from '../../src/post/octeti.ts';
+import { VERSIUNE_SCHEMA, type Document, type FormaModel } from '../../src/model/document.ts';
+import type { ResurseRelief } from '../../src/relief/resurse.ts';
+import type { Miscare } from '../../src/ir/ir.ts';
+import { asazaO, cutieO, semisferaO } from '../oracles/model3d.ts';
+import { AmprentaD, amprentaReliefD, cercInscrisD, judecaDecuparea, type CazDecupareD, type PctD } from '../oracles/decupare3d.ts';
+
+type Liber = Record<string, unknown>;
+const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+const CELULA = 0.25;
+const URECHI = { numar: 4, latime: 8, grosime: 3 };
+
+/** Decuparea: profil pe dinafară pe nodul `m`, freza plată Ø6 (T1), cât placa (18), 6 mm pe trecere, patru urechi de 3 mm. */
+const decupare = (v: Liber = {}): Liber => ({
+  id: 'c', tip: 'profil', noduri: ['m'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare',
+  adancime: 18, pas: 6, urechi: { ...URECHI }, rampa: null, intrari: null, colturi: null, ...v,
+});
+const finisare = (v: Liber = {}): Liber => ({
+  id: 'f', tip: 'finisare', noduri: ['m'], scula: { numar: 2, nume: 'freza bila', diametru: 6, forma: { tip: 'bila' } }, latura: 'pe-linie',
+  sens: 'urcare', adancime: 15, pas: 5, pasLateral: 1.5, finisare: { unghi: 0 }, urechi: null, rampa: null, intrari: null, colturi: null, ...v,
+});
+const degrosare = (v: Liber = {}): Liber => ({
+  id: 'd', tip: 'degrosare', noduri: ['m'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'pe-linie',
+  sens: 'urcare', adancime: 15, pas: 5, pasLateral: 4, degrosare: { adaos: 0.5, unghi: 0 }, urechi: null, rampa: null, intrari: null, colturi: null, ...v,
+});
+
+async function formaModel(T: Float32Array, extra: Liber = {}): Promise<FormaModel> {
+  const camp = campConservativ(T, {}, CELULA), c = cutieRetea(T);
+  return {
+    tip: 'model', retea: await amprentaRetea(T), fisier: 'piesa.stl', triunghiuri: T.length / 9,
+    cutie: { min: [...c.min], max: [...c.max] }, asezare: {}, celula: CELULA, marime: [...camp.marime], ...extra,
+  } as FormaModel;
+}
+
+function document(forma: Liber, operatii: readonly Liber[], o: { readonly rotire?: number; readonly schema?: number } = {}): ReturnType<typeof incarca> {
+  return incarca({
+    schema: o.schema ?? VERSIUNE_SCHEMA, rev: 0,
+    piese: [{
+      id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'm', forma, matrice: { ...I } }] },
+      operatii: [...operatii],
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 40, y: 40, rotire: o.rotire ?? 0 }] }],
+  });
+}
+
+function doc(forma: Liber, operatii: readonly Liber[], o: { readonly rotire?: number } = {}): Document {
+  const r = document(forma, operatii, o);
+  if (!r.ok) assert.fail(r.motiv);
+  return r.doc;
+}
+
+/** Câmpul fiecărui model al foii, ca de pe firul principal (workerul modelului), din rețelele date după amprentă. */
+async function resurseModele(d: Document, retele: readonly Float32Array[]): Promise<ResurseRelief> {
+  const dupa = new Map<string, Float32Array>();
+  for (const T of retele) dupa.set(await amprentaRetea(T), T);
+  return Object.fromEntries(modeleFinisare(d, 0).map((f) => {
+    const T = dupa.get(f.retea);
+    if (!T) assert.fail(`rețeaua ${f.retea} lipsește din probă`);
+    const c = campConservativ(T, {}, f.celula);
+    return [cheieCampModel(f), { camp: { nx: c.nx, ny: c.ny, v: c.v } }];
+  }));
+}
+
+/** Din sistemul elementului (rețeaua așezată) în lume: instanța la (40, 40), rotită cu `rotire` grade. */
+function inLume(rotire: number): (p: PctD) => PctD {
+  const t = (rotire * Math.PI) / 180, co = Math.round(Math.cos(t) * 1e12) / 1e12, si = Math.round(Math.sin(t) * 1e12) / 1e12;
+  return (p) => ({ x: co * p.x - si * p.y + 40, y: si * p.x + co * p.y + 40 });
+}
+
+function cazul(amprenta: PctD[][], extra: Partial<CazDecupareD> = {}): CazDecupareD {
+  const xs = amprenta.flat().map((p) => p.x), ys = amprenta.flat().map((p) => p.y), L = 14;
+  return {
+    amprenta: new AmprentaD(amprenta), decupare: /decupare 3D/, diametru: 6, pas: 6, grosime: 18,
+    urechi: { grosime: URECHI.grosime, numar: URECHI.numar }, marja: 4 * CELULA,
+    fereastra: { x0: Math.min(...xs) - L, y0: Math.min(...ys) - L, x1: Math.max(...xs) + L, y1: Math.max(...ys) + L }, pasGrila: 0.25, ...extra,
+  };
+}
+
+async function exporta(d: Document, rs: ResurseRelief | undefined): Promise<string> {
+  const e = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' }, rs);
+  if (!e.ok) assert.fail(e.motiv);
+  return textProgram(e.program);
+}
+
+function judeca(text: string, caz: CazDecupareD): void {
+  const j = judecaDecuparea(text, caz);
+  assert.deepEqual(j.incalcari.slice(0, 4), [], JSON.stringify(j.masuri));
+  assert.ok(j.masuri.pozitii > 100, `decuparea are ${j.masuri.pozitii} poziții`);
+  assert.equal(j.masuri.urechi, URECHI.numar);
+  assert.ok(j.masuri.tinuta, 'piesa e ținută de urechi');
+  assert.ok(j.masuri.strapunse > 0, 'placa e străpunsă pe drum');
+}
+
+const etichete = (miscari: readonly Miscare[]): string[] => miscari.filter((m): m is Extract<Miscare, { tip: 'eticheta' }> => m.tip === 'eticheta').map((m) => m.text);
+
+const CUTIE = Float32Array.from(cutieO(0, 0, 0, 20, 12, 10));
+
+for (const rotire of [0, 30]) {
+  test(`o cutie 20 × 12 decupată (rotită cu ${rotire}°): oracolul pe programul exportat, pe amprenta ei`, async () => {
+    const f = await formaModel(CUTIE), d = doc(f, [decupare()], { rotire });
+    assert.equal(decupariFoaie(d, 0).length, 1);
+    assert.deepEqual(modeleFinisare(d, 0).map(cheieCampModel), [cheieCampModel(f)], 'câmpul decupării intră printre resurse');
+    const rs = await resurseModele(d, [CUTIE]), L = inLume(rotire);
+    const text = await exporta(d, rs);
+    judeca(text, cazul([[{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 12 }, { x: 0, y: 12 }].map(L)]));
+  });
+}
+
+test('o semisferă Ø30 degroșată și finisată, apoi decupată: decuparea la urmă, cu aceeași freză plată ca degroșarea', async () => {
+  const T = Float32Array.from(semisferaO(15, 15, 15, 24, 48)), f = await formaModel(T);
+  const d = doc(f, [decupare(), finisare(), degrosare()]), rs = await resurseModele(d, [T]);
+  const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, rs);
+  if (!r.ok) assert.fail(r.motiv);
+  const e = etichete(r.program.miscari).map((t) => (/degro[sș]area/.test(t) ? 'D' : /finisarea/.test(t) ? 'F' : /decupare 3D/.test(t) ? 'C' : '?'));
+  assert.deepEqual(e, ['D', 'F', 'C'], 'degroșarea, finisarea, apoi decuparea');
+  // Centrul semisferei, din rețeaua așezată (colțul de jos al cutiei în (0, 0, 0)).
+  const A = asazaO(T).T;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let k = 0; k < A.length; k += 3) { x0 = Math.min(x0, A[k]!); x1 = Math.max(x1, A[k]!); y0 = Math.min(y0, A[k + 1]!); y1 = Math.max(y1, A[k + 1]!); }
+  const amprenta = cercInscrisD((x0 + x1) / 2 + 40, (y0 + y1) / 2 + 40, (x1 - x0) / 2, 192);
+  const text = await exporta(d, rs);
+  judeca(text, cazul([amprenta], { alte: [{ re: /degro[sș]area/, freza: { fel: 'plata', R: 3 } }, { re: /finisarea/, freza: { fel: 'bila', R: 3 } }] }));
+});
+
+test('o calotă de relief (rotită cu 20°) decupată: silueta din dale, amprenta din modelul exact', async () => {
+  const nx = 40, ny = 40, c = 0.5, v = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const d2 = ((i + 0.5) * c - 10) ** 2 + ((j + 0.5) * c - 10) ** 2;
+    v[j * nx + i] = d2 < 36 ? Math.sqrt(36 - d2) : 0;
+  }
+  const s = await stratDinGrila(v, nx, ny);
+  const forma = { tip: 'relief', nx, ny, celula: c, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: s.amprenta }] };
+  const d = doc(forma, [decupare()], { rotire: 20 });
+  assert.deepEqual(hartiFinisare(d, 0), [s.amprenta], 'dalele decupării intră printre resurse');
+  const rs: ResurseRelief = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } };
+  const text = await exporta(d, rs);
+  judeca(text, cazul(amprentaReliefD(v, nx, ny, c, 40, 40, 20), { marja: 4 * c }));
+});
+
+test('ușa v48: pe un model, doar profilul pe dinafară; pe interior, pe linie, buzunar sau găurire, refuzul cu motiv', async () => {
+  const f = await formaModel(CUTIE);
+  assert.ok(document(f, [decupare()]).ok);
+  for (const v of [{ latura: 'interior' }, { latura: 'pe-linie' }, { tip: 'buzunar', latura: 'interior', pasLateral: 2 }]) {
+    const r = document(f, [decupare(v)]);
+    assert.ok(!r.ok, JSON.stringify(v));
+    assert.match(r.motiv, /decuparea 3D|pe dinafară/, r.motiv);
+  }
+  // Un document v47 nu poate avea decuparea: e o ciocnire, nu o operație veche citită pe tăcute.
+  const vechi = document(f, [decupare()], { schema: 47 });
+  assert.ok(!vechi.ok);
+});
+
+test('lucrarea refuză cu motiv: degajările, despărțirea, două bucăți, felia, resursa lipsă', async () => {
+  const f = await formaModel(CUTIE);
+  const motiv = async (forma: Liber, op: Liber, retele: readonly Float32Array[] | null): Promise<string> => {
+    const d = doc(forma, [op]);
+    const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, retele ? await resurseModele(d, retele) : undefined);
+    assert.ok(!r.ok, JSON.stringify(op));
+    return r.motiv;
+  };
+  assert.match(await motiv(f, decupare({ colturi: { tip: 'dog-bone' } }), [CUTIE]), /fără degajări/);
+  const doua = Float32Array.from([...cutieO(0, 0, 0, 10, 10, 8), ...cutieO(20, 0, 0, 30, 10, 8)]);
+  assert.match(await motiv(await formaModel(doua), decupare(), [doua]), /2 bucăți/);
+  assert.match(await motiv(await formaModel(CUTIE, { felie: { jos: 0, sus: 5 } }), decupare(), [CUTIE]), /felie/);
+  assert.match(await motiv(f, decupare(), null), /\S/);
+});
+
+test('fără decupare, nimic nou printre resurse: profilele de azi n-au model sau relief', async () => {
+  const d = doc(await formaModel(CUTIE), [finisare()]);
+  assert.deepEqual(decupariFoaie(d, 0), []);
+});

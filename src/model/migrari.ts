@@ -1170,6 +1170,40 @@ function v46v47(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v47 → v48 (ADR 0352, felia 20.2↑a; numărul v48, dat de sesiunea principală): decuparea 3D, un profil pe dinafară pe un model
+ * 3D sau pe un relief; schimbă doar numărul. La v47 doar finisarea și degroșarea referă un model sau un relief: un v47 cu altă
+ * operație pe unul din ele nu e un v47 valid, iar migrarea îl refuză, ca să nu-l facă v48 pe tăcute (ușa v48 l-ar primi).
+ */
+const DE_LA_DECUPARE = 47;
+function v47v48(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    const pe3d = new Map<unknown, string>(), stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && (f['tip'] === 'model' || f['tip'] === 'relief')) pe3d.set(n['id'], f['tip'] === 'model' ? 'modelul 3D' : 'relieful');
+      if (n['tip'] === 'grup' && Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+    if (pe3d.size === 0) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (!ob(o) || o['tip'] === 'finisare' || o['tip'] === 'degrosare' || !Array.isArray(o['noduri'])) continue;
+      const n = (o['noduri'] as unknown[]).find((x) => pe3d.has(x));
+      if (n !== undefined) {
+        return {
+          ok: false,
+          motiv: `operația v${DE_LA_DECUPARE} ${String(o['id'])} din piesa ${String(p['id'])} referă ${pe3d.get(n)} ${String(n)}, pe care doar decuparea 3D din v${DE_LA_DECUPARE + 1} îl taie: nu e un document v${DE_LA_DECUPARE} valid`,
+        };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_DECUPARE + 1 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1232,5 +1266,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   44: v44v45,
   45: v45v46,
   46: v46v47,
+  47: v47v48,
 };
 

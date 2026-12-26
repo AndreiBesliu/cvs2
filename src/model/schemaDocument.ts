@@ -541,8 +541,8 @@ export function matriciInMargini(p: Piesa): string | null {
 
 /**
  * Problema operațiilor unei piese (ADR 0025), sau null: id-uri unice în piesă, noduri distincte, toate elemente ale ei; o
- * finisare (ADR 0312 §2) și o degroșare (ADR 0313 §2) referă doar reliefuri, o operație de alt fel niciun relief (ADR 0310
- * §1: ea taie contururi).
+ * finisare (ADR 0312 §2) și o degroșare (ADR 0313 §2) referă doar reliefuri și modele 3D, o operație de alt fel niciunul (ADR
+ * 0310 §1: ea taie contururi), afară de decuparea 3D (v48, ADR 0352): un profil pe dinafară.
  */
 function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: ReadonlySet<string> = new Set(), modele: ReadonlySet<string> = new Set()): string | null {
   const ids = new Set<string>();
@@ -559,11 +559,13 @@ function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: Re
       if (contur !== undefined) return `${felul} ${o.id} din piesa ${p.id} referă ${contur}, care nu e un relief sau un model 3D: ${felul} lucrează doar pe reliefuri și pe modele`;
       continue;
     }
-    // Modelul 3D (ADR 0350 §4): doar finisarea și degroșarea îl taie.
+    // Modelul 3D (ADR 0350 §4) și relieful (ADR 0310 §1): pe lângă finisare și degroșare, din v48 (ADR 0352, felia 20.2↑a)
+    // doar decuparea 3D, un profil pe dinafară (conturul e silueta lor văzută de sus, socotită de lucrare).
+    if (o.tip === 'profil' && o.latura === 'exterior') continue;
     const model = o.noduri.find((n) => modele.has(n));
-    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea și degroșarea taie un model`;
+    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: un model se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;
     const relief = o.noduri.find((n) => reliefuri.has(n));
-    if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: operațiile 2D taie doar contururi`;
+    if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: un relief se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;
   }
   return null;
 }

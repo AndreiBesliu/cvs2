@@ -161,7 +161,17 @@ export function creastaPePlan(s: Scula, pasLateral: number): number | null {
 export function hartiFinisare(doc: Document, indexFoaie = 0): string[] {
   const rez = new Set<string>();
   for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) for (const r of f.reliefuri) if (r.forma.tip === 'relief') for (const s of r.forma.straturi) if (s.vizibil) rez.add(s.dale);
+  // Și reliefurile decupate (ADR 0352): conturul decupării e silueta lor, din aceleași dale.
+  for (const t of decupariFoaie(doc, indexFoaie)) if (t.forma.tip === 'relief') for (const s of t.forma.straturi) if (s.vizibil) rez.add(s.dale);
   return [...rez];
+}
+
+/**
+ * Decupările 3D ale foii (ADR 0352, documentul v48): profilele pe un model 3D sau pe un relief. Silueta lor o socotește
+ * CAM-ul din aceleași resurse ca finisarea (dalele, câmpul modelului), deci și ele intră printre ce aduce firul principal.
+ */
+export function decupariFoaie(doc: Document, indexFoaie = 0): Array<Taietura & { readonly forma: FormaRelief | FormaModel }> {
+  return taieturiFoaie(doc, indexFoaie).filter((t): t is Taietura & { readonly forma: FormaRelief | FormaModel } => t.forma.tip === 'relief' || t.forma.tip === 'model');
 }
 
 /**
@@ -173,6 +183,7 @@ export function modeleFinisare(doc: Document, indexFoaie = 0): FormaModel[] {
   for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) {
     for (const r of f.reliefuri) if (r.forma.tip === 'model') rez.set(cheieCampModel(r.forma), r.forma);
   }
+  for (const t of decupariFoaie(doc, indexFoaie)) if (t.forma.tip === 'model') rez.set(cheieCampModel(t.forma), t.forma);
   return [...rez.values()];
 }
 
