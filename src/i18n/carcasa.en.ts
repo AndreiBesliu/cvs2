@@ -556,6 +556,8 @@ export const enCarcasa = {
   'prop.relief.contur.nota': 'The outline of the cells whose height is between the two (as in the Z row), as a new piece on the sheet, with no operations.',
   'prop.relief.contur.toleranta.camp': 'Wand tolerance (mm)',
   'prop.relief.contur.bagheta': 'Wand…',
+  'prop.relief.sculptura': 'Sculpt…',
+  'prop.relief.sculptura.nota': 'Brushes on a relief layer, dragged on the sheet: add, remove, smooth, erase and smudge.',
   'prop.relief.contur.lucru': 'Making the contour…',
   'prop.relief.contur.ok': { one: 'One contour, put on the sheet as a new piece (within {mm} mm of the level).', other: '{n} contours, put on the sheet as a new piece (within {mm} mm of the level).' },
   'prop.relief.contur.scris': 'Write the “From” height and, if you want, a larger “Up to” height.',

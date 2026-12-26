@@ -1396,6 +1396,19 @@ Pe o felie se folosesc tot înălțimile reliefului întreg. Un interval fără 
 zona legată de punctul apăsat, cu înălțimea la cel mult ± toleranța de cea din punct, și îi pune conturul pe foaie, tot ca o
 piesă nouă, fără operații; modul rămâne, pentru alte zone. Un clic în afara reliefului e refuzat; **Gata** sau Escape ies.
 
+**Sculptează…:** tot în secțiunea **Relieful**, pornește un mod al pânzei, cu banda lui sus, în care tragi pe relief cu o
+pensulă. **Pensula** e una din cinci: **Adaugă** ridică relieful cu **Înălțimea** (mm), **Scoate** îl coboară, **Netezește**
+îl apropie de media din jur (o treaptă devine o pantă), **Șterge** îl duce înapoi **spre stratul de dedesubt** (ce se vedea
+sub stratul ales) sau **spre zero**, iar **Întinde** trage relieful după pensulă, ca un deget prin lut. **Raza** (mm pe
+foaie) e mărimea pensulei, **Tăria** (%) cât din efect pune o tușă, iar **Căderea** (**Netedă**, **Sferică**, **Liniară**,
+**Plată**) cum slăbește efectul spre margine. O tușă pune pensula o singură dată pe fiecare celulă, oricât ai trece peste
+ea: pentru mai mult, încă o tușă. **Stratul** e cel de sus, implicit, sau oricare altul, ori **Strat nou de sculptură**
+(un strat „Sculptură” care adună, deasupra: stratul de dedesubt rămâne neatins). Tușa se vede pe planșă cât tragi, iar
+când ridici butonul se pune în relief, ca **un pas de anulare** (Ctrl+Z); istoricul ține doar dalele schimbate. Un strat
+făcut dintr-o formă, sculptat, își pierde rețeta (se coace), iar banda o spune înainte. Cu modul pornit, `[` și `]`
+micșorează și măresc raza, spațiul ținut mută foaia, iar **Gata** sau Escape ies. Ce se taie urmează relieful sculptat, ca
+pe orice strat.
+
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
 scrise în fișier, ca relieful să poată pleca pe alt calculator sau în alt program. Adus înapoi prin „Importă…” ca relief,
@@ -3761,6 +3774,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Shift+H`, `Shift+V` | Oglindește orizontal, Oglindește vertical |
 | săgețile | mută selecția 1 mm (Shift: 10 mm, Alt: 0,1 mm); în vederea 3D, rotesc placa |
 | `Alt+←`, `Alt+→` (în textul uneltei Text) | spațiul între literele alese, cu 0,1 mm mai strâns / mai larg |
+| `[`, `]` (în modul Sculptează al reliefului) | raza pensulei, cu o zecime mai mică / mai mare |
 | `Shift` + clic, `Shift` + tragere | adaugă la selecție (la clic, o formă aleasă deja iese din ea) |
 | `Shift+L` | pornește sau oprește lipirea, și cât tragi |
 | `Alt`, cât tragi o formă, un ghidaj sau un nod (și cu Pen) | inversează lipirea |

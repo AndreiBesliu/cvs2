@@ -1,0 +1,476 @@
+/**
+ * Sculptura pe relief (ADR 0381 §4–§5, felia 22.A↑c): un mod al pânzei, pornit din secțiunea Relieful a panoului (evenimentul
+ * ferestrei `cncvs2-sculptura`, ascultat de editare), cu banda lui sus (ca bagheta). Pensula se trage pe relief cu butonul stâng:
+ * fiecare segment nou schimbă doar celulele din jurul lui, cu aceeași funcție pură ca workerul (`src/relief/sculptura.ts`), iar
+ * peticul compusului, umbrit ca desenul de pe planșă, se pune peste relief într-o pânză a modului, la fiecare cadru. La ridicarea
+ * mausului, tușa merge în workerul reliefului (doar dalele citite), dalele noi se păstrează, iar forma nouă trece prin
+ * `document.forma`: un pas de anulare pe tușă. Tușele trase repede merg la rând; un relief schimbat altfel între timp (o anulare)
+ * oprește coada și reîncarcă modul. Spațiul și rotița rămân ale pânzei; `[` și `]` schimbă raza; Escape și „Gata” ies. Vine la
+ * cerere, la prima folosire.
+ */
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import type { Vedere } from '../canvas/protocol.ts';
+import type { Matrice } from '../geom/matrice.ts';
+import '../i18n/editare.ts';
+import { mesajeGata } from '../i18n/laCerere.ts';
+import { t, type CheieSimpla } from '../i18n/t.ts';
+import { STRATURI_RELIEF_MAXIM, type FormaRelief, type ModRelief } from '../model/document.ts';
+import { INALTIME_MAXIMA, motivTusa, punctTusa, RAZA_MAXIMA_CELULE, tusaNoua, type Cadere, type FelPensula, type Pensula, type TintaStergere, type Tusa, type TusaDate } from '../relief/sculptura.ts';
+import type { RezultatActiune } from '../ui/actiuni.ts';
+import { citesteNumar, textNumar } from '../ui/numar.ts';
+import { useLimba } from '../ui/useLimba.ts';
+import { aplicaTusa, cereSub, citesteStraturi, compusTusa, formaDupaTusa, subDala, type StratLucru } from './reliefSculptura.ts';
+import { marimeImagine, petic } from './sculpturaDesen.ts';
+import './sculptura.css';
+
+/** Mesajele modulului (ale editării), ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
+export const mesaje = mesajeGata();
+mesaje.catch(() => undefined);
+
+/** Ce cere panoul: relieful (instanța și nodul). */
+export type CerereSculptura = { readonly instanta: string; readonly nod: string };
+
+/** Relieful de pe foaia activă: forma și matricea elementului (din grilă pe foaie). */
+export type ReliefSculptat = { readonly forma: FormaRelief; readonly matrice: Matrice };
+
+type Props = {
+  readonly cerere: CerereSculptura;
+  /** Relieful, cât e pe foaia activă (null: modul se închide). */
+  readonly relief: ReliefSculptat | null;
+  readonly vedere: Vedere;
+  readonly zona: RefObject<HTMLElement | null>;
+  readonly marime: { readonly latime: number; readonly inaltime: number };
+  readonly onAplica: (f: FormaRelief) => RezultatActiune;
+  readonly onIesi: () => void;
+};
+
+/** Câmpurile benzii, ținute cât stă modulul încărcat (ca la panouri). */
+type Campuri = { readonly fel: FelPensula; readonly raza: string; readonly taria: string; readonly inaltime: string; readonly cadere: Cadere; readonly spre: TintaStergere };
+let tinute: Campuri | null = null;
+const campuriImplicite = (ro: boolean): Campuri => ({ fel: 'adauga', raza: '5', taria: '50', inaltime: ro ? '0,5' : '0.5', cadere: 'neteda', spre: 'dedesubt' });
+/** Stratul ales pe fiecare relief (`instanta/nod`): id-ul lui sau „nou”. */
+const tinteTinute = new Map<string, string>();
+const NOU = 'nou';
+
+type Stare =
+  | { readonly fel: 'incarca' | 'gata' | 'lucru' | 'ok' | 'lipsa' | 'schimbat' | 'plin' }
+  | { readonly fel: 'refuz' | 'eroare'; readonly motiv: string }
+  | { readonly fel: 'camp'; readonly camp: string }
+  | { readonly fel: 'raza'; readonly min: string; readonly max: string };
+
+/** Semnul a ce citește modul dintr-un relief: grila, straturile (id, mod, ochi, hartă) și felia. */
+const semn = (f: FormaRelief): string => JSON.stringify([f.nx, f.ny, f.celula, f.straturi.map((s) => [s.id, s.mod, s.vizibil, s.dale]), f.felie ?? null]);
+const scara = (m: Matrice): number => Math.sqrt(m.a * m.a + m.b * m.b);
+/** Punctul de pe foaie dus în grila reliefului (inversa matricei elementului, o asemănare). */
+function inGrila(m: Matrice, x: number, y: number): { readonly x: number; readonly y: number } | null {
+  const det = m.a * m.d - m.b * m.c;
+  if (!(Math.abs(det) > 1e-300)) return null;
+  const dx = x - m.e, dy = y - m.f;
+  return { x: punctTusa((m.d * dx - m.c * dy) / det), y: punctTusa((-m.b * dx + m.a * dy) / det) };
+}
+
+const FELURI: readonly FelPensula[] = ['adauga', 'scoate', 'netezeste', 'sterge', 'intinde'];
+
+export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica, onIesi }: Props): ReactElement | null {
+  const limba = useLimba();
+  const cheieRelief = `${cerere.instanta}/${cerere.nod}`;
+  const [campuri, setCampuri] = useState<Campuri>(() => tinute ?? campuriImplicite(limba === 'ro'));
+  const scrie = (c: Partial<Campuri>): void => { setCampuri((x) => { const n = { ...x, ...c }; tinute = n; return n; }); };
+  const f = relief?.forma ?? null;
+  const implicit = f && f.straturi.length > 0 ? f.straturi[f.straturi.length - 1]!.id : NOU;
+  const [alegere, setAlegere] = useState<string>(() => tinteTinute.get(cheieRelief) ?? implicit);
+  // Stratul ales: „nou” (null) sau un strat al reliefului; dacă acela a plecat (o anulare a stratului nou, o ștergere), „nou”:
+  // o tușă nu atinge niciodată un strat pe care omul nu l-a ales.
+  const idTinta: string | null = alegere !== NOU && f?.straturi.some((s) => s.id === alegere) ? alegere : null;
+  const alege = (id: string): void => { tinteTinute.set(cheieRelief, id); setAlegere(id); };
+  const [stare, setStare] = useState<Stare>({ fel: 'incarca' });
+  const radacina = useRef<HTMLDivElement>(null);
+  const desen = useRef<HTMLCanvasElement>(null);
+  const [loc, setLoc] = useState<{ readonly top: number; readonly left: number; readonly maxWidth: number } | null>(null);
+
+  // Ce ține modul între cadre și între tușe (nu e stare React: se schimbă la fiecare mișcare a mausului).
+  const L = useRef({
+    gen: 0, semn: '', straturi: null as Map<string, StratLucru> | null, tinta: null as string | null,
+    /** Valorile tușelor încă neaplicate, pe dale: baza tușei următoare. */
+    local: new Map<number, Float32Array>(),
+    tusa: null as Tusa | null, date: null as Omit<TusaDate, 'puncte'> | null, puncte: [] as number[], ultim: null as { readonly x: number; readonly y: number } | null,
+    pas: 0, coada: Promise.resolve(), inZbor: 0, formaUltima: null as FormaRelief | null,
+    imagine: null as HTMLCanvasElement | null, areDesen: false, cursor: null as { readonly x: number; readonly y: number } | null,
+    deAdaugat: [] as Array<{ readonly x: number; readonly y: number }>, cadru: 0,
+  });
+  const acum = useRef({ v, relief, campuri, idTinta, onAplica, onIesi });
+  acum.current = { v, relief, campuri, idTinta, onAplica, onIesi };
+
+  useLayoutEffect(() => {
+    const masoara = (): void => {
+      const z = zona.current?.getBoundingClientRect();
+      const c = radacina.current?.parentElement?.getBoundingClientRect();
+      const n = z && c && z.width > 100 && z.height > 100
+        ? { top: Math.round(z.top - c.top) + 8, left: Math.round(z.left - c.left + z.width / 2), maxWidth: Math.round(z.width) - 16 } : null;
+      setLoc((x) => (x && n && x.top === n.top && x.left === n.left && x.maxWidth === n.maxWidth ? x : n));
+    };
+    masoara();
+    const ro = new ResizeObserver(masoara);
+    if (zona.current) ro.observe(zona.current);
+    return () => { ro.disconnect(); };
+  }, [marime.latime, marime.inaltime, zona]);
+
+  useEffect(() => { if (!relief) onIesi(); }, [relief === null]);
+
+  /** Pânza modului, cu peticele tușelor peste relief (în sistemul lui) și cercul pensulei. */
+  const deseneaza = (): void => {
+    const p = desen.current, r = radacina.current, l = L.current, rel = acum.current.relief;
+    if (!p || !r) return;
+    const dpr = window.devicePixelRatio || 1, box = r.getBoundingClientRect();
+    const w = Math.max(1, Math.round(box.width * dpr)), h = Math.max(1, Math.round(box.height * dpr));
+    if (p.width !== w || p.height !== h) { p.width = w; p.height = h; }
+    const x = p.getContext('2d');
+    if (!x) return;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, w, h);
+    const vd = acum.current.v;
+    if (rel && l.imagine && l.areDesen) {
+      const m = rel.matrice, fr = rel.forma, im = l.imagine;
+      x.setTransform(vd.scara * dpr, 0, 0, -vd.scara * dpr, vd.tx * dpr, vd.ty * dpr);
+      x.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+      x.translate(0, fr.ny * fr.celula);
+      x.scale((fr.nx * fr.celula) / im.width, -(fr.ny * fr.celula) / im.height);
+      x.imageSmoothingEnabled = true;
+      x.imageSmoothingQuality = 'medium';
+      x.drawImage(im, 0, 0);
+    }
+    const raza = citesteNumar(acum.current.campuri.raza);
+    if (l.cursor && raza !== null && raza > 0) {
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      x.beginPath();
+      x.arc(l.cursor.x, l.cursor.y, raza * vd.scara, 0, 2 * Math.PI);
+      x.lineWidth = 1.5;
+      x.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+      x.stroke();
+      x.beginPath();
+      x.arc(l.cursor.x, l.cursor.y, Math.max(0, raza * vd.scara - 1.5), 0, 2 * Math.PI);
+      x.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      x.lineWidth = 1;
+      x.stroke();
+    }
+  };
+  const programeaza = (): void => {
+    const l = L.current;
+    if (l.cadru) return;
+    l.cadru = requestAnimationFrame(() => { l.cadru = 0; cadru(); });
+  };
+  /** Punctele adunate de la cadrul trecut intră în tușă; peticul celulelor schimbate se pune în imaginea modului. */
+  const cadru = (): void => {
+    const l = L.current, rel = acum.current.relief;
+    if (l.tusa && rel && l.straturi && l.imagine) {
+      let i0 = Infinity, j0 = Infinity, i1 = -Infinity, j1 = -Infinity;
+      for (const q of l.deAdaugat) {
+        const b = l.tusa.adauga(q.x, q.y);
+        if (!b) continue;
+        i0 = Math.min(i0, b.i0); j0 = Math.min(j0, b.j0); i1 = Math.max(i1, b.i1); j1 = Math.max(j1, b.j1);
+      }
+      l.deAdaugat = [];
+      if (i0 <= i1) {
+        const tusa = l.tusa, p = petic(compusTusa(rel.forma, l.straturi, l.tinta, tusa.valoare), { i0, j0, i1, j1 });
+        l.imagine.getContext('2d')?.putImageData(new ImageData(p.rgba, p.latime, p.inaltime), p.x, p.y);
+        l.areDesen = true;
+      }
+    }
+    deseneaza();
+  };
+
+  /** Totul de la capăt: coada oprită, peticele șterse, straturile citite din nou. */
+  const reincarca = (f0: FormaRelief, tinta: string | null): void => {
+    const l = L.current, gen = ++l.gen;
+    l.straturi = null; l.local = new Map(); l.tusa = null; l.formaUltima = null; l.areDesen = false; l.semn = semn(f0); l.tinta = tinta;
+    const mi = marimeImagine(f0.nx, f0.ny), im = document.createElement('canvas');
+    im.width = mi.latime; im.height = mi.inaltime;
+    l.imagine = im;
+    setStare({ fel: 'incarca' });
+    citesteStraturi(f0, tinta).then((m) => {
+      if (gen !== L.current.gen) return;
+      if (!m) { setStare({ fel: 'lipsa' }); return; }
+      l.straturi = m;
+      setStare({ fel: 'gata' });
+    }, (e: unknown) => { if (gen === L.current.gen) setStare({ fel: 'eroare', motiv: String(e) }); });
+    deseneaza();
+  };
+
+  // Relieful se citește la pornire și ori de câte ori s-a schimbat altfel decât prin tușele modului (o anulare, alt strat).
+  useEffect(() => {
+    const l = L.current;
+    if (!f) return;
+    if (semn(f) === l.semn) {
+      l.formaUltima = null;
+      if (idTinta !== l.tinta && l.inZbor === 0) schimbaTinta(f, idTinta);
+      return;
+    }
+    if (l.inZbor > 0 && l.formaUltima && semn(l.formaUltima) === l.semn) return;
+    reincarca(f, idTinta);
+  }, [f, idTinta]);
+  /** Alt strat ales, fără tușe în lucru: dacă e citit, doar ținta se schimbă; altfel (un strat ascuns), se citește. */
+  function schimbaTinta(f0: FormaRelief, tinta: string | null): void {
+    const l = L.current;
+    if (tinta === null || l.straturi?.has(tinta)) { l.tinta = tinta; return; }
+    reincarca(f0, tinta);
+  }
+  useEffect(() => { deseneaza(); }, [v.tx, v.ty, v.scara, relief?.matrice]);
+
+  /** Tușa terminată: la rând, în worker, apoi pasul de anulare. */
+  const aplica = (): void => {
+    const l = L.current, tusa = l.tusa, date = l.date, rel = acum.current.relief;
+    l.tusa = null;
+    if (!tusa || !date || !rel || !l.straturi) return;
+    const d: TusaDate = { ...date, puncte: l.puncte };
+    const noi = tusa.dale(), citite = tusa.citite(), cititeSub = tusa.cititeSub(), tintaLaApasare = l.tinta, gen = l.gen;
+    for (const [k, x] of noi) l.local.set(k, x);
+    l.inZbor++;
+    setStare({ fel: 'lucru' });
+    const opreste = (s: Stare): void => {
+      if (gen !== L.current.gen) return;
+      const fa = acum.current.relief?.forma;
+      if (fa) reincarca(fa, acum.current.idTinta);
+      setStare(s);
+    };
+    l.coada = l.coada.then(async () => {
+      if (gen !== L.current.gen || !l.straturi) return;
+      const fPrinsa = l.formaUltima ?? acum.current.relief?.forma ?? null;
+      if (!fPrinsa || semn(fPrinsa) !== l.semn) { opreste({ fel: 'schimbat' }); return; }
+      // O tușă începută pe „Strat nou”, cât prima tușă a lui era încă la rând, merge pe stratul făcut de aceea (ținta nu se
+      // poate schimba altfel cât sunt tușe la rând); workerul o refă din puncte, peste dalele lui.
+      const tinta = tintaLaApasare ?? l.tinta;
+      const baza = tinta === null ? null : l.straturi.get(tinta)?.amprenta ?? null;
+      const r = await aplicaTusa(fPrinsa, l.straturi, tinta, d, citite, cititeSub);
+      if (gen !== L.current.gen) return;
+      if (!r.ok) { opreste(r.fel === 'refuz' || r.fel === 'eroare' ? { fel: r.fel, motiv: r.motiv ?? '?' } : { fel: 'lipsa' }); return; }
+      if (r.strat === null) { for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k); return; }
+      const fAcum = l.formaUltima ?? acum.current.relief?.forma ?? null;
+      if (!fAcum || semn(fAcum) !== l.semn) { opreste({ fel: 'schimbat' }); return; }
+      const nou = formaDupaTusa(fAcum, tinta, baza, r.strat.amprenta, t('editare.sculptura.strat-nou.nume'));
+      if (!nou) { opreste(tinta === null && fAcum.straturi.length >= STRATURI_RELIEF_MAXIM ? { fel: 'plin' } : { fel: 'schimbat' }); return; }
+      l.straturi.set(nou.id, { ...r.strat, id: nou.id });
+      l.semn = semn(nou.forma);
+      l.formaUltima = nou.forma;
+      l.tinta = nou.id;
+      if (tinta === null) alege(nou.id);
+      const a = acum.current.onAplica(nou.forma);
+      if (!a.ok) { opreste({ fel: 'refuz', motiv: t(a.motiv) }); return; }
+      for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k);
+    }).catch((e: unknown) => { opreste({ fel: 'eroare', motiv: String(e) }); }).finally(() => {
+      l.inZbor--;
+      if (gen === L.current.gen && l.inZbor === 0) setStare((s) => (s.fel === 'lucru' ? { fel: 'ok' } : s));
+    });
+  };
+
+  /** Pensula din câmpuri (raza dusă în grilă), sau câmpul greșit; motivul pensulei pe grila reliefului. */
+  const pensula = (rel: ReliefSculptat, mod: ModRelief): { readonly p: Pensula } | Stare => {
+    const c = acum.current.campuri;
+    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), inaltime = citesteNumar(c.inaltime);
+    if (raza === null || !(raza > 0)) return { fel: 'camp', camp: t('editare.sculptura.raza') };
+    if (taria === null || !(taria > 0 && taria <= 100)) return { fel: 'camp', camp: t('editare.sculptura.taria') };
+    if (inaltime === null || !(inaltime > 0 && inaltime <= INALTIME_MAXIMA)) return { fel: 'camp', camp: t('editare.sculptura.inaltime') };
+    const k = scara(rel.matrice), celula = rel.forma.celula;
+    const p: Pensula = { fel: c.fel, raza: raza / k, taria: taria / 100, inaltime, cadere: c.cadere, spre: c.spre };
+    if (!(p.raza >= celula / 2 && p.raza <= RAZA_MAXIMA_CELULE * celula)) {
+      // Marginile, în mm pe foaie, rotunjite spre interior la 0,001 mm (o rază scrisă exact așa trece).
+      const ro = limba === 'ro';
+      return { fel: 'raza', min: textNumar(Math.ceil((celula / 2) * k * 1000) / 1000, ro), max: textNumar(Math.floor(RAZA_MAXIMA_CELULE * celula * k * 1000) / 1000, ro) };
+    }
+    const motiv = motivTusa({ pensula: p, mod, puncte: [0, 0] }, rel.forma.celula);
+    return motiv ? { fel: 'refuz', motiv } : { p };
+  };
+
+  useEffect(() => {
+    const el = radacina.current;
+    const cutie = el?.closest('.panza-cutie');
+    const panza = cutie?.querySelector<HTMLCanvasElement>('canvas.panza');
+    if (!el || !cutie || !panza) return undefined;
+    let spatiu = false, trage = false;
+    const cursorVechi = panza.style.cursor;
+    panza.style.cursor = 'crosshair';
+    const peFoaie = (e: { clientX: number; clientY: number }): { readonly x: number; readonly y: number; readonly sx: number; readonly sy: number } => {
+      const r = el.getBoundingClientRect(), w = acum.current.v, sx = e.clientX - r.left, sy = e.clientY - r.top;
+      return { x: (sx - w.tx) / w.scara, y: (w.ty - sy) / w.scara, sx, sy };
+    };
+    /** Un punct al tușei, din evenimentul mausului: în grilă, rărit la max(c / 2, R / 8) față de cel dinainte. */
+    const punct = (e: PointerEvent, ultimul = false): void => {
+      const l = L.current, rel = acum.current.relief;
+      if (!rel || !l.date) return;
+      const q = peFoaie(e), g = inGrila(rel.matrice, q.x, q.y);
+      if (!g) return;
+      const prag = Math.max(rel.forma.celula / 2, l.date.pensula.raza / 8);
+      if (l.ultim && !ultimul && Math.hypot(g.x - l.ultim.x, g.y - l.ultim.y) < prag) return;
+      if (l.ultim && g.x === l.ultim.x && g.y === l.ultim.y) return;
+      if (l.puncte.length >= 40_000) return;
+      l.ultim = g;
+      l.puncte.push(g.x, g.y);
+      l.deAdaugat.push(g);
+    };
+    const apasa = (e: PointerEvent): void => {
+      if (e.target !== panza || e.button !== 0 || spatiu) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const l = L.current, rel = acum.current.relief;
+      if (!rel || !l.straturi) return;
+      // Alt strat ales între timp: întâi tușele în lucru, apoi ținta nouă (ori stratul citit, dacă e ascuns).
+      if (acum.current.idTinta !== l.tinta) {
+        if (l.inZbor > 0) return;
+        schimbaTinta(rel.forma, acum.current.idTinta);
+        if (!l.straturi) return;
+      }
+      const tinta = l.tinta, mod: ModRelief = tinta === null ? 'aduna' : rel.forma.straturi.find((s) => s.id === tinta)?.mod ?? 'aduna';
+      const r = pensula(rel, mod);
+      if (!('p' in r)) { setStare(r); return; }
+      const date = { pensula: r.p, mod };
+      const straturi = l.straturi, local = l.local;
+      const baza = tinta === null ? null : straturi.get(tinta);
+      const sub = cereSub({ ...date, puncte: [] }) ? subDala(rel.forma, straturi, tinta) : undefined;
+      l.tusa = tusaNoua(rel.forma, date, {
+        strat: (k) => local.get(k) ?? baza?.dala(k) ?? new Float32Array(65_536).fill(NaN),
+        ...(sub ? { sub } : {}),
+      });
+      l.date = date; l.puncte = []; l.ultim = null; l.deAdaugat = [];
+      trage = true;
+      setStare((s) => (s.fel === 'lucru' ? s : { fel: 'gata' }));
+      punct(e, true);
+      programeaza();
+    };
+    const misca = (e: PointerEvent): void => {
+      const q = peFoaie(e), r = el.getBoundingClientRect();
+      L.current.cursor = trage || (e.target === panza && q.sx >= 0 && q.sy >= 0 && q.sx <= r.width && q.sy <= r.height) ? { x: q.sx, y: q.sy } : null;
+      if (trage) {
+        e.stopPropagation();
+        const ev = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+        for (const c of ev.length > 0 ? ev : [e]) punct(c);
+      }
+      programeaza();
+    };
+    const ridica = (e: PointerEvent): void => {
+      if (!trage) return;
+      trage = false;
+      e.stopPropagation();
+      if (e.type === 'pointerup') punct(e, true);
+      const l = L.current;
+      if (l.cadru) { cancelAnimationFrame(l.cadru); l.cadru = 0; }
+      cadru();
+      aplica();
+    };
+    const iese = (): void => { L.current.cursor = null; programeaza(); };
+    const opresteClic = (e: Event): void => { if (e.target === panza && !spatiu) e.stopPropagation(); };
+    const tasta = (e: KeyboardEvent): void => {
+      if (e.key === ' ') spatiu = e.type === 'keydown';
+      if (e.type !== 'keydown') return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        acum.current.onIesi();
+        return;
+      }
+      const tinta = e.target as HTMLElement | null;
+      if ((e.key === '[' || e.key === ']') && !(tinta?.closest('input, select, textarea'))) {
+        const r = citesteNumar(acum.current.campuri.raza);
+        if (r === null || !(r > 0)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const nou = Math.max(0.01, Number((r * (e.key === ']' ? 1.1 : 1 / 1.1)).toPrecision(3)));
+        scrie({ raza: textNumar(nou, limba === 'ro') });
+        programeaza();
+      }
+    };
+    cutie.addEventListener('pointerdown', apasa as EventListener, true);
+    cutie.addEventListener('pointerleave', iese);
+    cutie.addEventListener('click', opresteClic, true);
+    window.addEventListener('pointermove', misca as EventListener, true);
+    window.addEventListener('pointerup', ridica as EventListener, true);
+    window.addEventListener('pointercancel', ridica as EventListener, true);
+    window.addEventListener('keydown', tasta, true);
+    window.addEventListener('keyup', tasta, true);
+    const uita = (): void => { spatiu = false; };
+    window.addEventListener('blur', uita);
+    document.addEventListener('visibilitychange', uita);
+    return () => {
+      panza.style.cursor = cursorVechi;
+      cutie.removeEventListener('pointerdown', apasa as EventListener, true);
+      cutie.removeEventListener('pointerleave', iese);
+      cutie.removeEventListener('click', opresteClic, true);
+      window.removeEventListener('pointermove', misca as EventListener, true);
+      window.removeEventListener('pointerup', ridica as EventListener, true);
+      window.removeEventListener('pointercancel', ridica as EventListener, true);
+      window.removeEventListener('keydown', tasta, true);
+      window.removeEventListener('keyup', tasta, true);
+      window.removeEventListener('blur', uita);
+      document.removeEventListener('visibilitychange', uita);
+      const l = L.current;
+      if (l.cadru) cancelAnimationFrame(l.cadru);
+    };
+  }, []);
+
+  if (!f) return null;
+  const tintaStrat = idTinta === null ? null : f.straturi.find((s) => s.id === idTinta);
+  const numeStrat = (s: { readonly id: string; readonly nume?: string }): string => s.nume ?? s.id;
+  const text = stare.fel === 'refuz' || stare.fel === 'eroare' ? t(`editare.sculptura.${stare.fel}`, { motiv: stare.motiv })
+    : stare.fel === 'camp' ? t('editare.sculptura.camp', { camp: stare.camp })
+      : stare.fel === 'raza' ? t('editare.sculptura.raza-margini', { min: stare.min, max: stare.max })
+        : stare.fel === 'plin' ? t('editare.sculptura.plin', { n: STRATURI_RELIEF_MAXIM })
+          : stare.fel === 'gata' ? '' : t(`editare.sculptura.${stare.fel}` as CheieSimpla);
+  const greseala = stare.fel === 'refuz' || stare.fel === 'eroare' || stare.fel === 'camp' || stare.fel === 'raza' || stare.fel === 'plin' || stare.fel === 'lipsa' || stare.fel === 'schimbat';
+  return (
+    <div ref={radacina} className="mod-urechi" data-testid="mod-sculptura">
+      <canvas ref={desen} className="sculptura-desen" aria-hidden="true" />
+      <div className="banda-urechi banda-sculptura insula" role="toolbar" data-testid="banda-sculptura" style={loc ?? undefined} aria-label={t('editare.sculptura.titlu')}>
+        <strong>{t('editare.sculptura.titlu')}</strong>
+        <div className="sculptura-pensule" role="radiogroup" aria-label={t('editare.sculptura.pensula')}>
+          {FELURI.map((x) => (
+            <label key={x}>
+              <input type="radio" name="sculptura-pensula" value={x} checked={campuri.fel === x} data-camp="sculptura-pensula" onChange={() => { scrie({ fel: x }); }} />
+              {t(`editare.sculptura.fel.${x}`)}
+            </label>
+          ))}
+        </div>
+        <label>
+          {t('editare.sculptura.strat')}
+          <select value={idTinta ?? NOU} data-camp="sculptura-strat" onChange={(e) => { alege(e.target.value); }}>
+            {[...f.straturi].reverse().map((s) => <option key={s.id} value={s.id}>{numeStrat(s)}</option>)}
+            {f.straturi.length < STRATURI_RELIEF_MAXIM && <option value={NOU}>{t('editare.sculptura.strat.nou')}</option>}
+          </select>
+        </label>
+        <label>
+          {t('editare.sculptura.raza')}
+          <input type="text" inputMode="decimal" value={campuri.raza} data-camp="sculptura-raza" onChange={(e) => { scrie({ raza: e.target.value }); }} />
+        </label>
+        <label>
+          {t('editare.sculptura.taria')}
+          <input type="text" inputMode="decimal" value={campuri.taria} data-camp="sculptura-taria" onChange={(e) => { scrie({ taria: e.target.value }); }} />
+        </label>
+        {(campuri.fel === 'adauga' || campuri.fel === 'scoate') && (
+          <label>
+            {t('editare.sculptura.inaltime')}
+            <input type="text" inputMode="decimal" value={campuri.inaltime} data-camp="sculptura-inaltime" onChange={(e) => { scrie({ inaltime: e.target.value }); }} />
+          </label>
+        )}
+        <label>
+          {t('editare.sculptura.cadere')}
+          <select value={campuri.cadere} data-camp="sculptura-cadere" onChange={(e) => { scrie({ cadere: e.target.value as Cadere }); }}>
+            <option value="neteda">{t('editare.sculptura.cadere.neteda')}</option>
+            <option value="sferica">{t('editare.sculptura.cadere.sferica')}</option>
+            <option value="liniara">{t('editare.sculptura.cadere.liniara')}</option>
+            <option value="plata">{t('editare.sculptura.cadere.plata')}</option>
+          </select>
+        </label>
+        {campuri.fel === 'sterge' && (
+          <label>
+            {t('editare.sculptura.spre')}
+            <select value={campuri.spre} data-camp="sculptura-spre" onChange={(e) => { scrie({ spre: e.target.value as TintaStergere }); }}>
+              <option value="dedesubt">{t('editare.sculptura.spre.dedesubt')}</option>
+              <option value="zero">{t('editare.sculptura.spre.zero')}</option>
+            </select>
+          </label>
+        )}
+        {tintaStrat?.reteta && <span className="nota" data-testid="sculptura-copt">{t('editare.sculptura.copt', { nume: numeStrat(tintaStrat) })}</span>}
+        <span className="nota" data-testid="sculptura-ajutor">{t('editare.sculptura.ajutor')}</span>
+        <span className={greseala ? 'motiv-urechi' : 'nota'} role="status" data-testid="sculptura-stare" data-stare={stare.fel}>{text}</span>
+        <button type="button" className="principal" data-buton="sculptura-gata" onClick={onIesi}>{t('editare.sculptura.gata')}</button>
+      </div>
+    </div>
+  );
+}

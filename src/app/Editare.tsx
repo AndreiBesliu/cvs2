@@ -69,6 +69,7 @@ import { cutieVie } from './distanteViiCalcul.ts';
 import { descriere } from './descriereElement.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta, taieturiFoaie } from '../model/lume.ts';
 import type { CerereBagheta } from './ModBagheta.tsx';
+import type { CerereSculptura, ReliefSculptat } from './ModSculptura.tsx';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
 import { useSetariCote } from './setariCote.ts';
@@ -280,6 +281,10 @@ const RaportareNoua = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((
 /** Numele evenimentului: același în `ConturReliefPanou.tsx` (proba `conturRelief.piesa.test.ts` le compară). */
 const EVENIMENT_BAGHETA = 'cncvs2-bagheta';
 const ModBagheta = lazy(() => import('./ModBagheta.tsx').then(cuMesaje).then((m) => ({ default: m.ModBagheta }), () => ({ default: () => null })));
+// Sculptura pe relief (ADR 0381, felia 22.A↑c): modul pânzei, adus la prima folosire, pornit din panou (evenimentul
+// `cncvs2-sculptura`, același în `PanouProprietati.tsx`; proba `relief.sculptura.mod.test.ts` le compară).
+const EVENIMENT_SCULPTURA = 'cncvs2-sculptura';
+const ModSculptura = lazy(() => import('./ModSculptura.tsx').then(cuMesaje).then((m) => ({ default: m.ModSculptura }), () => ({ default: () => null })));
 const RaportarileMele = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.RaportarileMele }), () => ({ default: ContNeincarcat })));
 
 /**
@@ -370,7 +375,7 @@ function scrieLocal(cheie: string, valoare: string): void {
 const inCalcul: StareChenar = { fel: 'calcul' };
 /** Calculul chenarului (ADR 0187, felia 10.8↑b): în curs, gata (pe documentul de atunci), sau căzut. */
 type StareChenar = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly doc: Document; readonly rez: RezultatChenarSelectie | RezultatGuillocheSelectie } | { readonly fel: 'eroare' };
-type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
+type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'instantaEditata' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
 const TOLERANTA_CLIC_PX = 4;
@@ -618,7 +623,25 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     return () => { window.removeEventListener(EVENIMENT_BAGHETA, porneste); };
   }, []);
   useEffect(() => { setBagheta(null); }, [idFoaie]);
-  const activ = p.activ !== false && bagheta === null;
+  // Sculptura pe relief (felia 22.A↑c): la fel, din panou, printr-un eveniment al ferestrei; cât ține, editorul e oprit.
+  const [sculptura, setSculptura] = useState<CerereSculptura | null>(null);
+  useEffect(() => {
+    const porneste = (e: Event): void => {
+      const d = (e as CustomEvent<unknown>).detail;
+      if (typeof d !== 'object' || d === null) return;
+      const { instanta, nod } = d as Record<string, unknown>;
+      if (typeof instanta === 'string' && typeof nod === 'string') { setBagheta(null); setSculptura({ instanta, nod }); }
+    };
+    window.addEventListener(EVENIMENT_SCULPTURA, porneste);
+    return () => { window.removeEventListener(EVENIMENT_SCULPTURA, porneste); };
+  }, []);
+  useEffect(() => { setSculptura(null); }, [idFoaie, vedere3d]);
+  const reliefSculptat = useMemo((): ReliefSculptat | null => {
+    if (!sculptura) return null;
+    const e = elementeFoaie(docFoaie, 0).find((x) => x.instanta === sculptura.instanta && x.nod === sculptura.nod);
+    return e && e.forma.tip === 'relief' ? { forma: e.forma, matrice: e.matrice } : null;
+  }, [sculptura, docFoaie]);
+  const activ = p.activ !== false && bagheta === null && sculptura === null;
   const activRef = useRef(activ);
   activRef.current = activ;
   const acoperitaRef = useRef(p.usaAcoperita ?? 'vedere.masina');
@@ -2064,6 +2087,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <ModBagheta cerere={bagheta} doc={doc} idFoaie={idFoaie} vedere={vedere} zona={p.zona} marime={marime}
             pePlansa={elementeFoaie(doarFoaia(doc, idFoaie), 0).some((e) => e.instanta === bagheta.instanta && e.nod === bagheta.nod && e.forma.tip === 'relief')}
             onPune={(forme) => ruleaza('foaie.contur-relief', { formeNoi: () => forme })} onIesi={() => { setBagheta(null); }} />
+        </Suspense>
+      )}
+      {sculptura && p.activ !== false && (
+        <Suspense fallback={null}>
+          <ModSculptura cerere={sculptura} relief={reliefSculptat} vedere={vedere} zona={p.zona} marime={marime}
+            onAplica={(f) => ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => sculptura.nod, instantaEditata: () => sculptura.instanta })}
+            onIesi={() => { setSculptura(null); }} />
         </Suspense>
       )}
       {/* Piesele puse de mai multe ori (ADR 0210 §2), la mijlocul zonei libere a pânzei: banda violet (o schimbare a piesei

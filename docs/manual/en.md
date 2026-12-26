@@ -1434,6 +1434,19 @@ takes the area connected to the clicked point, within ± the tolerance of the he
 also as a new piece with no operations; the mode stays, for other areas. A click outside the relief is refused; **Done** or
 Escape leave.
 
+**Sculpt…:** also in the **Relief** section, starts a canvas mode, with its band at the top, in which you drag a brush over
+the relief. The **Brush** is one of five: **Add** raises the relief by the **Height** (mm), **Remove** lowers it, **Smooth**
+brings it closer to the average around it (a step becomes a slope), **Erase** takes it back **towards the layer below** (what
+showed under the chosen layer) or **towards zero**, and **Smudge** drags the relief along with the brush, like a finger
+through clay. The **Radius** (mm on the sheet) is the size of the brush, the **Strength** (%) how much of the effect one
+stroke puts in, and the **Falloff** (**Smooth**, **Spherical**, **Linear**, **Flat**) how the effect weakens towards the edge.
+A stroke puts the brush once on each cell, however many times you pass over it: for more, another stroke. The **Layer** is
+the top one by default, or any other, or **New sculpting layer** (a “Sculpting” layer that adds, on top: the layer below
+stays untouched). The stroke shows on the sheet while you drag, and when you release the button it goes into the relief as
+**one undo step** (Ctrl+Z); the history keeps only the changed tiles. A layer made from a shape, once sculpted, loses its
+recipe (it is baked), and the band says so beforehand. With the mode on, `[` and `]` shrink and grow the radius, holding the
+space bar moves the sheet, and **Done** or Escape leave. What is cut follows the sculpted relief, as on any layer.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window
@@ -3904,6 +3917,7 @@ it, and the app’s interface stays the same.
 | `Shift+H`, `Shift+V` | Flip horizontally, Flip vertically |
 | the arrow keys | move the selection 1 mm (Shift: 10 mm, Alt: 0.1 mm); in the 3D view, rotate the sheet |
 | `Alt+←`, `Alt+→` (in the Text tool's text) | the space between selected letters, 0.1 mm tighter / looser |
+| `[`, `]` (in the relief's Sculpt mode) | the brush radius, a tenth smaller / larger |
 | `Shift` + click, `Shift` + drag | add to the selection (on a click, a shape already chosen leaves it) |
 | `Shift+L` | turns snapping on or off, also while dragging |
 | `Alt`, while dragging a shape, a guide or a node (and with Pen) | inverts snapping |

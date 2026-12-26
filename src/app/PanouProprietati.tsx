@@ -54,6 +54,9 @@ import { ConturReliefPanou } from './ConturReliefPanou.tsx';
 import { MasuraReliefPanou } from './MasuraReliefPanou.tsx';
 import { ExportPlasaRelief } from './ExportPlasaRelief.tsx';
 
+/** Sculptura pe relief (felia 22.A↑c): numele evenimentului, același în `Editare.tsx` (proba `relief.sculptura.mod.test.ts`). */
+const EVENIMENT_SCULPTURA = 'cncvs2-sculptura';
+
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
 // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): adusă la primul clic, cu partea pură a feliilor și câmpul elementului.
@@ -931,6 +934,17 @@ export function PanouProprietati({
               <OperatiiRelief key={`${cheie}/${id}/op`} cheie={`${cheie}/${id}`} doc={doc} idFoaie={foaie?.id} instanta={instanta.id} nod={id} forma={f}
                 dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formeRelief.current.get(`${cheie}/${id}`)}
                 onAplica={(nou) => onStraturi(nou, id)} />
+            )}
+            {/* Sculptura (ADR 0381, felia 22.A↑c): pensulele pe un strat, trase pe planșă; modul îl pornește editarea, la evenimentul
+                ferestrei (panoul și editarea nu se importă; numele, același în `Editare.tsx`). */}
+            {onStraturi && instanta && (
+              <>
+                <button type="button" data-buton="relief-sculptura" disabled={doarCitire} {...(oprit ? { title: oprit } : {})}
+                  onClick={() => { window.dispatchEvent(new CustomEvent(EVENIMENT_SCULPTURA, { detail: { instanta: instanta.id, nod: id } })); }}>
+                  {t('prop.relief.sculptura')}
+                </button>
+                <p className="prop-nota-piesa" data-testid="prop-relief-sculptura-nota">{t('prop.relief.sculptura.nota')}</p>
+              </>
             )}
             {/* Relieful ca imagine pe 16 biți (ADR 0322): adus la primul clic; cu straturile lipsă din browser, oprit. */}
             <button type="button" data-buton="relief-png" disabled={!d || (png?.cheie === `${cheie}/${id}` && png.stare === 'lucru')}
