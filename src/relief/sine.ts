@@ -119,6 +119,17 @@ function inversa(qx: number, qy: number, Bx: number, By: number, Cx: number, Cy:
 }
 
 /**
+ * Marja intervalului de celule al unui patrulater, în celule, relativă la mărimea coordonatei (z = x / c, cel mult câteva mii
+ * pe un relief): ~1e-9 · |z|, cu mult peste rotunjirea dublelor (2⁻⁵² · |z|), cu mult sub o celulă. Cu ea, o celulă cu centrul
+ * chiar pe secțiunea comună a două patrulatere vecine (pe care le socotesc din capete opuse, cu rotunjiri diferite) nu scapă din
+ * amândouă, iar una chiar pe marginea benzii (pe o șină, pe prima sau pe ultima secțiune) intră oricare ar fi rotunjirea
+ * împărțirii (21.E↑-2). Doar lărgește intervalul: celula o primește sau o refuză tot inversa, după (t, w).
+ */
+const MARJA = 1e-9;
+const deLa = (z: number): number => Math.ceil(z - MARJA * (1 + Math.abs(z)));
+const panaLa = (z: number): number => Math.floor(z + MARJA * (1 + Math.abs(z)));
+
+/**
  * Valorile pe grilă (golul NaN): `s1`, `s2`, deja în grilă (la scara foii); `z` face din h înălțimea stratului (startul, scara,
  * limita). Null dacă o șină n-are lungime.
  */
@@ -141,21 +152,23 @@ export function sine(
     const xs = [l0x, r0x, r1x, l1x], ys = [l0y, r0y, r1y, l1y];
     let ymin = Infinity, ymax = -Infinity;
     for (const y of ys) { if (y < ymin) ymin = y; if (y > ymax) ymax = y; }
-    const j0 = Math.max(0, Math.ceil(ymin / c - 0.5)), j1 = Math.min(ny - 1, Math.floor(ymax / c - 0.5));
+    const j0 = Math.max(0, deLa(ymin / c - 0.5)), j1 = Math.min(ny - 1, panaLa(ymax / c - 0.5));
     for (let j = j0; j <= j1; j++) {
       const y = (j + 0.5) * c;
-      // Intervalul pe X al patrulaterului pe rândul y: tăieturile laturilor (și laturile pe rând).
+      // Intervalul pe X al patrulaterului pe rândul y: tăieturile laturilor (și laturile pe rând), cu aceeași marjă pe Y (un rând
+      // chiar pe o șină orizontală, cu centrul socotit cu un ulp deasupra ei, o atinge).
+      const ey = MARJA * (1 + Math.abs(y / c)) * c;
       let xmin = Infinity, xmax = -Infinity;
       for (let e = 0; e < 4; e++) {
         const ax = xs[e]!, ay = ys[e]!, bx = xs[(e + 1) % 4]!, by = ys[(e + 1) % 4]!;
-        if (ay === by) { if (ay === y) { if (ax < xmin) xmin = ax; if (ax > xmax) xmax = ax; if (bx < xmin) xmin = bx; if (bx > xmax) xmax = bx; } continue; }
-        if ((y < ay && y < by) || (y > ay && y > by)) continue;
-        const x = ax + ((y - ay) * (bx - ax)) / (by - ay);
+        if ((y < ay - ey && y < by - ey) || (y > ay + ey && y > by + ey)) continue;
+        if (ay === by) { if (ax < xmin) xmin = ax; if (ax > xmax) xmax = ax; if (bx < xmin) xmin = bx; if (bx > xmax) xmax = bx; continue; }
+        const f = (y - ay) / (by - ay), x = ax + (f < 0 ? 0 : f > 1 ? 1 : f) * (bx - ax);
         if (x < xmin) xmin = x;
         if (x > xmax) xmax = x;
       }
       if (!(xmin <= xmax)) continue;
-      const i0 = Math.max(0, Math.ceil(xmin / c - 0.5)), i1 = Math.min(nx - 1, Math.floor(xmax / c - 0.5));
+      const i0 = Math.max(0, deLa(xmin / c - 0.5)), i1 = Math.min(nx - 1, panaLa(xmax / c - 0.5));
       for (let i = i0; i <= i1; i++) {
         const tw = inversa((i + 0.5) * c - l0x, y - l0y, Bx, By, Cx, Cy, Dx, Dy);
         if (!tw) continue;

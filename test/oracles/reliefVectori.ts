@@ -5,13 +5,18 @@
  * hârtie, h(u) pe [0, W].
  *
  * Contractul, scris din nou aici:
- * - **Extrudarea:** s = distanța semnată la cale, + la stânga căii (privind în sensul ei); la o cale închisă, + înăuntru
- *   (par-impar). u = W/2 − s (centrat), s (la stânga), −s (la dreapta); h(u) pe [0, W], altfel gol.
- *   - „rotunjite”: s = distanța la cel mai apropiat punct al căii, cu partea lui (la un vârf, partea după suma produselor
- *     vectoriale ale celor două tangente);
- *   - „în colț”: banda fiecărei laturi, între bisectoarele de la capetele ei (la capătul unei căi deschise, perpendiculara),
- *     cu distanța la dreapta laturii; câștigă cea mai mică dintre benzile care cuprind punctul;
- *   - capetele „drepte”: în spatele începutului și dincolo de capăt, gol.
+ * - **Extrudarea** (§2, cu precizarea din 26.12): stratul e unirea benzilor părților căii. Părțile, fiecare cu domeniul și
+ *   distanța ei:
+ *   - **latura:** punctele al căror picior pe segment cade pe el (proiecția între capete); distanța la segment;
+ *   - **vârful dintre două laturi**, „în colț” (cu t_in · t_out ≥ −(1 − 2 / 10²): lungimea colțului cel mult 10 lățimi):
+ *     unghiul din afară, dincolo de capătul laturii care intră și înaintea începutului celei care iese; distanța e cea mai
+ *     mare dintre distanțele la cele două tangente. „Rotunjit” sau peste limită: tot planul, distanța la vârf;
+ *   - **capătul unei căi deschise:** rotunjit, tot planul, distanța la capăt; drept, nimic.
+ *   Partea: la latură, după produsul vectorial cu tangenta; la vârf, după suma celor două produse; la capăt, cu tangenta lui;
+ *   la o cale închisă, + înăuntru (par-impar), oricare parte. s = ± distanța; u = W/2 − s (centrat), s (la stânga), −s (la
+ *   dreapta). O parte acoperă punctul când punctul e în domeniul ei și u e în [0, W]; dintre ele câștigă cea mai apropiată
+ *   (la egalitate, prima, în ordinea: laturile în ordine, fiecare cu latura, vârful de la capătul ei, apoi capătul de
+ *   început). Niciuna: gol.
  * - **Spin:** z = h(|p − O|) pentru |p − O| ≤ W, în sectorul [de, la] (grade, trigonometric, de la X), ori pe 360°.
  * - **Turn:** u = (p − O) · e, v = e × (p − O), r = h(u); z = √(r² − v²) pentru |v| ≤ r.
  */
@@ -48,63 +53,32 @@ export function inPoligonO(px: number, py: number, p: readonly PunctO[]): boolea
   return in_;
 }
 
-/** s „rotunjit”: cel mai apropiat punct al căii, prin forța brută; null în spatele unui capăt drept. */
-function sRotunjitO(px: number, py: number, c: CaleO, capete: ExtrudareO['capete']): number | null {
-  const ls = laturiO(c);
-  let best = Infinity, k = -1, t = 0;
-  ls.forEach((l, i) => {
-    const dx = l.bx - l.ax, dy = l.by - l.ay;
-    const q = Math.min(1, Math.max(0, ((px - l.ax) * dx + (py - l.ay) * dy) / (dx * dx + dy * dy)));
-    const d = Math.hypot(px - (l.ax + q * dx), py - (l.ay + q * dy));
-    if (d < best - 1e-12) { best = d; k = i; t = q; }
-  });
-  const l = ls[k]!;
-  if (c.inchisa) return inPoligonO(px, py, c.puncte) ? best : -best;
-  const fx = l.ax + t * (l.bx - l.ax), fy = l.ay + t * (l.by - l.ay), ex = px - fx, ey = py - fy;
-  if (t > 0 && t < 1) return Math.sign(cross(l.tx, l.ty, ex, ey)) * best;
-  const i = t === 0 ? k - 1 : k + 1;
-  if (i < 0 || i >= ls.length) {
-    const fata = ex * l.tx + ey * l.ty;
-    if (capete === 'drepte' && (t === 0 ? fata < 0 : fata > 0)) return null;
-    return (cross(l.tx, l.ty, ex, ey) >= 0 ? 1 : -1) * best;
-  }
-  const o = ls[i]!, s = cross(l.tx, l.ty, ex, ey) + cross(o.tx, o.ty, ex, ey);
-  return (s >= 0 ? 1 : -1) * best;
-}
+/** Limita colțului din ADR (§2): t_in · t_out ≥ −(1 − 2 / 10²), adică lungimea colțului cel mult 10 lățimi. */
+const COS_LIMITA_O = 1 - 2 / (10 * 10);
 
-/** s „în colț”: benzile laturilor, între bisectoarele capetelor; câștigă cea mai mică |s|; null în afara tuturor benzilor. */
-function sInColtO(px: number, py: number, c: CaleO): number | null {
-  const ls = laturiO(c), n = ls.length;
-  // Normala bisectoarei la începutul laturii i: t_{i−1} + t_i (la începutul unei căi deschise, t_0).
-  const m = (i: number): PunctO => {
-    const l = ls[i]!;
-    if (!c.inchisa && i === 0) return [l.tx, l.ty];
-    const p = ls[(i - 1 + n) % n]!;
-    return [p.tx + l.tx, p.ty + l.ty];
-  };
-  const mCapat = (i: number): PunctO => {
-    const l = ls[i]!;
-    if (!c.inchisa && i === n - 1) return [l.tx, l.ty];
-    const q = ls[(i + 1) % n]!;
-    return [l.tx + q.tx, l.ty + q.ty];
-  };
-  let best: number | null = null;
-  ls.forEach((l, i) => {
-    const [ax, ay] = m(i), [bx, by] = mCapat(i);
-    if ((px - l.ax) * ax + (py - l.ay) * ay < 0 || (px - l.bx) * bx + (py - l.by) * by > 0) return;
-    const s = cross(l.tx, l.ty, px - l.ax, py - l.ay);
-    if (best === null || Math.abs(s) < Math.abs(best)) best = s;
-  });
-  if (best === null || !c.inchisa) return best;
-  return inPoligonO(px, py, c.puncte) ? Math.abs(best) : -Math.abs(best);
-}
-
-/** h al extrudării în punct (înaintea startului, scării și limitei); NaN = gol. */
+/** h al extrudării în punct (înaintea startului, scării și limitei); NaN = gol. Forța brută peste toate părțile căii. */
 export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, o: ExtrudareO): number {
-  const s = o.colturi === 'rotunjite' ? sRotunjitO(px, py, c, o.capete) : sInColtO(px, py, c);
-  if (s === null) return NaN;
-  const W = p.latime, u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? s : -s;
-  return u >= 0 && u <= W ? p.h(u) : NaN;
+  const ls = laturiO(c), n = ls.length, W = p.latime, inauntru = c.inchisa ? inPoligonO(px, py, c.puncte) : false;
+  let best = Infinity, h = NaN;
+  const parte = (d: number, latura: number): void => {
+    const s = c.inchisa ? (inauntru ? d : -d) : latura * d;
+    const u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? s : -s;
+    if (u >= 0 && u <= W && d < best) { best = d; h = p.h(u); }
+  };
+  const semn = (v: number): number => (v >= 0 ? 1 : -1);
+  ls.forEach((l, i) => {
+    const dx = l.bx - l.ax, dy = l.by - l.ay, t = ((px - l.ax) * dx + (py - l.ay) * dy) / (dx * dx + dy * dy);
+    if (t >= 0 && t <= 1) { const cr = cross(l.tx, l.ty, px - l.ax, py - l.ay); parte(Math.abs(cr), semn(cr)); }
+    const ex = px - l.bx, ey = py - l.by;
+    if (c.inchisa || i < n - 1) {
+      const q = ls[(i + 1) % n]!, ci = cross(l.tx, l.ty, ex, ey), co = cross(q.tx, q.ty, ex, ey);
+      if (o.colturi === 'ascutite' && l.tx * q.tx + l.ty * q.ty >= -COS_LIMITA_O) {
+        if (ex * l.tx + ey * l.ty >= 0 && ex * q.tx + ey * q.ty <= 0) parte(Math.max(Math.abs(ci), Math.abs(co)), semn(ci + co));
+      } else parte(Math.hypot(ex, ey), semn(ci + co));
+    } else if (o.capete === 'rotunjite') parte(Math.hypot(ex, ey), semn(cross(l.tx, l.ty, ex, ey)));
+    if (!c.inchisa && i === 0 && o.capete === 'rotunjite') parte(Math.hypot(px - l.ax, py - l.ay), semn(cross(l.tx, l.ty, px - l.ax, py - l.ay)));
+  });
+  return h;
 }
 
 /** h al Spin-ului în punct, în jurul lui O; sectorul [de, la] (grade, trigonometric, de la X) sau pe 360°. */

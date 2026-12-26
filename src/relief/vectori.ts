@@ -6,8 +6,9 @@
  *   căii (pe foaie, privind în sensul ei) sau, la o cale închisă, înăuntrul ei (par-impar, ca stratul din formă). Așezarea dă
  *   u: centrat u = W/2 − s, la stânga u = s, la dreapta u = −s. Colțurile: „în colț” (pe partea din afară, distanța la tangenta
  *   laturii pe a cărei parte a bisectoarei cade punctul, adică cea mai mare dintre cele două: o ramă îmbinată pe bisectoare;
- *   peste limita colțului, rotunjit) sau „rotunjite” (distanța la
- *   vârf). Capetele unei căi deschise: „drepte” (gol în spatele capătului) sau „rotunjite”.
+ *   peste limita colțului, rotunjit) sau „rotunjite” (distanța la vârf). Capetele unei căi deschise: „drepte” (nimic în
+ *   spatele capătului) sau „rotunjite”. Stratul e unirea benzilor părților căii (laturile, vârfurile, capetele): dintre
+ *   părțile care acoperă celula câștigă cea mai apropiată (precizarea din 26.12).
  * - **Spin** (§3): profilul rotit în jurul axei verticale prin originea lui (capătul din stânga al bazei): z = h(r), pe 360° sau
  *   într-un sector (de la X-ul foii, în sens trigonometric).
  * - **Turn** (§4): forma strunjită culcată, cu axa pe baza profilului: z = √(r(u)² − v²).
@@ -162,21 +163,6 @@ function distanta(l: Latura, px: number, py: number): number {
   return Math.sqrt(ex * ex + ey * ey);
 }
 
-/** Piciorul pe latură: distanța, unde cade (−1 înăuntru, 0 la început, 1 la capăt) și, înăuntru, partea (+1 la stânga). */
-function picior(l: Latura, px: number, py: number): { readonly d: number; readonly unde: -1 | 0 | 1; readonly latura: number } {
-  if (l.arc) {
-    const vx = px - l.cx, vy = py - l.cy, rho = Math.sqrt(vx * vx + vy * vy), sg = l.trig ? 1 : -1;
-    if (rho === 0 || peArc(l, vx, vy)) return { d: rho === 0 ? l.r : Math.abs(rho - l.r), unde: -1, latura: sg * (l.r - rho) >= 0 ? 1 : -1 };
-    const ax = px - l.ax, ay = py - l.ay, bx = px - l.bx, by = py - l.by, da = ax * ax + ay * ay, db = bx * bx + by * by;
-    return da <= db ? { d: Math.sqrt(da), unde: 0, latura: 1 } : { d: Math.sqrt(db), unde: 1, latura: 1 };
-  }
-  const dx = l.bx - l.ax, dy = l.by - l.ay, l2 = dx * dx + dy * dy, t = ((px - l.ax) * dx + (py - l.ay) * dy) / l2;
-  if (t <= 0) { const ex = px - l.ax, ey = py - l.ay; return { d: Math.sqrt(ex * ex + ey * ey), unde: 0, latura: 1 }; }
-  if (t >= 1) { const ex = px - l.bx, ey = py - l.by; return { d: Math.sqrt(ex * ex + ey * ey), unde: 1, latura: 1 }; }
-  const ex = px - (l.ax + t * dx), ey = py - (l.ay + t * dy);
-  return { d: Math.sqrt(ex * ex + ey * ey), unde: -1, latura: l.tx * ey - l.ty * ex >= 0 ? 1 : -1 };
-}
-
 /** Tangenta (unitară, în sensul căii) la începutul (`capat` = false) sau la capătul laturii. */
 function tangenta(l: Latura, capat: boolean): readonly [number, number] {
   if (!l.arc) return [l.tx, l.ty];
@@ -184,43 +170,32 @@ function tangenta(l: Latura, capat: boolean): readonly [number, number] {
   return [(-sg * y) / l.r, (sg * x) / l.r];
 }
 
-/** Cel mai mic bloc al arborelui (celule pe latură), sub care distanța se caută pe celule. */
+/** Cel mai mic bloc al arborelui (celule pe latură), sub care laturile se judecă pe celule. */
 const BLOC_MIC = 8;
 
 /**
- * Pentru fiecare celulă la cel mult `raza` de cale, cea mai apropiată latură (indicele, ori −1 mai departe), cu un arbore de
- * candidați pe blocuri, ca la stratul din formă: dintr-un bloc cu centrul o și jumătatea diagonalei h, cea mai apropiată latură
- * a oricărui punct are d(o) ≤ min d(o) + 2h; un bloc cu min d(o) − h > raza e tot departe.
+ * Pentru fiecare bloc mic de celule, laturile care pot ajunge la `raza` de vreo celulă a lui (`frunza(i0, i1, j0, j1, laturi)`),
+ * cu un arbore de blocuri, ca la stratul din formă: dintr-un bloc cu centrul o și jumătatea diagonalei h, o latură cu
+ * d(o) > raza + h e departe de toate celulele lui; un bloc fără nicio latură aproape e sărit.
  */
-function celeMaiApropiate(g: GrilaForma, ls: readonly Latura[], raza: number): Int32Array {
-  const { nx, ny, celula: c } = g, out = new Int32Array(nx * ny).fill(-1);
+function peBlocuri(
+  g: GrilaForma, ls: readonly Latura[], raza: number, frunza: (i0: number, i1: number, j0: number, j1: number, laturi: Int32Array) => void,
+): void {
+  const { nx, ny, celula: c } = g;
   const toti = new Int32Array(ls.length);
   for (let k = 0; k < ls.length; k++) toti[k] = k;
   const bloc = (i0: number, i1: number, j0: number, j1: number, cand: Int32Array): void => {
     const ox = ((i0 + i1) / 2) * c, oy = ((j0 + j1) / 2) * c, hx = ((i1 - i0 - 1) / 2) * c, hy = ((j1 - j0 - 1) / 2) * c;
     const h = Math.sqrt(hx * hx + hy * hy);
     const dc = new Float64Array(cand.length);
-    let min = Infinity;
-    for (let k = 0; k < cand.length; k++) { const v = distanta(ls[cand[k]!]!, ox, oy); dc[k] = v; if (v < min) min = v; }
-    const rez = 1e-9 * (1 + min + h);
-    if (min - h - rez > raza) return;
-    const prag = min + 2 * h + rez;
+    for (let k = 0; k < cand.length; k++) dc[k] = distanta(ls[cand[k]!]!, ox, oy);
+    const prag = raza + h + 1e-9 * (1 + raza + h);
     let n = 0;
     for (let k = 0; k < cand.length; k++) if (dc[k]! <= prag) n++;
+    if (n === 0) return;
     const rest = new Int32Array(n);
     for (let k = 0, q = 0; k < cand.length; k++) if (dc[k]! <= prag) rest[q++] = cand[k]!;
-    if ((i1 - i0 <= BLOC_MIC && j1 - j0 <= BLOC_MIC) || rest.length <= 2) {
-      for (let j = j0; j < j1; j++) {
-        const y = (j + 0.5) * c;
-        for (let i = i0; i < i1; i++) {
-          const x = (i + 0.5) * c;
-          let v = Infinity, best = -1;
-          for (let k = 0; k < rest.length; k++) { const w = distanta(ls[rest[k]!]!, x, y); if (w < v) { v = w; best = rest[k]!; } }
-          if (v <= raza) out[j * nx + i] = best;
-        }
-      }
-      return;
-    }
+    if ((i1 - i0 <= BLOC_MIC && j1 - j0 <= BLOC_MIC) || rest.length <= 2) { frunza(i0, i1, j0, j1, rest); return; }
     const im = (i0 + i1) >> 1, jm = (j0 + j1) >> 1;
     if (i1 - i0 > 1 && j1 - j0 > 1) {
       bloc(i0, im, j0, jm, rest); bloc(im, i1, j0, jm, rest); bloc(i0, im, jm, j1, rest); bloc(im, i1, jm, j1, rest);
@@ -231,7 +206,6 @@ function celeMaiApropiate(g: GrilaForma, ls: readonly Latura[], raza: number): I
     }
   };
   if (ls.length > 0) bloc(0, nx, 0, ny, toti);
-  return out;
 }
 
 /** z din h, cu startul, scara și limita; golul rămâne gol. */
@@ -244,53 +218,75 @@ function inaltime(o: InaltimeVectori, h: number): number {
 /**
  * Extrudarea (§2): `cale` e deja în grilă (la scara foii); `oglinda`: G întoarce foaia, deci stânga căii pe foaie e dreapta ei
  * în grilă (doar la o cale deschisă: la una închisă, s urmează regiunea).
+ *
+ * Stratul e unirea benzilor părților căii (§2, precizarea din 26.12): fiecare latură (punctele al căror picior cade pe ea, cu
+ * distanța la ea), fiecare vârf dintre două laturi (în colț: unghiul din afară dintre perpendicularele laturilor, cu distanța
+ * cea mai mare dintre cele două tangente; rotunjit, ori peste limita colțului: tot planul, cu distanța la vârf) și fiecare
+ * capăt al unei căi deschise (rotunjit: tot planul, cu distanța la capăt; drept: nimic). O parte acoperă celula când celula e
+ * în domeniul ei și profilul ajunge acolo (u în [0, W]); dintre părțile care o acoperă, câștigă cea mai apropiată. Așa, un
+ * capăt drept sau o parte apropiată de partea cealaltă nu golesc o celulă pe care o acoperă altă parte.
  */
 function extrudare(
   g: GrilaForma, cale: Contur, p: ProfilGrafic, o: Extract<Vectori, { fel: 'extrudare' }>, oglinda: boolean,
 ): Float32Array {
-  const { nx, ny, celula: c } = g, n = nx * ny, valori = new Float32Array(n).fill(NaN);
+  const { nx, ny, celula: c } = g, valori = new Float32Array(nx * ny).fill(NaN);
   const ls = laturiCale(cale);
   if (ls.length === 0) return valori;
-  const W = p.latime, inchisa = cale.inchis;
+  const W = p.latime, inchisa = cale.inchis, nl = ls.length, inColt = o.colturi === 'ascutite', capRotund = o.capete === 'rotunjite';
   // Cât de departe de cale poate ajunge profilul (în colț, până la LIMITA_COLT ori, pe bisectoare).
-  const pana = o.asezare === 'mijloc' ? W / 2 : W, raza = o.colturi === 'ascutite' ? LIMITA_COLT * pana : pana;
-  const cel = celeMaiApropiate(g, ls, raza);
-  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = oglinda ? -1 : 1, nl = ls.length;
-  for (let j = 0; j < ny; j++) {
-    const y = (j + 0.5) * c;
-    for (let i = 0; i < nx; i++) {
-      const k = j * nx + i, li = cel[k]!;
-      if (li < 0) continue;
-      const x = (i + 0.5) * c, f = picior(ls[li]!, x, y);
-      let d = f.d, latura = f.latura;
-      if (f.unde !== -1) {
-        // Piciorul e un vârf: între două laturi (un colț) sau capătul unei căi deschise.
-        const vecin = f.unde === 0 ? li - 1 : li + 1, are = inchisa || (vecin >= 0 && vecin < nl);
-        const vx = f.unde === 0 ? ls[li]!.ax : ls[li]!.bx, vy = f.unde === 0 ? ls[li]!.ay : ls[li]!.by, ex = x - vx, ey = y - vy;
-        if (!are) {
-          const [tx, ty] = tangenta(ls[li]!, f.unde === 1);
-          const fata = ex * tx + ey * ty;
-          // Capătul drept: gol în spatele începutului și dincolo de capăt.
-          if (o.capete === 'drepte' && (f.unde === 0 ? fata < 0 : fata > 0)) continue;
-          latura = tx * ey - ty * ex >= 0 ? 1 : -1;
-        } else {
-          const lin = f.unde === 0 ? ls[(vecin + nl) % nl]! : ls[li]!, lout = f.unde === 0 ? ls[li]! : ls[vecin % nl]!;
-          const [ix, iy] = tangenta(lin, true), [ox, oy] = tangenta(lout, false);
-          const ci = ix * ey - iy * ex, co = ox * ey - oy * ex;
-          latura = ci + co >= 0 ? 1 : -1;
-          // În colț: pe partea din afară, bisectoarea împarte unghiul; punctul ține de latura a cărei dreaptă e mai departe
-          // (colțul ramei e un pătrat, nu un sfert de cerc), deci distanța e cea mai mare dintre cele două, cel mult |p − V|.
-          if (o.colturi === 'ascutite' && ix * ox + iy * oy >= -COS_LIMITA) {
-            const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co;
-            d = ai > ao ? ai : ao;
+  const pana = o.asezare === 'mijloc' ? W / 2 : W, raza = inColt ? LIMITA_COLT * pana : pana;
+  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = oglinda ? -1 : 1;
+  // Tangentele la capetele laturilor și, pentru fiecare vârf de la capătul laturii k, dacă se îmbină în colț (sub limită;
+  // la capătul unei căi deschise nu e vârf, deci nu se citește).
+  const tIn = ls.map((l) => tangenta(l, true)), tOut = ls.map((l) => tangenta(l, false));
+  const colt = ls.map((_, k) => {
+    if (!inColt) return false;
+    const [ix, iy] = tIn[k]!, [ox, oy] = tOut[(k + 1) % nl]!;
+    return ix * ox + iy * oy >= -COS_LIMITA;
+  });
+  peBlocuri(g, ls, raza, (i0, i1, j0, j1, rest) => {
+    for (let j = j0; j < j1; j++) {
+      const y = (j + 0.5) * c;
+      for (let i = i0; i < i1; i++) {
+        const x = (i + 0.5) * c, k = j * nx + i, inauntru = masca ? masca[k] === 1 : false;
+        let dMin = Infinity, hMin = NaN;
+        // O parte la distanța d, de partea `latura` (+1 la stânga căii): o ia dacă acoperă celula și e mai aproape.
+        const parte = (d: number, latura: number): void => {
+          if (!(d < dMin)) return;
+          const sd = masca ? (inauntru ? d : -d) : semn * latura * d;
+          const h = inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd);
+          if (h === h) { dMin = d; hMin = h; }
+        };
+        for (let q = 0; q < rest.length; q++) {
+          const li = rest[q]!, l = ls[li]!;
+          // Latura: piciorul pe ea.
+          if (l.arc) {
+            const vx = x - l.cx, vy = y - l.cy, rho = Math.sqrt(vx * vx + vy * vy), sg = l.trig ? 1 : -1;
+            if (rho === 0) parte(l.r, sg);
+            else if (peArc(l, vx, vy)) parte(rho > l.r ? rho - l.r : l.r - rho, sg * (l.r - rho) >= 0 ? 1 : -1);
+          } else {
+            const dx = l.bx - l.ax, dy = l.by - l.ay, t = ((x - l.ax) * dx + (y - l.ay) * dy) / (dx * dx + dy * dy);
+            if (t >= 0 && t <= 1) { const cr = l.tx * (y - l.ay) - l.ty * (x - l.ax); parte(cr < 0 ? -cr : cr, cr >= 0 ? 1 : -1); }
+          }
+          // Vârful de la capătul laturii (cu latura următoare) sau capătul căii deschise.
+          const ex = x - l.bx, ey = y - l.by, [ix, iy] = tIn[li]!;
+          if (inchisa || li < nl - 1) {
+            const [ox, oy] = tOut[(li + 1) % nl]!, ci = ix * ey - iy * ex, co = ox * ey - oy * ex, latura = ci + co >= 0 ? 1 : -1;
+            if (colt[li]) {
+              // În colț: doar în unghiul din afară (dincolo de capătul laturii, înaintea începutului celei următoare).
+              if (ex * ix + ey * iy >= 0 && ex * ox + ey * oy <= 0) { const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; parte(ai > ao ? ai : ao, latura); }
+            } else parte(Math.sqrt(ex * ex + ey * ey), latura);
+          } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex >= 0 ? 1 : -1);
+          // Capătul de început al căii deschise.
+          if (!inchisa && li === 0 && capRotund) {
+            const [sx, sy] = tOut[0]!, fx = x - l.ax, fy = y - l.ay;
+            parte(Math.sqrt(fx * fx + fy * fy), sx * fy - sy * fx >= 0 ? 1 : -1);
           }
         }
+        if (hMin === hMin) valori[k] = inaltime(o, hMin);
       }
-      const s = masca ? (masca[k] === 1 ? d : -d) : semn * latura * d;
-      const u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? s : -s;
-      valori[k] = inaltime(o, inaltimeProfil(p, u));
     }
-  }
+  });
   return valori;
 }
 
