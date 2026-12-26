@@ -51,7 +51,21 @@ o('T02', TF, 'if (W > LATURA_MAXIMA || H > LATURA_MAXIMA)', 'if (H > LATURA_MAXI
 o('T03', TF, 'if (W > LATURA_MAXIMA || H > LATURA_MAXIMA)', 'if (W > LATURA_MAXIMA)', 'tiff', 'înălțimea fără plafon')
 o('T04', TF, 'if (spp > ESANTIOANE_MAXIME)', 'if (spp > 65535)', 'tiff', 'eșantioane pe pixel fără plafon')
 o('T05', TF, 'if (tw > LATURA_MAXIMA || th > LATURA_MAXIMA)', 'if (false)', 'tiff', 'placa fără plafon de latură')
-o('T06', TF, 'if (th * pr > BUCATA_MAXIMA)', 'if (false)', 'tiff', 'banda de gigaocteți se alocă')
+o('T06', TF, 'if (rand > BUCATA_MAXIMA)', 'if (false)', 'tiff', 'rândul de benzi de gigaocteți se alocă')
+# 3.Bx-2 (recenzia): rândul întreg, o singură alocare, placa tăiată la imagine.
+o('T07', TF, 'const rand = planuri * peRand * Math.min(th, H) * pr;', 'const rand = Math.min(th, H) * pr;', 'tiff', 'doar o bucată judecată: planurile trec de 1 GB')
+o('T08', TF, 'const rand = planuri * peRand * Math.min(th, H) * pr;', 'const rand = planuri * peRand * th * pr;', 'tiff', 'placa înaltă pe o imagine mică e refuzată')
+o('T09', TF, '    if (done) return out;', '    if (done) return out.subarray(0, total);', 'tiff', 'bandă scurtă: a doua alocare de mărimea ei')
+o('T10', TF, 'ty * peRand + tx, randuri));', 'ty * peRand + tx, placi ? th : randuri));', 'tiff', 'placa întreagă desfăcută')
+o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);\n", '', 'woff',
+  'lungimea uriașă trece de rotunjire și alocă')
+o('W04', WF, '    declarat += Math.ceil(lungime / 4) * 4;', '    declarat += (lungime + 3) & ~3;', 'woff', 'rotunjirea pe 32 de biți (doar ea, paza de dinainte rămâne)')
+# 3.Bx-2: PDF.
+o('P05', PD, '      trepte++;\n      this.consuma(date.length);\n    }\n    if (trepte === 0) this.consuma(date.length);', '    }\n    this.consuma(date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
+o('P06', PD, '    if (this.decodati > PLAFON_DECODARE.total) throw', '    if (this.decodati > 8 * PLAFON_DECODARE.total) throw', 'pdf', 'totalul fișierului de 8 ori mai mare')
+PF = 'src/io/pdf.ts'
+o('P07', PF, "    if (gata !== null) w.doc.consuma(gata.length);\n", '', 'pdf', 'formele refolosite nu mai costă nimic')
+o('P08', PF, '    w.formeDecodate.set(f, date);\n', '', 'pdf', 'fiecare Do decodează din nou')
 # ── DXF ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('D01', DX, '  if (bloc.entitati.length === 0) return;\n', '', 'dxf', 'blocul gol cu 10^18 celule se parcurge')
 # ── Fontul compus ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -80,6 +94,16 @@ o('E19', EP, '    this.numara(c.subcai.length);\n    const subcai', '    const s
 o('E20', EP, '    const c = this.gs.cale;\n    this.numara(c.subcai.length);\n', '    const c = this.gs.cale;\n', 'eps', 'clip nu se numără')
 o('E21', EP, 'const OPERATII_MAXIME = 20_000_000;', 'const OPERATII_MAXIME = 40_000_000;', 'eps', 'plafonul lucrului dublu')
 o('E22', EP, '    this.operatii += cat;', '    this.operatii += 1;', 'eps', 'costul operațiilor mari nu se mai adună')
+# 3.Bx-2: literalele din proceduri și căutările adânci.
+o('E23', EP, '          this.numara();\n          this.pune(t);', '          this.pune(t);', 'eps', 'literalele din proceduri nu se numără')
+o('E24', EP, '        if (n - i > CAUTARE_GRATUITA) this.numara(n - i - CAUTARE_GRATUITA);\n', '', 'eps', 'căutarea adâncă, găsită, nu se numără')
+o('E25', EP, 'const CAUTARE_GRATUITA = 8;', 'const CAUTARE_GRATUITA = 100;', 'eps', 'toate căutările gratuite')
+# 3.Bx-2: bugetul capetelor.
+o('C08', CP, '            if (--ramase < 0) return null;\n', '', 'leg', 'fără buget: aranjamentul advers e pătratic')
+o('C09', CP, 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 }', 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 4_000 }', 'leg', 'buget de 100 de ori mai mare')
+o('C10', CP, 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 }', 'export const BUGET_CAPETE = { baza: 0, peCapat: 0 }', 'leg', 'fără buget deloc: nimic nu se mai leagă')
+o('C11', LG, '  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0, sarit: true };', '  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0 };', 'leg', 'sărit fără să o spună')
+o('C12', DX, "?? (n['legare-sarita']++, []);", "?? [];", 'leg', 'DXF: sărit fără avertisment')
 # ── ZIP ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('Z01', ZP, "    v.setUint16(la + 2, n.some((c) => c > 0x7f) ? 0x0800 : 0, true); // numele e UTF-8\n", '', 'zip', 'bitul UTF-8 nu se mai pune')
 o('Z02', ZP, "n.some((c) => c > 0x7f) ? 0x0800 : 0", 'true ? 0x0800 : 0', 'zip', 'bitul UTF-8 și la numele ASCII: alți octeți decât înainte')

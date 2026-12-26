@@ -59,8 +59,9 @@ o('T09', TI, "        const c = opt(es[s] ?? 0), m = opt(es[s + 1] ?? 0), yy = o
 o('T10', TI, '    if (fill === 2) d = d.map((b) => INVERS[b] ?? 0);\n', '', 'nuc', 'FillOrder 2 ignorat')
 o('T11', TI, '          else for (let x = 0; x < n; x++) es[(x0 + x) * spp + p] = t[x] ?? 0;',
   '          else for (let x = 0; x < n; x++) es[(x0 + x) * spp] = t[x] ?? 0;', 'nuc', 'ordinea planară 2: toate planurile în primul eșantion')
-o('T12', TI, '      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, placi ? th : randuri));',
-  '      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + tx * peRand + ty, placi ? th : randuri));', 'nuc',
+# T12, mutată în 3.Bx-2 (26.12): placa se desface doar cât ține imaginea.
+o('T12', TI, '      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, randuri));',
+  '      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + tx * peRand + ty, randuri));', 'nuc',
   'plăcile luate pe coloane')
 o('T13', TI, '    for (let j = 0; j < 4 * w; j++) { this.date[o + j] = Math.round((s[j] ?? 0) / kk); s[j] = 0; }',
   '    for (let j = 0; j < 4 * w; j++) { this.date[o + j] = Math.round((s[j] ?? 0) / k); s[j] = 0; }', 'nuc', 'reducerea: suma împărțită la k, nu la k²')
