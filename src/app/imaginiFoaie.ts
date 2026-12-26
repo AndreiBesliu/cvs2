@@ -10,7 +10,7 @@
  * nimic: o imagine scoasă se poate întoarce cu Ctrl+Z.
  */
 import type { Document } from '../model/document.ts';
-import { citesteVersiunile } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectVersiuni.ts';
 
 /** Opacitatea unei imagini puse pe foaie (ADR 0272 §4): estompată, sub desen. */
 export const OPACITATE_IMAGINE = 0.4;

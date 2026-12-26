@@ -24629,3 +24629,17 @@ propusă de fereastră trece cu freza propusă).
 decupate ale corpusului. Otrăvurile: `test/otravuri/28.9g-3.py`. Programul, octet cu octet. Pe drum, starea calculului lui
 28.9↑g-2 s-a mutat din `App.tsx` în fereastră (`ExportConectat`): pornirea creștea cu 149 B gzip, acum doar cu verdictul M2
 din registru (+65 B; cifra porții, 117,4 kB, neschimbată); ancorele lui `28.9g-2.py`, mutate.
+
+## 2026-12-26 — Felia 28.9↑g-4: pornirea, net zero (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după 28.9↑g-3: „Pornirea, net zero (28.9↑g-4, pe aceeași ramură). Nu accept nici cei 65 B,
+nici varianta ieftină cu comportament mai slab […] Păstrează verdictul M2 întreg și găsește cel puțin 65 B (mai bine ~150) de
+scos din pornire în altă parte, fără să schimbi comportamentul”.
+
+**Started:** 26.12, 17:50 UTC.
+
+**Completed:** 26.12, 19:35 UTC. Cu harta sursei a bucății de pornire: exporturile modulelor din pornire folosite doar de
+module la cerere. Mutate, neschimbate: `documentDinText`, `citesteVersiunile` (în `proiectVersiuni.ts`, ajuns în bucata
+`imaginiFoaie`) și `cresteCopia`, `DECALAJ_COPIE`, `istoricDin` (în `actiuniDocumentCalcul.ts`). Bucata de pornire 116 830 →
+116 504 B gzip (baza `92672917d`: 116 758); cu ușa și Atelierul 124,7 → 124,4. Încercată și lăsată: alegerea aranjamentului
+din fereastra Aspectul într-un modul al ei (−36 B, dar o bucată nouă în lista de preîncărcare).

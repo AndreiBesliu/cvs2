@@ -7,7 +7,7 @@
  * vreo versiune păstrată, pusă de cel puțin o zi, se șterge. Cele folosite se citesc din textul documentelor, fără ușă, deci
  * modulul nu depinde de schema documentului. În timpul lucrului nu se șterge nimic (Ctrl+Z poate aduce un model înapoi).
  */
-import { citesteVersiunile } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectVersiuni.ts';
 import { PASTRATA_CEL_PUTIN_MS } from './imaginiFoaie.ts';
 
 const BAZA = 'cncvs2-modele';

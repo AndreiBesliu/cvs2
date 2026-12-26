@@ -7,7 +7,7 @@
 import { versiuneDin } from '../../shared/versiune.ts';
 import { citesteCvs2, felFisier, LIMITE_CVS2, numeDinFisier, numeFisier, scrieCvs2, type MotivCvs2, type ResursaCvs2 } from './fisierCvs2.ts';
 import { citeste as citesteImaginea, pastreaza as pastreazaImaginea, surseDinTexte } from './imaginiFoaie.ts';
-import { documentDinText } from './proiectLocal.ts';
+import { documentDinText } from './proiectVersiuni.ts';
 import { citesteLista, proiectDinDocument, textVersiune, ultimaVersiune } from './proiecteBaza.ts';
 import type { ProiectListat } from './proiecteLista.ts';
 import { citesteRetea, modeleDinTexte, pastreazaRetea } from './modelStocare.ts';

@@ -800,3 +800,23 @@ sesiunea principală. Programul nu se schimbă: felia oprește mai devreme ce lu
 - **Otrăvurile:** `28.9g-3.py`. Regula marginii și propunerea, scrise și în ADR 0171 („Precizarea din 26.12”).
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; programul, octet cu octet (`dopDrept.ts` ia aceeași
   valoare din model); pornirea, neschimbată (codul stă în fereastra exportului, adusă la cerere).
+
+## Implementarea 28.9↑g-4 (26.12): pornirea, net zero
+
+Cerută de sesiunea principală după 28.9↑g-3: verdictul M2 rămâne întreg (+65 B gzip în pornire), iar în altă parte ies din
+pornire cel puțin atâția octeți, fără nicio schimbare de comportament. Două mutări de cod care stătea în pachetul de pornire
+doar fiindcă era în același modul cu ceva din pornire, deși îl folosesc doar module aduse la cerere:
+
+- **`documentDinText` și `citesteVersiunile`** ies din `src/app/proiectLocal.ts` (pornire) în `src/app/proiectVersiuni.ts`,
+  neschimbate; le folosesc doar curățarea imaginilor, a reliefurilor și a modelelor, fișierul `.cvs2` și proiectele din cont.
+  Ușa (`usaLaCerere`, `documentDin`) și baza (`deschideBaza`, `VERSIUNI`) rămân în `proiectLocal.ts`, doar exportate. Codul
+  mutat ajunge în bucata `imaginiFoaie`, pe care acele module o aduc deja: nicio bucată nouă, nicio cerere în plus.
+- **`cresteCopia`, `DECALAJ_COPIE` și `istoricDin`** ies din registrul documentului (`src/ui/actiuniDocument.ts`) în calculul
+  adus la cerere (`src/ui/actiuniDocumentCalcul.ts`), singurul care le folosea.
+
+Cifrele (bucata de pornire, gzip; cifrele porții): pe `92672917d`, 116 758 B, pornirea 117,4 kB, cu ușa 124,2, cu Clasicul
+124,6, cu Atelierul 124,7 / 125; pe `4124610f2` (g-3), 116 830 B, 117,4 / 124,3 / 124,7 / 124,7; după g-4, 116 504 B, 117,1 /
+123,9 / 124,4 / 124,4. Lista de preîncărcare, aceeași (aceleași 150 de nume). Proba: probele unitare ale proiectelor, ale
+imaginilor, ale reliefurilor și modelelor, ale acțiunilor documentului și ale clipboardului; e2e-urile Ctrl+D, clipboardului,
+pieselor legate, proiectelor (depozitul, fișierul `.cvs2`), imaginilor de pe foaie și modelelor 3D. Otrăvurile
+`15.Ca1.py` L08 și L09 (curățarea citește toate proiectele), mutate pe `proiectVersiuni.ts`.

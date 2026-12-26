@@ -8,7 +8,7 @@
  * rămasă, pusă de cel puțin o zi, la fel. În timpul lucrului nu se șterge nimic (Ctrl+Z poate aduce un relief înapoi).
  */
 import type { Document, Nod } from '../model/document.ts';
-import { citesteVersiunile } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectVersiuni.ts';
 import { PASTRATA_CEL_PUTIN_MS } from './imaginiFoaie.ts';
 
 const BAZA = 'cncvs2-relief';
