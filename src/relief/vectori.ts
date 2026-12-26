@@ -208,6 +208,9 @@ function peBlocuri(
   if (ls.length > 0) bloc(0, nx, 0, ny, toti);
 }
 
+/** Câte laturi a judecat extrudarea, pe câte celule (pentru proba costului: numărate, nu cronometrate); se adună la fiecare apel. */
+export const statisticaExtrudare = { laturi: 0, celule: 0 };
+
 /** z din h, cu startul, scara și limita; golul rămâne gol. */
 function inaltime(o: InaltimeVectori, h: number): number {
   if (h !== h) return NaN;
@@ -245,6 +248,8 @@ function extrudare(
     return ix * ox + iy * oy >= -COS_LIMITA;
   });
   peBlocuri(g, ls, raza, (i0, i1, j0, j1, rest) => {
+    statisticaExtrudare.celule += (i1 - i0) * (j1 - j0);
+    statisticaExtrudare.laturi += (i1 - i0) * (j1 - j0) * rest.length;
     for (let j = j0; j < j1; j++) {
       const y = (j + 0.5) * c;
       for (let i = i0; i < i1; i++) {
