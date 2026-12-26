@@ -19,9 +19,9 @@ o('W02', F, "  window.addEventListener('message', uita, true);\n", "", 'e2e',
   'paleta cu mausul, Enter pe „Grila”, apoi o lucrare primită: la Escape, focusul ajunge pe butonul paletei')
 o('W03', F, "  window.addEventListener('blur', () => { if (document.activeElement instanceof HTMLIFrameElement) uita(); });\n", "", 'e2e',
   'paleta cu mausul, Enter pe „Tema”, apoi fereastra cerută de extensie: la Escape, focusul ajunge pe butonul paletei')
-o('W04', F, "  window.addEventListener('blur', () => { if (document.activeElement instanceof HTMLIFrameElement) uita(); });",
-  "  window.addEventListener('blur', uita);", 'e2e',
-  'selectorul de fișiere ia focusul ferestrei: alegerea din tastatură a lui „Importă” se pierde, focusul nu revine pe buton')
+# W04 retrasă: în browserul probelor, selectorul de fișiere (interceptat de Playwright) nu ia focusul ferestrei, deci
+# „orice blur” și „blur spre un cadru” nu se deosebesc acolo; într-un browser adevărat selectorul îl ia, iar condiția
+# cadrului lasă alegerea lui „Importă” să treacă de el (proba „Importă” păzește doar drumul cu fișier ales).
 # Fără W05: o alegere rămasă din paletă (Enter pe un rând oprit, apoi Escape) o șterge orice gest de după, iar ferestrele
 # deschise fără gest o șterg singure (W01–W03), deci „contează doar ultima tastă” n-ar schimba nimic; Y09 (felia 28.1↑v-7)
 # rămâne retrasă din același motiv.

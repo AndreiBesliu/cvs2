@@ -926,6 +926,6 @@ el focusul ferestrei, dar nu e un cadru, deci alegerea lui „Importă” din ta
 Pornirea, neschimbată. Proba întâi: `tastatura.ferestre.spec.ts` (Enter pe „Grila”, apoi un SVG lăsat, în Insule, Atelier și
 Clasic; Ctrl+K, clic pe „Grila”, apoi un SVG lăsat; Enter pe „Importă” cu un fișier ales), `trenulet.desen.spec.ts` (Enter
 pe „Tema”, apoi fereastra cerută de Easy 3Draw), `primire.spec.ts` (Enter pe „Grila”, apoi o lucrare primită), roșii pe
-`f643dfb67` (afară de „Importă”, care păzește trecerea de selector). **Otrăvurile:** `test/otravuri/28.1v-9.py`, N9 / N9;
-Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8), rulate din nou. Y09 rămâne retrasă: fără ferestre care să ia alegerea fără gest,
+`f643dfb67` (afară de „Importă”, care păzește trecerea de selector). **Otrăvurile:** `test/otravuri/28.1v-9.py`, 3 / 3 (W04, „orice blur” în locul blurului spre un cadru, retrasă: selectorul de fișiere al probelor nu ia focusul ferestrei);
+Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8), rulate din nou, 4 / 4. Y09 rămâne retrasă: fără ferestre care să ia alegerea fără gest,
 „orice tastă” și „Enter” dau același lucru.
