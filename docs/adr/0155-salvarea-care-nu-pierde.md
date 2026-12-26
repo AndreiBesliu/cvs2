@@ -1,0 +1,33 @@
+# ADR 0155: Salvarea care nu pierde nimic (felia 3.Bv, din auditul din 21.12)
+
+**Starea:** acceptat pe 26.12.2026. Felia 3.Bv, a șasea din auditul din 21.12 (`docs/linii/audit-21-12.md`, secțiunea
+„Proiectele și salvarea” și îmbunătățirile despre coada salvărilor și curățarea de la pornire), la cuvântul owner-ului
+pentru „6. Salvarea”. **Continuă:** ADR 0042 și 0070 (ușa), ADR 0370 (proiectele, fișierul `.cvs2`), ADR 0371 (contul),
+ADR 0272, 0310 și 0350 (resursele ținute după amprentă). **Documentul:** nicio schemă nouă; ușa e mai strictă cu două
+lucruri (mai jos). **Mișcă mașina:** nu.
+
+## Deciziile
+
+1. **Fila cu muncă nesalvată întreabă înainte de închidere sau reîncărcare** (`beforeunload`): cât documentul de pe planșă
+   nu e cel confirmat în browser, inclusiv în fila care nu scrie („Am pornit unul nou”, fără memorie, conflict) și după o
+   salvare căzută. „Deschide” alt proiect și „Reîncarcă” (actualizarea) așteaptă salvarea și întreabă ce rămâne.
+2. **Coada salvărilor scrie doar documentul cel mai nou**, cu textul pieselor și al foilor ținut pe obiect (aceiași octeți
+   ca JSON-ul canonic).
+3. **Limitele `.cvs2` stau într-un singur loc** (`LIMITE_CVS2`), iar scrierea refuză ce cititorul n-ar primi. Octeții
+   unui fișier din arhivă ajung cât cea mai mare rețea de model (5 M de triunghiuri). Serverul contului primește mai
+   departe fișiere de cel mult 128 MB.
+4. **Resursele lipsă din browser nu se pierd pe tăcute:** salvarea în fișierul legat le ia din fișierul de dinainte, iar
+   ce lipsește și acolo se întreabă, ca la „Salvează în cont”.
+5. **Curățarea de la pornire se amână cât altă filă scrie un proiect** (are blocarea de scriitor) și ține resursele piesei
+   din clipboard: altfel, Ctrl+Z în cealaltă filă sau lipirea le-ar fi cerut după ce au plecat.
+6. **Ușa refuză un număr nefinit oriunde în document** (un `1e999` într-un câmp necunoscut devine `Infinity`, iar
+   JSON-ul canonic cădea apoi la fiecare salvare) și **`rev` cel mult 2⁵²**, ca `rev + 1` să rămână întreg sigur la
+   orice număr de comenzi. Aplicația nu ajunge niciodată acolo; un fișier scris de mână chiar la 2⁵² și editat ar fi
+   refuzat la redeschidere. Oracolul independent al documentului are aceeași regulă, cu cazurile pe hârtie
+   `CAZURI_0155`.
+
+## Ce nu s-a ales
+
+- Curățare pe baza unui registru al filelor (cine ce are în stiva de anulare): mai mult cod în pornire pentru un caz
+  rar; amânarea ajunge.
+- Refuzul `rev` la marginea lui `safeInteger`: `rev + 1` al primei comenzi ar fi deja nesigur.

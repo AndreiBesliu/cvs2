@@ -3446,6 +3446,10 @@ rămasă cum ai rotit-o. `Esc`, butonul 3D sau o unealtă de desen întorc la p�
 - Proiectul se **salvează singur**, în browserul ăsta (memoria locală), la fiecare schimbare; nu e nevoie de cont.
 - Deschis în **două file**, proiectul se scrie doar dintr-una; cealaltă îl arată, doar de citit, și o spune jos.
 - Dacă altă filă a salvat între timp, fila de aici se oprește din salvat și îți cere să reîncarci pagina.
+- **Muncă nesalvată.** Dacă închizi sau reîncarci fila cu modificări care nu au ajuns în memoria browserului, browserul
+  întreabă înainte: cât o salvare e pe drum, după una căzută, într-o filă care nu scrie (conflict, fără memorie) sau când
+  proiectul vechi nu s-a putut deschide și ai primit unul nou („Am pornit unul nou”, care nu se salvează). La o versiune
+  nouă, „Reîncarcă” așteaptă salvarea și întreabă dacă rămâne ceva nesalvat.
 - Aplicația merge și **fără rețea**, după prima încărcare (și manualul). La prima vizită, jos apare „Pregătesc lucrul offline”,
   cu procentul; când dispare, aplicația merge și fără rețea. Când apare o versiune nouă, jos apare întâi „Se descarcă versiunea
   nouă”, cu procentul, apoi „Versiune nouă gata”; se încarcă la clicul tău, nu în mijlocul lucrului.
@@ -3464,7 +3468,9 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   cu mai multe foi, și câte are proiectul. Desenul e cel de la ultima salvare (al proiectului deschis aici, cel de
   acum); un desen foarte mare se arată pe cutiile formelor. Un proiect nedeschis de când există desenul are locul gol.
 - **Deschide** trece fila pe proiectul ales: pagina se reîncarcă pe el, cu istoricul de anulare gol. Nu pierzi nimic:
-  fiecare schimbare e deja salvată. „Înapoi la el”, pe proiectul deschis aici, doar închide fereastra.
+  fiecare schimbare e deja salvată. Dacă ceva nu s-a putut salva (o salvare căzută, o filă care nu scrie), fereastra
+  întreabă întâi: **Deschide oricum** pleacă fără acele modificări, **Renunță** rămâne. „Înapoi la el”, pe proiectul
+  deschis aici, doar închide fereastra.
 - **În filă nouă** deschide proiectul în altă filă a browserului; fila de acum rămâne pe al ei. Două file pot lucra la
   două proiecte în același timp; același proiect, deschis în două file, se scrie doar dintr-una.
 - **Redenumește** schimbă numele (cel mult 80 de caractere). Dacă alt proiect îl poartă deja, numele primește „(2)”.
@@ -3479,7 +3485,8 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   amprenta lor, imaginile de pe foi, reliefurile și modelele 3D. Panoul spune mărimea în ambele feluri; cu **Fără
   imagini, reliefuri și modele 3D**, fișierul iese mic, dar pe alt calculator acelea vor lipsi. Proiectul rămâne și în
   browser: fișierul e o copie, de pus la păstrare sau de dus pe alt calculator. Fonturile tale și „Frezele mele” nu
-  intră în el (literele și frezele folosite sunt deja în document).
+  intră în el (literele și frezele folosite sunt deja în document). Dacă arhiva cu resurse ar ieși prea mare ca să
+  se mai poată deschide, panoul o spune și se salvează fără ele.
 - **Deschide un fișier…** aduce un fișier `.cvs2` în listă, ca proiect nou, cu imaginile, reliefurile și modelele 3D
   ale lui puse în browser; nu acoperă nimic (un nume deja folosit primește „(2)”). Un fișier care nu e un proiect, unul stricat sau
   unul salvat de o versiune mai nouă a aplicației e refuzat, cu motivul. Un `.cvs2` **lăsat pe planșă** deschide
@@ -3500,6 +3507,9 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   - Dacă fișierul **s-a schimbat pe disc** de la ultima salvare făcută de aici (alt program, alt calculator), `Ctrl+S`
     nu-l acoperă: întreabă. **Scrie peste** îl înlocuiește; ca să vezi întâi ce e în el, adu-l cu „Deschide un
     fișier…”. Un fișier șters de pe disc se scrie din nou.
+  - Dacă o imagine, un relief sau un model 3D al proiectului **lipsește din browser**, `Ctrl+S` și „Salvează în…” îl iau
+    din fișierul legat. Dacă nu e nici acolo, întreabă înainte de a scrie: **Salvează fără ele** scrie copia fără ce
+    lipsește, **Renunță** lasă fișierul cum era. La fel la „Salvează în cont”.
   - Pe un proiect nelegat, `Ctrl+S` deschide panoul „Salvează ca fișier…”. Copia unui proiect („Duplică”), o versiune
     veche deschisă alături și un document simplu (`.json`) nu sunt legate. În Firefox și Safari nu există legătura:
     fișierul se descarcă, ca înainte.

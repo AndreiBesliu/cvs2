@@ -3582,6 +3582,10 @@ sheet left as you rotated it. `Esc`, the 3D button or a drawing tool go back to 
 - The project **saves itself**, in this browser (local storage), on every change; no account is needed.
 - Open in **two tabs**, the project is written from only one; the other shows it, read only, and says so at the bottom.
 - If another tab saved in the meantime, this tab stops saving and asks you to reload the page.
+- **Unsaved work.** If you close or reload the tab with changes that have not reached the browser's storage, the browser
+  asks first: while a save is under way, after a failed one, in a tab that does not write (conflict, no storage) or when
+  the old project could not be opened and a new one was started (“A new project was started and it is not saved”). When a new
+  version is out, “Reload” waits for the save and asks if anything is still unsaved.
 - The app also works **offline** after the first load (the manual too). On the first visit, “Preparing offline use” appears at
   the bottom, with the percentage; once it is gone, the app works without a network too. When a new version is out, “Downloading
   the new version” appears first, with the percentage, then “New version ready”; it loads on your click, not in the middle of
@@ -3602,7 +3606,9 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   (for the project open here, the current one); a very large drawing is shown as the boxes of its shapes. A project not
   opened since the drawing exists has an empty place.
 - **Open** switches the tab to the chosen project: the page reloads on it, with an empty undo history. Nothing is lost:
-  every change is already saved. “Back to it”, on the project open here, only closes the window.
+  every change is already saved. If something could not be saved (a failed save, a tab that does not write), the window
+  asks first: **Open anyway** leaves without those changes, **Cancel** stays. “Back to it”, on the project open here,
+  only closes the window.
 - **In a new tab** opens the project in another browser tab; this tab stays on its own. Two tabs can work on two projects
   at the same time; the same project, open in two tabs, is written from only one.
 - **Rename** changes the name (at most 80 characters). If another project already has it, the name gets “(2)”.
@@ -3617,7 +3623,8 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   their fingerprints, the images on the sheets, the reliefs and the 3D models. The panel tells the size both ways; with
   **Without images, reliefs and 3D models**, the file comes out small, but on another computer those will be missing. The project also stays
   in the browser: the file is a copy, to keep safe or to take to another computer. Your fonts and “My tools” do not go
-  into it (the letters and the tools used are already in the document).
+  into it (the letters and the tools used are already in the document). If the archive with resources would be too big
+  to open again, the panel says so and it is saved without them.
 - **Open a file…** brings a `.cvs2` file into the list as a new project, with its images, reliefs and 3D models put into
   the browser; it overwrites nothing (a name already in use gets “(2)”). A file that is not a project, a damaged one or one
   saved by a newer version of the app is refused, with the reason. A `.cvs2` **dropped on the canvas** opens the window
@@ -3638,6 +3645,9 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   - If the file **has changed on disk** since the last save made from here (another program, another computer),
     `Ctrl+S` does not overwrite it: it asks. **Write over it** replaces it; to see first what is in it, bring it in with
     “Open a file…”. A file deleted from disk is written again.
+  - If an image, a relief or a 3D model of the project is **missing from the browser**, `Ctrl+S` and “Save to…” take it
+    from the linked file. If it is not there either, it asks before writing: **Save without them** writes the copy without
+    what is missing, **Cancel** leaves the file as it was. The same for “Save to account”.
   - On a project that is not linked, `Ctrl+S` opens the “Save as a file…” panel. The copy of a project (“Duplicate”),
     an old version opened alongside and a plain document (`.json`) are not linked. Firefox and Safari have no link: the
     file is downloaded, as before.

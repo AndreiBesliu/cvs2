@@ -24580,3 +24580,14 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+
+## 2026-12-26 — Felia 3.Bv: salvarea care nu pierde nimic (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, felia 6 din auditul din 21.12, „Salvarea care nu pierde nimic”, aprobată de owner pe
+26.12: fila întreabă la muncă nesalvată, limitele `.cvs2` dintr-un loc, ușa fără numere nefinite, resursele lipsă întrebate,
+curățarea cu alte file și clipboard, coada salvărilor doar cu ultimul document.
+
+**Started:** 26.12, 09:00.
+
+**Completed:** 26.12. Toate șase (ADR 0155). Ușa: oracolul independent are aceeași regulă. Pornirea cu ușa și cu Atelierul
+124,96 / 125 kB. Otrăvurile: `test/otravuri/3.Bv.py`.
