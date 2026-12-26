@@ -24694,3 +24694,16 @@ operatorii fără cost, `q` fără plafon, ASCII85 / ASCIIHex, `gsave` în EPS, 
 **Completed:** 26.12, 17:22. Cele șapte puncte (ADR 0157, la zi), cu `main` adus (unirea 364). Otrăvurile: cele 61 ale fișierelor
 atinse, din `3.Bx`, toate prinse (B14 scăpase la prima rulare, prinsă după ce proba decodează un flux de două ori).
 Pornirea 117,3 kB (neschimbată), totalul 1 251,1 / 1 400 kB.
+
+## 2026-12-26 — Felia 3.Bx-4: regula bugetului în ușa PDF (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.Bx-3 intră în main (unirea 368, peste 367; completul rulează). Recenzia: se poate
+uni, dar ușa PDF nu e închisă […] de data asta vreau o regulă care închide clasa, nu încă șapte petice. Fă **3.Bx-4** pe o
+ramură nouă din `wip/audit-8-import` (`d1d526de0`).” Regula: orice lucru al parserului costă în același buget, plus plafoane
+mici pe ce un fișier real nu face; șapte găuri și mărunțișurile recenziei; apărarea a doua (worker), dacă intră.
+
+**Started:** 26.12, 20:12.
+
+**Completed:** 26.12, 22:22. ADR 0157, „Implementarea 3.Bx-4”; apărarea a doua (worker cu termen) scrisă ca felia următoare.
+Otrăvurile: cele din fișierele atinse, din `3.Bx`, toate prinse (șase scăpaseră la prima rulare: una pe cod de prisos, scos,
+cinci prinse după probe mai strânse). Pornirea 117,3 kB (neschimbată), totalul 1 252,7 / 1 400 kB.
