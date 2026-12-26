@@ -170,10 +170,34 @@ deci pragul rămâne D + 1. Cu freze egale, (D + D) / 2 e chiar D, deci programe
 Felia 10.9↑g-7 (recenzia lui g-6, pe siguranța mașinii): cazul în care regula veche tăia peretele piesei. O gaură Ø3 cu
 dog-bone, la 0,3 mm de marginea unei piese tăiate pe exterior cu Ø12: discul degajării ajungea la 0,139 mm dincolo de
 margine, iar crestătura străpungea peretele (condiția d vede doar pereții aceluiași element). Cu pragul nou, degajarea
-stă la cel puțin 1 mm de fanta piesei, deci de marginea ei: peretele trebuie să aibă măcar 1,439 mm, oricare ar fi freza
-piesei. Oracolul degajărilor (`judecaFoaia`) judecă acum fiecare tăietură cu raza frezei ei (colțurile, drumul, pragul
-față de bucle și de candidații altor bucle), din `TaieturaDoc.diametre`. Măsurarea degajărilor din program (după
-judecată) rămâne cu raza dată porții.
+stă la cel puțin 1 mm de fanta piesei (o tăietură pe profil, a cărei fantă e bucla ± D / 2), deci de marginea ei:
+peretele trebuie să aibă măcar 1,439 mm, oricare ar fi freza piesei. Oracolul degajărilor (`judecaFoaia`) judecă acum
+fiecare tăietură cu raza frezei ei (colțurile, drumul, pragul față de bucle și de candidații altor bucle), din
+`TaieturaDoc.diametre`. Măsurarea degajărilor din program (după judecată) rămâne cu raza dată porții.
+
+**Precizarea din 26.12.2026** (felia 10.9↑g-8, recenziile duble ale lui g-7; regresia adusă de g-7, cauza mai veche).
+Pragul (D + D_celeilalte) / 2 + 1 presupune că fanta celeilalte tăieturi e bucla primei ei treceri ± D_celeilalte / 2.
+Asta ține pentru profile, nu pentru tăieturile care nu sunt profile: frezele de rest ale unui buzunar intră în colțuri
+dincolo de bucla frezei principale, un V-carve sau o teșire taie la față până în colțul desenului, găurirea n-are buclă
+deloc (bucla unei ciocăniri e degenerată), textura cu „Centrul pe desen” iese peste contur, iar banda pernei ridicate stă
+în afara lui. Vechiul prag D + 1 acoperea o parte întâmplător, prin rezerva (D − D_celeilalte) / 2; g-7 a scos-o (lângă un
+buzunar Ø6 cu rest Ø1,5, la 0,05 mm de colțul unei găuri Ø12, rămâneau 0,38 mm, față de 2,87 înainte). Pericolele erau și
+mai vechi: cu freze principale egale (buzunarul Ø12 cu rest Ø1) tot 0,28 mm; lângă o găurire, crestătura intra în gaură.
+
+Alegerea: față de o tăietură care nu e profil (buzunarul, cu frezele lui de rest și fundul plat, găurirea, V-carve-ul,
+teșirea, textura, perna), degajarea se judecă față de ce taie ea de fapt: conturul ei desenat, plus cât iese peste el
+(`peste`: marginea benzii la perna ridicată, ADR 0306 §4; raza tăieturii la adâncimea plină la textura „Centrul pe desen”,
+ADR 0307 §3; altfel 0), cu pragul R + peste + 1, deci tot 1 mm de material până la golul ei. Bucla ei nu mai contează
+(stă înăuntrul conturului). Față de profile, pragul rămâne (D + D_celeilalte) / 2 + 1. Am respins varianta minimă
+(`max(D + 1, pragul g-7)` față de neprofile): ar fi reparat regresia, nu și pericolele vechi. Corpusul CAM și plăcile ies
+octet cu octet ca pe `main`: niciun document al lor nu are o degajare lângă o tăietură neprofil.
+
+Oracolul: regiunea (`regiuneDinDocument`) poartă tăieturile neprofil ale foii 0 (`neprofile`: conturul exact, din document,
+și `peste`, socotit din geometria frezei), iar `judecaFoaia` le judecă la a, cu același prag. Ce rămâne neacoperit, scris
+ca atare: intrările și ieșirile unei bucle vecine (semicercurile ies dincolo de buclă ± D / 2) nu intră în pragul a; la
+bucățile fără traseu exact (căile cu cubice), `bucleleFoii` ia buclele din textul programului, deci, judecat pe bucăți, un
+program cu două freze nu vede vecinele tăiate cu cealaltă freză; poarta are un singur `diametruScula` (ADR 0030, precizarea
+feliei 10.9↑g-8).
 
 ## Ce am respins
 

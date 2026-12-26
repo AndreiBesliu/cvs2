@@ -752,7 +752,85 @@ export type Regiune = {
   readonly inainteDe0037?: Regiune;
   /** ADR 0037 §10 (felia 2.3c-5): pereții foii 0, în ordinea tăieturilor; lipsă = niciunul (document mai vechi). */
   readonly pereti?: readonly Perete[];
+  /**
+   * ADR 0032 §5 a (felia 10.9↑g-8): tăieturile foii 0 care NU sunt profile (buzunarul, cu frezele de rest, găurirea,
+   * V-carve-ul, teșirea, textura, perna), fiecare cu conturul ei desenat, exact, și cât iese freza ei peste el (`peste`).
+   * Nu sunt inele (K nu se schimbă), dar scot material până în conturul lor (sau peste): o degajare se judecă și față de
+   * ele, cu pragul R + peste + 1. Lipsă = niciuna (document sub v11, sau cu plăcuțe).
+   */
+  readonly neprofile?: readonly TaieturaNeprofil[];
 };
+
+/** O tăietură care nu e profil (felia 10.9↑g-8): ce taie ea de fapt, pentru §5 a. */
+export type TaieturaNeprofil = {
+  readonly idLume: string; readonly operatie: string; readonly tip: string; readonly contur: Contur; readonly peste: number;
+};
+
+/** Forma frezei, cât îi trebuie razei tăieturii la o adâncime (felia 10.9↑g-8). */
+type FormaFrezeiNp = {
+  readonly tip?: string; readonly unghi?: number; readonly varf?: number; readonly raza?: number; readonly puncte?: readonly (readonly number[])[];
+};
+
+/**
+ * Raza tăieturii la fața piesei a unei freze cu diametrul D, coborâtă la adâncimea d (din geometria frezei, nu din
+ * aplicație): plată R; în V, cu vârful plat v și unghiul θ, min(R, v/2 + d·tan(θ/2)); bila, √(d(2R − d)) până la R;
+ * toroidala cu raza colțului ρ, (R − ρ) + √(d(2ρ − d)) până la ρ, apoi R; profilul, r(d) pe linia frântă, cel mult R.
+ */
+export function razaLaFata(D: number, forma: FormaFrezeiNp | undefined, d: number): number {
+  const R = D / 2;
+  if (!forma || forma.tip === undefined) return R;
+  if (forma.tip === 'v') return Math.min(R, (forma.varf ?? 0) / 2 + d * Math.tan(((forma.unghi ?? 180) * Math.PI) / 360));
+  if (forma.tip === 'bila') return d >= R ? R : Math.sqrt(d * (2 * R - d));
+  if (forma.tip === 'toroidala') {
+    const rho = forma.raza ?? 0;
+    return d >= rho ? R : R - rho + Math.sqrt(d * (2 * rho - d));
+  }
+  if (forma.tip === 'profil' && forma.puncte && forma.puncte.length >= 2) {
+    const pts = forma.puncte;
+    for (let k = 1; k < pts.length; k++) {
+      const [r0, h0] = pts[k - 1] as readonly [number, number], [r1, h1] = pts[k] as readonly [number, number];
+      if (d <= h1) return Math.min(R, h1 === h0 ? r1 : r0 + ((r1 - r0) * (d - h0)) / (h1 - h0));
+    }
+    return R;
+  }
+  return R;
+}
+
+const TIPURI_NEPROFIL = new Set(['buzunar', 'gaurire', 'vcarve', 'tesire', 'textura']);
+
+type OperatieNp = {
+  readonly id: string; readonly tip?: string; readonly adancime: number;
+  readonly scula: { readonly diametru: number; readonly forma?: FormaFrezeiNp };
+  readonly perna?: { readonly sens?: string; readonly margine?: number };
+  readonly textura?: { readonly margine?: string };
+};
+
+/**
+ * Tăieturile neprofil ale foii 0 (felia 10.9↑g-8): elementele, cu matricea lor, ca la `taieturiV10O` (operațiile neprofil
+ * trecute pe `interior`, fără urechi, rampă, intrări, colțuri, doar ca să le găsească traversarea), apoi `peste` din
+ * operația de dinainte: perna ridicată, marginea benzii (ADR 0306 §4); textura „Centrul pe desen”, raza tăieturii ei la
+ * adâncimea plină (ADR 0307 §3); restul, 0 (scot doar până în conturul desenat: frezele de rest, fundul plat, găurirea).
+ */
+function neprofileDinDocument(doc: { readonly schema: number; readonly piese: readonly unknown[]; readonly foi: readonly unknown[] }): TaieturaNeprofil[] {
+  const originale = new Map<string, OperatieNp>();
+  const piese = (doc.piese as ReadonlyArray<{ readonly id: string; readonly operatii: readonly OperatieNp[] }>).map((p) => {
+    const ale = p.operatii.filter((o) => o.tip !== undefined && TIPURI_NEPROFIL.has(o.tip));
+    for (const o of ale) originale.set(`${p.id}\u0000${o.id}`, o);
+    return { ...p, operatii: ale.map((o) => ({ ...o, latura: 'interior', urechi: null, rampa: null, intrari: null, colturi: null, despartire: false })) };
+  });
+  if (originale.size === 0) return [];
+  const rez: TaieturaNeprofil[] = [];
+  for (const t of taieturiV10O({ ...doc, schema: 10, piese } as unknown as DocV10O, 0)) {
+    const o = originale.get(`${t.piesa}\u0000${t.operatie}`);
+    if (!o || t.deschisa) continue;
+    let c: Contur;
+    try { c = contur(t.forma as FormaO, t.matrice, true); } catch { continue; }
+    const peste = o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)
+      : o.tip === 'textura' && o.textura?.margine === 'centru' ? razaLaFata(o.scula.diametru, o.scula.forma, o.adancime) : 0;
+    rez.push({ idLume: t.idLume, operatie: `${t.piesa}/${t.operatie}`, tip: o.tip as string, contur: c, peste });
+  }
+  return rez;
+}
 
 /** Pădurea, marginea lui K și atingerile, din inele. */
 export function regiuneDinInele(
@@ -792,6 +870,14 @@ export function regiuneDinInele(
  * intrările `null`, ADR 0030 §1; degajările `null`, ADR 0032 §1). Un v10 (ADR 0037) se citește ca atare: vezi mai jos.
  */
 export function regiuneDinDocument(doc: DocV3O | DocV4O | DocV5O | DocV6O | DocV7O | DocV8O | DocV9O | DocV10O | DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O | DocV37O | DocV38O | DocV39O | DocV40O | DocV41O | DocV42O | DocV43O | DocV44O | DocV45O | DocV46O | DocV47O): Regiune {
+  const reg = regiuneFaraNeprofile(doc);
+  if (doc.schema < 11) return reg;
+  // Felia 10.9↑g-8: plăcuțele, oracolul nu le știe (refuzul e al lui `regiuneFaraNeprofile`, la v23).
+  const np = neprofileDinDocument(doc as unknown as { schema: number; piese: readonly unknown[]; foi: readonly unknown[] });
+  return np.length ? { ...reg, neprofile: np } : reg;
+}
+
+function regiuneFaraNeprofile(doc: DocV3O | DocV4O | DocV5O | DocV6O | DocV7O | DocV8O | DocV9O | DocV10O | DocV11O | DocV12O | DocV13O | DocV14O | DocV15O | DocV16O | DocV17O | DocV18O | DocV19O | DocV20O | DocV21O | DocV22O | DocV23O | DocV24O | DocV25O | DocV26O | DocV27O | DocV28O | DocV29O | DocV30O | DocV31O | DocV32O | DocV33O | DocV34O | DocV35O | DocV36O | DocV37O | DocV38O | DocV39O | DocV40O | DocV41O | DocV42O | DocV43O | DocV44O | DocV45O | DocV46O | DocV47O): Regiune {
   // ADR 0090 §4 (felia 8.1↑, scris de sesiunea aplicației): un V-carve nu e inel (sapă doar înăuntrul regiunii lui), deci
   // K nu se schimbă; un v14 se citește ca un v13, fără V-carve.
   // ADR 0091 (felia 8.2↑, scris de sesiunea aplicației): fundul plat e al V-carve-ului, deci un v15 se citește ca un v14.
@@ -803,10 +889,10 @@ export function regiuneDinDocument(doc: DocV3O | DocV4O | DocV5O | DocV6O | DocV
   // ADR 0133 (felia 5.9↑, scris de sesiunea aplicației): rangul schimbă doar ordinea, nu regiunea, deci un v19 se citește ca un v18.
   // ADR 0170 (felia 12.1↑, scris de sesiunea aplicației): incrustația e a V-carve-ului (locașul, înăuntrul regiunii lui), iar
   // dopul se taie pe alt semifabricat, deci un v20 se citește ca un v19.
-  if (doc.schema === 20) return regiuneDinDocument({ ...doc, schema: 19 } as unknown as DocV19O);
+  if (doc.schema === 20) return regiuneFaraNeprofile({ ...doc, schema: 19 } as unknown as DocV19O);
   // ADR 0171 (felia 12.1↑b): incrustația cu pereți drepți e a buzunarului (locașul, înăuntrul regiunii lui), iar dopul se
   // taie pe alt semifabricat, deci un v21 se citește ca un v20.
-  if (doc.schema === 21) return regiuneDinDocument({ ...doc, schema: 20 } as unknown as DocV20O);
+  if (doc.schema === 21) return regiuneFaraNeprofile({ ...doc, schema: 20 } as unknown as DocV20O);
   // ADR 0174 (felia 12.1↑b-2): punțile dopului drept sunt ale dopului (alt semifabricat), deci un v24 se citește ca un v23.
   // ADR 0175 (felia 12.1↑f): gaura și treapta sunt ale locașului dopului, citite de lucrare; regiunea e aceeași.
   // ADR 0211 (felia 11.3↑d): locurile urechilor schimbă doar unde stau punțile pe buclă, nu regiunea.
@@ -815,7 +901,7 @@ export function regiuneDinDocument(doc: DocV3O | DocV4O | DocV5O | DocV6O | DocV
   // v28 fără finisări.
   if (doc.schema === 29) {
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => (o as { tip?: unknown }).tip !== 'finisare') }));
-    return regiuneDinDocument({ ...doc, schema: 28, piese } as unknown as DocV28O);
+    return regiuneFaraNeprofile({ ...doc, schema: 28, piese } as unknown as DocV28O);
   }
   // ADR 0313 (felia 18.1↑d-1): degroșarea sapă tot doar în relief, deasupra modelului plus adaos: un v30 se citește ca un v29
   // fără degroșări.
@@ -832,76 +918,76 @@ export function regiuneDinDocument(doc: DocV3O | DocV4O | DocV5O | DocV6O | DocV
   // ADR 0350 §1 (felia 20.1↑c-5): un model 3D nu face inele (nicio operație nu-l referă la v38): un v38 se citește ca un v37.
   // ADR 0306 §4 (felia 16.B↑e-4): perna stă pe o teșire, care nu face inele: un v39 se citește ca un v38. Banda pernei ridicate
   // nu schimbă inelele (scoate material doar până la adâncimea ei, ca buzunarul).
-  if (doc.schema === 39) return regiuneDinDocument({ ...doc, schema: 38 } as unknown as DocV38O);
+  if (doc.schema === 39) return regiuneFaraNeprofile({ ...doc, schema: 38 } as unknown as DocV38O);
   // ADR 0350 §4 (felia 20.1↑d): finisarea și degroșarea unui model 3D nu fac inele (ca ale reliefului): un v40 se citește ca un v39.
-  if (doc.schema === 40) return regiuneDinDocument({ ...doc, schema: 39 } as unknown as DocV39O);
+  if (doc.schema === 40) return regiuneFaraNeprofile({ ...doc, schema: 39 } as unknown as DocV39O);
   // ADR 0331 §4 (felia 10.4↑y): cotele de poziție nu se taie: un v46 se citește ca un v45.
-  if (doc.schema === 46) return regiuneDinDocument({ ...doc, schema: 45 } as unknown as DocV45O);
+  if (doc.schema === 46) return regiuneFaraNeprofile({ ...doc, schema: 45 } as unknown as DocV45O);
   // ADR 0350 (felia 20.1↑k): stratul conservativ al reliefului nu atinge tăierea 2D: un v47 se citește ca un v46.
-  if (doc.schema === 47) return regiuneDinDocument({ ...doc, schema: 46 } as unknown as DocV46O);
+  if (doc.schema === 47) return regiuneFaraNeprofile({ ...doc, schema: 46 } as unknown as DocV46O);
   // ADR 0327 (felia 19.1↑l): podeaua reliefului nu atinge tăierea 2D: un v45 se citește ca un v44.
-  if (doc.schema === 45) return regiuneDinDocument({ ...doc, schema: 44 } as unknown as DocV44O);
+  if (doc.schema === 45) return regiuneFaraNeprofile({ ...doc, schema: 44 } as unknown as DocV44O);
   // ADR 0350 (felia 20.1↑f-3): zona finisării și degroșării nu schimbă tăierile 2D: un v44 se citește ca un v43.
-  if (doc.schema === 44) return regiuneDinDocument({ ...doc, schema: 43 } as unknown as DocV43O);
+  if (doc.schema === 44) return regiuneFaraNeprofile({ ...doc, schema: 43 } as unknown as DocV43O);
   // ADR 0392 §1 (felia 21.A↑b): lungimea liberă și coada frezei nu schimbă tăierea: un v42 se citește ca un v41.
-  if (doc.schema === 42) return regiuneDinDocument({ ...doc, schema: 41 } as unknown as DocV41O);
+  if (doc.schema === 42) return regiuneFaraNeprofile({ ...doc, schema: 41 } as unknown as DocV41O);
   // ADR 0394 §2 (felia 21.C↑b): felia unui relief sau a unui model nu face inele (reliefurile și modelele nu intră în regiune):
   // un v43 se citește ca un v42.
-  if (doc.schema === 43) return regiuneDinDocument({ ...doc, schema: 42 } as unknown as DocV42O);
+  if (doc.schema === 43) return regiuneFaraNeprofile({ ...doc, schema: 42 } as unknown as DocV42O);
   // ADR 0307 (felia 17.A↑b): textura sapă doar înăuntrul regiunii ei (sau, cu „Centrul pe desen”, peste margine, la față), deci
   // nu face inele: un v41 se citește ca un v40 fără texturi.
   if (doc.schema === 41) {
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => (o as { tip?: unknown }).tip !== 'textura') }));
-    return regiuneDinDocument({ ...doc, schema: 40, piese } as unknown as DocV40O);
+    return regiuneFaraNeprofile({ ...doc, schema: 40, piese } as unknown as DocV40O);
   }
-  if (doc.schema === 38) return regiuneDinDocument({ ...doc, schema: 37 } as unknown as DocV37O);
-  if (doc.schema === 37) return regiuneDinDocument({ ...doc, schema: 36 } as unknown as DocV36O);
+  if (doc.schema === 38) return regiuneFaraNeprofile({ ...doc, schema: 37 } as unknown as DocV37O);
+  if (doc.schema === 37) return regiuneFaraNeprofile({ ...doc, schema: 36 } as unknown as DocV36O);
   if (doc.schema === 36) {
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => (o as { tip?: unknown }).tip !== 'tesire') }));
-    return regiuneDinDocument({ ...doc, schema: 35, piese } as unknown as DocV35O);
+    return regiuneFaraNeprofile({ ...doc, schema: 35, piese } as unknown as DocV35O);
   }
-  if (doc.schema === 35) return regiuneDinDocument({ ...doc, schema: 34 } as unknown as DocV34O);
+  if (doc.schema === 35) return regiuneFaraNeprofile({ ...doc, schema: 34 } as unknown as DocV34O);
   // v34 se citește ca un v33.
-  if (doc.schema === 34) return regiuneDinDocument({ ...doc, schema: 33 } as unknown as DocV33O);
-  if (doc.schema === 33) return regiuneDinDocument({ ...doc, schema: 32 } as unknown as DocV32O);
-  if (doc.schema === 32) return regiuneDinDocument({ ...doc, schema: 31 } as unknown as DocV31O);
+  if (doc.schema === 34) return regiuneFaraNeprofile({ ...doc, schema: 33 } as unknown as DocV33O);
+  if (doc.schema === 33) return regiuneFaraNeprofile({ ...doc, schema: 32 } as unknown as DocV32O);
+  if (doc.schema === 32) return regiuneFaraNeprofile({ ...doc, schema: 31 } as unknown as DocV31O);
   // ADR 0303 (felia 16.A↑e-1): forma toroidală a frezei nu schimbă regiunea (lucrarea o refuză în e-1): un v31 se citește
   // ca un v30.
-  if (doc.schema === 31) return regiuneDinDocument({ ...doc, schema: 30 } as unknown as DocV30O);
+  if (doc.schema === 31) return regiuneFaraNeprofile({ ...doc, schema: 30 } as unknown as DocV30O);
   if (doc.schema === 30) {
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => (o as { tip?: unknown }).tip !== 'degrosare') }));
-    return regiuneDinDocument({ ...doc, schema: 29, piese } as unknown as DocV29O);
+    return regiuneFaraNeprofile({ ...doc, schema: 29, piese } as unknown as DocV29O);
   }
-  if (doc.schema === 24 || doc.schema === 25 || doc.schema === 26 || doc.schema === 27 || doc.schema === 28) return regiuneDinDocument({ ...doc, schema: 23 } as unknown as DocV23O);
+  if (doc.schema === 24 || doc.schema === 25 || doc.schema === 26 || doc.schema === 27 || doc.schema === 28) return regiuneFaraNeprofile({ ...doc, schema: 23 } as unknown as DocV23O);
   // ADR 0210 (felia 11.4↑): fără plăcuțe cu litere, un v23 se citește ca un v22; plăcuțele, oracolul regiunii nu le știe.
   if (doc.schema === 23) {
     if (doc.foi.some((f) => f.instante.some((i) => Object.hasOwn(i, 'texte')))) throw new Error('oracolul regiunii nu știe plăcuțele cu litere (v23)');
-    return regiuneDinDocument({ ...doc, schema: 22 } as unknown as DocV22O);
+    return regiuneFaraNeprofile({ ...doc, schema: 22 } as unknown as DocV22O);
   }
   // ADR 0172 (felia 12.1↑c): banda e a dopului (alt semifabricat), deci un v22 se citește ca un v21.
-  if (doc.schema === 22) return regiuneDinDocument({ ...doc, schema: 21 } as unknown as DocV21O);
-  if (doc.schema === 19) return regiuneDinDocument({ ...doc, schema: 18 } as unknown as DocV18O);
-  if (doc.schema === 18) return regiuneDinDocument({ ...doc, schema: 17 } as unknown as DocV17O);
-  if (doc.schema === 17) return regiuneDinDocument({ ...doc, schema: 16 } as unknown as DocV16O);
-  if (doc.schema === 16) return regiuneDinDocument({ ...doc, schema: 15 } as unknown as DocV15O);
-  if (doc.schema === 15) return regiuneDinDocument({ ...doc, schema: 14 } as unknown as DocV14O);
+  if (doc.schema === 22) return regiuneFaraNeprofile({ ...doc, schema: 21 } as unknown as DocV21O);
+  if (doc.schema === 19) return regiuneFaraNeprofile({ ...doc, schema: 18 } as unknown as DocV18O);
+  if (doc.schema === 18) return regiuneFaraNeprofile({ ...doc, schema: 17 } as unknown as DocV17O);
+  if (doc.schema === 17) return regiuneFaraNeprofile({ ...doc, schema: 16 } as unknown as DocV16O);
+  if (doc.schema === 16) return regiuneFaraNeprofile({ ...doc, schema: 15 } as unknown as DocV15O);
+  if (doc.schema === 15) return regiuneFaraNeprofile({ ...doc, schema: 14 } as unknown as DocV14O);
   if (doc.schema === 14) {
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => o.tip !== 'vcarve') }));
-    return regiuneDinDocument({ ...doc, schema: 13, piese } as unknown as DocV13O);
+    return regiuneFaraNeprofile({ ...doc, schema: 13, piese } as unknown as DocV13O);
   }
   // ADR 0087 §5 (felia 5.4↑, scris de sesiunea aplicației): o găurire nu e inel (scoate material doar din cercul ei), deci
   // K nu se schimbă; un v13 se citește ca un v12, fără găuriri.
   if (doc.schema === 13) {
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => o.tip !== 'gaurire') }));
-    return regiuneDinDocument({ ...doc, schema: 12, piese } as unknown as DocV12O);
+    return regiuneFaraNeprofile({ ...doc, schema: 12, piese } as unknown as DocV12O);
   }
   // ADR 0076 (felia 5.3↑): coborârea în buzunar nu schimbă regiunea; un v12 se citește ca un v11.
-  if (doc.schema === 12) return regiuneDinDocument({ ...doc, schema: 11 } as unknown as DocV11O);
+  if (doc.schema === 12) return regiuneFaraNeprofile({ ...doc, schema: 11 } as unknown as DocV11O);
   if (doc.schema === 11) {
     // ADR 0069 §4 (felia 5.1↑, scris de sesiunea aplicației): un buzunar nu e inel, deci K nu se schimbă; restul se
     // citește ca în v10. Poarta nu judecă încă traseul buzunarului față de K (îl judecă oracolul simulării).
     const piese = doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => o.tip !== 'buzunar') }));
-    return regiuneDinDocument({ ...doc, schema: 10, piese } as unknown as DocV10O);
+    return regiuneFaraNeprofile({ ...doc, schema: 10, piese } as unknown as DocV10O);
   }
   if (doc.schema === 10) {
     // ADR 0037 (felia 2.3c-2): tăieturile în ordinea de la §8, căile deschise rămân deschise și nu sunt inele; alături,

@@ -44,7 +44,8 @@
  *   la |L₁ − L₂| < 1e-6, peretele lung e al laturii de DUPĂ V în sensul de mers (deci m e al laturii de dinainte).
  *   ALEGERE: la |L₁ − L₂| în 1e-6 ± 1e-9 ambele E sunt acceptate (rotunjirea lungimilor);
  * - §5 a: distanța EXACTĂ (`distantaListe`) de la segmentul [Q, E] la traseul exact al oricărei alte bucle de pe foaia 0
- *   (offsetul pe `exterior` / `interior`, conturul pe `pe-linie`, câte unul pe fiecare operație), ≥ D + 1 mm. ALEGERE,
+ *   (offsetul pe `exterior` / `interior`, conturul pe `pe-linie`, câte unul pe fiecare operație), ≥ D + 1 mm (din felia
+ *   10.9↑g-7, (D + D_buclei) / 2 + 1; din g-8, față de o tăietură neprofil, R + peste + 1 la conturul ei). ALEGERE,
  *   literal: „altă buclă” = a altei operații (ADR 0025: un element în două operații dă două tăieturi), deci și
  *   degroșarea și finisarea aceluiași contur se văd una pe alta (la distanța 0: nicio degajare); se sare doar bucla
  *   operației legate de etichetă. „Traseul” e bucla, fără intrări, ieșiri și degajări;
@@ -58,9 +59,10 @@
  *   sub 1e-6 mm se scot, iar vârfurile aproape coliniare (ALEGERE: |sin(viraj)| ≤ 1e-9) nu sunt colțuri; un colț al cărui
  *   arc mic a fost scos e ascuțit (V = intersecția celor două drepte). Un ARC concav pentru K (pe `interior`, colțurile
  *   rotunjite ale găurii) cu raza sub R nu primește degajare, ci un avertisment, unul pe arc (`arceSubRaza`);
- * - §5 a: drumul stă la cel puțin D + 1 și de drumul fiecărui CANDIDAT al altei bucle: un colț de degajat al cărui Q e
- *   vârf al buclei lui și care trece partea „traseu” a lui a; doi candidați ai unor bucle diferite mai apropiați de
- *   D + 1 se omit AMÂNDOI (b nu intră în candidatură); colțurile aceleiași bucle nu se judecă între ele;
+ * - §5 a: drumul stă la cel puțin D + 1 (din g-7, (D + D_candidatului) / 2 + 1) și de drumul fiecărui CANDIDAT al altei
+ *   bucle: un colț de degajat al cărui Q e vârf al buclei lui și care trece partea „traseu” a lui a; doi candidați ai unor
+ *   bucle diferite mai apropiați de prag se omit AMÂNDOI (b nu intră în candidatură); colțurile aceleiași bucle nu se
+ *   judecă între ele;
  * - §5 c (nouă), foaia: pe fiecare latură, golul cutiei discului de-a lungul lui [Q, E] (minX − R, W − (maxX + R),
  *   minY − R, H − (maxY + R), în document) ≥ min(1 mm, același gol al cutiei discului buclei înseși);
  * - §4 cu urechi: drumul e la Z-ul profilului în Q; „colțul V tăiat la adâncime” = până la Z-ul drumului;
@@ -881,7 +883,8 @@ function probaColt(x: ColtDegajat, y: ColtDegajat, ct: Contur, latura: 'exterior
 
 /**
  * §5 (cu precizarea din 11.10) pe toată foaia 0: colțurile fiecărei operații `exterior` / `interior` cu `colturi`, cu
- * verificările în ordine: a (traseul altor bucle, ≥ D + 1), a (drumurile candidaților altor bucle, ≥ D + 1), b
+ * verificările în ordine: a (traseul altor bucle, ≥ (D + D_buclei) / 2 + 1; conturul tăieturilor neprofil, ≥ R + peste + 1),
+ * a (drumurile candidaților altor bucle, ≥ (D + D_candidatului) / 2 + 1), b
  * (coloanele urechilor proprii, ≥ D; doar dacă pornirea buclei e dată), c (foaia, dacă e dată), apoi ADR 0134: d (pereții
  * piesei) și e (degajările aceleiași bucle).
  */
@@ -921,7 +924,13 @@ export function judecaFoaia(
     const d = distantaListe([x.drum], b.drum);
     const P = (2 * x.R + b.D) / 2 + MARJA_SCHELET;
     return proba(d, P, `a (drumul e la ${mm(d)} mm de bucla ${b.id} ${b.latura}, sub (D + D_buclei) / 2 + 1 = ${mm(P)})`, b.program ? BANDA_PROGRAM : BANDA_CONDITII);
-  })));
+  }).concat((reg.neprofile ?? []).map((n) => {
+    // Felia 10.9↑g-8: o tăietură care nu e profil scoate până în conturul ei desenat (plus `peste`), nu doar în jurul primei
+    // ei bucle: pragul e R + peste + 1, față de contur.
+    const d = distantaListe([x.drum], n.contur.primitive);
+    const P = x.R + n.peste + MARJA_SCHELET;
+    return proba(d, P, `a (drumul e la ${mm(d)} mm de conturul ${n.tip} ${n.idLume}, sub R + ${mm(n.peste)} + 1 = ${mm(P)})`);
+  }))));
   // a, candidații: ai altor bucle, care trec partea „traseu” (în bandă: candidați poate, deci verdictul lor e în bandă).
   const cand = toate.map((x, i) => ceaMaiRea(toate.flatMap((y, j) => {
     if (y.cheie === x.cheie || a[j]!.v === 'nu') return [];

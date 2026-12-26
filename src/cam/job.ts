@@ -856,10 +856,32 @@ export function programDinDocument(
   /**
    * Pragul dintre o fantă a tăieturii iu (o degajare sau semicercul unei intrări) și o buclă (sau degajare candidată) a
    * tăieturii ib: între ele rămâne 1 mm de material, deci (D_iu + D_ib) / 2 + 1 (ADR 0030 §3 c, ADR 0032 §5 a, feliile
-   * 10.9↑g-6 și g-7). Cu freze egale, exact D + 1: (D + D) / 2 e chiar D în virgulă mobilă. Pragul scade când vecina are
-   * freza mai subțire (o intrare de pe Ø12 se apropie de o buclă Ø3 până la 8,5, nu 13).
+   * 10.9↑g-6 și g-7). Ține doar când fanta vecinei e bucla ei ± D_ib / 2, deci doar față de profile (felia 10.9↑g-8: o
+   * vecină neprofil se judecă cu `departeDeNeprofil`). Cu freze egale, exact D + 1: (D + D) / 2 e chiar D în virgulă
+   * mobilă. Pragul scade când vecina are freza mai subțire (o intrare de pe Ø12 se apropie de o buclă Ø3 până la 8,5, nu 13).
    */
   const pragIntre = (iu: number, ib: number): number => (diametruDe(iu) + diametruDe(ib)) / 2 + MARJA_SCHELET;
+  /**
+   * Ce taie o tăietură care nu e profil (ADR 0032 §5 a, felia 10.9↑g-8): conturul ei desenat și cât iese freza peste el.
+   * Bucla ei (`bucleToate`) e doar traseul primei treceri: frezele de rest ale unui buzunar intră în colțuri dincolo de ea,
+   * un V-carve sau o teșire taie la față până în colțul desenului, găurirea n-are buclă deloc. Perna ridicată iese cu banda
+   * (marginea, ADR 0306 §4), textura „Centrul pe desen” cu raza tăieturii ei la adâncimea plină (ADR 0307 §3).
+   */
+  const neprofil: ReadonlyArray<{ readonly contur: Contur; readonly cutie: Cutie; readonly peste: number } | null> = taieturi.map((u) => {
+    if (u.tip === 'profil') return null;
+    const o = operatieDe(u), c = conturDe(u);
+    const peste = u.tip === 'tesire' && o?.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)
+      : u.tip === 'textura' && o?.textura?.margine === 'centru'
+        ? razaTaieturii({ diametru: u.scula.diametru, ...(u.scula.forma ? { forma: u.scula.forma } : {}) }, u.adancime) : 0;
+    return { contur: c, cutie: cutieContur(c), peste };
+  });
+  /** O degajare a tăieturii iu (drumul x) stă la cel puțin R_iu + peste + 1 de ce taie vecina neprofil ib (felia 10.9↑g-8). */
+  const departeDeNeprofil = (x: Contur, cx: Cutie, iu: number, ib: number): boolean => {
+    const n = neprofil[ib];
+    if (!n) return true;
+    const prag = diametruDe(iu) / 2 + n.peste + MARJA_SCHELET;
+    return distantaCutii(cx, n.cutie) >= prag || apropiereContururi(x, n.contur, prag).distanta >= prag;
+  };
   /**
    * Distanța de la x la bucla jb a tăieturii iu e cel puțin `prag`; cutiile sunt o margine de jos, deci o sar pe cele
    * departe. `strict`: cu marja din `departeCutii`, ca o pereche sărită să primească exact răspunsul măsurat (intrările,
@@ -873,7 +895,8 @@ export function programDinDocument(
   };
   // Degajările candidate (ADR 0032 §5 a, precizarea din 11.10): colțurile fiecărei tăieturi cu degajări, pe conturul curățat
   // ca la offset, cu Q pe o buclă și cu drumul departe de traseele celorlalte bucle. Ele se judecă apoi și între ele: două
-  // candidate a două bucle diferite, mai apropiate de D + 1 mm, se omit amândouă (ordinea tăieturilor nu contează).
+  // candidate a două bucle diferite, mai apropiate de (D + D_buclei) / 2 + 1 mm, se omit amândouă (ordinea tăieturilor nu
+  // contează). Față de o tăietură care nu e profil, pragul e R + peste + 1, la ce taie ea de fapt (felia 10.9↑g-8).
   // `pereti`: condiția d (ADR 0134 §2), pe pereții elementului care nu se întâlnesc în V.
   type Candidat = {
     readonly d: Degajare; readonly j: number; readonly drum: Contur; readonly cutie: Cutie; readonly departe: boolean; readonly pereti: boolean;
@@ -895,7 +918,10 @@ export function programDinDocument(
       if (j < 0) continue;
       const drum: Contur = { inchis: false, varfuri: [{ p: d.q, s: LINIE }, { p: d.e, s: LINIE }] };
       const cutie = cutieContur(drum);
-      const departe = bucleToate.every((bb, ib) => bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragIntre(iu, ib))));
+      // Față de un profil, fanta lui e bucla ± D_ib / 2 (pragul `pragIntre`); față de o tăietură neprofil, ce taie ea de fapt.
+      const departe = bucleToate.every((bb, ib) => (neprofil[ib]
+        ? departeDeNeprofil(drum, cutie, iu, ib)
+        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragIntre(iu, ib)))));
       segmente ??= segmenteCuCutii(element);
       rez.push({ d, j, drum, cutie, departe, pereti: departeDePereti(element, u.latura, R, d, MARJA_SCHELET, segmente) });
     }

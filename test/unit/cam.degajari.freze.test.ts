@@ -146,3 +146,27 @@ test('felia 10.9↑g-7: oracolul degajărilor, cu raza frezei fiecărei tăietur
     }
   }
 });
+
+test('felia 10.9↑g-8: oracolul judecă și candidații altor bucle cu (D + D_buclei) / 2 + 1, nu cu freza candidatului', () => {
+  // Documentul testului de mai sus: E_A–E_B = 12,08 mm, peste (3 + 12) / 2 + 1 = 8,5, sub 12 + 1 = 13: niciun colț nu cade.
+  const d = docDin({ latime: 150, inaltime: 200, grosime: 12 },
+    { id: 'A', forma: { tip: 'dreptunghi', latime: 30, inaltime: 60, razaColt: 0 }, matrice: { ...ID, e: 2, f: 20 } },
+    { id: 'B', forma: { tip: 'dreptunghi', latime: 30, inaltime: 60, razaColt: 0 }, matrice: { ...ID, e: 33, f: 85 } });
+  const doc: Document = {
+    ...d,
+    piese: d.piese.map((p) => ({
+      ...p,
+      operatii: p.operatii.map((o) => ({
+        ...o, latura: 'interior' as const, adancime: 12, pas: 6, colturi: { tip: 'dog-bone' as const },
+        scula: { ...o.scula, diametru: p.id === 'A' ? 3 : 12, numar: p.id === 'A' ? 1 : 2 },
+      })),
+    })),
+  };
+  const reg = regiuneDinDocument(doc as unknown as Parameters<typeof regiuneDinDocument>[0]);
+  for (const Rpoarta of [1.5, 6]) {
+    const j = judecaFoaia(reg, Rpoarta, { latime: 150, inaltime: 200 }, new Map());
+    const toate = [...j.colturi.values()].flat();
+    assert.equal(toate.length, 8, 'patru colțuri pe fiecare gaură');
+    for (const c of toate) assert.equal(c.verdict, 'da', `R ${Rpoarta}, ${c.id} (${c.V.x}, ${c.V.y}): ${c.motiv}`);
+  }
+});

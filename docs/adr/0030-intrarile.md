@@ -174,18 +174,26 @@ iar schimbarea lui ar putea muta octeții programelor.
 **Precizarea din 24.12.2026** (felia 10.9↑g-6, recenzia lui 10.9↑g-4; pre-existent). Pragul condiției c era D + 1, cu D
 freza intrării. Promisiunea, „măcar 1 mm de material între cele două fante”, ține doar cu freze egale: fanta intrării e
 lată cât D, a buclei vecine cât freza ei, deci materialul rămas era 1 + R − R_buclei și ieșea negativ lângă o vecină mai
-groasă: fantele se puteau suprapune până la (D_buclei − D) / 2 − 1 mm, adică 3,5 mm la o intrare Ø3 lângă o buclă Ø12
-(2 mm în cazul probei). Acum pragul e (D + D_buclei) / 2 + 1, cu D_buclei diametrul frezei tăieturii buclei. Cu freze
-egale, (D + D) / 2 e chiar D în virgulă mobilă, deci programele de azi rămân octet cu octet; se schimbă doar intrările de
-lângă o buclă cu altă freză. În sensul celălalt, pragul scade: o intrare de pe Ø12 se apropie de o buclă Ø3 până la 8,5
-mm, nu până la 13, cu tot 1 mm de material între fante. Degajările (ADR 0032 §5 a) fac aceeași promisiune cu același prag.
+groasă: fantele se puteau suprapune până la (D_buclei − D) / 2 − 1 mm, adică 3,5 mm la o intrare Ø3 lângă o buclă Ø12 (2
+mm în cazul probei). Acum pragul e (D + D_buclei) / 2 + 1, cu D_buclei diametrul frezei tăieturii buclei. Cu freze
+egale, (D + D) / 2 e chiar D în virgulă mobilă, deci programele de azi rămân octet cu octet; se schimbă doar intrările
+de lângă o buclă cu altă freză. În sensul celălalt, pragul scade: o intrare de pe Ø12 se apropie de o buclă Ø3 până la
+8,5 mm, nu până la 13, cu tot 1 mm de material între fante. Degajările (ADR 0032 §5 a) fac aceeași promisiune cu același
+prag față de profile; față de tăieturile care nu sunt profile, pragul e la conturul lor (ADR 0032, precizarea din
+26.12.2026).
 
 Felia 10.9↑g-7 (recenzia lui g-6): oracolul ia diametrul fiecărei tăieturi din document (`TaieturaDoc.diametre`), deci
-`lumea()` pune pe fiecare buclă cu urechi traseul frezei ei (raza ei, nu a tăieturii judecate) și `D`-ul ei. Poarta și
-corpusurile judecă astfel regula pe programe reale; corpusul pe două freze (`intrari.freze.oracol.test.ts`: Ø3, Ø6, Ø12 în
-toate perechile, golul de o parte și de alta a pragului) o judecă în ambele sensuri. `scula.diametru` e mereu lățimea
-cea mai mare a fantei (la V pe linie, la bilă, la toroidală, la un profil), deci pragul nu lasă niciodată mai puțin de 1
-mm.
+`lumea()` pune pe fiecare buclă cu urechi traseul frezei ei (raza ei, nu a tăieturii judecate) și `D`-ul ei. Corpusul
+pe două freze (`intrari.freze.oracol.test.ts`: Ø3, Ø6, Ø12 în toate perechile, golul de o parte și de alta a pragului) o
+judecă în ambele sensuri, alegere cu alegere, cu `lumea()` și raza fiecărei tăieturi. `scula.diametru` e mereu lățimea
+cea mai mare a fantei (la V pe linie, la bilă, la toroidală, la un profil), iar vecinele unei intrări sunt doar profile cu
+urechi, deci la intrări pragul nu lasă niciodată mai puțin de 1 mm între fante.
+
+Precizarea feliei 10.9↑g-8 (recenzia dublă a lui g-7), ce acoperă poarta: `poarta()` are un singur `diametruScula` (raza
+bucății de program pe care o judecă). Pe un program cu două freze, judecat întreg, dă încălcări false pe tăieturile cu
+cealaltă freză (de pildă A Ø3 lângă B Ø12, la golul 9: cu D = 3, două pe B; cu D = 12, patru pe A), deci un program cu
+mai multe freze se judecă pe bucăți, câte una pe freză, iar regula intrărilor cu două freze e judecată de corpusul de mai
+sus, nu de poartă. Nicio probă nu trece prin poarta întreagă un program cu intrări sau degajări pe două freze.
 
 ## Ce am respins
 

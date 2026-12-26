@@ -24594,3 +24594,16 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+
+## 2026-12-26 — Felia 10.9↑g-8: degajările lângă tăieturile care nu sunt profile (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile duble ale lui 10.9↑g-7: regresia degajărilor lângă un buzunar cu rest și lângă
+un V-carve (cazurile A și B), pericolele mai vechi (colțul de 40°, găurirea), oracolul care nu vede buzunarele, și patru
+mărunțișuri (frazele din ADR 0030 și 0032, proba candidaților altor bucle, comentariile cu „D + 1”, ce acoperă poarta).
+
+**Started:** 26.12, 09:35.
+
+**Completed:** 26.12, 10:23. Față de o tăietură care nu e profil, degajarea se judecă la conturul ei desenat, plus cât iese
+peste el (banda pernei ridicate, raza texturii „Centrul pe desen”), cu pragul R + peste + 1 (`departeDeNeprofil`); față de
+profile, pragul lui g-7 rămâne. Oracolul: `neprofile` în regiune și condiția a în `judecaFoaia`; proba candidaților altor
+bucle. ADR 0030 și ADR 0032, precizările. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.

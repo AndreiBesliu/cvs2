@@ -21,7 +21,7 @@ o('G04', J, P, Q + "Math.max(diametruDe(iu), diametruDe(ib)) + MARJA_SCHELET;", 
 o('G05', I, "    const prag = (lume.D + (u.D ?? lume.D)) / 2 + MARJA_SCHELET;", "    const prag = lume.D + MARJA_SCHELET;", 'pe', 'oracolul intrărilor cu pragul vechi')
 # Fiecare loc care folosește pragul.
 o('G06', J, "            || departeDeBucla(semicerc, cs, iu, jb, pragIntre(it, iu), true)));", "            || departeDeBucla(semicerc, cs, iu, jb, pragDe(it), true)));", 'pe', 'intrările cu pragul vechi')
-o('G07', J, "departeDeBucla(drum, cutie, ib, jb, pragIntre(iu, ib))));", "departeDeBucla(drum, cutie, ib, jb, pragDe(iu))));", 'pe', 'degajările față de buclele vecine, cu pragul vechi')
+o('G07', J, "departeDeBucla(drum, cutie, ib, jb, pragIntre(iu, ib)))));", "departeDeBucla(drum, cutie, ib, jb, pragDe(iu)))));", 'pe', 'degajările față de buclele vecine, cu pragul vechi')
 o('G08', J, "      const prag = pragIntre(iu, ib);\n      return cs.every((y) => !y.departe", "      const prag = pragDe(iu);\n      return cs.every((y) => !y.departe", 'pe', 'degajările față de degajările altor bucle, cu pragul frezei proprii')
 
 SETURI = {
