@@ -2,9 +2,10 @@
 # oglindirea, decuparea (dreaptă, teșită), îmbinarea spre contur (profilurile), trecerea (ponderea, golurile), refuzurile
 # (`src/relief/imbinari.ts`); aplatizarea ghidurilor, ordinea lor, fâșia pe lungime și pe X, inversa biliniară, pliul, citirea
 # sursei și normalele relieful pe vector (`src/relief/anvelopaRelief.ts`); cererea workerului (`src/jobs/calculRelief.ts`); căile
-# și ponderile din aplicație (`src/app/reliefImbinari.ts`) și butonul din panou (`ImbinariRelief.tsx`). Prinse de
-# `relief.imbinari.test.ts`, `relief.anvelopa.test.ts`, `relief.imbinari.taiat.test.ts` și, în aplicația construită, de
-# `relief.imbinari.spec.ts`. Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# și ponderile din aplicație (`src/app/reliefImbinari.ts`) și butonul din panou (`ImbinariRelief.tsx`); din 22.B↑-2, și
+# suprapunerea fâșiei, reperele trecerii, plafonul înălțimii, pasul pe trecere al finisării. Prinse de `relief.imbinari.test.ts`,
+# `relief.anvelopa.test.ts`, `relief.imbinari.aplicatie.test.ts`, `relief.imbinari.taiat.test.ts` și, în aplicația construită,
+# de `relief.imbinari.spec.ts`. Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
@@ -96,10 +97,32 @@ o('B53', P, "let tinute: Campuri = {\n  fel: 'oglinda', directie: 'stanga-dreapt
   'unghiul implicit al teșiturii, altul')
 
 
+# 22.B↑-2 (recenzia lui 22.B↑, 26.12): suprapunerea fâșiei, cererea din aplicație (reperele trecerii, grupurile, celula pe
+# foaie), plafonul înălțimii la contur, mesajele panoului, pasul pe trecere al finisării (proba tăiată).
+RF = 'src/cam/reliefFinisare.ts'
+o('B60', A, "          if (strict || l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };\n", "", 'anvelopa',
+  'suprapunerea primită: prima trecere câștigă tăcut')
+o('B61', A, "          if (strict || l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };", "          if (true) return { ok: false, motiv: MOTIV_SUPRAPUNERE };", 'anvelopa',
+  'orice atingere a două patrulatere nevecine refuzată (și cusătura unei ture întregi)')
+o('B62', A, "        luat[idx] = strict ? q + 1 : -(q + 1);", "        luat[idx] = q + 1;", 'anvelopa', 'fiecare celulă luată „strict”: cusătura refuzată')
+o('B63', R, "a: pe(0, H / 2), b: pe(W, H / 2)", "a: pe(W, H / 2), b: pe(0, H / 2)", 'aplicatie', 'reperele liniare ale trecerii, schimbate între ele')
+o('B64', R, "centru: pe(W / 2, H / 2)", "centru: pe(W / 2, 0)", 'aplicatie', 'centrul trecerii radiale pe latura de jos')
+o('B65', R, "raza: (sc * Math.min(W, H)) / 2", "raza: (sc * Math.max(W, H)) / 2", 'aplicatie', 'raza trecerii radiale din latura mare')
+o('B66', R, "const c1 = grup((id) => id !== ultim), c2 = grup((id) => id === ultim);", "const c2 = grup((id) => id !== ultim), c1 = grup((id) => id === ultim);", 'aplicatie',
+  'grupurile trecerii între contururi, întoarse')
+o('B67', R, "imbinare: imb, celulaFoaie: f.celula * scara };", "imbinare: imb, celulaFoaie: f.celula };", 'aplicatie', 'celula pe foaie fără scara relievului')
+o('B68', I, "      if (!(Math.abs(o.inaltime) <= INALTIME_IMBINARE_MAXIMA)) return", "      if (false) return", 'imbinari', 'înălțimea la contur fără plafon')
+o('B69', P, "      if (!(Math.abs(h) <= INALTIME_IMBINARE_MAXIMA)) return", "      if (false) return", 'e2e', 'panoul trimite o înălțime peste plafon')
+o('B70', P, "motiv: 'prop.relief.imb.unghi.motiv' };", "motiv: 'prop.relief.op.unghi.motiv' };", 'e2e', 'mesajul vechi al unghiului („sub 90°”, și pentru 0)')
+o('B71', RF, "fund = k === n ? -Infinity : -k * o.pas;", "fund = -Infinity;", 'taiat', 'finisarea taie toată adâncimea de la prima trecere')
+
+
 # ---- Seturile ----
 SETURI = {
     'imbinari': ['test/unit/relief.imbinari.test.ts'],
     'anvelopa': ['test/unit/relief.anvelopa.test.ts'],
+    'aplicatie': ['test/unit/relief.imbinari.aplicatie.test.ts'],
+    'taiat': ['test/unit/relief.imbinari.taiat.test.ts'],
     'e2e': [],
 }
 E2E = ['test/e2e/relief.imbinari.spec.ts']
