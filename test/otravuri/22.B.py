@@ -3,7 +3,8 @@
 # (`src/relief/imbinari.ts`); aplatizarea ghidurilor, ordinea lor, fâșia pe lungime și pe X, inversa biliniară, pliul, citirea
 # sursei și normalele relieful pe vector (`src/relief/anvelopaRelief.ts`); cererea workerului (`src/jobs/calculRelief.ts`); căile
 # și ponderile din aplicație (`src/app/reliefImbinari.ts`) și butonul din panou (`ImbinariRelief.tsx`); din 22.B↑-2, și
-# suprapunerea fâșiei, reperele trecerii, plafonul înălțimii, pasul pe trecere al finisării. Prinse de `relief.imbinari.test.ts`,
+# suprapunerea fâșiei, reperele trecerii, plafonul înălțimii, pasul pe trecere al finisării; din 22.B↑-3, tura întreagă și
+# marja suprapunerii. Prinse de `relief.imbinari.test.ts`,
 # `relief.anvelopa.test.ts`, `relief.imbinari.aplicatie.test.ts`, `relief.imbinari.taiat.test.ts` și, în aplicația construită,
 # de `relief.imbinari.spec.ts`. Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -78,7 +79,7 @@ o('B32', A, "      if (!(xb >= xa)) continue;\n      const ia = Math.max(0, Math
 # Relieful pe vector
 o('B33', A, "    nl.push({ x: -(p[i + 1]!.y - p[i]!.y) / d, y: (p[i + 1]!.x - p[i]!.x) / d });", "    nl.push({ x: (p[i + 1]!.y - p[i]!.y) / d, y: -(p[i + 1]!.x - p[i]!.x) / d });", 'anvelopa',
   'normala de la dreapta: stratul întors pe vector')
-o('B34', A, "    const a = nl[i - 1] ?? nl[i]!, b = nl[i] ?? nl[i - 1]!, numitor = 1 + a.x * b.x + a.y * b.y;", "    const a = nl[i] ?? nl[i - 1]!, b = a, numitor = 2;", 'anvelopa',
+o('B34', A, "    const a = nl[i - 1] ?? (tura ? nl[n - 2]! : nl[i]!), b = nl[i] ?? (tura ? nl[0]! : nl[i - 1]!), numitor = 1 + a.x * b.x + a.y * b.y;", "    const a = nl[i] ?? nl[i - 1]!, b = a, numitor = 2;", 'anvelopa',
   'normala de la vârf fără bisectoare (banda se îngustează pe arc)')
 o('B35', A, "h = (k.y1 - k.y0) * (proportii ? Lt / (k.x1 - k.x0) : 1)", "h = (k.y1 - k.y0) * (proportii ? (k.x1 - k.x0) / Lt : 1)", 'anvelopa', 'proporțiile, întoarse')
 # Workerul
@@ -117,6 +118,25 @@ o('B68', I, "      if (!(Math.abs(o.inaltime) <= INALTIME_IMBINARE_MAXIMA)) retu
 o('B69', P, "      if (!(Math.abs(h) <= INALTIME_IMBINARE_MAXIMA)) return", "      if (false) return", 'e2e', 'panoul trimite o înălțime peste plafon')
 o('B70', P, "motiv: 'prop.relief.imb.unghi.motiv' };", "motiv: 'prop.relief.op.unghi.motiv' };", 'e2e', 'mesajul vechi al unghiului („sub 90°”, și pentru 0)')
 o('B71', RF, "fund = k === n ? -Infinity : -k * o.pas;", "fund = -Infinity;", 'taiat', 'finisarea taie toată adâncimea de la prima trecere')
+# 22.B↑-3: o tură întreagă (cercul deschis cu foarfeca, inelul cu capetele din cos / sin) și marja suprapunerii.
+o('B72', A, "  if (p.length > 2 && lung(a.x, a.y, z.x, z.y) <= tol) { p[p.length - 1] = { x: a.x, y: a.y }; return p; }\n", "", 'anvelopa',
+  'tura întreagă nerecunoscută: pe vector, cusătura cu normalele primei și ultimei laturi (suprapunerea în pană)')
+o('B73', A, "{ p[p.length - 1] = { x: a.x, y: a.y }; return p; }", "{ return p; }", 'anvelopa', 'tura întreagă fără capătul lipit de început')
+o('B74', A, "{ p[p.length - 1] = { x: a.x, y: a.y }; return p; }", "{ p[p.length - 1] = { x: a.x, y: a.y }; }", 'anvelopa',
+  'tura întreagă cu sensul ales din zgomot (pliul inelului)')
+o('B75', A, "lung(a.x, a.y, z.x, z.y) <= tol)", "lung(a.x, a.y, z.x, z.y) <= 0)", 'anvelopa', 'doar o tură închisă exact (zgomotul de rotunjire o lasă deschisă)')
+o('B76', A, "  const tura = n > 2 && p[0]!.x === p[n - 1]!.x && p[0]!.y === p[n - 1]!.y;", "  const tura = false;", 'anvelopa',
+  'pe vector, capetele unei ture întregi fără bisectoare')
+o('B77', A, "nl[i - 1] ?? (tura ? nl[n - 2]! : nl[i]!)", "nl[i - 1] ?? nl[i]!", 'anvelopa', 'bisectoarea doar la capătul de la sfârșit al turii')
+o('B78', A, "          if (strict || l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };", "          if (strict && l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };", 'anvelopa',
+  'M2 al recenziei: refuzul doar cu ambele luări stricte')
+o('B79', A, "        luat[idx] = strict ? q + 1 : -(q + 1);", "        luat[idx] = -(q + 1);", 'anvelopa', 'M3 al recenziei: prima luare mereu ne-strictă')
+o('B80', A, "const MARJA = 1e-6;", "const MARJA = 0;", 'anvelopa', 'fără marjă: zgomotul de pe cusătura unui inel închis exact, luat drept „strict”')
+o('B81', A, "const MARJA = 1e-6;", "const MARJA = 0.2;", 'anvelopa', 'marja prea mare: suprapunerile de 0,05 mm nu se mai văd')
+# M4 (și patrulaterul vecin se judecă) și M6 (atingerea mută proprietarul celulei) ale recenziei lui 22.B↑-2 sunt practic
+# echivalente: două patrulatere vecine au aceeași latură (J[q + 1] S[q + 1]) și sunt convexe, de aceeași parte (altfel, pliul),
+# deci o celulă luată de amândouă stă pe latura comună, ne-strictă pentru amândouă; iar o celulă ne-strictă a unui patrulater B nu
+# poate fi strict înăuntrul vecinului lui C. Nu le-am pus pe listă (ADR 0382, „22.B↑-3”).
 
 
 # ---- Seturile ----
