@@ -981,6 +981,10 @@
       "ro": "12.1↑c pe test și fișa plăcii 12",
       "en": "12.1↑c on test and the sheet of plate 12"
     },
+    "17bdb50e10993ee0": {
+      "ro": "Plafoanele 3D și oprirea bazinului cotelor",
+      "en": "3D caps and stopping the heights pool"
+    },
     "17ce5cf5ba9fbee6": {
       "ro": "12.1↑b pe test și fișa plăcii 12",
       "en": "12.1↑b on test and the sheet of plate 12"
@@ -2620,6 +2624,10 @@
     "412d3e89ce165ddf": {
       "ro": "Clasicul: Ctrl+Z după un meniu deschis de pe pagină și cererea agățată a primului rând",
       "en": "Classic: Ctrl+Z after a menu opened from the page, and the stuck first-row request"
+    },
+    "413f4a703da86af3": {
+      "ro": "Plafoanele 3D și bazinul cotelor",
+      "en": "3D caps and the heights pool"
     },
     "414484ab6832e8b2": {
       "ro": "Bila și toroidala în proiect",
@@ -5996,6 +6004,10 @@
     "98c32664ea203582": {
       "ro": "Fereastra „Model 3D”",
       "en": "The “3D model” window"
+    },
+    "98cb5ef447028f5a": {
+      "ro": "**Plafoanele 3D și bazinul cotelor** (fără mașină; ADR 0158; felia 9 din auditul din 21.12, la cuvântul owner-ului, pe `wip/audit-9-3d`): un VRML cu `DEF` / `USE` numără nodurile vizitate, intrările din `coordIndex` și listele parcurse (cel mult 40 000 000, altfel refuz cu motivul lui), iar punctele se transformă abia într-un triunghi; un PNG pe 16 biți peste 8 192 pe latură se refuză din antet, fără desfacere, iar un IDAT care dă mult peste antet, la fel; primul lot de cote căzut oprește celelalte workere. Ieșirile intrărilor normale, octet cu octet. Otrăvurile în `test/otravuri/3.By.py`.",
+      "en": "**3D caps and the heights pool** (no machine; ADR 0158; slice 9 of the 21.12 audit, on the owner’s word, on `wip/audit-9-3d`): a VRML with `DEF` / `USE` counts the visited nodes, the `coordIndex` entries and the walked lists (at most 40,000,000, otherwise refused with its own reason), and points are transformed only when they land in a triangle; a 16-bit PNG over 8,192 per side is refused from its header, without inflating, and so is an IDAT that yields far more than the header asks; the first failed height batch stops the other workers. Outputs for normal inputs are byte-identical. Mutants in `test/otravuri/3.By.py`."
     },
     "98e474f92c37f582": {
       "ro": "Easy 3Draw 18.27.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Cărămizi → **Arc**. Printează arcul 1×4 și arcul 1×6×2 (din „Repede”), în picioare, fără suport; pune-le pe o placă și clădește peste ele. Spune cum iese bolta fără suport la fiecare (curată, lăsată, cu fire) și dacă picioarele țin pe știfturi ca o cărămidă 1 × 1",

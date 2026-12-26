@@ -35,7 +35,30 @@ export type PngCitit = {
   readonly pixeliPeMetru: number | null;
 };
 
-export type EroarePng = { readonly eroare: 'semnatura' | 'nesprijinit' | 'intretesut' | 'stricat' };
+export type EroarePng =
+  | { readonly eroare: 'semnatura' | 'nesprijinit' | 'intretesut' | 'stricat' }
+  | { readonly eroare: 'prea-mare'; readonly latime: number; readonly inaltime: number };
+
+/** Cât poate trece un IDAT desfăcut peste cât cere antetul (se ignoră, ca până acum); peste el, o bombă zlib. */
+const SURPLUS_MAXIM = 1 << 20;
+
+/** Desface zlib în cel mult `n + SURPLUS_MAXIM` octeți; mai mult oprește fluxul și aruncă. */
+async function desfa(b: Uint8Array, n: number): Promise<Uint8Array> {
+  const r = new Blob([b.slice()]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const parti: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const x = await r.read();
+    if (x.done) break;
+    total += x.value.length;
+    if (total > n + SURPLUS_MAXIM) { await r.cancel(); throw new Error('surplus'); }
+    parti.push(x.value);
+  }
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const x of parti) { out.set(x, p); p += x.length; }
+  return out;
+}
 
 async function prinFlux(b: Uint8Array, flux: CompressionStream | DecompressionStream): Promise<Uint8Array> {
   return new Uint8Array(await new Response(new Blob([b.slice()]).stream().pipeThrough(flux)).arrayBuffer());
@@ -54,8 +77,11 @@ const paeth = (a: number, b: number, c: number): number => {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 };
 
-/** Citește un PNG (vezi capul fișierului) sau spune de ce nu. */
-export async function citestePng(o: Uint8Array): Promise<PngCitit | EroarePng> {
+/**
+ * Citește un PNG (vezi capul fișierului) sau spune de ce nu. Cu `laturaMaxima`, o imagine mai mare (după antetul ei) se
+ * refuză înaintea desfacerii.
+ */
+export async function citestePng(o: Uint8Array, plafoane: { readonly laturaMaxima?: number } = {}): Promise<PngCitit | EroarePng> {
   if (o.length < 8 || !SEMNATURA.every((b, k) => o[k] === b)) return { eroare: 'semnatura' };
   const v = new DataView(o.buffer, o.byteOffset, o.byteLength);
   let latime = 0, inaltime = 0, adancime = 0, tip = -1, intretesut = 0, ppm: number | null = null;
@@ -76,6 +102,8 @@ export async function citestePng(o: Uint8Array): Promise<PngCitit | EroarePng> {
     i += 12 + n;
   }
   if (!(latime > 0 && inaltime > 0)) return { eroare: 'stricat' };
+  const latura = plafoane.laturaMaxima ?? Infinity;
+  if (latime > latura || inaltime > latura) return { eroare: 'prea-mare', latime, inaltime };
   if (intretesut !== 0) return { eroare: 'intretesut' };
   const canale = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Readonly<Record<number, number>>)[tip];
   if (!canale || (adancime !== 8 && adancime !== 16)) return { eroare: 'nesprijinit' };
@@ -84,9 +112,9 @@ export async function citestePng(o: Uint8Array): Promise<PngCitit | EroarePng> {
   const tot = new Uint8Array(lungime);
   let p = 0;
   for (const b of idat) { tot.set(b, p); p += b.length; }
-  let brut: Uint8Array;
-  try { brut = await prinFlux(tot, new DecompressionStream('deflate')); } catch { return { eroare: 'stricat' }; }
   const oct = adancime / 8, bpp = canale * oct, pas = latime * bpp;
+  let brut: Uint8Array;
+  try { brut = await desfa(tot, inaltime * (pas + 1)); } catch { return { eroare: 'stricat' }; }
   if (brut.length < inaltime * (pas + 1)) return { eroare: 'stricat' };
   const pix = new Uint8Array(inaltime * pas);
   for (let y = 0; y < inaltime; y++) {

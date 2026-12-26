@@ -209,20 +209,30 @@ function folosesteCote(document: Document, reliefuri: ResurseRelief | undefined,
 
 async function coteInBazin(document: Document, reliefuri: ResurseRelief, o: OptiuniCam): Promise<CoteRelief | undefined> {
   const fire = o.fireCote ?? fireCote();
+  // Primul lot căzut oprește lucrul (felia 3.By, ca la câmpurile modelelor): celelalte workere primesc anularea, printr-un
+  // semnal al bazinului, legat de cel al apelantului; altfel ar merge mai departe lângă calculul de rezervă.
+  const oprire = new AbortController(), leaga = (): void => { oprire.abort(); };
+  if (o.semnal?.aborted) oprire.abort();
+  o.semnal?.addEventListener('abort', leaga, { once: true });
+  const cuOprire: OptiuniCam = { ...o, semnal: oprire.signal };
   try {
-    const plan = await calculeaza({ fel: 'cote-plan', document, fire, reliefuri }, [], o) as RaspunsCotePlan;
+    const plan = await calculeaza({ fel: 'cote-plan', document, fire, reliefuri }, [], cuOprire) as RaspunsCotePlan;
     const cote = new Map<string, Float64Array[]>();
     let loturi = 0;
     for (const { cheie, cereri } of plan.loturi) {
-      const z = await Promise.all(cereri.map((c) => calculeaza({ fel: 'cote', cerere: c }, transferCerere(c), o) as Promise<Float64Array[]>));
+      const z = await Promise.all(cereri.map((c) => calculeaza({ fel: 'cote', cerere: c }, transferCerere(c), cuOprire) as Promise<Float64Array[]>));
       cote.set(cheie, z.flat());
       loturi += cereri.length;
     }
     o.laCote?.(loturi);
     return cote;
   } catch (e) {
+    oprire.abort();
+    if (o.semnal?.aborted) throw new CalculAnulat();
     if (e instanceof CalculAnulat) throw e;
     return undefined;
+  } finally {
+    o.semnal?.removeEventListener('abort', leaga);
   }
 }
 

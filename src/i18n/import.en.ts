@@ -517,6 +517,7 @@ export const enImport = {
   'import.model.refuz.format-3mf': 'The file is not a readable 3MF: the archive is broken or has no model part, or the model has a DTD, a broken number, a face that points to a vertex that does not exist, or a part from a file of the archive that is missing or uses a different unit than the model.',
   'import.model.refuz.prea-mare': 'The model has {n} triangles: the application reads at most 5,000,000 (and 300 MB). Simplify the mesh in the program that wrote it.',
   'import.model.refuz.prea-mare-fisier': 'The model is too large: the application reads at most 5,000,000 triangles, 300 MB and 1,000,000 placed parts (the components of a 3MF). Simplify the mesh in the program that wrote it.',
+  'import.model.refuz.prea-repetat': 'The VRML file reuses the same parts too many times (DEF / USE): reading it takes over 40,000,000 steps. Export it again without the reuse, or simplify it in the program that wrote it.',
   'import.model.refuz.fara-triunghiuri': 'The model has no triangle with area: nothing to put on the sheet.',
   'import.model.refuz.celula': 'The precision is out of range: the cell is 0.001 … 100 mm.',
   'import.model.refuz.latura': 'At this precision the field would have over 8192 cells on a side: choose a larger cell or a smaller model.',

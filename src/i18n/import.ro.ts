@@ -535,6 +535,7 @@ export const roImport = {
   'import.model.refuz.format-3mf': 'Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD, un număr stricat, o față care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește sau e în altă unitate decât modelul.',
   'import.model.refuz.prea-mare': 'Modelul are {n} triunghiuri: aplicația citește cel mult 5 000 000 (și 300 MB). Simplifică rețeaua în programul care a scris-o.',
   'import.model.refuz.prea-mare-fisier': 'Modelul e prea mare: aplicația citește cel mult 5 000 000 de triunghiuri, 300 MB și 1 000 000 de piese puse (componentele unui 3MF). Simplifică rețeaua în programul care a scris-o.',
+  'import.model.refuz.prea-repetat': 'Fișierul VRML refolosește aceleași piese de prea multe ori (DEF / USE): citirea lui cere peste 40 000 000 de pași. Exportă-l din nou fără refolosiri sau simplifică-l în programul care l-a scris.',
   'import.model.refuz.fara-triunghiuri': 'Modelul n-are niciun triunghi cu arie: nimic de pus pe planșă.',
   'import.model.refuz.celula': 'Precizia iese din margini: celula are 0,001 … 100 mm.',
   'import.model.refuz.latura': 'La precizia asta, câmpul ar avea peste 8192 de celule pe o latură: alege o celulă mai mare sau un model mai mic.',

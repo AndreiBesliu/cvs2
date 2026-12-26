@@ -5,7 +5,7 @@
  */
 import { OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME, type Retea } from './retea.ts';
 
-export type MotivStl = 'format' | 'prea-mare' | 'fara-triunghiuri';
+export type MotivStl = 'format' | 'prea-mare' | 'prea-repetat' | 'fara-triunghiuri';
 
 /**
  * Un model citit (STL; din felia 20.1↑e și OBJ, 3MF): rețeaua canonică, triunghiurile scoase (nefinite, degenerate), felul;
@@ -20,7 +20,7 @@ export type ModelCitit =
   | { readonly ok: false; readonly motiv: MotivStl; readonly triunghiuri?: number };
 export type StlCitit = ModelCitit;
 
-export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number };
+export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number; readonly lucruMaxim?: number };
 export type PlafoaneStl = PlafoaneModel;
 
 const SPATIU = (b: number): boolean => b === 0x20 || (b >= 0x09 && b <= 0x0d);

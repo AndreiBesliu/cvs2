@@ -321,9 +321,13 @@ async function decodeaza(b: Blob): Promise<PixeliRelief | RefuzRelief> {
   if (esteTiff(cap)) return decodeazaTiff(new Uint8Array(await b.arrayBuffer()));
   // Un PNG pe 16 biți (ADR 0322): browserul l-ar tăia la 8 biți, deci îl citește cititorul propriu.
   if (adancimePng(cap) === 16) {
-    const p = await citestePng(new Uint8Array(await b.arrayBuffer()));
-    if ('eroare' in p) return { ok: false, cod: 'imagine-citire', detaliu: `png: ${p.eroare}` };
-    if (p.latime > LATURA_MAXIMA || p.inaltime > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` };
+    // Mărimea din antet, înaintea citirii întregului fișier (felia 3.By); `citestePng` o mai verifică înaintea desfacerii.
+    const antet = new DataView(cap.buffer), latime = antet.getUint32(16), inaltime = antet.getUint32(20);
+    if (latime > LATURA_MAXIMA || inaltime > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${latime} × ${inaltime}` };
+    const p = await citestePng(new Uint8Array(await b.arrayBuffer()), { laturaMaxima: LATURA_MAXIMA });
+    if ('eroare' in p) {
+      return p.eroare === 'prea-mare' ? { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` } : { ok: false, cod: 'imagine-citire', detaliu: `png: ${p.eroare}` };
+    }
     return { latime: p.latime, inaltime: p.inaltime, rgba: p.rgba, fisier: { adancime: 16, ...metaPng(p.text['cncvs2-relief']) } };
   }
   let bmp: ImageBitmap;
