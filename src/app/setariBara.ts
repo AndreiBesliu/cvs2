@@ -77,11 +77,34 @@ export function culoareCategorie(s: SetariBara, c: CategorieBara): CuloareBara |
 export const eImplicitBara = (s: SetariBara): boolean => textSetariBara(s) === textSetariBara(SETARI_BARA_IMPLICITE);
 
 let acum: SetariBara | null = null;
+let ascultFilele = false;
 const ascultatori = new Set<() => void>();
+
+/**
+ * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici (în Setări și
+ * în bară). Altfel fila de aici ar ține în memorie setările vechi și, la schimbarea ei următoare (de pildă tăria), le-ar scrie
+ * întregi peste cele noi (de pildă culoarea unei categorii). Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele;
+ * aceeași valoare nu redesenează nimic.
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_SETARI_BARA && e.key !== null) return;
+  const nou = citesteSetariBara(e.key === null ? null : e.newValue);
+  if (acum !== null && textSetariBara(nou) === textSetariBara(acum)) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
+
+/** Ascultă filele celelalte de la prima citire sau scriere (o singură dată). */
+function ascultaFilele(): void {
+  if (ascultFilele || typeof window === 'undefined') return;
+  ascultFilele = true;
+  window.addEventListener('storage', dinAltaFila);
+}
 
 /** Setările de acum (citite din browser la prima cerere; fără stocare, implicitele). */
 export function setariBara(): SetariBara {
   if (acum) return acum;
+  ascultaFilele();
   let text: string | null = null;
   try {
     text = localStorage.getItem(CHEIE_SETARI_BARA);
@@ -94,6 +117,7 @@ export function setariBara(): SetariBara {
 
 /** Schimbă setările: pe loc pentru toți cei care le citesc, apoi în browser (fără stocare: cât ține pagina). */
 export function schimbaSetariBara(s: SetariBara): void {
+  ascultaFilele();
   acum = citesteSetariBara(textSetariBara(s));
   try {
     localStorage.setItem(CHEIE_SETARI_BARA, textSetariBara(acum));
@@ -103,12 +127,13 @@ export function schimbaSetariBara(s: SetariBara): void {
   for (const f of ascultatori) f();
 }
 
-function asculta(f: () => void): () => void {
+/** Ascultă schimbările setărilor barei; întoarce oprirea. */
+export function ascultaSetariBara(f: () => void): () => void {
   ascultatori.add(f);
   return () => { ascultatori.delete(f); };
 }
 
 /** Setările, ca stare React: o schimbare din fereastra Setări se vede pe loc în bară. */
 export function useSetariBara(): SetariBara {
-  return useSyncExternalStore(asculta, setariBara, setariBara);
+  return useSyncExternalStore(ascultaSetariBara, setariBara, setariBara);
 }

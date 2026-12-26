@@ -37,11 +37,34 @@ export function burghiuNou(b: BancaBurghie): BurghiuBanca {
 }
 
 let acum: BancaBurghie | null = null;
+let ascultFilele = false;
 const ascultatori = new Set<() => void>();
+
+/**
+ * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): banca ei, pe loc, și aici. Altfel fila de
+ * aici ar ține în memorie banca veche și, la schimbarea ei următoare (de pildă banca pornită), ar scrie-o întreagă peste cea
+ * nouă (de pildă burghiele adăugate între timp). Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele; aceeași
+ * valoare nu redesenează nimic.
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_BANCA && e.key !== null) return;
+  const nou = citesteBanca(e.key === null ? null : e.newValue);
+  if (acum !== null && textBanca(nou) === textBanca(acum)) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
+
+/** Ascultă filele celelalte de la prima citire sau scriere (o singură dată). */
+function ascultaFilele(): void {
+  if (ascultFilele || typeof window === 'undefined') return;
+  ascultFilele = true;
+  window.addEventListener('storage', dinAltaFila);
+}
 
 /** Banca de acum (citită din browser la prima cerere; fără stocare, implicita). */
 export function setariBanca(): BancaBurghie {
   if (acum) return acum;
+  ascultaFilele();
   let text: string | null = null;
   try {
     text = localStorage.getItem(CHEIE_BANCA);
@@ -54,6 +77,7 @@ export function setariBanca(): BancaBurghie {
 
 /** Schimbă banca: pe loc pentru toți cei care o citesc, apoi în browser (fără stocare: cât ține pagina). */
 export function schimbaBanca(b: BancaBurghie): void {
+  ascultaFilele();
   acum = citesteBanca(textBanca(b));
   try {
     localStorage.setItem(CHEIE_BANCA, textBanca(acum));
@@ -63,12 +87,13 @@ export function schimbaBanca(b: BancaBurghie): void {
   for (const f of ascultatori) f();
 }
 
-function asculta(f: () => void): () => void {
+/** Ascultă schimbările băncii; întoarce oprirea. */
+export function ascultaBanca(f: () => void): () => void {
   ascultatori.add(f);
   return () => { ascultatori.delete(f); };
 }
 
 /** Banca, ca stare React: o schimbare din Setări se vede pe loc. */
 export function useBanca(): BancaBurghie {
-  return useSyncExternalStore(asculta, setariBanca, setariBanca);
+  return useSyncExternalStore(ascultaBanca, setariBanca, setariBanca);
 }
