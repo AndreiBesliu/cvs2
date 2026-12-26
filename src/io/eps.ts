@@ -61,6 +61,8 @@ const ADANCIME_MAXIMA = 100;
  * plafon).
  */
 const OPERATII_MAXIME = 20_000_000;
+/** Câte dicționare se caută fără să intre în lucru. */
+const CAUTARE_GRATUITA = 8;
 /** Dicționarele deschise deodată (`begin`): fiecare nume executat le parcurge; PostScript real folosește câteva. */
 const DICTIONARE_MAXIME = 100;
 /** Elementele stivei sau ale unui tablou, octeții unui șir: peste atât, fișierul cere prea multă memorie. */
@@ -368,6 +370,23 @@ class Interpretor {
     if (this.operatii > OPERATII_MAXIME) throw new PestePlafon('operatii');
   }
 
+  /**
+   * Dicționarul cel mai de sus care are cheia. Cele de peste câteva (fișierele obișnuite au 3–6) intră în lucru: cu o sută
+   * deschise, fiecare nume executat le parcurgea, iar câteva sute de octeți țineau secunde întregi (felia 3.Bx-2).
+   */
+  private cauta(k: string): Dictionar | undefined {
+    const n = this.dictionare.length;
+    for (let i = n - 1; i >= 0; i--) {
+      const d = this.dictionare[i] as Dictionar;
+      if (d.has(k)) {
+        if (n - i > CAUTARE_GRATUITA) this.numara(n - i - CAUTARE_GRATUITA);
+        return d;
+      }
+    }
+    if (n > CAUTARE_GRATUITA) this.numara(n - CAUTARE_GRATUITA);
+    return undefined;
+  }
+
   /** Un nume executat: căutat în dicționare, de sus (ale fișierului), apoi al operatorilor AI, apoi al operatorilor. */
   private executaNume(v: string): void {
     this.numara();
@@ -377,12 +396,10 @@ class Interpretor {
       this.stiva.length = 0;
       return;
     }
-    for (let i = this.dictionare.length - 1; i >= 0; i--) {
-      const d = this.dictionare[i] as Dictionar;
-      if (d.has(v)) {
-        this.executaValoare(d.get(v) ?? null);
-        return;
-      }
+    const d = this.cauta(v);
+    if (d) {
+      this.executaValoare(d.get(v) ?? null);
+      return;
     }
     // Un AI: un operator necunoscut (o culoare, un stil, o versiune mai nouă) se sare, cu operanzii lui.
     if (this.ai) {
@@ -409,7 +426,10 @@ class Interpretor {
         else if (t instanceof Operator) {
           this.numara();
           this.operator(t.v);
-        } else this.pune(t);
+        } else {
+          this.numara();
+          this.pune(t);
+        }
       }
     } finally {
       this.adancime--;
@@ -418,10 +438,8 @@ class Interpretor {
 
   /** Valoarea unui nume (`load`, `//x`), din dicționare. */
   private valoare(v: string): Val {
-    for (let i = this.dictionare.length - 1; i >= 0; i--) {
-      const d = this.dictionare[i] as Dictionar;
-      if (d.has(v)) return d.get(v) ?? null;
-    }
+    const d = this.cauta(v);
+    if (d) return d.get(v) ?? null;
     throw new EroarePs(`undefined: ${v.slice(0, NUME_IN_REFUZ)}`);
   }
 
@@ -679,14 +697,14 @@ class Interpretor {
       case 'load': this.pune(this.valoare(cheie(this.scoate(v)))); return;
       case 'store': {
         const x = this.scoate(v), k = cheie(this.scoate(v));
-        const d = [...this.dictionare].reverse().find((e) => e.has(k)) ?? (this.dictionare[this.dictionare.length - 1] as Dictionar);
+        const d = this.cauta(k) ?? (this.dictionare[this.dictionare.length - 1] as Dictionar);
         d.set(k, x);
         return;
       }
       case 'known': { const k = cheie(this.scoate(v)); this.pune(this.dict(v).has(k)); return; }
       case 'where': {
         const k = cheie(this.scoate(v));
-        const d = [...this.dictionare].reverse().find((e) => e.has(k));
+        const d = this.cauta(k);
         if (d) { this.pune(d); this.pune(true); }
         else this.pune(false);
         return;
@@ -952,13 +970,8 @@ class Interpretor {
     p.corp.forEach((t, i) => {
       if (t instanceof Procedura) this.leaga(t, vazute);
       else if (t instanceof Nume && !t.literal) {
-        for (let k = this.dictionare.length - 1; k >= 0; k--) {
-          const d = this.dictionare[k] as Dictionar;
-          if (!d.has(t.v)) continue;
-          const x = d.get(t.v);
-          if (x instanceof Operator) p.corp[i] = x;
-          break;
-        }
+        const x = this.cauta(t.v)?.get(t.v);
+        if (x instanceof Operator) p.corp[i] = x;
       }
     });
   }
@@ -1074,7 +1087,7 @@ class Interpretor {
     // O procedură care citește dintr-un fișier pus deoparte cu `def` (`/f currentfile /ASCII85Decode filter def`).
     for (const t of corp) {
       if (!(t instanceof Nume) || t.literal) continue;
-      const v = [...this.dictionare].reverse().find((d) => d.has(t.v))?.get(t.v);
+      const v = this.cauta(t.v)?.get(t.v);
       if (v instanceof Fisier) return dinFisier(v);
     }
     if (!nume.includes('currentfile')) return 'nu';

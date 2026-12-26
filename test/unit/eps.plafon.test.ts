@@ -56,3 +56,18 @@ test('subcăile unei căi au plafon (și cele goale), iar copiile ei la gsave se
   assert.equal(verdict(`${m} ${repeta('m', 100_000)} ${repeta('gsave', 300)}`), PEST);
   assert.equal(verdict(`${m} ${repeta('m', 100_000)} ${repeta('clip', 250)}`), PEST);
 });
+
+test('literalele din proceduri și căutările prin multe dicționare se numără', () => {
+  // 100 000 de numere într-o procedură, chemată de 2^8 ori: 25 de milioane de elemente fără niciun operator numărat.
+  const proc = (k: number, niveluri: number): string => `/p0 { ${repeta('1', k)}clear } def ` + Array.from({ length: niveluri },
+    (_, i) => `/p${i + 1} { p${i} p${i} } def `).join('') + `p${niveluri}`;
+  assert.equal(verdict(`${proc(100_000, 8)} ${PATRAT}`), PEST);
+  assert.equal(verdict(`${proc(1000, 3)} ${PATRAT}`), 'ok');
+  // Cu 90 de dicționare deschise, `pop` (din cel de sistem) se caută prin toate: 2^19 chemări sunt peste plafon.
+  const adanc = (d: number): string => `${repeta('1 dict begin', d)} /p0 { 0 pop } def `
+    + Array.from({ length: 19 }, (_, i) => `/p${i + 1} { p${i} p${i} } def `).join('') + 'p19';
+  const t = performance.now();
+  assert.equal(verdict(`${adanc(90)} ${PATRAT}`), PEST);
+  assert.ok(performance.now() - t < 5000);
+  assert.equal(verdict(`${adanc(0)} ${PATRAT}`), 'ok');
+});
