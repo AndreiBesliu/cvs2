@@ -167,3 +167,8 @@ sa stea impreuna” („Verifică vectorii” și „3D”, în extensia barei; 
   grupuri se vede în toate aranjamentele cu extensia.
 - **Locul:** extensia încape pe un rând la 1280 px, cu fontul lat, în ambele limbi; la 1024 px nimic nu iese din fereastră.
 - **Proba:** `test/e2e/insule.traseu.spec.ts` și două cazuri noi în `bara.randuri.spec.ts`. Otrăvurile: `test/otravuri/28.2-39.py`.
+
+## Mai multe file (3.Bz, 26.12.2026)
+
+Culorile categoriilor din Setări › Bara (`cncvs2.bara`) urmează celelalte file ale aceluiași browser: o schimbare făcută într-o filă se vede pe loc în cealaltă, iar
+aceea n-o mai acoperă cu valorile ei vechi. Reparația și probele: ADR 0330, „Mai multe file: celelalte setări ale aplicației”.

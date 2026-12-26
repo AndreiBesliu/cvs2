@@ -160,6 +160,11 @@ lucru, iar refuzul rămâne fără „oricum”). Fără lungimea liberă, tăi�
 2. **Mandrina: cilindru sau con?** Recomand **cilindru**, cu conul la alegere.
 3. **Coada judecată exact și pe 2D, în locul tăișului?** Recomand **nu**: doar pe relief și model.
 
+## Mai multe file (3.Bz, 26.12.2026)
+
+Mandrina și motorul din Setări (`cncvs2.mandrina`) urmează celelalte file ale aceluiași browser: o schimbare făcută într-o filă se vede pe loc în cealaltă, iar
+aceea n-o mai acoperă cu valorile ei vechi. Reparația și probele: ADR 0330, „Mai multe file: celelalte setări ale aplicației”.
+
 ## Se redeschide dacă
 
 - owner-ul își măsoară mașina și valorile de pornire nu se potrivesc nici ca formă (de exemplu, o mandrină care nu e nici

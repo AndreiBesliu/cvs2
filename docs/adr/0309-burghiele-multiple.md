@@ -212,6 +212,11 @@ Gata pe 06.12, pe aceeași ramură, la „continua cu felia urmatoare din nota l
 - Documentul nu se schimbă; nimic pe server; programul băncii, octet cu octet (aceeași grupare). Pornirea 115,1 kB, neschimbată; totalul
   1 108,7 / 1 200 kB (+2,0).
 
+## Mai multe file (3.Bz, 26.12.2026)
+
+Banca de burghie (`cncvs2.banca`) urmează celelalte file ale aceluiași browser: o schimbare făcută într-o filă se vede pe loc în cealaltă, iar
+aceea n-o mai acoperă cu valorile ei vechi. Reparația și probele: ADR 0330, „Mai multe file: celelalte setări ale aplicației”.
+
 ## Se redeschide dacă
 
 - owner-ul răspunde altfel la întrebări;

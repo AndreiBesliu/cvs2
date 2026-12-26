@@ -24591,3 +24591,24 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
+
+## 2026-12-26 — Felia 3.Bz: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
+
+**Prompt:** în engleză, în sesiunea principală: setările cotelor țin în memorie o copie citită o singură dată, fără evenimentul
+`storage`, deci a doua filă scrie peste prima și, din 10.4↑g, și în cont; „To do: the same for `setariCote.ts` (and check
+`pragZoomCote.ts`, `setariPanza.ts`, `setariBara.ts`, `setariMandrina.ts`, `setariBanca.ts` for the same cached-store pattern;
+fix those that cache). Probe first: an e2e test with two pages of one context […] seen failing before the fix. Poisons for the
+listener. Note in ADR 0330 (a short "Mai multe file" paragraph), the stage sheet `docs/etape/etapa-03.md` journal row,
+DEVLOG, `npm run traduceri` with 0 left. Startup must not grow (the store is in a lazy chunk). Done = probe red before, green
+after, poisons caught, CI rapid + complet green.”
+
+**Started:** 26.12, 14:34 (ora României; primul `git fetch` al sesiunii, după citirea depozitelor).
+
+**Găsit la început:** setările cotelor erau deja reparate pe `main` (10.4↑g-2 și g-3, 20.12: `dinAltaFila`, probele
+`setari.spec.ts` și `cote.setari.test.ts`, otrăvurile `10.4g2.py`, `10.4g3.py`; cheia e `cncvs2.cote`, nu
+`cncvs2.cote.setari`). Celelalte cinci depozite din prompt țineau copia fără ascultător: le-a luat felia.
+
+**Completed:** 26.12. Pânza, Bara, Banca de burghie, Mandrina și motorul și pragul de zoom al cotelor ascultă filele celelalte
+(ADR 0330, „Mai multe file: celelalte setări ale aplicației”; trimiteri în ADR 0053, 0309, 0392). Probele, roșii înainte:
+`setari.file.spec.ts`, `setari.file.test.ts`. Otrăvurile: `test/otravuri/3.Bz.py`, 17 / 17; U13 din `10.4l.py`, mutată și
+prinsă. Pornirea neschimbată (aceeași bucată, octet cu octet, măsurată în același dosar), totalul +0,4 kB.

@@ -1115,3 +1115,26 @@ schimbarea următoare făcută în cealaltă scria întregi setările ei vechi p
   valoare se ia pe loc, cu o redesenare; stocarea golită (`key: null`) dă implicitele, iar golită din nou nu mai redesenează.
   Ca să le poată asculta proba, `citesteAscunseAcum` și `ascultaAscunse` sunt acum exportate din `coteVedere.ts`; codul nu se
   schimbă altfel. Otrăvurile: `test/otravuri/10.4g3.py`.
+
+## Mai multe file: celelalte setări ale aplicației (3.Bz)
+
+26.12, în sesiunea principală: aceeași scăpare ca a cotelor (10.4↑g-2) și a Mașinii mele (28.9↑e), căutată în celelalte
+setări ținute în browser. Cinci depozite o aveau: Pânza (`cncvs2.panza`, 10.4↑j), Bara (`cncvs2.bara`, ADR 0053), Banca de
+burghie (`cncvs2.banca`, ADR 0309), Mandrina și motorul (`cncvs2.mandrina`, ADR 0392) și pragul de zoom al cotelor
+(`cncvs2.cote.prag-zoom`, 10.4↑l). Fiecare se citea o singură dată pe filă; cu două file, schimbarea următoare a celei vechi
+scria întregi setările ei vechi peste cele noi (burghiele adăugate pierdute la pornirea băncii; motorul vechi pus la loc la
+schimbarea marjei, deci coliziunea judecată cu mașina veche).
+
+- **Reparația:** ca la cote. Fiecare depozit ascultă evenimentul `storage` de la prima citire sau scriere, o singură dată;
+  valoarea din altă filă e citită cu aceleași reguli și pusă pe loc, iar Setări, bara și pânza se redesenează; cheia ștearsă
+  sau stocarea golită dau implicitele; aceeași valoare nu redesenează nimic. Ascultătorul stă în fiecare depozit, nu într-un
+  modul comun: depozitele sunt în bucăți diferite, aduse la cerere, iar un modul comun lor ar ieși o bucată nouă, cu numele în
+  lista de preîncărcare a pornirii.
+- **Pragul de zoom**, lăsat afară în 10.4↑g-2 (vine doar din cont, deci nu se pierdea nimic), primește același ascultător: a
+  doua filă desena cotele cu pragul vechi până la citirea ei următoare din cont.
+- **Nu intră încă:** alte alegeri ținute la fel în browser (opțiunile tăierii și ale legării, densitățile și analiza
+  reliefului, „Unde nu ajunge freza”); o felie a lor, la cuvântul owner-ului.
+- **Probele**, scrise întâi și căzute pe codul de dinainte: `setari.file.spec.ts` (două file, câte una pe secțiune: a doua
+  vede schimbarea primei fără reîncărcare, iar schimbarea ei pe alt câmp n-o întoarce) și `setari.file.test.ts` (fereastra
+  imitată, pe toate cinci). Otrăvurile: `test/otravuri/3.Bz.py`, 17 / 17; ancora U13 din `10.4l.py`, dublată de ascultătorul
+  nou, lungită și prinsă din nou. Serverul, documentul proiectului și pornirea nu se schimbă.
