@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citestePdf } from '../../src/io/pdf.ts';
-import { DocumentPdf, lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
+import { ascii85, asciiHex, DocumentPdf, lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
 import { flux, pdf } from './ajutor-pdf.ts';
 import { varfMemorie } from './ajutor-bombe.ts';
 
@@ -122,4 +122,17 @@ test('formele refolosite intră în total cât lungimea lor', async () => {
     flux('/Type /XObject /Subtype /Form /BBox [0 0 100 100] /Filter /RunLengthDecode', forma),
   ]));
   assert.ok(!r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', JSON.stringify(r.ok ? 'citit' : r));
+});
+
+test('ASCIIHex și ASCII85 scriu direct în ieșirea cu plafon: peste el se refuză fără să țină toată ieșirea', async () => {
+  const hexa = Buffer.from('41'.repeat(1000));
+  assert.equal(asciiHex(hexa, 1000).length, 1000);
+  assert.throws(() => asciiHex(hexa, 999), PdfPestePlafon);
+  const zed = Buffer.alloc(1000, 'z');
+  assert.equal(ascii85(zed, 4000).length, 4000);
+  assert.throws(() => ascii85(zed, 3999), PdfPestePlafon);
+  // 16 milioane de „z” dau 64 MB: ținute într-un tablou de numere ar fi de peste 500 MB.
+  const mare = Buffer.alloc(16_000_000, 'z');
+  const mb = await varfMemorie(async () => { assert.throws(() => ascii85(mare, 1 << 20), PdfPestePlafon); });
+  assert.ok(mb < 100, `${mb} MB`);
 });

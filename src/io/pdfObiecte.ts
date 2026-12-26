@@ -894,8 +894,8 @@ export function lzw(date: Uint8Array, early = 1, plafon: number = PLAFON_DECODAR
   return out.octeti();
 }
 
-export function asciiHex(date: Uint8Array): Uint8Array {
-  const out: number[] = [];
+export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
+  const out = new Iesire(plafon);
   let jum = -1;
   for (const c of date) {
     if (c === 0x3e) break;
@@ -903,45 +903,43 @@ export function asciiHex(date: Uint8Array): Uint8Array {
     if (h < 0) continue;
     if (jum < 0) jum = h;
     else {
-      out.push(jum * 16 + h);
+      out.pune(jum * 16 + h);
       jum = -1;
     }
   }
-  if (jum >= 0) out.push(jum * 16);
-  return Uint8Array.from(out);
+  if (jum >= 0) out.pune(jum * 16);
+  return out.octeti();
 }
 
-export function ascii85(date: Uint8Array): Uint8Array {
-  const out: number[] = [];
-  let grup: number[] = [];
+export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
+  const out = new Iesire(plafon);
+  // Valoarea grupului de până acum și câte cifre are.
+  let v = 0, cifre = 0;
+  const scrie = (octeti: number): void => {
+    for (let k = 0; k < octeti; k++) out.pune((v >>> (24 - 8 * k)) & 0xff);
+    v = 0;
+    cifre = 0;
+  };
   let i = 0;
   if (date[0] === 0x3c && date[1] === 0x7e) i = 2;
   for (; i < date.length; i++) {
     const c = date[i] as number;
     if (c === 0x7e) break;
     if (ALB[c]) continue;
-    if (c === 0x7a && grup.length === 0) {
-      out.push(0, 0, 0, 0);
+    if (c === 0x7a && cifre === 0) {
+      scrie(4);
       continue;
     }
     if (c < 0x21 || c > 0x75) continue;
-    grup.push(c - 0x21);
-    if (grup.length === 5) {
-      let v = 0;
-      for (const x of grup) v = v * 85 + x;
-      out.push((v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff);
-      grup = [];
-    }
+    v = v * 85 + (c - 0x21);
+    if (++cifre === 5) scrie(4);
   }
-  if (grup.length > 1) {
-    const n = grup.length;
-    while (grup.length < 5) grup.push(84);
-    let v = 0;
-    for (const x of grup) v = v * 85 + x;
-    const b = [(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff];
-    out.push(...b.slice(0, n - 1));
+  if (cifre > 1) {
+    const n = cifre;
+    for (let k = n; k < 5; k++) v = v * 85 + 84;
+    scrie(n - 1);
   }
-  return Uint8Array.from(out);
+  return out.octeti();
 }
 
 export function runLength(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
