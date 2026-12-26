@@ -1,5 +1,6 @@
 import { arieCuSemn, type Punct, type Segment, type Varf } from '../geom/contur.ts';
 import { REZOLUTIE } from '../geom/toleranta.ts';
+import { grupeazaCapete } from './capete.ts';
 import type { CaleImport } from './piesa.ts';
 
 /**
@@ -44,37 +45,10 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], peStraturi = fal
     return (j & 1 ? v[v.length - 1] as Varf : v[0] as Varf).p;
   };
   const strat = (j: number): string => (peStraturi ? (cai[des[j >> 1] as number] as CaleImport).nume ?? '' : '');
-  const tata = Array.from({ length: 2 * n }, (_, i) => i);
-  const radacina = (i: number): number => {
-    let r = i;
-    while (tata[r] !== r) r = tata[r] as number;
-    while (tata[i] !== r) { const u = tata[i] as number; tata[i] = r; i = u; }
-    return r;
-  };
-  const celule = new Map<string, number[]>();
-  for (let j = 0; j < 2 * n; j++) {
-    const p = capat(j);
-    const cx = Math.floor(p.x / tol), cy = Math.floor(p.y / tol);
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (const l of celule.get(`${cx + dx},${cy + dy}`) ?? []) if (strat(l) === strat(j) && dist(p, capat(l)) <= tol) tata[radacina(j)] = radacina(l);
-      }
-    }
-    const k = `${cx},${cy}`;
-    const aici = celule.get(k);
-    if (aici) aici.push(j);
-    else celule.set(k, [j]);
-  }
-  const membri = new Map<number, number[]>();
-  for (let j = 0; j < 2 * n; j++) {
-    const r = radacina(j);
-    const m = membri.get(r);
-    if (m) m.push(j);
-    else membri.set(r, [j]);
-  }
+  const grupuri = grupeazaCapete(2 * n, capat, tol, strat);
   let t = 0;
   const partener = new Int32Array(2 * n).fill(-1);
-  for (const m of membri.values()) {
+  for (const m of grupuri) {
     if (m.length > 2) { t++; continue; }
     if (m.length !== 2) continue;
     const [a, b] = m as [number, number];

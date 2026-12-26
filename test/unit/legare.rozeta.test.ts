@@ -1,0 +1,48 @@
+/**
+ * Legarea capetelor la import pe mulți capete în același loc (felia 3.Bx, auditul din 21.12, felia 8): o rozetă de 20 000 de
+ * linii din același punct ținea 5 s (DXF) și 4 s (SVG / PDF), pătratic. Termenul e larg (de ~10 ori peste timpul de după).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { citesteDxf } from '../../src/io/dxf.ts';
+import { leagaCapeteleImport } from '../../src/io/legareImport.ts';
+import type { CaleImport } from '../../src/io/piesa.ts';
+import { dxf, linie, octeti } from './ajutor-dxf.ts';
+
+const N = 20_000;
+const spita = (i: number): readonly [number, number] => [100 * Math.cos((2 * Math.PI * i) / N), 100 * Math.sin((2 * Math.PI * i) / N)];
+/** Capătul din centru, mișcat cu o zecime de rezoluție (capete apropiate, nu egale). */
+const tremur = (i: number): number => ((i * 7919) % 13) * 1e-4;
+
+function cronometru(f: () => void): number {
+  const t = performance.now();
+  f();
+  return performance.now() - t;
+}
+
+test('DXF: rozeta de 20 000 de linii se citește în sub 2 s, toate rămase nelegate (T în centru)', () => {
+  let e = '';
+  for (let i = 0; i < N; i++) e += linie(tremur(i), tremur(i + 3), ...spita(i));
+  const b = octeti(dxf({ antet: [['$INSUNITS', 70, 4]], entitati: e }));
+  let cai = 0;
+  const ms = cronometru(() => {
+    const r = citesteDxf(b);
+    if (!r.ok) assert.fail(r.cod);
+    cai = r.cai.length;
+  });
+  assert.equal(cai, N);
+  assert.ok(ms < 2000, `${ms.toFixed(0)} ms`);
+});
+
+test('SVG / PDF: legarea capetelor la rozeta de 20 000 de linii, sub 1,5 s, un singur T', () => {
+  const cai: CaleImport[] = [];
+  for (let i = 0; i < N; i++) {
+    const [x, y] = spita(i);
+    cai.push({ inchis: false, varfuri: [{ p: { x: tremur(i), y: tremur(i + 3) }, s: { tip: 'L' } }, { p: { x, y }, s: { tip: 'L' } }] });
+  }
+  let r: ReturnType<typeof leagaCapeteleImport> | undefined;
+  const ms = cronometru(() => { r = leagaCapeteleImport(cai); });
+  assert.equal(r!.t, 1);
+  assert.equal(r!.rezultate, 0);
+  assert.ok(ms < 1500, `${ms.toFixed(0)} ms`);
+});

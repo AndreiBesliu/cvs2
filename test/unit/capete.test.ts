@@ -1,0 +1,51 @@
+/**
+ * Gruparea capetelor (felia 3.Bx): aceleași grupuri ca la comparația tuturor perechilor (închise tranzitiv, pe cheie), oricât
+ * de dese ar fi capetele, și fără comparații pătratice.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { grupeazaCapete } from '../../src/io/capete.ts';
+import type { Punct } from '../../src/geom/contur.ts';
+
+function toatePerechile(pct: readonly Punct[], chei: readonly string[], tol: number): string[] {
+  const t = pct.map((_, i) => i);
+  const r = (i: number): number => (t[i] === i ? i : (t[i] = r(t[i]!)));
+  for (let i = 0; i < pct.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (chei[i] === chei[j] && Math.hypot(pct[i]!.x - pct[j]!.x, pct[i]!.y - pct[j]!.y) <= tol) t[r(i)] = r(j);
+    }
+  }
+  const g = new Map<number, number[]>();
+  pct.forEach((_, i) => { const k = r(i); g.set(k, [...(g.get(k) ?? []), i]); });
+  return [...g.values()].map((m) => m.join(',')).sort();
+}
+
+test('aceleași grupuri ca la toate perechile, pe puncte dese, pe lanțuri și pe două straturi', () => {
+  let s = 12345;
+  const rnd = (): number => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const tol = 0.01;
+  for (let caz = 0; caz < 300; caz++) {
+    const n = 1 + Math.floor(rnd() * 60);
+    const latura = [0.02, 0.05, 0.2, 1][caz % 4]!;
+    const pct: Punct[] = [], chei: string[] = [];
+    for (let i = 0; i < n; i++) {
+      pct.push(rnd() < 0.2 && i > 0 ? { ...pct[Math.floor(rnd() * i)]! } : { x: -1 + rnd() * latura, y: 3 + rnd() * latura });
+      chei.push(rnd() < 0.3 ? 'a' : 'b');
+    }
+    const g = grupeazaCapete(n, (j) => pct[j]!, tol, (j) => chei[j]!);
+    assert.deepEqual(g.map((m) => m.join(',')).sort(), toatePerechile(pct, chei, tol), `cazul ${caz}`);
+  }
+});
+
+test('grupurile în ordinea primului capăt', () => {
+  const pct = [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 0, y: 0 }];
+  assert.deepEqual(grupeazaCapete(3, (j) => pct[j]!, 0.01, () => ''), [[0, 2], [1]]);
+});
+
+test('40 000 de capete în același loc: cel mult 10 citiri de punct pe capăt', () => {
+  let citiri = 0;
+  const n = 40_000;
+  const g = grupeazaCapete(n, (j) => { citiri++; return { x: (j % 7) * 1e-4, y: (j % 5) * 1e-4 }; }, 0.01, () => '');
+  assert.equal(g.length, 1);
+  assert.ok(citiri <= 10 * n, String(citiri));
+});
