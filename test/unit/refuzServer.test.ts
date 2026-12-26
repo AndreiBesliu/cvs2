@@ -74,5 +74,8 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   assert.equal(text(refuzAbonament(eroare('cont/altul'))), t('abonament.refuz.altul'));
   assert.equal(text(refuzAbonament(eroare('cont/indisponibil'))), t('abonament.offline'));
   assert.equal(refuzProiecte(new Error('IndexedDB'), '', mb), null);
+  // O eroare a browserului are și ea `code` (numeric): tot a locului ei.
+  assert.equal(refuzProiecte(new DOMException('plin', 'QuotaExceededError'), '', mb), null);
+  assert.equal(refuzAbonament(new DOMException('x', 'NotFoundError')), null);
   assert.equal(refuzAbonament(new Error('x')), null);
 });

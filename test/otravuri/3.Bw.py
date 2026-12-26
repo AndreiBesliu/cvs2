@@ -1,7 +1,7 @@
 # Lista de otrăvuri a feliei 3.Bw (auditul din 21.12, felia 7; ADR 0156), 26.12.2026, aleasă de autor: salvarea și curățarea
 # de noapte care se calcă (numărul urcărilor înaintea verificării, reverificarea la încheiere), partea care trebuie să fie a
 # unui fișier cerut, autorul unui tichet fără citire din Firestore, codurile refuzurilor și textul lor în limba omului.
-# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit. Seturile `server` și `reguli` în
+# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit. Seturile `server`, `curatare`, `abonament` și `reguli` în
 # `firebase emulators:exec --only auth,firestore,storage --project demo-cncvs2`; `e2e` cu `scripts/otravuri-emulatoare.py`.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -19,9 +19,9 @@ RA = 'src/app/refuzAbonament.ts'
 FP = 'src/app/Proiectele.tsx'
 
 # ── Cursa salvării cu curățarea ──────────────────────────────────────────────────────────────────────────────────────
-o('K01', A, "    tx.set(refSincron(db, uid), { nrUrcari: FieldValue.increment(1) }, { merge: true });\n", '', 'server',
+o('K01', A, "    tx.set(refSincron(db, uid), { nrUrcari: FieldValue.increment(1) }, { merge: true });\n", '', 'curatare',
   'numărul urcărilor nu crește înaintea verificării: lotul curățării dintre verificare și urcare șterge fișierul')
-o('K02', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some(() => false)) {", 'server',
+o('K02', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some(() => false)) {", 'curatare',
   'încheierea nu mai cere fișierele găsite în cont: versiunea numește un fișier scos')
 o('K03', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some((x) => !inCont.has(x.sha256))) {", 'server',
   'și fișierele de urcat sunt cerute în cont: nicio salvare cu fișiere noi nu se mai încheie')
@@ -42,7 +42,7 @@ o('C02', A, "codRefuz('plin-numar', { maxim: l.proiecte }));\n      }", "codRefu
 o('C03', A, "codRefuz('prea-des', { maxim: l.urcariPeOra })", "codRefuz('prea-des')", 'server', 'rata nu mai poartă plafonul')
 o('C04', A, "new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi', codRefuz('in-cos'))", "new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi')",
   'server', 'proiectul din coș fără cod: textul devine cel general')
-o('C05', P, "'confirmă întâi adresa de e-mail', codRefuz('email-neconfirmat')", "'confirmă întâi adresa de e-mail'", 'server', 'adresa neconfirmată fără cod')
+o('C05', P, "'confirmă întâi adresa de e-mail', codRefuz('email-neconfirmat')", "'confirmă întâi adresa de e-mail'", 'abonament', 'adresa neconfirmată fără cod')
 # ── Textul (aplicația) ───────────────────────────────────────────────────────────────────────────────────────────────
 o('T01', RP, "  if (refuz !== null) {\n", "  if (refuz !== null && cod !== 'functions/resource-exhausted') {\n", 'ui',
   'plafoanele nu mai au textul codului lor')
@@ -54,7 +54,11 @@ o('T06', RP, "  if (!cod.startsWith('functions/')) return null;\n", '', 'ui', 'o
 o('E01', FP, "  return r === null ? motiv(e) : t(r.cheie, r.val);", "  return motiv(e);", 'e2e', 'fereastra Proiectele arată iar mesajul serverului')
 
 SETURI = {
-    'server': ['functions/test/proiecte.emulator.test.ts', 'functions/test/proiecte.curatare.emulator.test.ts', 'functions/test/abonament.emulator.test.ts'],
+    # Câte un singur fișier de emulator pe set: două în același `node --test` rulează în paralel pe același emulator și își
+    # golesc unul altuia documentele (verdictele lor nu contează).
+    'server': ['functions/test/proiecte.emulator.test.ts'],
+    'curatare': ['functions/test/proiecte.curatare.emulator.test.ts'],
+    'abonament': ['functions/test/abonament.emulator.test.ts'],
     'reguli': ['functions/test/reguli.emulator.test.ts'],
     'ui': ['test/unit/refuzServer.test.ts'],
 }
