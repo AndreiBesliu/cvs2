@@ -34,6 +34,13 @@ test('operațiile liniare pe stiva și tablouri mari se numără la elemente', (
   assert.equal(verdict(`/p 500000 array def /t { p aload astore pop } def ${repeta('t', 30)}`), PEST);
   assert.equal(verdict(`/p [ 300000 array aload pop ] def /t { p p copy pop } def ${repeta('t', 70)}`), PEST);
   assert.equal(verdict(`/p { ${repeta('x', 200_000)}} def /b { /p load bind pop } def ${repeta('b', 120)}`), PEST);
+  assert.equal(verdict(`/k { 400000 array aload pop 400000 copy clear } def ${repeta('k', 20)}`), PEST);
+  assert.equal(verdict(`/s 1000000 string def /e { s s eq pop } def ${repeta('e', 11)}`), PEST);
+  assert.equal(verdict(`/s 1000000 string def /e { s s gt pop } def ${repeta('e', 11)}`), PEST);
+  assert.equal(verdict(`/s 1000000 string def /e { s cvn pop } def ${repeta('e', 21)}`), PEST);
+  assert.equal(verdict(`/s 1000000 string def /t 1000000 string def /e { s t cvs pop } def ${repeta('e', 21)}`), PEST);
+  assert.equal(verdict(`/s 1000000 string def /e { s 0 s putinterval } def ${repeta('e', 21)}`), PEST);
+  assert.equal(verdict(`/f { /x filter } def currentfile ${repeta('f', 7000)} pop`), PEST);
 });
 
 test('dicționarele deschise au plafon', () => {
