@@ -102,7 +102,7 @@ o('E30', P, "<p>{t('proiecte.sterge-de-tot.intrebare', { nume: p.nume })}</p>", 
   'întrebarea nu spune ce proiect se șterge')
 
 # Coșul, la pornire
-o('E31', A, "m.golesteCosul(Date.now(), t('proiecte.prefix'))", "Promise.resolve(0)", 'e2e', 'coșul nu se mai golește la pornire')
+o('E31', 'src/app/curatareResurse.ts', '  await golesteCosul(Date.now(), prefix).catch(cadere);', '  await Promise.resolve();', 'e2e', 'coșul nu se mai golește la pornire')
 o('E32', B, "deGolit(await citesteLista(prefix, null, idb), acum)", "(await citesteLista(prefix, null, idb)).filter((p) => p.sters !== undefined).map((p) => p.id)", 'e2e',
   'la pornire pleacă tot coșul, și proiectele șterse de curând')
 o('E33', B, "    if ((await stergeDeTot(id, idb)) === 'ok') plecate += 1;", "    plecate += 1;", 'e2e', 'proiectele vechi din coș se numără, dar nu se șterg')

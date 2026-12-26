@@ -50,7 +50,7 @@ o('F20', F, "export const CHEIE_PROIECT = 'cncvs2.proiect';", "export const CHEI
 
 o('L01', L, "  const cursor = await cerere(store.openCursor(INTERVAL(id), 'prev'));", "  const cursor = await cerere(store.openCursor(null, 'prev'));", 'e2e',
   'ultima versiune din toată baza, nu a proiectului: un proiect nou se deschide cu desenul altuia')
-o('L02', L, "        versiuni.put(text, [id, doc.rev]);", "        versiuni.put(text, [PROIECT_IMPLICIT, doc.rev]);", 'e2e', 'orice proiect scrie sub cheia celui de până acum')
+o('L02', L, '        versiuni.put(text, [id, d.rev]);', '        versiuni.put(text, [PROIECT_IMPLICIT, d.rev]);', 'e2e', 'orice proiect scrie sub cheia celui de până acum')
 o('L03', L, "        const chei = await cerere(versiuni.getAllKeys(INTERVAL(id)));", "        const chei = await cerere(versiuni.getAllKeys());", 'e2e',
   'ultimele 20 din toată baza: lucrul într-un proiect șterge versiunile altuia')
 o('L04', L, "    locks.request(numeBlocare(id), optiuni, (lock) => {", "    locks.request(numeBlocare(PROIECT_IMPLICIT), optiuni, (lock) => {", 'e2e',
@@ -69,9 +69,9 @@ o('L09', L, "        c.continue();\n      };\n      r.onerror = () => { eroare(r
   'curățarea se oprește la primul text')
 # 3.Bs (23.12): mutată pe codul de azi (6c93f1c2d: id-ul filei, citit o dată în `idProiect`, merge și la aplicație)
 o('L10', 'src/app/main.tsx', "deschideProiect(idProiect), aranjamentGata", "deschideProiect(), aranjamentGata", 'e2e', 'pornirea nu mai citește proiectul filei')
-o('L11', 'src/app/imaginiFoaie.ts', "  await citesteVersiunile((text) => { for (const s of surseDinTexte([text])) folosite.add(s); }, idb);\n", "", 'e2e',
+o('L11', 'src/app/curatareResurse.ts', '    surseDinObiect(d, imagini);\n', '', 'e2e',
   'curățarea imaginilor nu mai citește versiunile păstrate')
-o('L12', 'src/app/reliefStocare.ts', "  await citesteVersiunile((text) => { for (const h of hartiDinTexte([text])) folosite.add(h); }, idb);\n", "", 'e2e',
+o('L12', 'src/app/curatareResurse.ts', '    hartiDinObiect(d, reliefuri);\n', '', 'e2e',
   'curățarea reliefurilor nu mai citește versiunile păstrate')
 
 SETURI = {

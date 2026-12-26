@@ -47,26 +47,26 @@ o('E06', PL, "  return typeof m.requestPermission === 'function' && (await m.req
   'scrie și fără voia browserului')
 o('E07', PL, "  if ((await m.queryPermission({ mode: 'readwrite' })) === 'granted') return true;\n", "", 'e2e', 'cere voia și când o are deja')
 o('E08', PL, "(await m.requestPermission({ mode: 'readwrite' })) === 'granted';", "(await m.requestPermission({ mode: 'read' as 'readwrite' })) === 'granted';", 'e2e', 'cere voia de citire, nu de scriere')
-o('E09', PL, "    if (peDisc && schimbatPeDisc(l, peDisc)) return { ok: false, motiv: 'schimbat', fisier: l.fisier };\n", "", 'e2e', 'fișierul schimbat pe disc e acoperit pe tăcute')
-o('E10', PL, "  if (cum.peste !== true) {", "  if (cum.peste === true) {", 'e2e', 'întreabă doar după „Scrie peste”')
-o('E11', PL, "    try {\n      peDisc = await l.maner.getFile();\n    } catch {\n      // Fișierul nu mai e acolo (șters, mutat): n-are ce acoperi, deci se scrie din nou.\n    }",
-  "    peDisc = await l.maner.getFile();", 'e2e', 'un fișier șters de pe disc oprește Ctrl+S')
+o('E09', PL, "  if (cum.peste !== true && peDisc && schimbatPeDisc(l, peDisc)) return { ok: false, motiv: 'schimbat', fisier: l.fisier };\n", '', 'e2e', 'fișierul schimbat pe disc e acoperit pe tăcute')
+o('E10', PL, '  if (cum.peste !== true && peDisc && schimbatPeDisc(', '  if (cum.peste === true && peDisc && schimbatPeDisc(', 'e2e', 'întreabă doar după „Scrie peste”')
+o('E11', PL, '  try {\n    peDisc = await l.maner.getFile();\n  } catch {\n    // Fișierul nu mai e acolo (șters, mutat): n-are ce acoperi, deci se scrie din nou.\n  }',
+  '  peDisc = await l.maner.getFile();', 'e2e', 'un fișier șters de pe disc oprește Ctrl+S')
 o('E12', PL, "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };",
   "{ rev, la: Date.now(), modificat: 0, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };", 'e2e', 'legătura nu ține clipa lăsată de scriere')
 o('E13', PL, "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };",
   "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: 0 }));\n    return { ok: true, fisier: maner.name };", 'e2e', 'legătura nu ține mărimea lăsată de scriere')
 o('E14', PL, "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };",
   "{ rev: rev + 1, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };", 'e2e', 'legătura ține altă versiune decât cea scrisă')
-o('E15', PL, "  return scrie(id, maner, faraResurse ? f.fara : f.cu, f.rev, faraResurse);", "  return scrie(id, maner, f.cu, f.rev, faraResurse);", 'e2e', '„Salvează ca fișier…” scrie mereu cu resurse')
+o('E15', PL, '  const octeti = faraResurse ? f.fara : f.cu;', '  const octeti = f.cu;', 'e2e', '„Salvează ca fișier…” scrie mereu cu resurse')
 o('E16', PL, "{ rev, la: Date.now(), modificat: citit.lastModified, marime: citit.size }));", "{ rev, la: Date.now(), modificat: Date.now(), marime: citit.size }));", 'e2e',
   'fișierul abia deschis pare schimbat pe disc')
 o('E17', PL, "    if (renuntat(e)) return null;\n    throw e;\n  }\n}\n\n/** Fișierul de deschis", "    throw e;\n  }\n}\n\n/** Fișierul de deschis", 'e2e', 'fereastra de salvare închisă e o eroare')
 o('E18', PL, "    return alese?.[0] ?? null;\n  } catch (e) {\n    if (renuntat(e)) return null;\n    throw e;", "    return alese?.[0] ?? null;\n  } catch (e) {\n    throw e;", 'e2e',
   'fereastra de deschidere închisă e o eroare')
-o('E19', PL, "  return scrie(id, l.maner, (cum.faraResurse ?? l.faraResurse) ? f.fara : f.cu, f.rev, cum.faraResurse ?? l.faraResurse);",
-  "  return scrie(id, l.maner, l.faraResurse ? f.fara : f.cu, f.rev, l.faraResurse);", 'e2e', 'bifa din panou nu ajunge la scriere')
-o('E20', PL, "  return scrie(id, l.maner, (cum.faraResurse ?? l.faraResurse) ? f.fara : f.cu, f.rev, cum.faraResurse ?? l.faraResurse);",
-  "  return scrie(id, l.maner, f.cu, f.rev, cum.faraResurse ?? l.faraResurse);", 'e2e', 'Ctrl+S scrie mereu cu resurse')
+o('E19', PL, '  const fara = cum.faraResurse ?? l.faraResurse;',
+  '  const fara = l.faraResurse;', 'e2e', 'bifa din panou nu ajunge la scriere')
+o('E20', PL, '  const octeti = fara ? f.fara : f.cu;\n  return octeti ? scrie(id, l.maner,',
+  '  const octeti = f.cu;\n  return octeti ? scrie(id, l.maner,', 'e2e', 'Ctrl+S scrie mereu cu resurse')
 o('E21', PL, "  if (!voie) return { ok: false, motiv: 'voie', fisier: l.fisier };\n", "", 'e2e', 'refuzul voii nu oprește scrierea')
 
 o('E22', B, "  await dezleaga(id, idb);\n", "", 'e2e', 'un proiect șters de tot își lasă legătura')
@@ -82,12 +82,12 @@ o('E29', P, "scrieInLegat(schimbat.p, { peste: true, ...(schimbat.fara", "scrieI
 o('E30', P, "    dezleaga(p.id).then(reciteste).then(() => {", "    reciteste().then(() => {", 'e2e', '„Dezleagă” doar spune că a dezlegat')
 o('E31', P, "      if (!maner) return undefined;\n      return scrieSiLeaga(", "      if (!maner) {\n        curata();\n        return undefined;\n      }\n      return scrieSiLeaga(", 'e2e',
   'fereastra de salvare închisă închide și panoul')
-o('E32', P, "        if (f) setFisier({ p, f, fara: leg.get(p.id)?.faraResurse ?? false });", "        if (f) setFisier({ p, f, fara: false });", 'e2e', 'panoul uită bifa legăturii')
+o('E32', P, '        if (f) setFisier({ p, f, fara: f.cu === null || (leg.get(p.id)?.faraResurse ?? false) });', '        if (f) setFisier({ p, f, fara: f.cu === null });', 'e2e', 'panoul uită bifa legăturii')
 o('E33', P, "onClick={() => { scrieInLegat(fisier.p, { faraResurse: fisier.fara }); }}", "onClick={() => { scrieInLegat(fisier.p, {}); }}", 'e2e', '„Salvează în …” nu ia bifa din panou')
 o('E34', P, "                  {legaturi.has(fisier.p.id) && areFerestre() ? (\n                    <button type=\"button\" data-buton=\"fisier-salveaza-legat\"",
   "                  {areFerestre() ? (\n                    <button type=\"button\" data-buton=\"fisier-salveaza-legat\"", 'e2e', '„Salvează în …” și pe un proiect nelegat')
 o('E35', P, "    if (!areFerestre()) {\n      intrareFisier.current?.click();\n      return;\n    }\n", "", 'e2e', 'fără ferestrele browserului, „Deschide un fișier…” nu face nimic')
-o('E36', P, "    if (!areFerestre()) {\n      descarca(f.nume, fara ? f.fara : f.cu);\n      curata();\n      setStare(t('proiecte.fisier.salvat', { fisier: f.nume }));\n      return;\n    }\n", "", 'e2e',
+o('E36', P, "    if (!areFerestre()) {\n      descarca(f.nume, (fara ? null : f.cu) ?? f.fara);\n      curata();\n      setStare(t('proiecte.fisier.salvat', { fisier: f.nume }));\n      return;\n    }\n", '', 'e2e',
   'fără ferestrele browserului, „Salvează” nu face nimic')
 o('E37', P, "    if (r.motiv === 'schimbat') setSchimbat({ p, fisier: r.fisier, ...(fara === undefined ? {} : { fara }) });\n    else if (r.motiv === 'gol')", "    if (r.motiv === 'gol')", 'e2e',
   'din panou, fișierul schimbat pe disc e spus ca eroare')
@@ -104,16 +104,16 @@ o('E42', A, "'vedere.proiecte', 'vedere.salveaza-fisier', 'extensii.biblioteca',
 o('E43', A, "    // Documentul s-a schimbat: „Salvat în fișier” nu mai e adevărat.\n    setFisierSalvat(null);\n", "", 'e2e', '„Salvat în …” rămâne după o schimbare')
 o('E46', A, "onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }}", "onInchide={() => { setProiecte(false); setFisierProiect(null); }}", 'e2e',
   'cererea lui Ctrl+S rămâne și la deschiderea următoare')
-o('E44', PL, "  return { cip: { fel: 'refuz', text: t(`proiecte.cip.${r.motiv === 'voie' ? 'voie' : 'scriere'}`", "  return { cip: { fel: 'ok', text: t(`proiecte.cip.${r.motiv === 'voie' ? 'voie' : 'scriere'}`", 'e2e',
+o('E44', PL, "  return { cip: { fel: 'refuz', text: t(`proiecte.cip.${r.motiv === 'voie' || r.motiv === 'prea-mare'", "  return { cip: { fel: 'ok', text: t(`proiecte.cip.${r.motiv === 'voie' || r.motiv === 'prea-mare'", 'e2e',
   'refuzul voii e arătat ca reușită')
-o('E45', PL, "cerere: r.motiv === 'schimbat' ? 'schimbat' : 'salveaza' };", "cerere: 'salveaza' };", 'e2e', 'fișierul schimbat pe disc: fereastra nu întreabă')
+o('E45', PL, "cerere: r.motiv === 'schimbat' || r.motiv === 'lipsa' ? r.motiv : 'salveaza' };", "cerere: r.motiv === 'lipsa' ? r.motiv : 'salveaza' };", 'e2e', 'fișierul schimbat pe disc: fereastra nu întreabă')
 o('E47', PL, "await salveazaLegat(id, prefix, asteapta).catch(", "await salveazaLegat(id, prefix, asteapta, { peste: true }).catch(", 'e2e', 'Ctrl+S scrie mereu peste')
 o('E48', A, "        setFisierSalvat(r.cip);\n", "", 'e2e', 'Ctrl+S nu spune ce a făcut')
 o('E50', A, "      if (id !== 'vedere.salveaza-fisier' && (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) return;",
   "      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;", 'e2e',
   'dintr-un câmp, Ctrl+S rămâne al browserului')
 o('E51', A, "        if (r.cerere === null) return;\n", "", 'e2e', 'fereastra „Proiectele” se deschide după orice Ctrl+S')
-o('E52', PL, "  if (!r.ok && r.motiv !== 'voie' && r.motiv !== 'scriere') return", "  if (!r.ok && r.motiv !== 'scriere') return", 'e2e', 'refuzul voii deschide panoul salvării')
+o('E52', PL, "  if (!r.ok && r.motiv !== 'voie' && r.motiv !== 'scriere' && r.motiv !== 'prea-mare') return", "  if (!r.ok && r.motiv !== 'scriere' && r.motiv !== 'prea-mare') return", 'e2e', 'refuzul voii deschide panoul salvării')
 o('E53', A, "      if (id !== 'vedere.salveaza-fisier' && (e.target instanceof HTMLInputElement", "      if (id === 'vedere.proiecte' && (e.target instanceof HTMLInputElement", 'e2e',
   'dintr-un câmp merg toate tastele, în afară de Ctrl+O')
 o('E49', T, "  ['Ctrl+S', 'vedere.salveaza-fisier'],\n", "", 'e2e', 'Ctrl+S nu e legat de acțiune')

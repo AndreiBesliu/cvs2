@@ -47,7 +47,7 @@ o('U26', L, "    return ka < kb ? -1 : ka > kb ? 1 : 0;", "    return 0;", 'unit
 # drum prin care proiectul nesalvat intră în listă (E16 lovește același rând, cu altă mutație)
 o('E01', B, "  const cuVersiuni = [...await idCuVersiuni(idb), ...(deschis === null ? [] : [deschis])];", "  const cuVersiuni = [...await idCuVersiuni(idb)];", 'e2e',
   'proiectul filei, încă nesalvat, lipsește din listă')
-o('E02', P, "    void asteaptaSalvarea().catch(() => undefined).then(() => { treciPeProiect(id); });", "    void asteaptaSalvarea().catch(() => undefined).then(() => { onInchide(); });", 'e2e',
+o('E02', P, '        treciPeProiect(id);\n', '        onInchide();\n', 'e2e',
   '„Deschide” doar închide fereastra')
 o('E03', P, "    adaugaProiect(numeNouScris, prefix, Date.now())", "    adaugaProiect('', prefix, Date.now())", 'e2e', 'numele scris de om nu ajunge la proiectul nou')
 o('E04', P, "onClick={() => { if (aici) onInchide(); else pleacaPe(p.id); }}", "onClick={() => { pleacaPe(p.id); }}", 'e2e', '„Înapoi la el” reîncarcă pagina')
