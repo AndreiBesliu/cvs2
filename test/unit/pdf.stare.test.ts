@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateSync } from 'node:zlib';
 import { citestePdf } from '../../src/io/pdf.ts';
-import { flux, pagina } from './ajutor-pdf.ts';
+import { flux, pagina, pdf } from './ajutor-pdf.ts';
 
 const forma = (continut: string): Buffer => flux('/Type /XObject /Subtype /Form /BBox [0 0 72 72]', continut);
 const cuForma = (continut: string, f: string): Buffer => pagina(continut, '/Resources << /XObject << /F 5 0 R >> >>', [forma(f)]);
@@ -74,4 +74,21 @@ test('starea grafică și conținutul marcat: cel mult 10 000 de niveluri', asyn
   assert.equal(await verdict(bmc(10_001)), 'plafon adancime');
   // Închise, nivelurile nu se adună.
   assert.equal(await verdict(cuForma(`${'q Q /T BMC EMC '.repeat(20_000)}${LINIE}`, '')), 'ok');
+});
+
+test('un nivel din altul moștenește: ascuns rămâne ascuns, stratul rămâne al celui de deasupra', async () => {
+  const cuStraturi = (oprit: boolean): Buffer => pdf([
+    `<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R] /D << /OFF [${oprit ? '5 0 R' : ''}] >> >> >>`,
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents 4 0 R /Resources << /Properties << /o 5 0 R >> >> >>',
+    flux('', `/OC /o BDC /T BMC ${LINIE} EMC ${LINIE} EMC ${LINIE}`),
+    '<< /Type /OCG /Name (Strat) >>',
+  ]);
+  const straturi = async (b: Buffer): Promise<string[]> => {
+    const r = await citestePdf(b);
+    assert.ok(r.ok);
+    return r.cai.map((c) => c.strat ?? '');
+  };
+  assert.deepEqual(await straturi(cuStraturi(false)), ['Strat', 'Strat', '']);
+  assert.deepEqual(await straturi(cuStraturi(true)), ['']);
 });
