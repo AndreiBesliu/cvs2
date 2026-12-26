@@ -72,7 +72,16 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   // Cele ale aplicației (contul schimbat, instanța fără cont).
   assert.equal(text(refuzProiecte(eroare('cont/altul'), '', mb)), t('proiecte.cont.refuz.altul'));
   assert.equal(text(refuzAbonament(eroare('cont/altul'))), t('abonament.refuz.altul'));
-  assert.equal(text(refuzAbonament(eroare('cont/indisponibil'))), t('abonament.offline'));
+  // Instanța fără conturi nu e o problemă de internet.
+  assert.equal(text(refuzAbonament(eroare('cont/indisponibil'))), t('abonament.refuz.instanta'));
+  assert.equal(text(refuzProiecte(eroare('cont/indisponibil'), '', mb)), t('proiecte.cont.refuz.instanta'));
+  // `internal` vine și dintr-o legătură căzută: textul general nu dă vina pe cont.
+  for (const l of ['ro', 'en'] as const) {
+    schimbaLimba(l);
+    assert.doesNotMatch(text(refuzProiecte(eroare('functions/internal'), '', mb))!, /refuz|refused/i);
+    assert.doesNotMatch(text(refuzAbonament(eroare('functions/internal')))!, /refuz|refused/i);
+  }
+  schimbaLimba('en');
   assert.equal(refuzProiecte(new Error('IndexedDB'), '', mb), null);
   // O eroare a browserului are și ea `code` (numeric): tot a locului ei.
   assert.equal(refuzProiecte(new DOMException('plin', 'QuotaExceededError'), '', mb), null);

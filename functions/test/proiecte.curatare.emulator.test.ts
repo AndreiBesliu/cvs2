@@ -5,7 +5,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ZI_MS } from '../../shared/conturi.ts';
-import { ZILE_COS_CONT } from '../../shared/proiecteCont.ts';
+import { MB, ZILE_COS_CONT } from '../../shared/proiecteCont.ts';
 import { fisiereDin } from '../src/fisiere.ts';
 import { trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
 import { curataProiectele } from '../src/proiecte/curatare.ts';
@@ -258,4 +258,72 @@ test('curățarea întreagă între verificare și urcare: încheierea refuză o
   const nou = await urca('ana', null, 0, sch, [comun]);
   assert.equal(nou.incheiat.stare, 'pusa');
   assert.ok((await descarca('ana', comun.f)).equals(comun.octeti));
+});
+
+// Felia 3.Bw-7 (recenziile lui 3.Bw). Un `incepe` refuzat (rata, plafoanele) nu atinge numărul urcărilor: altfel un client
+// care tot cheamă, refuzat, ar ține curățarea contului oprită, iar părțile urcărilor părăsite ar rămâne pe loc.
+for (const [nume, limite, sch, resurse, spatiu, refuzat] of [
+  ['rata', { proiecte: 200, versiuni: 10, urcariPeOra: 1 }, schelet(2), [], null, 'prea-des'],
+  ['plafonul proiectelor', { proiecte: 1, versiuni: 10, urcariPeOra: 100 }, schelet(2), [], null, 'plin-numar'],
+  ['spațiul', undefined, schelet(2), [fis(61, 11 * MB)], 10, 'plin-spatiu'],
+] as const) {
+  test(`un incepe refuzat (${nume}) nu oprește curățarea contului`, async () => {
+    const comun = await cuFisierNenumit();
+    await proiectNou('ana', 3);
+    if (spatiu !== null) await db.doc('setari/conturi').set({ spatiuProiecteMb: spatiu });
+    let refuz: unknown = null;
+    const r = await curataProiectele(db, fisiere, new Date(ceas += 1000), {
+      dupaInstantaneu: async () => {
+        refuz = await incepe('ana', null, 0, sch, resurse, 'x', limite).then(() => null, (e: unknown) => (e as HttpsError).details);
+      },
+    });
+    assert.equal((refuz as { refuz?: string } | null)?.refuz, refuzat);
+    assert.equal(r.oprite, 0, 'curățarea merge mai departe');
+    assert.ok(!(await fisiereCont('ana')).includes(comun.f.sha256), 'fișierul nenumit pleacă');
+  });
+}
+
+test('spațiul aproape plin: un fișier deja în cont nu se socotește de două ori, iar salvarea trece', async () => {
+  const mare = fis(62, 6 * MB);
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
+  await proiectNou('ana', 1, [mare]);
+  assert.equal((await urca('ana', null, 0, schelet(2), [mare])).incheiat.stare, 'pusa');
+});
+
+test('o urcare care expiră chiar în timpul curățării: încheierea nu pune fișierele ale căror părți pleacă', async () => {
+  const s = schelet(1);
+  const x = fis(63, 900);
+  const r = await incepe('ana', null, 0, s, [x]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [s, x])) await fa('ana', c);
+  const expira = (await db.doc(`conturi/ana/urcariProiecte/${r.urcare}`).get()).get('expira') as number;
+  let laIncheiere = (): void => undefined;
+  const incheiereaAsteapta = new Promise<void>((ok) => { laIncheiere = ok; });
+  let reia = (): void => undefined;
+  const curatareaLaStorage = new Promise<void>((ok) => { reia = ok; });
+  const fI: typeof fisiere = {
+    ...fisiere,
+    pagina: async (p, m, d) => {
+      if (p === `proiecte/ana/${r.urcare}/`) { laIncheiere(); await curatareaLaStorage; }
+      return fisiere.pagina(p, m, d);
+    },
+  };
+  const incheierea = cod(trateazaProiectele(db, fI, 'ana', { actiune: 'incheie', urcare: r.urcare }, new Date(expira - 1)));
+  await incheiereaAsteapta;
+  let prima = true;
+  let rezultat = '';
+  const fC: typeof fisiere = {
+    ...fisiere,
+    // Curățarea ajunge la Storage (urcarea expirată scoasă, fișierele deja cernute): acum se reia încheierea.
+    pagina: async (p, m, d) => {
+      if (p === 'proiecte/ana/' && prima) { prima = false; reia(); rezultat = await incheierea; }
+      return fisiere.pagina(p, m, d);
+    },
+  };
+  await curataProiectele(db, fC, new Date(expira + 1));
+  assert.equal(rezultat, 'not-found');
+  assert.deepEqual(await fisiereCont('ana'), [], 'niciun fișier în cont fără părțile lui');
+  const nou = await urca('ana', null, 0, schelet(7), [x]);
+  assert.equal(nou.incheiat.stare, 'pusa');
+  assert.ok((await descarca('ana', x.f)).equals(x.octeti));
 });

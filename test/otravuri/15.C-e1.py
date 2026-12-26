@@ -31,7 +31,7 @@ o('D02', A, "  if (!(await refCont(db, uid).get()).exists) throw new HttpsError(
   'server', 'coborârea fără cont deschis')
 
 # Versiunea văzută.
-o('V01', A, "    if (p !== null && intreg(p.get('versiune')) !== c.vazuta) return conflict(p);\n", '', 'server',
+o('V01', A, "    if (p !== null && intreg(p.get('versiune')) !== c.vazuta) return { conflict: conflict(p), strans: null };\n", '', 'server',
   'o versiune văzută mai veche nu e conflict la începere')
 o('V02', A, "    if (intreg(p.get('versiune')) !== vazuta || (!p.exists && u.get('nou') !== true)) {",
   "    if (!p.exists && u.get('nou') !== true) {", 'server', 'a doua salvare de pe aceeași versiune o acoperă pe prima')
@@ -53,10 +53,10 @@ o('L07', A, "  if (o.length !== marimeParte(p.marime, p.n) || o.toString('base64
 
 # Plafoanele.
 o('P01', A, '      if (s.folosit + deUrcat > spatiu) throw preaPlin(s.folosit, deUrcat, spatiu);\n', '', 'server', 'spațiul contului nu se judecă la începere')
-o('P02', A, "      if (!p.exists && s.numar >= l.proiecte) {\n        throw new HttpsError('resource-exhausted', `contul are deja",
-  "      if (!p.exists && s.numar > l.proiecte) {\n        throw new HttpsError('resource-exhausted', `contul are deja", 'server', 'un proiect în plus peste plafon')
-o('P03', A, '      if (inFereastra >= l.urcariPeOra) throw', '      if (inFereastra > l.urcariPeOra) throw', 'server', 'o salvare în plus pe oră')
-o('P04', A, '      const fereastraNoua = acum - s.fereastraDe >= ORA_MS;', '      const fereastraNoua = false;', 'server', 'fereastra ratei nu se mai golește')
+o('P02', A, "  if (!existaProiectul && s.numar >= l.proiecte) {\n    throw new HttpsError('resource-exhausted', `contul are deja",
+  "  if (!existaProiectul && s.numar > l.proiecte) {\n    throw new HttpsError('resource-exhausted', `contul are deja", 'server', 'un proiect în plus peste plafon')
+o('P03', A, '  if (inFereastra >= l.urcariPeOra) throw', '  if (inFereastra > l.urcariPeOra) throw', 'server', 'o salvare în plus pe oră')
+o('P04', A, '  const fereastraNoua = acum - s.fereastraDe >= ORA_MS;', '  const fereastraNoua = false;', 'server', 'fereastra ratei nu se mai golește')
 o('P05', A, "    if (trimis + octeti > 2 * intreg(u.get('nevoie'))) throw", '    if (false) throw', 'server', 'o urcare primește oricât')
 o('P06', A, '    const versiuni = [noua, ...vechi].slice(0, l.versiuni);', '    const versiuni = [noua, ...vechi];', 'server', 'toate versiunile se păstrează')
 o('P07', A, "...(scoase > 0 ? { deMaturat: true } : {}),", '', 'server', 'o versiune scoasă nu cere curățarea de noapte')

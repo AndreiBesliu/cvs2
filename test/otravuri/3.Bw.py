@@ -19,12 +19,31 @@ RA = 'src/app/refuzAbonament.ts'
 FP = 'src/app/Proiectele.tsx'
 
 # ── Cursa salvării cu curățarea ──────────────────────────────────────────────────────────────────────────────────────
-o('K01', A, "    tx.set(refSincron(db, uid), { nrUrcari: FieldValue.increment(1) }, { merge: true });\n", '', 'curatare',
+o('K01', A, "  const creste = (tx: Transaction): void => { tx.set(refSincron(db, uid), { nrUrcari: FieldValue.increment(1) }, { merge: true }); };",
+  "  const creste = (_tx: Transaction): void => {};", 'curatare',
   'numărul urcărilor nu crește înaintea verificării: lotul curățării dintre verificare și urcare șterge fișierul')
 o('K02', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some(() => false)) {", 'curatare',
   'încheierea nu mai cere fișierele găsite în cont: versiunea numește un fișier scos')
 o('K03', A, "  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {", "  if (toate.some((x) => !inCont.has(x.sha256))) {", 'server',
   'și fișierele de urcat sunt cerute în cont: nicio salvare cu fișiere noi nu se mai încheie')
+# ── 3.Bw-7: refuzul fără contor, urcarea expirată, partea rescrisă ──────────────────────────────────────────────────
+o('N01', A, "    plafoane(s, p !== null && p.exists, l, acum);\n", '', 'curatare',
+  'rata și plafonul proiectelor se judecă după creșterea contorului: un refuz oprește curățarea')
+o('N02', A, "    if (s.folosit + nevoie(toate) > spatiu) return { conflict: null, strans: { folosit: s.folosit, spatiu } };\n", '', 'curatare',
+  'spațiul nu se judecă înaintea creșterii: refuzul „plin” oprește curățarea')
+o('N03', A, "    if (pre.strans.folosit + deAdus > pre.strans.spatiu) throw preaPlin(pre.strans.folosit, deAdus, pre.strans.spatiu);\n", '', 'curatare',
+  'aproape plin: refuzul spațiului vine abia după contor')
+o('N04', A, "    const deAdus = nevoie(toate.filter((x) => !are.has(x.sha256)));", "    const deAdus = nevoie(toate);", 'curatare',
+  'aproape plin: ce e deja în cont se socotește din nou și salvarea e refuzată')
+o('N05', A, "      if (!(await tx.get(colUrcari(db, uid).doc(id))).exists) throw", "      if (false) throw", 'curatare',
+  'o urcare expirată, scoasă de curățare, mai pune fișiere fără părți')
+o('N06', A, "    if (u.get('incheiere') === true) throw", "    if (false) throw", 'server', 'o parte se rescrie cât merge încheierea')
+o('N07', A, "    tx.update(ru, { incheiere: true });", "    void ru;", 'server', 'încheierea nu mai marchează urcarea')
+o('N08', A, "    if (intreg(ur.get('scrieri')) > 0) throw", "    if (false) throw", 'server', 'încheierea pornește cât o parte încă se scrie')
+o('N09', A, "trimis: trimis + octeti, scrieri: FieldValue.increment(1)", "trimis: trimis + octeti", 'server', 'scrierile în curs nu se mai numără')
+o('N10', A, "    await colUrcari(db, uid).doc(c.urcare).update({ scrieri: FieldValue.increment(-1) }).catch(() => undefined);\n", '', 'server',
+  'scrierea terminată nu se scade: urcarea nu se mai poate încheia')
+
 # ── Partea unui fișier cerut ──────────────────────────────────────────────────────────────────────────────────────────
 o('S01', A, "    if (lipsa.get(p.sha256) !== p.marime) throw", "    if (false) throw", 'server', 'o parte trece cu orice mărime și pentru orice fișier')
 o('S02', A, "    if (lipsa.get(p.sha256) !== p.marime) throw", "    if (!lipsa.has(p.sha256)) throw", 'server', 'mărimea declarată nu se mai cere')
@@ -38,7 +57,7 @@ o('R02', R, "        allow get: if are('tichete.citeste') || are('tichete.raspun
 # ── Codurile (server) ────────────────────────────────────────────────────────────────────────────────────────────────
 o('C01', A, "codRefuz('plin-spatiu', { folosit: folosit + adaug, spatiu })", "codRefuz('plin-spatiu', { folosit: adaug, spatiu })", 'server',
   'spațiul arătat nu cuprinde ce e deja în cont')
-o('C02', A, "codRefuz('plin-numar', { maxim: l.proiecte }));\n      }", "codRefuz('plin-spatiu'));\n      }", 'server', 'plafonul proiectelor spune alt cod')
+o('C02', A, "codRefuz('plin-numar', { maxim: l.proiecte }));\n  }", "codRefuz('plin-spatiu'));\n  }", 'server', 'plafonul proiectelor spune alt cod')
 o('C03', A, "codRefuz('prea-des', { maxim: l.urcariPeOra })", "codRefuz('prea-des')", 'server', 'rata nu mai poartă plafonul')
 o('C04', A, "new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi', codRefuz('in-cos'))", "new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi')",
   'server', 'proiectul din coș fără cod: textul devine cel general')
@@ -51,6 +70,10 @@ o('T03', RP, "Object.hasOwn(CHEI, d.refuz)", "d.refuz in CHEI", 'ui', 'un cod ca
 o('T04', RA, "  return { cheie: 'abonament.refuz.necunoscut' };", "  return null;", 'ui', 'abonamentul: un cod necunoscut lasă mesajul serverului')
 o('T05', RA, "  if (cod === 'cont/altul') return { cheie: 'abonament.refuz.altul' };\n", '', 'ui', 'contul schimbat arată mesajul intern, în română')
 o('T06', RP, "  if (!cod.startsWith('functions/')) return null;\n", '', 'ui', 'o eroare a browserului primește mesajul contului')
+o('T07', RA, "  if (cod === 'cont/indisponibil') return { cheie: 'abonament.refuz.instanta' };\n", '', 'ui',
+  'instanța fără conturi arată mesajul brut')
+o('T08', RP, "if (cod === 'cont/indisponibil') return { cheie: 'proiecte.cont.refuz.instanta' };", "if (cod === 'cont/indisponibil') return { cheie: 'proiecte.cont.refuz.retea' };", 'ui',
+  'instanța fără conturi, spusă ca o legătură căzută')
 o('E01', FP, "  return r === null ? motiv(e) : t(r.cheie, r.val);", "  return motiv(e);", 'e2e', 'fereastra Proiectele arată iar mesajul serverului')
 
 SETURI = {

@@ -25,7 +25,7 @@ export function refuzProiecte(e: unknown, nume: string, marime: (octeti: number)
   if (typeof e !== 'object' || e === null || !('code' in e)) return null;
   const cod = String((e as { code: unknown }).code);
   if (cod === 'cont/altul') return { cheie: 'proiecte.cont.refuz.altul' };
-  if (cod === 'cont/indisponibil') return { cheie: 'proiecte.cont.refuz.retea' };
+  if (cod === 'cont/indisponibil') return { cheie: 'proiecte.cont.refuz.instanta' };
   if (!cod.startsWith('functions/')) return null;
   const d = (e as { details?: unknown }).details as { refuz?: unknown; folosit?: unknown; spatiu?: unknown; maxim?: unknown } | null | undefined;
   const refuz = typeof d?.refuz === 'string' && Object.hasOwn(CHEI, d.refuz) ? (d.refuz as RefuzProiecte) : null;

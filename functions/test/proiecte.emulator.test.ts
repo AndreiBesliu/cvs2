@@ -348,3 +348,48 @@ test('refuzurile spun codul lor, cu datele de care are nevoie textul', async () 
   const rea = { ...schelet(4).f, n: 0, date: schelet(5).octeti.toString('base64') };
   assert.deepEqual(await refuz(fa('ana', { actiune: 'trimite', urcare: r.urcare, parti: [rea] })), { refuz: 'fisier-stricat' });
 });
+
+// Felia 3.Bw-7: o parte nu se mai rescrie de cum pornește încheierea, care îi verifică octeții (altfel versiunea ar ieși cu
+// un conținut care nu mai are amprenta lui).
+test('o parte trimisă cât merge încheierea e refuzată, iar versiunea are octeții ei', async () => {
+  const sch = schelet(1);
+  const mare = fis(3, PARTE_OCTETI + 10);
+  const r = await incepe('ana', null, 0, sch, [mare]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch, mare])) await fa('ana', c);
+  const gunoi = { actiune: 'trimite', urcare: r.urcare, parti: [{ ...mare.f, n: 0, date: Buffer.alloc(PARTE_OCTETI, 7).toString('base64') }] };
+  let refuzat = '';
+  const fI: typeof fisiere = {
+    ...fisiere,
+    citeste: async (cale) => {
+      const o = await fisiere.citeste(cale);
+      if (cale.endsWith(`/${mare.f.sha256}/1`)) refuzat = await cod(fa('ana', gunoi));
+      return o;
+    },
+  };
+  const incheiat = await trateazaProiectele(db, fI, 'ana', { actiune: 'incheie', urcare: r.urcare }, new Date(ceas += 1000));
+  assert.equal((incheiat as { stare: string }).stare, 'pusa');
+  assert.equal(refuzat, 'aborted');
+  assert.ok((await descarca('ana', mare.f)).equals(mare.octeti));
+});
+
+test('o încheiere cât o parte încă se scrie e refuzată; după scriere, salvarea se reia', async () => {
+  const sch = schelet(1);
+  const mare = fis(3, PARTE_OCTETI + 10);
+  const r = await incepe('ana', null, 0, sch, [mare]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const cereri = cereriTrimite(r.urcare, [sch, mare]);
+  for (const c of cereri) await fa('ana', c);
+  let rezultat = '';
+  const fI: typeof fisiere = {
+    ...fisiere,
+    scrie: async (cale, octeti, tip) => {
+      if (rezultat === '') rezultat = await cod(incheie('ana', r.urcare));
+      await fisiere.scrie(cale, octeti, tip);
+    },
+  };
+  await trateazaProiectele(db, fI, 'ana', cereri[0]!, new Date(ceas += 1000));
+  assert.equal(rezultat, 'aborted');
+  assert.equal(await versiuniInCont('ana'), 0);
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa', 'scrierea terminată, urcarea se încheie');
+});

@@ -18,7 +18,7 @@ export function refuzAbonament(e: unknown): { readonly cheie: CheieSimpla } | nu
   if (typeof e !== 'object' || e === null || !('code' in e)) return null;
   const cod = String((e as { code: unknown }).code);
   if (cod === 'cont/altul') return { cheie: 'abonament.refuz.altul' };
-  if (cod === 'cont/indisponibil') return { cheie: 'abonament.offline' };
+  if (cod === 'cont/indisponibil') return { cheie: 'abonament.refuz.instanta' };
   if (!cod.startsWith('functions/')) return null;
   const refuz = ((e as { details?: unknown }).details as { refuz?: unknown } | null | undefined)?.refuz;
   if (typeof refuz === 'string' && Object.hasOwn(CHEI, refuz)) return { cheie: CHEI[refuz as RefuzAbonament] };
