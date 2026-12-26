@@ -12,6 +12,7 @@ def o(id, fis, vechi, nou, set, ce):
 
 P = 'test/e2e/proiecte.versiuni.spec.ts'
 E2E = [P]
+E2E_BUILD = False  # doar proba se schimbă: dist/ e cel construit din commit
 
 o('Z01', P,
   '  await expect.poll(() => ultimaRevizie(page)).toBeGreaterThan(inainte);\n}',
