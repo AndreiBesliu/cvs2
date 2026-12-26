@@ -24738,3 +24738,17 @@ fără să se întoarcă e primită […] 2. Codul din aplicație n-are probe [�
 
 **Completed:** 26.12. Cele șase puncte (ADR 0382, „Recenzia și 22.B↑-2”), cu probele întâi; `origin/main` adus (unirea 364).
 Otrăvurile noi B60–B71, 12 / 12; scara și planul operațiilor pe strat, propuse liniei reliefului.
+
+## 2026-12-26 — Felia 22.B↑-3: o tură întreagă pe vector (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.B↑-3: recenzia lui 22.B↑-2 (79381f64f) zice că se poate uni, dar a găsit o regresie
+de comportament față de main; o vreau reparată înainte de unire. […] 1. Relieful pe un vector închis e refuzat la întâmplare
+(important). […] Mărunțișuri: 2. Probele nu fixează `MARJA` […] 3. Evantaiul […] are un singur patrulater […] 4. […] comentariul
+lui `motivImbinare` […] 5. Otrăvurile recenzentului care scapă […] 6. […] un inel cu ghidurile închise doar până la zgomotul de
+rotunjire […] 7. Costul […]”.
+
+**Started:** 26.12, 22:15 UTC.
+
+**Completed:** 26.12. Cele șapte puncte (ADR 0382, „Recenzia lui 22.B↑-2 și 22.B↑-3”), cu probele întâi (roșii pe `79381f64f`:
+cercul închis 540 / 1 080 refuzate, inelul cu zgomot 60 / 360 cu pliu). Otrăvurile noi B72–B81, 10 / 10; M4 și M6, practic
+echivalente.

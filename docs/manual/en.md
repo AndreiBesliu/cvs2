@@ -1422,7 +1422,9 @@ bottom one has the lower mean y), like the vector envelope: the box of the layer
 **Guiding** **Along the guides’ length** or **Along X** (each point moves up or down without moving on X; the guides must then go
 only to the right, across the whole width of the box). **Paste along a vector** stretches the layer along a single open path
 chosen: its width along the path’s length, its height across, centred on it, with the top on the path’s left (travelled from its
-left end); **Keep the proportions** widens the band with the length too. All of it happens on the relief’s own axes; outside the
+left end); **Keep the proportions** widens the band with the length too. A path that comes back to its start (a circle
+opened with the scissors) is a full turn: the band goes all the way round, wherever the cut is, in the direction the path was
+drawn (likewise, in the envelope, a closed guide keeps its direction). All of it happens on the relief’s own axes; outside the
 strip, the layer is left empty. Guides that cross, a curve tighter than half the band, or a strip that passes twice over the same place (a vector that
 crosses itself, guides of more than a full turn) are refused, with the reason.
 

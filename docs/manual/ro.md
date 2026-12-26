@@ -1384,7 +1384,9 @@ cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale str
 lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,
 peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi deschise alese: lățimea lui pe
 lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga);
-**Păstrează proporțiile** mărește și banda cât lungimea. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+**Păstrează proporțiile** mărește și banda cât lungimea. O cale care se întoarce în începutul ei (un cerc deschis cu foarfeca)
+e o tură întreagă: banda merge pe toată tura, oriunde ar fi tăietura, în sensul în care a fost desenată calea (la fel, la
+anvelopă, un ghid închis își păstrează sensul). Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
 Ghidurile care se încrucișează, o curbă mai strânsă decât jumătatea benzii sau o fâșie care trece de două ori peste același loc
 (un vector care se încrucișează cu el însuși, ghiduri de peste o tură) se refuză, cu motivul.
 

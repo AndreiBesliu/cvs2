@@ -91,6 +91,11 @@ pe unul rotit, axele lui.
   ori. **La fel suprapunerea fără pliu** (22.B↑-2): o celulă luată de două patrulatere care nu sunt vecine în șir, strict
   înăuntrul unuia dintre ele (vectorul care se încrucișează cu el însuși, două arce de peste o tură); pe muchia comună a două
   patrulatere nevecine (cusătura unei ture întregi, vârful comun al unui evantai), se primește.
+- **O tură întreagă** (22.B↑-3): un ghid deschis al cărui capăt stă la cel mult toleranța ghidului (0,001 mm) de început (un
+  inel deschis cu foarfeca, un arc cu capetele din cos / sin la a₀ și a₀ + 2π) e închis: capătul se lipește exact de început, iar
+  sensul rămâne cel desenat („capătul cu x mai mic” ar ieși din zgomotul de rotunjire, iar două ghiduri cu sensuri diferite ar da
+  pliul). Două inele concentrice desenate în același sens dau fâșia de pe toată tura, cu cusătura pe latura comună a primului și
+  ultimului patrulater; desenate în sensuri opuse, pliul.
 - Doar + − × ÷ √: aceeași hartă în Node și în browser (harta vectorilor din `src/model/anvelopa.ts` folosește `Math.hypot` și
   `Math.cos`, deci nu se refolosește ca atare; se refolosește regula ei).
 
@@ -105,7 +110,14 @@ bisectoare, cu lungimea care ține lățimea benzii). Partea de sus a stratului 
 mic. **Păstrează proporțiile** (oprit implicit): banda are H · L / W, cu L lungimea vectorului. Cu raza curbei sub jumătatea
 benzii, banda s-ar plia: refuzul `pliu`.
 
-*Pe hârtie:* o linie dreaptă orizontală prin mijlocul cutiei, cât lățimea ei, dă stratul neschimbat.
+**Un vector închis** (22.B↑-3: o cale deschisă cu capătul în început, ca un cerc deschis cu foarfeca, la cel mult toleranța
+ghidului) e o tură întreagă: sensul desenat rămâne, iar la ambele capete normala e bisectoarea dintre ultima și prima latură, ca
+la orice vârf. Primul și ultimul patrulater au aceeași latură, cusătura, pe care se ating: banda merge pe toată tura, oriunde ar
+fi tăietura, cu stratul de la stânga la dreapta în sensul desenat. (Până la 22.B↑-3, capetele luau normala primei, respectiv a
+ultimei laturi, iar cele două patrulatere se suprapuneau într-o pană: refuzul `de două ori`, după locul tăieturii.)
+
+*Pe hârtie:* o linie dreaptă orizontală prin mijlocul cutiei, cât lățimea ei, dă stratul neschimbat; un cerc de rază R, deschis la
+unghiul a₀, dă banda dintre razele R ∓ H / 2, cu sursa de la u = φ / 2π, φ măsurat de la tăietură în sensul desenat.
 
 ## Ce nu se schimbă
 
@@ -211,6 +223,38 @@ Recenzia independentă a lui 22.B↑ (`0aabeb384`) n-a găsit nimic important; m
   raza trecerii, grupurile între contururi, celula pe foaie fără scară, plafonul (nucleu și panou), mesajul unghiului, finisarea
   fără treceri. Toate 12 prinse; B61 și B62 au scăpat întâi (cusătura orizontală nu ajungea la ultimul patrulater), prinse după
   ce cusătura a devenit verticală.
+
+## Recenzia lui 22.B↑-2 și 22.B↑-3 (26.12)
+
+Recenzia lui 22.B↑-2 (`79381f64f`) a spus că se poate uni, dar a găsit o regresie față de `main`, făcută în 22.B↑-3, cu probele
+întâi:
+- **Relieful pe un vector închis, refuzat la întâmplare** (important): pe un cerc R = 20 pornit la fiecare din cele 360 de grade,
+  refuzate 4, ~212 și ~324 din 360 la benzile de 2, 10 și 20 mm (540 / 1 080 în probă), pătratul închis pornit dintr-un colț
+  (suprapunerea reală de 5 × 5 mm), refuzat; pe `main`, primite. Reparat ca în §6 („Un vector închis”), cu tura întreagă
+  recunoscută în `polilinie` (§5); probele, roșii pe `79381f64f`: cercul la 360 de unghiuri × trei benzi, cu harta polară pe
+  hârtie la 0°, 135° și 271°, și pătratul.
+- **Inelul închis până la zgomot** (mai vechi, și pe `main`): pliul în 60 din 360 de unghiuri (`polilinie` alegea sensul ghidului
+  din zgomot); reparat de aceeași toleranță de închidere, cu proba roșie pe `79381f64f`.
+- **Marja fixată de probe** (`MARJA`, 10⁻⁶ în parametri): un inel închis exact, din (50,25, 50,25), pornit la 135°, cu 4 arce pe
+  ghid (cusătura trece prin centrele celulelor: cu marja 0 iese refuzat), și spirala care trece peste ea însăși cu 0,05 mm (cu
+  marja 0,2 iese primită); refuzată, iar cu un gol de 0,05 mm, primită.
+- **Suprapunerea doar pe marginea unuia:** o spirală dreptunghiulară, pe vector, a cărei ultimă latură trece cu 0,25 mm peste
+  prima, cu singurele celule comune chiar pe marginea ultimei (strict înăuntrul primei), e refuzată: o luare strictă ajunge.
+  Proba prinde M2 (refuzul doar cu ambele luări stricte) și M3 (prima luare mereu ne-strictă) ale recenziei.
+- **M4 (și patrulaterul vecin se judecă) și M6 (atingerea mută proprietarul), practic echivalente:** două patrulatere vecine au
+  aceeași latură J[q + 1] S[q + 1] și sunt convexe, de aceeași parte (altfel, pliul), deci o celulă luată de amândouă stă pe
+  latura comună, ne-strictă pentru amândouă; iar o celulă de pe marginea unui patrulater B nu poate fi strict înăuntrul vecinului
+  lui. Nicio probă nu le deosebește; nu sunt pe listă.
+- **Evantaiul adevărat:** un semicerc de rază 15 și un ghid de ε = 0,01, 10⁻⁴ și 10⁻⁶ mm în centrul lui, pe centrul unei celule
+  (peste 100 de patrulatere care se ating toate în vârf), primit, cu vârful plin, față de oracol (afară de vârf).
+- **Costul suprapunerii** (măsurat de recenzie): `luat` e un `Int32Array` pe celulă (la 4 000², 64 MB, cu 48 MB peste un
+  `Uint8Array`) și ~+16 % timp la 1 500²; acceptat.
+- **Rămâne:** la două inele concentrice, „jos” (media lui y pe lungime) e egală pe amândouă, deci ordinea lor (care ghid e v = 0)
+  o dă zgomotul de rotunjire; banda nu se refuză, dar stratul poate ieși întors pe lățime. O regulă pentru ghidurile închise
+  (de pildă, jos e inelul cu aria mai mare) ar fi o felie a ei.
+- **Otrăvurile** noi (B72–B81): tura nerecunoscută, fără capătul lipit, cu sensul din zgomot, doar exact închisă, fără
+  bisectoarea la capete, cu bisectoarea la un singur capăt; M2, M3; marja 0 și 0,2. Toate 10 prinse; B34 mutată pe codul nou,
+  prinsă.
 
 ## Se redeschide dacă
 
