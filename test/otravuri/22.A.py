@@ -2,7 +2,9 @@
 # (fiecare celulă o singură dată pe tușă), golul pe straturile care adună, netezirea (fereastra k, prefixele), ștergerea
 # (ținta, golul la α = 1), întinderea (σ plafonat la R, biliniarul), dalele citite, harta după tușă (doar dalele schimbate),
 # workerul (refuzurile, compusul de dedesubt), peticul văzut (= desenul workerului), compusul tușei, forma după tușă,
-# evenimentul dintre panou și editare, modul pânzei (tușa, Escape, editorul oprit, ținta după anulare, tușele la rând).
+# evenimentul dintre panou și editare, modul pânzei (tușa, Escape, editorul oprit, ținta după anulare, tușele la rând). Din
+# 22.A↑-2: egalitățile Întinde-ului, capătul exact, q în afara grilei, tușa sub pasul cuantizării, cheia modului, ieșirea care
+# așteaptă, alegerea făcută între timp, Înălțimea, stratul ascuns, focusul.
 # Setul „s” (partea pură și workerul), setul „m” (ajutoarele modului) și setul „e2e” (`relief.sculptura.spec.ts`, cu build
 # înaintea fiecărei otrăvi). Plus un martor. Se rulează cu `scripts/otravuri.py`, dintr-o clonă, după commit.
 O = []
@@ -35,9 +37,9 @@ o('S05', S, "  if (!(Number.isFinite(p.raza) && p.raza >= celula / 2 && p.raza <
 o('S06', S, "  if (n < 2 || n % 2 !== 0 || n > 2 * PUNCTE_MAXIM)", "  if (n < 2 || n > 2 * PUNCTE_MAXIM)", 's',
   'un număr impar de coordonate trece')
 # Învelitoarea și distanța.
-o('S07', S, "            if (!(dist < (s.dmin[idx] ?? Infinity))) continue;", "            if (!(dist < Infinity)) continue;", 's',
+o('S07', S, "            if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) continue;", "            if (!(dist < Infinity)) continue;", 's',
   'o celulă primește pensula la fiecare trecere, nu o dată pe tușă')
-o('S08', S, "              if (u < 0) u = 0; else if (u > 1) u = 1;", "              if (u < 0) u = 0;", 's',
+o('S08', S, "              else if (u >= 1) { u = 1; qx = ex - px; qy = ey - py; } else { qx", "              else { qx", 's',
   'distanța la dreapta segmentului, nu la segment (capătul de după)')
 o('S09', S, "            if (!(dist < R)) continue;", "            if (!(dist <= R)) continue;", 's',
   'celulele de pe cercul razei sunt atinse (cu căderea plată)')
@@ -71,12 +73,12 @@ o('S21', S, "            s.nou[idx] = valoareNoua(i, j, dist, med, sig0 + u * lu
   "            s.nou[idx] = valoareNoua(i, j, dist, med, sig0, ux, uy);", 's', 'σ fără lungimea parcursă pe segment')
 o('S22', S, "      lungime += Math.sqrt((x - ax) * (x - ax) + (y - ay) * (y - ay));", "      lungime += 0;", 's',
   'σ uită lungimea segmentelor de dinainte')
-o('S23', S, "    const fx = x / c - 0.5, fy = y / c - 0.5,", "    const fx = x / c, fy = y / c,", 's',
+o('S23', S, "    let fx = x / c - 0.5, fy = y / c - 0.5;", "    let fx = x / c, fy = y / c;", 's',
   'biliniarul din colțurile celulelor, nu din centre')
 # Dalele și harta.
 o('S24', S, "      la = a === b || (a !== a && b !== b);", "      la = a === b;", 's',
   'o dală atinsă, cu golurile neschimbate, primește o amprentă nouă')
-o('S25', S, "    if (dl.fel === 'gol') intrari[k] = null;", "    if (dl.fel === 'gol') intrari[k] = 0;", 's',
+o('S25', S, "    if (dl.fel === 'gol') intrare = null;", "    if (dl.fel === 'gol') intrare = 0;", 's',
   'o dală golită devine constanta 0')
 o('S26', S, "    citite: () => new Set(orig.keys()),", "    citite: () => new Set(stari.keys()),", 's',
   'dalele citite doar cât cele schimbate (netezirea citește și vecinele)')
@@ -126,13 +128,50 @@ o('E06', M, "    const p: Pensula = { fel: c.fel, raza: raza / k, taria: taria /
   "    const p: Pensula = { fel: c.fel, raza: raza / k, taria: taria,", 'e2e', 'tăria luată în procente, nu în fracțiune')
 o('E07', M, "    if (!(p.raza >= celula / 2 && p.raza <= RAZA_MAXIMA_CELULE * celula)) {", "    if (false) {", 'e2e',
   'marginile razei nu mai sunt spuse în limba omului')
-o('E08', M, "      if (tinta === null) alege(nou.id);", "", 'e2e', 'după prima tușă pe „Strat nou”, ținta rămâne „nou”')
+o('E08', M, "      if (tinta === null && alegereRef.current === alegereLaApasare) alege(nou.id);", "", 'e2e',
+  'după prima tușă pe „Strat nou”, ținta rămâne „nou”')
 o('E09', P, "                  onClick={() => { window.dispatchEvent(new CustomEvent(EVENIMENT_SCULPTURA, { detail: { instanta: instanta.id, nod: id } })); }}>",
   "                  onClick={() => { window.dispatchEvent(new CustomEvent(EVENIMENT_SCULPTURA, { detail: { instanta: instanta.id, nod: 'x' } })); }}>",
   'e2e', 'panoul cere sculptura pe alt nod')
 
+# 22.A↑-2, recenzia lui 22.A↑a–c: egalitățile Întinde-ului („primul câștigă”), capătul exact, q în afara grilei, tușa sub pas.
+o('S30', S, "            if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) continue;",
+  "            if (!(dist < (s.dmin[idx] ?? Infinity))) continue;", 's',
+  'egalitățile hotărâte de zgomotul rotunjirii, fără pragul de 10⁻⁹ mm')
+o('S31', S, "            if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) continue;",
+  "            if (!(dist < (s.dmin[idx] ?? Infinity) + EGALITATE)) continue;", 's',
+  'la egalitate câștigă segmentul de mai târziu (otrava „<=” a recenziei)')
+o('S32', S, "            if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) continue;",
+  "            if (!(dist < (s.dmin[idx] ?? Infinity) + 1e-3)) continue;", 's',
+  'un segment de mai târziu câștigă și cu 10⁻³ mm mai departe (otrava „dmin + 1e-3” a recenziei)')
+o('S33', S, "        const s = sig < R ? sig : R, zq = biliniar((i + 0.5) * c - s * ux, (j + 0.5) * c - s * uy);",
+  "        const s = sig < R ? sig : R, zq = biliniar((i + 0.5) * c - s * ux, (j + 0.5) * c + s * uy);", 's',
+  'Întinde trage din direcția greșită pe Y (otrava „uy” a recenziei)')
+o('S34', S, "              else if (u >= 1) { u = 1; qx = ex - px; qy = ey - py; }",
+  "              else if (u >= 1) { u = 1; qx = bx + dx - px; qy = by + dy - py; }", 's',
+  'capătul segmentului ca bx + dx, nu ex (forma de dinainte)')
+o('S35', S, "    fx = fx < 0 ? 0 : fx > g.nx - 1 ? g.nx - 1 : fx;\n", "", 's',
+  'q în afara grilei pe X nu se aduce în dreptunghiul centrelor')
+o('S36', S, "    if (intrare === (h.dale[k] ?? null)) continue;\n", "", 's',
+  'o dală schimbată sub pasul cuantizării e numărată schimbată (aceeași hartă, „schimbate” nevid)')
+o('E10', M, "      if (tinta === null && alegereRef.current === alegereLaApasare) alege(nou.id);",
+  "      if (tinta === null) alege(nou.id);", 'e2e',
+  'tușa „Strat nou” sosită suprascrie alegerea făcută între timp')
+o('E11', E, "          <ModSculptura key={`${sculptura.instanta}/${sculptura.nod}`} cerere={sculptura}",
+  "          <ModSculptura cerere={sculptura}", 'e2e', 'fără cheie: pe alt relief, modul păstrează alegerea celui dinainte')
+o('E12', M, "    if (L.current.inZbor > 0) { L.current.iese = true; setIese(true); return; }\n", "", 'e2e',
+  'Gata și Escape ies fără să aștepte tușele de la rând')
+o('E13', M, "    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), cuInaltime = c.fel === 'adauga' || c.fel === 'scoate';",
+  "    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), cuInaltime = true;", 'e2e',
+  'Înălțimea judecată la toate pensulele (una greșită oprește Netezește)')
+o('E14', M, "      if (ascuns) { setStare({ fel: 'ascuns', nume: ascuns.nume ?? ascuns.id }); return; }", "", 'e2e',
+  'o tușă pe un strat ascuns trece, nevăzută')
+o('E15', M, "      if (activ instanceof HTMLElement && el.contains(activ)) activ.blur();", "", 'e2e',
+  'focusul rămas în bandă ia Ctrl+Z de la istoric')
+
 SETURI = {
-    's': ['test/unit/relief.sculptura.test.ts', 'test/unit/relief.sculptura.intinde.test.ts'],
+    's': ['test/unit/relief.sculptura.test.ts', 'test/unit/relief.sculptura.intinde.test.ts',
+          'test/unit/relief.sculptura.egalitate.test.ts'],
     'm': ['test/unit/relief.sculptura.mod.test.ts'],
 }
 E2E = ['test/e2e/relief.sculptura.spec.ts']
