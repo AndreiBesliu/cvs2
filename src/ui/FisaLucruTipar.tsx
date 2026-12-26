@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { numeFrezaAfisat } from './numeFreza.ts';
 import { t } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import { durata } from './durata.ts';
@@ -107,7 +108,7 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
                 <tbody>
                   {p.fisa.scule.map((s) => (
                     <tr key={s.numar}>
-                      <td>{s.nr}</td><td data-coloana="t">T{s.numar}</td><td>{s.nume}</td><td>{n.format(s.diametru)}</td><td data-coloana="timp">{timp(s.secunde)}</td>
+                      <td>{s.nr}</td><td data-coloana="t">T{s.numar}</td><td data-coloana="freza">{numeFrezaAfisat(s.nume)}</td><td>{n.format(s.diametru)}</td><td data-coloana="timp">{timp(s.secunde)}</td>
                     </tr>
                   ))}
                 </tbody>

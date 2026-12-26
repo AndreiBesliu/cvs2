@@ -46,7 +46,8 @@ o('J11', DE, "  const fmtMargine = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO
 o('J12', DE, "      {r.liniiLimitate > 0 && (m.sursa === 'setari'", "      {r.liniiLimitate > 0 && (m.sursa !== 'setari'", 'e2e',
   'avertismentul cu setările din fabrică, nota cu $$-ul lipit')
 # Refuzul calculului.
-o('J13', MC, "  const cuVirgula = virgula ? motiv.replace(/(\\d)\\.(\\d)/g, '$1,$2') : motiv;", '  const cuVirgula = motiv;', 'motiv',
+# J13 mutată la 28.9↑h-2 (schimbarea cifrelor, scoasă în `cuVirgulaZecimala`); aceeași greșeală.
+o('J13', MC, "  const cuVirgula = virgula ? cuVirgulaZecimala(motiv) : motiv;", '  const cuVirgula = motiv;', 'motiv',
   'numerele lucrării rămân cu punct în română')
 o('J14', MC, '    return nume;\n', '    return id;\n', 'motiv', 'id-urile din lume rămân în motiv')
 o('J15', MC, '    cheie ??= operatii.get(id) ?? null;\n', '', 'motiv', 'fără cheia operației numite: fără „Du-mă la …”')

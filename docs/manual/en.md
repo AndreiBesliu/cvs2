@@ -2650,7 +2650,8 @@ has three parts:
   are cut. An operation's row shows on its first line the piece's name, if you gave it one (an imported piece takes its name
   from the file), otherwise its shape and size; below, smaller, its place on the sheet; then what it cuts, the bit and the
   depth. The operation's card has the full name, with the place, as its title. After the export, also the **Result**, with the estimated time and how
-  many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, only when
+  many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, with element
+  names as in the list and, for those about an operation, **Take me to …**; only when
   there are some), **Files** (with **Open in Machine**, **Print the job sheet** and **the start of each file**: its first
   lines, as the controller reads them, up to the first cutting move, exactly as in the downloaded file, at most 40; one row
   per file, the first one open), **Job summary** and **Simulation**. **Print the job sheet** opens the browser's print

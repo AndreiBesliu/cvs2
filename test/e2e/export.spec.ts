@@ -453,7 +453,11 @@ test('intrările (ADR 0030): bifate pe dreptunghi, freza plonjează în deșeu �
   const d = page.waitForEvent('download');
   await page.locator('[data-buton="exporta"]').click();
   const text = readFileSync(await (await d).path(), 'ascii');
-  await expect(page.getByTestId('export-avertismente')).toHaveText(/e2\/e2: intrarea omisă pe bucla 1/);
+  // Avertismentul, ca refuzurile (28.9↑h-2, R6): numele elementului în locul id-ului, cu „Du-mă la …”.
+  await expect(page.getByTestId('export-avertismente')).toContainText(/cerc R15,00[^:]*: intrarea omisă pe bucla 1/);
+  await expect(page.getByTestId('export-avertismente')).not.toContainText('e2/e2');
+  await page.locator('[data-du-avertisment="e2/e2"]').click();
+  await expect(page.locator('[data-fisa="op"][data-operatie="e2/e2"] h3')).toBeFocused();
   // Dreptunghiul 100 × 60 la (20, 20), Ø6, urcare: p₀ = (20, 17), deșeul dedesubt, A = (23, 14).
   const bloc = text.slice(text.indexOf('(e1/e1'));
   expect(bloc).toMatch(/^\(e1\/e1: dreptunghi, exterior, 3 mm\)\nG0 X23\.000 Y14\.000\nG1 Z-3\.000 F300\.0\nG3 X20\.000 Y17\.000 I-3\.000 J0\.000 F1000\.0\n/);

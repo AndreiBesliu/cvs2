@@ -67,6 +67,9 @@ test('fișa de lucru: frezele și operațiile din rezumat, fișierul cu amprenta
     x.querySelector('[data-coloana="t"]')?.textContent?.replace('T', '') ?? '?', x.querySelector('[data-coloana="timp"]')?.textContent?.trim() ?? '',
   ]));
   expect(sculeFisa).toEqual(sculeRezumat);
+  // Numele implicit al frezei, în limba omului, cu diacritice (28.9↑h-2: M9, decizia 5a); în program rămâne ASCII.
+  await expect(fisa.locator('[data-fisa-lucru-tabel="scule"] [data-coloana="freza"]')).toHaveText(['freză plată', 'freză plată']);
+  await expect(rezumat.locator('[data-rezumat="scule"] tbody th').first()).toContainText('freză plată');
   // Operațiile: întâi cercul (interiorul), apoi dreptunghiul, cu freza și timpul din rezumat.
   const ops = fisa.locator('[data-fisa-lucru-tabel="operatii"] tbody tr[data-operatie]');
   await expect(ops).toHaveCount(2);

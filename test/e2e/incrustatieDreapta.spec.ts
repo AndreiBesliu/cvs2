@@ -112,8 +112,8 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
   await expect(dopuri).toContainText('Dopul, descărcat: cncvs2-stanga-jos-dop-1');
   await expect(dopuri).toContainText('pe un semifabricat de 40 × 30 mm, gros de cel puțin 9 mm (XY0 în colțul ales, Z0 pe fața lui)');
   const avertismente = page.getByTestId('export-avertismente');
-  await expect(avertismente).toContainText('colțurile se potrivesc cu frezele (vârfurile locașului R3, unghiurile R2.9): cel mai ascuțit vârf se retrage 1.243 mm față de desen');
-  await expect(avertismente).toContainText('freza trece cu până la 4.5 mm dincolo de marginile semifabricatului');
+  await expect(avertismente).toContainText('colțurile se potrivesc cu frezele (vârfurile locașului R3, unghiurile R2,9): cel mai ascuțit vârf se retrage 1,243 mm față de desen');
+  await expect(avertismente).toContainText('freza trece cu până la 4,5 mm dincolo de marginile semifabricatului');
   await expect.poll(() => descarcari.length).toBe(2);
   const { locas, dop } = await programe(descarcari);
   const ø6 = new Map([[1, 6]]);
@@ -259,7 +259,7 @@ test('punțile dopului decupat: alese în fereastră, judecate, scrise în proie
   const descarcari: Download[] = [];
   page.on('download', (d) => { descarcari.push(d); });
   await page.locator('[data-buton="exporta"]').click();
-  await expect(page.getByTestId('export-avertismente')).toContainText('e decupat cu 2 punți pe buclă, late de 6 mm și groase de 1.5 mm');
+  await expect(page.getByTestId('export-avertismente')).toContainText('e decupat cu 2 punți pe buclă, late de 6 mm și groase de 1,5 mm');
   await expect.poll(() => descarcari.length).toBe(2);
 
   // În proiect: panoul, pe hârtie, arată punțile.

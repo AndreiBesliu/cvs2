@@ -93,7 +93,7 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   await expect(dopuri).toContainText('pe un semifabricat de 40 × 40 mm, gros de cel puțin 5,5 mm (XY0 în colțul ales, Z0 pe fața lui)');
   // Fața se coboară până dincolo de margini: regiunea e lărgită cât să treacă freza dreaptă Ø6 pe lângă dop, pe partea cea mai
   // îngustă: e = max(2 tan 30° + 1, 6 + 2 (2 tan 30° + 0,002) − 5 + 0,5) = 3,813, plus raza 3 → 6,9 mm.
-  await expect(page.getByTestId('export-avertismente')).toContainText('dopul e1/e1: freza trece cu până la 6.9 mm dincolo de marginile semifabricatului');
+  await expect(page.getByTestId('export-avertismente')).toContainText(/dopul [^:]*: freza trece cu până la 6,9 mm dincolo de marginile semifabricatului/);
   await expect.poll(() => descarcari.length).toBe(2);
   const dop = descarcari.find((d) => /-dop-1\b/.test(d.suggestedFilename()));
   const foaie = descarcari.find((d) => !/-dop-/.test(d.suggestedFilename()));
@@ -200,7 +200,7 @@ test('fundul doar cu freza V: fără bifa Fund plat, nota, decuparea benzii cu f
   page.on('download', (d) => { descarcari.push(d); });
   await exporta.click();
   // R15: inelele la 1,732 + j·0,2887 cât încap sub 15, deci 45.
-  await expect(page.getByTestId('export-avertismente')).toContainText('fundul îl fac 45 de inele ale frezei în V, la 0.289 mm unul de altul (creasta cel mult 0.25 mm)');
+  await expect(page.getByTestId('export-avertismente')).toContainText('fundul îl fac 45 de inele ale frezei în V, la 0,289 mm unul de altul (creasta cel mult 0,25 mm)');
   await expect.poll(() => descarcari.length).toBe(2);
   const dop = descarcari.find((d) => /-dop-1\b/.test(d.suggestedFilename()));
   const foaie = descarcari.find((d) => !/-dop-/.test(d.suggestedFilename()));

@@ -695,3 +695,13 @@ reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (
 - **Otrăvurile:** `28.9f-5.py`; ancorele din `28.9f-4.py` (U01, U02, E03) și `28.9f-3.py` (U05, U06), mutate pe regula nouă și
   rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑h-2 (26.12): avertismentele pe înțeles și numele frezei
+
+Din auditul din 26.12 (R6, M9; decizia 5a). Avertismentele din Rezultat trec prin `motivPeInteles`, ca refuzurile: numele
+elementelor în locul id-urilor din lume, la cele care vorbesc pe operație (piesă/operație) numele rândului, și „Du-mă la …”
+unde lucrul numit are un rând. În română, numerele lucrării au virgula zecimală, scrisă în `cuDesprinse`
+(`src/ui/actiuniExportCalcul.ts`), înaintea avertismentului pieselor desprinse, care e deja în limba omului. Numele implicit al
+frezei („freza plata”) rămâne ASCII în document și în G-code; pe ecran și pe fișa de lucru se arată în limba omului, cu
+diacritice (`src/ui/numeFreza.ts`), iar numele date de om, cum sunt. Limba refuzurilor din CAM rămâne româna (golul din
+ADR 0026).

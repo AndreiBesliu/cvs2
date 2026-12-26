@@ -10,7 +10,8 @@ import { hartiFinisare, modeleFinisare, ordinePasi } from '../model/finisare.ts'
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { bazaFisier, cuBaza } from '../post/numeFisier.ts';
 import { cereMesaje } from '../i18n/laCerere.ts';
-import { t } from '../i18n/t.ts';
+import { limba, t } from '../i18n/t.ts';
+import { cuVirgulaZecimala } from './motivCalcul.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
 import { CONTRACTE } from '../post/contracte/index.ts';
 import { sha256Hex, type FisierExportat } from '../post/export.ts';
@@ -101,9 +102,12 @@ async function resurse(doc: Document, semnal?: AbortSignal): Promise<ResurseReli
 
 /** Avertismentele foii, cu al pieselor desprinse la capăt: mesajele exportului întâi (le are deja fereastra care exportă). */
 async function cuDesprinse(doc: Document, avertismente: readonly string[], desprinse: readonly ParteDesprinsa[]): Promise<string[]> {
-  if (desprinse.length === 0) return [...avertismente];
+  // Ale lucrării scriu numerele cu punct (28.9↑h-2): în română, cu virgulă. Aici, nu în fereastră: al pieselor desprinse e
+  // deja în limba omului, cu numele pieselor cum le-a scris.
+  const ale = limba() === 'ro' ? avertismente.map(cuVirgulaZecimala) : [...avertismente];
+  if (desprinse.length === 0) return ale;
   await cereMesaje('export');
-  return [...avertismente, ...avertismentDesprinse(doc, desprinse)];
+  return [...ale, ...avertismentDesprinse(doc, desprinse)];
 }
 
 /**

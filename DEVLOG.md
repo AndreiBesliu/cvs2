@@ -24603,3 +24603,13 @@ finalul”). Proba pe corpusul CAM, pe toate posturile, cu cititorul dialectelor
 **Started:** 26.12, 13:30 UTC.
 
 **Completed:** 26.12. Toate cele opt posturi au timp; programul neschimbat.
+
+## 2026-12-26 — Felia 28.9↑h-2: avertismentele pe înțeles (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-2, felia 5, avertismentele pe înțeles: R6 (avertismentele din Rezultat trec
+prin `motivPeInteles`: numele elementelor în locul id-urilor, virgula în română), M9 (numele implicit al frezei, tradus la
+afișare; în engleză nu mai apare „freza plata”).”
+
+**Started:** 26.12, 13:56 UTC.
+
+**Completed:** 26.12.

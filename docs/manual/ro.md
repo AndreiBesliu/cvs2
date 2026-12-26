@@ -2555,7 +2555,8 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   taie. Rândul unei operații are pe primul rând numele piesei, dacă i l-ai dat (o piesă importată își ia numele din fișier),
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
   titlu numele întreg, cu locul. După export, și **Rezultatul**, cu timpul estimat și câte avertismente are (un
-  punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt), **Fișierele**
+  punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt: cu numele
+  elementelor ca în listă și, la cele care vorbesc despre o operație, cu **Du-mă la …**), **Fișierele**
   (cu **Deschide în Mașina**, cu **Tipărește fișa de lucru** și cu **începutul fiecărui fișier**: primele lui linii, cum le
   citește controlerul, până la prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier,
   primul desfăcut), **Rezumatul jobului** și **Simularea**. **Tipărește fișa de lucru** deschide tipărirea browserului (de

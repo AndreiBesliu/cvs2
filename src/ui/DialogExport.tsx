@@ -13,6 +13,7 @@ import {
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
+import { numeFrezaAfisat } from './numeFreza.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
 import { legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
@@ -377,7 +378,7 @@ function Rezumat({ r, operatii, limba, alte, foaie }: {
         <tbody>
           {r.peScula.map((s) => (
             <tr key={s.numar} data-scula={s.numar}>
-              <th scope="row">{t('export.rezumat.scula.rand', { numar: s.numar, nume: s.nume, diametru: zec.format(s.diametru) })}</th>{celule(s)}
+              <th scope="row">{t('export.rezumat.scula.rand', { numar: s.numar, nume: numeFrezaAfisat(s.nume), diametru: zec.format(s.diametru) })}</th>{celule(s)}
             </tr>
           ))}
         </tbody>
@@ -1368,6 +1369,19 @@ export function DialogExport(
   /** Numele unei operații din fereastră, 2D sau relief (finisarea, degroșarea), pentru „Du-mă la …”; `undefined` dacă nu e aici. */
   const numeOperatie = (k: string): string | undefined => dupaCheie.get(k)?.descriere ?? finisareDupaCheie.get(k)?.descriere;
   const numar = (s: string): string => String(citesteNumar(s));
+  /**
+   * Avertismentele pe înțeles (28.9↑h-2, R6), ca refuzurile: id-urile din lume și, la ce vorbește pe operație (piesă/operație),
+   * cheile rândurilor, cu numele lor. `cheie`: operația de care ține primul lucru numit, pentru „Du-mă la …”.
+   */
+  const avertismentePeInteles = (lista: readonly string[]): ReadonlyArray<{ readonly text: string; readonly cheie: string | null }> => {
+    const chei = [...dupaCheie.keys(), ...finisareDupaCheie.keys()];
+    const nume = new Map([...chei.map((k) => [k, numeOperatie(k) ?? k] as const), ...descrieri]);
+    const la = new Map([...chei.map((k) => [k, k] as const), ...(operatiiLume ?? [])]);
+    return lista.map((a) => {
+      const r = motivPeInteles(a, nume, la, false);
+      return { text: r.text, cheie: r.cheie !== null && (dupaCheie.has(r.cheie) || finisareDupaCheie.has(r.cheie)) ? r.cheie : null };
+    });
+  };
   // Originea unei freze în plus (ADR 0300 §4, felia 16.A↑b-5): lucrarea unește regiunile doar cu aceleași freze, cu tot cu ea.
   const org = (x: OrigineFreza | null | undefined): string => (x ? JSON.stringify(x) : '');
   const randuriOrdine = new Map<string, RandOrdine>(operatii.flatMap((o): Array<readonly [string, RandOrdine]> => {
@@ -2387,7 +2401,17 @@ export function DialogExport(
                     <h4>{t('export.rezultat.avertismente')}</h4>
                     {stare.avertismente.length > 0 && (
                       <ul className="avertisment" data-testid="export-avertismente">
-                        {stare.avertismente.map((a) => <li key={a}>{t('export.avertisment', { text: a })}</li>)}
+                        {/* Ca refuzurile (28.9↑h-2, R6): numele elementelor în locul id-urilor, cu „Du-mă la …” la operația primului. */}
+                        {avertismentePeInteles(stare.avertismente).map((a, k) => (
+                          <li key={stare.avertismente[k]}>
+                            {t('export.avertisment', { text: a.text })}
+                            {a.cheie !== null && (
+                              <button type="button" className="dx-du" data-du-avertisment={a.cheie} onClick={() => { du(a.cheie!, 'titlu'); }}>
+                                {t('export.du', { nume: numeOperatie(a.cheie) ?? a.cheie })}
+                              </button>
+                            )}
+                          </li>
+                        ))}
                       </ul>
                     )}
                     {undeTine.length > 0 && !doarCitire && (

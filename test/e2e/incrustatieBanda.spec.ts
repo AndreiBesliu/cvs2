@@ -92,7 +92,7 @@ test('banda dopului în V: alegerile din fereastră, exportul pe placa exactă, 
   await expect(dopuri).toContainText('Dopul, descărcat: cncvs2-stanga-jos-dop-1');
   await expect(dopuri).toContainText('pe o placă de 61,506 × 61,506 mm, groasă de exact 6 mm: tăietura trece prin ea, cu punți');
   const avertismente = page.getByTestId('export-avertismente');
-  await expect(avertismente).toContainText('dopul e1/e1: e decupat din placa groasă de exact 6 mm, cu 4 punți pe buclă, late de 4 mm și groase de 1 mm');
+  await expect(avertismente).toContainText(/dopul [^:]* la X [^:]*: e decupat din placa groasă de exact 6 mm, cu 4 punți pe buclă, late de 4 mm și groase de 1 mm/);
   await expect(avertismente).not.toContainText('dincolo de marginile semifabricatului');
   await expect.poll(() => descarcari.length).toBe(2);
   const dop = descarcari.find((d) => /-dop-1\b/.test(d.suggestedFilename()));
@@ -164,7 +164,7 @@ test('banda fără decupare: placa „cel puțin”, tăietura de mână; ce s-a
   page.on('download', (d) => { descarcari.push(d); });
   await page.locator('[data-buton="exporta"]').click();
   await expect(page.getByTestId('export-dopuri')).toContainText('gros de cel puțin 5,5 mm');
-  await expect(page.getByTestId('export-avertismente')).toContainText('dopul e1/e1: banda lasă marginile întregi; decupează dopul tu, cu fierăstrăul, pe fundul benzii, la cel puțin 1.655 mm de desen');
+  await expect(page.getByTestId('export-avertismente')).toContainText(/dopul [^:]* la X [^:]*: banda lasă marginile întregi; decupează dopul tu, cu fierăstrăul, pe fundul benzii, la cel puțin 1,655 mm de desen/);
   await expect.poll(() => descarcari.length).toBe(2);
   const dop = descarcari.find((d) => /-dop-1\b/.test(d.suggestedFilename()));
   if (!dop) throw new Error('fără dop');
