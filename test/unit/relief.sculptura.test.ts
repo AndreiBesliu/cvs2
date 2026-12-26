@@ -64,6 +64,8 @@ test('căderile: f(0) = 1, f(1) = 0, valorile de pe hârtie; k-ul netezirii', ()
     for (const u of [0, 0.1, 0.25, 0.5, 0.7, 0.99]) assert.ok(Math.abs(cadere(c, u) - cadereO(c, u)) < 1e-15, `${c} ${u}`);
   }
   for (const [R, c] of [[10, 2.5], [0.3, 0.5], [3, 0.5], [500, 0.1], [1.24, 0.5], [1.26, 0.5]] as const) assert.equal(kNetezire(R, c), kNetezireO(R, c), `${R} ${c}`);
+  // R / 2c cu jumătatea exactă: rotunjit la cel mai apropiat întreg, în sus (otrava S04 a scăpat fără ele).
+  assert.deepEqual([kNetezire(7.5, 2.5), kNetezire(1.75, 0.5), kNetezire(12.5, 2.5)], [2, 2, 3]);
 });
 
 test('adaugă pe un strat gol care adună: h · t · f(d / R), d distanța exactă la tușă, pe fiecare cădere; dincolo de rază, gol', () => {
@@ -101,6 +103,12 @@ test('învelitoarea: tușa dusă înainte și înapoi dă aceleași valori; un c
     if (e === null) { assert.ok(!plin(x) && !plin(y), `(${i}, ${j})`); continue; }
     assert.ok(Math.abs(x - e) <= 1e-6 && Math.abs(y + e) <= 1e-6, `(${i}, ${j}): ${x}, ${y}, pe hârtie ±${e}`);
   }
+  // Pe cercul razei, exact (d = R), pensula nu mai pune (f(1) = 0, iar celula nu e atinsă): un clic în centrul unei celule de 1 mm,
+  // cu R = 2 și căderea plată, atinge doar cele 9 celule cu d < 2, nu și cele 4 de la d = 2 (otrava S09 a scăpat fără el).
+  const g1: G = { nx: 21, ny: 21, celula: 1 }, gol1 = new Float32Array(g1.nx * g1.ny).fill(NaN);
+  const cerc = dupa(gol1, g1, { pensula: pensula({ raza: 2, cadere: 'plata', inaltime: 1 }), mod: 'aduna', puncte: [10.5, 10.5] });
+  assert.equal(cerc.reduce((n, x) => (plin(x) ? n + 1 : n), 0), 9);
+  assert.ok(!plin(cerc[10 * g1.nx + 12]!) && !plin(cerc[12 * g1.nx + 10]!), 'd = R rămâne gol');
 });
 
 test('pe un strat care înlocuiește, golul rămâne gol la adaugă și la scoate; valorile primesc ± h · α', () => {
@@ -229,6 +237,15 @@ test('harta după tușă: intrările neatinse rămân, o dală atinsă dar nesch
   assert.ok(n.dale().size > 0);
   const rn = await hartaDupaTusa(st.harta, cit.dala, n.dale());
   assert.deepEqual([rn.schimbate, Object.keys(rn.octeti), rn.amprenta], [[], [], st.amprenta]);
+  // O dală atinsă cu golurile ei neschimbate rămâne aceeași (NaN nu e egal cu el însuși: otrava S24); una golită de tot devine
+  // goală în hartă (null), nu constanta 0 (otrava S25).
+  const cuGol = Float32Array.from(cit.dala(1)), golita = new Float32Array(65_536).fill(NaN);
+  cuGol[5] = NaN;
+  const vechi = (k: number): Float32Array => (k === 1 ? cuGol : cit.dala(k));
+  const rg = await hartaDupaTusa(st.harta, vechi, new Map([[1, Float32Array.from(cuGol)]]));
+  assert.deepEqual([rg.schimbate, rg.amprenta], [[], st.amprenta]);
+  const rgol = await hartaDupaTusa(st.harta, cit.dala, new Map([[2, golita]]));
+  assert.deepEqual([rgol.schimbate, rgol.harta.dale[2], Object.keys(rgol.octeti)], [[2], null, []]);
   // Un strat nou: harta goală.
   const h0 = hartaGoala(g.nx, g.ny);
   assert.deepEqual([h0.nx, h0.ny, h0.dale.length, h0.dale.every((x) => x === null)], [520, 300, 6, true]);

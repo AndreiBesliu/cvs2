@@ -21,7 +21,7 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
 import { factorReducere, reduce, umbreste } from '../../src/relief/umbrire.ts';
 import { zFelie } from '../../src/model/fereastraFelie.ts';
 import { cereSub, compusTusa, formaDupaTusa, octetiPentru, stratLucru, type StratLucru } from '../../src/app/reliefSculptura.ts';
-import { marimeImagine, petic, type StratVazut } from '../../src/app/sculpturaDesen.ts';
+import { compusCelula, marimeImagine, petic, type StratVazut } from '../../src/app/sculpturaDesen.ts';
 
 type G = { readonly nx: number; readonly ny: number; readonly celula: number };
 /** Dalele unei grile, citite o dată fiecare (ca `citireDale`, pe care o folosește modul). */
@@ -97,6 +97,19 @@ test('un petic mic, pus peste desenul de dinainte, dă desenul de după, pixel c
 
 const strat = (id: string, p: Partial<StratRelief> = {}): StratRelief => ({ id, mod: 'aduna', vizibil: true, dale: 'a'.repeat(64), ...p });
 const forma = (straturi: StratRelief[]): FormaRelief => ({ tip: 'relief', nx: 10, ny: 10, celula: 1, straturi });
+
+test('compusul unei celule e cel al lui `compune`, bit cu bit (fiecare pas în Float32), pe toate modurile', () => {
+  // Valori în Float32 pe care suma în dublă precizie nu le dă la fel (0,1 + 0,2 + 0,7…): otrava M01 a scăpat pe desen.
+  const moduri: ReadonlyArray<StratVazut['mod']> = ['aduna', 'aduna', 'scade', 'inmulteste', 'aduna', 'inalt', 'jos', 'aduna'];
+  const valori = [0.1, 0.2, 0.7, 1.3, 0.3, 0.05, 9, 0.1].map((x) => new Float32Array(65_536).fill(x));
+  const c = { nx: 4, ny: 4, celula: 1, straturi: moduri.map((mod, s) => ({ mod, dala: () => valori[s]! })), tinta: -1, valoare: () => NaN };
+  const asteptat = compune(65_536, moduri.map((mod, s) => ({ mod, vizibil: true, valori: valori[s]! })))[0]!;
+  assert.ok(Object.is(compusCelula(c, 1, 1), asteptat), `${compusCelula(c, 1, 1)} față de ${asteptat}`);
+  for (let n = 1; n <= moduri.length; n++) {
+    const cn = { ...c, straturi: c.straturi.slice(0, n) };
+    assert.ok(Object.is(compusCelula(cn, 2, 3), compune(65_536, moduri.slice(0, n).map((mod, s) => ({ mod, vizibil: true, valori: valori[s]! })))[0]!), `${n} straturi`);
+  }
+});
 
 test('compusul tușei: stratul ales la locul lui printre cele vizibile; cel nou, deasupra, care adună', () => {
   const f = forma([strat('s1'), strat('s2', { vizibil: false }), strat('s3', { mod: 'jos' })]);

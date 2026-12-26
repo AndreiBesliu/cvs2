@@ -109,6 +109,13 @@ test('întinde: panta z = a · x, cu tușa de-a lungul lui x, devine a · (x −
   }
   const clic = dupa(v, g, { pensula: pensula({ fel: 'intinde', raza: R, cadere: 'plata' }), mod: 'aduna', puncte: [12, 5] });
   assert.ok(clic.every((x, k) => x === v[k]), 'un clic nu întinde nimic');
+  // σ e lungimea tușei de la început, peste toate segmentele (otrava S22 a scăpat cu un singur segment): pe a doua jumătate a
+  // tușei (5 → 12 → 19), cu R = 30 peste σ, celula de la x trage din x − σ = 5, deci ia a · 5, nu a · 12.
+  const lung = dupa(v, g, { pensula: pensula({ fel: 'intinde', raza: 30, cadere: 'plata', taria: 1 }), mod: 'inlocuieste', puncte: [5, y0, 12, y0, 19, y0] });
+  for (const i of [26, 30, 34, 36]) {
+    const x = centru(i, 0.5), w = lung[10 * g.nx + i]!;
+    assert.ok(x > 12 && x < 19 && Math.abs(w - a * 5) <= 2e-6, `(${i}, 10), x = ${x}: ${w}, pe hârtie ${a * 5}`);
+  }
 });
 
 test('întinde: golul pe un strat care nu adună rămâne gol; pe unul care adună se citește ca 0 și primește materialul tras', () => {
@@ -125,13 +132,17 @@ test('întinde: golul pe un strat care nu adună rămâne gol; pe unul care adun
 
 test('în worker: ștergerea pe un strat care înlocuiește, cu straturile de sub el, = funcția pură; doar dalele lor citite ajung', async () => {
   const g: G = { nx: 600, ny: 300, celula: 0.5 }, { tx } = numarDale(g.nx, g.ny);
-  const v = new Float32Array(g.nx * g.ny), jos = new Float32Array(g.nx * g.ny);
-  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { v[j * g.nx + i] = 7 + 0.003 * j; jos[j * g.nx + i] = 0.01 * i; }
-  const s = await stratDinGrila(v, g.nx, g.ny), sj = await stratDinGrila(jos, g.nx, g.ny);
-  const octS = Object.fromEntries(s.octeti), octJ = Object.fromEntries(sj.octeti);
+  const v = new Float32Array(g.nx * g.ny), jos = new Float32Array(g.nx * g.ny), mij = new Float32Array(g.nx * g.ny);
+  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { v[j * g.nx + i] = 7 + 0.003 * j; jos[j * g.nx + i] = 0.01 * i; mij[j * g.nx + i] = 2; }
+  const s = await stratDinGrila(v, g.nx, g.ny), sj = await stratDinGrila(jos, g.nx, g.ny), sm = await stratDinGrila(mij, g.nx, g.ny);
+  const octS = Object.fromEntries(s.octeti), octJ = Object.fromEntries(sj.octeti), octM = Object.fromEntries(sm.octeti);
   const date: TusaDate = { pensula: pensula({ cadere: 'liniara', taria: 0.9, raza: 5 }), mod: 'inlocuieste', puncte: [20, 20, 80, 40] };
-  const cs = citireDale(s.harta, (a) => octS[a]), cj = citireDale(sj.harta, (a) => octJ[a]);
-  const pur = aplicaTusa(g, date, { strat: cs.dala, sub: (k) => compune(65_536, [{ mod: 'aduna', vizibil: true, valori: cj.dala(k) }]) });
+  const cs = citireDale(s.harta, (a) => octS[a]), cj = citireDale(sj.harta, (a) => octJ[a]), cm = citireDale(sm.harta, (a) => octM[a]);
+  // Două straturi sub el (0,01 · i și 2, care adună): compusul de dedesubt e suma lor (otrava S29 a scăpat cu unul singur).
+  const pur = aplicaTusa(g, date, {
+    strat: cs.dala,
+    sub: (k) => compune(65_536, [{ mod: 'aduna', vizibil: true, valori: cj.dala(k) }, { mod: 'aduna', vizibil: true, valori: cm.dala(k) }]),
+  });
   assert.deepEqual([[...pur.citite()], [...pur.cititeSub()]], [[0], [0]]);
   const doar = (h: typeof s.harta, o: Record<string, Uint8Array<ArrayBuffer>>, dale: ReadonlySet<number>) => {
     const out: Record<string, Uint8Array<ArrayBuffer>> = {};
@@ -140,7 +151,10 @@ test('în worker: ștergerea pe un strat care înlocuiește, cu straturile de su
   };
   const r = await reliefInBazin({
     tip: 'sculptura', ...g, strat: { mod: 'inlocuieste', vizibil: true, harta: s.text, octeti: doar(s.harta, octS, pur.citite()) },
-    straturi: [{ mod: 'aduna', vizibil: true, harta: sj.text, octeti: doar(sj.harta, octJ, pur.cititeSub()) }], tusa: date,
+    straturi: [
+      { mod: 'aduna', vizibil: true, harta: sj.text, octeti: doar(sj.harta, octJ, pur.cititeSub()) },
+      { mod: 'aduna', vizibil: true, harta: sm.text, octeti: doar(sm.harta, octM, pur.cititeSub()) },
+    ], tusa: date,
   });
   if (!r.ok || r.tip !== 'strat') assert.fail(JSON.stringify(r));
   const asteptat = await hartaDupaTusa(s.harta, cs.dala, pur.dale());
