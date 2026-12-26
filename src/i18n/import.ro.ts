@@ -146,6 +146,7 @@ export const roImport = {
   'import.pdf.pagina-lipsa': 'Pagina cerută nu e în fișier.',
   'import.pdf.gol': 'Pagina n-are nicio cale de importat (textul, imaginile și umbririle se sar).',
   'import.pdf.gol-ai': 'Pagina n-are nicio cale de importat. Un AI salvat fără „Create PDF Compatible File” arată doar o notă: salvează-l din nou din Illustrator, cu opțiunea bifată.',
+  'import.pdf.adancime': 'Fișierul imbrică prea adânc starea grafică sau conținutul marcat (peste 10 000 de niveluri): refuzat.',
   'import.pdf.decodare': 'Fișierul cere prea mult de citit (peste 128 MB într-un flux, sau peste 512 MB cu totul, numărând și formele desenate de mai multe ori și operatorii): refuzat.',
   'import.pdf.deschise': { one: '{n} cale deschisă (trasă, neînchisă) importată ca linie, de tăiat pe linie', few: '{n} căi deschise (trase, neînchise) importate ca linii, de tăiat pe linie', other: '{n} de căi deschise (trase, neînchise) importate ca linii, de tăiat pe linie' },
   'import.pdf.degenerate': { one: '{n} cale fără arie sau lungime, sărită', few: '{n} căi fără arie sau lungime, sărite', other: '{n} de căi fără arie sau lungime, sărite' },

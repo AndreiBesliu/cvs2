@@ -4,6 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { deflateSync } from 'node:zlib';
 import { citestePdf } from '../../src/io/pdf.ts';
 import { flux, pagina } from './ajutor-pdf.ts';
 
@@ -56,8 +57,21 @@ test('o formă goală desenată de un milion de ori trece de buget; de o mie de 
 });
 
 test('operatorii executați intră în buget: o formă de un milion de operatori, repetată', async () => {
-  const f = 'n '.repeat(1_000_000);
-  assert.equal(await verdict(cuForma(`${'/F Do '.repeat(3)}${LINIE}`, f)), 'ok');
-  // 30 de milioane de operatori, dar numai 60 MB de conținut.
-  assert.equal(await verdict(cuForma(`${'/F Do '.repeat(30)}${LINIE}`, f)), 'plafon decodare');
+  // 2 MB de operatori și un comentariu de 30 MB: octeții singuri (12 × 32 MB) încap în buget, cu operatorii (12 × 16 MB) nu.
+  const f = deflateSync(`${'n '.repeat(1_000_000)}\n%${'x'.repeat(30_000_000)}`);
+  const cu = (dofuri: number): Buffer => pagina(`${'/F Do '.repeat(dofuri)}${LINIE}`, '/Resources << /XObject << /F 5 0 R >> >>',
+    [flux('/Type /XObject /Subtype /Form /BBox [0 0 72 72] /Filter /FlateDecode', f)]);
+  assert.equal(await verdict(cu(3)), 'ok');
+  assert.equal(await verdict(cu(12)), 'plafon decodare');
+});
+
+test('starea grafică și conținutul marcat: cel mult 10 000 de niveluri', async () => {
+  const q = (n: number): Buffer => cuForma(`${'q '.repeat(n)}${LINIE}`, '');
+  const bmc = (n: number): Buffer => cuForma(`${'/T BMC '.repeat(n)}${LINIE}`, '');
+  assert.equal(await verdict(q(10_000)), 'ok');
+  assert.equal(await verdict(q(10_001)), 'plafon adancime');
+  assert.equal(await verdict(bmc(10_000)), 'ok');
+  assert.equal(await verdict(bmc(10_001)), 'plafon adancime');
+  // Închise, nivelurile nu se adună.
+  assert.equal(await verdict(cuForma(`${'q Q /T BMC EMC '.repeat(20_000)}${LINIE}`, '')), 'ok');
 });

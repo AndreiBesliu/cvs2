@@ -223,8 +223,17 @@ type Lucru = {
  */
 type Marcat = { readonly vizibil: boolean; readonly strat: string | null };
 
-/** Vârfurile produse de toată citirea trec de plafon (`PLAFON_IMPORT.varfuriLucru`): citirea se oprește. */
-class PestePlafon extends Error {}
+/** Câte niveluri de stare grafică (`q`) pe un flux, sau de conținut marcat pe pagină (felia 3.Bx-3). */
+const NIVELURI_MAXIME = 10_000;
+
+/** Peste un plafon al interpretării: vârfurile (`PLAFON_IMPORT.varfuriLucru`) sau nivelurile (`NIVELURI_MAXIME`). */
+class PestePlafon extends Error {
+  readonly detaliu: 'varfuri' | 'adancime';
+  constructor(detaliu: 'varfuri' | 'adancime') {
+    super(detaliu);
+    this.detaliu = detaliu;
+  }
+}
 
 /** Cât se ține din formele decodate (peste atât, o formă se decodează din nou când e desenată iar). */
 const FORME_TINUTE = 64 * 1024 * 1024;
@@ -269,7 +278,10 @@ async function interpreteaza(
   const baza = marcat.length;
   const ascuns = (): boolean => marcat.length > 0 && !(marcat[marcat.length - 1] as Marcat).vizibil;
   const strat = (): string | null => marcat.length > 0 ? (marcat[marcat.length - 1] as Marcat).strat : null;
-  const pune = (x: Marcat): void => { marcat.push({ vizibil: x.vizibil && !ascuns(), strat: x.strat ?? strat() }); };
+  const pune = (x: Marcat): void => {
+    if (marcat.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');
+    marcat.push({ vizibil: x.vizibil && !ascuns(), strat: x.strat ?? strat() });
+  };
   let subcai: Subcale[] = [];
   let curenta: Subcale | null = null;
   let decupaj = false;
@@ -290,7 +302,7 @@ async function interpreteaza(
     if (s.tip === 'C' && [s.c1, s.c2, capat].every((q) => q.x === sc.cur.x && q.y === sc.cur.y)) return;
     sc.varfuri.push({ p: sc.cur, s });
     sc.cur = capat;
-    if (++w.varfuri > PLAFON_IMPORT.varfuriLucru) throw new PestePlafon();
+    if (++w.varfuri > PLAFON_IMPORT.varfuriLucru) throw new PestePlafon('varfuri');
   };
   const inchide = (): void => {
     if (!curenta) return;
@@ -395,7 +407,10 @@ async function interpreteaza(
       continue;
     }
     switch (op) {
-      case 'q': stiva.push(ctm); break;
+      case 'q':
+        if (stiva.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');
+        stiva.push(ctm);
+        break;
       case 'Q': {
         const m = stiva.pop();
         if (m) {
@@ -599,7 +614,7 @@ async function paginaInterpretata(octeti: Uint8Array, optiuni: OptiuniPdf, n: Nu
     try {
       await interpreteaza(w, continut, p.resurse, harta.m, IDENTITATE, new Set());
     } catch (e) {
-      if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: 'varfuri', ...pag, avertismente: n };
+      if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: e.detaliu, ...pag, avertismente: n };
       throw e;
     }
     if (doc.reconstruit) n['xref-reconstruit'] = 1;
