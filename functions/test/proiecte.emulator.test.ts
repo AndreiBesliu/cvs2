@@ -248,8 +248,30 @@ test('trimiterea nu trece de ce lipsește (cu o reîncercare), iar partea trebui
   const c = cereriTrimite(r.urcare, [sch])[0]!;
   assert.equal(((await fa('ana', c)) as RaspunsTrimite).ok, true);
   assert.equal(((await fa('ana', c)) as RaspunsTrimite).ok, true, 'o reîncercare a aceleiași părți trece');
+  assert.equal(await cod(fa('ana', c)), 'resource-exhausted', 'peste de două ori ce lipsea');
   const strain = fis(9, CERERE_OCTETI - 10);
-  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [strain])[0]!)), 'resource-exhausted');
+  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [strain])[0]!)), 'invalid-argument', 'un fișier pe care salvarea nu l-a numit');
+});
+
+// Felia 3.Bw (auditul din 21.12, felia 7): partea trebuie să fie a unui fișier lipsă al salvării, cu mărimea declarată la
+// începere. Altfel, un fișier dintr-o singură parte, verificat doar după amprentă, intra în cont cu altă mărime decât cea
+// socotită în spațiu (și nu se mai putea coborî).
+test('o parte cu altă mărime decât cea declarată e refuzată; nimic nu intră în cont cu mărimea greșită', async () => {
+  const sch = schelet(1);
+  const adevarat = fis(2, 700);
+  const mic = { octeti: adevarat.octeti, f: { sha256: adevarat.f.sha256, marime: 1 } };
+  const r = await incepe('ana', null, 0, sch, [mic]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
+  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [adevarat])[0]!)), 'invalid-argument');
+  assert.equal(await cod(incheie('ana', r.urcare)), 'failed-precondition', 'fișierul declarat mic nu s-a primit');
+  assert.equal((await db.collection('conturi/ana/fisiereProiecte').get()).size, 0);
+  // Un fișier declarat într-o parte, trimis ca prima parte a unuia în două: partea n-ar mai fi verificată după amprentă.
+  const gol = fis(3, PARTE_OCTETI);
+  const r2 = await incepe('ana', null, 0, sch, [gol]);
+  if (r2.stare !== 'urca') throw new Error('conflict');
+  const gunoi = { sha256: gol.f.sha256, marime: PARTE_OCTETI + 1, n: 0, date: Buffer.alloc(PARTE_OCTETI).toString('base64') };
+  assert.equal(await cod(fa('ana', { actiune: 'trimite', urcare: r2.urcare, parti: [gunoi] })), 'invalid-argument');
 });
 
 test('plafoanele: spațiul contului, proiectele, rata urcărilor; versiunile păstrate sunt cele mai noi', async () => {

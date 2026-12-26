@@ -36,7 +36,8 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * ce fișiere se mai folosesc.
  *
  * Un fișier dintr-o singură parte se verifică la `trimite` (are octeții întregi); unul din mai multe, la `incheie`, citind
- * părțile la rând. `incheie` mai cere o dată fișierele pe care urcarea le-a găsit în cont: o curățare care a rulat între
+ * părțile la rând. `trimite` primește doar părți ale fișierelor lipsă din lista urcării, cu mărimea declarată la `incepe`.
+ * `incheie` mai cere o dată fișierele pe care urcarea le-a găsit în cont: o curățare care a rulat între
  * verificare și punerea urcării le poate fi scos (după punerea urcării, curățarea le vede numite și nu le mai atinge).
  * Spațiul se judecă înaintea scrierii (la începere și la încheiere), iar fișierele noi îl cresc când se pun;
  * două urcări deodată pot trece de plafon cu cel mult una dintre ele. Fără audit: sunt datele omului, nu acțiuni ale echipei.
@@ -252,7 +253,10 @@ async function citesteLista(f: Fisiere, uid: string, urcare: string): Promise<Li
 
 async function trimite(db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, acum: number): Promise<RaspunsTrimite> {
   await urcareValabila(db, uid, c.urcare, acum);
+  // Doar fișiere lipsă ale acestei urcări, cu mărimea declarată (cea socotită în spațiu).
+  const lipsa = new Map((await citesteLista(f, uid, c.urcare)).lipsa.map((x) => [x.sha256, x.marime]));
   const parti = c.parti.map((p) => {
+    if (lipsa.get(p.sha256) !== p.marime) throw new HttpsError('invalid-argument', 'partea nu e a unui fișier cerut de salvare');
     const o = octetiParte(p);
     if (partiFisier(p.marime) === 1 && sha256(o) !== p.sha256) throw new HttpsError('invalid-argument', 'partea: octeții nu au amprenta fișierului');
     return { p, o };
