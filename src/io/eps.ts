@@ -54,8 +54,17 @@ type Numaratoare = Record<CodAvertismentEps, number>;
 const MM_PE_PT = 25.4 / 72;
 /** Procedurile chemate una din alta (și acoladele imbricate): mai adânc, fișierul e greșit. */
 const ADANCIME_MAXIMA = 100;
-/** Operatorii executați: peste atât, citirea se oprește (proceduri care se cheamă de două ori fiecare, pe zeci de niveluri). */
+/**
+ * Lucrul citirii: fiecare operator executat, plus fiecare element al unei operații care parcurge sau copiază (tablouri,
+ * șiruri, `roll`, `copy`, stiva de la marcă, `bind`, copiile căii). Peste atât, citirea se oprește: proceduri care se cheamă de
+ * două ori fiecare, pe zeci de niveluri, sau tablouri de un milion făcute unul după altul (felia 3.Bx: și memoria stă în acest
+ * plafon).
+ */
 const OPERATII_MAXIME = 20_000_000;
+/** Câte dicționare se caută fără să intre în lucru. */
+const CAUTARE_GRATUITA = 8;
+/** Dicționarele deschise deodată (`begin`): fiecare nume executat le parcurge; PostScript real folosește câteva. */
+const DICTIONARE_MAXIME = 100;
 /** Elementele stivei sau ale unui tablou, octeții unui șir: peste atât, fișierul cere prea multă memorie. */
 const ELEMENTE_MAXIME = 1_000_000;
 /** Numele dintr-un refuz (scris de fișier): tăiat. */
@@ -356,8 +365,26 @@ class Interpretor {
     }
   }
 
-  private numara(): void {
-    if (++this.operatii > OPERATII_MAXIME) throw new PestePlafon('operatii');
+  private numara(cat = 1): void {
+    this.operatii += cat;
+    if (this.operatii > OPERATII_MAXIME) throw new PestePlafon('operatii');
+  }
+
+  /**
+   * Dicționarul cel mai de sus care are cheia. Cele de peste câteva (fișierele obișnuite au 3–6) intră în lucru: cu o sută
+   * deschise, fiecare nume executat le parcurgea, iar câteva sute de octeți țineau secunde întregi (felia 3.Bx-2).
+   */
+  private cauta(k: string): Dictionar | undefined {
+    const n = this.dictionare.length;
+    for (let i = n - 1; i >= 0; i--) {
+      const d = this.dictionare[i] as Dictionar;
+      if (d.has(k)) {
+        if (n - i > CAUTARE_GRATUITA) this.numara(n - i - CAUTARE_GRATUITA);
+        return d;
+      }
+    }
+    if (n > CAUTARE_GRATUITA) this.numara(n - CAUTARE_GRATUITA);
+    return undefined;
   }
 
   /** Un nume executat: căutat în dicționare, de sus (ale fișierului), apoi al operatorilor AI, apoi al operatorilor. */
@@ -369,12 +396,10 @@ class Interpretor {
       this.stiva.length = 0;
       return;
     }
-    for (let i = this.dictionare.length - 1; i >= 0; i--) {
-      const d = this.dictionare[i] as Dictionar;
-      if (d.has(v)) {
-        this.executaValoare(d.get(v) ?? null);
-        return;
-      }
+    const d = this.cauta(v);
+    if (d) {
+      this.executaValoare(d.get(v) ?? null);
+      return;
     }
     // Un AI: un operator necunoscut (o culoare, un stil, o versiune mai nouă) se sare, cu operanzii lui.
     if (this.ai) {
@@ -401,7 +426,10 @@ class Interpretor {
         else if (t instanceof Operator) {
           this.numara();
           this.operator(t.v);
-        } else this.pune(t);
+        } else {
+          this.numara();
+          this.pune(t);
+        }
       }
     } finally {
       this.adancime--;
@@ -410,10 +438,8 @@ class Interpretor {
 
   /** Valoarea unui nume (`load`, `//x`), din dicționare. */
   private valoare(v: string): Val {
-    for (let i = this.dictionare.length - 1; i >= 0; i--) {
-      const d = this.dictionare[i] as Dictionar;
-      if (d.has(v)) return d.get(v) ?? null;
-    }
+    const d = this.cauta(v);
+    if (d) return d.get(v) ?? null;
     throw new EroarePs(`undefined: ${v.slice(0, NUME_IN_REFUZ)}`);
   }
 
@@ -472,7 +498,11 @@ class Interpretor {
 
   /** Poziția ultimei mărci de pe stivă. */
   private marca(op: string): number {
-    for (let i = this.stiva.length - 1; i >= 0; i--) if (this.stiva[i] === MARCA) return i;
+    for (let i = this.stiva.length - 1; i >= 0; i--) {
+      if (this.stiva[i] !== MARCA) continue;
+      this.numara(this.stiva.length - i);
+      return i;
+    }
     throw new EroarePs(`unmatchedmark: ${op}`);
   }
 
@@ -512,12 +542,14 @@ class Interpretor {
         if (Array.isArray(x)) {
           const sursa = this.tablou(v);
           if (sursa.length > x.length) throw new EroarePs('rangecheck: copy');
+          this.numara(sursa.length);
           sursa.forEach((e, i) => { x[i] = e; });
           this.pune(x.slice(0, sursa.length));
           return;
         }
         if (!esteNumar(x) || !Number.isInteger(x) || x < 0 || x > s.length) throw new EroarePs('rangecheck: copy');
         if (s.length + x > ELEMENTE_MAXIME) throw new EroarePs('limitcheck: stiva');
+        this.numara(x);
         // Fără `push(...)`: sute de mii de argumente depășesc stiva JavaScript.
         for (let i = s.length - x, capat = s.length; i < capat; i++) s.push(s[i] ?? null);
         return;
@@ -532,6 +564,7 @@ class Interpretor {
         const j = this.intreg(v), k = this.intreg(v);
         if (k < 0 || k > s.length) throw new EroarePs('rangecheck: roll');
         if (k === 0) return;
+        this.numara(k);
         const parte = s.splice(s.length - k, k);
         const r = ((j % k) + k) % k;
         for (let i = 0; i < k; i++) s.push(parte[(i + k - r) % k] ?? null);
@@ -604,15 +637,23 @@ class Interpretor {
       }
       case 'cvi': case 'cvr': {
         const x = this.scoate(v);
+        if (x instanceof Sir) this.numara(x.b.length);
         const a = x instanceof Sir ? Number(latin1(x.b).trim()) : x;
         if (!esteNumar(a)) throw new EroarePs(`typecheck: ${v}`);
         this.pune(v === 'cvi' ? Math.trunc(a) : a);
         return;
       }
       // ── relațiile și logica
-      case 'eq': case 'ne': { const b = this.scoate(v), a = this.scoate(v); this.pune(egale(a, b) === (v === 'eq')); return; }
+      case 'eq': case 'ne': {
+        const b = this.scoate(v), a = this.scoate(v);
+        if (a instanceof Sir) this.numara(a.b.length);
+        if (b instanceof Sir) this.numara(b.b.length);
+        this.pune(egale(a, b) === (v === 'eq'));
+        return;
+      }
       case 'gt': case 'ge': case 'lt': case 'le': {
         const b = this.scoate(v), a = this.scoate(v);
+        if (a instanceof Sir && b instanceof Sir) this.numara(a.b.length + b.b.length);
         const [x, y] = a instanceof Sir && b instanceof Sir ? [latin1(a.b), latin1(b.b)] : [a, b];
         if (!((esteNumar(x) && esteNumar(y)) || (typeof x === 'string' && typeof y === 'string'))) throw new EroarePs(`typecheck: ${v}`);
         this.pune(v === 'gt' ? x > y : v === 'ge' ? x >= y : v === 'lt' ? x < y : x <= y);
@@ -639,7 +680,11 @@ class Interpretor {
       case 'exec': this.executaValoare(this.scoate(v)); return;
       // ── dicționarele
       case 'dict': this.intreg(v); this.pune(new Map()); return;
-      case 'begin': this.dictionare.push(this.dict(v)); return;
+      case 'begin': {
+        if (this.dictionare.length >= DICTIONARE_MAXIME) throw new EroarePs('limitcheck: dictstack');
+        this.dictionare.push(this.dict(v));
+        return;
+      }
       case 'end':
         if (this.dictionare.length <= this.baza) throw new EroarePs('dictstackunderflow: end');
         this.dictionare.pop();
@@ -652,15 +697,15 @@ class Interpretor {
       case 'load': this.pune(this.valoare(cheie(this.scoate(v)))); return;
       case 'store': {
         const x = this.scoate(v), k = cheie(this.scoate(v));
-        const d = [...this.dictionare].reverse().find((e) => e.has(k)) ?? (this.dictionare[this.dictionare.length - 1] as Dictionar);
+        const d = this.cauta(k) ?? (this.dictionare[this.dictionare.length - 1] as Dictionar);
         d.set(k, x);
         return;
       }
       case 'known': { const k = cheie(this.scoate(v)); this.pune(this.dict(v).has(k)); return; }
       case 'where': {
         const k = cheie(this.scoate(v));
-        const d = [...this.dictionare].reverse().find((e) => e.has(k));
-        if (d) s.push(d, true);
+        const d = this.cauta(k);
+        if (d) { this.pune(d); this.pune(true); }
         else this.pune(false);
         return;
       }
@@ -712,6 +757,7 @@ class Interpretor {
         const n = this.intreg(v), i = this.intreg(v), o = this.scoate(v);
         const lung = o instanceof Sir ? o.b.length : o instanceof Procedura ? o.corp.length : Array.isArray(o) ? o.length : -1;
         if (lung < 0 || i < 0 || n < 0 || i + n > lung) throw new EroarePs('rangecheck: getinterval');
+        if (!(o instanceof Sir)) this.numara(n);
         if (o instanceof Sir) this.pune(new Sir(o.b.subarray(i, i + n), o.executabil));
         else if (o instanceof Procedura) this.pune(new Procedura(o.corp.slice(i, i + n)));
         else this.pune((o as Val[]).slice(i, i + n));
@@ -719,6 +765,7 @@ class Interpretor {
       }
       case 'putinterval': {
         const sursa = this.scoate(v), i = this.intreg(v), tinta = this.scoate(v);
+        this.numara(sursa instanceof Sir ? sursa.b.length : sursa instanceof Procedura ? sursa.corp.length : Array.isArray(sursa) ? sursa.length : 0);
         const din = sursa instanceof Sir ? [...sursa.b] : sursa instanceof Procedura ? sursa.corp : Array.isArray(sursa) ? sursa : null;
         const in_ = tinta instanceof Sir ? tinta.b : tinta instanceof Procedura ? tinta.corp : Array.isArray(tinta) ? tinta : null;
         if (!din || !in_ || i < 0 || i + din.length > in_.length) throw new EroarePs('rangecheck: putinterval');
@@ -731,12 +778,14 @@ class Interpretor {
       case 'array': {
         const k = this.intreg(v);
         if (k < 0 || k > ELEMENTE_MAXIME) throw new EroarePs('limitcheck: array');
+        this.numara(k);
         this.pune(new Array<Val>(k).fill(null));
         return;
       }
       case 'astore': {
         const a = this.tablou(v);
         if (s.length < a.length) throw new EroarePs('stackunderflow: astore');
+        this.numara(a.length);
         const el = s.splice(s.length - a.length, a.length);
         el.forEach((e, i) => { a[i] = e; });
         this.pune(a);
@@ -747,6 +796,7 @@ class Interpretor {
         const el = o instanceof Procedura ? o.corp : Array.isArray(o) ? o : null;
         if (!el) throw new EroarePs('typecheck: aload');
         if (s.length + el.length >= ELEMENTE_MAXIME) throw new EroarePs('limitcheck: stiva');
+        this.numara(el.length);
         for (const e of el) s.push(e);
         s.push(o);
         return;
@@ -754,11 +804,13 @@ class Interpretor {
       case 'string': {
         const k = this.intreg(v);
         if (k < 0 || k > ELEMENTE_MAXIME) throw new EroarePs('limitcheck: string');
+        this.numara(k);
         this.pune(new Sir(new Uint8Array(k)));
         return;
       }
       case 'cvs': {
         const tinta = this.sir(v), x = this.scoate(v);
+        this.numara(x instanceof Sir ? x.b.length : x instanceof Nume ? x.v.length : 0);
         const text = x instanceof Sir ? latin1(x.b) : x instanceof Nume || x instanceof Operator ? x.v
           : typeof x === 'number' || typeof x === 'boolean' ? String(x) : '--nostringval--';
         const b = Uint8Array.from(text, (c) => c.charCodeAt(0) & 0xff);
@@ -767,7 +819,7 @@ class Interpretor {
         this.pune(new Sir(tinta.b.subarray(0, b.length)));
         return;
       }
-      case 'cvn': { const x = this.sir(v); this.pune(new Nume(latin1(x.b), !x.executabil)); return; }
+      case 'cvn': { const x = this.sir(v); this.numara(x.b.length); this.pune(new Nume(latin1(x.b), !x.executabil)); return; }
       case 'cvlit': {
         const x = this.scoate(v);
         this.pune(x instanceof Procedura ? x.corp : x instanceof Nume ? new Nume(x.v, true) : x instanceof Sir ? new Sir(x.b) : x);
@@ -797,7 +849,7 @@ class Interpretor {
       case 'version': this.pune(new Sir(Uint8Array.from('3010', (c) => c.charCodeAt(0)))); return;
       case 'product': this.pune(new Sir(Uint8Array.from('cncvs2', (c) => c.charCodeAt(0)))); return;
       case 'revision': case 'serialnumber': this.pune(0); return;
-      case 'vmstatus': s.push(0, 0, 10_000_000); return;
+      case 'vmstatus': this.pune(0); this.pune(0); this.pune(10_000_000); return;
       case 'currentglobal': case 'currentpacking': case 'currentshared': this.pune(false); return;
       case 'pdfmark': s.length = this.marca(v); return;
       case 'currentfile': this.pune(new Fisier([], true)); return;
@@ -806,6 +858,7 @@ class Interpretor {
         if (!(nume instanceof Nume)) throw new EroarePs('typecheck: filter');
         if (this.varf() instanceof Map && this.stiva.length >= 2) this.scoate(v);
         const sursa = this.scoate(v);
+        if (sursa instanceof Fisier) this.numara(sursa.filtre.length);
         this.pune(sursa instanceof Fisier ? new Fisier([...sursa.filtre, nume.v], sursa.curent) : new Fisier([], false));
         return;
       }
@@ -892,7 +945,8 @@ class Interpretor {
       case 'currentpoint': {
         const c = this.curent(v);
         const u = aplica(inversa(this.gs.ctm), c);
-        s.push(u.x, u.y);
+        this.pune(u.x);
+        this.pune(u.y);
         return;
       }
       case 'fill': this.picteaza(true, false); return;
@@ -912,16 +966,12 @@ class Interpretor {
   private leaga(p: Procedura, vazute: Set<Procedura>): void {
     if (vazute.has(p)) return;
     vazute.add(p);
+    this.numara(p.corp.length);
     p.corp.forEach((t, i) => {
       if (t instanceof Procedura) this.leaga(t, vazute);
       else if (t instanceof Nume && !t.literal) {
-        for (let k = this.dictionare.length - 1; k >= 0; k--) {
-          const d = this.dictionare[k] as Dictionar;
-          if (!d.has(t.v)) continue;
-          const x = d.get(t.v);
-          if (x instanceof Operator) p.corp[i] = x;
-          break;
-        }
+        const x = this.cauta(t.v)?.get(t.v);
+        if (x instanceof Operator) p.corp[i] = x;
       }
     });
   }
@@ -1032,11 +1082,12 @@ class Interpretor {
     if (x instanceof Fisier) return dinFisier(x);
     if (!(x instanceof Procedura) && !Array.isArray(x)) return 'nu';
     const corp = x instanceof Procedura ? x.corp : x;
+    this.numara(corp.length);
     const nume = corp.map((t) => (t instanceof Nume || t instanceof Operator ? t.v : ''));
     // O procedură care citește dintr-un fișier pus deoparte cu `def` (`/f currentfile /ASCII85Decode filter def`).
     for (const t of corp) {
       if (!(t instanceof Nume) || t.literal) continue;
-      const v = [...this.dictionare].reverse().find((d) => d.has(t.v))?.get(t.v);
+      const v = this.cauta(t.v)?.get(t.v);
       if (v instanceof Fisier) return dinFisier(v);
     }
     if (!nume.includes('currentfile')) return 'nu';
@@ -1055,6 +1106,7 @@ class Interpretor {
 
   /** O copie a căii (pentru `gsave`): vârfurile copiate se numără la plafonul lucrului. */
   private copieCale(c: Cale): Cale {
+    this.numara(c.subcai.length);
     const subcai = c.subcai.map((s) => ({ ...s, varfuri: [...s.varfuri] }));
     this.varfuri += subcai.reduce((t, s) => t + s.varfuri.length, 0);
     if (this.varfuri > PLAFON_IMPORT.varfuriLucru) throw new PestePlafon('varfuri');
@@ -1108,7 +1160,13 @@ class Interpretor {
     const c = this.cale();
     c.necunoscut = false;
     c.curenta = { start: p, cur: p, varfuri: [], desenate: 0, autor: false };
-    c.subcai.push(c.curenta);
+    this.subcale(c, c.curenta);
+  }
+
+  /** O subcale nouă (`moveto`, sau cea de după `closepath`): și cele goale țin memorie, deci au un plafon pe cale. */
+  private subcale(c: Cale, s: Subcale): void {
+    if (c.subcai.length >= ELEMENTE_MAXIME) throw new EroarePs('limitcheck: cale');
+    c.subcai.push(s);
   }
 
   /** Un segment din punctul curent; `strict` (PostScript): fără punct curent, eroare; într-un AI, începe o subcale acolo. */
@@ -1135,11 +1193,12 @@ class Interpretor {
     c.curenta.autor = true;
     const start = c.curenta.start;
     c.curenta = { start, cur: start, varfuri: [], desenate: 0, autor: false };
-    c.subcai.push(c.curenta);
+    this.subcale(c, c.curenta);
   }
 
   private decupeaza(): void {
     const c = this.gs.cale;
+    this.numara(c.subcai.length);
     if (!c.subcai.some((s) => s.desenate > 0)) return;
     c.decupaj = true;
     this.n.decupaje++;
