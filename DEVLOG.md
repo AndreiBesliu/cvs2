@@ -24609,3 +24609,13 @@ peste v-8; unesc v-7…v-9 împreună.”
 
 **Completed:** 26.12. Tragerea unui fișier, un mesaj și focusul intrat în cadrul unei extensii șterg alegerea. Pornirea
 neschimbată. Otrăvurile: `test/otravuri/28.1v-9.py`.
+
+## 2026-12-26 — Felia 28.1↑v-10: regula focusului după paletă, de la rădăcină (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-9 (`db9deede5`): a treia rundă cu un drum nou al focusului după
+paletă; „în 28.1↑v-10 nu mai cârpim încă un ascultător: schimbăm regula de la rădăcină”, cu nouă puncte.
+
+**Started:** 26.12, 14:30.
+
+**Completed:** 26.12. Rândurile cu fereastră marcate, cadrul ca gest, biblioteca, instalarea și imprimanta după regulă.
+Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-10.py`.

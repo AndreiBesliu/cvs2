@@ -563,11 +563,12 @@ test('Din desen…, fără imprimantă: foaia goală spusă; un dreptunghi felia
   await page.locator('[data-actiune="vedere.imprimanta"]').click();
   await expect(page.getByTestId('imprimanta-felie')).toBeVisible();
   await expect(page.getByTestId('imprimanta-felie')).toContainText('Piesele foii (2)');
-  // Escape închide fereastra și după un clic în ea; focusul revine pe „Din desen…”.
+  // Escape închide fereastra și după un clic în ea; deschisă cu mausul, focusul rămâne pe pagină (felia 28.1↑v-10, regula
+  // ferestrelor din ADR 0250; din tastatură revine pe „Din desen…”, în `tastatura.ferestre.spec.ts`).
   await page.getByTestId('imprimanta-felie-pat').click();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
-  await expect(page.locator('[data-imprimanta="din-desen"]')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
 
 test('Din desen…: un număr luat cu Enter nu se pierde la o ieșire din câmp grăbită (găsit pe 09.11, proba 3.6k instabilă)', async ({ page }) => {
@@ -1618,4 +1619,26 @@ test('„Din Easy 3Draw…” (3.Cu-3) stă lângă „Din desen…” și cu im
   await b.click();
   await expect(page.getByTestId('biblioteca-pagina')).toHaveAttribute('data-id', 'trenulet');
   expect(comenziSet(imp)).toEqual([]);
+});
+
+test('„Trimite un fișier…” urmează regula ferestrelor: cu mausul, la Renunță focusul rămâne pe pagină; din tastatură, revine pe buton (28.1↑v-10)', async ({ page }) => {
+  await porneste({});
+  await deschide(page);
+  await leaga(page, IP);
+  await expect(stare(page)).toHaveText('Liberă');
+  const text = gcode('Creality K1C', ['G1 Z0.2 F600', 'G1 X10 Y20 E1']);
+  const buton = page.locator('[data-imprimanta="trimite"]');
+  const dialog = page.getByTestId('imprimanta-trimite');
+  await alegeFisier(page, 'trimite', 'unu.gcode', text);
+  await expect(page.locator('[data-imprimanta="trimite-renunta"]')).toBeFocused();
+  await page.locator('[data-imprimanta="trimite-renunta"]').click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await buton.focus();
+  const [alegere] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+  await alegere.setFiles({ name: 'doi.gcode', mimeType: 'text/plain', buffer: Buffer.from(text) });
+  await expect(page.locator('[data-imprimanta="trimite-renunta"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(buton).toBeFocused();
 });

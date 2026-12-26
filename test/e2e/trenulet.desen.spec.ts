@@ -77,3 +77,62 @@ test('o comandă fără fereastră aleasă din paletă nu trece la fereastra cer
   await expect(page.getByTestId('vectori3d-fereastra')).toHaveCount(0);
   await expect(buton).not.toBeFocused();
 });
+
+/** Fereastra cerută din cadrul extensiei, dintr-un clic acolo, apoi Escape. */
+async function fereastraDinCadru(page: Page): Promise<void> {
+  await cadru(page).locator('#at-in-desen').click();
+  await expect(page.getByTestId('vectori3d-fereastra')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('vectori3d-fereastra')).toHaveCount(0);
+}
+
+test('focusul intrat în cadrul extensiei e un gest: după Ctrl+K și un clic pe „Tema”, fereastra cerută din cadru lasă focusul pe pagină (28.1↑v-10)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  await intraIn3D(c);
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.focus();
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('tema');
+  await paleta.locator('[role="option"][data-icona="vedere.tema"]').click();
+  await expect(paleta).toHaveCount(0);
+  await expect(buton).toBeFocused();
+  await fereastraDinCadru(page);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test('o tastă pe fila extensiei, apoi un clic în cadru care cere o fereastră: la închidere, focusul rămâne pe pagină (28.1↑v-10)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  await intraIn3D(c);
+  const fila = page.locator('#loc-fila-extensie button').first();
+  await fila.focus();
+  await page.keyboard.press('a');
+  await fereastraDinCadru(page);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test('intrat cu Tab în cadrul extensiei, o fereastră deschisă apoi întoarce focusul pe cadru (28.1↑v-10)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  await intraIn3D(c);
+  // Din fila extensiei, Tab până în cadru (ultimul eveniment din pagină e Tab).
+  await page.locator('#loc-fila-extensie button').first().focus();
+  for (let i = 0; i < 40 && !(await page.evaluate(() => document.activeElement instanceof HTMLIFrameElement)); i++) await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement instanceof HTMLIFrameElement), 'focusul a intrat în cadru').toBe(true);
+  // O fereastră deschisă fără gest, peste fereastra extensiei (biblioteca, din adresă; „În desenul cvs2” ar trece pe
+  // Proiectare, unde cadrul nu se vede): la Escape, focusul revine în cadru.
+  await page.evaluate(() => { location.hash = '#biblioteca=trenulet'; });
+  await expect(page.getByTestId('fereastra-biblioteca')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fereastra-biblioteca')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement instanceof HTMLIFrameElement)).toBe(true);
+});

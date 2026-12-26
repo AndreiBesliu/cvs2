@@ -623,9 +623,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
               setBib(null);
               // „Deschide”, din pagina extensiei: extensia, în fereastra ei.
               if (deschide) { deschideInstalata(deschide); return; }
-              // Altfel focusul se întoarce la piesa de puzzle: aplicația nu mai e inertă în aceeași randare, apoi focusul.
+              // Aplicația nu mai e inertă în aceeași randare: focusul îl întoarce, doar din tastatură, `focusInapoi`
+              // (felia 28.1↑v-10; până atunci, fereastra îl ducea pe piesa de puzzle și deschisă cu mausul).
               onModal(cerere !== null || intrebare);
-              setTimeout(() => { buton.current?.focus(); }, 0);
             }}
             biblioteca={{
               catalog: biblioteca ?? { fel: 'incarca' },
@@ -642,6 +642,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
             onAltFisier={() => { fisier.current?.click(); }}
             onGata={(id, deschide) => {
               setCerere(null);
+              // Aplicația nu mai e inertă în aceeași randare cu plecarea ferestrei, ca focusul să se poată întoarce (felia
+              // 28.1↑v-10: cât rămânea inertă, `focusInapoi` n-avea unde să-l pună).
+              onModal(bib !== null || intrebare);
               reincarca();
               // „Deschide” după o instalare din bibliotecă (ADR 0230): extensia, în fereastra ei.
               if (deschide) { setBib(null); deschideInstalata(deschide); return; }

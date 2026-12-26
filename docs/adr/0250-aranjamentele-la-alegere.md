@@ -928,4 +928,32 @@ Clasic; Ctrl+K, clic pe „Grila”, apoi un SVG lăsat; Enter pe „Importă”
 pe „Tema”, apoi fereastra cerută de Easy 3Draw), `primire.spec.ts` (Enter pe „Grila”, apoi o lucrare primită), roșii pe
 `f643dfb67` (afară de „Importă”, care păzește trecerea de selector). **Otrăvurile:** `test/otravuri/28.1v-9.py`, 3 / 3 (W04, „orice blur” în locul blurului spre un cadru, retrasă: selectorul de fișiere al probelor nu ia focusul ferestrei);
 Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8), rulate din nou, 4 / 4. Y09 rămâne retrasă: fără ferestre care să ia alegerea fără gest,
-„orice tastă” și „Enter” dau același lucru.
+„orice tastă” și „Enter” dau același lucru. (Precizat în 28.1↑v-10: „fără ferestre care să ia alegerea fără gest” a ținut doar pe drumurile probate; recenzia a găsit
+altele, iar regula de la rădăcină e cea de mai jos.)
+
+## Implementarea (28.1↑v-10): regula focusului după paletă, schimbată de la rădăcină
+
+Recenzia lui 28.1↑v-9 a găsit, a treia rundă la rând, un drum nou prin care o fereastră deschisă fără gest lua alegerea
+rămasă din paletă (o fereastră din adresă, `#biblioteca=` sau `#instaleaza=`; un selector de fișiere închis fără fișier; un
+rând oprit), plus ferestre care își întorceau singure focusul. În loc de încă un ascultător, regula se schimbă la rădăcină:
+
+- **Alegerea se pune doar pe rândurile paletei care deschid o fereastră.** Rândul o spune singur (`data-fereastra`, pus de
+  `Paleta.tsx`: toate rândurile `export.`, „Importă”, Aspectul, Frezele mele, Setări, Proiectele, biblioteca, extensia din
+  fișier, Easy 3Draw; lista vine dintr-o sondă care a rulat fiecare rând activ), iar un rând oprit (`aria-disabled`) nu
+  alege. După „Grila” sau „Tema” nu rămâne nimic de luat de o fereastră care vine fără gest, deci ascultătorii din v-9
+  (tragerea unui fișier, `message`) au plecat; selectorul de fișiere închis fără fișier șterge alegerea (`cancel`).
+- **Focusul intrat într-un cadru e un gest în afara ferestrelor:** cu un clic, alegerea și elementul ținut se uită; intrat
+  cu Tab (ultima tastă din pagină), cadrul se ține, ca un element ales din tastatură. Pagina vede doar `blur` pe fereastră,
+  cu cadrul ca element activ; selectorul de fișiere ia și el focusul, dar nu e un cadru, deci alegerea lui „Importă” trece
+  de el (proba trimite acum acest `blur`, deci W04 din v-9 se întoarce ca V06).
+- **Ferestrele nu-și mai întorc singure focusul:** biblioteca extensiilor (pleca pe piesa de puzzle și deschisă cu mausul),
+  „Din desen…” și „Trimite un fișier…” ale imprimantei (pleacă pe buton doar deschise din tastatură, un clic cu `detail` 0).
+  Instalarea scoate inerția aplicației în aceeași randare cu plecarea ferestrei, ca `focusInapoi` să aibă unde pune focusul.
+- **Adresele** `#instaleaza=` și `#biblioteca=` deschid ferestre fără gest: nu iau nimic de la un rând fără fereastră, iar
+  după o tastă pe Extensii, focusul revine acolo (probat).
+
+Pornirea, neschimbată (117,357 kB; cu ușa și cu Atelierul 124,666 / 125). Proba întâi, roșie pe v-9 (afară de rândul oprit,
+acoperit atunci de tragerea fișierului): `tastatura.ferestre.spec.ts`, `trenulet.desen.spec.ts`, `imprimanta.spec.ts`,
+`biblioteca.spec.ts`. **Otrăvurile:** `test/otravuri/28.1v-10.py`; W01–W03 (28.1v-9) și P04 (3.Xh-3) retrase, codul lor a
+plecat; Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8) mutate pe codul nou. W05 și Y09 rămân retrase: un rând fără fereastră sau
+oprit nu mai pune nicio alegere, deci „ultima tastă” n-ar schimba nimic.

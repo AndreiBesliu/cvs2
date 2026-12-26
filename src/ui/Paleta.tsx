@@ -57,6 +57,15 @@ const GESTURI: Readonly<Record<string, CheieSimpla>> = {
   'document.rol': 'paleta.gest.panou',
 };
 
+/**
+ * Rândurile care deschid o fereastră a aplicației (felia 28.1↑v-10): doar alegerea lor se ține pentru fereastra care vine
+ * (`focusInapoi.ts`, după `data-fereastra`). Toate rândurile `export.`, plus acestea. Lista vine dintr-o sondă care a rulat
+ * fiecare rând activ al paletei; `vedere.salveaza-fisier` lipsește: un proiect legat se scrie fără fereastră.
+ */
+const DESCHID_FEREASTRA: ReadonlySet<string> = new Set(['import.svg', 'vedere.aspect', 'vedere.freze', 'vedere.setari',
+  'vedere.proiecte', 'extensii.biblioteca', 'extensii.din-fisier', 'extensii.easy3draw']);
+const deschideFereastra = (id: string): boolean => id.startsWith('export.') || DESCHID_FEREASTRA.has(id);
+
 /** Grupurile, în ordinea paletei, după prefixul id-ului. */
 const GRUPURI: ReadonlyArray<readonly [CheieSimpla, readonly string[]]> = [
   ['paleta.grup.fisier', ['import', 'export']],
@@ -168,6 +177,7 @@ export function Paleta({ elemente, tasta, onAlege, onInchide }: Props) {
                     aria-selected={e === curent}
                     aria-disabled={!e.stare.ok || gest !== undefined}
                     data-icona={e.id}
+                    data-fereastra={deschideFereastra(e.id) ? '' : undefined}
                     className="paleta-optiune"
                     onPointerMove={() => { if (e !== curent) setActiv(lista.indexOf(e)); }}
                     onClick={() => { alege(e); }}

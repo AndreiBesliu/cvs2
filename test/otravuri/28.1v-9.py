@@ -13,15 +13,10 @@ def o(id, fis, vechi, nou, set, ce):
 F = 'src/ui/focusInapoi.ts'
 E2E = ['test/e2e/tastatura.ferestre.spec.ts', 'test/e2e/trenulet.desen.spec.ts', 'test/e2e/primire.spec.ts']
 
-o('W01', F, "  for (const ev of ['dragenter', 'dragover', 'drop']) document.addEventListener(ev, uita, true);\n", "", 'e2e',
-  'paleta cu mausul, Enter pe „Grila”, apoi un SVG lăsat pe planșă: la Escape, focusul ajunge pe butonul paletei')
-o('W02', F, "  window.addEventListener('message', uita, true);\n", "", 'e2e',
-  'paleta cu mausul, Enter pe „Grila”, apoi o lucrare primită: la Escape, focusul ajunge pe butonul paletei')
-o('W03', F, "  window.addEventListener('blur', () => { if (document.activeElement instanceof HTMLIFrameElement) uita(); });\n", "", 'e2e',
-  'paleta cu mausul, Enter pe „Tema”, apoi fereastra cerută de extensie: la Escape, focusul ajunge pe butonul paletei')
-# W04 retrasă: în browserul probelor, selectorul de fișiere (interceptat de Playwright) nu ia focusul ferestrei, deci
-# „orice blur” și „blur spre un cadru” nu se deosebesc acolo; într-un browser adevărat selectorul îl ia, iar condiția
-# cadrului lasă alegerea lui „Importă” să treacă de el (proba „Importă” păzește doar drumul cu fișier ales).
-# Fără W05: o alegere rămasă din paletă (Enter pe un rând oprit, apoi Escape) o șterge orice gest de după, iar ferestrele
-# deschise fără gest o șterg singure (W01–W03), deci „contează doar ultima tastă” n-ar schimba nimic; Y09 (felia 28.1↑v-7)
-# rămâne retrasă din același motiv.
+# W01–W03 retrase în 28.1↑v-10: ascultătorii lor (tragerea pe planșă, `message`, `blur` spre un cadru care uita alegerea)
+# au plecat, înlocuiți de regula de la rădăcină: alegerea paletei se pune doar pe rândurile care deschid o fereastră, iar
+# focusul intrat într-un cadru e un gest. Otrăvurile regulii noi sunt în `28.1v-10.py`, cu W04 adusă acolo (V06).
+# W04 retrasă aici, adusă înapoi în 28.1↑v-10 ca V06: proba „Importă” trimite acum un `blur` al ferestrei cât selectorul e
+# deschis, ca un browser adevărat, deci „orice blur” se deosebește de „blur spre un cadru”.
+# Fără W05: din 28.1↑v-10, un rând fără fereastră sau oprit nu pune nicio alegere, deci nu rămâne nimic de uitat de
+# „ultima tastă”; Y09 (felia 28.1↑v-7) rămâne retrasă din același motiv.
