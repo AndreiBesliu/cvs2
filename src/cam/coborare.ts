@@ -4,11 +4,15 @@
  * la Z-ul de siguranță: rapid deasupra punctului de intrare, coborâre cu avansul de plonjare până la −dp (prin aer sau prin
  * ce a scos trecerea de dinainte), apoi:
  * - **plonjare**: drept la −d, ca până în v11; apoi bucla de la vârful ei 0;
- * - **rampa**: de-a lungul buclei, de la vârful 0, cu panta `unghi`, cât e nevoie (și peste o tură), apoi o tură plină la −d;
+ * - **rampa**: de-a lungul buclei, de la vârful 0, cu panta cel mult `unghi`, cât e nevoie (și peste o tură), apoi o tură plină
+ *   la −d;
  * - **zigzag**: dus-întors pe primii `lungime` mm ai buclei (sau pe toată, dacă e mai scurtă), în N rampe cu panta cel mult
  *   `unghi`, apoi o tură plină la −d;
- * - **elice**: pe un cerc de rază `raza`, cu centrul în bucata în care se intră (unde încape), cu panta `unghi`, apoi un cerc
- *   plin la −d, apoi drept, la −d, în punctul buclei cel mai apropiat, și bucla de acolo.
+ * - **elice**: pe un cerc de rază `raza`, cu centrul în bucata în care se intră (unde încape), cu panta cel mult `unghi`, apoi
+ *   un cerc plin la −d, apoi drept, la −d, în punctul buclei cel mai apropiat, și bucla de acolo.
+ * Lungimea drumului (și numărul rampelor zigzagului) e cea pentru `lungimePe` mm de coborâre, dacă e dat: buzunarul dă cea mai
+ * mare coborâre dintre treceri (felia 3.Bt-9, ADR 0153 §4), deci pe o trecere care coboară mai puțin panta e mai mică decât
+ * `unghi`; fără el, cea pentru d − dp, cu panta chiar `unghi` (la zigzag, cel mult).
  * Toate coboară doar pe drumuri care stau în buzunar (bucla, cercul elicei din bucata ei), deci nimic nu iese din el; tura
  * plină de la −d trece peste tot ce a lăsat rampa mai sus. Avansul unei bucăți care coboară e cel al rampei profilului
  * (ADR 0029 §3): F = min(avans, avansPlonjare · L₃ / |ΔZ|).

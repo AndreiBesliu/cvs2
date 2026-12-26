@@ -24,7 +24,8 @@ import { traseuBanca } from './bancaTraseu.ts';
 import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
 import { faraDubluri, insuleDinAfaraInelului } from './insuleUrechi.ts';
-import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
+import { ineleBuzunar, ordineInele, traseuBuzunar, type InelBuzunar } from './buzunar.ts';
+import { canaleNetaiate, textCanal, type TaieturaFrezei } from './canale.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
 import { traseuGaurire } from './gaurire.ts';
@@ -1284,12 +1285,15 @@ export function programDinDocument(
         const paralel = op?.strategie?.fel === 'paralel' ? op.strategie : null;
         if (paralel && op?.coborare && op.coborare.fel !== 'plonjare') return 'strategia paralelă coboară prin plonjare; rampa, zigzagul și elicea sunt ale inelelor';
         let tb: { readonly ok: true; readonly miscari: readonly Miscare[]; readonly avertismente: readonly string[] } | { readonly ok: false; readonly motiv: string };
+        // Rădăcinile inelelor (bucățile de la d = R), pentru avertismentul canalelor cât freza (felia 3.Bt-10).
+        let radacini: readonly InelBuzunar[] = [];
         if (paralel) {
           const tp = traseuParalel(contur, { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, pasLateral, unghi: paralel.unghi, adancimi }, ci);
           tb = tp.ok ? { ok: true, miscari: tp.miscari, avertismente: [] } : tp;
         } else {
           const inele = ineleBuzunar(contur, R, pasLateral, ci);
           if (!inele.ok) return inele.motiv;
+          radacini = inele.radacini;
           // Coborârea (ADR 0076): a operației; lipsă, plonjarea dreaptă.
           tb = traseuBuzunar(contur, ordineInele(inele.radacini), { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, adancimi, ...(op?.coborare ? { coborare: op.coborare } : {}),
             ...(start === undefined ? {} : { adancimeStart: start }) }, ci);
@@ -1304,6 +1308,7 @@ export function programDinDocument(
         const rest = op?.rest ?? [];
         const lant = bucatiRestInLant(contur, ci, R, rest.map((r) => ({ diametru: r.scula.diametru, pasLateral: r.pasLateral })), t.sens);
         if (!lant.ok) return `freza de rest T${rest[lant.freza]?.scula.numar}: ${lant.motiv}`;
+        const taieturiFrezelor: TaieturaFrezei[] = [{ miscari: tb.miscari, raza: R }];
         for (const [k, r] of rest.entries()) {
           const b = { bucati: lant.bucati[k] ?? [] };
           if (b.bucati.length === 0) {
@@ -1314,7 +1319,11 @@ export function programDinDocument(
           monteaza(r.scula);
           miscari.push({ tip: 'eticheta', text: `${t.idLume}: buzunar, restul cu T${r.scula.numar} Ø${r.scula.diametru}`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
           for (const m of tr.miscari) miscari.push(m);
+          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });
         }
+        // Un canal cât freza între două rădăcini, pe care nu-l scoate nicio freză a operației (ADR 0153, „Ce rămâne”, varianta
+        // (a), aleasă de owner pe 26.12): programul rămâne același, iar exportul spune unde e.
+        for (const q of canaleNetaiate(contur, ci, R, radacini, taieturiFrezelor)) avertismente.push(`${t.idLume}: ${textCanal(q, R)}`);
         return null;
       };
       // Incrustația cu pereți drepți (ADR 0171): contururile regiunii (operațiile piesei din instanță cu aceleași valori), închise
@@ -1344,7 +1353,7 @@ export function programDinDocument(
           const treceri = typeof sub === 'string' ? sub : sub.map((x) => d + x);
           for (const r of jos.locas) {
             const cuInsule = r.gauri.length > 0 ? `, insule: ${r.gauri.length}` : '';
-            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);
+            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: deschiderea de sub umăr, incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);
             if (e) return { ok: false, motiv: `${t.idLume}: ${e}` };
           }
         }

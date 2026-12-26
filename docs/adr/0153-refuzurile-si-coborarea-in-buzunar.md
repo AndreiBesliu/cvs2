@@ -14,7 +14,10 @@ puțin, nu e loc de legătură, deci lobul de după el se refuză din orice vâr
 24.12 (felia 3.Bt-8):** rădăcinile se aleg la R − δ (δ = 10⁻⁴ mm), deci un canal lat exact cât freza (6,000 mm cu Ø6), pe care
 offsetul la R îl desparte, e din nou loc de legătură, ca pe `main` (§2, a șaptea recenzie). **Schimbat pe 26.12 (felia
 3.Bt-9):** fiecare trecere a buzunarului are același drum în plan (rampa, zigzagul și elicea iau lungimea pentru cea mai mare
-coborâre dintre treceri), iar deschiderea de sub umărul incrustației în trepte pornește de la d (§4, a opta recenzie).
+coborâre dintre treceri), iar deschiderea de sub umărul incrustației în trepte pornește de la d (§4, a opta recenzie). **Schimbat
+pe 26.12 (felia 3.Bt-10):** un canal cât freza între două rădăcini, pe care nu-l scoate nicio freză a operației, e spus la
+export, cu locul lui, iar programul rămâne același (§5: varianta (a) din „Ce rămâne”, aleasă de owner pe 26.12); oracolul
+buzunarului judecă fiecare nivel al incrustației cu pereți drepți față de pereții lui (a noua recenzie).
 
 **Problema.** Auditul a găsit trei locuri în care lucrarea trecea peste ce scria documentul fără să spună:
 
@@ -127,7 +130,13 @@ inegale: o mutare a trecerii k trece pe unde a trecut aceeași mutare a trecerii
 legătură, o buclă, ori tura plină de după rampă, care acoperă și drumul rampei, pe buclă), deci nu scoate mai mult decât
 d_k − d_{k−1}, nici printr-un culoar pe care nu-l acoperă niciun inel (canalul cât freza, legat la R − δ, §2). Pe prima trecere,
 totul stă deasupra lui −d_1, iar materialul începe la adâncimea de pornire. Cu treceri egale (`adancimiTreceri`, singurele pe
-care le dă aplicația), lungimea e cea de dinainte.
+care le dă aplicația), lungimea e cea de dinainte, până la un ulp: când adâncimea nu se împarte exact la numărul trecerilor
+(7 / 3, 7 / 2,5, 9,7 / 1,3, 12,7 / 4,2), diferențele d_k − d_{k−1} diferă între ele cu un ulp, iar maximul ia cea mai mare, deci
+coborârea poate fi cu un ulp mai lungă decât cea a trecerii ei. Măsurat în recenziile lui 3.Bt-9: pe 6 688 de traiectorii, 911
+diferă de cele de dinainte cu ~10⁻¹⁵ mm în dublă precizie, niciuna la 3 zecimale; pe 250 de programe exportate, 2 diferă în
+ultima cifră a lui I / J (patrulaterul, vârful 2, rampa la 0,5°, cu 7 / 3 și 9,7 / 1,3). Lungimea nu s-a luat dintr-o singură
+formulă: drumul în plan e același pe toate trecerile oricum (aceeași `lungimePe`), iar diferența stă sub rotunjirea G-code-ului
+(o cifră a treia schimbată doar când valoarea cade chiar la jumătatea unei miimi).
 
 Deschiderea de sub umărul incrustației cu pereți drepți în trepte (ADR 0175 §3) pornește de la d (`adancimeStart`, implicit 0):
 deschiderea stă în nivelul de sus, cu umărul împrejur, iar nivelul de sus a scos tot până la d, deci prima ei trecere coboară cu
@@ -141,6 +150,24 @@ Lungimea din cea mai mare coborâre, singură, ține invarianta pentru orice tre
 treceri la 6 mm de coborâre, de la față. Cealaltă variantă propusă, legăturile dintre rădăcini hotărâte o dată și refolosite pe
 fiecare trecere, cerea ca freza să ajungă pe fiecare trecere în același punct: exact ce face drumul în plan comun, fără o listă
 de legături ținută între treceri, și pentru orice legătură, nu doar pentru cele dintre rădăcini.
+
+**5. Canalul cât freza, spus la export (felia 3.Bt-10).** Un canal lat cât freza (6,000 mm cu Ø6) sau cu cel mult 2ε mai îngust,
+care leagă două zone ale aceluiași buzunar, desparte regiunea centrului frezei de la R în două rădăcini: niciun inel nu trece prin
+el, iar dacă nicio legătură nu-l străbate, mijlocul lui rămâne netăiat. Owner-ul a ales pe 26.12 varianta (a) din „Ce rămâne”
+(„Da”, la „Pun avertismentul cu locul canalului?”): programul rămâne același, iar exportul spune unde e canalul, printre
+avertismentele buzunarului (fereastra exportului, Rezultatul): „canalul de lângă (x; y) e cât freza (Ø6) sau mai îngust: nu se
+taie; lărgește-l la cel puțin 6.001 mm sau alege o freză mai mică” (lățimea: 2R + 0,001 mm; „lărgește-l cu 0,001 mm” ar fi fost
+fals pentru un canal de 5,995 mm). Coordonatele, despărțite de „;”, ca la refuzul buclei scurte. Locul (`src/cam/canale.ts`): cu
+cel puțin două rădăcini, pe marginea fiecărei bucăți a regiunii de la R − ε care ține cel puțin două, punctul depărtat cu mai mult
+de 0,05 mm de toate rădăcinile și la fel de departe de cele mai apropiate două (mijlocul culoarului, nu vârful unui colț ascuțit,
+care e departe doar de una), prin înjumătățire între eșantioanele de 0,1 mm; mijlocul punctelor aflate la cel mult 1 mm unul de
+altul (cele două maluri ale culoarului, la ±ε de axă). Se spune doar dacă frezele operației (cea a buzunarului și frezele de
+rest) nu scot discul din jurul locului până la 0,05 mm de perete: o legătură pe axa canalului îl scoate (stă la cel mult ε de
+axă), discurile de pe inelele camerelor nu (între capetele rădăcinilor rămân colțuri pe pereți, √((l/2)² + R²) − R pe un canal
+lung de l, deci chiar și pe unul scurt), o freză de rest mai mică, da. Avertismentul îl dă lucrarea buzunarului (`job.ts`), nu
+`traseuBuzunar`: fundul plat al V-carve-ului, perna și teșirea folosesc și ele `traseuBuzunar`, dar acolo un canal îngust îl ia
+freza în V. Nu acoperă: strategia paralelă (fără inele, fără rădăcini) și canalul cu un singur capăt (o fantă oarbă cât freza
+ține de o singură rădăcină). La 6,0005 mm, canalul e o rădăcină și se taie (inelul trece prin el), deci fără avertisment.
 
 ## Probele
 
@@ -224,6 +251,21 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   coborâre a deschiderii e până la umăr (`G1 Z-3.000 F300.0`); martorii oracolului (o mutare a deschiderii coborâtă la −15, o
   rapidă la −12), semnalați. Pe 3.Bt-8, cu oracolul nou: „taie 6 mm de material dintr-o dată, peste pasul de 3 mm” (linia 1160) și prima coborâre
   până la față.
+- `test/unit/buzunar.canale.test.ts` (3.Bt-10), pe programul exportat și pe oracolul buzunarului: canalul de 6,000 mm dintre două
+  camere, cu plonjarea, rampa și zigzagul, din două vârfuri: un singur avertisment, cu textul întreg și locul (55.000; 35.000),
+  iar oracolul vede lemnul netăiat; canalul scurt (6 × 4 mm), tot cu avertisment; pe hârtie, la 5,995, 6,000 și 6,000005 mm, pe
+  canale lungi de 6,5 și 14 mm, locul e pe axă, la mijloc (la 0,0005 mm); lobul de R 3,15 după canalul de 6,000 mm, cu plonjarea,
+  din fiecare vârf: avertismentul exact când oracolul vede canalul netăiat (măcar o dată), iar cu rampa și zigzagul lobul se leagă
+  prin canal, fără avertisment; fără avertisment la 6,0005, 6,001 și 7 mm, cu freza de rest Ø3 și pe dreptunghi și pe
+  patrulaterul cu insule. Căzută pe 07564d5 (patru teste din cinci; al cincilea, doar cu „fără”).
+- `test/unit/incrustatieDreapta.oracol.buzunar.test.ts` (3.Bt-10): programele adevărate ale incrustației în trepte (spre interior
+  și spre exterior, cu și fără freza de rest), fără nicio problemă; martorii: deschiderea dusă 0,1 mm în umăr, nivelul de sus
+  ieșit 0,1 mm, restul deschiderii cu T2 dus 0,1 mm în umăr („perete”); coborârea la −15 pe deschidere, cu id-uri scurte, cu id-uri
+  lungi și cu insula întâia („trecere” și „fund”); o secțiune necunoscută („eticheta”). Toate căzute pe 07564d5. În
+  `incrustatieDreapta.treapta.pas.test.ts`, gaura de cheie în trepte nu mai are nicio problemă de niciun fel (nu doar pas și
+  rapide).
+- `test/unit/buzunar.treceri.test.ts`, din 3.Bt-10: cu adâncimea de pornire 3 și trecerile [6, 9], drumul coborârii primei treceri
+  (rampa și elicea, la 3° și 10°) e (6 − 3) / tan θ, la 10⁻⁶ mm; căzută cu otrava L16.
 - `test/unit/incrustatieDreapta.refuzuri.test.ts`: buzunarul incrustației, cu fiecare câmp al profilului și cu latura exterioară,
   refuzat cu mesajul buzunarului. Căzută pe codul de dinainte. Lângă un buzunar obișnuit de aceeași adâncime, lipit de el,
   buzunarul incrustației nu intră în par-impar (programul iese); proba scrisă după otrava D02, care scăpase.
@@ -241,10 +283,15 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   rădăcinile la R, rădăcinile neunite, δ prea mare, cutiile candidaților socotite din nou) și L01–L15 (3.Bt-9: lungimea rampei,
   a zigzagului și a elicei din coborârea trecerii lor, cea mai mică coborâre în loc de cea mai mare, prima trecere de la față,
   verificarea adâncimii de pornire, pornirea de la d nedată deschiderii, oracolul fără mutările deschiderii, eticheta fără
-  diacritice, pragul pasului dublat pe deschidere). Din 3.Bt-7, C07, H08,
+  diacritice, pragul pasului dublat pe deschidere) și L16, M01–M10, N01–N12 (3.Bt-10: lungimea coborârii de la față pe prima
+  trecere; avertismentul canalului: depărtarea de rădăcini, înjumătățirea, adunarea punctelor, discul judecat pe un singur punct
+  sau doar în loc, locul și sfatul din text, rădăcinile, frezele de rest și avertismentul nepuse în export; oracolul
+  incrustației: nivelul de sus și deschiderea judecate față de desen, discul fără ρ, ieșirea fără scăderea lui ρ, restul cu raza
+  frezei operației sau mereu al nivelului de sus, deschiderea nerecunoscută, doar conturul din afară, secțiunea necunoscută sărită,
+  fundul nejudecat, distanța fără semn, eticheta veche). Din 3.Bt-10, L11, L12, L14 și L15 sunt mutate pe codul nou. Din 3.Bt-7, C07, H08,
   H09, I01–I03, J05, J06 și J10 sunt mutate pe codul nou, iar J11 (ramura altor rădăcini) a plecat cu codul ei. Ancora F04 din
   `16.B-c.py`, mutată pe codul nou în 3.Bt.
-- Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile.
+- Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile; din 3.Bt-10, canalul cât freza.
 
 **A doua recenzie (24.12, felia 3.Bt-3).** Recenzia de rezervă a lui 3.Bt-2 a arătat că plafonul se socotea pe o singură
 trecere, deci nu mărginea programul: totalul pe adâncime e ≈ adâncimea · segmentele / (P · tan θ), oricare ar fi pasul. Cercul de
@@ -464,6 +511,41 @@ Tot din recenzia generală a lui 3.Bt-8: §2 spunea că recenzenții n-au constr
 contrazice e camera cu lobul de rază 3,4 legat și printr-un gât de 5,991 mm, și printr-un canal de 6,000 mm în L (§2); frazele
 sunt îndreptate. Pragul mai strict între rădăcinile aceluiași grup nu s-a schimbat: e la owner, lângă întrebarea canalului.
 
+**A noua recenzie (26.12, felia 3.Bt-10).** Cele două recenzii ale lui 3.Bt-9 (generală și Opus) n-au găsit nimic important în
+program, ci goluri în oracol și în texte:
+
+- **Oracolul putea sări deschiderea de sub umăr.** Postul taie comentariul la 68 de caractere, deci cu o etichetă a conturului de
+  ~14 caractere „umăr” se pierdea (martorul de −15 dădea 5 probleme de pas cu id-uri scurte, 0 cu id-uri lungi); cu o insulă ca
+  primul contur al desenului, eticheta era a insulei, pe care oracolul n-o lega de bucată. Reparația: eticheta deschiderii începe
+  cu „deschiderea de sub umăr” (`job.ts`: „…: deschiderea de sub umăr, incrustație cu pereți drepți, de la d la D mm”), iar
+  oracolul leagă o secțiune a incrustației de orice contur al desenului ei; o secțiune a incrustației pe care n-o cunoaște e o
+  problemă („eticheta”), nu se sare.
+- **Oracolul nu judeca pereții nivelurilor** (Opus; gaura e mai veche decât 3.Bt-9): bucățile lui erau contururile desenului, deci
+  la incrustația în trepte el judeca de fapt doar pasul și rapidele, iar nimic nu prindea o tăiere în umăr; restul cu o freză mai
+  mică al deschiderii era pus pe bucata desenului, deci judecat față de alți pereți decât umărul. Acum fiecare tăietură a
+  incrustației (locașul; nivelul de sus; deschiderea; restul fiecăreia, cu freza lui) se judecă față de pereții nivelului ei:
+  închiderea cu ρ a figurii nivelului, prin X ⊆ (A ⊕ ρ) ⊖ ρ ⟺ X ⊕ ρ ⊆ A ⊕ ρ (discul frezei, lărgit cu ρ, stă în figura lărgită
+  cu ρ), pe puncte ale drumului și ale discului; plus fundul fiecărui nivel. Pe programele adevărate (dreptunghiul și L-ul, spre
+  interior și spre exterior, cu și fără freza de rest; gaura de cheie a lui 3.Bt-9), nicio problemă. Martorii: o mutare a
+  deschiderii dusă 0,1 mm în umăr, una a nivelului de sus ieșită 0,1 mm din el și restul deschiderii cu T2 dus 0,1 mm în umăr,
+  prinse; pe 07564d5 (3.Bt-9), oracolul le lăsa pe toate, iar pe programul adevărat spre exterior vedea pereți „încălcați”
+  (desenul nu e peretele nivelului de sus). Oracolul potrivirii (`incrustatieDreapta.ts`) prinde o mutare dusă în lateral, pe
+  oricare nivel, ca joc mai mare (0,2 față de 0,1 ± 0,02, pe cazul „dreptunghi-umar”), dar doar unde o probă îl rulează pe
+  programul acela și doar la cele două înălțimi la care măsoară; nu judecă pasul, fundul sau rapidele, iar o coborâre sub umăr
+  pe o bucată scurtă nu-i schimbă mediana.
+- **O otravă scăpa:** lungimea coborârii socotită de la față pe prima trecere (`k === 0 ? 0`): toate trecerile aveau tot același
+  drum. Proba nouă cere drumul rampei și al elicei primei treceri a deschiderii egal cu (d₁ − d) / tan θ.
+- **§4 spunea „lungimea e cea de dinainte” cu treceri egale:** adevărat până la un ulp; acum §4 spune exact cât.
+- **Antetul lui `coborare.ts`** spunea că rampa și elicea coboară „cu panta `unghi`”; pe o trecere care coboară mai puțin decât cea
+  mai mare, panta e mai mică (din 3.Bt-9).
+
+Tot în 3.Bt-10, avertismentul canalului (§5). Măsurat: pe corpusul CAM, cazurile oracolului buzunarului și cazurile probelor lui
+3.Bt (841 de programe), G-code-ul identic cu 3.Bt-9, octet cu octet, și niciun avertisment nou. Pe 560 de programe la întâmplare
+(două camere sau un lob după un canal de 5,985…6,001 mm, lung de 0,3…20 mm, din orice vârf, cu plonjarea, rampa, zigzagul și
+elicea; 2 refuzate), oracolul buzunarului n-a văzut niciodată lemn netăiat fără avertisment (150 de programe cu amândouă, 301 fără
+niciunul); avertisment fără „acoperire” în oracol: 101 la canalele sub 6 mm (oracolul nu judecă un canal mai îngust decât freza)
+și 6 la canale de 6,000 și 6,000005 mm lungi de 1,1…1,25 mm, unde fâșia rămasă pe perete (0,05…0,065 mm) stă sub toleranța lui.
+
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
 
@@ -478,20 +560,16 @@ poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba 
   G-code-ul e corect).
 - Timpul crește încă ~N² cu numărul buclelor scurte ale aceleiași rădăcini (pieptenele cu 200 de capete: ~6 s). Un index al
   buclelor amânate l-ar scurta, dacă un desen adevărat o cere.
-- **Canalul lat exact cât freza** (pe `main` la fel): un canal de 6,000 mm cu Ø6, care leagă două zone ale aceluiași buzunar, se
-  desparte la R în două rădăcini și nu se taie deloc, fără avertisment (oracolul semnalează acoperirea: 9 164 din 190 136 de
-  celule ale deschiderii); de la 6,001 mm se taie curat, la 6,0005 mm se taie, dar oracolul semnalează sensul (inelul din canal
-  e aproape linie), iar sub 6 mm canalul nu e al buzunarului (oracolul îl lasă). Rădăcinile la R − δ (3.Bt-8) nu schimbă asta:
-  canalul dintre două camere rămâne netăiat (oracolul, „acoperire”, ca pe `main` și pe 3.Bt-7), iar canalul spre un lob mic se
-  taie doar când freza ajunge la lob prin el (cu rampa, zigzagul, elicea: mereu, ca pe `main`; cu plonjarea, freza coboară direct
-  în lob, iar canalul rămâne netăiat în 36 din 48 de programe, ca pe `main`). Propunerea, la owner: (a) un avertisment, din
-  bucățile regiunii la R − ε care unesc rădăcini despărțite la R, cu locul („canalul de lângă (x; y) e cât freza sau mai
-  îngust: nu se taie; lărgește-l cu 0,001 mm sau alege o freză mai mică”): ~½ zi, programul neschimbat (recomandată acum);
-  (b) o trecere pe axa canalului, pentru canalele cât freza: 1–2 zile, cu oracolul învățat să judece o canelură plină (taie
-  ambii pereți, unul în opoziție); (c) refuzul: prea strict, un canal cât freza e un desen obișnuit. Din 3.Bt-9, un canal care
-  se taie se taie pe toate trecerile, iar unul care nu se taie, pe niciuna (§4).
+- **Canalul lat exact cât freza:** varianta (a), avertismentul cu locul, aleasă de owner pe 26.12 („Da”, la „Pun avertismentul cu
+  locul canalului?”), e făcută în 3.Bt-10 (§5). Rămân, la owner: (b) o trecere pe axa canalului, pentru canalele cât freza (1–2
+  zile, cu oracolul învățat să judece o canelură plină); canalul cu un singur capăt (o fantă oarbă cât freza: o rădăcină) și
+  strategia paralelă, fără avertisment. La 6,0005 mm canalul se taie, dar oracolul semnalează sensul (inelul din canal e aproape
+  linie), ca înainte. Din 3.Bt-9, un canal care se taie se taie pe toate trecerile, iar unul care nu se taie, pe niciuna (§4).
 - **Gâtul cu cel mult 2ε mai îngust decât freza, în aceeași rădăcină** (bucățile lui unite și pe alt drum, de pildă printr-un
   canal cât freza): legătura poate trece prin el, intrând în pereți cel mult ε, ca pe `main` (§2). Un prag mai strict între
-  rădăcinile aceluiași grup e la owner, lângă întrebarea canalului.
+  rădăcinile aceluiași grup e la owner.
+- Oracolul buzunarului judecă nivelurile incrustației cu pereți drepți doar pe pas, rapide, fund și pereți (a noua recenzie):
+  acoperirea, sensul și pasul lateral ale nivelurilor, nu. Pereții deschiderii spre interior se judecă pe o margine de jos a
+  distanței la desenul micșorat cu s (exactă pe un perete drept; lângă un colț ascuțit al desenului, mai slabă).
 - Pragul de π mm e al documentului (raza minimă a elicei). Dacă o mașină are nevoie de altă lungime minimă de coborâre, devine
   un câmp al coborârii, cu document nou.

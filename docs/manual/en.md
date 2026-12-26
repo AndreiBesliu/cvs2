@@ -2370,6 +2370,11 @@ stay inside the pocket: on the ring, or on the helix's circle, in its piece. On 
 have the same length (the one for the deepest step down between passes), so every pass follows the same path, only deeper: no
 move cuts more than the step down. The opening under the shoulder of a stepped inlay first goes down to the shoulder.
 
+A channel as wide as the cutter (6.000 mm with a Ø6, or up to 0.01 mm narrower) joining two areas of the pocket is not cut by
+any ring: the cutter goes through it only if a link crosses it. When no cutter of the operation clears it, the program stays
+the same and the export says where the channel is (X and Y on the sheet) among the pocket's warnings: widen it beyond the cutter's
+diameter (to 6.001 mm with a Ø6), add a smaller rest cutter or choose a smaller cutter.
+
 **Islands.** Pockets on the sheet with the same depth are one pocket, whatever their part: a shape with a pocket lying
 entirely inside another is an **island** (it stays standing and the cutter goes around it, cutting its wall like the
 pocket's), and one lying inside an island is a pocket again. For example, a rectangle and a text, both with a 3 mm pocket:

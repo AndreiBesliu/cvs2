@@ -26,9 +26,7 @@
  *     Înaintea unei mutări a buzunarului, materialul de sub discul frezei e cel mult `pas` deasupra vârfului (nicio trecere
  *     mai adâncă decât pasul, ADR 0069 §4); o rapidă (G0) nu atinge material; nimic sub adâncimea bucății. Câmpul se taie
  *     cu discul lărgit cu jumătate de eșantion, cu eșantioanele la cel mult 0,02 mm în z, deci nu stă deasupra tăierii
- *     exacte cu mai mult de 0,01 mm, sub `TOL.pas`: o alarmă e reală. Pasul și rapidele se judecă și pe mutările deschiderii
- *     de sub umăr a incrustației drepte în trepte (eticheta „…, deschiderea de sub umăr, …”, ADR 0175 §3), cu pasul operației
- *     bucății cu aceeași etichetă; pereții și acoperirea ei nu (alt contur decât desenul; felia 3.Bt-9).
+ *     exacte cu mai mult de 0,01 mm, sub `TOL.pas`: o alarmă e reală.
  *  2. PERETELE: pe orice mutare sub fața de sus, centrul frezei stă în bucată (par-impar, deci în afara insulelor) și la
  *     cel puțin R − `TOL.perete` de margine. Garanția e exactă, nu eșantionată: δ e 1-Lipschitz pe drum, deci o bucată
  *     de drum de lungime L cu capetele fa, fb nu coboară sub (fa + fb − L) / 2; bisecția se oprește la 1e-4 mm.
@@ -56,6 +54,12 @@
  *     cu a = R − ρ (la bilă a = 0); pe colțurile inelelor și pe mijlocul buzunarului, mai mult, până la h(s). Pereții: centrul
  *     stă la cel puțin R de margine (2.), iar raza siluetei e cel mult R la orice înălțime, deci freza nu trece de desen;
  *     racordarea de rază ρ de la fund e a frezei. După o freză rotundă, frezele de rest se refuză (și o freză de rest rotundă).
+ *  8. INCRUSTAȚIA CU PEREȚI DREPȚI (ADR 0171, ADR 0175 §3; felia 3.Bt-10, după 3.Bt-9): bucățile ei sunt desenul, dar tăieturile
+ *     ei au alți pereți, deci fiecare tăietură (locașul; în trepte, nivelul de sus și deschiderea de sub umăr, care are
+ *     „deschiderea de sub umăr” chiar după eticheta conturului; restul cu o freză, al tăieturii de dinaintea lui) se judecă față
+ *     de nivelul ei (`judecaNivelIncrustatie`): pasul și rapidele (1.), fundul nivelului și pereții, ca închiderea cu ρ a figurii
+ *     nivelului. O secțiune a incrustației pe care oracolul n-o cunoaște e o problemă, nu se sare. Acoperirea, sensul și pasul
+ *     lateral ale nivelurilor nu se judecă.
  * Plus refuzurile cerute lucrării de aceleași ADR-uri (0069 §6, 0073 §2, 0076 §1, 0093 §1, 0094 §1): `refuzuriAsteptate`
  * le prezice din document, iar proba le cere și aplicației.
  *
@@ -118,6 +122,12 @@ export type OperatieO = {
   readonly adancime: number; readonly pas: number; readonly pasLateral?: number; readonly coborare?: CoborareO;
   readonly rest?: readonly FrezaRestO[]; readonly strategie?: { readonly fel: string; readonly unghi: number };
   readonly fundPlat?: { readonly scula: SculaO; readonly rest?: readonly FrezaRestO[] };
+  /** Incrustația cu pereți drepți (ADR 0171, 0175): doar cât judecă oracolul pereții nivelurilor ei. */
+  readonly incrustatie?: IncrustatieO;
+};
+export type IncrustatieO = {
+  readonly fel: string; readonly jocLateral?: number; readonly frezeDop?: readonly FrezaRestO[]; readonly locas?: string;
+  readonly treapta?: { readonly adancime: number; readonly latime: number; readonly spre?: string };
 };
 export type PiesaO = { readonly id: string; readonly radacina: NodO; readonly operatii: readonly OperatieO[] };
 export type InstantaO = { readonly id: string; readonly piesa: string; readonly x: number; readonly y: number; readonly rotire: number };
@@ -383,7 +393,21 @@ type Bucata = {
 
 type Taietura = { readonly contur: Contur; readonly op: OperatieO };
 
-export type CitireBuzunare = { readonly bucati: readonly Bucata[]; readonly refuz: readonly string[] };
+/**
+ * O incrustație cu pereți drepți (ADR 0171) a unei instanțe: desenul ei (contururile operațiilor cu aceleași valori, citite
+ * par-impar), cu ce trebuie ca să-i judece pereții nivelurilor: ρ (raza celei mai mici freze a dopului, sau a locașului, minus
+ * jocul lateral: cu ea se închide locașul, ADR 0171 §1), treapta (ADR 0175 §3: spre interior, nivelul de sus e desenul, iar
+ * deschiderea desenul micșorat cu s; spre exterior, deschiderea e desenul, iar nivelul de sus desenul lărgit cu s), adâncimile.
+ */
+type Incrustatie = {
+  readonly ids: ReadonlySet<string>; readonly contururi: readonly Contur[]; readonly prim: readonly Prim[]; readonly op: OperatieO;
+  readonly rho: number; readonly s: number; readonly spre: 'interior' | 'exterior'; readonly treapta: boolean;
+  /** Fundul nivelului de sus (d) și al locașului (D); la gaură, fundul locașului nu se judecă (null). */
+  readonly d: number; readonly D: number | null;
+  readonly freze: readonly FrezaB[];
+};
+
+export type CitireBuzunare = { readonly bucati: readonly Bucata[]; readonly refuz: readonly string[]; readonly incrustatii?: readonly Incrustatie[] };
 
 const unghiValid = (u: unknown): u is number => typeof u === 'number' && u >= 0.5 && u <= 45;
 
@@ -399,6 +423,8 @@ export function citesteBuzunarele(doc: DocumentOracol): CitireBuzunare {
   const foaie = doc.foi[0];
   if (!foaie) return { bucati: [], refuz };
   const grupuri = new Map<number, Taietura[]>();
+  // Incrustațiile cu pereți drepți: contururile operațiilor cu aceleași valori ale unei instanțe sunt un singur desen.
+  const desene = new Map<string, { readonly op: OperatieO; readonly contururi: Contur[] }>();
   for (const inst of foaie.instante) {
     const piesa = doc.piese.find((p) => p.id === inst.piesa);
     if (!piesa) continue;
@@ -416,6 +442,12 @@ export function citesteBuzunarele(doc: DocumentOracol): CitireBuzunare {
           const g = grupuri.get(op.adancime) ?? [];
           g.push({ contur: c, op });
           grupuri.set(op.adancime, g);
+          if (op.incrustatie?.fel === 'drept') {
+            const cheie = `${inst.id}\u0000${JSON.stringify({ ...op, id: undefined, noduri: undefined })}`;
+            const x = desene.get(cheie) ?? { op, contururi: [] };
+            x.contururi.push(c);
+            desene.set(cheie, x);
+          }
         }
       }
     }
@@ -456,7 +488,20 @@ export function citesteBuzunarele(doc: DocumentOracol): CitireBuzunare {
   }
 
   for (const b of bucati) refuz.push(...refuzuriBucata(b));
-  return { bucati, refuz };
+  const incrustatii: Incrustatie[] = [...desene.values()].map(({ op, contururi }) => {
+    const i = op.incrustatie!;
+    const locas = [op.scula, ...(op.rest ?? []).map((r) => r.scula)];
+    const dop = i.frezeDop && i.frezeDop.length > 0 ? i.frezeDop.map((r) => r.scula) : locas;
+    const rho = Math.max(0, Math.min(...dop.map((f) => f.diametru / 2)) - (i.jocLateral ?? 0));
+    const freze: FrezaB[] = [{ numar: op.scula.numar, raza: op.scula.diametru / 2, pasLateral: op.pasLateral ?? Number.NaN }];
+    for (const r of op.rest ?? []) freze.push({ numar: r.scula.numar, raza: r.scula.diametru / 2, pasLateral: r.pasLateral });
+    return {
+      ids: new Set(contururi.map((c) => c.id)), contururi, prim: contururi.flatMap((c) => c.prim), op, rho,
+      s: i.treapta?.latime ?? 0, spre: i.treapta?.spre === 'exterior' ? 'exterior' : 'interior', treapta: i.treapta !== undefined,
+      d: i.treapta?.adancime ?? op.adancime, D: i.locas === 'gaura' ? null : op.adancime, freze,
+    };
+  });
+  return { bucati, refuz, incrustatii };
 }
 
 function seAtingSauSeTaie(P: readonly Pt[], Q: readonly Pt[]): boolean {
@@ -892,7 +937,7 @@ const PROBLEME_PE_FEL = 5;
 
 export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   const doc = x.document;
-  const { bucati, refuz } = citesteBuzunarele(doc);
+  const { bucati, refuz, incrustatii = [] } = citesteBuzunarele(doc);
   if (refuz.length > 0) return { refuz, probleme: [], buzunare: [] };
   const probleme: ProblemaBuzunar[] = [];
   const numarate = new Map<string, number>();
@@ -917,18 +962,49 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
 
   // Fiecare mutare sub fața de sus are o tăietură și o sculă cunoscută; mutările buzunarelor merg la bucata lor.
   const aleBucatii = new Map<string, Mutare[]>(bucati.map((b) => [b.id, []]));
-  // Deschiderea de sub umăr a incrustației drepte în trepte (ADR 0175 §3; felia 3.Bt-9): alt contur decât desenul, tăiat de la
-  // d la D, deci pereții și acoperirea nu sunt ai bucății; pasul pe trecere și rapidele, da, cu pasul operației bucății cu
-  // aceeași etichetă (altfel nimic nu judecă „niciodată mai adânc decât pasul” pe mutările ei).
-  const aleDeschiderii = new Map<string, Mutare[]>();
+  // Incrustația cu pereți drepți (ADR 0171, 0175 §3; felia 3.Bt-10): bucățile ei sunt desenul, dar tăieturile ei au alți pereți
+  // (locașul închis cu ρ; în trepte, nivelul de sus și deschiderea de sub umăr), deci mutările ei nu merg la bucata desenului, ci
+  // la nivelul lor, judecat față de pereții lui (`judecaNivelIncrustatie`). Secțiunea se recunoaște după eticheta oricărui contur
+  // al desenului (și al unei insule: lucrarea o etichetează cu primul contur al figurii); nivelul, din etichetă: deschiderea are
+  // „deschiderea de sub umăr” la început (nu se pierde nici când postul taie comentariul), orice altă secțiune a incrustației e
+  // nivelul de sus (cu treaptă) sau locașul (fără), iar restul cu o freză e al secțiunii de dinaintea lui, cu aceeași etichetă.
+  const incDupaId = new Map<string, Incrustatie>();
+  for (const inc of incrustatii) for (const id of inc.ids) incDupaId.set(id, inc);
+  const aleIncrustatiei = new Map<Sectiune, SectiuneIncrustatie | null>();
+  const nivelulDinainte = new Map<string, NivelIncrustatie>();
+  const sectiuneIncrustatie = (sec: Sectiune, inc: Incrustatie): SectiuneIncrustatie | null => {
+    const vazuta = aleIncrustatiei.get(sec);
+    if (vazuta !== undefined) return vazuta;
+    const fel = felSectiune(sec);
+    const cheie = `${sec.fisier}\u0000${sec.id}`;
+    let nivel: NivelIncrustatie | undefined, freza: FrezaB | undefined;
+    if (fel.fel === 'rest') {
+      nivel = nivelulDinainte.get(cheie);
+      freza = inc.freze.find((f, i) => i > 0 && f.numar === fel.numar);
+    } else if (deschidereSubUmar(sec)) {
+      nivel = inc.treapta ? 'jos' : undefined;
+      freza = inc.freze[0];
+    } else if (/incrustati/.test(sec.descriere)) {
+      nivel = inc.treapta ? 'sus' : 'locas';
+      freza = inc.freze[0];
+    }
+    let r: SectiuneIncrustatie | null = null;
+    if (nivel === undefined || freza === undefined) {
+      raporteaza('eticheta', sec.id, `linia ${sec.linie}: secțiunea „${sec.descriere}” a incrustației cu pereți drepți nu e cunoscută (nici locașul sau nivelul de sus, nici deschiderea de sub umăr, nici restul unuia dintre ele, cu o freză a operației)`);
+    } else {
+      r = { inc, nivel, freza, mutari: [] };
+      if (fel.fel !== 'rest') nivelulDinainte.set(cheie, nivel);
+    }
+    aleIncrustatiei.set(sec, r);
+    return r;
+  };
   for (const m of mutari) {
     const sub = subFata(m, TOL.rotunjire);
     if (sub && !m.sectiune) raporteaza('program', '-', `linia ${m.linie} (fișierul ${m.fisier + 1}): mutare sub fața de sus în afara oricărei tăieturi`);
     if (sub && (m.scula === null || !profile.has(m.scula))) raporteaza('program', '-', `linia ${m.linie}: mutare sub fața de sus cu o sculă necunoscută (${String(m.scula)})`);
-    if (m.sectiune && aleBucatii.has(m.sectiune.id) && deschidereSubUmar(m.sectiune)) {
-      const l = aleDeschiderii.get(m.sectiune.id) ?? [];
-      l.push(m);
-      aleDeschiderii.set(m.sectiune.id, l);
+    const inc = m.sectiune ? incDupaId.get(m.sectiune.id) : undefined;
+    if (m.sectiune && inc) {
+      sectiuneIncrustatie(m.sectiune, inc)?.mutari.push(m);
       continue;
     }
     if (!m.sectiune || felSectiune(m.sectiune).fel === 'alta') continue;
@@ -958,22 +1034,96 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   })();
   const judecate = new Set<number>();
   for (const l of aleBucatii.values()) for (const m of l) judecate.add(m.k);
-  for (const l of aleDeschiderii.values()) for (const m of l) judecate.add(m.k);
+  const sectiuniInc = [...aleIncrustatiei.values()].filter((x): x is SectiuneIncrustatie => x !== null);
+  for (const si of sectiuniInc) for (const m of si.mutari) judecate.add(m.k);
   const material = treceCampul(mutari, profile, camp, judecate);
-  for (const [id, l] of aleDeschiderii) {
-    const op = bucati.find((b) => b.id === id)!.op;
-    for (const m of l) {
-      const e = material.get(m.k) ?? -Infinity;
-      const unde = `linia ${m.linie}${m.fisier > 0 ? ` (fișierul ${m.fisier + 1})` : ''}, deschiderea de sub umăr`;
-      if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id, `${unde}: rapida (G0) atinge ${rot3(e)} mm de material`);
-      if (!m.rapida && e > op.pas + TOL.pas) raporteaza('trecere', id, `${unde}: taie ${rot3(e)} mm de material dintr-o dată, peste pasul de ${op.pas} mm`);
+  for (const si of sectiuniInc) judecaNivelIncrustatie(si, material, raporteaza);
+  for (const inc of incrustatii) {
+    const id = inc.contururi[0]!.id;
+    if (!sectiuniInc.some((si) => si.inc === inc && si.freza === inc.freze[0] && si.mutari.some((m) => subFata(m, TOL.rotunjire)))) {
+      raporteaza('program', id, 'freza incrustației cu pereți drepți nu taie nimic în locaș');
     }
   }
 
   for (const b of bucati) {
+    // Bucățile incrustației cu pereți drepți le judecă nivelurile ei (mai sus): desenul nu e peretele niciunei tăieturi a ei.
+    if (b.op.incrustatie?.fel === 'drept') continue;
     masuri.push(judecaBucata(b, aleBucatii.get(b.id) ?? [], material, x.celulaAcoperire ?? 0.1, raporteaza));
   }
   return { refuz, probleme, buzunare: masuri };
+}
+
+/** Nivelul unei tăieturi a incrustației cu pereți drepți: locașul (fără treaptă), nivelul de sus sau deschiderea de sub umăr. */
+type NivelIncrustatie = 'locas' | 'sus' | 'jos';
+type SectiuneIncrustatie = { readonly inc: Incrustatie; readonly nivel: NivelIncrustatie; readonly freza: FrezaB; readonly mutari: Mutare[] };
+
+/** Pasul pe drum între două puncte judecate de `judecaNivelIncrustatie`, unde peretele e aproape (mm). */
+const PAS_PERETE_INC = 0.05;
+/** Câte puncte pe cercul de rază R + ρ și pe cel de jumătate, în jurul centrului frezei. */
+const PUNCTE_CERC_INC = [72, 36] as const;
+
+/**
+ * Pereții, pasul pe trecere, rapidele și fundul unei tăieturi a incrustației cu pereți drepți. Peretele nivelului e închiderea cu
+ * ρ a unei figuri A (ADR 0171: desenul; ADR 0175 §3, în trepte: spre exterior, nivelul de sus e desenul S lărgit cu s, iar
+ * deschiderea S; spre interior, nivelul de sus e S, iar deschiderea S micșorat cu s). Discul frezei, de rază r, stă în închidere
+ * dacă și numai dacă discul de rază r + ρ din același centru stă în A lărgit cu ρ (X ⊆ (A ⊕ ρ) ⊖ ρ ⟺ X ⊕ ρ ⊆ A ⊕ ρ), adică
+ * fiecare punct q al lui e la cel mult ρ de A. Distanța de la q la A: max(0, δ(q) − s), max(0, δ(q)) și, la deschiderea spre
+ * interior, cel puțin max(0, δ(q) + s), cu δ distanța cu semn la S (minus înăuntru). Pe un perete drept, exactă; la deschiderea
+ * spre interior, o margine de jos (nu dă probleme false). Punctele: pe drumul centrului, din `PAS_PERETE_INC` în
+ * `PAS_PERETE_INC`, iar unde marginea de sus δ(c) + k + r ≤ ρ (discul departe de perete) se sare cât arată ea; în fiecare, centrul,
+ * cercul de rază r + ρ și cel de jumătate (`PUNCTE_CERC_INC`). Acoperirea și pasul lateral ale nivelurilor nu se judecă.
+ */
+function judecaNivelIncrustatie(
+  si: SectiuneIncrustatie, material: ReadonlyMap<number, number>, raporteaza: (fel: FelProblema, buzunar: string, mesaj: string) => void,
+): void {
+  const { inc, nivel, freza } = si;
+  const id = inc.contururi[0]!.id;
+  const nume = nivel === 'jos' ? 'deschiderea de sub umăr' : nivel === 'sus' ? 'nivelul de sus' : 'locașul';
+  const k = nivel === 'sus' ? (inc.spre === 'exterior' ? -inc.s : 0) : nivel === 'jos' ? (inc.spre === 'exterior' ? 0 : inc.s) : 0;
+  const fund = inc.D === null ? null : nivel === 'sus' ? inc.d : inc.D;
+  const rho = inc.rho, r = freza.raza + rho;
+  const semnat = (q: Pt): number => {
+    const d = delta(q, inc.prim);
+    let in_ = false;
+    for (const c of inc.contururi) if (inPoligon(q, c.poligon)) in_ = !in_;
+    return in_ ? -d : d;
+  };
+  const departe = (q: Pt): number => Math.max(0, semnat(q) + k);
+  /** Cât trece discul de rază r + ρ de A ⊕ ρ în centrul c (pe puncte; ≤ 0 = în nivel). */
+  const iese = (c: Pt): number => {
+    let max = departe(c);
+    for (const [j, n] of PUNCTE_CERC_INC.entries()) {
+      const rr = r / (j + 1);
+      for (let i = 0; i < n; i++) max = Math.max(max, departe(pt(c.x + rr * Math.cos((DOI_PI * i) / n), c.y + rr * Math.sin((DOI_PI * i) / n))));
+    }
+    return max - rho;
+  };
+  for (const m of si.mutari) {
+    const unde = `linia ${m.linie}${m.fisier > 0 ? ` (fișierul ${m.fisier + 1})` : ''}, ${nume}`;
+    const e = material.get(m.k) ?? -Infinity;
+    if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id, `${unde}: rapida (G0) atinge ${rot3(e)} mm de material`);
+    if (!m.rapida && e > inc.op.pas + TOL.pas) raporteaza('trecere', id, `${unde}: taie ${rot3(e)} mm de material dintr-o dată, peste pasul de ${inc.op.pas} mm`);
+    if (m.scula !== freza.numar && subFata(m, TOL.rotunjire)) raporteaza('eticheta', id, `${unde}: mutare cu T${String(m.scula)}, alta decât freza tăieturii (T${freza.numar})`);
+    const zMin = Math.min(m.a[2], m.b[2]);
+    if (fund !== null && zMin < -fund - TOL.fund) raporteaza('fund', id, `${unde}: coboară la ${rot3(zMin)}, sub fundul de ${fund} mm`);
+    const sub = subFata(m, TOL.rotunjire);
+    if (!sub || m.rapida) continue;
+    const lung = m.lungime * (sub[1] - sub[0]);
+    for (let u = 0; ;) {
+      const q = punctMutare(m, lung > 0 ? sub[0] + ((sub[1] - sub[0]) * u) / lung : sub[0]), c = xy(q);
+      // Marginea de sus a ieșirii: δ(c) + k + r − ρ (δ e 1-Lipschitz); ≤ toleranța, nicio ieșire pe o distanță cât lipsa.
+      const b = semnat(c) + k + r - rho - TOL.perete;
+      if (b > 0) {
+        const v = iese(c);
+        if (v > TOL.perete) {
+          raporteaza('perete', id, `${unde}: centrul frezei T${freza.numar} în (${rot3(q[0])}, ${rot3(q[1])}, ${rot3(q[2])}) duce freza cu ${rot3(v)} mm dincolo de peretele nivelului`);
+          break;
+        }
+      }
+      if (u >= lung) break;
+      u = Math.min(lung, u + Math.max(PAS_PERETE_INC, -b));
+    }
+  }
 }
 
 const rot3 = (v: number): number => Math.round(v * 1000) / 1000;

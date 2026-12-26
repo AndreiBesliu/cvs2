@@ -24532,6 +24532,29 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2026-12-26 — Felia 3.Bt-10: canalul cât freza, spus la export, și oracolul pe nivelurile incrustației (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-10, de la sesiunea principală, pe `wip/audit-4-cam`, peste 07564d53c: (1) avertismentul canalului cât
+freza, cu locul, programul neschimbat (varianta (a) din ADR 0153, „Ce rămâne”, aleasă de owner pe 26.12: „Da”, la „Pun
+avertismentul cu locul canalului?”), probele întâi și numărul avertismentelor noi pe corpusul CAM și pe cazurile oracolului;
+(2) mărunțișurile recenziei generale a lui 3.Bt-9 (oracolul care sare deschiderea la un id lung și cu insula întâia, otrava
+`k === 0 ? 0` scăpată, un ulp în §4, antetul lui `coborare.ts`); apoi, din recenzia Opus a lui 3.Bt-9: oracolul să judece
+nivelul de sus față de pereții lui, iar deschiderea și restul ei față de ai deschiderii, cu martorii, și oracolul potrivirii
+verificat; ulp-ul din §4, scris.
+
+**Started:** 26.12, 13:00.
+
+**Completed:** 26.12, 15:35. ADR 0153 (§4, §5, „A noua recenzie”). `src/cam/canale.ts`: locul canalului din regiunea de la
+R − ε (punctul la fel de departe de cele mai apropiate două rădăcini, prin înjumătățire), spus doar dacă frezele operației nu
+scot discul din jurul lui până la 0,05 mm de perete; avertismentul din `job.ts`, cu textul „canalul de lângă (x; y) e cât freza
+(Ø6) sau mai îngust: nu se taie; lărgește-l la cel puțin 6.001 mm sau alege o freză mai mică”. La 6,0005 mm canalul e o
+rădăcină și se taie: fără avertisment. Corpusul CAM cu cazurile oracolului și ale probelor (841 de programe): G-code-ul identic,
+niciun avertisment nou. Oracolul buzunarului judecă fiecare nivel al incrustației cu pereți drepți față de pereții lui (închiderea
+cu ρ: X ⊆ (A ⊕ ρ) ⊖ ρ ⟺ X ⊕ ρ ⊆ A ⊕ ρ), cu fundul și restul fiecăruia; eticheta deschiderii începe cu „deschiderea de sub umăr”.
+Oracolul potrivirii prinde o mutare dusă în lateral ca joc mai mare, doar unde e rulat și la cele două înălțimi ale lui. Manualul în
+ambele limbi. Probele întâi (`buzunar.canale.test.ts`, `incrustatieDreapta.oracol.buzunar.test.ts`, proba lungimii coborârii:
+roșii pe 3.Bt-9); otrăvurile L16, M01–M10, N01–N12.
+
 ## 2026-12-24 — Felia 28.2↑-38: fila Unealta în docul din dreapta al Clasicului (Model: Claude Opus 5.5)
 
 **Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, acum” la „28.2↑-38 (în Clasic, fila Unealta: ancora și

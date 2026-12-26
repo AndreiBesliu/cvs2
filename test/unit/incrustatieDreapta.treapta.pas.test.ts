@@ -72,8 +72,8 @@ for (const coborare of [{ fel: 'rampa', unghi: 3 }, { fel: 'zigzag', unghi: 10, 
       const unde = `k ${k}, ${sens}`;
       const o = judecaBuzunarele({ document: doc as never, program: text, montaj: { origine: 'stanga-jos', z0: 'sus' } });
       assert.deepEqual(o.refuz, [], unde);
-      const rele = o.probleme.filter((p) => p.fel === 'trecere' || p.fel === 'rapida');
-      assert.deepEqual(rele.map((p) => p.mesaj), [], `${unde}: pasul pe trecere și rapidele`);
+      // Din 3.Bt-10, oracolul judecă fiecare nivel față de pereții lui (și fundul), deci nicio problemă de niciun fel.
+      assert.deepEqual(o.probleme.map((p) => `${p.fel}: ${p.mesaj}`), [], `${unde}: pasul pe trecere, rapidele, pereții nivelurilor, fundul`);
       const linii = liniiDeschidere(text);
       const prin = prinCanal(linii);
       assert.equal(prin.has('-6.000'), prin.has('-9.000'), `${unde}: canalul, tăiat pe ambele treceri ale deschiderii sau pe niciuna (${[...prin].join(', ')})`);

@@ -2280,6 +2280,11 @@ pe inel sau pe cercul elicei, în bucata lui. Pe fiecare trecere, rampa, zigzagu
 mai mare coborâre dintre treceri), deci fiecare trecere merge pe același drum, doar mai adânc: nicio mutare nu taie mai mult
 decât pasul. Deschiderea de sub umărul unei incrustații în trepte coboară întâi până la umăr.
 
+Un canal lat cât freza (6,000 mm cu Ø6, sau cu cel mult 0,01 mm mai îngust) care leagă două zone ale buzunarului nu-l taie
+niciun inel: freza trece prin el doar dacă o legătură îl străbate. Când nicio freză a operației nu-l scoate, programul rămâne
+același, iar exportul spune unde e canalul (X și Y pe foaie) printre avertismentele buzunarului: lărgește-l peste diametrul
+frezei (la 6,001 mm cu Ø6), adaugă o freză de rest mai mică sau alege o freză mai mică.
+
 **Insulele.** Buzunarele de pe foaie cu aceeași adâncime sunt un singur buzunar, oricare ar fi piesa lor: o formă cu
 buzunar aflată în întregime în alta e o **insulă** (rămâne în picioare, iar freza o ocolește, cu peretele ei tăiat ca al
 buzunarului), iar una aflată într-o insulă e iar buzunar. De exemplu, un dreptunghi și un text, amândouă cu buzunar de 3 mm:

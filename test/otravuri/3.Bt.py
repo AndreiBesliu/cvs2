@@ -195,22 +195,74 @@ o('L09', CB, '  const n = rampeZigzag(coborareDrum(dp, d, lungimePe), L, unghi);
 o('L10', CB, '  const L = coborareDrum(dp, d, lungimePe) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);',
   '  const L = (d - dp) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);', 't',
   'rampa cu lungimea coborârii trecerii ei, în coborare.ts')
-o('L11', JB, 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);', 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri);', 't',
+o('L11', JB, 'incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);', 'incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri);', 't',
   'deschiderea de sub umăr pornește de la față: rampa primei treceri, jumătate prin aer, altfel decât a doua (prima coborâre la Z0)')
-o('L12', OB, '  for (const l of aleDeschiderii.values()) for (const m of l) judecate.add(m.k);\n', '', 't',
+o('L12', OB, '  for (const si of sectiuniInc) for (const m of si.mutari) judecate.add(m.k);\n', '', 't',
   'oracolul nu mai judecă mutările deschiderii: martorul de −15 trece')
 o('L13', OB, "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);", "  return /(^|, )deschiderea de sub umăr(,|$)/.test(s.descriere);", 't',
   'eticheta deschiderii cerută cu diacritice: postul scrie „umar”, deci oracolul n-o mai vede')
-o('L14', OB, "      if (!m.rapida && e > op.pas + TOL.pas) raporteaza('trecere', id,", "      if (!m.rapida && e > 3 * op.pas + TOL.pas) raporteaza('trecere', id,", 't',
+o('L14', OB, "    if (!m.rapida && e > inc.op.pas + TOL.pas) raporteaza('trecere', id,", "    if (!m.rapida && e > 3 * inc.op.pas + TOL.pas) raporteaza('trecere', id,", 't',
   'pe deschidere, pragul pasului întreit: martorul (9 mm sub freză, cu pasul de 3) trece, iar canalul tăiat 6 mm dintr-odată la fel')
-o('L15', OB, "      if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id,", "      if (false) raporteaza('rapida', id,", 't',
+o('L15', OB, "    if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id,", "    if (false) raporteaza('rapida', id,", 't',
   'pe deschidere, rapidele prin material nu se mai judecă')
+
+# 3.Bt-10 (ADR 0153 §4, §5, a noua recenzie): lungimea rampei de pe deschidere, avertismentul canalului cât freza, oracolul
+# buzunarului pe nivelurile incrustației cu pereți drepți.
+CN = 'src/cam/canale.ts'
+o('L16', BZ, 'Math.max(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), 0)', 'Math.max(a, d - (k === 0 ? 0 : p.adancimi[k - 1]!)), 0)', 't',
+  'lungimea coborârii socotită de la față pe prima trecere: rampa deschiderii de sub umăr, de două ori mai lungă decât (d₁ − d) / tan θ')
+o('M01', CN, 'const DEPARTE = 0.05;', 'const DEPARTE = 1e9;', 'n',
+  'niciun punct nu e destul de departe de rădăcini: canalul de 6,000 mm dintre camere rămâne netăiat fără avertisment')
+o('M02', CN, '        puncte.push(la((u0 + u1) / 2));', '        puncte.push(q);', 'n',
+  'fără înjumătățire: locul e eșantionul cel mai apropiat de mijloc, până la 0,1 mm alături de axa mijlocului')
+o('M03', CN, 'const ACELASI = 1;', 'const ACELASI = 0;', 'n',
+  'punctele aceluiași canal nu se adună: un avertisment pe fiecare mal al culoarului')
+o('M04', CN, '  return puncte.every((q) => aproape.some((d, i) => d(q) <= raze[i]! + TOL_ACOPERIRE));', '  return puncte.some((q) => aproape.some((d, i) => d(q) <= raze[i]! + TOL_ACOPERIRE));', 'n',
+  'discul „scos” când e scos un singur punct al lui: canalul dintre camere, atins de discurile de la capete, fără avertisment')
+o('M05', CN, 'const PERETE_LIBER = 0.05;', 'const PERETE_LIBER = 3;', 'n',
+  'se judecă doar locul, nu discul din jurul lui: canalul scurt (6 × 4), cu mijlocul atins de discurile camerelor, fără avertisment deși rămân colțuri pe pereți')
+o('M06', CN, "  return `canalul de lângă (${mm(q.x)}; ${mm(q.y)}) e cât freza", "  return `canalul de lângă (${mm(q.x)}; ${mm(q.x)}) e cât freza", 'n',
+  'locul din avertisment cu x în loc de y')
+o('M07', CN, '    + `lărgește-l la cel puțin ${mm(2 * raza + 0.001)} mm sau alege o freză mai mică`;', '    + `lărgește-l cu 0.001 mm sau alege o freză mai mică`;', 'n',
+  'sfatul „lărgește-l cu 0,001 mm”: fals pentru un canal de 5,995 mm')
+o('M08', JB, '          radacini = inele.radacini;\n', '', 'n',
+  'rădăcinile nu ajung la avertisment: niciun canal nu se mai spune')
+o('M09', JB, "          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });\n", '', 'n',
+  'frezele de rest nu se socotesc: canalul scos de restul Ø3 e spus netăiat')
+o('M10', JB, "        for (const q of canaleNetaiate(contur, ci, R, radacini, taieturiFrezelor)) avertismente.push(`${t.idLume}: ${textCanal(q, R)}`);\n", '', 'n',
+  'avertismentul canalului nu se pune în export')
+o('N01', OB, "  const k = nivel === 'sus' ? (inc.spre === 'exterior' ? -inc.s : 0) :", "  const k = nivel === 'sus' ? 0 :", 'o',
+  'nivelul de sus spre exterior judecat față de desen, nu față de desenul lărgit cu s: programul adevărat iese „dincolo de perete”')
+o('N02', OB, " : nivel === 'jos' ? (inc.spre === 'exterior' ? 0 : inc.s) : 0;", " : nivel === 'jos' ? 0 : 0;", 'o',
+  'deschiderea spre interior judecată față de desen: o mutare dusă 0,1 mm în umăr trece')
+o('N03', OB, '  const rho = inc.rho, r = freza.raza + rho;', '  const rho = inc.rho, r = freza.raza;', 'o',
+  'discul judecat fără ρ: ieșirea de 0,1 mm din nivel e sub ρ, deci trece')
+o('N04', OB, '    return max - rho;\n', '    return max;\n', 'o',
+  'ieșirea fără scăderea lui ρ: programul adevărat iese cu ρ peste tot pe perete')
+o('N05', OB, '      freza = inc.freze.find((f, i) => i > 0 && f.numar === fel.numar);', '      freza = inc.freze[0];', 'o',
+  'restul cu T2 judecat cu raza frezei operației: programul adevărat iese din nivel la colțuri')
+o('N06', OB, '      nivel = nivelulDinainte.get(cheie);', "      nivel = 'sus';", 'o',
+  'restul e mereu al nivelului de sus: restul deschiderii dus 0,1 mm în umăr trece (judecat față de desen)')
+o('N07', OB, '    } else if (deschidereSubUmar(sec)) {', '    } else if (false) {', 'o',
+  'deschiderea nerecunoscută: judecată ca nivelul de sus, cu fundul la d (fund peste tot)')
+o('N08', OB, "      ids: new Set(contururi.map((c) => c.id)), contururi,", "      ids: new Set([contururi[contururi.length - 1]!.id]), contururi,", 'o',
+  'doar conturul din afară recunoaște secțiunea: cu insula întâia, deschiderea nu se mai judecă (martorul de −15 trece)')
+o('N09', OB, "      raporteaza('eticheta', sec.id, `linia ${sec.linie}: secțiunea „${sec.descriere}” a incrustației", "      if (false) raporteaza('eticheta', sec.id, `linia ${sec.linie}: secțiunea „${sec.descriere}” a incrustației", 'o',
+  'o secțiune necunoscută a incrustației se sare fără nicio problemă')
+o('N10', OB, '    if (fund !== null && zMin < -fund - TOL.fund) raporteaza(', '    if (false) raporteaza(', 'o',
+  'fundul nivelurilor nu se judecă: coborârea la −15 trece de fund fără „fund”')
+o('N11', OB, '    return in_ ? -d : d;\n', '    return d;\n', 'o',
+  'distanța la desen fără semn: punctele din desen par în afara lui, deci programul adevărat iese peste tot')
+o('N12', JB, '`${t.idLume}: deschiderea de sub umăr, incrustație cu pereți drepți, de la', '`${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la', 'o',
+  'eticheta veche: cu un id lung, postul taie comentariul înainte de „umăr”, iar deschiderea e judecată ca nivelul de sus')
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],
     'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts', 'test/unit/buzunar.legare.test.ts',
           'test/unit/buzunar.legareTrecere.test.ts', 'test/unit/buzunar.numaratori.test.ts'],
     't': ['test/unit/buzunar.treceri.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
+    'n': ['test/unit/buzunar.canale.test.ts'],
+    'o': ['test/unit/incrustatieDreapta.oracol.buzunar.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
     'i': ['test/unit/incrustatieDreapta.refuzuri.test.ts', 'test/unit/incrustatieDreapta.dop.test.ts', 'test/unit/incrustatieDreapta.potrivire.test.ts'],
 }
 E2E = ['test/e2e/export.incrucisari.spec.ts']
