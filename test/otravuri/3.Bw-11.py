@@ -6,7 +6,9 @@
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 #
 # Echivalentă, deci fără rând: `dupa: acum` din pasul 5 (`curatare.ts`, marcajul păstrat). Un cont ajunge la curățare doar cu
-# `dupa` ≤ acum, iar `cereCuratare` nu-l urcă niciodată, deci fără scrierea aceasta `dupa` rămâne tot ≤ acum.
+# `dupa` ≤ acum, iar `cereCuratare` nu-l urcă niciodată, deci fără scrierea aceasta `dupa` rămâne tot ≤ acum. La fel,
+# `typeof d === 'number'` din `cereCuratare` înlocuit cu `intreg(d)`: un `dupa` lipsă ar ieși 0, pe care interogarea tot îl
+# găsește; ce repară cazul e scrierea necondiționată (W05).
 O = []
 
 
@@ -21,7 +23,7 @@ o('W01', A, "      if (ramas <= 0) throw preaTarziu();\n", '', 'server', '`trimi
 o('W02', A, "Math.min(TERMEN_SCRIERE_MS, ramas)", "TERMEN_SCRIERE_MS", 'server', 'scrierea primește mai mult decât i-a rămas cererii')
 o('W03', A, "const inTermen = (): void => { if", "const inTermen = (): void => { return; if", 'server', '`incheie` pune versiunea și peste buget')
 o('W04', A, "return incheiata || marcajeProaspete(d) ? 2 : 1;", "return 1;", 'server', 'o încheiere proaspătă pleacă înaintea celor inactive')
-o('W05', A, "const vechi = typeof d === 'number' ? d : Number.POSITIVE_INFINITY;", "const vechi = m.exists ? intreg(d) : Number.POSITIVE_INFINITY;",
+o('W05', A, "  return () => {\n    tx.set(r, { dupa: Math.min(dupa, vechi)", "  return () => {\n    if (dupa >= (m.exists ? intreg(d) : Number.POSITIVE_INFINITY) && scoase.length === 0) return;\n    tx.set(r, { dupa: Math.min(dupa, vechi)",
   'curatare', 'un marcaj fără `dupa` rămâne fără: contul nu se mai curăță niciodată')
 o('W06', A, "cereri: FieldValue.increment(1), ", "", 'curatare', 'cererile venite în timpul curățării nu se numără')
 o('W07', C, " || intreg(marcaj.get('cereri')) !== inst.cereri", "", 'curatare', 'pasul 5 rescrie marcajul peste o cerere nouă')
