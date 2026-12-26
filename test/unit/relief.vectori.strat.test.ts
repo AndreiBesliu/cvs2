@@ -102,12 +102,12 @@ test('din-vectori: extrudarea și Spin-ul pe relieful rotit și oglindit, prin w
   }
 });
 
-test('din-vectori: refuzurile (profilul care nu e grafic, vectorii în afara reliefului, grila) sunt `forma` / `celula`, cu motivul', async () => {
+test('din-vectori: refuzurile (profilul care nu e grafic, vectorii în afara reliefului, grila) sunt `forma` / `celula`, cu codul nucleului', async () => {
   const m: Matrice = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, cale = deschis(L(1, 5), L(9, 5));
   const r1 = await cerere(20, 20, 0.5, m, { fel: 'extrudare', cale, profil: deschis(L(0, 0), L(4, 1), L(2, 2)), asezare: 'mijloc', colturi: 'ascutite', capete: 'drepte', start: 0, scara: 1 });
-  assert.ok(!r1.ok && r1.cod === 'forma' && /se întoarce/.test(r1.detaliu ?? ''), JSON.stringify(r1));
+  assert.ok(!r1.ok && r1.cod === 'forma' && r1.detaliu === 'profil-intors', JSON.stringify(r1));
   const r2 = await cerere(20, 20, 0.5, m, { fel: 'turn', profil: deschis(A(100, 100, -1), L(104, 100)), start: 0, scara: 1 });
-  assert.ok(!r2.ok && r2.cod === 'forma' && /niciunei celule/.test(r2.detaliu ?? ''), JSON.stringify(r2));
+  assert.ok(!r2.ok && r2.cod === 'forma' && r2.detaliu === 'gol', JSON.stringify(r2));
   const r3 = await reliefInBazin({ tip: 'din-vectori', nx: 20, ny: 20, celula: 0.5, celulaFoaie: 0, spreGrila: m, vectori: { fel: 'turn', profil: deschis(A(1, 1, -1), L(5, 1)), start: 0, scara: 1 } });
   assert.ok(!r3.ok && r3.cod === 'celula', JSON.stringify(r3));
 });

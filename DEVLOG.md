@@ -24659,3 +24659,14 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+## 2026-12-26 — Felia 21.E↑: relieful din vectori (extrudarea, Spin, Turn) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, la „Vreau sa avansam mai repede pa partea de 3d in general” al owner-ului, cu linia aleasă
+de el („Extrudare, Spin, Turn (Recommended)”) și întrebările de proiectare hotărâte dinainte („Cu recomandările”): felia 21.E↑,
+rândurile 64 și 65 din prag, ADR 0380, pe `wip/21.E-extrudare`: ADR-ul întâi, oracolul pe hârtie, codul cu probele întâi.
+
+**Started:** 26.12, 14:47 UTC.
+
+**Completed:** 26.12. ADR 0380 (propus, implementat cu recomandările); 21.E↑a (partea pură și workerul) și 21.E↑b (secțiunea
+„Relief din vectori”). Otrăvurile: `test/otravuri/21.E.py`.

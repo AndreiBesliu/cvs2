@@ -1340,6 +1340,28 @@ Fără bifă, scrii raza; celelalte profiluri merg la fel ca la stratul din form
 cursivul, pe curbă). Stratul primește numele textului, iar raza folosită intră în rețeta lui. Un text cu un font cu o singură
 linie (de gravură) n-are regiune: nu face relief, iar panoul spune de ce.
 
+**Relief din vectori:** un profil desenat (o cale deschisă) se duce de-a lungul unei căi sau se rotește. Alege relieful, apoi, cu
+Shift + clic, vectorii, **profilul ultimul**: secțiunea **Relief din vectori** spune ce a luat drept profil și drept cale.
+Profilul se citește cum îl vezi pe foaie: X e lățimea, de la capătul din stânga la cel din dreapta; Y e înălțimea, deasupra
+punctului lui celui mai de jos, în mm, 1:1 (un semicerc de rază 3 dă 3 mm). Fiecare X are o singură înălțime: o latură
+verticală e un salt, iar un profil care se întoarce pe X e refuzat, cu motivul. **Felul:**
+- **Extrudare:** profilul de-a lungul căii, forma aleasă înaintea lui (deschisă sau închisă). **Profilul față de cale:**
+  **Centrat** (privind în sensul căii, profilul se vede ca pe foaie; la o cale închisă, jumătatea din stânga a profilului e
+  înăuntru) sau pe o parte, **La stânga căii** / **La dreapta căii** (la o cale închisă, **Înăuntru** / **În afară**), cu
+  capătul din stânga al profilului pe cale. **Colțurile căii:** **În colț (ca o ramă)**, îmbinate pe bisectoare (un colț mai
+  ascuțit de vreo 11° se rotunjește), sau **Rotunjite**. **Capetele căii** (la o cale deschisă): **Drepte** sau **Rotunjite**.
+  Un semicerc pe o linie dă un cilindru culcat; pe un cerc, jumătatea de sus a unui tor; un profil de baghetă pe un
+  dreptunghi, o ramă.
+- **Spin:** profilul rotit în jurul unei axe verticale prin capătul din stânga al bazei lui: o linie de la (0, H) la (R, 0) dă
+  un con, un sfert de cerc o cupolă. **Pe 360°**, sau, fără bifă, **De la unghiul** / **Până la unghiul** (în grade, de la
+  X-ul foii, în sens trigonometric): doar sectorul acela.
+- **Turn:** forma strunjită, culcată pe placă, cu axa pe baza profilului: profilul e silueta jumătății de sus, deci văzută de
+  sus forma e chiar profilul și oglinda lui. Un semicerc dă o sferă; o linie cu capetele coborâte pe axă, un cilindru culcat.
+
+Peste profil: **Înălțimea de start**, **Scara** și **Limita**, ca la stratul din formă; **Cum se combină** e modul stratului.
+**Fă stratul** pune un strat nou, vizibil, deasupra celorlalte, numit după fel („Extrudare”, „Spin”, „Turn”), într-un pas de
+anulare; în afara lui e gol. Stratul e copt: o schimbare înseamnă un strat nou.
+
 **Operațiile pe strat:** cu un singur relief ales, sub straturi, secțiunea **Operațiile pe strat** schimbă un strat ales (implicit
 cel de sus): **Scalează înălțimea** (de câte ori, față de planul zero), **Negativul** (înălțimile întoarse: forma „mamă” din cea
 „tată”), **Limita** (cel mult o înălțime, cel puțin alta, sau amândouă) și **Plan înclinat**, adunat la strat sau **În locul

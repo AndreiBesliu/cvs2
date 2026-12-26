@@ -1376,6 +1376,28 @@ thinner ones rise less. Unticked, you write the radius; the other profiles work 
 ones that are cut (with bold, italic, on a curve). The layer takes the text's name, and the radius used goes into its recipe. A
 text with a single-line (engraving) font has no region: it makes no relief, and the panel says why.
 
+**Relief from vectors:** a drawn profile (an open path) is carried along a path or spun. Select the relief, then, with Shift +
+click, the vectors, **the profile last**: the **Relief from vectors** section says what it took as the profile and as the path.
+The profile is read as you see it on the sheet: X is the width, from the left end to the right end; Y is the height, above its
+lowest point, in mm, 1:1 (a semicircle of radius 3 gives 3 mm). Each X has a single height: a vertical side is a step, and a
+profile that turns back in X is refused, with the reason. **Kind:**
+- **Extrude:** the profile along the path, the shape selected before it (open or closed). **Profile relative to the path:**
+  **Centred** (looking along the path, the profile appears as on the sheet; on a closed path, the left half of the profile is
+  inside) or on one side, **Left of the path** / **Right of the path** (on a closed path, **Inside** / **Outside**), with the
+  left end of the profile on the path. **Path corners:** **Mitred (like a frame)**, joined on the bisector (a corner sharper than
+  about 11° is rounded), or **Rounded**. **Path ends** (on an open path): **Square** or **Rounded**. A semicircle along a line
+  gives a lying cylinder; along a circle, the top half of a torus; a moulding profile along a rectangle, a frame.
+- **Spin:** the profile turned around a vertical axis through the left end of its base: a line from (0, H) to (R, 0) gives a
+  cone, a quarter circle a dome. **All 360°**, or, unticked, **From angle** / **To angle** (in degrees, from the sheet's X,
+  anticlockwise): only that sector.
+- **Turn:** the turned shape, lying on the board, with its axis along the profile's base: the profile is the outline of the top
+  half, so seen from above the shape is the profile and its mirror. A semicircle gives a sphere; a line with its ends brought
+  down to the axis, a lying cylinder.
+
+On top of the profile: **Start height**, **Scale** and **Limit**, as for a layer from shape; **How it combines** is the layer's
+mode. **Make the layer** adds a new visible layer on top of the others, named after the kind (“Extrusion”, “Spin”, “Turn”), in one
+undo step; outside it the layer is empty. The layer is baked: a change means a new layer.
+
 **Layer operations:** with a single relief selected, under the layers, the **Layer operations** section changes a chosen layer (the
 top one by default): **Scale the height** (by a factor, from the zero plane), **Negative** (the heights turned over: the “female”
 shape from the “male” one), **Limit** (at most one height, at least another, or both) and **Tilted plane**, added to the layer or

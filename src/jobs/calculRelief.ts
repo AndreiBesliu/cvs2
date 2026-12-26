@@ -36,7 +36,7 @@ export type { DalaModel } from '../relief/model.ts';
 export type { ConturForma, ParametriForma, Profil } from '../relief/forme.ts';
 export type { FelZero, UndeZero } from '../relief/zero.ts';
 export type { OperatieStrat } from '../relief/operatii.ts';
-export type { Vectori } from '../relief/vectori.ts';
+export type { CodVectori, Vectori } from '../relief/vectori.ts';
 
 /** Pixelii unei imagini, rând cu rând de sus în jos, RGBA (testele și imaginile deja decodate). */
 export type PixeliRelief = {
@@ -125,7 +125,8 @@ export type CerereRelief =
     /**
      * Relieful din vectori (ADR 0380, felia 21.E↑): extrudarea, Spin sau Turn, din vectorii de pe foaie (coordonatele lumii),
      * duși în grilă prin `spreGrila` (G = s · M⁻¹), deci distanțele sunt cele de pe foaie, pe grila cu celula `celulaFoaie`.
-     * Răspunsul e al unui strat nou (`din-imagine`); un profil care nu e grafic sau vectorii în afara reliefului, refuzul `forma`.
+     * Răspunsul e al unui strat nou (`din-imagine`); un profil care nu e grafic sau vectorii în afara reliefului, refuzul `forma`,
+     * cu detaliul codul nucleului (`CodVectori`).
      */
     readonly tip: 'din-vectori';
     readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
@@ -495,7 +496,8 @@ async function dinVectori(c: Extract<CerereRelief, { tip: 'din-vectori' }>): Pro
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
   if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
   const r = stratDinVectori({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.spreGrila, c.vectori);
-  return r.ok ? dinValori(r.valori, g) : { ok: false, cod: 'forma', detaliu: r.motiv };
+  // Detaliul e codul nucleului (`CodVectori`), tradus de panou.
+  return r.ok ? dinValori(r.valori, g) : { ok: false, cod: 'forma', detaliu: r.cod };
 }
 
 /**

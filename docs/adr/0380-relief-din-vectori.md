@@ -117,8 +117,8 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
 
 | Felia | Ce face | Mișcă mașina? |
 |---|---|---|
-| 21.E↑a | ADR-ul, oracolul pe hârtie (cilindrul culcat, conul, sfera, torul), profilul ca grafic, extrudarea, cererea `din-vectori`, secțiunea „Relief din vectori” | prin compus (tăiat pe drumul de azi; finisarea pe cilindrul culcat, judecată de oracolul 3D) |
-| 21.E↑b | Spin (pe 360° și între unghiuri) și Turn | prin compus |
+| 21.E↑a | ADR-ul, oracolul pe hârtie (cilindrul culcat, torul, conul, sfera), profilul ca grafic, extrudarea, Spin și Turn, pure, cererea `din-vectori` a workerului | prin compus (tăiat pe drumul de azi; finisarea pe cilindrul culcat, judecată de oracolul 3D) |
+| 21.E↑b | secțiunea „Relief din vectori” în panoul Proprietăți: rolurile din ordinea alegerii, câmpurile, stratul nou într-un pas de anulare | prin compus |
 | 21.E↑c | Două șine (Two Rail Sweep) | prin compus |
 | mai târziu | rețeta editabilă (document nou); profilul de început și cel de capăt, cu trecerea dintre ele; centrul Spin-ului dintr-un cerc ales | — |
 
@@ -154,3 +154,38 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
 
 - calculul pe 4000² trece de ~2 s într-un worker (ca la stratul din formă): se măsoară și se propune alt algoritm, aici;
 - owner-ul vrea rețeta editabilă mai devreme (întrebarea 8, b).
+
+## Implementarea 21.E↑a (partea pură și workerul)
+
+- **Profilul** (`src/relief/profilGrafic.ts`): bucățile monotone pe X (liniile; arcele despărțite la capetele cercului de pe X,
+  fiecare pe jumătatea de sus sau de jos; cubicele aplatizate la 0,001 mm), toate în același sens; baza e cel mai de jos punct
+  al bucăților și al vârfurilor (o latură verticală coborâtă pe axă face baza, deși nu e o bucată). Originea, (x_min, y_min),
+  e capătul din stânga al bazei.
+- **Extrudarea, Spin, Turn** (`src/relief/vectori.ts`): vectorii, de pe foaie, intră în grila reliefului la scara foii prin
+  G = s · M⁻¹ (`spreGrila`), o mișcare rigidă (oglinda întoarce bulge-ul și, la o cale deschisă, stânga). Cea mai apropiată
+  latură a căii, cu un arbore de candidați pe blocuri, ca la stratul din formă, tăiat la cât poate ajunge profilul (în colț,
+  de `LIMITA_COLT` = 10 ori). La o cale închisă, semnul lui s vine din regiunea par-impar a căii (`mascaForma`), nu din sensul
+  desenului.
+- **În colț, pe partea din afară:** punctul ține de latura pe a cărei parte a bisectoarei cade, deci distanța e cea mai mare
+  dintre distanțele la cele două tangente (colțul ramei e un pătrat). Prima formă scrisă în acest ADR, „cea mai mică”, era
+  greșită: oracolul (benzile dintre bisectoare) a prins-o, cu o fâșie care ieșea din colț la nesfârșit.
+- **Sectorul Spin-ului:** direcțiile de la `sinCosGrade`, duse prin G; sensul se întoarce sub o oglindă; apartenența, din
+  produse vectoriale (fără unghiuri).
+- **Workerul:** cererea `din-vectori` (vectorii pe foaie, G, grila la scara foii); un refuz e `forma`, cu detaliul **codul**
+  nucleului (`CodVectori`: `profil-intors`, `profil-latime`, `gol`…), tradus de panou.
+- **Probele** (`relief.vectori.test.ts`, `relief.vectori.strat.test.ts`): pe hârtie cilindrul culcat (aria exactă, 30 × 6 mm),
+  torul (calea din arce), conul și sfertul lui, sfera și cilindrul strunjit; pe relieful drept, rotit și oglindit, rotit și
+  mărit, fiecare celulă față de oracol, pentru o cale în L, un zigzag de 60° și un pătrat orar, trei profiluri (o rampă
+  nesimetrică, un V, un semicerc) și patru așezări; un S din arce; Spin în patru sectoare (și peste 0°) și Turn; refuzurile;
+  prin worker, în toleranța cuantizării; cilindrul culcat tăiat cu bila, judecat de oracolul 3D.
+
+## Implementarea 21.E↑b (secțiunea din panou)
+
+- **Rolurile** (`src/model/vectoriRelief.ts`, pur): instanțele alese, în ordinea alegerii, fără cele cu relief; profilul e
+  ultima (un singur contur, deschis), calea extrudării cea dinainte (un singur contur); restul, sărite și spuse.
+- **Secțiunea** (`src/app/VectoriRelief.tsx`, în bucata panoului Proprietăți): felul, rolurile spuse, așezarea (la o cale
+  închisă, „Înăuntru” / „În afară”), colțurile, capetele (doar la o cale deschisă), sectorul Spin-ului, startul, limita, scara,
+  modul; câmpurile citite la „Fă stratul”, cu greșeala spusă înainte. Calculul, adus la primul clic (`src/app/reliefVectori.ts`),
+  trece prin workerul reliefului; stratul (copt, numit după fel) intră prin `document.forma`, într-un pas de anulare.
+- **Proba din browser** (`relief.vectori.spec.ts`): extrudarea și Spin-ul pe relieful din imagine, cu harta din browser egală cu
+  cea din Node, din documentul salvat; refuzul unui Turn care nu atinge relieful; anularea.

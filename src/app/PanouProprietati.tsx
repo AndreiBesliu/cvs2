@@ -46,6 +46,7 @@ import { cheieDesen } from './reliefDesen.ts';
 import { tintaStratForma } from '../model/stratForma.ts';
 import { StratFormaRelief } from './StratFormaRelief.tsx';
 import { ZeroRelief } from './ZeroRelief.tsx';
+import { VectoriRelief } from './VectoriRelief.tsx';
 import { OperatiiRelief } from './OperatiiRelief.tsx';
 import { EstompareRelief } from './EstompareRelief.tsx';
 import { AnalizaRelief } from './AnalizaRelief.tsx';
@@ -989,6 +990,12 @@ export function PanouProprietati({
       {onStratForma && tinta.fel === 'relief' && tinta.inchise > 0 && (
         <ZeroRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/zero`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc} idFoaie={foaie?.id}
           alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise} dezactivat={doarCitire}
+          {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Relieful din vectori (ADR 0380, felia 21.E↑): extrudarea, Spin, Turn, din profilul ales (ultima formă) și calea dinaintea lui. */}
+      {onStratForma && tinta.fel === 'relief' && tinta.inchise + tinta.deschise > 0 && (
+        <VectoriRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/vectori`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
+          idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {/* Estomparea (ADR 0325 §5, felia 19.1↑h-2): o mască deasupra unui strat al reliefului ales, cu sau fără vectori alături. */}

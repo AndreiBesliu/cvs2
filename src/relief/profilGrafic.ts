@@ -28,7 +28,9 @@ export type ProfilGrafic = {
   readonly origine: { readonly x: number; readonly y: number };
 };
 
-export type ProfilCitit = { readonly ok: true; readonly profil: ProfilGrafic } | { readonly ok: false; readonly motiv: string };
+/** De ce nu se citește profilul (codul, tradus de panou) și motivul, în română (pentru jurnal și probe). */
+export type CodProfil = 'profil-inchis' | 'profil-puncte' | 'profil-nenumar' | 'profil-latime' | 'profil-intors';
+export type ProfilCitit = { readonly ok: true; readonly profil: ProfilGrafic } | { readonly ok: false; readonly cod: CodProfil; readonly motiv: string };
 
 /** O bucată în ordinea căii: de la x = xa la x = xb (xa ≠ xb). */
 type Bruta =
@@ -120,15 +122,16 @@ function maxBucata(b: BucataProfil): number {
 
 /** Profilul dintr-o cale deschisă de pe foaie, sau de ce nu se poate. */
 export function profilGrafic(c: Contur): ProfilCitit {
-  if (c.inchis) return { ok: false, motiv: 'profilul trebuie să fie o cale deschisă (un contur închis nu e un grafic)' };
-  if (c.varfuri.length < 2) return { ok: false, motiv: 'profilul trebuie să aibă cel puțin două puncte' };
+  if (c.inchis) return { ok: false, cod: 'profil-inchis', motiv: 'profilul trebuie să fie o cale deschisă (un contur închis nu e un grafic)' };
+  if (c.varfuri.length < 2) return { ok: false, cod: 'profil-puncte', motiv: 'profilul trebuie să aibă cel puțin două puncte' };
   for (const v of c.varfuri) {
-    if (!Number.isFinite(v.p.x) || !Number.isFinite(v.p.y)) return { ok: false, motiv: 'profilul are un punct care nu e număr' };
+    if (!Number.isFinite(v.p.x) || !Number.isFinite(v.p.y)) return { ok: false, cod: 'profil-nenumar', motiv: 'profilul are un punct care nu e număr' };
   }
+  const latime = { ok: false, cod: 'profil-latime', motiv: 'profilul n-are lățime pe X (e vertical sau un singur punct)' } as const;
   const bs = brute(c);
-  if (bs.length === 0) return { ok: false, motiv: 'profilul n-are lățime pe X (e vertical sau un singur punct)' };
+  if (bs.length === 0) return latime;
   const sens = bs[0]!.xb > bs[0]!.xa;
-  if (bs.some((b) => (b.xb > b.xa) !== sens)) return { ok: false, motiv: 'profilul se întoarce pe X: fiecare X trebuie să aibă o singură înălțime' };
+  if (bs.some((b) => (b.xb > b.xa) !== sens)) return { ok: false, cod: 'profil-intors', motiv: 'profilul se întoarce pe X: fiecare X trebuie să aibă o singură înălțime' };
   // În ordinea lui u; arcele își păstrează jumătatea, liniile își schimbă capetele.
   const ordonate = sens ? bs : [...bs].reverse();
   const x0 = sens ? bs[0]!.xa : bs[bs.length - 1]!.xb, x1 = sens ? bs[bs.length - 1]!.xb : bs[0]!.xa;
@@ -148,7 +151,7 @@ export function profilGrafic(c: Contur): ProfilCitit {
   let H = 0;
   for (const b of bucati) { const m = maxBucata(b); if (m > H) H = m; }
   const W = x1 - x0;
-  if (!(W > 1e-9)) return { ok: false, motiv: 'profilul n-are lățime pe X (e vertical sau un singur punct)' };
+  if (!(W > 1e-9)) return latime;
   return { ok: true, profil: { latime: W, inaltime: H, bucati, origine: { x: x0, y: ymin } } };
 }
 

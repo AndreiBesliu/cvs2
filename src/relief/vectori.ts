@@ -20,7 +20,7 @@ import type { Contur, Punct, Segment } from '../geom/conturBaza.ts';
 import { inversa } from '../geom/inversa.ts';
 import { esteSimilitudine, TOLERANTA_SIMILITUDINE_LUME, type Matrice } from '../geom/matrice.ts';
 import { mascaForma, sinCosGrade, TOLERANTA_CUBICE, type GrilaForma } from './forme.ts';
-import { inaltimeProfil, profilGrafic, type ProfilGrafic } from './profilGrafic.ts';
+import { inaltimeProfil, profilGrafic, type CodProfil, type ProfilGrafic } from './profilGrafic.ts';
 
 /** Unde stă profilul față de cale: centrat, la stânga (înăuntru, la o cale închisă) sau la dreapta (în afară). */
 export type AsezareProfil = 'mijloc' | 'stanga' | 'dreapta';
@@ -43,9 +43,12 @@ export type Vectori = InaltimeVectori & (
 
 export type FelVectori = Vectori['fel'];
 
+/** De ce nu se face stratul: codul (tradus de panou) și motivul, în română (pentru jurnal și probe). */
+export type CodVectori = CodProfil | 'inaltime' | 'cale-puncte' | 'cale-laturi' | 'sector-numere' | 'sector-gol' | 'gol';
+
 export type StratVectori =
   | { readonly ok: true; readonly valori: Float32Array; readonly celule: number }
-  | { readonly ok: false; readonly motiv: string };
+  | { readonly ok: false; readonly cod: CodVectori; readonly motiv: string };
 
 /** Lungimea colțului peste care un colț „în colț” se rotunjește, în lățimi (ca limita din SVG): t_in · t_out < −0,98. */
 export const LIMITA_COLT = 10;
@@ -290,14 +293,14 @@ function extrudare(
 /** Spin (§3): z = h(r) în jurul originii profilului (dusă în grilă), pe 360° sau în sectorul dat (direcțiile în grilă). */
 function spin(
   g: GrilaForma, G: Matrice, p: ProfilGrafic, o: Extract<Vectori, { fel: 'spin' }>,
-): Float32Array | string {
+): Float32Array | Extract<StratVectori, { ok: false }> {
   const { nx, ny, celula: c } = g, valori = new Float32Array(nx * ny).fill(NaN), W = p.latime, O = aplica(G, p.origine);
   let sector: ((vx: number, vy: number) => boolean) | null = null;
   if (o.sector) {
     const { de, la } = o.sector;
-    if (!Number.isFinite(de) || !Number.isFinite(la)) return 'unghiurile sectorului trebuie să fie numere';
+    if (!Number.isFinite(de) || !Number.isFinite(la)) return { ok: false, cod: 'sector-numere', motiv: 'unghiurile sectorului trebuie să fie numere' };
     const span = la - de - 360 * Math.floor((la - de) / 360);
-    if (span === 0) return 'unghiul de start și cel de final sunt aceleași: pentru tot cercul, alege „pe 360°”';
+    if (span === 0) return { ok: false, cod: 'sector-gol', motiv: 'unghiul de start și cel de final sunt aceleași: pentru tot cercul, alege „pe 360°”' };
     const dir = (t: number): readonly [number, number] => {
       const [s, co] = sinCosGrade(t), x = G.a * co + G.c * s, y = G.b * co + G.d * s, l = Math.sqrt(x * x + y * y);
       return [x / l, y / l];
@@ -343,22 +346,22 @@ function turn(g: GrilaForma, G: Matrice, p: ProfilGrafic, o: Extract<Vectori, { 
  */
 export function stratDinVectori(g: GrilaForma, G: Matrice, v: Vectori): StratVectori {
   const motiv = motivInaltime(v);
-  if (motiv) return { ok: false, motiv };
+  if (motiv) return { ok: false, cod: 'inaltime', motiv };
   const pr = profilGrafic(v.profil);
   if (!pr.ok) return pr;
   let valori: Float32Array;
   if (v.fel === 'extrudare') {
-    if (v.cale.varfuri.length < 2) return { ok: false, motiv: 'calea trebuie să aibă cel puțin două puncte' };
+    if (v.cale.varfuri.length < 2) return { ok: false, cod: 'cale-puncte', motiv: 'calea trebuie să aibă cel puțin două puncte' };
     const cale = prinG(v.cale, G);
-    if (laturiCale(cale).length === 0) return { ok: false, motiv: 'calea n-are nicio latură cu lungime' };
+    if (laturiCale(cale).length === 0) return { ok: false, cod: 'cale-laturi', motiv: 'calea n-are nicio latură cu lungime' };
     valori = extrudare(g, cale, pr.profil, v, G.a * G.d - G.b * G.c < 0);
   } else if (v.fel === 'spin') {
     const r = spin(g, G, pr.profil, v);
-    if (typeof r === 'string') return { ok: false, motiv: r };
+    if (!(r instanceof Float32Array)) return r;
     valori = r;
   } else valori = turn(g, G, pr.profil, v);
   let celule = 0;
   for (let k = 0; k < valori.length; k++) if (valori[k] === valori[k]) celule++;
-  if (celule === 0) return { ok: false, motiv: 'stratul nu cuprinde centrul niciunei celule a reliefului: pune vectorii peste relief' };
+  if (celule === 0) return { ok: false, cod: 'gol', motiv: 'stratul nu cuprinde centrul niciunei celule a reliefului: pune vectorii peste relief' };
   return { ok: true, valori, celule };
 }
