@@ -86,6 +86,32 @@ export type Dictionar = Map<string, Val>;
 export type Val = null | boolean | number | Nume | Sir | Procedura | Operator | Marca | Fisier | Salvare | Val[] | Dictionar;
 export type Jeton = number | Nume | NumeImediat | Sir | Comentariu | '{' | '}' | null;
 
+/** Cât are cel mult un jeton (nume, număr, comentariu, șir): peste, `limitcheck`, ca la celelalte plafoane ale ușii. */
+export const JETON_MAXIM = 1 << 20;
+
+function bucata(b: Uint8Array, de: number, la: number): Uint8Array {
+  if (la - de > JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');
+  return b.subarray(de, la);
+}
+
+/** Octeții unui șir, într-un tampon care crește (nu într-un tablou de numere), cu plafonul jetonului. */
+class Sirul {
+  private b = new Uint8Array(32);
+  private n = 0;
+  pune(x: number): void {
+    if (this.n === this.b.length) {
+      if (this.n >= JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');
+      const nou = new Uint8Array(Math.min(JETON_MAXIM, 2 * this.n));
+      nou.set(this.b);
+      this.b = nou;
+    }
+    this.b[this.n++] = x;
+  }
+  octeti(): Uint8Array {
+    return this.b.slice(0, this.n);
+  }
+}
+
 /** O greșeală a fișierului (sintaxa, stiva, tipurile): ușa o întoarce ca refuz `ps`, cu detaliul. */
 export class EroarePs extends Error {}
 
@@ -136,7 +162,7 @@ export class LexerPs {
       const capat = this.capatRand(start);
       this.pos = capat;
       if (this.laInceputDeRand(start) && (b[start + 1] === 0x25 || (b[start + 1] === 0x41 && b[start + 2] === 0x49))) {
-        return new Comentariu(latin1(b.subarray(start, capat)));
+        return new Comentariu(latin1(bucata(b, start, capat)));
       }
     }
     const c = b[this.pos] as number;
@@ -178,51 +204,51 @@ export class LexerPs {
     const b = this.b;
     const start = this.pos;
     while (this.pos < b.length && !ALB[b[this.pos] as number] && !DELIM[b[this.pos] as number]) this.pos++;
-    return latin1(b.subarray(start, this.pos));
+    return latin1(bucata(b, start, this.pos));
   }
 
   private sirLiteral(): Sir {
     const b = this.b;
     this.pos++;
-    const out: number[] = [];
+    const out = new Sirul();
     let adancime = 1;
     for (;;) {
       if (this.pos >= b.length) throw new EroarePs('sintaxa: șir neîncheiat');
       const c = b[this.pos++] as number;
-      if (c === 0x28) { adancime++; out.push(c); continue; }
+      if (c === 0x28) { adancime++; out.pune(c); continue; }
       if (c === 0x29) {
         if (--adancime === 0) break;
-        out.push(c);
+        out.pune(c);
         continue;
       }
       if (c === 0x5c) {
         const e = b[this.pos++];
         if (e === undefined) throw new EroarePs('sintaxa: șir neîncheiat');
         const simple: Readonly<Record<number, number>> = { 0x6e: 10, 0x72: 13, 0x74: 9, 0x62: 8, 0x66: 12, 0x28: 0x28, 0x29: 0x29, 0x5c: 0x5c };
-        if (simple[e] !== undefined) out.push(simple[e] as number);
+        if (simple[e] !== undefined) out.pune(simple[e] as number);
         else if (e >= 0x30 && e <= 0x37) {
           let v = e - 0x30;
           for (let k = 0; k < 2 && (b[this.pos] ?? 0) >= 0x30 && (b[this.pos] ?? 0) <= 0x37; k++) v = v * 8 + ((b[this.pos++] as number) - 0x30);
-          out.push(v & 0xff);
+          out.pune(v & 0xff);
         } else if (e === 13) {
           if (b[this.pos] === 10) this.pos++;
-        } else if (e !== 10) out.push(e);
+        } else if (e !== 10) out.pune(e);
         continue;
       }
       if (c === 13) {
         if (b[this.pos] === 10) this.pos++;
-        out.push(10);
+        out.pune(10);
         continue;
       }
-      out.push(c);
+      out.pune(c);
     }
-    return new Sir(Uint8Array.from(out));
+    return new Sir(out.octeti());
   }
 
   private sirHex(): Sir {
     const b = this.b;
     this.pos++;
-    const out: number[] = [];
+    const out = new Sirul();
     let jum = -1;
     for (;;) {
       if (this.pos >= b.length) throw new EroarePs('sintaxa: șir hex neîncheiat');
@@ -233,12 +259,12 @@ export class LexerPs {
       if (h < 0) throw new EroarePs('sintaxa: caracter greșit în șirul hex');
       if (jum < 0) jum = h;
       else {
-        out.push(jum * 16 + h);
+        out.pune(jum * 16 + h);
         jum = -1;
       }
     }
-    if (jum >= 0) out.push(jum * 16);
-    return new Sir(Uint8Array.from(out));
+    if (jum >= 0) out.pune(jum * 16);
+    return new Sir(out.octeti());
   }
 
   /** `<~ … ~>`: textul nu contează pentru desen, deci șirul rămâne nedecodat. */

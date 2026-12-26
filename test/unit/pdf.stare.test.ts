@@ -65,11 +65,11 @@ test('operatorii executați intră în buget: o formă de un milion de operatori
   assert.equal(await verdict(cu(12)), 'plafon decodare');
 });
 
-test('starea grafică și conținutul marcat: cel mult 10 000 de niveluri', async () => {
+test('starea grafică: cel mult 100 000 de niveluri; conținutul marcat: 10 000', async () => {
   const q = (n: number): Buffer => cuForma(`${'q '.repeat(n)}${LINIE}`, '');
   const bmc = (n: number): Buffer => cuForma(`${'/T BMC '.repeat(n)}${LINIE}`, '');
-  assert.equal(await verdict(q(10_000)), 'ok');
-  assert.equal(await verdict(q(10_001)), 'plafon adancime');
+  assert.equal(await verdict(q(100_000)), 'ok');
+  assert.equal(await verdict(q(100_001)), 'plafon adancime');
   assert.equal(await verdict(bmc(10_000)), 'ok');
   assert.equal(await verdict(bmc(10_001)), 'plafon adancime');
   // Închise, nivelurile nu se adună.

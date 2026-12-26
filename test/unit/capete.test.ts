@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { grupeazaCapete } from '../../src/io/capete.ts';
+import { BUGET_CAPETE, grupeazaCapete } from '../../src/io/capete.ts';
 import type { Punct } from '../../src/geom/contur.ts';
 
 function toatePerechile(pct: readonly Punct[], chei: readonly string[], tol: number): string[] {
@@ -71,13 +71,12 @@ test('o bucată deja în grup se sare și când cutia ei e aproape, dar niciun c
   assert.ok(citiri <= 10 * n, String(citiri));
 });
 
-test('aranjamentul care cere toate perechile: peste buget, fără grupuri, fără să țină zeci de secunde', () => {
+test('aranjamentul care cere toate perechile: peste buget, fără grupuri, fără să judece peste buget', () => {
   // Grămada din colțurile unei bucăți și una aproape de cutia ei, dar de niciun capăt: fiecare din a doua o parcurge pe prima.
   const N = 20_000, h = 0.005;
   const pct = (j: number): Punct => (j < N ? { x: 0, y: 0 } : j === N ? { x: h - 1e-6, y: h - 1e-6 } : { x: h + 0.0069, y: -0.0069 });
-  const t = performance.now();
-  assert.equal(grupeazaCapete(2 * N + 1, pct, 0.01, () => ''), null);
-  // Liber, ține ~0,3 s; sub încărcare a ajuns la 2,8 s. Cu bugetul de 100 de ori mai mare (otrava C09) ar ține peste un
-  // minut, deci pragul de 10 s le desparte fără să cadă pe un runner lent.
-  assert.ok(performance.now() - t < 10_000);
+  let citiri = 0;
+  assert.equal(grupeazaCapete(2 * N + 1, (j) => { citiri++; return pct(j); }, 0.01, () => ''), null);
+  // Fiecare distanță judecată citește un capăt: oprirea la buget se numără, nu se cronometrează.
+  assert.ok(citiri <= BUGET_CAPETE.baza + (BUGET_CAPETE.peCapat + 2) * (2 * N + 1), String(citiri));
 });

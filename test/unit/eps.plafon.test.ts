@@ -79,3 +79,12 @@ test('gsave copiază calea curentă: copiile au greutatea lor în plafon', () =>
   assert.equal(verdict(copii(5)), 'ok');
   assert.equal(verdict(copii(20)), PEST);
 });
+
+test('gsave: vârfurile copiate cântăresc și ele', () => {
+  // 100 000 de vârfuri copiate de 4 ori = 400 000 de operații; restul bugetului, umplut până aproape de prag.
+  const corp = (umplutura: number): string =>
+    `/a { 1000000 array pop } def /b { 1000 array pop } def ${repeta('a', 19)}${repeta('b', umplutura)}`
+    + `0 0 moveto ${repeta('1 1 lineto 0 0 lineto', 50_000)}${repeta('gsave', 4)}newpath ${PATRAT}`;
+  assert.equal(verdict(corp(400)), 'ok');
+  assert.equal(verdict(corp(700)), PEST);
+});

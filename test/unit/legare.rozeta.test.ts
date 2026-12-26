@@ -1,6 +1,6 @@
 /**
  * Legarea capetelor la import pe mulți capete în același loc (felia 3.Bx, auditul din 21.12, felia 8): o rozetă de 20 000 de
- * linii din același punct ținea 5 s (DXF) și 4 s (SVG / PDF), pătratic. Termenul e larg (de ~10 ori peste timpul de după).
+ * linii din același punct ținea 5 s (DXF) și 4 s (SVG / PDF), pătratic. Cât de puțin lucrează gruparea se numără în `capete.test.ts`, nu pe ceas.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,37 +14,24 @@ const spita = (i: number): readonly [number, number] => [100 * Math.cos((2 * Mat
 /** Capătul din centru, mișcat cu o zecime de rezoluție (capete apropiate, nu egale). */
 const tremur = (i: number): number => ((i * 7919) % 13) * 1e-4;
 
-function cronometru(f: () => void): number {
-  const t = performance.now();
-  f();
-  return performance.now() - t;
-}
-
-test('DXF: rozeta de 20 000 de linii se citește în sub 3 s, toate rămase nelegate (T în centru)', () => {
+test('DXF: rozeta de 20 000 de linii se citește, toate rămase nelegate (T în centru)', () => {
   let e = '';
   for (let i = 0; i < N; i++) e += linie(tremur(i), tremur(i + 3), ...spita(i));
   const b = octeti(dxf({ antet: [['$INSUNITS', 70, 4]], entitati: e }));
-  let cai = 0;
-  const ms = cronometru(() => {
-    const r = citesteDxf(b);
-    if (!r.ok) assert.fail(r.cod);
-    cai = r.cai.length;
-  });
-  assert.equal(cai, N);
-  assert.ok(ms < 3000, `${ms.toFixed(0)} ms`);
+  const r = citesteDxf(b);
+  if (!r.ok) assert.fail(r.cod);
+  assert.equal(r.cai.length, N);
 });
 
-test('SVG / PDF: legarea capetelor la rozeta de 20 000 de linii, sub 2,5 s, un singur T', () => {
+test('SVG / PDF: legarea capetelor la rozeta de 20 000 de linii, un singur T', () => {
   const cai: CaleImport[] = [];
   for (let i = 0; i < N; i++) {
     const [x, y] = spita(i);
     cai.push({ inchis: false, varfuri: [{ p: { x: tremur(i), y: tremur(i + 3) }, s: { tip: 'L' } }, { p: { x, y }, s: { tip: 'L' } }] });
   }
-  let r: ReturnType<typeof leagaCapeteleImport> | undefined;
-  const ms = cronometru(() => { r = leagaCapeteleImport(cai); });
-  assert.equal(r!.t, 1);
-  assert.equal(r!.rezultate, 0);
-  assert.ok(ms < 2500, `${ms.toFixed(0)} ms`);
+  const r = leagaCapeteleImport(cai);
+  assert.equal(r.t, 1);
+  assert.equal(r.rezultate, 0);
 });
 
 /** Două grămezi de capete cu cutiile aproape, dar niciun capăt al uneia aproape de al alteia (peste bugetul judecății). */
@@ -58,13 +45,10 @@ test('DXF: capete peste buget: bucățile rămân nelegate, spus în avertisment
     e += linie(x, y, x + 3 * u, y + 3 * v);
   }
   const b = octeti(dxf({ antet: [['$INSUNITS', 70, 4]], entitati: e }));
-  let r: ReturnType<typeof citesteDxf> | undefined;
-  const ms = cronometru(() => { r = citesteDxf(b); });
-  if (!r!.ok) assert.fail(r!.cod);
-  assert.equal(r!.avertismente['legare-sarita'], 1);
-  assert.equal(r!.cai.length, 2 * N + 1);
-  // Doar o plasă: bugetul se probează în `capete.test.ts`; aici, citirea a 40 001 de linii pe o mașină încărcată.
-  assert.ok(ms < 15_000, `${ms.toFixed(0)} ms`);
+  const r = citesteDxf(b);
+  if (!r.ok) assert.fail(r.cod);
+  assert.equal(r.avertismente['legare-sarita'], 1);
+  assert.equal(r.cai.length, 2 * N + 1);
 });
 
 test('SVG / PDF: capete peste buget: aceleași căi, marcate ca nelegate', () => {

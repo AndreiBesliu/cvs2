@@ -42,15 +42,32 @@ export type Dict = Map<string, Val>;
 export type Val = null | boolean | number | Uint8Array | Nume | Ref | Flux | Val[] | Dict;
 
 export class PdfStricat extends Error {}
-export class PdfPestePlafon extends Error {}
+export class PdfPestePlafon extends Error {
+  /** `decodare`: bugetul fișierului; `structura`: ceva ce un fișier real nu face (operanzi, tablou, filtre, jeton). */
+  readonly detaliu: 'decodare' | 'structura';
+  constructor(mesaj: string, detaliu: 'decodare' | 'structura' = 'decodare') {
+    super(mesaj);
+    this.detaliu = detaliu;
+  }
+}
 
 /** Octeții decodați: pe un flux și pe tot fișierul (o bombă de compresie se oprește aici). */
 export const PLAFON_DECODARE = { flux: 128 * 1024 * 1024, total: 512 * 1024 * 1024 } as const;
+
 /**
- * Lucrul interpretării, în octeți ai totalului (felia 3.Bx-3): un operator și un `Do` costă și când n-au ce decoda (o formă
- * goală desenată de milioane de ori). Un desen obișnuit are cel mult câteva milioane de operatori (plafonul vârfurilor).
+ * Regula (ADR 0157, felia 3.Bx-4): orice lucru pe care parserul îl face sau îl ține costă în același buget, în octeți ai
+ * totalului. `jeton` se plătește la fiecare jeton citit (plus câte unul pentru fiecare octet parcurs până la capătul lui),
+ * `element` la fiecare element pus într-un tablou sau dicționar ținut, `obiect` la fiecare obiect parsat, `treapta` la
+ * fiecare filtru aplicat (și fiecare flux decodat, chiar gol), `subcale` la fiecare subcale a unei pagini, `do` la fiecare Do.
  */
-export const COST_PDF = { operator: 16, do: 512 } as const;
+export const COST_PDF = { jeton: 16, element: 64, obiect: 256, treapta: 4096, subcale: 64, do: 1500 } as const;
+
+/** Ce un fișier real nu face: un jeton, operanzii unui operator, elementele unui tablou / dicționar, lanțul de filtre. */
+export const PLAFON_STRUCTURA = { jeton: 1 << 20, operanzi: 10_000, elemente: 100_000, filtre: 8 } as const;
+
+/** Cine plătește lucrul lexerului: documentul (în bugetul lui). */
+export type Buget = { consuma(unitati: number): void };
+
 /** Lanțul de secțiuni xref (/Prev) și lanțul de referințe către referințe. */
 const SECTIUNI_MAXIME = 1024;
 
@@ -69,9 +86,11 @@ const hex = (c: number): number => (c >= 48 && c <= 57 ? c - 48 : c >= 65 && c <
 export class Lexer {
   readonly b: Uint8Array;
   pos: number;
-  constructor(b: Uint8Array, pos = 0) {
+  readonly buget: Buget | null;
+  constructor(b: Uint8Array, pos = 0, buget: Buget | null = null) {
     this.b = b;
     this.pos = pos;
+    this.buget = buget;
   }
 
   /** Spațiile albe și comentariile. */
@@ -87,8 +106,15 @@ export class Lexer {
     }
   }
 
-  /** Jetonul următor, sau null la sfârșit. */
+  /** Jetonul următor, sau null la sfârșit. Plătește jetonul și octeții parcurși (albul, comentariile, el însuși). */
   jeton(): Jeton {
+    const de = this.pos;
+    const t = this.citeste();
+    this.buget?.consuma(COST_PDF.jeton + this.pos - de);
+    return t;
+  }
+
+  private citeste(): Jeton {
     this.sareAlb();
     const b = this.b;
     if (this.pos >= b.length) return null;
@@ -108,11 +134,21 @@ export class Lexer {
     }
     if (c === 0x28) return this.sirLiteral();
     if (c === 0x2f) return this.nume();
-    if (c === 0x29) { this.pos++; return this.jeton(); }
+    if (c === 0x29) { this.pos++; return this.citeste(); }
     if ((c >= 48 && c <= 57) || c === 0x2b || c === 0x2d || c === 0x2e) return this.numar();
     const start = this.pos;
     while (this.pos < b.length && !ALB[b[this.pos] as number] && !DELIM[b[this.pos] as number]) this.pos++;
-    return new Cuvant(latin1(b.subarray(start, this.pos)));
+    return this.cuvant(start);
+  }
+
+  /** Un jeton de la `start` până aici: peste plafonul unui jeton, refuz înainte de a-l face text. */
+  private bucata(start: number): Uint8Array {
+    if (this.pos - start > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');
+    return this.b.subarray(start, this.pos);
+  }
+
+  private cuvant(start: number): Cuvant {
+    return new Cuvant(latin1(this.bucata(start)));
   }
 
   private numar(): number | Cuvant {
@@ -137,87 +173,112 @@ export class Lexer {
     if (n === 0 || (n === 1 && punct)) {
       // Nu era un număr: un cuvânt care începe cu un semn sau cu punct.
       while (this.pos < b.length && !ALB[b[this.pos] as number] && !DELIM[b[this.pos] as number]) this.pos++;
-      return new Cuvant(latin1(b.subarray(start, this.pos)));
+      return this.cuvant(start);
     }
-    const v = Number(latin1(b.subarray(cifre, this.pos)));
+    const v = Number(latin1(this.bucata(cifre)));
     return negativ ? -v : v;
   }
 
   private nume(): Nume {
     const b = this.b;
     this.pos++;
-    const octeti: number[] = [];
+    const start = this.pos;
+    let scapat = false, ascii = true;
     while (this.pos < b.length && !ALB[b[this.pos] as number] && !DELIM[b[this.pos] as number]) {
       const c = b[this.pos] as number;
-      if (c === 0x23 && hex(b[this.pos + 1] ?? 0) >= 0 && hex(b[this.pos + 2] ?? 0) >= 0) {
-        octeti.push(hex(b[this.pos + 1] as number) * 16 + hex(b[this.pos + 2] as number));
-        this.pos += 3;
-      } else {
-        octeti.push(c);
-        this.pos++;
-      }
+      if (c === 0x23) scapat = true;
+      else if (c > 0x7f) ascii = false;
+      this.pos++;
     }
-    return new Nume(utf8SauLatin1(Uint8Array.from(octeti)));
+    const brut = this.bucata(start);
+    if (!scapat) return new Nume(ascii ? latin1(brut) : utf8SauLatin1(brut));
+    const out = new Iesire(PLAFON_STRUCTURA.jeton, 'structura');
+    for (let p = 0; p < brut.length; p++) {
+      const c = brut[p] as number;
+      if (c === 0x23 && hex(brut[p + 1] ?? 0) >= 0 && hex(brut[p + 2] ?? 0) >= 0) {
+        out.pune(hex(brut[p + 1] as number) * 16 + hex(brut[p + 2] as number));
+        p += 2;
+      } else out.pune(c);
+    }
+    return new Nume(utf8SauLatin1(out.octeti()));
   }
 
   private sirLiteral(): Uint8Array {
     const b = this.b;
     this.pos++;
-    const out: number[] = [];
+    // Cel mai des, un șir simplu (fără paranteze, `\` sau CR): copiat dintr-o dată.
+    let z = this.pos;
+    while (z < b.length && b[z] !== 0x29 && b[z] !== 0x28 && b[z] !== 0x5c && b[z] !== 13) z++;
+    if (z >= b.length || b[z] === 0x29) {
+      if (z - this.pos > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');
+      const sir = z === this.pos ? GOL : b.slice(this.pos, z);
+      this.pos = Math.min(b.length, z + 1);
+      return sir;
+    }
+    const out = new Iesire(PLAFON_STRUCTURA.jeton, 'structura');
     let adancime = 1;
     while (this.pos < b.length) {
       const c = b[this.pos++] as number;
-      if (c === 0x28) { adancime++; out.push(c); continue; }
+      if (c === 0x28) { adancime++; out.pune(c); continue; }
       if (c === 0x29) {
         if (--adancime === 0) break;
-        out.push(c);
+        out.pune(c);
         continue;
       }
       if (c === 0x5c) {
         const e = b[this.pos++];
         if (e === undefined) break;
-        const simple: Readonly<Record<number, number>> = { 0x6e: 10, 0x72: 13, 0x74: 9, 0x62: 8, 0x66: 12, 0x28: 0x28, 0x29: 0x29, 0x5c: 0x5c };
-        if (simple[e] !== undefined) out.push(simple[e] as number);
+        const simplu = SCAPARI[e];
+        if (simplu !== undefined) out.pune(simplu);
         else if (e >= 0x30 && e <= 0x37) {
           let v = e - 0x30;
           for (let k = 0; k < 2 && (b[this.pos] ?? 0) >= 0x30 && (b[this.pos] ?? 0) <= 0x37; k++) v = v * 8 + ((b[this.pos++] as number) - 0x30);
-          out.push(v & 0xff);
+          out.pune(v & 0xff);
         } else if (e === 13) {
           if (b[this.pos] === 10) this.pos++;
-        } else if (e !== 10) out.push(e);
+        } else if (e !== 10) out.pune(e);
         continue;
       }
       if (c === 13) {
         // Capătul de rând din șir e LF, oricum ar fi scris.
         if (b[this.pos] === 10) this.pos++;
-        out.push(10);
+        out.pune(10);
         continue;
       }
-      out.push(c);
+      out.pune(c);
     }
-    return Uint8Array.from(out);
+    return out.octeti().slice();
   }
 
   private sirHex(): Uint8Array {
     const b = this.b;
     this.pos++;
-    const out: number[] = [];
-    let jum = -1;
-    while (this.pos < b.length) {
-      const c = b[this.pos++] as number;
-      if (c === 0x3e) break;
-      const h = hex(c);
+    // Întâi numărat (cifrele până la `>`), apoi scris într-un tampon de exact atât.
+    let z = this.pos, cifre = 0;
+    for (; z < b.length && b[z] !== 0x3e; z++) if (hex(b[z] as number) >= 0) cifre++;
+    const n = (cifre + 1) >> 1;
+    if (n > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');
+    const out = n === 0 ? GOL : new Uint8Array(n);
+    let k = 0, jum = -1;
+    for (let p = this.pos; p < z; p++) {
+      const h = hex(b[p] as number);
       if (h < 0) continue;
       if (jum < 0) jum = h;
       else {
-        out.push(jum * 16 + h);
+        out[k++] = jum * 16 + h;
         jum = -1;
       }
     }
-    if (jum >= 0) out.push(jum * 16);
-    return Uint8Array.from(out);
+    if (jum >= 0) out[k] = jum * 16;
+    this.pos = Math.min(b.length, z + 1);
+    return out;
   }
 }
+
+/** Șirul gol, unul pentru toate (nimeni nu scrie în valori). */
+const GOL = new Uint8Array(0);
+
+const SCAPARI: Readonly<Record<number, number>> = { 0x6e: 10, 0x72: 13, 0x74: 9, 0x62: 8, 0x66: 12, 0x28: 0x28, 0x29: 0x29, 0x5c: 0x5c };
 
 /** Octeții ca text latin1 (unul la unul: indicii rămân aceiași). */
 export function latin1(b: Uint8Array): string {
@@ -226,9 +287,11 @@ export function latin1(b: Uint8Array): string {
   return s;
 }
 
+const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true });
+
 function utf8SauLatin1(b: Uint8Array): string {
   try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(b);
+    return UTF8_STRICT.decode(b);
   } catch {
     return latin1(b);
   }
@@ -261,6 +324,12 @@ export class Cititor {
     return this.coada.length > 0 ? (this.coada.shift() as Jeton) : this.lex.jeton();
   }
 
+  /** Încă un element într-un tablou sau dicționar care are deja `cate`: plătit, sub plafon. */
+  private tine(cate: number): void {
+    if (cate >= PLAFON_STRUCTURA.elemente) throw new PdfPestePlafon('un tablou sau un dicționar prea mare', 'structura');
+    this.lex.buget?.consuma(COST_PDF.element);
+  }
+
   private priveste(k: number): Jeton {
     while (this.coada.length <= k) this.coada.push(this.lex.jeton());
     return this.coada[k] as Jeton;
@@ -286,6 +355,7 @@ export class Cititor {
         if (u === ']' || u === null) break;
         const v = this.valoare(u, adancime + 1);
         if (v instanceof Cuvant || typeof v === 'string') continue;
+        this.tine(a.length);
         a.push(v);
       }
       return a;
@@ -300,6 +370,7 @@ export class Cititor {
         if (u === '>>' || u === null) break;
         const v = this.valoare(u, adancime + 1);
         if (v instanceof Cuvant || typeof v === 'string') continue;
+        this.tine(d.size);
         d.set(k.v, v);
       }
       return d;
@@ -352,14 +423,25 @@ export class DocumentPdf {
   private cache = new Map<number, Val>();
   private fluxuriObiecte = new Map<number, Promise<Map<number, Val>>>();
   private decodati = 0;
+  /** După reconstruire, pozițiile „N G obj”, în ordine: o valoare nu se citește peste următorul obiect (felia 3.Bx-4). */
+  private limite: number[] = [];
+  /** Pozițiile „endstream” din tot fișierul, căutate o singură dată (la prima nevoie). */
+  private sfarsituri: number[] | null = null;
   /** Trailerul (cel mai nou; cheile lipsă, din cele vechi). */
   trailer: Dict = new Map();
   /** Tabelul xref s-a reconstruit din „N G obj” (offseturi greșite, sau xref-ul lipsă). */
   reconstruit = false;
-  /** Fluxuri care nu s-au putut decoda întregi (Flate trunchiat; ce a ieșit s-a păstrat), fiecare o dată, oricât ar fi decodat. */
+  /**
+   * Fluxuri care nu s-au putut decoda, deloc sau întregi (Flate trunchiat; ce a ieșit s-a păstrat), fiecare o dată, oricât
+   * ar fi decodat.
+   */
   private readonly stricate = new Set<Flux>();
   get fluxuriStricate(): number {
     return this.stricate.size;
+  }
+
+  marcheazaStricat(f: Flux): void {
+    this.stricate.add(f);
   }
 
   readonly b: Uint8Array;
@@ -389,13 +471,13 @@ export class DocumentPdf {
     const b = this.b;
     const i = cauta(b, STARTXREF, b.length - 1, true);
     if (i < 0) throw new PdfStricat('lipsește startxref');
-    const lex = new Lexer(b, i + STARTXREF.length);
+    const lex = new Lexer(b, i + STARTXREF.length, this);
     let pos = lex.jeton();
     const vazute = new Set<number>();
     while (typeof pos === 'number' && Number.isInteger(pos) && pos >= 0 && pos < b.length && !vazute.has(pos)) {
       if (vazute.size >= SECTIUNI_MAXIME) throw new PdfStricat('prea multe secțiuni xref');
       vazute.add(pos);
-      const c = new Cititor(new Lexer(b, pos));
+      const c = new Cititor(new Lexer(b, pos, this));
       const t = c.jeton();
       let trailer: Dict;
       if (t instanceof Cuvant && t.v === 'xref') {
@@ -415,6 +497,7 @@ export class DocumentPdf {
   }
 
   private pune(n: number, e: Intrare): void {
+    this.consuma(COST_PDF.element);
     if (!this.intrari.has(n)) this.intrari.set(n, e);
   }
 
@@ -450,6 +533,7 @@ export class DocumentPdf {
     const idx = d.get('Index');
     const sub = Array.isArray(idx) && idx.length >= 2 ? idx.map((x) => numar(x, 0)) : [0, numar(d.get('Size'), 0)];
     const lat = w1 + w2 + w3;
+    if (lat === 0) throw new PdfStricat('/W invalid');
     let p = 0;
     const camp = (n: number): number => {
       let v = 0;
@@ -481,23 +565,32 @@ export class DocumentPdf {
     this.fluxuriObiecte = new Map();
     const b = this.b;
     const text = latin1(b);
-    const re = /(\d+)[\0\t\n\f\r ]+(\d+)[\0\t\n\f\r ]+obj\b/g;
+    // Cifrele și albul au margini: fără ele, un șir lung de cifre ar face căutarea pătratică.
+    const re = /(\d{1,20})[\0\t\n\f\r ]{1,32}(\d{1,10})[\0\t\n\f\r ]{1,32}obj\b/g;
     const pozitii = new Map<number, { pos: number; g: number }>();
+    const limite: number[] = [];
     for (let m = re.exec(text); m; m = re.exec(text)) {
       const pre = m.index > 0 ? (b[m.index - 1] as number) : 32;
       if (!ALB[pre] && !DELIM[pre]) continue;
+      this.consuma(COST_PDF.obiect);
+      limite.push(m.index);
       pozitii.set(Number(m[1]), { pos: m.index, g: Number(m[2]) });
     }
+    this.limite = limite;
     for (const [n, x] of pozitii) this.intrari.set(n, { tip: 1, pos: x.pos, g: x.g });
     this.trailer = new Map();
-    const tr = /trailer[\0\t\n\f\r ]*<</g;
+    const trailere = [...text.matchAll(/trailer[\0\t\n\f\r ]{0,32}<</g)].map((m) => m.index);
     let ultim: Dict | null = null;
-    for (let m = tr.exec(text); m; m = tr.exec(text)) {
+    for (let k = 0; k < trailere.length; k++) {
       try {
-        const c = new Cititor(new Lexer(b, m.index + 7));
+        // Un trailer se citește doar până la următorul.
+        const c = new Cititor(new Lexer(b.subarray(0, trailere[k + 1] ?? b.length), (trailere[k] as number) + 7, this));
         const v = c.valoare();
         if (esteDict(v as Val) && (v as Dict).has('Root')) ultim = v as Dict;
-      } catch { /* un trailer stricat: următorul */ }
+      } catch (e) {
+        // Un trailer stricat: următorul.
+        if (e instanceof PdfPestePlafon) throw e;
+      }
     }
     const fluxuriObiecte: number[] = [];
     let catalog: Ref | null = null;
@@ -529,7 +622,9 @@ export class DocumentPdf {
 
   /** Obiectul indirect de la `pos`: „N G obj valoare [stream … endstream] endobj”, sau null dacă nu e acolo. */
   obiectLa(pos: number): { readonly n: number; readonly g: number; readonly val: Val } | null {
-    const c = new Cititor(new Lexer(this.b, pos));
+    this.consuma(COST_PDF.obiect);
+    const limita = this.reconstruit ? this.limite[primulPeste(this.limite, pos)] : undefined;
+    const c = new Cititor(new Lexer(limita === undefined ? this.b : this.b.subarray(0, limita), pos, this));
     const n = c.jeton(), g = c.jeton(), o = c.jeton();
     if (typeof n !== 'number' || typeof g !== 'number' || !(o instanceof Cuvant) || o.v !== 'obj') return null;
     const v = c.valoare();
@@ -561,16 +656,26 @@ export class DocumentPdf {
       }
     }
     if (lungime >= 0 && start + lungime <= b.length) {
-      const lex = new Lexer(b, start + lungime);
-      const t = lex.jeton();
-      if (t instanceof Cuvant && t.v === 'endstream') return new Flux(d, b.subarray(start, start + lungime));
+      // „endstream” la capătul lungimii, cu cel mult 32 de octeți albi între ele.
+      let p = start + lungime;
+      for (let k = 0; k < 32 && p < b.length && ALB[b[p] as number]; k++) p++;
+      if (ENDSTREAM.every((c, k) => b[p + k] === c)) return new Flux(d, b.subarray(start, start + lungime));
     }
-    const sf = cauta(b, ENDSTREAM, start);
+    const sf = this.sfarsitDupa(start);
     if (sf < 0) return new Flux(d, b.subarray(start));
     let fin = sf;
     if (b[fin - 1] === 10) fin--;
     if (b[fin - 1] === 13) fin--;
     return new Flux(d, b.subarray(start, Math.max(start, fin)));
+  }
+
+  /** Primul „endstream” de la `de` încolo, sau −1. */
+  private sfarsitDupa(de: number): number {
+    if (!this.sfarsituri) {
+      this.sfarsituri = [];
+      for (let i = cauta(this.b, ENDSTREAM, 0); i >= 0; i = cauta(this.b, ENDSTREAM, i + 1)) this.sfarsituri.push(i);
+    }
+    return this.sfarsituri[primulPeste(this.sfarsituri, de - 1)] ?? -1;
   }
 
   /** Obiectul numărul `n` (generația cea mai nouă), sau null dacă lipsește. */
@@ -613,9 +718,9 @@ export class DocumentPdf {
         if (!e || e.tip !== 1) throw new PdfStricat(`fluxul de obiecte ${n} lipsește`);
         const o = this.obiectLa(e.pos);
         if (!o || !(o.val instanceof Flux)) throw new PdfStricat(`fluxul de obiecte ${n} nu e un flux`);
-        const date = pentruPastrat(await this.decodeaza(o.val), o.val.date);
+        const date = await this.decodeaza(o.val);
         const cate = numar(o.val.dict.get('N'), 0), prim = numar(o.val.dict.get('First'), 0);
-        const c = new Cititor(new Lexer(date), false);
+        const c = new Cititor(new Lexer(date, 0, this), false);
         const antet: Array<[number, number]> = [];
         for (let k = 0; k < cate; k++) {
           const nr = c.jeton(), off = c.jeton();
@@ -623,13 +728,23 @@ export class DocumentPdf {
           antet.push([nr, off]);
         }
         const rez = new Map<number, Val>();
+        // Fiecare offset se citește o singură dată, oricâte intrări îl arată (null: nimic de citit acolo).
+        const citite = new Map<number, { readonly v: Val } | null>();
         for (const [nr, off] of antet) {
-          try {
-            const v = new Cititor(new Lexer(date, prim + off)).valoare();
-            if (!(v instanceof Cuvant) && typeof v !== 'string') rez.set(nr, v);
-          } catch (err) {
-            if (!(err instanceof PdfStricat)) throw err;
+          this.consuma(COST_PDF.element);
+          let x = citite.get(off);
+          if (x === undefined) {
+            this.consuma(COST_PDF.obiect);
+            x = null;
+            try {
+              const v = new Cititor(new Lexer(date, prim + off, this)).valoare();
+              if (!(v instanceof Cuvant) && typeof v !== 'string') x = { v };
+            } catch (err) {
+              if (!(err instanceof PdfStricat)) throw err;
+            }
+            citite.set(off, x);
           }
+          if (x) rez.set(nr, x.v);
         }
         return rez;
       })();
@@ -662,6 +777,7 @@ export class DocumentPdf {
     const fil = await this.rezolva(f.dict.get('Filter') ?? f.dict.get('F'));
     const par = await this.rezolva(f.dict.get('DecodeParms') ?? f.dict.get('DP'));
     const filtre = Array.isArray(fil) ? fil : fil === null ? [] : [fil];
+    if (filtre.length > PLAFON_STRUCTURA.filtre) throw new PdfPestePlafon('un lanț de filtre prea lung', 'structura');
     const parametri = Array.isArray(par) ? par : [par];
     let codec: string | null = null, dpCodec: Dict = new Map<string, Val>();
     let trepte = 0;
@@ -695,10 +811,10 @@ export class DocumentPdf {
       if (date.length > PLAFON_DECODARE.flux) throw new PdfPestePlafon('un flux decodat trece de plafon');
       // Fiecare treaptă costă, și cele de dinaintea ultimei (un filtru de după poate arunca tot ce a primit).
       trepte++;
-      this.consuma(date.length);
+      this.consuma(COST_PDF.treapta + date.length);
     }
-    if (trepte === 0) this.consuma(date.length);
-    return { date, codec, parametri: dpCodec };
+    if (trepte === 0) this.consuma(COST_PDF.treapta + date.length);
+    return { date: pentruPastrat(date, f.date), codec, parametri: dpCodec };
   }
 }
 
@@ -709,6 +825,17 @@ const CODECURI_IMAGINE: Readonly<Record<string, string>> = {
 };
 
 /* ── Filtrele, pure ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/** Primul indice cu `v[i] > x` într-o listă crescătoare. */
+function primulPeste(v: readonly number[], x: number): number {
+  let a = 0, z = v.length;
+  while (a < z) {
+    const m = (a + z) >> 1;
+    if ((v[m] as number) > x) z = m;
+    else a = m + 1;
+  }
+  return a;
+}
 
 function lipeste(bucati: readonly Uint8Array[], total: number): Uint8Array {
   const out = new Uint8Array(total);
@@ -813,17 +940,20 @@ export function predictor(date: Uint8Array, dp: Dict): Uint8Array {
  * fiecărei scrieri (felia 3.Bx: un flux de câțiva KB producea gigaocteți înainte ca plafonul să fie privit).
  */
 class Iesire {
-  b = new Uint8Array(4096);
+  // Pornește mică: se face una și pentru o treaptă goală sau pentru un șir de doi octeți.
+  b = new Uint8Array(64);
   private n = 0;
   private readonly plafon: number;
-  constructor(plafon: number) {
+  private readonly detaliu: 'decodare' | 'structura';
+  constructor(plafon: number, detaliu: 'decodare' | 'structura' = 'decodare') {
     this.plafon = plafon;
+    this.detaliu = detaliu;
   }
 
   /** Loc pentru `k` octeți; întoarce poziția lor. */
   loc(k: number): number {
     const start = this.n;
-    if (start + k > this.plafon) throw new PdfPestePlafon('un flux decodat trece de plafon');
+    if (start + k > this.plafon) throw new PdfPestePlafon('peste plafon', this.detaliu);
     if (start + k > this.b.length) {
       const nou = new Uint8Array(Math.max(start + k, Math.min(this.plafon, 2 * this.b.length)));
       nou.set(this.b.subarray(0, start));

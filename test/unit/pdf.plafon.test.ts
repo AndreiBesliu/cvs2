@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citestePdf } from '../../src/io/pdf.ts';
-import { ascii85, asciiHex, DocumentPdf, lzw, pentruPastrat, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
+import { ascii85, asciiHex, DocumentPdf, Flux, lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
 import { flux, pagina, pdf } from './ajutor-pdf.ts';
 import { deflateSync } from 'node:zlib';
 import { varfMemorie } from './ajutor-bombe.ts';
@@ -138,17 +138,18 @@ test('ASCIIHex și ASCII85 scriu direct în ieșirea cu plafon: peste el se refu
   assert.ok(mb < 100, `${mb} MB`);
 });
 
-test('ce se ține din decodări nu duce după el bufferul de lucru întreg', () => {
-  const sursa = Uint8Array.from([0, 7, 128]);
-  const date = runLength(sursa);
-  assert.equal(date.length, 1);
-  assert.ok(date.buffer.byteLength >= 4096);
-  const tinut = pentruPastrat(date, sursa);
-  assert.deepEqual(tinut, date);
-  assert.equal(tinut.buffer.byteLength, 1);
-  // Un flux fără filtre e o bucată din fișier, care trăiește oricum: nu se mai copiază.
-  const bucata = sursa.subarray(1, 2);
-  assert.equal(pentruPastrat(bucata, bucata), bucata);
+test('octeții decodați pleacă fără bufferul de lucru al filtrului', async () => {
+  // LZW: ieșirea crește dublându-se, deci ar rămâne cu un buffer până la de două ori mai mare.
+  const b = lzwBomba(3);
+  const doc = await DocumentPdf.deschide(pdf(['<< /Type /Catalog >>', flux('/Filter /LZWDecode', b), flux('', 'abc')]));
+  const f = await doc.obiect(2);
+  assert.ok(f instanceof Flux);
+  const date = await doc.decodeaza(f);
+  assert.equal(date.buffer.byteLength, date.length);
+  // Un flux fără filtre e o bucată din fișier, care trăiește oricum: nu se copiază.
+  const g = await doc.obiect(3);
+  assert.ok(g instanceof Flux);
+  assert.equal((await doc.decodeaza(g)).buffer, g.date.buffer);
 });
 
 test('o formă stricată se numără o dată, oricât e desenată', async () => {

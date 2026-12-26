@@ -13,7 +13,7 @@ import { PLAFON } from '../model/document.ts';
 import { incheieSubcalea, normalizeazaForma, preaDeparte, type CaleCitita } from './caleImport.ts';
 import { CODURI_AVERTISMENT_PDF, PAGINI_MAXIME, type AvertismentePdf, type CodAvertismentPdf, type CodRefuzPdf } from './pdfCoduri.ts';
 import {
-  Cititor, COST_PDF, Cuvant, DocumentPdf, esteDict, Flux, Lexer, latin1, Nume, numar, numeDin, pentruPastrat, PdfPestePlafon, PdfStricat, PLAFON_DECODARE, Ref, textPdf,
+  Cititor, COST_PDF, Cuvant, DocumentPdf, esteDict, Flux, Lexer, latin1, Nume, numar, numeDin, PdfPestePlafon, PdfStricat, PLAFON_DECODARE, PLAFON_STRUCTURA, Ref, textPdf,
   type Dict, type Jeton, type Val,
 } from './pdfObiecte.ts';
 import { PLAFON_IMPORT } from './svgCoduri.ts';
@@ -97,6 +97,8 @@ async function pagini(doc: DocumentPdf, catalog: Dict): Promise<Pagina[]> {
       cropBox: mostenit('CropBox', x.cropBox), rotire: mostenit('Rotate', x.rotire),
     };
     const kids = await doc.rezolva(d.get('Kids'));
+    // Aceeași listă de copii poate fi a multor noduri: punerea lor pe stivă se plătește.
+    doc.consuma(COST_PDF.obiect + (Array.isArray(kids) ? COST_PDF.element * kids.length : 0));
     if (numeDin(d.get('Type')) === 'Pages' || (Array.isArray(kids) && numeDin(d.get('Type')) !== 'Page')) {
       if (!Array.isArray(kids)) continue;
       for (let k = kids.length - 1; k >= 0; k--) stiva.push({ ...nod, ref: kids[k] ?? null });
@@ -143,13 +145,17 @@ function hartaPaginii(p: Pagina): { readonly m: Matrice; readonly latime: number
 
 /* ── Straturile (Optional Content) ─────────────────────────────────────────────────────────────────────────────────── */
 
-type Straturi = { readonly oprite: ReadonlySet<number>; readonly nume: ReadonlyMap<number, string> };
+type Straturi = {
+  readonly oprite: ReadonlySet<number>;
+  readonly nume: ReadonlyMap<number, string>;
+  readonly judecate: Map<Dict, Vizibilitate>;
+};
 
 /** Straturile oprite în configurația implicită (/OCProperties /D: /BaseState, /ON, /OFF) și numele fiecăruia. */
 async function straturi(doc: DocumentPdf, catalog: Dict): Promise<Straturi> {
-  const oprite = new Set<number>(), nume = new Map<number, string>();
+  const oprite = new Set<number>(), nume = new Map<number, string>(), judecate = new Map<Dict, Vizibilitate>();
   const p = await doc.rezolva(catalog.get('OCProperties'));
-  if (!esteDict(p)) return { oprite, nume };
+  if (!esteDict(p)) return { oprite, nume, judecate };
   const toate = await doc.rezolva(p.get('OCGs'));
   const refuri = Array.isArray(toate) ? toate.filter((x): x is Ref => x instanceof Ref) : [];
   for (const r of refuri) {
@@ -157,31 +163,38 @@ async function straturi(doc: DocumentPdf, catalog: Dict): Promise<Straturi> {
     if (esteDict(g)) nume.set(r.n, textPdf(g.get('Name') ?? null) ?? '');
   }
   const d = await doc.rezolva(p.get('D'));
-  if (!esteDict(d)) return { oprite, nume };
+  if (!esteDict(d)) return { oprite, nume, judecate };
   if (numeDin(d.get('BaseState')) === 'OFF') for (const r of refuri) oprite.add(r.n);
   const pornite = await doc.rezolva(d.get('ON'));
   if (Array.isArray(pornite)) for (const r of pornite) if (r instanceof Ref) oprite.delete(r.n);
   const opr = await doc.rezolva(d.get('OFF'));
   if (Array.isArray(opr)) for (const r of opr) if (r instanceof Ref) oprite.add(r.n);
-  return { oprite, nume };
+  return { oprite, nume, judecate };
 }
 
 /** Un grup sau un dicționar de apartenență (OCMD) e vizibil? Plus numele stratului lui (primul grup, la OCMD). */
-async function vizibilitate(doc: DocumentPdf, s: Straturi, v: Val): Promise<{ readonly vizibil: boolean; readonly strat: string | null }> {
-  if (!(v instanceof Ref)) {
-    const d = await doc.rezolva(v);
-    if (!esteDict(d)) return { vizibil: true, strat: null };
-    return ocmd(doc, s, d);
-  }
+async function vizibilitate(doc: DocumentPdf, s: Straturi, v: Val): Promise<Vizibilitate> {
   const d = await doc.rezolva(v);
-  if (esteDict(d) && numeDin(d.get('Type')) === 'OCMD') return ocmd(doc, s, d);
-  return { vizibil: !s.oprite.has(v.n), strat: s.nume.get(v.n) ?? (esteDict(d) ? textPdf(d.get('Name') ?? null) : null) };
+  if (v instanceof Ref && !(esteDict(d) && numeDin(d.get('Type')) === 'OCMD')) {
+    return { vizibil: !s.oprite.has(v.n), strat: s.nume.get(v.n) ?? (esteDict(d) ? textPdf(d.get('Name') ?? null) : null) };
+  }
+  if (!esteDict(d)) return { vizibil: true, strat: null };
+  // Un OCMD cu multe grupuri se judecă o singură dată, oricâte BDC îl cheamă (felia 3.Bx-4).
+  let x = s.judecate.get(d);
+  if (!x) {
+    x = await ocmd(doc, s, d);
+    s.judecate.set(d, x);
+  }
+  return x;
 }
+
+type Vizibilitate = { readonly vizibil: boolean; readonly strat: string | null };
 
 async function ocmd(doc: DocumentPdf, s: Straturi, d: Dict): Promise<{ readonly vizibil: boolean; readonly strat: string | null }> {
   if (numeDin(d.get('Type')) !== 'OCMD') return { vizibil: true, strat: textPdf(d.get('Name') ?? null) };
   const g = await doc.rezolva(d.get('OCGs'));
   const grupuri = (Array.isArray(g) ? g : [d.get('OCGs') ?? null]).filter((x): x is Ref => x instanceof Ref);
+  doc.consuma(COST_PDF.element * grupuri.length);
   if (grupuri.length === 0) return { vizibil: true, strat: null };
   const pornite = grupuri.map((r) => !s.oprite.has(r.n));
   const politica = numeDin(d.get('P')) ?? 'AnyOn';
@@ -223,8 +236,11 @@ type Lucru = {
  */
 type Marcat = { readonly vizibil: boolean; readonly strat: string | null };
 
-/** Câte niveluri de stare grafică (`q`) pe un flux, sau de conținut marcat pe pagină (felia 3.Bx-3). */
-const NIVELURI_MAXIME = 10_000;
+/**
+ * Câte niveluri de stare grafică (`q`) pe un flux și de conținut marcat pe pagină (felia 3.Bx-3). Memoria o țin costurile
+ * jetoanelor; plafonul lui `q` e larg, pentru fișierele care nu închid stările.
+ */
+const NIVELURI_MAXIME = { q: 100_000, marcat: 10_000 } as const;
 
 /** Peste un plafon al interpretării: vârfurile (`PLAFON_IMPORT.varfuriLucru`) sau nivelurile (`NIVELURI_MAXIME`). */
 class PestePlafon extends Error {
@@ -250,11 +266,11 @@ async function formaDecodata(w: Lucru, f: Flux): Promise<Uint8Array | null> {
   }
   let date: Uint8Array | null;
   try {
-    date = pentruPastrat(await w.doc.decodeaza(f), f.date);
+    date = await w.doc.decodeaza(f);
   } catch (e) {
     if (e instanceof PdfPestePlafon) throw e;
     date = null;
-    w.n['fluxuri-stricate']++;
+    w.doc.marcheazaStricat(f);
   }
   if (date === null || w.octetiTinuti + date.length <= FORME_TINUTE) {
     w.formeDecodate.set(f, date);
@@ -280,7 +296,7 @@ async function interpreteaza(
   const ascuns = (): boolean => marcat.length > 0 && !(marcat[marcat.length - 1] as Marcat).vizibil;
   const strat = (): string | null => marcat.length > 0 ? (marcat[marcat.length - 1] as Marcat).strat : null;
   const pune = (x: Marcat): void => {
-    if (marcat.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');
+    if (marcat.length >= NIVELURI_MAXIME.marcat) throw new PestePlafon('adancime');
     marcat.push({ vizibil: x.vizibil && !ascuns(), strat: x.strat ?? strat() });
   };
   let subcai: Subcale[] = [];
@@ -288,12 +304,19 @@ async function interpreteaza(
   let decupaj = false;
   let inText = false;
   const operanzi: Val[] = [];
-  const c = new Cititor(new Lexer(continut), false);
+  const c = new Cititor(new Lexer(continut, 0, doc), false);
   const nr = (k: number): number => numar(operanzi[operanzi.length - k], 0);
   const pct = (x: number, y: number): Punct => aplica(D, { x, y });
+  const subcale = (p: Punct): Subcale => {
+    doc.consuma(COST_PDF.subcale);
+    const s: Subcale = { start: p, cur: p, varfuri: [], desenate: 0, autor: false };
+    subcai.push(s);
+    return s;
+  };
+  // Un `m` după alt `m` (sau după `h`) îl înlocuiește (§8.5.2.1): o subcale fără segmente nu se adună.
   const muta = (p: Punct): void => {
-    curenta = { start: p, cur: p, varfuri: [], desenate: 0, autor: false };
-    subcai.push(curenta);
+    if (curenta && curenta.desenate === 0) subcai.pop();
+    curenta = subcale(p);
   };
   const segment = (s: Varf['s'], capat: Punct): void => {
     if (!curenta) muta(capat);
@@ -306,13 +329,10 @@ async function interpreteaza(
     if (++w.varfuri > PLAFON_IMPORT.varfuriLucru) throw new PestePlafon('varfuri');
   };
   const inchide = (): void => {
-    if (!curenta) return;
+    if (!curenta || curenta.desenate === 0) return;
     curenta.autor = true;
     // După h, punctul curent e startul: un segment nou pornește o subcale nouă de acolo.
-    const start = curenta.start;
-    curenta = null;
-    subcai.push({ start, cur: start, varfuri: [], desenate: 0, autor: false });
-    curenta = subcai[subcai.length - 1] as Subcale;
+    curenta = subcale(curenta.start);
   };
   const picteaza = (umplut: boolean, parImpar: boolean): void => {
     const toate = subcai.filter((s) => s.desenate > 0);
@@ -394,11 +414,13 @@ async function interpreteaza(
   for (let t: Jeton = c.jeton(); t !== null; t = c.jeton()) {
     if (!(t instanceof Cuvant)) {
       const v = c.valoare(t);
-      if (!(v instanceof Cuvant) && typeof v !== 'string') operanzi.push(v);
+      if (!(v instanceof Cuvant) && typeof v !== 'string') {
+        if (operanzi.length >= PLAFON_STRUCTURA.operanzi) throw new PdfPestePlafon('prea mulți operanzi', 'structura');
+        operanzi.push(v);
+      }
       continue;
     }
     const op = t.v;
-    doc.consuma(COST_PDF.operator);
     if (inText) {
       if (op === 'ET') inText = false;
       operanzi.length = 0;
@@ -406,7 +428,7 @@ async function interpreteaza(
     }
     switch (op) {
       case 'q':
-        if (stiva.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');
+        if (stiva.length >= NIVELURI_MAXIME.q) throw new PestePlafon('adancime');
         stiva.push(ctm);
         break;
       case 'Q': {
@@ -527,6 +549,8 @@ function sareImagineaInline(c: Cititor): void {
     const lungime = inaltime * Math.ceil((latime * bpc * culori) / 8);
     let p = lex.pos + lungime;
     while (p < b.length && alb(b[p])) p++;
+    // Albul sărit de la capătul datelor se plătește: altfel multe imagini l-ar parcurge fiecare.
+    if (p > lex.pos + lungime) lex.buget?.consuma(p - lex.pos - lungime);
     if (b[p] === 0x45 && b[p + 1] === 0x49 && alb(b[p + 2])) {
       lex.pos = p + 2;
       return;
@@ -557,19 +581,24 @@ async function continutPagina(doc: DocumentPdf, p: Pagina, n: Numaratoare): Prom
       bucati.push(await doc.decodeaza(f));
     } catch (e) {
       if (e instanceof PdfPestePlafon) throw e;
-      n['fluxuri-stricate']++;
+      doc.marcheazaStricat(f);
     }
   }
-  const total = bucati.reduce((s, x) => s + x.length + 1, 0);
-  const out = new Uint8Array(total);
+  // Un singur flux: chiar el. Mai multe: lipite, cu fiecare bucată lăsată din mână după copiere.
+  if (bucati.length === 1) return bucati[0] as Uint8Array;
+  const out = new Uint8Array(bucati.reduce((s, x) => s + x.length + 1, 0));
   let pos = 0;
-  for (const x of bucati) {
+  for (let k = 0; k < bucati.length; k++) {
+    const x = bucati[k] as Uint8Array;
+    bucati[k] = GOL;
     out.set(x, pos);
     pos += x.length;
     out[pos++] = 10;
   }
   return out;
 }
+
+const GOL = new Uint8Array(0);
 
 /** Pagina interpretată: documentul, formele și imaginile ei, harta și numerele paginii. */
 type PaginaCitita = {
@@ -589,7 +618,7 @@ async function paginaInterpretata(octeti: Uint8Array, optiuni: OptiuniPdf, n: Nu
   try {
     doc = await DocumentPdf.deschide(octeti);
   } catch (e) {
-    if (e instanceof PdfPestePlafon) return { ok: false, cod: 'plafon', detaliu: 'decodare' };
+    if (e instanceof PdfPestePlafon) return { ok: false, cod: 'plafon', detaliu: e.detaliu };
     // Un fișier criptat cu obiectele în fluxuri de obiecte nu se poate citi deloc: refuzul spune de ce.
     if (latin1(octeti).includes('/Encrypt')) return { ok: false, cod: 'criptat' };
     return { ok: false, cod: 'pdf', detaliu: e instanceof Error ? e.message : String(e) };
@@ -616,10 +645,10 @@ async function paginaInterpretata(octeti: Uint8Array, optiuni: OptiuniPdf, n: Nu
       throw e;
     }
     if (doc.reconstruit) n['xref-reconstruit'] = 1;
-    n['fluxuri-stricate'] += doc.fluxuriStricate;
+    n['fluxuri-stricate'] = doc.fluxuriStricate;
     return { ok: true, doc, w, harta, pagini: lista.length, pagina: nr, versiune };
   } catch (e) {
-    if (e instanceof PdfPestePlafon) return { ok: false, cod: 'plafon', detaliu: 'decodare', ...pag, avertismente: n };
+    if (e instanceof PdfPestePlafon) return { ok: false, cod: 'plafon', detaliu: e.detaliu, ...pag, avertismente: n };
     if (e instanceof PdfStricat) return { ok: false, cod: 'pdf', detaliu: e.message, ...pag, avertismente: n };
     throw e;
   }
@@ -863,7 +892,7 @@ export async function imagineaPaginiiPdf(octeti: Uint8Array, optiuni: OptiuniPdf
   try {
     f = await fisierImagine(p.doc, im.flux);
   } catch (e) {
-    if (e instanceof PdfPestePlafon) return { ok: false, cod: 'plafon', detaliu: 'decodare', ...pag };
+    if (e instanceof PdfPestePlafon) return { ok: false, cod: 'plafon', detaliu: e.detaliu, ...pag };
     if (e instanceof PdfStricat) return { ok: false, cod: 'stricat', detaliu: e.message, ...pag };
     throw e;
   }

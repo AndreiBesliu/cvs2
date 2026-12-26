@@ -417,19 +417,20 @@ test('codificările: UTF-8 de la R2007 (AC1021); pagina de cod a antetului înai
 
 /* ── Plafoanele ────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-test('plafoanele: departe de origine (peste 10 000 km) refuzat; o cale peste 50 000 de vârfuri sărită; o bombă de blocuri oprită repede', () => {
+test('plafoanele: departe de origine (peste 10 000 km) refuzat; o cale peste 50 000 de vârfuri sărită; o bombă de blocuri oprită', { timeout: 300_000 }, () => {
   assert.equal((citesteDxf(inMm(linie(0, 0, 2e10, 0))) as { cod: string }).cod, 'departe');
   // Calea prea mare e sărită înainte de legare (linia de alături nu se leagă de ea).
   const v = Array.from({ length: PLAFON.varfuriCale + 1 }, (_, i) => [i, i % 2] as const);
   const mare = ok(citesteDxf(inMm(lwpolilinie(v, false) + linie(0, 0, 0, -1))));
   assert.equal(mare.avertismente['prea-mari'], 1);
   assert.deepEqual(varfuri(mare.cai[0]), [[0, 0, 'L'], [0, -1, 'L']]);
+  // Pe trei trepte, un miliard de linii: fără oprirea la plafonul lucrului, citirea nu s-ar mai termina (și nu se măsoară
+  // pe ceas, ca să nu cadă pe o mașină încărcată).
   const o = Array.from({ length: 1000 }, (_, i) => linie(i, 0, i, 1)).join('');
-  const bomba = { blocuri: [{ nume: 'O', entitati: o }, { nume: 'M', entitati: Array.from({ length: 1000 }, (_, i) => insert('O', 0, i * 2)).join('') }] };
-  const t0 = performance.now();
-  const r = citesteDxf(inMm(insert('M', 0, 0), bomba));
+  const insereaza = (nume: string): string => Array.from({ length: 1000 }, (_, i) => insert(nume, 0, i * 2)).join('');
+  const bomba = { blocuri: [{ nume: 'O', entitati: o }, { nume: 'M', entitati: insereaza('O') }, { nume: 'N', entitati: insereaza('M') }] };
+  const r = citesteDxf(inMm(insert('N', 0, 0), bomba));
   assert.equal((r as { cod: string }).cod, 'plafon');
-  assert.ok(performance.now() - t0 < 5_000, `${(performance.now() - t0).toFixed(0)} ms`);
 });
 
 test('raportul: aceleași coduri, în ordinea dialogului, fiecare numărat de la 0', () => {

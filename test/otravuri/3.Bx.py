@@ -62,7 +62,7 @@ o('T10', TF, 'ty * peRand + tx, randuri));', 'ty * peRand + tx, placi ? th : ran
 o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);\n    declarat += Math.ceil(lungime / 4) * 4;",
   '    declarat += (lungime + 3) & ~3;', 'woff', 'lungimea uriașă trece de rotunjirea pe 32 de biți și alocă')
 # 3.Bx-2: PDF.
-o('P05', PD, '      trepte++;\n      this.consuma(date.length);\n    }\n    if (trepte === 0) this.consuma(date.length);', '    }\n    this.consuma(date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
+o('P05', PD, '      trepte++;\n      this.consuma(COST_PDF.treapta + date.length);\n    }\n    if (trepte === 0) this.consuma(COST_PDF.treapta + date.length);', '    }\n    this.consuma(COST_PDF.treapta + date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
 o('P06', PD, '    if (this.decodati > PLAFON_DECODARE.total) throw', '    if (this.decodati > 8 * PLAFON_DECODARE.total) throw', 'pdf', 'totalul fișierului de 8 ori mai mare')
 PF = 'src/io/pdf.ts'
 o('P07', PF, "    if (gata !== null) w.doc.consuma(gata.length);\n", '', 'pdf', 'formele refolosite nu mai costă nimic')
@@ -115,18 +115,46 @@ o('B01', PF, "  marcat.length = baza;\n", '', 'stare', 'forma lasă marcajele ei
 o('B02', PF, "const ascuns = (): boolean => marcat.length > 0 && !(marcat[marcat.length - 1] as Marcat).vizibil;", "const ascuns = (): boolean => marcat.some((x) => !x.vizibil);", 'stare', 'ascuns parcurge toată stiva la fiecare Do')
 o('B03', PF, 'vizibil: x.vizibil && !ascuns(),', 'vizibil: x.vizibil,', 'stare', 'ascunsul de deasupra nu se moștenește')
 o('B04', PF, 'strat: x.strat ?? strat() });', 'strat: x.strat });', 'stare', 'stratul de deasupra nu se moștenește')
-o('B05', PF, "    doc.consuma(COST_PDF.operator);\n", '', 'stare', 'operatorii nu mai intră în buget')
+o('B05', PD, "    this.buget?.consuma(COST_PDF.jeton + this.pos - de);", "    this.buget?.consuma(this.pos - de);", 'clasa', 'jetoanele nu costă')
 o('B06', PF, "        doc.consuma(COST_PDF.do);\n", '', 'stare', 'Do nu mai intră în buget')
-o('B07', PF, "        if (stiva.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');\n", '', 'stare', 'q fără plafon')
-o('B08', PF, "    if (marcat.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');\n", '', 'stare', 'conținut marcat fără plafon')
-o('B09', PF, "detaliu: e.detaliu, ...pag", "detaliu: 'varfuri', ...pag", 'stare', 'refuzul nivelurilor spus ca vârfuri')
-o('B10', PF, "    w.n['fluxuri-stricate']++;\n  }", '  }', 'pdf', 'forma stricată nu se numără')
+o('B07', PF, "        if (stiva.length >= NIVELURI_MAXIME.q) throw new PestePlafon('adancime');\n", '', 'stare', 'q fără plafon')
+o('B08', PF, "    if (marcat.length >= NIVELURI_MAXIME.marcat) throw new PestePlafon('adancime');\n", '', 'stare', 'conținut marcat fără plafon')
+o('B09', PF, "if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: e.detaliu,", "if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: 'varfuri',", 'stare', 'refuzul nivelurilor spus ca vârfuri')
+o('B10', PF, "    date = null;\n    w.doc.marcheazaStricat(f);", "    date = null;", 'clasa', 'forma de nedecodat nu se numără')
 o('B11', PD, "export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(plafon);", "export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(2 ** 40);", 'pdf', 'ASCIIHex fără plafon în ieșire')
 o('B12', PD, "export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(plafon);", "export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(2 ** 40);", 'pdf', 'ASCII85 fără plafon în ieșire')
-o('B13', PD, "  return date.buffer === sursa.buffer || date.byteLength === date.buffer.byteLength ? date : date.slice();", "  return date;", 'pdf', 'ținutul duce bufferul de lucru')
+o('B13', PD, "return { date: pentruPastrat(date, f.date), codec, parametri: dpCodec };", "return { date, codec, parametri: dpCodec };", 'pdf', 'octeții decodați duc bufferul de lucru')
 o('B14', PD, "if (!r.intreg) this.stricate.add(f);", "if (!r.intreg) this.stricate.add({ ...f } as Flux);", 'pdf', 'fluxul trunchiat numărat la fiecare decodare')
 o('B15', EP, 'const GREUTATE_SUBCALE = 16;', 'const GREUTATE_SUBCALE = 1;', 'eps', 'subcalea copiată cât o operație')
 o('B16', DX, "rez.push(...lanturi(grup, n, buget));", "rez.push(...lanturi(grup, n, bugetCapete(2 * grup.length)));", 'leg', 'buget pe strat')
+
+# ── 3.Bx-4: regula bugetului și plafoanele de structură ──────────────────────────────────────────────────────────────
+L = 'src/io/psLexic.ts'
+o('G01', PD, "export const COST_PDF = { jeton: 16,", "export const COST_PDF = { jeton: 14,", 'clasa', 'jetonul cu 14')
+o('G02', PD, "export const COST_PDF = { jeton: 16,", "export const COST_PDF = { jeton: 12,", 'clasa', 'jetonul cu 12')
+o('G03', PD, "element: 64,", "element: 8,", 'clasa', 'elementele aproape gratis')
+o('G04', PD, "    this.lex.buget?.consuma(COST_PDF.element);\n", '', 'clasa', 'elementele ținute nu costă')
+o('G05', PD, "treapta: 4096,", "treapta: 0,", 'clasa', 'treptele goale nu costă')
+o('G06', PD, "if (filtre.length > PLAFON_STRUCTURA.filtre)", "if (filtre.length > 1000)", 'clasa', 'lanț de filtre fără plafon')
+o('G07', PF, "        if (operanzi.length >= PLAFON_STRUCTURA.operanzi) throw new PdfPestePlafon('prea mulți operanzi', 'structura');\n", '', 'clasa', 'operanzii fără plafon')
+o('G08', PD, "    if (cate >= PLAFON_STRUCTURA.elemente) throw new PdfPestePlafon('un tablou sau un dicționar prea mare', 'structura');\n", '', 'clasa', 'tablou fără plafon')
+o('G09', PD, "    if (this.pos - start > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'cuvânt fără plafon')
+o('G10', PD, "      if (z - this.pos > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'șir simplu fără plafon')
+o('G11', PD, "    if (n > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'șir hex fără plafon')
+o('G12', L, "  if (la - de > JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');\n", '', 'clasa', 'jeton EPS fără plafon')
+o('G13', L, "      if (this.n >= JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');\n", '', 'clasa', 'șir EPS fără plafon')
+o('G14', PF, "    if (curenta && curenta.desenate === 0) subcai.pop();\n", '', 'clasa', 'un m după m adună subcăi')
+o('G15', PF, "    if (!curenta || curenta.desenate === 0) return;\n    curenta.autor", "    if (!curenta) return;\n    curenta.autor", 'clasa', 'h pe o subcale goală adaugă una')
+o('G16', PF, "    doc.consuma(COST_PDF.subcale);\n", '', 'clasa', 'subcăile gratis')
+o('G17', PD, "          let x = citite.get(off);", "          let x: { readonly v: Val } | null | undefined = undefined;", 'clasa', 'offsetul repetat se citește de fiecare dată')
+o('G18', PD, "const limita = this.reconstruit ? this.limite[primulPeste(this.limite, pos)] : undefined;", "const limita: number | undefined = undefined;", 'clasa', 'reconstruirea citește până la capătul fișierului')
+o('G19', PD, "    return this.sfarsituri[primulPeste(this.sfarsituri, de - 1)] ?? -1;", "    return cauta(this.b, ENDSTREAM, de);", 'clasa', 'endstream căutat de fiecare dată')
+o('G20', PF, "    s.judecate.set(d, x);\n", '', 'clasa', 'OCMD judecat la fiecare BDC')
+o('G21', PF, "doc.marcheazaStricat(f);\n    }\n  }\n  // Un singur flux", "}\n  }\n  // Un singur flux", 'clasa', 'fluxul de conținut stricat nu se numără')
+o('G22', PF, "        doc.consuma(COST_PDF.do);\n        if (nume instanceof Nume)", "        if (nume instanceof Nume) doc.consuma(COST_PDF.do);\n        if (nume instanceof Nume)", 'clasa', 'Do fără nume nu costă')
+o('G23', PD, "do: 1500 } as const;", "do: 1300 } as const;", 'clasa', 'Do cu 1300')
+o('G24', PD, "    if (c === 0x7a && cifre === 0) {", "    if (c === 0x7a) {", 'clasa', 'ASCII85: z și în mijlocul unui grup')
+o('G25', EP, "    this.numara(GREUTATE_SUBCALE * c.subcai.length + varfuri);", "    this.numara(GREUTATE_SUBCALE * c.subcai.length);", 'eps', 'vârfurile copiate la gsave nu cântăresc')
 
 SETURI = {
     'leg': ['test/unit/capete.test.ts', 'test/unit/legare.rozeta.test.ts', 'test/unit/legare.import.test.ts', 'test/unit/dxf.test.ts'],
@@ -138,4 +166,5 @@ SETURI = {
     'eps': ['test/unit/eps.plafon.test.ts', 'test/unit/eps.test.ts'],
     'stare': ['test/unit/pdf.stare.test.ts', 'test/unit/import.pdf.test.ts'],
     'zip': ['test/unit/zip.utf8.test.ts'],
+    'clasa': ['test/unit/pdf.clasa.test.ts'],
 }
