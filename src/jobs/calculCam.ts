@@ -152,10 +152,10 @@ export function programFoii(
  * exportat (mutările simulării, înainte să plece spre firul principal). Fără astfel de părți, nimic de calculat; un program pe
  * care simularea îl refuză (o spune ea) nu se judecă.
  */
-function desprinseFoii(doc: Document, simulare: ProgramSimulat): ParteDesprinsa[] {
+function desprinseFoii(doc: Document, simulare: ProgramSimulat, reliefuri?: ResurseRelief): ParteDesprinsa[] {
   const foaie = doc.foi[0];
   if (!foaie || !simulare.ok) return [];
-  const parti = partiCuUrechi(doc);
+  const parti = partiCuUrechi(doc, reliefuri);
   if (parti.length === 0) return [];
   const r = partiDesprinse({
     foaie: foaie.stoc, grupuri: [{ scula: simulare.scula, mutari: simulare.mutari }, ...(simulare.apoi ?? [])], parti: parti.map((x) => x.poligon),
@@ -278,7 +278,7 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
       ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program))))
       : rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program)),
     // Simularea (ADR 0047 §5) pornește pe firul principal după descărcare; mutările ei, de aici: IR-ul rămâne în worker.
-    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),
+    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare, reliefuri),
     ...(ocolite.length > 0 ? { ocolite } : {}),
   };
 }

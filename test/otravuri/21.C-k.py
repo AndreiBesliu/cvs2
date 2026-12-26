@@ -17,7 +17,7 @@ F = 'src/cam/feliiPiese.ts'
 
 o('K00', D, 'export function partiDesprinse(c: CerereDesprinse)', 'const NEFOLOSIT_K = 1;\nexport function partiDesprinse(c: CerereDesprinse)', 'd',
   'martorul (trebuie să scape)')
-o('K01', C, '  const parti = partiCuUrechi(doc);\n  if (parti.length === 0) return [];', '  const parti = partiCuUrechi(doc).slice(0, 0);\n  if (parti.length === 0) return [];', 'd',
+o('K01', C, '  const parti = partiCuUrechi(doc, reliefuri);\n  if (parti.length === 0) return [];', '  const parti = partiCuUrechi(doc, reliefuri).slice(0, 0);\n  if (parti.length === 0) return [];', 'd',
   'exportul nu mai judecă nicio parte: cupola din gol cade fără să fie spusă')
 o('K02', C, '    const x = parti[k];', '    const x = parti[(k + 1) % parti.length];', 'd',
   'partea desprinsă numită greșit: exportul spune inelul în locul cupolei')

@@ -1,8 +1,10 @@
 import { cerculArcului, numarSegmente, segment, type Contur } from '../geom/conturBaza.ts';
 import { cutieContur } from '../geom/cutie.ts';
-import type { Document } from '../model/document.ts';
+import { faraContur, type Document, type FormaModel, type FormaRelief } from '../model/document.ts';
 import { taieturiFoaie } from '../model/lume.ts';
+import type { ResurseRelief } from '../relief/resurse.ts';
 import { conturDeTaiat } from './contur.ts';
+import { conturDecupare } from './decupare3d.ts';
 
 /**
  * Părțile ținute în foaie de urechi (ADR 0210, felia 11.3↑c): fiecare contur închis tăiat prin toată foaia de un profil
@@ -29,8 +31,12 @@ export type ParteCuUrechi = {
   readonly y: number;
 };
 
-/** Părțile foii active (`doc.foi[0]`, ca la export), în ordinea tăieturilor; un element tăiat de două astfel de profile, o dată. */
-export function partiCuUrechi(doc: Document): ParteCuUrechi[] {
+/**
+ * Părțile foii active (`doc.foi[0]`, ca la export), în ordinea tăieturilor; un element tăiat de două astfel de profile, o dată.
+ * O decupare 3D (ADR 0352) e și ea o parte: conturul ei e silueta modelului sau a reliefului, din `reliefuri` (resursele
+ * CAM-ului); fără ele, se sare.
+ */
+export function partiCuUrechi(doc: Document, reliefuri?: ResurseRelief): ParteCuUrechi[] {
   const foaie = doc.foi[0];
   if (!foaie) return [];
   const vazute = new Set<string>();
@@ -38,7 +44,9 @@ export function partiCuUrechi(doc: Document): ParteCuUrechi[] {
   for (const t of taieturiFoaie(doc, 0)) {
     if (t.tip !== 'profil' || t.latura !== 'exterior' || t.urechi === null || t.adancime < foaie.stoc.grosime - EPS_GROSIME) continue;
     if (vazute.has(t.idLume)) continue;
-    const c = conturDeTaiat(t);
+    const c = faraContur(t.forma)
+      ? conturDecupare({ nod: t.nod, idLume: t.idLume, forma: t.forma as FormaRelief | FormaModel, matrice: t.matrice }, reliefuri)
+      : conturDeTaiat(t);
     if (!c.ok || !c.contur.inchis || c.contur.varfuri.length < 2) continue;
     vazute.add(t.idLume);
     const k = cutieContur(c.contur);

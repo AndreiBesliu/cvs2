@@ -84,8 +84,8 @@ o('K02', CAL, '    const job = programFoii(doc, REGIM_IMPLICIT, 0, false, relief
   'vederea 3D cu supracursă')
 o('K03', CAL, "      return { raspuns: r, transfer: r.ok ? deTransferat([r.program.octeti, ...r.fisiere.map((f) => f.octeti), ...r.dopuri.flatMap((d) => [d.program.octeti, ...d.fisiere.map((f) => f.octeti)]), ...vederiSimulare(r.simulare)]) : [] };",
   "      return { raspuns: r, transfer: [] };", 'cam', 'octeții și mutările exportului copiate, nu transferate')
-o('K04', CAL, "    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),",
-  "    simulare, foaie: { latime, inaltime, grosime: grosime + 1 }, desprinse: desprinseFoii(doc, simulare),", 'cam2', 'simularea exportului pe o foaie mai groasă')
+o('K04', CAL, "    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare, reliefuri),",
+  "    simulare, foaie: { latime, inaltime, grosime: grosime + 1 }, desprinse: desprinseFoii(doc, simulare, reliefuri),", 'cam2', 'simularea exportului pe o foaie mai groasă')
 o('K05', CAL, "      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program))))",
   "      ? rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program))", 'cam2', 'fișierele separate: rezumatul doar al primului')
 o('K06', LUC, '    lucrator.postMessage({ id, ok: true, raspuns }, transfer);', '    lucrator.postMessage({ id, ok: true, raspuns });', 'cam',

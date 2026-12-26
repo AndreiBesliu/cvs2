@@ -44,7 +44,7 @@ o('P06', PU, '    const pas = k.raza > tol ? 2 * Math.acos(1 - tol / k.raza) : M
   '    const pas = k.raza > tol ? 4 * Math.acos(1 - tol / k.raza) : Math.PI / 2;', 'urechi', 'coardele arcelor de două ori mai lungi')
 o('P07', PU, "    if (s.tip !== 'A' || !(Math.abs(s.bulge) > 1e-12)) continue;", '    continue;', 'urechi', 'arcele rămân o coardă')
 # Workerul CAM (unitare, pe placa 11).
-o('J01', CC, '    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),',
+o('J01', CC, '    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare, reliefuri),',
   '    simulare, foaie: { latime, inaltime, grosime }, desprinse: [],', 'urechi', 'exportul nu mai face proba')
 o('J02', CC, 'grupuri: [{ scula: simulare.scula, mutari: simulare.mutari }, ...(simulare.apoi ?? [])],',
   'grupuri: [{ scula: simulare.scula, mutari: simulare.mutari }],', 'urechi', 'doar prima sculă (pe placa 11, V-ul numelor)')

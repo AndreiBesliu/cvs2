@@ -41,7 +41,7 @@ o('W07', S, "    if (x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !
   "    if (false && x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !esteSimilitudine(m)) {", 'unit',
   'ușa primește un model sub o matrice neuniformă')
 # Din 20.1↑d-1 (v40), ancora e refuzul de acum: doar finisarea și degroșarea taie un model.
-o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea și degroșarea taie un model`;",
+o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: un model se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;",
   "", 'unit40', 'ușa primește o operație care referă un model')
 o('W09', S, "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), pozitiv(PLAFON.scara)])),",
   "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), v.number()])),", 'unit',
@@ -52,8 +52,8 @@ o('W10', F, "  if (f.tip === 'model') return transformaContur(conturDreptunghi(0
 # W11 și W12: ancorele de după 20.1↑d-1 (oracolul v40 trece versiunea și sare finisarea și degroșarea pe model).
 o('W11', Q, "  if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc, versiune));", "", 'unit',
   'oracolul nu judecă modelele la v38')
-o('W12', Q, "        if (!ids.has(n)) continue;\n        rez.push(versiune >= SCHEMA_V40_O",
-  "        continue;\n        rez.push(versiune >= SCHEMA_V40_O", 'unit',
+o('W12', Q, "        if (!ids.has(n)) continue;\n        rez.push(versiune >= SCHEMA_V48_O",
+  "        continue;\n        rez.push(versiune >= SCHEMA_V48_O", 'unit',
   'oracolul primește o operație pe un model')
 o('W13', Q, "  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) <= P.triunghiuri))",
   "  if (!(Number.isInteger(t) && (t as number) >= 1 && (t as number) <= P.triunghiuri * 2))", 'unit',

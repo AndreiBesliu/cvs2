@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
+import { partiCuUrechi } from '../../src/cam/partiUrechi.ts';
 import { cheieCampModel, decupariFoaie, hartiFinisare, modeleFinisare } from '../../src/model/finisare.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
@@ -181,6 +182,22 @@ test('lucrarea refuză cu motiv: degajările, despărțirea, două bucăți, fel
   assert.match(await motiv(await formaModel(doua), decupare(), [doua]), /2 bucăți/);
   assert.match(await motiv(await formaModel(CUTIE, { felie: { jos: 0, sus: 5 } }), decupare(), [CUTIE]), /felie/);
   assert.match(await motiv(f, decupare(), null), /\S/);
+});
+
+test('proba urechilor de la export vede decuparea: partea e silueta, cu resursele; fără ele, se sare', async () => {
+  const f = await formaModel(CUTIE), d = doc(f, [decupare()]), rs = await resurseModele(d, [CUTIE]);
+  const parti = partiCuUrechi(d, rs);
+  assert.equal(parti.length, 1);
+  assert.equal(parti[0]!.operatie, 'p/c');
+  // Cutia la (40, 40): mijlocul siluetei (cel mult 3 celule mai mare decât cutia) e mijlocul cutiei.
+  assert.ok(Math.abs(parti[0]!.x - 50) < 0.5 && Math.abs(parti[0]!.y - 46) < 0.5, `${parti[0]!.x}, ${parti[0]!.y}`);
+  assert.deepEqual(partiCuUrechi(d), []);
+  // Fără urechi, nicio parte ținută de urechi: nu se judecă.
+  assert.deepEqual(partiCuUrechi(doc(f, [decupare({ urechi: null })]), rs), []);
+  // Exportul cu urechile întregi nu spune nicio piesă desprinsă.
+  const e = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' }, rs);
+  if (!e.ok) assert.fail(e.motiv);
+  assert.deepEqual(e.desprinse, []);
 });
 
 test('fără decupare, nimic nou printre resurse: profilele de azi n-au model sau relief', async () => {

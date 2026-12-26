@@ -52,11 +52,11 @@ o('D13', FI, "  return `model:${JSON.stringify([f.retea, f.asezare, f.celula])}`
   'cheia câmpului fără așezare (alt câmp pentru altă așezare)')
 o('D14', S, "      const contur = o.noduri.find((n) => !reliefuri.has(n) && !modele.has(n));",
   "      const contur = o.noduri.find((n) => !reliefuri.has(n));", 'doc', 'ușa refuză finisarea unui model')
-o('D15', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea și degroșarea taie un model`;",
+o('D15', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: un model se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;",
   "", 'doc', 'ușa primește un profil pe un model')
 o('D16', MI, "      if (m !== undefined && ob(o)) {", "      if (m !== undefined && ob(o) && false) {", 'doc',
   'un v39 cu o operație pe model migrat pe tăcute')
-o('D17', MI, "      if (n['tip'] === 'grup' && Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));", "", 'doc',
+o('D17', MI, "modele.add(n['id']);\n      if (n['tip'] === 'grup' && Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));", "modele.add(n['id']);\n", 'doc',
   'migrarea nu vede modelele dintr-un grup')
 o('D18', MI, "  39: v39v40,\n", "", 'doc', 'migrarea v39 → v40 lipsă')
 
