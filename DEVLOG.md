@@ -24581,7 +24581,7 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
 
-## 2026-12-26 — Felia 3.By: plafoanele 3D și bazinul cotelor (Model: Claude Opus 5.5)
+## 2026-12-26 — Felia 3.By: plafoanele 3D și bazinul cotelor (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „You implement slice **3.By** […] **felia 9 din auditul din 21.12, „Plafoanele 3D și
 bazinul”** […] 1. VRML import with a visit counter […] 2. 16-bit PNG with the size checked first […] 3. The relief heights
