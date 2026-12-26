@@ -417,7 +417,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
   const [fisierProiect, setFisierProiect] = useState<File | null>(null);
   /** Ce i se cere ferestrei la deschidere (ADR 0370 §4, felia 15.C↑d): panoul „Salvează ca fișier…” ori întrebarea fișierului schimbat pe disc. */
-  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | 'cont' | null>(null);
+  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | 'lipsa' | 'cont' | null>(null);
   /** Ce a făcut ultimul Ctrl+S cu fișierul legat al proiectului, spus în bara de jos până la schimbarea următoare a documentului. */
   const [fisierSalvat, setFisierSalvat] = useState<{ readonly fel: 'ok' | 'refuz'; readonly text: string } | null>(null);
   /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */

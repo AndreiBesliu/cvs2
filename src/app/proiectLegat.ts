@@ -7,9 +7,10 @@
 import '../i18n/proiecte.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
+import { citesteCvs2 } from './fisierCvs2.ts';
 import { legaturaNoua, schimbatPeDisc } from './legaturaFisier.ts';
 import { legatura, tineLegatura, type Legatura } from './legaturiBaza.ts';
-import { pregatesteFisier, type FisierPregatit } from './proiectFisier.ts';
+import { pregatesteFisier, sha256, type FisierPregatit } from './proiectFisier.ts';
 
 /** Mesajele ferestrei „Proiectele” (ADR 0086): ce spune bara de jos după Ctrl+S vine din ele. */
 export const mesaje = mesajeGata();
@@ -68,8 +69,13 @@ async function areVoie(maner: FileSystemFileHandle): Promise<boolean> {
 export type RezultatScriere =
   | { readonly ok: true; readonly fisier: string }
   | {
-    /** `nelegat`: proiectul n-are fișier; `gol`: n-are ce salva; `schimbat`: fișierul nu mai e cel lăsat de noi; `voie`: browserul n-a dat voia. */
-    readonly ok: false; readonly motiv: 'nelegat' | 'gol' | 'schimbat' | 'voie' | 'scriere'; readonly fisier: string; readonly detaliu?: string;
+    /**
+     * `nelegat`: proiectul n-are fișier; `gol`: n-are ce salva; `schimbat`: fișierul nu mai e cel lăsat de noi; `voie`: browserul
+     * n-a dat voia; `lipsa`: din browser și din fișier lipsesc resurse (`lipsa` le numără), se întreabă; `prea-mare`: nu s-ar mai
+     * deschide.
+     */
+    readonly ok: false; readonly motiv: 'nelegat' | 'gol' | 'schimbat' | 'voie' | 'scriere' | 'lipsa' | 'prea-mare'; readonly fisier: string;
+    readonly detaliu?: string; readonly lipsa?: number;
   };
 
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -90,7 +96,8 @@ async function scrie(id: string, maner: FileSystemFileHandle, octeti: Uint8Array
 
 /** „Salvează ca fișier…”, cu fișierul ales de om: îl scrie și leagă proiectul de el (o legătură veche e înlocuită). */
 export function scrieSiLeaga(id: string, maner: FileSystemFileHandle, f: FisierPregatit, faraResurse: boolean): Promise<RezultatScriere> {
-  return scrie(id, maner, faraResurse ? f.fara : f.cu, f.rev, faraResurse);
+  const octeti = faraResurse ? f.fara : f.cu;
+  return octeti ? scrie(id, maner, octeti, f.rev, faraResurse) : Promise.resolve({ ok: false, motiv: 'prea-mare', fisier: maner.name });
 }
 
 /** Proiectul adus dintr-un fișier rămâne legat de el: în fișier e versiunea `rev`, cum a fost citită. */
@@ -101,6 +108,8 @@ export async function leagaDeschis(id: string, maner: FileSystemFileHandle, citi
 export interface CumSeScrie {
   /** Scrie și peste un fișier schimbat pe disc (omul a ales „Scrie peste”). */
   readonly peste?: boolean;
+  /** Scrie și fără resursele care nu se găsesc (omul a ales „Salvează fără ele”). */
+  readonly faraCeLipseste?: boolean;
   /** Cu sau fără resurse (imagini, reliefuri, modele 3D); lipsă: ca ultima oară. */
   readonly faraResurse?: boolean;
 }
@@ -121,25 +130,34 @@ export async function salveazaLegat(id: string, prefix: string, asteapta: () => 
   }
   if (!voie) return { ok: false, motiv: 'voie', fisier: l.fisier };
   await asteapta().catch(() => undefined);
-  const f = await pregatesteFisier(id, prefix);
+  let f = await pregatesteFisier(id, prefix);
   if (!f) return { ok: false, motiv: 'gol', fisier: l.fisier };
-  if (cum.peste !== true) {
-    let peDisc: File | null = null;
-    try {
-      peDisc = await l.maner.getFile();
-    } catch {
-      // Fișierul nu mai e acolo (șters, mutat): n-are ce acoperi, deci se scrie din nou.
-    }
-    if (peDisc && schimbatPeDisc(l, peDisc)) return { ok: false, motiv: 'schimbat', fisier: l.fisier };
+  let peDisc: File | null = null;
+  try {
+    peDisc = await l.maner.getFile();
+  } catch {
+    // Fișierul nu mai e acolo (șters, mutat): n-are ce acoperi, deci se scrie din nou.
   }
-  return scrie(id, l.maner, (cum.faraResurse ?? l.faraResurse) ? f.fara : f.cu, f.rev, cum.faraResurse ?? l.faraResurse);
+  if (cum.peste !== true && peDisc && schimbatPeDisc(l, peDisc)) return { ok: false, motiv: 'schimbat', fisier: l.fisier };
+  const fara = cum.faraResurse ?? l.faraResurse;
+  // Ce lipsește din browser se ia din fișierul legat (felia 3.Bv); ce nu e nici acolo se întreabă, nu se scrie pe tăcute.
+  if (!fara && f.lipsa > 0 && peDisc) {
+    const vechi = await citesteCvs2(new Uint8Array(await peDisc.arrayBuffer()), sha256);
+    if (vechi.ok) f = (await pregatesteFisier(id, prefix, new Map(vechi.resurse.map((r) => [r.amprenta, r])))) ?? f;
+  }
+  if (!fara && f.lipsa > 0 && cum.faraCeLipseste !== true) return { ok: false, motiv: 'lipsa', fisier: l.fisier, lipsa: f.lipsa };
+  const octeti = fara ? f.fara : f.cu;
+  return octeti ? scrie(id, l.maner, octeti, f.rev, fara) : { ok: false, motiv: 'prea-mare', fisier: l.fisier };
 }
 
 /** Ce face aplicația după Ctrl+S: ce spune bara de jos, ori ce i se cere ferestrei „Proiectele”. */
 export interface DupaCtrlS {
   readonly cip: { readonly fel: 'ok' | 'refuz'; readonly text: string } | null;
-  /** `salveaza`: proiectul n-are fișier (sau n-are ce salva), deci panoul „Salvează ca fișier…”; `schimbat`: întrebarea fișierului schimbat pe disc. */
-  readonly cerere: 'salveaza' | 'schimbat' | null;
+  /**
+   * `salveaza`: proiectul n-are fișier (sau n-are ce salva), deci panoul „Salvează ca fișier…”; `schimbat`: întrebarea fișierului
+   * schimbat pe disc; `lipsa`: întrebarea resurselor care lipsesc.
+   */
+  readonly cerere: 'salveaza' | 'schimbat' | 'lipsa' | null;
 }
 
 /**
@@ -148,9 +166,9 @@ export interface DupaCtrlS {
  */
 export async function laCtrlS(id: string, prefix: string, asteapta: () => Promise<unknown>): Promise<DupaCtrlS> {
   const r: RezultatScriere = await salveazaLegat(id, prefix, asteapta).catch((e: unknown) => ({ ok: false, motiv: 'scriere', fisier: '', detaliu: motiv(e) }) as const);
-  if (!r.ok && r.motiv !== 'voie' && r.motiv !== 'scriere') return { cip: null, cerere: r.motiv === 'schimbat' ? 'schimbat' : 'salveaza' };
+  if (!r.ok && r.motiv !== 'voie' && r.motiv !== 'scriere' && r.motiv !== 'prea-mare') return { cip: null, cerere: r.motiv === 'schimbat' || r.motiv === 'lipsa' ? r.motiv : 'salveaza' };
   await mesaje.catch(() => undefined);
   if (r.ok) return { cip: { fel: 'ok', text: t('proiecte.cip.salvat', { fisier: r.fisier }) }, cerere: null };
-  return { cip: { fel: 'refuz', text: t(`proiecte.cip.${r.motiv === 'voie' ? 'voie' : 'scriere'}`, { fisier: r.fisier, detaliu: r.detaliu ?? '' }) }, cerere: null };
+  return { cip: { fel: 'refuz', text: t(`proiecte.cip.${r.motiv === 'voie' || r.motiv === 'prea-mare' ? r.motiv : 'scriere'}`, { fisier: r.fisier, detaliu: r.detaliu ?? '' }) }, cerere: null };
 }
 

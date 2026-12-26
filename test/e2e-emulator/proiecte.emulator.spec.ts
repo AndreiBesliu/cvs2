@@ -390,3 +390,47 @@ test('pe telefon: proiectele din cont la pornire, proiectul adus doar de citit, 
     await ctx.close();
   }
 });
+
+test('„Salvează în cont” cu o imagine lipsă din browser întreabă întâi; „Renunță” lasă versiunea din cont, „Salvează fără ele” o face (felia 3.Bv)', async ({ page }) => {
+  test.setTimeout(150_000);
+  await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  await deschide(page);
+  await intra(page);
+  await adauga(page, 'dreptunghi');
+  await expect.poll(() => textTinut(page)).toContain('"piese":[{');
+  await deschideFereastra(page);
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 1.', LENT);
+  // O imagine pe foaie, numită de document, dar pe care browserul n-o are: versiunea de acum a proiectului.
+  await fereastra(page).locator('.butoane [data-buton="inchide"]').click();
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    await new Promise<void>((ok) => {
+      const tx = db.transaction('versiuni', 'readwrite'), m = tx.objectStore('versiuni');
+      const c = m.openCursor(IDBKeyRange.bound(['proiect', 0], ['proiect', Number.MAX_SAFE_INTEGER]), 'prev');
+      c.onsuccess = () => {
+        const d = JSON.parse(String(c.result?.value)) as { rev: number; foi: Array<Record<string, unknown>> };
+        d.rev += 1;
+        d.foi[0] = { ...d.foi[0], imagini: [{ id: 'img1', sursa: 'a'.repeat(64), nume: 'poza.png', x: 10, y: 10, latime: 40, inaltime: 20, rotire: 0, opacitate: 0.4, vizibila: true, fixata: true }] };
+        m.put(JSON.stringify(d), ['proiect', d.rev]);
+      };
+      tx.oncomplete = () => { ok(); };
+    });
+    db.close();
+  });
+  await page.reload();
+  await expect(page.getByTestId('lista-vectori')).toBeVisible();
+  await deschideFereastra(page);
+  const intreaba = page.getByTestId('proiecte-lipsa');
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await expect(intreaba).toContainText('nu e în acest browser', LENT);
+  await intreaba.locator('[data-buton="lipsa-renunta"]').click();
+  await expect(dinCont(page).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '1');
+  await carton(page, 'Proiect 1').locator('[data-buton="salveaza-cont"]').click();
+  await intreaba.locator('[data-buton="lipsa-da"]').click();
+  await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 2.', LENT);
+});

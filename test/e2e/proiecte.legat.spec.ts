@@ -785,3 +785,66 @@ for (const latime of [390, 360, 320]) {
     await expect(carton(page, 'Proiect 1').locator('[data-legat-stare]')).toHaveAttribute('data-legat-stare', 'la-zi');
   });
 }
+
+/** Reliefurile pleacă din baza browserului (ca o curățare sau un browser cu datele șterse): documentul le numește mai departe. */
+const faraRelieful = (page: Page): Promise<void> => page.evaluate(async () => {
+  const db = await new Promise<IDBDatabase>((ok, eroare) => {
+    const r = indexedDB.open('cncvs2-relief');
+    r.onsuccess = () => { ok(r.result); };
+    r.onerror = () => { eroare(r.error); };
+  });
+  await new Promise<void>((ok) => {
+    const tx = db.transaction(['harti', 'dale'], 'readwrite');
+    tx.objectStore('harti').clear();
+    tx.objectStore('dale').clear();
+    tx.oncomplete = () => { ok(); };
+  });
+  db.close();
+});
+
+/** Amprentele resurselor din fișierul de pe disc. */
+async function resurseDinFisier(page: Page, nume: string): Promise<string[]> {
+  const o = await peDisc(page, nume);
+  if (!o) throw new Error(`„${nume}” nu e pe disc`);
+  const r = await citesteCvs2(o, sha256);
+  if (!r.ok) throw new Error(r.motiv);
+  return r.resurse.map((x) => `${x.fel}:${x.amprenta}`).sort();
+}
+
+test('Ctrl+S cu relieful lipsă din browser îl ia din fișierul legat: copia rămâne întreagă, fără întrebare (felia 3.Bv)', async ({ page }) => {
+  await cuFerestre(page);
+  await page.goto('/');
+  await pornita(page);
+  await importaRelief(page);
+  await deschideFereastra(page);
+  await salveazaCa(page);
+  await inchideFereastra(page);
+  const intregi = await resurseDinFisier(page, 'Proiect 1.cvs2');
+  expect(intregi.length).toBeGreaterThan(1);
+  await faraRelieful(page);
+  await adauga(page, 'cerc');
+  await ctrlS(page);
+  await expect(cip(page)).toHaveText('Salvat în „Proiect 1.cvs2”');
+  expect(await resurseDinFisier(page, 'Proiect 1.cvs2')).toEqual(intregi);
+  expect((await dinFisier(page, 'Proiect 1.cvs2')).document).toBe(await textTinut(page));
+});
+
+test('Ctrl+S cu relieful lipsă și din fișier întreabă; „Renunță” lasă fișierul neatins, „Salvează fără ele” îl scrie (felia 3.Bv)', async ({ page }) => {
+  await legatLaPornire(page);
+  await inchideFereastra(page);
+  await importaRelief(page);
+  await faraRelieful(page);
+  const vechi = await peDisc(page, 'Proiect 1.cvs2');
+  await ctrlS(page);
+  const intreaba = page.getByTestId('proiecte-lipsa');
+  await expect(intreaba).toContainText('nu e în acest browser');
+  await expect(cip(page)).toHaveCount(0);
+  await intreaba.locator('[data-buton="lipsa-renunta"]').click();
+  await expect(intreaba).toHaveCount(0);
+  expect(await peDisc(page, 'Proiect 1.cvs2')).toEqual(vechi);
+  await inchideFereastra(page);
+  await ctrlS(page);
+  await intreaba.locator('[data-buton="lipsa-da"]').click();
+  await expect(stare(page)).toHaveText('Am salvat în „Proiect 1.cvs2”.');
+  expect((await dinFisier(page, 'Proiect 1.cvs2')).document).toBe(await textTinut(page));
+});

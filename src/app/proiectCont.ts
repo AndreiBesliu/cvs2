@@ -32,7 +32,9 @@ export async function listaCont(cheama: CheamaProiectele): Promise<RaspunsListaP
 export type Salvare =
   | { readonly stare: 'pusa'; readonly proiect: string; readonly versiune: number }
   | { readonly stare: 'conflict'; readonly versiune: number; readonly la: number }
-  | { readonly stare: 'gol' };
+  | { readonly stare: 'gol' }
+  /** Din browser lipsesc resurse: versiunea din cont n-ar avea ce le pune la loc, deci se întreabă (felia 3.Bv). */
+  | { readonly stare: 'lipsa'; readonly n: number };
 
 /**
  * Salvează proiectul în cont, ca versiune nouă. Fără legătură (sau legat de alt cont), un proiect nou acolo; legat, versiunea
@@ -41,13 +43,14 @@ export type Salvare =
  */
 export async function salveazaInCont(o: {
   readonly id: string; readonly prefix: string; readonly uid: string; readonly cheama: CheamaProiectele;
-  readonly peste?: number; readonly acum?: number; readonly progres?: Progres;
+  readonly peste?: number; readonly faraCeLipseste?: boolean; readonly acum?: number; readonly progres?: Progres;
 }): Promise<Salvare> {
   const v = await ultimaVersiune(o.id);
   if (!v) return { stare: 'gol' };
   const p = (await citesteLista(o.prefix, null)).find((x) => x.id === o.id);
   const leg = p?.cont?.uid === o.uid ? p.cont : undefined;
-  const { resurse } = await resurseleProiectului(v.text);
+  const { resurse, lipsa } = await resurseleProiectului(v.text);
+  if (lipsa > 0 && o.faraCeLipseste !== true) return { stare: 'lipsa', n: lipsa };
   const schema = (JSON.parse(v.text) as { schema?: unknown }).schema;
   const s = scrieCvs2({
     nume: p?.nume ?? o.prefix, data: new Date(o.acum ?? Date.now()).toISOString(), aplicatie: versiuneDin(document),

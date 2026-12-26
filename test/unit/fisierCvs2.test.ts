@@ -6,6 +6,7 @@ import { scrieZip } from '../../src/io/scrieZip.ts';
 import {
   caleResursa, citesteCvs2, felFisier, FORMAT_CVS2, LIMITE_CVS2, numeDinFisier, numeFisier, scrieCvs2, VERSIUNE_CVS2, type CerereCvs2, type ResursaCvs2,
 } from '../../src/app/fisierCvs2.ts';
+import { TRIUNGHIURI_MAXIME } from '../../src/model3d/retea.ts';
 
 /**
  * Fișierul `.cvs2` (ADR 0370 §3, felia 15.C↑b-1), partea pură: arhiva (manifestul, documentul, miniatura, resursele sub
@@ -237,4 +238,26 @@ test('rețeaua unui model 3D (felia 20.1↑c-6): stă sub `resurse/modele/<ampre
   // „Fără imagini, reliefuri și modele 3D” lasă afară și rețelele.
   const fara = await citesteCvs2(scris(cerere({ resurse: [model], faraResurse: true })), sha256);
   assert.ok(fara.ok && fara.resurse.length === 0 && fara.manifest.resurse.length === 0);
+});
+
+test('limitele sunt ale cititorului și ale scriitorului: cel mai mare model 3D pe care aplicația îl importă încape în fișier', () => {
+  assert.ok(LIMITE_CVS2.octetiFisier >= 8 + 36 * TRIUNGHIURI_MAXIME, `o intrare de ${8 + 36 * TRIUNGHIURI_MAXIME} octeți nu încape în ${LIMITE_CVS2.octetiFisier}`);
+});
+
+test('scrierea refuză („prea-mare”) exact ce cititorul n-ar primi: o intrare, toate la un loc, numărul intrărilor', async () => {
+  const c = cerere();
+  const o = scris(c);
+  const i = await intrari(o);
+  const marimi = i.map((x) => x.octeti.length);
+  const exact = { fisiere: i.length, octetiFisier: Math.max(...marimi), octetiTotal: marimi.reduce((a, b) => a + b, 0) };
+  assert.ok(scrieCvs2(c, exact).ok);
+  assert.ok((await citesteCvs2(o, sha256, exact)).ok);
+  for (const [nume, limite] of [
+    ['intrările', { ...exact, fisiere: exact.fisiere - 1 }],
+    ['o intrare', { ...exact, octetiFisier: exact.octetiFisier - 1 }],
+    ['totalul', { ...exact, octetiTotal: exact.octetiTotal - 1 }],
+  ] as const) {
+    assert.deepEqual(scrieCvs2(c, limite), { ok: false, motiv: 'prea-mare' }, nume);
+    assert.deepEqual(await citesteCvs2(o, sha256, limite), { ok: false, motiv: 'prea-mare' }, `cititorul: ${nume}`);
+  }
 });

@@ -16,8 +16,8 @@ import { citesteStrat, daleDinText, hartiDinTexte, pastreazaStrat } from './reli
 export interface FisierPregatit {
   /** Numele fișierului, cu extensia. */
   readonly nume: string;
-  /** Arhiva cu resurse și cea fără. */
-  readonly cu: Uint8Array<ArrayBuffer>;
+  /** Arhiva cu resurse (null: ar fi prea mare ca să se mai deschidă) și cea fără. */
+  readonly cu: Uint8Array<ArrayBuffer> | null;
   readonly fara: Uint8Array<ArrayBuffer>;
   /** Câte resurse are proiectul în browser și câte numește documentul, dar lipsesc de aici. */
   readonly resurse: number;
@@ -34,34 +34,44 @@ export async function sha256(o: Uint8Array): Promise<string> {
   return s;
 }
 
-/** Resursele pe care le numește documentul și sunt în browser, și câte lipsesc. */
-export async function resurseleProiectului(text: string): Promise<{ readonly resurse: ResursaCvs2[]; readonly lipsa: number }> {
+/**
+ * Resursele pe care le numește documentul, cele din browser; cele care lipsesc din browser se iau din `din` (fișierul legat,
+ * citit, felia 3.Bv), iar `lipsa` numără cele de negăsit nicăieri.
+ */
+export async function resurseleProiectului(text: string, din: ReadonlyMap<string, ResursaCvs2> = new Map()): Promise<{ readonly resurse: ResursaCvs2[]; readonly lipsa: number }> {
   const resurse: ResursaCvs2[] = [];
   let lipsa = 0;
+  const altundeva = (amprenta: string): void => {
+    const r = din.get(amprenta);
+    if (r) resurse.push(r);
+    else lipsa += 1;
+  };
   for (const sursa of surseDinTexte([text])) {
     const i = await citesteImaginea(sursa).catch(() => null);
     if (i) resurse.push({ fel: 'imagine', amprenta: sursa, octeti: new Uint8Array(await i.octeti.arrayBuffer()), tip: i.tip, latimePx: i.latimePx, inaltimePx: i.inaltimePx });
-    else lipsa += 1;
+    else altundeva(sursa);
   }
-  const enc = new TextEncoder();
+  const enc = new TextEncoder(), dec = new TextDecoder();
   for (const harta of hartiDinTexte([text])) {
     const s = await citesteStrat(harta).catch(() => null);
-    if (!s) {
+    const inFisier = din.get(harta);
+    const textHarta = s?.text ?? (inFisier ? dec.decode(inFisier.octeti) : null);
+    if (textHarta === null) {
       lipsa += 1;
       continue;
     }
-    resurse.push({ fel: 'harta', amprenta: harta, octeti: enc.encode(s.text) });
-    for (const dala of new Set(daleDinText(s.text))) {
-      const o = s.octeti[dala];
+    resurse.push({ fel: 'harta', amprenta: harta, octeti: enc.encode(textHarta) });
+    for (const dala of new Set(daleDinText(textHarta))) {
+      const o = s?.octeti[dala];
       if (o) resurse.push({ fel: 'dala', amprenta: dala, octeti: o });
-      else lipsa += 1;
+      else altundeva(dala);
     }
   }
   // Rețelele modelelor 3D (ADR 0350 §2): octeții canonici, sub amprenta lor.
   for (const retea of modeleDinTexte([text])) {
     const o = await citesteRetea(retea).catch(() => null);
     if (o) resurse.push({ fel: 'model', amprenta: retea, octeti: o });
-    else lipsa += 1;
+    else altundeva(retea);
   }
   return { resurse, lipsa };
 }
@@ -70,19 +80,19 @@ export async function resurseleProiectului(text: string): Promise<{ readonly res
  * Fișierul proiectului, în ambele feluri (cu și fără resurse), din ultima lui versiune păstrată. Null: în proiect încă nu
  * s-a desenat nimic (n-are ce salva). Pentru proiectul filei, apelantul așteaptă întâi salvarea.
  */
-export async function pregatesteFisier(id: string, prefix: string, acum: Date = new Date()): Promise<FisierPregatit | null> {
+export async function pregatesteFisier(id: string, prefix: string, din?: ReadonlyMap<string, ResursaCvs2>): Promise<FisierPregatit | null> {
   const v = await ultimaVersiune(id);
   if (!v) return null;
   const p = (await citesteLista(prefix, null)).find((x) => x.id === id);
-  const { resurse, lipsa } = await resurseleProiectului(v.text);
+  const { resurse, lipsa } = await resurseleProiectului(v.text, din);
   const schema = (JSON.parse(v.text) as { schema?: unknown }).schema;
   const baza = {
-    nume: p?.nume ?? prefix, data: acum.toISOString(), aplicatie: versiuneDin(document), schema: typeof schema === 'number' ? schema : 0,
+    nume: p?.nume ?? prefix, data: new Date().toISOString(), aplicatie: versiuneDin(document), schema: typeof schema === 'number' ? schema : 0,
     document: v.text, resurse, miniatura: p?.miniatura ?? null,
   };
   const cu = scrieCvs2({ ...baza, faraResurse: false }), fara = scrieCvs2({ ...baza, faraResurse: true });
-  if (!cu.ok || !fara.ok) throw new Error('arhiva proiectului nu s-a putut scrie');
-  return { nume: numeFisier(baza.nume), cu: cu.octeti, fara: fara.octeti, resurse: resurse.length, lipsa, rev: v.rev };
+  if (!fara.ok || (!cu.ok && cu.motiv !== 'prea-mare')) throw new Error('arhiva proiectului nu s-a putut scrie');
+  return { nume: numeFisier(baza.nume), cu: cu.ok ? cu.octeti : null, fara: fara.octeti, resurse: resurse.length, lipsa, rev: v.rev };
 }
 
 /**
