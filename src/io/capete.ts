@@ -14,14 +14,20 @@
  */
 import type { Punct } from '../geom/contur.ts';
 
-/** Capetele unei bucăți și cutia lor: un capăt departe de cutie n-are ce găsi în ea. */
 /** Distanțele judecate: o bază, plus câteva pe capăt (un desen obișnuit cere sub două pe capăt). */
 export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 } as const;
 
+/** Ce mai e de judecat. E al unui fișier întreg: cine grupează în mai multe rânduri (DXF, pe straturi) dă același. */
+export type BugetCapete = { ramase: number };
+
+export const bugetCapete = (n: number): BugetCapete => ({ ramase: BUGET_CAPETE.baza + BUGET_CAPETE.peCapat * n });
+
+/** Capetele unei bucăți și cutia lor: un capăt departe de cutie n-are ce găsi în ea. */
 type Bucata = { readonly fx: number; readonly fy: number; readonly membri: number[]; minX: number; minY: number; maxX: number; maxY: number };
 
-export function grupeazaCapete(n: number, capat: (j: number) => Punct, tol: number, cheie: (j: number) => string): number[][] | null {
-  let ramase = BUGET_CAPETE.baza + BUGET_CAPETE.peCapat * n;
+export function grupeazaCapete(
+  n: number, capat: (j: number) => Punct, tol: number, cheie: (j: number) => string, buget: BugetCapete = bugetCapete(n),
+): number[][] | null {
   const tata = Array.from({ length: n }, (_, i) => i);
   const radacina = (i: number): number => {
     let r = i;
@@ -40,7 +46,7 @@ export function grupeazaCapete(n: number, capat: (j: number) => Punct, tol: numb
           if (radacina(b.membri[0] as number) === radacina(j)) continue;
           if (Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY)) > tol) continue;
           for (const l of b.membri) {
-            if (--ramase < 0) return null;
+            if (--buget.ramase < 0) return null;
             const q = capat(l);
             if (Math.hypot(p.x - q.x, p.y - q.y) <= tol) {
               tata[radacina(j)] = radacina(l);

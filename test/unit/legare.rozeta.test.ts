@@ -77,3 +77,23 @@ test('SVG / PDF: capete peste buget: aceleași căi, marcate ca nelegate', () =>
   assert.equal(r.sarit, true);
   assert.equal(r.cai, cai);
 });
+
+test('DXF: bugetul capetelor e al fișierului, nu al fiecărui strat', () => {
+  // Pe fiecare strat, două grămezi de 800 de capete (~640 000 de distanțe): unul încape în buget, două nu.
+  const K = 800;
+  let e = '';
+  for (const strat of ['A', 'B']) {
+    for (let i = 0; i <= 2 * K; i++) {
+      const [x, y] = i < K ? [0, 0] : i === K ? [H - 1e-6, H - 1e-6] : [H + 0.0069, -0.0069];
+      const u = 300 * Math.cos((2 * Math.PI * i) / 2000), v = 300 * Math.sin((2 * Math.PI * i) / 2000);
+      e += linie(x, y, x + u, y + v, { strat });
+    }
+  }
+  const sarite = (entitati: string): number => {
+    const r = citesteDxf(octeti(dxf({ antet: [['$INSUNITS', 70, 4]], entitati })));
+    if (!r.ok) assert.fail(r.cod);
+    return r.avertismente['legare-sarita'];
+  };
+  assert.equal(sarite(e.slice(0, e.length / 2)), 0);
+  assert.equal(sarite(e), 1);
+});
