@@ -160,7 +160,7 @@ export const enImport = {
   'import.eps.imagine': 'An image in the file keeps its data in a form the reader cannot skip (binary, compressed): remove the image, or save the file as PDF.',
   'import.eps.ps': 'The PostScript file is broken (its syntax, stack or types do not match): it cannot be read.',
   'import.eps.gol': 'The file has no path to import (text and images are skipped).',
-  'import.eps.operatii': 'The file needs too many operations to read (over 20 million): refused.',
+  'import.eps.operatii': 'The file needs too many operations or too much memory to read (over 20 million operations and elements): refused.',
   'import.eps.sarit-incluse': { one: '{n} embedded document (an EPS placed in the Illustrator file) skipped', other: '{n} embedded documents (EPS files placed in the Illustrator file) skipped' },
   'import.wmf.nu-e-wmf': 'The file is not a WMF (it starts neither with the placeable header nor with the header of a Windows metafile).',
   'import.wmf.emf': 'The file is an EMF (the 32-bit Windows metafile), which the import does not read: save it as WMF, SVG or PDF in your program.',

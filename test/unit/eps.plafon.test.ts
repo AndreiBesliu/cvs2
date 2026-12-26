@@ -1,0 +1,51 @@
+/**
+ * Plafoanele cititorului EPS (felia 3.Bx): un fișier fără bucle, cu proceduri sau cu operații pe tablouri mari, se oprește cu
+ * refuz în loc să ocupe toată memoria sau să țină fila; sub plafon se citește ca înainte.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { citesteEps } from '../../src/io/eps.ts';
+
+const eps = (corp: string): Uint8Array => Uint8Array.from(
+  `%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n%%EndComments\n${corp}\nshowpage\n%%EOF\n`, (c) => c.charCodeAt(0));
+const PATRAT = '0 0 moveto 10 0 lineto 10 10 lineto closepath stroke';
+
+function verdict(corp: string): string {
+  const t = performance.now();
+  const r = citesteEps(eps(corp));
+  assert.ok(performance.now() - t < 20_000);
+  return r.ok ? 'ok' : `${r.cod} ${r.detaliu ?? ''}`.trim();
+}
+const repeta = (s: string, n: number): string => `${s} `.repeat(n);
+const PEST = 'plafon operatii';
+
+test('tablouri și șiruri mari făcute unul după altul: refuz; sub plafon, desenul se citește', () => {
+  assert.equal(verdict(`/a { 100000 string pop 100000 array pop } def ${repeta('a', 40)} ${PATRAT}`), 'ok');
+  assert.equal(verdict(`/a { 1000000 string pop } def ${repeta('a', 25)} ${PATRAT}`), PEST);
+  assert.equal(verdict(`/a { 1000000 array pop } def ${repeta('a', 25)} ${PATRAT}`), PEST);
+});
+
+test('operațiile liniare pe stiva și tablouri mari se numără la elemente', () => {
+  const stiva = '500000 array aload pop';
+  assert.equal(verdict(`${stiva} 500000 1 roll clear ${PATRAT}`), 'ok');
+  assert.equal(verdict(`${stiva} /r { 500000 1 roll } def ${repeta('r', 40)}`), PEST);
+  assert.equal(verdict(`[ ${stiva} ] /a exch def ${repeta('a 0 500000 getinterval pop', 40)}`), PEST);
+  assert.equal(verdict(`mark ${stiva} /c { counttomark pop } def ${repeta('c', 40)}`), PEST);
+  assert.equal(verdict(`/p 500000 array def /t { p aload astore pop } def ${repeta('t', 30)}`), PEST);
+  assert.equal(verdict(`/p [ 300000 array aload pop ] def /t { p p copy pop } def ${repeta('t', 70)}`), PEST);
+  assert.equal(verdict(`/p { ${repeta('x', 200_000)}} def /b { /p load bind pop } def ${repeta('b', 120)}`), PEST);
+});
+
+test('dicționarele deschise au plafon', () => {
+  assert.equal(verdict(`/x { userdict begin } def ${repeta('x', 90)} ${PATRAT}`), 'ok');
+  assert.equal(verdict(`/x { userdict begin } def ${repeta('x', 101)} ${PATRAT}`), 'ps limitcheck: dictstack');
+});
+
+test('subcăile unei căi au plafon (și cele goale), iar copiile ei la gsave se numără', () => {
+  const m = '/m { 0 0 moveto } def /h { closepath } def';
+  assert.equal(verdict(`${m} ${repeta('m', 100_000)} newpath ${PATRAT}`), 'ok');
+  assert.equal(verdict(`${m} ${repeta('m', 1_000_001)}`), 'ps limitcheck: cale');
+  assert.equal(verdict(`${m} 0 0 moveto ${repeta('h', 1_000_001)}`), 'ps limitcheck: cale');
+  assert.equal(verdict(`${m} ${repeta('m', 100_000)} ${repeta('gsave', 300)}`), PEST);
+  assert.equal(verdict(`${m} ${repeta('m', 100_000)} ${repeta('clip', 250)}`), PEST);
+});

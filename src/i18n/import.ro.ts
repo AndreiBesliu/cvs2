@@ -169,7 +169,7 @@ export const roImport = {
   'import.eps.imagine': 'O imagine din fișier își ține datele într-o formă pe care cititorul n-o poate sări (binare, comprimate): scoate imaginea sau salvează fișierul ca PDF.',
   'import.eps.ps': 'Fișierul PostScript e greșit (sintaxa, stiva sau tipurile nu se potrivesc): nu se poate citi.',
   'import.eps.gol': 'Fișierul n-are nicio cale de importat (textul și imaginile se sar).',
-  'import.eps.operatii': 'Fișierul cere prea multe operații ca să-l citesc (peste 20 de milioane): refuzat.',
+  'import.eps.operatii': 'Fișierul cere prea multe operații sau prea multă memorie ca să-l citesc (peste 20 de milioane de operații și elemente): refuzat.',
   'import.eps.sarit-incluse': { one: '{n} document inclus (un EPS plasat în fișierul Illustrator) sărit', few: '{n} documente incluse (EPS-uri plasate în fișierul Illustrator) sărite', other: '{n} de documente incluse (EPS-uri plasate în fișierul Illustrator) sărite' },
   'import.wmf.nu-e-wmf': 'Fișierul nu e un WMF (nu începe nici cu antetul placeable, nici cu antetul unui metafișier Windows).',
   'import.wmf.emf': 'Fișierul e un EMF (metafișierul Windows pe 32 de biți), pe care importul nu-l citește: salvează-l ca WMF, SVG sau PDF în programul tău.',
