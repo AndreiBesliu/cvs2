@@ -137,7 +137,7 @@ export const enImport = {
   'import.pdf.pagina-lipsa': 'The requested page is not in the file.',
   'import.pdf.gol': 'The page has no path to import (text, images and shadings are skipped).',
   'import.pdf.gol-ai': 'The page has no path to import. An AI saved without “Create PDF Compatible File” shows only a notice: save it again from Illustrator with the option ticked.',
-  'import.pdf.decodare': 'The file unpacks to too much data (over 128 MB in one stream, or over 512 MB in all): refused.',
+  'import.pdf.decodare': 'The file takes too much to read (over 128 MB in one stream, or over 512 MB in all, counting repeated forms and operators): refused.',
   'import.pdf.deschise': { one: '{n} open path (stroked, not closed) imported as a line, to cut on the line', other: '{n} open paths (stroked, not closed) imported as lines, to cut on the line' },
   'import.pdf.degenerate': { one: '{n} path without area or length skipped', other: '{n} paths without area or length skipped' },
   'import.pdf.prea-mari': { one: '{n} path with more than 50,000 points skipped', other: '{n} paths with more than 50,000 points skipped' },

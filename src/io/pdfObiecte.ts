@@ -46,6 +46,11 @@ export class PdfPestePlafon extends Error {}
 
 /** Octeții decodați: pe un flux și pe tot fișierul (o bombă de compresie se oprește aici). */
 export const PLAFON_DECODARE = { flux: 128 * 1024 * 1024, total: 512 * 1024 * 1024 } as const;
+/**
+ * Lucrul interpretării, în octeți ai totalului (felia 3.Bx-3): un operator și un `Do` costă și când n-au ce decoda (o formă
+ * goală desenată de milioane de ori). Un desen obișnuit are cel mult câteva milioane de operatori (plafonul vârfurilor).
+ */
+export const COST_PDF = { operator: 16, do: 512 } as const;
 /** Lanțul de secțiuni xref (/Prev) și lanțul de referințe către referințe. */
 const SECTIUNI_MAXIME = 1024;
 

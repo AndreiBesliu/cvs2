@@ -13,7 +13,7 @@ import { PLAFON } from '../model/document.ts';
 import { incheieSubcalea, normalizeazaForma, preaDeparte, type CaleCitita } from './caleImport.ts';
 import { CODURI_AVERTISMENT_PDF, PAGINI_MAXIME, type AvertismentePdf, type CodAvertismentPdf, type CodRefuzPdf } from './pdfCoduri.ts';
 import {
-  Cititor, Cuvant, DocumentPdf, esteDict, Flux, Lexer, latin1, Nume, numar, numeDin, PdfPestePlafon, PdfStricat, PLAFON_DECODARE, Ref, textPdf,
+  Cititor, COST_PDF, Cuvant, DocumentPdf, esteDict, Flux, Lexer, latin1, Nume, numar, numeDin, PdfPestePlafon, PdfStricat, PLAFON_DECODARE, Ref, textPdf,
   type Dict, type Jeton, type Val,
 } from './pdfObiecte.ts';
 import { PLAFON_IMPORT } from './svgCoduri.ts';
@@ -388,6 +388,7 @@ async function interpreteaza(
       continue;
     }
     const op = t.v;
+    doc.consuma(COST_PDF.operator);
     if (inText) {
       if (op === 'ET') inText = false;
       operanzi.length = 0;
@@ -457,6 +458,7 @@ async function interpreteaza(
         break;
       case 'Do': {
         const nume = operanzi[operanzi.length - 1];
+        doc.consuma(COST_PDF.do);
         if (nume instanceof Nume) await xobject(nume.v);
         break;
       }
