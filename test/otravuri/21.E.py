@@ -3,7 +3,8 @@
 # cele două șine (`src/relief/sine.ts`), cererea `din-vectori` a workerului reliefului (`src/jobs/calculRelief.ts`) și rolurile
 # din ordinea alegerii (`src/model/vectoriRelief.ts`). Prinse de `relief.vectori.test.ts` (pe hârtie și față de oracolul
 # independent `test/oracles/reliefVectori.ts`), `relief.vectori.roluri.test.ts` și `relief.vectori.strat.test.ts` (prin worker).
-# Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# Plus un martor. Rulate pe 26.12: 32 prinse, martorul scăpat, E06 practic echivalentă; E10, E24–E27 și E33 au scăpat la prima
+# rulare și au primit fiecare o probă țintită (prinse la a doua). Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
@@ -34,7 +35,8 @@ o('E04', P, "  if (b.arc && b.sus && b.cx > b.u0 && b.cx < b.u1) { const v = b.c
 o('E05', P, "  return b.sus ? b.cy + s : b.cy - s;", "  return b.cy + s;", 'pur',
   'arcul de jos citit ca jumătatea de sus (profilul cu un arc coborât)')
 o('E06', P, "  return h > 0 ? h : 0;", "  return h;", 'pur',
-  'înălțimea negativă trece (sub bază): puțin probabil, dar profilul cu arc de jos ar ieși sub 0')
+  'înălțimea negativă trece (sub bază). Practic echivalentă (scapă): baza e minimul bucăților și al vârfurilor, deci h ≥ 0 '
+  'până la rotunjire (cel mult ~1e-15 mm, sub cuantizarea dalelor); paza rămâne pentru rotunjire. Dovada în DEVLOG (21.E↑).')
 
 # ---- Vectorii în grilă ----
 o('E07', V, "  const s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));\n  return { a: s * inv.a,",
@@ -97,7 +99,7 @@ o('E26', V, "    if (v.sina1.inchis || v.sina2.inchis) return { ok: false, cod: 
 # ---- Workerul ----
 o('E27', C, "  const r = stratDinVectori({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.spreGrila, c.vectori);",
   "  const r = stratDinVectori({ nx: c.nx, ny: c.ny, celula: c.celula }, c.spreGrila, c.vectori);", 'strat',
-  'grila vectorilor cu celula reliefului, nu cu cea de pe foaie (relieful mărit, din cilindrul tăiat)')
+  'grila vectorilor cu celula reliefului, nu cu cea de pe foaie (relieful mărit)')
 o('E28', C, "  return r.ok ? dinValori(r.valori, g) : { ok: false, cod: 'forma', detaliu: r.cod };",
   "  return r.ok ? dinValori(r.valori, g) : { ok: false, cod: 'forma', detaliu: r.motiv };", 'strat',
   'detaliul refuzului e textul românesc, nu codul (panoul nu-l mai poate traduce)')

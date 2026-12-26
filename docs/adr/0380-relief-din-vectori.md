@@ -207,3 +207,8 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
 - **Probele:** pe hârtie, două șine paralele = cilindrul culcat; depărtate (a doua desenată invers) = un cilindru care crește,
   cu înălțimea scalată; cu înălțimea păstrată, o semi-elipsă; două arce concentrice (R 10 și 16, un sfert) = un sfert de tor,
   cu toleranța de poziție a corzilor; pe relieful drept și pe cel rotit și oglindit; refuzurile.
+- **Otrăvurile** (`test/otravuri/21.E.py`, 34 cu martorul, pe toată felia): 32 prinse (șase după probele țintite: colțul mai
+  ascuțit decât limita, suprapunerea secțiunilor, profilul nesimetric între șine, a doua șină închisă, workerul pe un relief
+  mărit, o piesă cu relief și o linie), martorul scăpat, una practic echivalentă (paza înălțimii negative a profilului).
+- **Mărimea** (pe toată felia, din CI): totalul 1 250,3 → 1 257,5 / 1 400 kB (+7,2); pornirea neschimbată (117,3 kB; cu ușa și
+  cu Atelierul 124,6 / 125).
