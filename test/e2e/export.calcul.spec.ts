@@ -133,6 +133,26 @@ test('M2: de pe o foaie activă goală, cu piese pe celelalte, „Exportă” de
   await expect(page.getByTestId('export-foaia-goala')).toHaveText('Foaia 3 n-are nimic de tăiat: alege „Toate foile” ca să exporți celelalte foi.');
 });
 
+test('M2, pe vectori: de pe o foaie activă goală, fereastra o spune și nu scrie un fișier gol (felia 28.9↑g-5)', async ({ page }) => {
+  await treiFoiUltimaGoala(page);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-format="dxf"]').click();
+  await expect(page.getByTestId('vectori-foaia-goala')).toHaveText('Foaia activă n-are nicio formă, deci fișierul ar ieși gol. Treci pe foaia cu desenul și deschide din nou „Exportă”; „Toate foile” e doar pentru G-code.');
+  await page.locator('[data-vectori="foaia"]').check();
+  await expect(page.locator('[data-vectori="exporta"]')).toBeDisabled();
+  // Formatul ținut minte: la redeschidere, tot vectorii, tot oprit.
+  await page.locator('[data-vectori="inchide"]').click();
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(page.getByTestId('vectori-foaia-goala')).toBeVisible();
+  await expect(page.locator('[data-vectori="exporta"]')).toBeDisabled();
+  // Pe foaia cu desenul, vectorii se scriu.
+  await page.locator('[data-vectori="inchide"]').click();
+  await lista(page).locator('[data-foaie="f1"]').click();
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(page.getByTestId('vectori-foaia-goala')).toHaveCount(0);
+  await expect(page.locator('[data-vectori="exporta"]')).toBeEnabled();
+});
+
 test('M2: „Trimite la mașină” de pe o foaie activă goală nu trimite altă foaie: butonul e „Exportă”, iar fereastra rămâne', async ({ page }) => {
   await treiFoiUltimaGoala(page);
   await page.locator('[data-actiune="import.svg"]').focus();

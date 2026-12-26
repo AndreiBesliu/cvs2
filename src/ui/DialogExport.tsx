@@ -15,7 +15,7 @@ import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
-import { iesireToate, intrareToate, legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
+import { cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
 import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
@@ -38,7 +38,7 @@ import {
   INTRARI_IMPLICITE, intregInMargini, jocFolosit, laturi, LUNGIME_ZIGZAG_IMPLICITA, margineBuna, margineDopMica, MAXIM_REST, PLACUTE_NUMITE, puntiBune,
   RAMPA_IMPLICITA, razaEliceImplicita, restBun, rezervaExplicatii, legaDescrierile, idDescriere, spatiuFolosit, textStrans, UNGHI_COBORARE_IMPLICIT, URECHI_IMPLICITE, type BunRand,
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
-  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, urechiGresite, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
+  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, urechiGresitePeFoi, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, cheieFrezaT, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
@@ -209,19 +209,31 @@ type Props = {
   readonly vectori?: (f: FormatVectori) => ReactNode;
   /** De ce nu se poate scrie un program (nicio operație, planul fără G-code): cu G-code ales, fereastra îl spune în locul listei. */
   readonly gcodeOprit?: string;
+  /**
+   * Foaia activă n-are nimic de tăiat (felia 28.9↑g-2, M2), cu regula verdictului lui „Exportă” (`areFoaia`, felia 28.9↑g-5): una
+   * singură, nu rândurile ferestrei.
+   */
+  readonly activaGoala: boolean;
   /** Cu G-code-ul oprit de planul contului: deschide panoul „Abonamentul…” (felia 29.A↑e-2). */
   readonly onAbonament?: () => void;
 };
 
 /**
  * O foaie a ferestrei cu „Toate foile” (ADR 0291, 7a): numele, rândurile ei (ale pieselor puse întâi pe ea, cu finisările), în
- * ordinea ei automată, câte operații ale pieselor puse întâi pe foi de dinainte taie și ea (după numele acelei foi; rândurile
+ * ordinea ei automată, câte operații ale pieselor puse întâi pe foi de dinainte taie și ea (după numele acelei foi; fișele
  * lor stau acolo) și dacă n-are nicio piesă.
  */
 export type FoaieFereastra = {
   readonly id: string;
   readonly nume: string;
   readonly chei: readonly string[];
+  /**
+   * Toate rândurile foii, în ordinea ei automată (felia 28.9↑g-5): ale ei și, cu cheia `cheieComuna`, ale pieselor puse întâi pe
+   * o foaie de dinainte: se taie și aici, deci stau în lista foii, la locul lor, iar riscul și ordinea foii le cuprind.
+   */
+  readonly randuri: readonly string[];
+  /** Ce stă în interiorul fiecărui rând al foii, pe geometria ei, cu piesele comune (cheile operațiilor; `cuprinse`). */
+  readonly inauntru: ReadonlyMap<string, readonly string[]>;
   readonly comune: readonly { readonly foaie: string; readonly operatii: number }[];
   readonly goala: boolean;
 };
@@ -232,7 +244,12 @@ export type ToateFoileExport = {
   readonly finisari: readonly FinisareExport[];
   readonly descrieri: ReadonlyMap<string, string>;
   readonly operatiiLume: ReadonlyMap<string, string>;
+  /** Indicele foii active în `foi` (felia 28.9↑g-5): ordinea ei trece din „Foaia activă” în „Toate foile” și înapoi. */
+  readonly activa: number;
 };
+
+/** Un risc al ordinii, cum îl arată fereastra: cu „Toate foile”, cu foaia lui (numele și indicele). */
+type RiscArata = RiscOrdine & { readonly foaie?: string; readonly k?: number };
 
 /** Fără finisări (aceeași listă la fiecare randare). */
 const NICIO_FINISARE: readonly FinisareExport[] = [];
@@ -262,7 +279,7 @@ interface ActiuniLista {
  * obiect stabil. Pe 150 de operații, lista întreagă randată la fiecare tastă ținea cam jumătate din timpul ei. `limba` îl
  * randează din nou când se schimbă limba (textele vin din `t`).
  */
-const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, trasAici, trasActiv, legat, gresit, curent, nume, latura, a }: {
+const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, trasAici, trasActiv, legat, gresit, curent, nume, latura, a, afisata = o.cheie, comuna }: {
   /**
    * `loc`: locul în ordinea întreagă (mutările); `nr`: numărul arătat, iar `sus` / `jos`: dacă rândul se poate muta (cu „Toate
    * foile”, numărul e cel din foaia lui și rândul se mută doar în ea; 28.8↑q).
@@ -270,16 +287,22 @@ const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, t
   readonly o: OperatieExport; readonly p: Rand; readonly loc: number; readonly nr: number; readonly sus: boolean; readonly jos: boolean; readonly mana: boolean;
   readonly trasAici: boolean; readonly trasActiv: boolean; readonly legat: number | undefined; readonly gresit: boolean;
   readonly curent: boolean; readonly nume: string; readonly latura: string; readonly a: ActiuniLista; readonly limba: Limba;
+  /**
+   * Cheia rândului în listă (felia 28.9↑g-5): a unei piese comune pe o foaie de după cea de început e `cheieComuna`, iar `comuna`
+   * e numele foii ei de început, unde stă fișa; alegerea rândului duce acolo. Lipsă: rândul operației, cu fișa lui.
+   */
+  readonly afisata?: string; readonly comuna?: string;
 }): ReactNode {
+  const c = afisata;
   return (
-    <div className={trasAici ? 'dx-nav-op tras' : 'dx-nav-op'} data-nav-op={o.cheie}
+    <div className={trasAici ? 'dx-nav-op tras' : 'dx-nav-op'} data-nav-op={c} {...(comuna !== undefined ? { 'data-comuna': comuna } : {})}
       onDragOver={mana && trasActiv ? (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; } : undefined}
       onDrop={mana && trasActiv ? (ev) => { ev.preventDefault(); a.lasa(loc); } : undefined}>
       <span className="ordine">
         {mana && (
-          <button type="button" className="trage" draggable data-trage={o.cheie} aria-label={t('export.ordine.trage', { n: nr })}
+          <button type="button" className="trage" draggable data-trage={c} aria-label={t('export.ordine.trage', { n: nr })}
             title={t('export.ordine.trage', { n: nr })}
-            onDragStart={(ev) => { ev.dataTransfer.setData('text/plain', o.cheie); ev.dataTransfer.effectAllowed = 'move'; a.trage(o.cheie); }}
+            onDragStart={(ev) => { ev.dataTransfer.setData('text/plain', c); ev.dataTransfer.effectAllowed = 'move'; a.trage(c); }}
             onDragEnd={() => { a.trage(null); }}>
             <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
               <circle cx="3" cy="3" r="1.4" /><circle cx="7" cy="3" r="1.4" /><circle cx="3" cy="8" r="1.4" />
@@ -294,22 +317,23 @@ const RandListaOp = memo(function RandListaOp({ o, p, loc, nr, sus, jos, mana, t
         {/* Săgețile, una peste alta (coloana rămâne îngustă), desenate: glifele ↑ ↓ ar veni din alt font, colorate. */}
         {mana && (
           <span className="sageti">
-            <button type="button" data-sus={o.cheie} disabled={!sus} aria-label={t('export.ordine.sus', { n: nr })}
+            <button type="button" data-sus={c} disabled={!sus} aria-label={t('export.ordine.sus', { n: nr })}
               title={t('export.ordine.sus', { n: nr })} onClick={() => { a.muta(loc, loc - 1); }}>
               <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 2.5 10.5 8.5H1.5Z" /></svg>
             </button>
-            <button type="button" data-jos={o.cheie} disabled={!jos} aria-label={t('export.ordine.jos', { n: nr })}
+            <button type="button" data-jos={c} disabled={!jos} aria-label={t('export.ordine.jos', { n: nr })}
               title={t('export.ordine.jos', { n: nr })} onClick={() => { a.muta(loc, loc + 1); }}>
               <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 9.5 1.5 3.5H10.5Z" /></svg>
             </button>
           </span>
         )}
       </span>
-      <button type="button" className="dx-nav" data-nav={o.cheie} aria-current={curent} data-gresit={gresit ? '' : undefined}
+      <button type="button" className="dx-nav" data-nav={c} aria-current={curent} data-gresit={gresit ? '' : undefined}
         onClick={() => { a.du(o.cheie); }}>
         {/* Numele, apoi locul (felia 28.8↑s); fără rândul listei, numele întreg. */}
         <span className="dx-nume" data-parte="nume">{o.lista?.nume ?? o.descriere}</span>
         {o.lista && o.lista.unde !== '' && <span className="dx-unde" data-parte="unde">{o.lista.unde}</span>}
+        {comuna !== undefined && <span className="dx-unde" data-parte="comuna">{t('export.foi.comuna.rand', { foaie: comuna })}</span>}
         <span className="dx-meta" data-parte="meta"><Poza k={`latura.${latura}`} />{nume} · T{sau(p.numarScula)} Ø{sau(p.diametruScula)} · {citesteNumar(p.adancime) === null ? '—' : `${p.adancime} mm`}</span>
       </button>
     </div>
@@ -459,7 +483,7 @@ export function DialogExport(
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
-    format = 'gcode', onFormat, vectori, gcodeOprit, onAbonament, banca, planBanca,
+    format = 'gcode', onFormat, vectori, gcodeOprit, onAbonament, banca, planBanca, activaGoala,
   }: Props,
 ) {
   const limba = useLimba();
@@ -469,7 +493,6 @@ export function DialogExport(
   // rândurile sunt ale tuturor foilor, grupate pe foi (ADR 0291, 7a, felia 28.8↑q); altfel, ale foii active, ca înainte.
   // Foaia activă fără nimic de tăiat (felia 28.9↑g-2, M2): cu alte foi, fereastra pornește pe „Toate foile”; pe „Foaia activă”,
   // Exportă e oprit, cu motivul, iar Mașina nu primește programul altei foi.
-  const activaGoala = operatiiFoaie.length === 0 && finisariFoaie.length === 0;
   const [toate, setToate] = useState(() => activaGoala && toateFoile !== undefined);
   const dateToate = toate && toateFoile ? toateFoile() : null;
   const operatii = dateToate?.operatii ?? operatiiFoaie;
@@ -656,12 +679,18 @@ export function DialogExport(
   // Finisările reliefului (ADR 0312 §7) au și ele rândul lor în ordine: fără rang, în față, ca în lucrare.
   // Cu „Toate foile” (28.8↑q), ordinea e foaie după foaie, fiecare în ordinea ei; „A mea” mută rândurile doar în foaia lor.
   const automataFoii = ordineAutomata(automataFoaie, [...operatiiFoaie.map((o) => o.cheie), ...finisariFoaie.map((f) => f.cheie)]);
-  const automata = dateToate ? dateToate.foi.flatMap((f) => f.chei) : automataFoii;
+  // Cu „Toate foile” (felia 28.9↑g-5), rândurile fiecărei foi, cu ale pieselor comune la locul lor (cheile lor afișate).
+  const automata = dateToate ? dateToate.foi.flatMap((f) => f.randuri) : automataFoii;
   const ranguriIn = (randuri: readonly { readonly cheie: string; readonly rang?: number }[]): Map<string, number> =>
     new Map(randuri.flatMap((o) => (o.rang !== undefined ? [[o.cheie, o.rang] as const] : [])));
   const dinRanguri = (): string[] | null => ordineDinRanguri(automataFoii, ranguriIn([...operatiiFoaie, ...finisariFoaie]), new Set(finisariFoaie.map((f) => f.cheie)));
-  const dinRanguriToate = (d: ToateFoileExport): string[] | null => ordineDinRanguriPeFoi(d.foi.map((f) => f.chei), ranguriIn([...d.operatii, ...d.finisari]),
-    new Set(d.finisari.map((f) => f.cheie)));
+  /** Ordinea din ranguri cu „Toate foile”: rangul unui rând comun e al operației lui (al piesei), deci același pe fiecare foaie. */
+  const dinRanguriToate = (d: ToateFoileExport): string[] | null => {
+    const r = ranguriIn([...d.operatii, ...d.finisari]), fin = new Set(d.finisari.map((f) => f.cheie));
+    const afisate = d.foi.flatMap((f) => f.randuri);
+    return ordineDinRanguriPeFoi(d.foi.map((f) => f.randuri), new Map(afisate.flatMap((c) => ((x) => (x === undefined ? [] : [[c, x] as const]))(r.get(cheieDeBaza(c))))),
+      new Set(afisate.filter((c) => fin.has(cheieDeBaza(c)))));
+  };
   const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(dinRanguri);
   // Cu „Toate foile”: `undefined` cât fereastra n-a intrat acolo (se ia din ranguri, ca la deschidere). La intrare, pornește din
   // ordinea foii active (felia 28.9↑g, R1): ce a mutat omul pe ea trece și în arhivă, nu se pierde fără niciun cuvânt.
@@ -671,7 +700,14 @@ export function DialogExport(
   const ordineMea = dateToate ? (ordineToate === undefined ? dinRanguriToate(dateToate) : ordineToate) : ordineFoaie;
   const setOrdineMea = (o: string[] | null): void => { if (dateToate) setOrdineToate(o); else setOrdineFoaie(o); };
   // Foaia fiecărui rând (indicele ei în „Toate foile”); goală cu foaia activă.
-  const foaieDeIn = (d: ToateFoileExport | null): Map<string, number> => new Map((d?.foi ?? []).flatMap((f, k) => f.chei.map((c) => [c, k] as const)));
+  const foaieDeIn = (d: ToateFoileExport | null): Map<string, number> => new Map((d?.foi ?? []).flatMap((f, k) => f.randuri.map((c) => [c, k] as const)));
+  /** Cheile foii active (ale ei și ale pieselor ei comune) ca rândurile ei din „Toate foile” (felia 28.9↑g-5). */
+  const laAfisate = (lista: readonly string[], d: ToateFoileExport): string[] => {
+    const proprii = new Set(d.foi[d.activa]?.chei ?? []);
+    return lista.map((c) => (proprii.has(c) ? c : cheieComuna(c, d.activa)));
+  };
+  /** Rândurile foii active, cum stau într-o ordine a „Toate foile”, cu cheile operațiilor (felia 28.9↑g-5). */
+  const activaDin = (o: readonly string[], d: ToateFoileExport): string[] => (peFoi(o, d.foi.length, foaieDeIn(d))[d.activa] ?? []).map(cheieDeBaza);
   const foaieDe = foaieDeIn(dateToate);
   /**
    * Bifa ordinii riscante (felia 28.9↑g, R2): ține lista riscurilor văzute, cu ordinea lor (cheia lor), ca bifele turației,
@@ -734,7 +770,8 @@ export function DialogExport(
   const cerereFereastra = (extra: Pick<CerereExport, 'confirmareColiziuni' | 'ocolire'>): CerereExport => ({
     origine, z0, post, unitati, valori: valori(), valoriRelief: valoriReliefToate(), ...(scule.size > 1 && strategie ? { strategieScula: strategie } : {}),
     ...(iesireTrimisa ? { confirmareIesire: iesireTrimisa } : {}), ...extra,
-    ordine: ordineMea, ...(toate ? { toateFoile: true } : {}),
+    // Cu „Toate foile” și „A mea”, ordinea globală (felia 28.9↑g-5): fiecare foaie se taie în ordinea arătată pe ea, cu piesele comune.
+    ordine: toateOrdine ? toateOrdine.ordine : ordineMea, ...(toate ? { toateFoile: true } : {}),
     // Fără supracursă (0), cererea e cea de dinainte (ADR 0176); cu ea, și bifa tăieturilor cât foaia (ADR 0177).
     ...(cuSupracursa && supracursaCitita !== null ? { supracursa: supracursaCitita, ...(prinFoaie ? { prinFoaie: true } : {}) } : {}),
     // Numele ales (ADR 0291 §5) pleacă doar când nu e chiar baza de azi: altfel, cererea de dinainte.
@@ -754,8 +791,14 @@ export function DialogExport(
     schimbat();
     setToate(da);
     if (!da) {
-      // Înapoi pe foaia activă (R1): ce s-a mutat în „Toate foile” se vede și aici; fără nicio schimbare acolo, ordinea ei rămâne.
-      if (ordineToate !== undefined && ordineToate !== intrareInToate.current) setOrdineFoaie(iesireToate(ordineToate, automataFoii));
+      // Înapoi pe foaia activă (R1): ce s-a schimbat în „Toate foile” pe foaia activă se vede și aici; o mutare pe altă foaie n-o
+      // atinge (felia 28.9↑g-5, cu piesele ei comune la locul lor din foaia ei, nu din foaia lor de început).
+      const d = toateFoile?.();
+      if (d && ordineToate !== undefined) {
+        const iesire = (o: readonly string[] | null | undefined): string[] | null => iesireToate(o == null ? null : activaDin(o, d), automataFoii);
+        const acum = iesire(ordineToate), intrare = iesire(intrareInToate.current);
+        if (acum === null ? intrare !== null : acum.join('\n') !== (intrare ?? automataFoii).join('\n')) setOrdineFoaie(acum);
+      }
       return;
     }
     if (!toateFoile) return;
@@ -763,8 +806,8 @@ export function DialogExport(
     setParam((v) => ({ ...dinDocument(alte.filter((o) => !(o.cheie in v))), ...v }));
     setParamRelief((v) => ({ ...dinFinisari(date.finisari.filter((f) => !(f.cheie in v))), ...v }));
     // Ordinea „Toate foile” (R1): cea arătată ultima oară acolo (altfel din ranguri), cu foaia activă în ordinea ei de acum.
-    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.chei),
-      ordineFoaie, automataFoii, foaieDeIn(date));
+    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.randuri),
+      ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));
     intrareInToate.current = intrare;
     setOrdineToate(intrare);
   };
@@ -1186,10 +1229,12 @@ export function DialogExport(
       ? t('motiv.dop-margine-trepte', { margine: fmtFreza.format(m.margine), minim: fmtFreza.format(m.minim), freza: fmtFreza.format(m.freza) })
       : t('motiv.dop-margine', { margine: fmtFreza.format(m.margine), freza: fmtFreza.format(m.freza) })];
   };
-  const motiveUrechi = (o: OperatieExport | undefined, p: Rand | undefined): string[] => (o && p ? urechiGresite(p, o.grosime, o.valori.urechi?.alese ?? 0) : [])
-    .map((g) => (g.fel === 'incap' ? t('motiv.urechi-incap', { grosime: fmtFreza.format(g.grosime), foaie: fmtFreza.format(g.foaie) })
-      : g.fel === 'varf' ? t('motiv.urechi-varf', { adancime: fmtFreza.format(g.adancime), varf: fmtFreza.format(g.varf), grosime: fmtFreza.format(g.grosime) })
-        : t('motiv.urechi-scurte', { latime: fmtFreza.format(g.latime), freza: fmtFreza.format(g.freza), grosime: fmtFreza.format(g.grosime) })));
+  // Cu „Toate foile”, urechile unei piese comune se judecă pe fiecare foaie a ei (felia 28.9↑g-5), cu numele foii la cele de acolo.
+  const motiveUrechi = (o: OperatieExport | undefined, p: Rand | undefined): string[] => (o && p ? urechiGresitePeFoi(p, o) : [])
+    .map(({ foaie: alta, g }) => ((text) => (alta === undefined ? text : t('export.urechi.pe-foaie', { foaie: alta, text })))(
+      g.fel === 'incap' ? t('motiv.urechi-incap', { grosime: fmtFreza.format(g.grosime), foaie: fmtFreza.format(g.foaie) })
+        : g.fel === 'varf' ? t('motiv.urechi-varf', { adancime: fmtFreza.format(g.adancime), varf: fmtFreza.format(g.varf), grosime: fmtFreza.format(g.grosime) })
+          : t('motiv.urechi-scurte', { latime: fmtFreza.format(g.latime), freza: fmtFreza.format(g.freza), grosime: fmtFreza.format(g.grosime) })));
   const dopuriBune = operatii.every((o) => motiveDop(param[o.cheie]).length === 0);
   const urechiLaLoc = operatii.every((o) => motiveUrechi(o, param[o.cheie]).length === 0);
   // Numele fișierului (ADR 0291 §5): propunerea din numele foii (altfel baza de azi), până când omul scrie altul. Pe un
@@ -1448,10 +1493,26 @@ export function DialogExport(
   // Cu „Toate foile” (28.8↑q), fiecare foaie e un program al ei: rândurile legate, riscurile și numerele se socotesc pe foaie.
   const grupe = dateToate ? peFoi(ordine, dateToate.foi.length, foaieDe) : [ordine];
   const inGrupa = new Map(grupe.flatMap((g) => g.map((c, i) => [c, { i, n: g.length }] as const)));
-  const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randuriOrdine)]));
-  const riscuriOrdine = ordineMea === null ? [] : grupe.flatMap((g, k) => riscuri(g, randuriOrdine).map((r) => ({
-    ...r, ...(dateToate ? { foaie: dateToate.foi[k]?.nume ?? '' } : {}),
-  })));
+  /** Rândurile unei liste afișate, după cheie: un rând comun (felia 28.9↑g-5) e al operației lui. */
+  const randAfisat = (g: readonly string[]): Map<string, RandOrdine> => new Map(g.flatMap((c) => ((r) => (r ? [[c, r] as const] : []))(randuriOrdine.get(cheieDeBaza(c)))));
+  const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randAfisat(g))]));
+  /**
+   * Cu „Toate foile” și „A mea” (felia 28.9↑g-5): riscul fiecărei foi pe ordinea ei reală de tăiere, cu piesele comune la locul lor
+   * și cu ce stă în interior pe geometria ei; o foaie care nu-și poate urma lista spune conflictul; ordinea scrisă e cea globală.
+   */
+  const bazeFoi = dateToate ? grupe.map((g) => g.map(cheieDeBaza)) : null;
+  const toateOrdine = dateToate && bazeFoi && ordineMea !== null
+    ? riscuriToate(bazeFoi, (k) => new Map((bazeFoi[k] ?? []).flatMap((c) => ((r) => (r ? [[c, { ...r, inauntru: dateToate.foi[k]?.inauntru.get(c) ?? [] }] as const] : []))(randuriOrdine.get(c)))))
+    : null;
+  const riscuriOrdine: readonly RiscArata[] = ordineMea === null ? [] : toateOrdine && dateToate
+    ? toateOrdine.riscuri.map(({ foaie: k, ...r }) => ({ ...r, k, foaie: dateToate.foi[k]?.nume ?? '' }))
+    : riscuri(ordine, randuriOrdine);
+  const conflicte = new Set(riscuriOrdine.flatMap((r) => (r.fel === 'conflict' && r.k !== undefined ? [r.k] : [])));
+  /** Locurile rândurilor puse în pericol, ca listă în limba de acum („2, 3 și 5”). */
+  const locuri = (l: readonly number[]): string => new Intl.ListFormat(limba === 'ro' ? 'ro' : 'en', { type: 'conjunction' }).format(l.map(String));
+  const textRisc = (r: RiscArata): string => (r.fel === 'conflict' ? t('export.ordine.risc.conflict')
+    : t(r.fel === 'exterior' ? (r.alte ? 'export.ordine.risc.exterior.multe' : 'export.ordine.risc.exterior') : r.alte ? 'export.ordine.risc.despartire.multe' : 'export.ordine.risc.despartire',
+      { a: r.a, b: locuri([r.b, ...(r.alte ?? [])]) }));
   // Riscurile văzute, cu ordinea în care stau (R2): bifa e a lor; alte riscuri (sau altă ordine) o cer din nou.
   const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;
   const riscOprit = cheieRiscuri !== null && riscuriVazute !== cheieRiscuri;
@@ -2048,11 +2109,11 @@ export function DialogExport(
   };
   // Ce îi trebuie fișei unei operații (ADR 0290, felia 28.8↑f-3): aceeași componentă o pot pune Clasicul și Pas cu pas.
   /** Rândul unei finisări în listă (ADR 0312 §7): ca celelalte, mutat cu mânerul sau cu săgețile; tragerea lasă rândul tras aici. */
-  const randFinisare = (fin: FinisareExport, loc: number, poz: { readonly nr: number; readonly sus: boolean; readonly jos: boolean }): ReactNode => (
-    <RandListaFinisare key={fin.cheie} fin={fin} {...((r) => (r ? { r } : {}))(paramRelief[fin.cheie])} gresit={motiveRelief(fin.cheie).length > 0}
+  const randFinisare = (fin: FinisareExport, loc: number, poz: { readonly nr: number; readonly sus: boolean; readonly jos: boolean }, comuna?: { readonly afisata: string; readonly foaie: string }): ReactNode => (
+    <RandListaFinisare key={comuna?.afisata ?? fin.cheie} fin={fin} {...((r) => (r ? { r } : {}))(paramRelief[fin.cheie])} gresit={motiveRelief(fin.cheie).length > 0}
       loc={loc} total={ordine.length} nr={poz.nr} sus={poz.sus} jos={poz.jos}
-      mana={ordineMea !== null && !doarCitire} tras={tras}
-      curent={curent === fin.cheie} f={(x) => fmtFreza.format(x)}
+      mana={ordineMea !== null && !doarCitire} tras={tras} {...(comuna ? { afisata: comuna.afisata, comuna: comuna.foaie } : {})}
+      curent={!comuna && curent === fin.cheie} f={(x) => fmtFreza.format(x)}
       onMuta={(de, la) => { mutaRand(de < 0 ? ordine.indexOf(tras ?? '') : de, la); }} onTrage={setTras} onDu={() => { du(fin.cheie, 'titlu'); }} />
   );
   /** Locul fiecărui rând în ordinea întreagă; numărul arătat și marginile mutării (cu „Toate foile”, în foaia lui). */
@@ -2063,18 +2124,24 @@ export function DialogExport(
   };
   const randLista = (cheie: string, loc: number): ReactNode => {
     const poz = pozitie(cheie, loc);
-    const fin = finisareDupaCheie.get(cheie);
-    if (fin) return randFinisare(fin, loc, poz);
-    const o = dupaCheie.get(cheie);
+    // Rândul unei piese comune (felia 28.9↑g-5): al operației ei, cu foaia de început, unde stă fișa.
+    const baza = cheieDeBaza(cheie);
+    const comuna = baza === cheie ? undefined : dateToate?.foi[foaieDe.get(baza) ?? -1]?.nume ?? '';
+    const fin = finisareDupaCheie.get(baza);
+    if (fin) return randFinisare(fin, loc, poz, comuna === undefined ? undefined : { afisata: cheie, foaie: comuna });
+    const o = dupaCheie.get(baza);
     const p = o ? param[o.cheie] : undefined;
     if (!o || !p) return null;
     return (
-      <RandListaOp key={o.cheie} o={o} p={p} loc={loc} nr={poz.nr} sus={poz.sus} jos={poz.jos} mana={ordineMea !== null && !doarCitire}
-        trasAici={tras === o.cheie} trasActiv={tras !== null} legat={legate.get(o.cheie)} gresit={greseliRand(o.cheie).length > 0}
-        curent={curent === o.cheie} nume={numeTaietura(p)} latura={taieturaRand(p)} a={actiuniLista} limba={limba} />
+      <RandListaOp key={cheie} o={o} p={p} loc={loc} nr={poz.nr} sus={poz.sus} jos={poz.jos} mana={ordineMea !== null && !doarCitire}
+        trasAici={tras === cheie} trasActiv={tras !== null} legat={legate.get(cheie)} gresit={greseliRand(o.cheie).length > 0}
+        curent={comuna === undefined && curent === o.cheie} nume={numeTaietura(p)} latura={taieturaRand(p)} a={actiuniLista} limba={limba}
+        {...(comuna !== undefined ? { afisata: cheie, comuna } : {})} />
     );
   };
   const fisa = (cheie: string, loc: number): ReactNode => {
+    // Fișa unui rând comun (felia 28.9↑g-5) e una, pe foaia de început.
+    if (cheieDeBaza(cheie) !== cheie) return null;
     const poz = pozitie(cheie, loc);
     const fin = finisareDupaCheie.get(cheie);
     if (fin) {
@@ -2095,10 +2162,12 @@ export function DialogExport(
    * Ce spune capul unei foi, sub nume (28.8↑q): operațiile pieselor puse întâi pe foi de dinainte (rândurile lor stau acolo,
    * iar în „A mea” se taie înaintea celor de aici) și foaia fără piese.
    */
-  const notaFoii = (f: FoaieFereastra, unde: 'lista' | 'fise'): ReactNode => {
+  const notaFoii = (f: FoaieFereastra, unde: 'lista' | 'fise', conflict = false): ReactNode => {
     const texte = [
       ...f.comune.map((c) => t(ordineMea !== null ? 'export.foi.comune.a-mea' : 'export.foi.comune', { n: c.operatii, foaie: c.foaie })),
       ...(f.goala ? [t('export.foi.goala')] : []),
+      // Foaia nu se poate tăia în ordinea arătată (felia 28.9↑g-5): spus pe capul ei, iar riscul cere bifa.
+      ...(conflict ? [t('export.foi.conflict')] : []),
     ];
     return texte.length === 0 ? null : <span className="nota" data-nota-foaie={unde}>{texte.join(' ')}</span>;
   };
@@ -2232,7 +2301,7 @@ export function DialogExport(
               {t('export.ordine.a-mea')}
             </button>
           </div>
-          <span className="nota"><TextScurt text={t(ordineMea === null ? 'export.ordine.nota.automata' : 'export.ordine.nota.a-mea')} /></span>
+          <span className="nota"><TextScurt text={t(ordineMea === null ? 'export.ordine.nota.automata' : dateToate ? 'export.ordine.nota.a-mea.toate' : 'export.ordine.nota.a-mea')} /></span>
           {ordineMea !== null && (
             <button type="button" data-ordine="inapoi" disabled={doarCitire} onClick={() => { alegeOrdine(false); }}>{t('export.ordine.inapoi')}</button>
           )}
@@ -2240,9 +2309,9 @@ export function DialogExport(
             {dateToate
               ? dateToate.foi.map((f, k) => (
                 <Fragment key={f.id}>
-                  <div className="dx-foaie-lista" data-foaie-lista={f.id}>
+                  <div className="dx-foaie-lista" data-foaie-lista={f.id} {...(conflicte.has(k) ? { 'data-conflict': '' } : {})}>
                     <span className="dx-foaie-nume">{f.nume}</span>
-                    {notaFoii(f, 'lista')}
+                    {notaFoii(f, 'lista', conflicte.has(k))}
                   </div>
                   {(grupe[k] ?? []).map((cheie) => randLista(cheie, locDe.get(cheie) ?? 0))}
                 </Fragment>
@@ -2660,7 +2729,7 @@ export function DialogExport(
             <div role="alert">
               {riscuriOrdine.map((r) => ((text) => (
                 <p key={`${r.foaie ?? ''}-${r.fel}-${r.a}-${r.b}`}>{r.foaie === undefined ? text : t('export.ordine.risc.foaie', { foaie: r.foaie, text })}</p>
-              ))(t(r.fel === 'exterior' ? 'export.ordine.risc.exterior' : 'export.ordine.risc.despartire', { a: r.a, b: r.b })))}
+              ))(textRisc(r)))}
             </div>
             <label>
               <input type="checkbox" checked={!riscOprit} data-camp="confirma-ordine" onChange={(e) => { setRiscuriVazute(e.target.checked ? cheieRiscuri : null); }} />

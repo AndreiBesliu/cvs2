@@ -1022,6 +1022,11 @@ export type OperatieExport = {
    */
   readonly grosime: number | undefined;
   /**
+   * Cu „Toate foile”, celelalte foi pe care e pusă piesa rândului (o piesă comună; felia 28.9↑g-5), cu numele și grosimea lor:
+   * operația se taie și acolo, deci urechile ei se judecă și pe grosimea lor.
+   */
+  readonly alteFoi?: readonly { readonly foaie: string; readonly grosime: number | undefined }[];
+  /**
    * Eticheta de material a foii rândului (ADR 0305 §3, felia 16.A↑g-4; lipsă: foaia fără etichetă): frezele din bibliotecă se
    * oferă rândului cu setul ei. Cu „Toate foile”, a foii lui, nu a foii active.
    */
@@ -1343,11 +1348,12 @@ export function margineDopMica(p: RandDop): MargineDop | null {
 }
 /**
  * La alegerea dopului decupat, marginea propusă (felia 28.9↑g-3): cea mai mică pe care o cer frezele, în sus, la milimetrul întreg,
- * ca valorile ferestrei să se poată exporta; null, dacă marginea scrisă trece.
+ * ca valorile ferestrei să se poată exporta; null, dacă marginea scrisă trece. Trece mereu (felia 28.9↑g-5): fără trepte, regula
+ * lucrării e strictă (`margineDopPreaMica`), deci un diametru abia peste un milimetru întreg cere milimetrul următor.
  */
 export function margineDopPropusa(p: RandDop): string | null {
   const m = margineDopMica(p);
-  return m ? String(Math.ceil(m.minim - 1e-9)) : null;
+  return m ? String(Math.ceil(m.inTrepte ? m.minim - 1e-9 : m.minim)) : null;
 }
 
 /** Câmpurile rândului din care se judecă urechile față de adâncime și de foaie (felia 28.9↑g-3). */
@@ -1376,6 +1382,21 @@ export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, a
   if (adancime <= varf + EPS_VARF_RAND) out.push({ fel: 'varf', adancime, varf, grosime: grosimeFoaie - adancime });
   if (latime < D - EPS_VARF_RAND) out.push({ fel: 'scurte', latime, freza: D, grosime: g });
   return out;
+}
+
+/**
+ * Urechile unui rând pe fiecare foaie pe care se taie (felia 28.9↑g-5): pe a lui și, la o piesă comună, pe celelalte (`alteFoi`),
+ * cu numele lor; o grosime deja judecată nu se judecă din nou, iar lungimea față de freză (aceeași pe orice foaie) o singură dată.
+ */
+export function urechiGresitePeFoi(p: RandUrechi, o: Pick<OperatieExport, 'grosime' | 'alteFoi' | 'valori'>): readonly { readonly foaie?: string; readonly g: GresealaUrechi }[] {
+  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]);
+  const rez: { readonly foaie?: string; readonly g: GresealaUrechi }[] = urechiGresite(p, o.grosime, alese).map((g) => ({ g }));
+  for (const f of o.alteFoi ?? []) {
+    if (vazute.has(f.grosime)) continue;
+    vazute.add(f.grosime);
+    for (const g of urechiGresite(p, f.grosime, alese)) if (g.fel !== 'scurte' || !rez.some((x) => x.g.fel === 'scurte')) rez.push({ foaie: f.foaie, g });
+  }
+  return rez;
 }
 
 /** Urechile pornite sau nu; câmpurile lor rămân scrise și cu bifa scoasă, ca o bifă pusă la loc să nu le piardă. */

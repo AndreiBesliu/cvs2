@@ -16,8 +16,9 @@ import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
 import type { FormatExport } from '../ui/formatExport.ts';
 import { FisaLaser } from './FisaLaser.tsx';
 import { FisaVectori } from './FisaVectori.tsx';
-import { ordineAutomata } from '../ui/ordineExport.ts';
+import { cheieComuna, ordineAutomata } from '../ui/ordineExport.ts';
 import { elementeFoaie } from '../model/lume.ts';
+import { areFoaia } from '../ui/actiuniExport.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
 import { t } from '../i18n/t.ts';
 import type {
@@ -490,28 +491,44 @@ export function ExportConectat({
       const operatii: OperatieExport[] = [], finisari: FinisareExport[] = [];
       const descrieri = new Map<string, string>(), operatiiLume = new Map<string, string>();
       const cuRand = (id: string): number => piese.get(id)?.operatii.filter((o) => peRand(o) || peRelief(o)).length ?? 0;
+      const alPiesei = (cheie: string): string => cheie.slice(0, cheie.indexOf('/'));
+      // Foile de după cea de început ale fiecărei piese comune, cu grosimea lor (felia 28.9↑g-5): urechile ei se judecă și acolo.
+      const alteFoi = new Map<string, Array<{ readonly foaie: string; readonly grosime: number | undefined }>>();
       const foi = grupeFoi(toate).map((g) => {
         const f = toate.foi[g.k];
-        if (!f) return { id: '', nume: '', chei: [], comune: [], goala: true };
+        if (!f) return { id: '', nume: '', chei: [], randuri: [], inauntru: new Map<string, readonly string[]>(), comune: [], goala: true };
         const lumeFoii = elementeFoaie(toate, g.k);
         for (const e of lumeFoii) descrieri.set(e.idLume, descriere(e));
-        const lista = g.piese.flatMap((x) => ((p) => (p ? [{ piesa: p, instanta: x.instanta }] : []))(piese.get(x.piesa)));
+        // Piesele comune, cu prima lor instanță de pe foaia asta: se taie și aici, deci rândurile lor stau și în lista ei, la locul
+        // lor, iar riscul ei le vede cu geometria ei (felia 28.9↑g-5). Fișele (valorile) rămân ale foii de început.
+        const comune = new Set(g.comune.flatMap((c) => c.piese)), proprii = new Set(g.piese.map((x) => x.piesa));
+        const instante = new Map<string, string>();
+        for (const i of f.instante) if (comune.has(i.piesa) && !instante.has(i.piesa)) instante.set(i.piesa, i.id);
+        const lista = [...g.piese, ...[...instante].map(([piesa, instanta]) => ({ piesa, instanta }))]
+          .flatMap((x) => ((p) => (p ? [{ piesa: p, instanta: x.instanta }] : []))(piese.get(x.piesa)));
         const r = randuriFoii(doarFoaia(toate, f.id), lista, new Map(lumeFoii.map((e) => [e.idLume, e])), descriere);
-        operatii.push(...r.randuri);
-        finisari.push(...r.finisari);
+        operatii.push(...r.randuri.filter((o) => proprii.has(alPiesei(o.cheie))));
+        finisari.push(...r.finisari.filter((x) => proprii.has(alPiesei(x.cheie))));
         for (const [el, op] of r.operatiiLume) operatiiLume.set(el, op);
+        for (const p of comune) alteFoi.set(p, [...(alteFoi.get(p) ?? []), { foaie: nume[g.k] ?? f.id, grosime: f.stoc.grosime }]);
+        const toateCheile = ordineAutomata(r.automata, [...r.randuri.map((o) => o.cheie), ...r.finisari.map((x) => x.cheie)]);
         return {
           id: f.id, nume: nume[g.k] ?? f.id,
-          chei: ordineAutomata(r.automata, [...r.randuri.map((o) => o.cheie), ...r.finisari.map((x) => x.cheie)]),
+          chei: toateCheile.filter((c) => proprii.has(alPiesei(c))),
+          randuri: toateCheile.map((c) => (proprii.has(alPiesei(c)) ? c : cheieComuna(c, g.k))),
+          inauntru: new Map(r.randuri.map((o) => [o.cheie, o.inauntru ?? []] as const)),
           comune: g.comune.map((c) => ({ foaie: nume[c.k] ?? '', operatii: c.piese.reduce((n, id) => n + cuRand(id), 0) })).filter((c) => c.operatii > 0),
           goala: g.goala,
         };
       });
-      return { foi, operatii, finisari, descrieri, operatiiLume };
+      return {
+        foi, operatii: operatii.map((o) => ((a) => (a ? { ...o, alteFoi: a } : o))(alteFoi.get(alPiesei(o.cheie)))), finisari, descrieri, operatiiLume,
+        activa: indexFoaie,
+      };
     };
     return (): ToateFoileExport => (gata ??= socoteste());
     // `limba`: descrierile și numele foilor sunt texte traduse.
-  }, [toate, descriere, limba]);
+  }, [toate, descriere, limba, indexFoaie]);
 
   /**
    * Exportă: valorile din dialog, ca operațiile noi ale fiecărei piese de pe foaie (aplicația le scrie într-un singur pas), cu
@@ -649,6 +666,7 @@ export function ExportConectat({
       format={format}
       {...(onFormat ? { onFormat } : {})}
       {...(gcodeOprit === undefined ? {} : { gcodeOprit })}
+      activaGoala={!areFoaia(doc, 0, true)}
       {...(onAbonament ? { onAbonament } : {})}
       vectori={(f) => f === 'laser'
         ? <FisaLaser doc={toate} indexFoaie={indexFoaie} onInchide={onInchide} />

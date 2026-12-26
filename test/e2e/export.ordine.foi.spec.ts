@@ -131,6 +131,8 @@ test('R1: ordinea altei foi, schimbată în „Toate foile”, rămâne acolo du
   expect(await ceArataLista(page)).toEqual(toate);
   await page.locator('[data-foi="activa"]').click();
   expect(await randuri(page)).toEqual(['e2/e2', 'e1/e1']);
+  // Și tot pe ordinea automată (felia 28.9↑g-5): o mutare pe altă foaie n-o trece pe „A mea”.
+  await expect(page.locator('[data-ordine="automata"]')).toHaveAttribute('aria-pressed', 'true');
   // Înapoi în „Toate foile”: foaia 2, tot cum a lăsat-o omul.
   await page.locator('[data-foi="toate"]').click();
   expect(await ceArataLista(page)).toEqual(toate);
@@ -180,6 +182,38 @@ test('R2: bifa „Taie în ordinea mea” e a riscurilor văzute: un risc apăru
   await fisa(page, 'e1/e1').locator('[data-camp="adancime"]').fill('17');
   await expect(bifa).toBeChecked();
   await expect(exporta).toBeEnabled();
+});
+
+test('R2: un al doilea rând pus în pericol de același exterior scoate bifa; riscul numește fiecare rând (felia 28.9↑g-5)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const panou = page.locator('[data-panou="proprietati"]');
+  if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
+  // Dreptunghiul (e1) cu două cercuri în el (e2, e3); e3 tăiat întâi pe exterior.
+  await adauga(page, 'dreptunghi');
+  await adauga(page, 'cerc');
+  await adauga(page, 'cerc');
+  const px = page.locator('[data-camp="pozitie-x"]');
+  await px.fill('40');
+  await px.press('Enter');
+  await expect(px).toHaveValue('40');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await fisa(page, 'e3/e3').locator('input[data-camp="latura"][value="exterior"]').check();
+  await page.locator('[data-ordine="a-mea"]').click();
+  for (const [cheie, loc] of [['e1/e1', 0], ['e2/e2', 1], ['e3/e3', 2]] as const) {
+    for (let i = (await randuri(page)).indexOf(cheie); i > loc; i--) await page.locator(`[data-sus="${cheie}"]`).click();
+  }
+  expect(await randuri(page)).toEqual(['e1/e1', 'e2/e2', 'e3/e3']);
+  const risc = page.getByTestId('risc-ordine');
+  await expect(risc.locator('p')).toHaveText(['Exteriorul din rândul 1 se taie înaintea rândului 2, de pe aceeași piesă sau din interiorul ei: piesa se poate desprinde înainte să fie gata.']);
+  const bifa = page.locator('[data-camp="confirma-ordine"]');
+  await bifa.check();
+  await expect(page.locator('[data-buton="exporta"]')).toBeEnabled();
+  // Al doilea cerc, trecut pe interior: pus în pericol de același exterior. Același număr de riscuri, dar altul: bifa pleacă.
+  await fisa(page, 'e3/e3').locator('input[data-camp="latura"][value="interior"]').check();
+  await expect(risc.locator('p')).toHaveText(['Exteriorul din rândul 1 se taie înaintea rândurilor 2 și 3, de pe aceeași piesă sau din interiorul ei: piesa se poate desprinde înainte să fie gata.']);
+  await expect(bifa).not.toBeChecked();
+  await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
 });
 
 test('M1: cu „Toate foile”, „Deschide în Mașina” spune foaia activă, iar programul ei din Mașina are numele ei din arhivă', async ({ page }) => {

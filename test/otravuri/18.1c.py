@@ -133,7 +133,7 @@ o('O07', EC, """          const r = loc?.get(cheie);
         }""", """          return o;
         }""", 'e2e', 'Exportă nu scrie rangul finisării în „A mea”')
 # O08 mutată pe 15.12: `randFinisare` primește și poziția în listă (28.8↑q).
-o('O08', DE, "    if (fin) return randFinisare(fin, loc, poz);\n", '', 'e2e', 'rândul finisării lipsește din listă')
+o('O08', DE, "    if (fin) return randFinisare(fin, loc, poz, comuna === undefined ? undefined : { afisata: cheie, foaie: comuna });\n", '', 'e2e', 'rândul finisării lipsește din listă')
 
 # ── Bila în lista bibliotecii a ferestrei (cu 16.A↑b-4, la cererea sesiunii principale din 25.11) ───────────────────
 AF = 'src/model/alegereFreza.ts'

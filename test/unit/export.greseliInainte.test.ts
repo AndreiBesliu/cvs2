@@ -10,7 +10,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import type { Document } from '../../src/model/document.ts';
 import { margineDopPreaMica, margineMinimaDopDecupat } from '../../src/model/incrustatie.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
-import { margineDop, margineDopMica, margineDopPropusa, urechiGresite } from '../../src/ui/exportRand.ts';
+import { margineDop, margineDopMica, margineDopPropusa, urechiGresite, urechiGresitePeFoi } from '../../src/ui/exportRand.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const exporta = (d: Document) => calculeazaExport(d, { origine: 'stanga-jos', z0: 'sus' });
@@ -127,4 +127,82 @@ test('urechile: aceeași hotărâre ca lucrarea, pe documente', async () => {
     const refuz = !r.ok && /urechil/.test(r.motiv);
     assert.equal(refuz, fereastra.length > 0, `adâncimea ${String(adancime)}, urechi ${JSON.stringify(u)}: ${r.ok ? 'trece' : r.motiv}`);
   }
+});
+
+// Felia 28.9↑g-5 (a doua recenzie a lui g-1…g-3): treapta spre exterior, marginea propusă la un diametru abia peste milimetru,
+// pragul urechilor la margine și aceeași regulă a marginii în lucrare (`dopDrept.ts` o ia din model).
+
+test('treapta spre exterior e tot în trepte: marginea cere prima freză plus 0,5, ca spre interior', () => {
+  assert.deepEqual(margineDop(randDop({ treaptaInc: 'exterior', frezaDop: true, diametruSculaDop: '6' })), { margine: 5, minim: 6.5, freza: 6, inTrepte: true });
+  assert.equal(margineDopPropusa(randDop({ treaptaInc: 'exterior', diametruScula: '6' })), '7');
+  assert.notEqual(margineDopMica(randDop({ treaptaInc: 'exterior', margineInc: '3,49' })), null);
+  assert.equal(margineDopMica(randDop({ treaptaInc: 'exterior', margineInc: '3,5' })), null);
+});
+
+test('marginea propusă trece mereu: un diametru abia peste milimetrul întreg cere milimetrul următor', () => {
+  for (const d of ['3,0000000005', '3,0000000001', '6,000000001', '2,9999999999', '6,35']) {
+    const p = margineDopPropusa(randDop({ diametruScula: d, margineInc: '1' }));
+    assert.notEqual(p, null, d);
+    assert.equal(margineDopMica(randDop({ diametruScula: d, margineInc: p! })), null, `Ø${d}: propusa ${p!} trebuie să treacă`);
+    // Și cea mai mică: un milimetru mai puțin nu trece (altfel n-ar fi cea mai mică întreagă).
+    assert.notEqual(margineDopMica(randDop({ diametruScula: d, margineInc: String(Number(p) - 1) })), null, `Ø${d}: ${String(Number(p) - 1)} e prea mică`);
+  }
+  // Pe hârtie: Ø3,0000000005 cere 4 (3 < 3,0000000005); în trepte, Ø3 cere 3,5, deci 4.
+  assert.equal(margineDopPropusa(randDop({ diametruScula: '3,0000000005', margineInc: '1' })), '4');
+  assert.equal(margineDopPropusa(randDop({ treaptaInc: 'interior', diametruScula: '3', margineInc: '1' })), '4');
+});
+
+test('urechile la pragul frezei: cu 0,001 mm sub diametru, prea scurte; cât diametrul, bune (pe hârtie și ca lucrarea)', async () => {
+  assert.deepEqual(urechiGresite(randUrechi({ adancime: '18', latimeUreche: '5,999' }), 18, 0), [{ fel: 'scurte', latime: 5.999, freza: 6, grosime: 2 }]);
+  assert.deepEqual(urechiGresite(randUrechi({ adancime: '18', latimeUreche: '6' }), 18, 0), []);
+  for (const latime of [5.999, 6]) {
+    const r = await exporta(documentCu(profilCuUrechi(18, { numar: 4, latime, grosime: 2 })));
+    assert.equal(!r.ok && /urechil/.test(r.motiv), latime < 6, `lungimea ${String(latime)}: ${r.ok ? 'trece' : r.motiv}`);
+  }
+});
+
+/** Buzunarul decupat cu o freză de rest Ø2 (T2) după Ø3: marginea cea mai mică e 2, a celei mai mici freze. */
+function buzunarDecupatRest(margine: number, inc: Record<string, unknown> = {}): Record<string, unknown> {
+  return { ...buzunarDecupat(margine, inc), rest: [{ scula: { numar: 2, nume: 'freza plata', diametru: 2 }, pasLateral: 0.8 }] };
+}
+
+test('lucrarea, pe hârtie, la marginea exactă: cea mai mică freză (Ø2 după Ø3); în trepte, prima plus 0,5, spre interior și spre exterior', async () => {
+  const treapta = (spre?: 'exterior') => ({ treapta: { adancime: 2, latime: 4, ...(spre ? { spre } : {}) } });
+  const cazuri: ReadonlyArray<readonly [string, number, Record<string, unknown>, boolean]> = [
+    ['rest, 1,99', 1.99, buzunarDecupatRest(1.99), false], ['rest, 2', 2, buzunarDecupatRest(2), true],
+    ['simplu, 2,99', 2.99, buzunarDecupat(2.99), false], ['simplu, 3', 3, buzunarDecupat(3), true],
+    ['trepte spre interior, 3,49', 3.49, buzunarDecupat(3.49, treapta()), false], ['trepte spre interior, 3,5', 3.5, buzunarDecupat(3.5, treapta()), true],
+    ['trepte spre exterior, 3,49', 3.49, buzunarDecupat(3.49, treapta('exterior')), false], ['trepte spre exterior, 3,5', 3.5, buzunarDecupat(3.5, treapta('exterior')), true],
+  ];
+  for (const [ce, margine, op, trece] of cazuri) {
+    const r = await exporta(documentCu(op));
+    const refuzMargine = !r.ok && /marginea dopului decupat/.test(r.motiv);
+    assert.equal(refuzMargine, !trece, `${ce}: ${r.ok ? 'trece' : r.motiv}`);
+    if (!trece && !r.ok) assert.ok(r.motiv.includes(`(${String(margine).replace('.', ',')} mm)`) || r.motiv.includes(`(${String(margine)} mm)`), `${ce}: ${r.motiv}`);
+  }
+});
+
+test('treapta spre exterior: aceeași hotărâre ca lucrarea, de o parte și de alta a pragului', async () => {
+  for (const margine of [3.49, 3.5]) {
+    const r = await exporta(documentCu(buzunarDecupat(margine, { treapta: { adancime: 2, latime: 4, spre: 'exterior' } })));
+    const fereastra = margineDopMica(randDop({ margineInc: String(margine), treaptaInc: 'exterior' }));
+    assert.equal(!r.ok && /marginea dopului decupat/.test(r.motiv), fereastra !== null, `${String(margine)}: ${r.ok ? 'trece' : r.motiv}`);
+  }
+});
+
+test('urechile unei piese comune, pe fiecare foaie a ei (felia 28.9↑g-5): grosimea fiecărei foi o dată, lungimea față de freză o dată', () => {
+  const o = (grosime: number | undefined, alteFoi?: ReadonlyArray<{ foaie: string; grosime: number | undefined }>) => ({
+    grosime, valori: { urechi: { numar: 4, latime: 8, grosime: 2 } }, ...(alteFoi ? { alteFoi } : {}),
+  }) as unknown as Parameters<typeof urechiGresitePeFoi>[1];
+  // Pe foaia lui (18), bune; pe foaia 2 (2 mm), nu încap; pe foaia 3, tot 18: nimic în plus.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '18' }), o(18, [{ foaie: 'Foaia 2', grosime: 2 }, { foaie: 'Foaia 3', grosime: 18 }])),
+    [{ foaie: 'Foaia 2', g: { fel: 'incap', grosime: 2, foaie: 2 } }]);
+  // Două foi de 2 mm: o singură greșeală (aceeași grosime).
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '18' }), o(18, [{ foaie: 'Foaia 2', grosime: 2 }, { foaie: 'Foaia 4', grosime: 2 }])).length, 1);
+  // Prea scurte: o dată, pe foaia lui; pe foaia de 12, și vârful (tăietura de 9 sub 12 − 2 = 10).
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '9', latimeUreche: '5' }), o(9, [{ foaie: 'Foaia 2', grosime: 12 }])), [
+    { g: { fel: 'scurte', latime: 5, freza: 6, grosime: 2 } }, { foaie: 'Foaia 2', g: { fel: 'varf', adancime: 9, varf: 10, grosime: 3 } },
+  ]);
+  // Fără alte foi: ca `urechiGresite`.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi(), o(18)), urechiGresite(randUrechi(), 18, 0).map((g) => ({ g })));
 });

@@ -186,6 +186,25 @@ test('„Toate foile”: fiecare program din arhivă e, octet cu octet, cel expo
   assert.ok(iar.ok && Buffer.from(iar.fisiere[0]!.octeti).equals(Buffer.from(zip.octeti)), 'aceiași octeți');
 });
 
+test('„Toate foile”, foaia activă identică cu una de dinainte: Mașina primește chiar intrarea din arhivă, cu numele, octeții și amprenta de acolo (felia 28.9↑g-5)', async () => {
+  // Foaia 3 e o copie a foii 1: în arhivă, programul foii 1 cu „-x2”; Mașina primește același fișier, nu „…-foaia-3.nc” (cu alte
+  // comentarii, deci altă amprentă decât cea de pe fișa de lucru).
+  const d = patruFoi();
+  const r = await calculeazaExport(doarFoaia(d, 'f3'), { origine: 'stanga-jos', z0: 'sus', toateFoile: true }, undefined, d);
+  assert.ok(r.ok && r.foi, r.ok ? '' : r.motiv);
+  if (!r.ok || !r.foi) return;
+  const citit = await citesteZip(r.fisiere[0]!.octeti, LIMITE);
+  assert.ok(citit.ok);
+  if (!citit.ok) return;
+  assert.deepEqual(r.masina?.map((x) => x.nume), ['cncvs2-stanga-jos-foaia-1-x2.nc']);
+  const intrare = citit.intrari.find((i) => i.nume === 'cncvs2-stanga-jos-foaia-1-x2.nc');
+  assert.ok(intrare && r.masina && Buffer.from(r.masina[0]!.octeti).equals(Buffer.from(intrare.octeti)), 'aceiași octeți ca în arhivă');
+  const activa = r.foi.foi.find((f) => f.activa === true);
+  assert.equal(activa?.nume, 'Foaia 1');
+  assert.equal(r.masina?.[0]?.sha256, activa?.amprente[0], 'amprenta de pe fișa de lucru');
+  assert.equal(r.masina?.[0]?.sha256, createHash('sha256').update(intrare!.octeti).digest('hex'));
+});
+
 test('„Toate foile”: fiecare foaie își spune id-ul și amprenta fiecărui fișier al ei din arhivă (fișa de lucru, ADR 0293 2b)', async () => {
   // Patru foi, cercul cu altă freză (T2 Ø3) și câte un fișier pe freză: foaia 2 are un fișier, foaia 1 (cu 3) unul, iar o
   // foaie nouă, cu dreptunghiul și cercul, două: ordinea amprentelor se judecă pe ea.

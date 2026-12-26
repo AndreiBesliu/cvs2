@@ -28,10 +28,10 @@ const AMPRENTE: Readonly<Record<string, { readonly locas: string; readonly dop: 
   'gaura-exterior': { locas: 'f1a1fb997f44a76f', dop: 'eb1aa0811e0e617b' },
 };
 
-type Caz = { readonly id: string; readonly margine: number; readonly locas: readonly FrezaPlataCaz[]; readonly trepte: boolean; readonly doc: (m: number) => unknown };
+type Caz = { readonly id: string; readonly margine: number; readonly locas: readonly FrezaPlataCaz[]; readonly trepte: false | 'interior' | 'exterior'; readonly doc: (m: number) => unknown };
 const CAZURI: readonly Caz[] = [
-  ...CAZURI_DREAPTA.filter((c) => c.dop === 'decupat').map((c) => ({ id: c.id, margine: c.margine, locas: c.locas, trepte: false, doc: (m: number) => documentDrept({ ...c, margine: m }) })),
-  ...CAZURI_TREPTE.filter((c) => c.dop === 'decupat').map((c) => ({ id: c.id, margine: c.margine, locas: c.locas, trepte: true, doc: (m: number) => documentTrepte({ ...c, margine: m }) })),
+  ...CAZURI_DREAPTA.filter((c) => c.dop === 'decupat').map((c) => ({ id: c.id, margine: c.margine, locas: c.locas, trepte: false as const, doc: (m: number) => documentDrept({ ...c, margine: m }) })),
+  ...CAZURI_TREPTE.filter((c) => c.dop === 'decupat').map((c) => ({ id: c.id, margine: c.margine, locas: c.locas, trepte: c.spre, doc: (m: number) => documentTrepte({ ...c, margine: m }) })),
 ];
 
 const sha = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex').slice(0, 16);
@@ -46,7 +46,7 @@ async function exporta(d: unknown) {
 function propusa(c: Caz, deLa: string): string | null {
   const [prima, ...rest] = c.locas;
   return margineDopPropusa({
-    tip: 'buzunar', incrustatieDreapta: true, dopInc: 'decupat', treaptaInc: c.trepte ? 'interior' : 'fara', margineInc: deLa,
+    tip: 'buzunar', incrustatieDreapta: true, dopInc: 'decupat', treaptaInc: c.trepte === false ? 'fara' : c.trepte, margineInc: deLa,
     frezaDop: false, diametruSculaDop: '', restDop: [], diametruScula: String(prima!.diametru),
     rest: rest.map((r) => ({ numar: String(r.numar), diametru: String(r.diametru), pas: String(r.pasLateral) })),
   });

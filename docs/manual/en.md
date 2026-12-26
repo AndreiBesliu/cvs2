@@ -2563,7 +2563,8 @@ The inlay's values, in the panel (under Depth and Step down) and on its card in 
   planed off after gluing.
 - **Plug margin** (default 5 mm): how much wood stays around the drawing on the plug blank; for a cut-out plug, at least its
   smallest bit diameter (stepped, the first bit plus 0.5 mm). When you choose the cut-out plug, the window raises a margin that is
-  too small to the smallest good one (with Ø6, 6 mm); one written too small afterwards shows in the Plug group, before Export.
+  too small to the smallest good one (with Ø6, 6 mm); one written too small afterwards shows in the Plug group, before Export. In
+  the properties panel, under **Plug margin**, a margin too small for the cut-out plug's bits is shown with the same rule.
 - **Tabs per loop**, **Tab width**, **Tab thickness** (in the export window only, for a cut-out plug; default 4, 4 mm and
   1 mm): like hold-down tabs; the thickness is measured from the bottom face of the plug board. A small loop (the dot of an
   “i”) gets fewer, with a warning. The defaults are not written into the project until you change them.
@@ -2643,7 +2644,9 @@ active sheet (with several [sheets](#foile), the window's title says which). At 
 you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS**, or for the **Laser**
 ([vector export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
 in Export G-code” open it on G-code. From the palette, **Export vectors** opens it on vectors (on DXF), **Cut order** on G-code, with the list in cutting order, and **Open the program in Machine** takes the last
-export to the Machine window, without starting it. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
+export to the Machine window, without starting it. “Export” works with shapes on the sheet (on the active sheet or, for **All
+sheets**, on another); the vectors are the active sheet's, so on an active sheet with no shapes the window says so and writes no
+empty file. A G-code program also needs an operation and a
 plan that includes it: without them, with G-code chosen, the window says why, and vectors still work; when the reason is the plan,
 **Subscription…** opens the subscription panel. With G-code, the window
 has three parts:
@@ -2928,8 +2931,9 @@ place N. Pockets are
 not merged: each one is cut at its own place. If in your order the outside of a piece comes before another operation of the
 same piece or of a shape inside it (a circle drawn in a rectangle), or a sheet separation before another operation, the piece
 may come loose before it is done: the window names the operations, and **Export** asks for the **Cut in my order** tick. The
-tick belongs to the risks you have seen: any move clears it, and so does a new risk (say, a side switched to outside after you
-ticked); a change that doesn't touch the risks (the depth) leaves it.
+risk names every operation at risk (“before rows 2 and 3”). The tick belongs to the risks you have seen: any move clears it, and
+so does a new risk (say, a side switched to outside after you ticked) or one more operation put at risk by the same outside (a
+circle switched from outside to inside); a change that doesn't touch the risks (the depth) leaves it.
 
 The **Export** button downloads the file and shows how many lines it has and its SHA-256 fingerprint (with it you check that
 exactly this file reaches the machine). While the program is being computed, the window says “Computing the program…”,
@@ -3016,16 +3020,25 @@ RichAuto, `CNCVS2.ZIP`, with each sheet in its own folder (`F2/CNCVS2.NC`). Iden
 places, with the same operations, as after “Duplicate the sheet with the same parts”) come out once, with ×N in the name
 (`…-foaia-1-x3.nc`: cut it three times), and a sheet with nothing to cut is left out. With **All sheets**, the list and the
 cards show the operations of each sheet, under its name, and you can change them here: **Export** writes them all. A part
-placed on several sheets (a linked copy, the plates from CSV) has the same operations on all of them, so its rows stand once,
-on the first sheet it is placed on; the other sheets say “Also N operations of the pieces on Sheet 1”. The order numbers
-start at 1 on each sheet, and in **Mine** a row moves only within its sheet (each sheet is a program of its own); a mistake on
-another sheet stops only **All sheets**. The **Mine** order of the active sheet carries over to **All sheets** and back: what
-you moved on it is cut that way in the archive too. With **The active sheet**, the window shows, as before, only the active
-sheet. After
+placed on several sheets (a linked copy, the plates from CSV) has the same operations on all of them: its card stands once, on
+the first sheet it is placed on, and its row stands on each sheet, in its place, with “card on Sheet 1” (a click on it goes to
+the card); the sheet's header says “With N operations of the pieces on Sheet 1, marked in the list”. The order numbers start
+at 1 on each sheet, and in **Mine** a row moves only within its sheet (each sheet is a program of its own). Each sheet is cut in
+exactly the order shown, with the shared parts in their place, and the sheet's risk (an outside before an operation inside it)
+is worked out on it, with its shapes: a shared rectangle moved before the circle drawn in it only on Sheet 2 is a risk of Sheet
+2. A part has a single order, on all its sheets: if you put two shared parts in one order on a sheet and the opposite on
+another, the sheet that cannot be cut that way says “It cannot be cut in the order shown”, and **Export** asks for the tick (it
+is cut in the first sheet's order); put them in the same order. The rows start from the order at opening: a bit changed in the
+window does not regroup them. The tabs of a shared part are checked on the thickness of each of its sheets: if they don't fit
+on one, the mistake names the sheet. A mistake on another sheet stops only **All sheets**. The **Mine** order of the active
+sheet carries over to **All sheets** and back: what you moved on it is cut that way in the archive too, and a move on another
+sheet doesn't touch it (it stays on **Automatic**, if it was). With **The active sheet**, the window shows, as before, only the
+active sheet. After
 the export, the window shows the sheets, the files and the time of each, then the time of all, and under the time the summary
 of each sheet (the active sheet's, open); the simulation is of the active sheet. A sheet the cutter leaves (other than the active one, whose confirmation you give here)
 is exported alone, with its own confirmation. **Open in Machine** (and **Send to machine**) loads the active sheet's program,
-with its name from the archive (`cncvs2-stanga-jos-foaia-2.nc`): the button and the Machine name the sheet. The plates the text comes
+the very file from the archive, with its name there (`cncvs2-stanga-jos-foaia-2.nc`; a sheet identical to an earlier one gets
+that sheet's file, `…-foaia-1-x2.nc`, with the same fingerprint as on the job sheet): the button and the Machine name the sheet. The plates the text comes
 out of are, here, those of all sheets: if you chose the confirmation in **From CSV…**, **Export** waits for the tick.
 
 The **job summary** shows the estimated time, per operation and per tool. For your machine's times, paste the controller's

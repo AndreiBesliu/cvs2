@@ -70,7 +70,7 @@ o('R03', GEO, '  if (raze && !(i.jocLateral < raze.rLocas)) {', '  if (raze && !
 o('R04', GEO, '    if (!(i.joc >= JOC_INCRUSTATIE_MINIM)) {', '    if (!(i.joc >= 0)) {', 'drept', 'jocul de sub dop sub 0,1 primit (pe față)')
 o('R05', GEO, '    if (!(i.joc < op.adancime)) return', '    if (!(i.joc <= op.adancime)) return', 'drept', 'jocul de sub dop cât adâncimea primit (pe față)')
 # R06, P07, P11 reorientate la 12.1↑f-2 (17.11): decuparea cu punți e o funcție, `decupareCuPunti` (altă indentare).
-o('R06', DOP, '  if (m < mica.scula.diametru) {', '  if (m < 0) {', 'drept', 'marginea dopului decupat sub freza lui primită')
+o('R06', DOP, '  if (margineDopPreaMica(m, freze.map((f) => f.scula.diametru), false)) {', '  if (false) {', 'drept', 'marginea dopului decupat sub freza lui primită')
 
 # ---- Dopul: oglinda, decuparea, regiunea, punțile, freza, grosimea exactă ----
 o('P01', DOP, '      const oglinda = { a: -1, b: 0, c: 0, d: 1, e: x1 + m, f: m - y0 };', '      const oglinda = { a: 1, b: 0, c: 0, d: 1, e: m - x0, f: m - y0 };',

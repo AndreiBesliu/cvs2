@@ -23,20 +23,27 @@ const areFinisare = (doc: Document, k: number): boolean => {
   return (doc.foi[k]?.instante ?? []).some((i) => piese.get(i.piesa)?.operatii.some((o) => o.tip === 'finisare' || o.tip === 'degrosare') === true);
 };
 
-/** Foaia `k` a lui `doc` are forme; cu `taiere`, și măcar o operație (o tăietură sau o finisare). */
-const are = (doc: Document, k: number, taiere: boolean): boolean => elementeFoaie(doc, k).length > 0
-  && (!taiere || taieturiFoaie(doc, k).length > 0 || areFinisare(doc, k));
+/** Judecățile foilor, pe document (felia 28.9↑g-5): bara le cere la fiecare randare, iar lumea unei foi se face o singură dată. */
+const judecate = new WeakMap<Document, Map<number, boolean>>();
+/**
+ * Foaia `k` a lui `doc` are forme; cu `taiere`, și măcar o operație (o tăietură sau o finisare). E regula „foii goale” și a
+ * ferestrei (felia 28.9↑g-5): fereastra o întreabă pe ea, nu își numără rândurile.
+ */
+export const areFoaia = (doc: Document, k: number, taiere: boolean): boolean => {
+  const m = judecate.get(doc) ?? new Map<number, boolean>(), c = 2 * k + Number(taiere);
+  judecate.set(doc, m);
+  return m.get(c) ?? ((r) => (m.set(c, r), r))(elementeFoaie(doc, k).length > 0 && (!taiere || taieturiFoaie(doc, k).length > 0 || areFinisare(doc, k)));
+};
 
 /**
  * Foaia activă sau altă foaie a proiectului are ce cere `taiere` (felia 28.9↑g-2, M2): fereastra se deschide și de pe o foaie
- * activă goală, pe „Toate foile”. Celelalte foi se caută doar când foaia activă nu e de ajuns.
+ * activă goală, pe „Toate foile”. O singură trecere prin foile proiectului (felia 28.9↑g-5); fără el, foaia activă.
  */
-const oFoaie = (ctx: ContextExport, taiere: boolean): boolean => are(ctx.document(), 0, taiere)
-  || ((t) => t?.foi.some((_, k) => are(t, k, taiere)) === true)(ctx.toate?.());
+const oFoaie = (ctx: ContextExport, taiere: boolean): boolean => ((t) => (t ? t.foi.some((_, k) => areFoaia(t, k, taiere)) : areFoaia(ctx.document(), 0, taiere)))(ctx.toate?.());
 
 /** Ce cere un program: forme pe o foaie și măcar o operație (o tăietură sau o finisare); altfel motivul foii active. */
 const deExportat = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' | 'motiv.nicio-operatie' => (
-  oFoaie(ctx, true) || (are(ctx.document(), 0, false) ? 'motiv.nicio-operatie' : 'motiv.nimic-de-exportat'));
+  oFoaie(ctx, true) || (areFoaia(ctx.document(), 0, false) ? 'motiv.nicio-operatie' : 'motiv.nimic-de-exportat'));
 
 /** Ce cere fereastra exportului (ADR 0294): forme pe o foaie (pentru „Toate foile”, și pe alta); vectorii nu cer o operație. */
 const deDeschis = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' => oFoaie(ctx, false) || 'motiv.nimic-de-exportat';

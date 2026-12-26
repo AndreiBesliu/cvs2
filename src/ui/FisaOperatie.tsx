@@ -18,7 +18,7 @@ import {
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, margineDopMica, margineDopPropusa, SENSURI, urechiGresite,
+  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, margineDopMica, margineDopPropusa, SENSURI, urechiGresitePeFoi,
   campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BibliotecaPeFoaie, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
@@ -202,7 +202,8 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
   // Grosimea foii rândului (cu „Toate foile”, a foii lui, 28.8↑q).
   const grosimeFoaie = o.grosime;
   // Urechile față de foaie, adâncime și freză (felia 28.9↑g-3): câmpul de schimbat se marchează; greșeala o scrie fereastra.
-  const urechiRele = urechiGresite(p, grosimeFoaie, o.valori.urechi?.alese ?? 0);
+  // Cu „Toate foile”, și pe celelalte foi ale unei piese comune (felia 28.9↑g-5).
+  const urechiRele = urechiGresitePeFoi(p, o).map((x) => x.g);
   const b = randBun(p);
   // Rândul are căi deschise (ADR 0037 §12): doar pe linie, fără urechi, rampă, intrări și degajări, cu motivul în titlu.
   const deschis = o.deschise > 0;

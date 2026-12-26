@@ -24643,3 +24643,19 @@ module la cerere. Mutate, neschimbate: `documentDinText`, `citesteVersiunile` (�
 `imaginiFoaie`) și `cresteCopia`, `DECALAJ_COPIE`, `istoricDin` (în `actiuniDocumentCalcul.ts`). Bucata de pornire 116 830 →
 116 504 B gzip (baza `92672917d`: 116 758); cu ușa și Atelierul 124,7 → 124,4. Încercată și lăsată: alegerea aranjamentului
 din fereastra Aspectul într-un modul al ei (−36 B, dar o bucată nouă în lista de preîncărcare).
+
+## 2026-12-26 — Felia 28.9↑g-5: piesele comune în „Toate foile” și reparațiile recenziilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia Opus a lui g-1…g-3: „Fă-l ca 28.9↑g-5 […] Obligatoriu: în „Toate foile”, riscul
+fiecărei foi se socotește pe ordinea ei reală de tăiere […] Recomandat: ordinea arătată pe fiecare foaie chiar se taie […]”, cu
+mărunțișurile și adaosul din a doua recenzie (bifa pe toate rândurile puse în pericol, ieșirea din „Toate foile”, două otrăvuri
+scăpate, Mașina la o foaie identică, marginea propusă, vectorii de pe o foaie goală).
+
+**Started:** 26.12, 19:40 UTC.
+
+**Completed:** 26.12, 21:30 UTC. ADR 0291, „Implementarea 28.9↑g-5”. Rândurile pieselor comune pe fiecare foaie (`cheieComuna`),
+ordinea globală prin sortarea topologică a listelor foilor (`ordineGlobala`), riscul pe ordinea reală cu geometria foii
+(`riscuriToate`), conflictul spus; `riscuri` ține toate rândurile puse în pericol (`alte`). Proba întâi, roșie pe `f28f0a01a`;
+otrăvurile `28.9g-5.py` și ancorele mutate în zece liste. Pornirea: bucata 116 504 → 116 551 B gzip (sub baza `92672917d`,
+116 758), aceleași 150 de nume în lista de preîncărcare.
+

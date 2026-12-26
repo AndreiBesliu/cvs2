@@ -208,6 +208,12 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   const aleActivei: Array<{ readonly nume: string; readonly octeti: Uint8Array; readonly linii: number }> = [];
   /** Fișierele din arhivă, cu octeții lor: amprenta fiecăruia (fișa de lucru, ADR 0293 2b) e a celui pe care îl vede mașina. */
   const deAmprentat: Array<readonly [string, Uint8Array<ArrayBuffer>]> = [];
+  /**
+   * Programele foii active pentru Mașina (felia 28.9↑g-5): chiar intrările lor din arhivă, cu numele și octeții de acolo. O foaie
+   * activă identică cu una de dinainte (×N) are în arhivă programul primei, cu „-x<N>”; Mașina îl primește pe acela, ca amprenta de
+   * pe fișa de lucru să fie a fișierului încărcat.
+   */
+  let laMasina: FisierExportat[] = [];
   let linii = 0;
   const foiFaraAmprente = foiIdentice(semnaturi).flatMap((g) => {
     const prim = facute[g[0] ?? -1];
@@ -222,6 +228,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       if (activa) aleActivei.push({ nume: intrare.nume, octeti: x.octeti, linii: x.linii });
       return intrare.nume;
     });
+    if (activa) laMasina = prim.r.fisiere.map((x, i) => ({ ...x, nume: fisiere[i] ?? x.nume }));
     const identice = g.slice(1).flatMap((j) => facute[j]?.nume ?? []);
     // Dopurile foii (fișa de lucru, felia 28.8↑z): fișierele lor stau în `fisiere` după ale foii, în ordinea dopurilor.
     let dupa = prim.r.fisiere.length;
@@ -248,15 +255,15 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
   };
   const secunde = foi.every((f) => f.secunde !== null) ? foi.reduce((s, f) => s + (f.secunde ?? 0) * (1 + f.identice.length), 0) : null;
-  const { simulare, foaie, rezumat, fisiere } = afisata.r;
+  const { simulare, foaie, rezumat } = afisata.r;
   const sender = activ ? activ.r.sender : false;
   const avertismente = (await Promise.all(facute.map(async ({ nume, d, r }) => (await cuDesprinse(d, r.avertismente, r.desprinse)).map((a) => `${nume}: ${a}`)))).flat();
   const undeTine = [...new Set(facute.flatMap(({ d, r }) => operatiiDesprinse(d, r.desprinse)))];
   return {
     ok: true, program: zip, fisiere: [zip], dopuri: [], inceput: inceputuri(aleActivei, p), rezumat, sender,
-    // Programul foii active pentru Mașina (felia 28.9↑g, M1): cu numele ei din arhivă („…-foaia-2.nc”, fără „-x<N>”: e foaia de pe
-    // masă), ca operatorul să știe ce foaie a încărcat. Octeții, aceiași.
-    ...(sender && activ ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {}),
+    // Programul foii active pentru Mașina (felia 28.9↑g, M1): cu numele ei din arhivă („…-foaia-2.nc”), ca operatorul să știe ce
+    // foaie a încărcat; din felia 28.9↑g-5, chiar intrarea din arhivă (și la o foaie identică cu alta, „…-foaia-1-x2.nc”).
+    ...(sender && activ ? { masina: laMasina } : {}),
     avertismente, ...(undeTine.length > 0 ? { undeTine } : {}),
     foi: { arhiva, foi, goale, secunde },
     simulare: (s) => simuleazaExport(simulare, foaie, s),

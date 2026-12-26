@@ -18,10 +18,10 @@ DE = 'src/ui/DialogExport.tsx'
 EXC = 'src/app/ExportConectat.tsx'
 
 # Acțiunile și calculul (unitare).
-o('U01', AE, "  oFoaie(ctx, true) || (are(ctx.document(), 0, false)", "  are(ctx.document(), 0, true) || (are(ctx.document(), 0, false)", 'unit',
+o('U01', AE, "  oFoaie(ctx, true) || (areFoaia(ctx.document(), 0, false)", "  areFoaia(ctx.document(), 0, true) || (areFoaia(ctx.document(), 0, false)", 'unit',
   'M2 de dinainte: programul și „Trimite la mașină” rămân oprite pe o foaie activă goală, cu piese pe alte foi')
-o('U02', AE, "  || ((t) => t?.foi.some((_, k) => are(t, k, taiere)) === true)(ctx.toate?.());",
-  "  || ((t) => t?.foi.every((_, k) => are(t, k, taiere)) === true)(ctx.toate?.());", 'unit',
+o('U02', AE, "(t ? t.foi.some((_, k) => areFoaia(t, k, taiere)) :",
+  "(t ? t.foi.every((_, k) => areFoaia(t, k, taiere)) :", 'unit',
   'altă foaie se caută doar dacă toate au piese: foaia activă goală tot oprește')
 o('U03', AE, "=> oFoaie(ctx, false) || 'motiv.nimic-de-exportat';", "=> are(ctx.document(), 0, false) || 'motiv.nimic-de-exportat';", 'unit',
   'M2 de dinainte: „Exportă” din bară oprit pe o foaie activă goală')

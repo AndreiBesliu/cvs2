@@ -27,7 +27,7 @@ o('U04', ER, "const diametreTextDop = (p: RandDop): string[] => (p.frezaDop ? [p
   'unit', 'frezele dopului luate pe dos: ale locașului cu bifa, ale dopului fără')
 o('U05', ER, "freza: inTrepte ? d[0]! : Math.min(...d), inTrepte };", "freza: d[0]!, inTrepte };", 'unit',
   'freza spusă e prima, nu cea mai mică (motivul numește altă freză decât cea care cere marginea)')
-o('U06', ER, "  return m ? String(Math.ceil(m.minim - 1e-9)) : null;", "  return m ? String(m.minim) : null;", 'unit',
+o('U06', ER, "  return m ? String(Math.ceil(m.inTrepte ? m.minim - 1e-9 : m.minim)) : null;", "  return m ? String(m.minim) : null;", 'unit',
   'marginea propusă, nerotunjită la milimetru (cu punct, necitibilă în română)')
 o('U07', ER, "  if (adancime <= varf + EPS_VARF_RAND) out.push(", "  if (adancime < varf - EPS_VARF_RAND) out.push(", 'unit',
   'tăietura care ajunge exact la vârful urechilor, primită (lucrarea o refuză)')

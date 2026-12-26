@@ -55,11 +55,11 @@ o('X02', OE, '  if (ranguri.size === 0) return null;', '  if (ranguri.size === 0
 o('X03', OE, '  rez.splice(la, 0, x as string);', '  rez.splice(de, 0, x as string);', 'ordine', 'mutarea pune rândul înapoi pe locul lui')
 o('X04', OE, '    const k = `${r.piesa}\\n${r.vcarve}`;', '    const k = r.vcarve;', 'ordine', 'V-carve-uri legate peste piese')
 o('X05', OE, '    if (p === undefined) primul.set(k, i + 1);', '    if (p === undefined) primul.set(k, i);', 'ordine', '„cu N” cu locul greșit')
-o('X06', OE, '    if (despartire !== null && !r.despartire && !despartireSpusa) {', '    if (false) {', 'ordine', 'despărțirea întâi nu e un risc')
+o('X06', OE, '    if (despartire !== null && !r.despartire) {', '    if (false) {', 'ordine', 'despărțirea întâi nu e un risc')
 o('X07', OE, '      if (!exterior.has(r.piesa)) exterior.set(r.piesa, loc);\n', '', 'ordine', 'exteriorul aceleiași piese nu e un risc')
 o('X08', OE, '      for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: r.piesa, loc }]);\n', '', 'ordine',
   'exteriorul altei piese, care cuprinde rândul, nu e un risc')
-o('X09', OE, '      if (spuse.has(s.piesa)) continue;\n', '', 'ordine', 'mai multe riscuri pe aceeași piesă')
+o('X09', OE, '      if (j !== undefined) { inca(j, loc); continue; }\n', '', 'ordine', 'mai multe riscuri pe aceeași piesă')
 o('X10', OR, 'if (x.piesa === r.piesa || gasite.has(x.cheie)', 'if (gasite.has(x.cheie)', 'ordine', 'cuprinderea numără și aceeași piesă')
 o('X11', OR, '        if (inRegiune(x.p, [c])) gasite.add(x.cheie);', '        if (inRegiune(x.p, r.contururi)) gasite.add(x.cheie);', 'ordine',
   'cuprinderea par-impar: ce stă într-o gaură nu e cuprins')
@@ -93,7 +93,7 @@ o('E10', DE, 'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(di
 o('E11', DE, 'setOrdineMea(aMea ? [...automata] : null);', 'setOrdineMea(aMea ? [...automata].reverse() : null);', 'e2e',
   '„A mea” nu pornește din ordinea automată')
 # 3.Bs (23.12): mutată pe codul de azi (d1acd1827: rândurile legate se socotesc pe fiecare foaie, `grupe`).
-o('E12', DE, 'const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randuriOrdine)]));', 'const legate = new Map<string, number>();',
+o('E12', DE, 'const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randAfisat(g))]));', 'const legate = new Map<string, number>();',
   'e2e', '„cu N” lipsește')
 
 

@@ -13,7 +13,7 @@ import { cutieContur } from '../geom/cutie.ts';
 import { IDENTITATE, transformaContur } from '../geom/matrice.ts';
 import { offsetFigura } from '../geom/offset.ts';
 import { VERSIUNE_SCHEMA, type Document, type IncrustatieDreapta, type Nod, type Operatie } from '../model/document.ts';
-import { esteGaura, PUNTI_DOP_DREPT, TRECERE_DOP, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
+import { esteGaura, margineDopPreaMica, margineMinimaDopDecupat, PUNTI_DOP_DREPT, TRECERE_DOP, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
 import { ordineTaieturi, type Taietura } from '../model/lume.ts';
 import { conturDeTaiat } from './contur.ts';
 import { contururiRegiuni, figuraDreapta, frezeIncrustatieDreapta, refuzIncrustatieDreapta, valoriBuzunarDrept, type NivelDreapta } from './incrustatieDreapta.ts';
@@ -59,8 +59,9 @@ function decupareCuPunti(id: string, exterioare: readonly Contur[], goluri: read
   { readonly ok: true; readonly noduri: readonly Nod[]; readonly operatii: readonly Operatie[]; readonly avertismente: readonly string[] } | { readonly ok: false; readonly motiv: string } {
   const { dop: freze } = frezeIncrustatieDreapta(op);
   const mica = [...freze].sort((a, b) => a.scula.diametru - b.scula.diametru)[0]!;
-  if (m < mica.scula.diametru) {
-    return { ok: false, motiv: `${id}, dopul: marginea dopului decupat (${fix(m)} mm) trebuie să fie cel puțin cât freza lui (Ø${fix(mica.scula.diametru)}): altfel șanțul iese din placă` };
+  // Regula marginii e una, a modelului (felia 28.9↑g-5): fereastra o judecă la fel, înainte de clic.
+  if (margineDopPreaMica(m, freze.map((f) => f.scula.diametru), false)) {
+    return { ok: false, motiv: `${id}, dopul: marginea dopului decupat (${fix(m)} mm) trebuie să fie cel puțin cât freza lui (Ø${fix(margineMinimaDopDecupat(freze.map((f) => f.scula.diametru), false))}): altfel șanțul iese din placă` };
   }
   const noduri = [...exterioare.map((c, i) => element(`dop-${i + 1}`, c)), ...goluri.map((c, i) => element(`gol-${i + 1}`, c))];
   const baza = {
@@ -158,8 +159,9 @@ function dopInTrepte(id: string, sus: NivelDreapta, jos: NivelDreapta, op: Opera
   }
   // Decupat: flanșa prin placa lui (h), cu punți (`decupareCuPunti`). Întâi marginea (buzunarul din jurul tijei trece cu w de
   // flanșă) și flanșa față de punți (ele țin flanșa, de la fața de jos a plăcii).
-  if (k.m < w - 1e-9) {
-    return { ok: false, motiv: `${id}, dopul: marginea dopului decupat în trepte (${fix(k.m)} mm) trebuie să fie cel puțin ${fix(w)} mm: prima lui freză (Ø${fix(prima.scula.diametru)}) ocolește tija până la ${fix(w)} mm dincolo de flanșă` };
+  if (margineDopPreaMica(k.m, freze.map((f) => f.scula.diametru), true)) {
+    const minim = margineMinimaDopDecupat(freze.map((f) => f.scula.diametru), true);
+    return { ok: false, motiv: `${id}, dopul: marginea dopului decupat în trepte (${fix(k.m)} mm) trebuie să fie cel puțin ${fix(minim)} mm: prima lui freză (Ø${fix(prima.scula.diametru)}) ocolește tija până la ${fix(minim)} mm dincolo de flanșă` };
   }
   const grosimePunti = (inc.punti ?? PUNTI_DOP_DREPT).grosime;
   if (!(k.flansa > grosimePunti)) {

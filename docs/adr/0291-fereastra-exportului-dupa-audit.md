@@ -820,3 +820,52 @@ Cifrele (bucata de pornire, gzip; cifrele porții): pe `92672917d`, 116 758 B, p
 imaginilor, ale reliefurilor și modelelor, ale acțiunilor documentului și ale clipboardului; e2e-urile Ctrl+D, clipboardului,
 pieselor legate, proiectelor (depozitul, fișierul `.cvs2`), imaginilor de pe foaie și modelelor 3D. Otrăvurile
 `15.Ca1.py` L08 și L09 (curățarea citește toate proiectele), mutate pe `proiectVersiuni.ts`.
+
+## Implementarea 28.9↑g-5 (26.12): piesele comune în „Toate foile” și reparațiile recenziilor lui g-1…g-3
+
+Cerută de sesiunea principală după recenzia Opus a lui g-1…g-3. **Mișcă mașina:** ordinea scrisă se schimbă când foile au piese
+comune și „A mea”.
+
+- **Golul (obligatoriu):** rangul e al operației, deci al piesei, iar o piesă pusă pe mai multe foi are același rang pe toate.
+  Fereastra îi arăta rândul doar pe prima foaie și judeca riscul fiecărei foi doar pe rândurile pieselor puse întâi pe ea, cu
+  `cuprinse` socotit fără piesele comune. Lista „Toate foile” era foaie după foaie, deci o piesă comună primea un rang mai mic
+  decât rândurile foilor de după: pe foaia 2, un dreptunghi comun R se tăia înaintea cercului C desenat în el doar acolo, fără
+  niciun risc spus (piesa se putea desprinde înainte de gaură). Acum:
+  - rândul unei piese comune stă pe fiecare foaie a ei, la locul lui în ordinea foii, cu cheia `<operație>@<foaie>`
+    (`cheieComuna`, `cheieDeBaza` în `src/ui/ordineExport.ts`) și cu „fișa pe Foaia 1”; fișa (valorile) rămâne una, pe foaia de
+    început, iar un clic pe rând duce la ea;
+  - riscul fiecărei foi se socotește pe ordinea ei reală de tăiere, cu piesele comune, iar ce stă în interiorul fiecărui rând,
+    pe geometria ei (`FoaieFereastra.inauntru`, `randuri`; `riscuriToate`);
+  - **ordinea arătată pe fiecare foaie chiar se taie** (recomandarea aplicată): rangurile scrise sunt o ordine globală, sortarea
+    topologică a listelor tuturor foilor (`ordineGlobala`; între rândurile libere, întâi cel apărut primul, deci fără piese comune,
+    listele puse cap la cap, ca înainte). Când două foi au piese comune în ordini opuse, ciclul se rupe la rândul apărut primul,
+    iar foaia care nu-și mai poate urma lista spune „Nu se poate tăia în ordinea arătată” pe capul ei și în riscuri (`conflict`):
+    Exportă cere bifa, iar foaia se taie în ordinea primei foi;
+  - proba pe proprietate: `test/unit/ordineExport.comune.test.ts`, 5 000 de cazuri cu piese comune la întâmplare (orice foaie își
+    urmează lista sau spune conflictul; niciun conflict când listele se pot tăia toate, verificat cu un DFS scris acolo; niciun
+    exterior înaintea unei operații din el nespus, socotit direct pe ordinea reală), plus 300 de documente exportate (fiecare foaie
+    fără conflict se taie în ordinea listei, citită din `ordineTaieturi`) și cazul recenziei, citit din arhivă.
+- **Riscul numește fiecare rând pus în pericol** (a doua recenzie): `riscuri` dădea un singur risc pe exterior, deci cheia bifei
+  nu se schimba când același exterior punea în pericol încă un rând (A exterior, cu B și C înăuntru: C trecut de pe exterior pe
+  interior lăsa bifa pusă). Acum riscul ține și celelalte rânduri (`alte`), cheia bifei le cuprinde, iar textul le numește
+  („înaintea rândurilor 2 și 3”).
+- **Ieșirea din „Toate foile”:** foaia activă își ia rândurile din foaia ei (`activaDin`), cu piesele comune la locul lor, nu
+  primele (cum le punea filtrarea listei întregi); intrarea le pune la locul lor (`laAfisate`). Comparația se face pe rândurile
+  foii active, ca liste (Automată = ordinea ei automată), nu pe referința ordinii întregi: o mutare pe altă foaie nu mai trece
+  foaia activă de pe Automată pe „A mea” (cu rangurile de la deschidere, care nu se mai refac după o freză schimbată).
+- **Ordinea celorlalte foi rămâne cea de la deschidere** (o freză schimbată nu le regrupează): spus în nota „A mea” cu „Toate
+  foile”; în Automată, nota spune deja că ordinea se reface la export.
+- **Urechile unei piese comune** se judecă pe grosimea fiecărei foi a ei (`alteFoi`, `urechiGresitePeFoi`), cu numele foii în
+  greșeală și câmpul marcat în fișă: lucrarea exportă fiecare foaie singură și le-ar refuza acolo.
+- **Marginea dopului decupat, o regulă:** `dopDrept.ts` judecă marginea cu `margineDopPreaMica` / `margineMinimaDopDecupat`, ca
+  fereastra; proba pe lucrare, la marginea exactă (cea mai mică freză; în trepte, spre interior și spre exterior, prima plus
+  0,5), prinde o schimbare a modelului. Marginea propusă trece mereu (fără trepte, regula e strictă: Ø3,0000000005 cere 4).
+  Panoul de proprietăți spune o margine prea mică, cu aceeași regulă.
+- **Foaia goală, o regulă:** fereastra primește „foaia activă n-are nimic de tăiat” din verdictul lui „Exportă” (`areFoaia`), nu
+  din rândurile ei; verdictul trece o singură dată prin foile proiectului, cu judecățile ținute pe document.
+- **Mașina, la o foaie activă identică cu una de dinainte (×N):** primește chiar intrarea din arhivă (`…-foaia-1-x2.nc`), cu
+  numele, octeții și amprenta de pe fișa de lucru (înainte, `…-foaia-3.nc`, cu alte comentarii, deci altă amprentă).
+- **Vectorii de pe o foaie activă goală:** „Exportă” se deschide de acolo pentru „Toate foile”, dar vectorii sunt ai foii
+  active: fereastra o spune și nu scrie un fișier gol (doar chenarul foii).
+- **Otrăvurile:** `28.9g-5.py`, plus probele care prind cele două scăpate din a doua recenzie (treapta spre exterior, cu
+  `gaura-exterior` în proba octeților; pragul urechilor la D − 0,001 și la D).

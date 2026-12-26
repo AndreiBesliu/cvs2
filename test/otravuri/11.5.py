@@ -86,7 +86,7 @@ o('K16', EC, "const contract = CONTRACTE[p.post ?? 'grbl-11'];", "const contract
 # 3.Bs (23.12): mutată pe codul de azi (bb82eea23: fișierele Mașinii poartă numele ales, `cuBaza`).
 # 28.9↑g (26.12): mutată pe codul de azi (programul pentru Mașina are numele foii din arhivă, M1).
 # 28.9↑g-2 (26.12): mutată din nou pe codul de azi (Mașina primește doar programul foii active, nu al alteia, M2).
-o('K17', EC, '...(sender && activ ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {})', '...({})', 'foi',
+o('K17', EC, '...(sender && activ ? { masina: laMasina } : {})', '...({})', 'foi',
   'Mașina nu primește programul foii active')
 # Interfața (e2e).
 o('E01', DE, '{(foi ?? 0) > 1 && (', '{(foi ?? 0) > 0 && (', 'e2e', 'alegerea și cu o singură foaie')

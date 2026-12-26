@@ -27,17 +27,17 @@ o('U04', OE, "  return toate === null ? null : ordineAutomata(toate, automataFoi
   'la ieșirea din „Toate foile”, foaia activă primește ordinea automată, nu pe cea de acolo')
 o('U05', OE, "    locuri.forEach((i, j) => { rez[i] = chei[j] as string; });", "    void chei;", 'unit',
   'ordinea foii active nu se aplică deloc în „Toate foile”')
-o('U06', EC, "numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false)", "numeInArhiva(f.nume, activ.k, 1, p.origine, false)", 'unit',
-  'programul pentru Mașina poartă numărul altei foi (al celei de dinainte)')
+o('U06', EC, "if (activa) laMasina = prim.r.fisiere.map((x, i) => ({ ...x, nume: fisiere[i] ?? x.nume }));", "if (activa) laMasina = prim.r.fisiere.map((x) => ({ ...x }));", 'unit',
+  'programul pentru Mașina fără numele lui din arhivă (fără foaie)')
 
 # Fereastra (e2e).
-o('E01', DE, "      if (ordineToate !== undefined && ordineToate !== intrareInToate.current) setOrdineFoaie(iesireToate(ordineToate, automataFoii));",
-  "      void iesireToate;", 'e2e',
+o('E01', DE, "        if (acum === null ? intrare !== null : acum.join('\\n') !== (intrare ?? automataFoii).join('\\n')) setOrdineFoaie(acum);",
+  "        void acum; void intrare;", 'e2e',
   'o mutare făcută în „Toate foile” pe foaia activă nu se vede înapoi pe „Foaia activă”')
-o('E02', DE, "      ordineFoaie, automataFoii, foaieDeIn(date));", "      null, automataFoii, foaieDeIn(date));", 'e2e',
+o('E02', DE, "      ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));", "      null, laAfisate(automataFoii, date), foaieDeIn(date));", 'e2e',
   'R1 de dinainte: „Toate foile” pornește din ranguri, deci ordinea mea nescrisă a foii active se pierde în arhivă')
-o('E03', DE, "    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.chei),",
-  "    const intrare = intrareToate(dinRanguriToate(date), date.foi.flatMap((f) => f.chei),", 'e2e',
+o('E03', DE, "    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.randuri),",
+  "    const intrare = intrareToate(dinRanguriToate(date), date.foi.flatMap((f) => f.randuri),", 'e2e',
   'ordinea altei foi, schimbată în „Toate foile”, se pierde după un drum pe „Foaia activă”')
 o('E04', DE, "  const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;",
   "  const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine]) : null;", 'e2e',
@@ -48,7 +48,7 @@ o('E06', DE, "{foaie === undefined ? t('export.in-masina') : t('export.in-masina
   '„Deschide în Mașina” nu spune foaia al cărei program îl încarcă')
 o('E07', DE, "(foaie === undefined ? t('export.trimite') : t('export.trimite.foaie', { foaie }))", "t('export.trimite')", 'e2e',
   '„Trimite la mașină” nu spune foaia')
-o('E08', EC, "cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier)", "cuBaza(f.nume, p.origine, p.numeFisier)", 'e2e',
+o('E08', EC, "    ...(sender && activ ? { masina: laMasina } : {}),", "    ...(sender && activ ? { masina: activ.r.fisiere } : {}),", 'e2e',
   'M1 de dinainte: programul din Mașina are numele fără foaie')
 
 SETURI = {'unit': ['test/unit/ordineExport.foi.test.ts', 'test/unit/ordineExport.test.ts', 'test/unit/export.foi.test.ts']}

@@ -767,6 +767,8 @@ export const enCarcasa = {
   'prop.inc.joc': 'Glue gap',
   'prop.inc.fierastrau': 'Saw gap',
   'prop.inc.margine': 'Plug margin',
+  'prop.inc.margine.mica': 'The cut-out plug margin ({margine} mm) must be at least the size of its smallest bit (Ø{freza}): otherwise the export refuses it.',
+  'prop.inc.margine.mica-trepte': 'The stepped cut-out plug margin ({margine} mm) must be at least {minim} mm (its first bit, Ø{freza}, plus 0.5 mm): otherwise the export refuses it.',
   'prop.inc.hartie': 'On paper',
   'prop.inc.intra': 'The plug goes in',
   'prop.inc.intra.valoare': '{mm} mm into the pocket (depth − gap)',

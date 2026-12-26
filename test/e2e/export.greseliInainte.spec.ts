@@ -107,3 +107,88 @@ test('R5 (b): urechile care n-ar exista (tăietura de 7 mm pe foaia de 18) se sp
   await d;
   await expect(page.getByTestId('export-stare')).toContainText('Descărcat');
 });
+
+// Felia 28.9↑g-5: urechile unei piese comune, judecate pe fiecare foaie a ei; panoul de proprietăți spune marginea dopului decupat
+// prea mică, cu aceeași regulă ca fereastra și lucrarea.
+
+const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+
+async function scrieVersiune(page: Page, doc: unknown): Promise<void> {
+  await expect(page.getByTestId('lista-vectori')).toBeVisible();
+  await page.evaluate(async (d) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    await new Promise<void>((ok, eroare) => {
+      const tx = db.transaction('versiuni', 'readwrite');
+      tx.objectStore('versiuni').put(JSON.stringify(d), ['proiect', (d as { rev: number }).rev]);
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { eroare(tx.error); };
+    });
+    db.close();
+  }, doc);
+}
+async function cuDocument(page: Page, doc: unknown): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await scrieVersiune(page, doc);
+  await page.reload();
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]').first()).toBeVisible();
+}
+
+test('urechile unei piese comune se judecă pe fiecare foaie: pe foaia de 2 mm nu încap, deci „Toate foile” e oprit, cu numele ei', async ({ page }) => {
+  // Dreptunghiul cu urechi de 2 mm, tăiat prin foaia 1 (18 mm), pus și pe foaia 2, groasă de 2 mm.
+  await cuDocument(page, {
+    schema: 13, rev: 1,
+    piese: [{
+      id: 'r', radacina: { tip: 'element', id: 'a', matrice: { ...I, e: 20, f: 20 }, forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 0 } },
+      operatii: [{
+        id: 'o', tip: 'profil', noduri: ['a'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare',
+        adancime: 18, pas: 6, urechi: { numar: 4, latime: 8, grosime: 2 }, rampa: null, intrari: null, colturi: null,
+      }],
+    }],
+    foi: [
+      { id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: [{ id: 'i1', piesa: 'r', x: 0, y: 0, rotire: 0 }] },
+      { id: 'f2', stoc: { latime: 300, inaltime: 200, grosime: 2 }, instante: [{ id: 'i2', piesa: 'r', x: 0, y: 0, rotire: 0 }] },
+    ],
+  });
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(page.getByTestId('export-foi-alegere')).toBeVisible();
+  // Pe foaia activă (18 mm), urechile sunt bune.
+  const r = fisa(page, 'r/o');
+  await expect(r.locator('[data-grup="urechi"] [data-greseala]')).toHaveCount(0);
+  await expect(exporta(page)).toBeEnabled();
+  // Cu „Toate foile”, și pe foaia 2: nu încap (grosimea 2 cât foaia), spus cu numele foii; grosimea urechilor, marcată.
+  await page.locator('[data-foi="toate"]').click();
+  await expect(r.locator('[data-grup="urechi"] [data-greseala]')).toHaveText([/^Foaia 2: /]);
+  await expect(r.locator('[data-camp="urechi-grosime"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(exporta(page)).toBeDisabled();
+  await page.locator('[data-foi="activa"]').click();
+  await expect(exporta(page)).toBeEnabled();
+});
+
+test('panoul de proprietăți spune marginea dopului decupat prea mică pentru freza lui, ca fereastra exportului; cât freza, nimic', async ({ page }) => {
+  await cuDocument(page, {
+    schema: 25, rev: 1,
+    piese: [{
+      id: 'p', radacina: { tip: 'element', id: 'a', matrice: { ...I, e: 20, f: 20 }, forma: { tip: 'dreptunghi', latime: 30, inaltime: 20, razaColt: 0 } },
+      operatii: [{
+        id: 'o', tip: 'buzunar', noduri: ['a'], latura: 'interior', sens: 'urcare', adancime: 6, pas: 3, pasLateral: 2.4,
+        scula: { numar: 1, nume: 'freza plata', diametru: 6 }, urechi: null, rampa: null, intrari: null, colturi: null,
+        incrustatie: { fel: 'drept', jocLateral: 0.1, dop: 'decupat', sprijin: 'fund', joc: 0.5, fierastrau: 2, margine: 2 },
+      }],
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
+  });
+  const panou = page.locator('[data-panou="proprietati"]');
+  if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  const motiv = page.locator('[data-motiv="inc-margine"]');
+  await expect(motiv).toHaveText('Marginea dopului decupat (2,00 mm) trebuie să fie cel puțin cât cea mai mică freză a lui (Ø6,00): altfel exportul o refuză.');
+  const camp = page.getByTestId('prop-taierea').locator('[data-camp="inc-margine"]');
+  await camp.fill('6');
+  await camp.press('Enter');
+  await expect(motiv).toHaveCount(0);
+});

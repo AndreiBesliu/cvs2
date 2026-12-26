@@ -2472,7 +2472,8 @@ Valorile incrustației, în panou (sub Adâncime și Pas) și pe fișa ei din fe
   placă se rindeluiește după lipire.
 - **Marginea dopului** (implicit 5 mm): cât lemn rămâne în jurul desenului pe semifabricatul dopului; la cel decupat, cel puțin
   cât cea mai mică freză a lui (în trepte, prima freză plus 0,5 mm). La alegerea dopului decupat, fereastra urcă o margine prea
-  mică la cea mai mică bună (cu Ø6, 6 mm); una scrisă apoi prea mică se spune în grupul Dopul, înainte de Exportă.
+  mică la cea mai mică bună (cu Ø6, 6 mm); una scrisă apoi prea mică se spune în grupul Dopul, înainte de Exportă. În panoul de
+  proprietăți, sub **Marginea dopului**, o margine prea mică pentru frezele dopului decupat se spune cu aceeași regulă.
 - **Punți pe buclă**, **Lățimea punții**, **Grosimea punții** (doar în fereastra exportului, la dopul decupat; implicit 4, 4 mm
   și 1 mm): ca urechile; grosimea se măsoară de la fața de jos a plăcii dopului. Pe o buclă mică (punctul unui „i”) încap mai
   puține, cu avertisment. Valorile implicite nu se scriu în proiect până nu le schimbi.
@@ -2549,7 +2550,8 @@ foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, l�
 pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS**, ori pentru **Laser** ([exportul vectorilor](#vectori)). Fereastra se
 deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
 deschid pe G-code. Din paletă, **Exportă vectori** o deschide pe vectori (pe DXF), **Ordinea tăierii** pe G-code, cu lista în ordinea tăierii, iar **Deschide programul în Mașina** duce ultimul export
-în fereastra Mașina, fără să-l pornească. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
+în fereastra Mașina, fără să-l pornească. „Exportă” se apasă cu forme pe foaie (pe foaia activă sau, pentru **Toate foile**, pe
+alta); vectorii sunt ai foii active, deci pe o foaie activă fără forme fereastra o spune și nu scrie un fișier gol. Un program G-code cere în plus o operație și un plan care îl
 include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg; când motivul e planul, **Abonamentul…** deschide
 panoul abonamentului. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
@@ -2811,9 +2813,10 @@ V-carve-urile aceleiași piese, cu aceleași valori (freza, adâncimea, pasul, s
 regiune: în listă, operația de după prima arată **cu N**, adică se sapă odată cu locul N. Buzunarele nu se unesc: fiecare se taie la
 locul lui. Dacă în ordinea ta exteriorul unei piese vine înaintea altei operații a ei sau a unei forme din interiorul ei (un
 cerc desenat în dreptunghi), sau o despărțire a foii înaintea altei operații, piesa se poate desprinde înainte să fie gata:
-fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea**. Bifa e a riscurilor pe care le-ai văzut:
-orice mutare o șterge, la fel un risc nou (de pildă o latură trecută pe exterior după ce ai bifat); o schimbare care nu atinge
-riscurile (adâncimea) o lasă.
+fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea**. Riscul numește fiecare operație pusă în pericol
+(„înaintea rândurilor 2 și 3”). Bifa e a riscurilor pe care le-ai văzut: orice mutare o șterge, la fel un risc nou (de pildă o
+latură trecută pe exterior după ce ai bifat) sau încă o operație pusă în pericol de același exterior (un cerc trecut de pe
+exterior pe interior); o schimbare care nu atinge riscurile (adâncimea) o lasă.
 
 Butonul **Exportă** descarcă fișierul și arată câte linii are și amprenta lui SHA-256 (cu ea verifici că pe mașină ajunge
 exact fișierul ăsta). Cât se calculează programul, fereastra spune „Se calculează programul…”, **Exportă** e oprit, iar
@@ -2894,15 +2897,23 @@ RichAuto, `CNCVS2.ZIP`, cu fiecare foaie în dosarul ei (`F2/CNCVS2.NC`). Foile 
 cu aceleași operații, ca după „Duplică foaia cu aceleași piese”) ies o dată, cu ×N în nume (`…-foaia-1-x3.nc`: se taie de
 trei ori), iar o foaie fără nimic de tăiat nu intră. Cu **Toate foile**, lista și fișele arată operațiile fiecărei foi, sub
 numele ei, și le poți schimba de aici: **Exportă** le scrie pe toate. O piesă pusă pe mai multe foi (o copie legată, plăcuțele
-din CSV) are aceleași operații pe toate, deci rândurile ei stau o singură dată, la prima foaie pe care e pusă; celelalte foi
-spun „Și N operații ale pieselor de pe Foaia 1”. Numerele ordinii pornesc de la 1 pe fiecare foaie, iar în **A mea** un rând
-se mută doar în foaia lui (fiecare foaie e un program al ei); o greșeală pe altă foaie oprește doar **Toate foile**. Ordinea
-**A mea** a foii active trece în **Toate foile** și înapoi: ce ai mutat pe ea se taie și în arhivă. Cu **Foaia
-activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,
+din CSV) are aceleași operații pe toate: fișa ei stă o singură dată, la prima foaie pe care e pusă, iar rândul ei stă pe fiecare
+foaie, la locul lui, cu „fișa pe Foaia 1” (un clic pe el duce la fișă); capul foii spune „Cu N operații ale pieselor de pe Foaia
+1, marcate în listă”. Numerele ordinii pornesc de la 1 pe fiecare foaie, iar în **A mea** un rând se mută doar în foaia lui
+(fiecare foaie e un program al ei). Pe fiecare foaie se taie chiar ordinea arătată, cu piesele comune la locul lor, iar riscul
+foii (un exterior înaintea unei operații din el) se socotește pe ea, cu formele ei: un dreptunghi comun mutat înaintea cercului
+desenat în el doar pe Foaia 2 e un risc al Foii 2. Ordinea unei piese e una singură, pe toate foile ei: dacă pui două piese
+comune într-o ordine pe o foaie și în cea opusă pe alta, foaia care nu se poate tăia așa spune „Nu se poate tăia în ordinea
+arătată”, iar **Exportă** cere bifa (se taie în ordinea primei foi); pune-le în aceeași ordine. Rândurile pornesc din ordinea
+de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
+a ei: dacă nu încap pe una, greșeala spune foaia. O greșeală pe altă foaie oprește doar **Toate foile**. Ordinea **A mea** a foii
+active trece în **Toate foile** și înapoi: ce ai mutat pe ea se taie și în arhivă, iar o mutare pe altă foaie n-o atinge (rămâne
+pe **Automată**, dacă era). Cu **Foaia activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,
 apoi timpul tuturor, iar sub **Timpul** rezumatul fiecărei foi (al foii active, deschis); simularea e a foii active. O foaie din care iese
 freza (alta decât cea activă, a cărei confirmare o dai aici) se exportă singură, cu confirmarea ei. **Deschide în Mașina**
-(și **Trimite la mașină**) încarcă programul foii active, cu numele lui din arhivă (`cncvs2-stanga-jos-foaia-2.nc`): butonul și
-Mașina spun foaia. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
+(și **Trimite la mașină**) încarcă programul foii active, chiar fișierul din arhivă, cu numele lui de acolo
+(`cncvs2-stanga-jos-foaia-2.nc`; o foaie identică cu una de dinainte primește fișierul aceleia, `…-foaia-1-x2.nc`, cu aceeași
+amprentă ca pe fișa de lucru): butonul și Mașina spun foaia. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
 **Din CSV…**, **Exportă** așteaptă bifa.
 
 **Rezumatul jobului** arată timpul estimat, pe operații și pe scule. Pentru timpii mașinii tale, lipește la „Setările
