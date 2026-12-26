@@ -1,0 +1,158 @@
+# ADR 0381: Sculptura reliefului: pensulele pe un strat, tușa văzută pe dalele atinse, istoricul pe dale
+
+**Starea:** acceptat pe 26.12.2026, cu recomandările (1a–7a). Linia nouă a 3D-ului, cerută de owner pe 26.12 („Vreau sa
+avansam mai repede pa partea de 3d in general”), pornită de sesiunea principală la răspunsul lui „Sculptare (Recommended)”; la
+întrebările de proiectare ale liniilor noi, owner-ul a ales „Cu recomandările (Recommended)”: linia nu așteaptă, implementează
+recomandarea și o spune. Felia **22.A↑** (etapa 22, „Relieful 3”, din `PLAN.md` §5.3), rândul 74 din prag: „Sculptare: netezire
+locală, adăugare / scoatere material, ștergere, întindere (smudge)”.
+
+**Continuă:** ADR 0310 (relieful, straturile, compusul de la planul zero, de jos în sus, §3 calculul în workere, determinist),
+ADR 0311 (grila, dalele de 256 × 256 cuantizate pe 16 biți cu scară pe dală, harta și amprentele), ADR 0320 (editarea
+straturilor prin `document.forma`, câte un pas de anulare), ADR 0325 §4 (o operație pe un strat îl coace; golul „ca 0” pe un
+strat care adună sau scade), ADR 0328 (un mod al pânzei pornit din panou: bagheta). `PLAN.md` §3.4: „Pensula rulează pe firul
+principal, pe dalele atinse”; sonda s5 §4.6: 0,3–2,6 ms pe aplicare.
+
+**Nu redeschide:** dalele și cuantizarea (ADR 0311), compusul și cele șase moduri, CAM-ul pe câmpul conservativ (ADR 0310 §4):
+sculptura schimbă un strat, deci compusul, deci ce se taie, pe drumul de azi. **Fără schemă nouă:** documentul rămâne **v47**.
+
+## Contextul
+
+Relieful se face azi din imagini, din forme, din text, din simulare și din modele, și se schimbă cu operații pe tot stratul
+(scalarea, netezirea, offsetul…). Lipsește mâna: o zonă mică netezită, o umflătură adăugată, un defect șters, materialul tras
+într-o parte. ArtCAM le are ca pensule de sculptură (referință funcțională, fără nimic copiat).
+
+Greutatea feliei e interacțiunea: o tușă trebuie să se vadă fluid, iar istoricul de anulare nu are voie să umple memoria (la
+3.Bv, un text ținut cât istoricul a făcut-o).
+
+## Întrebările (recomandarea întâi; owner-ul: „Cu recomandările”)
+
+1. **Pensulele din prima felie:**
+   - **a) Toate cinci din prag (recomandat):** adaugă, scoate, netezește, șterge, întinde; în pași: întâi adaugă / scoate și
+     netezește (22.A↑a), apoi șterge și întinde (22.A↑b).
+   - b) Doar adaugă, scoate și netezește; restul, mai târziu.
+2. **Căderea pe margine:**
+   - **a) Patru profiluri, implicit „netedă” (recomandat):** netedă (1 − u²)², sferică √(1 − u²), liniară 1 − u, plată 1, cu
+     u = d / R. Fiecare are valoarea lui pe hârtie; cu „sferică” și înălțimea cât raza, tușa e un semicilindru.
+   - b) O „duritate” în procente (miezul plin, apoi căderea).
+3. **Cum se adună o tușă:**
+   - **a) Învelitoarea tușei (recomandat):** fiecare celulă primește pensula o singură dată pe tușă, după cea mai mică distanță
+     d de la centrul ei la drumul tușei (linia frântă, exact). O tușă nu adaugă niciodată mai mult decât înălțimea ei, oricât de
+     încet sau de des ar trece mâna peste același loc; pentru mai mult, încă o tușă. Valoarea e exactă pe hârtie.
+   - b) Amprente pe drum (ca în programele de desen), adunate: rezultatul crește cu viteza și cu densitatea mișcării.
+4. **Unde se sculptează:**
+   - **a) Pe stratul ales (recomandat):** implicit cel de sus, ca la operațiile pe strat; în listă și „Strat nou de sculptură”
+     (adună, gol), făcut la prima tușă. Stratul ales se coace: un strat cu rețetă o pierde, spus în banda modului înainte de prima
+     tușă (răspunsul 2a din ADR 0325). Pensulele lucrează pe valorile stratului; „șterge” îl duce înapoi spre ce e sub el.
+   - b) Mereu pe un strat nou, cu pensulele pe compus (netezirea și ștergerea ar scrie diferențe față de compus): nedistructiv,
+     dar fiecare pensulă ar depinde de straturile de deasupra și de dedesubt.
+   - c) Direct pe compus, într-un strat care ține diferența.
+5. **Unde se trage tușa:**
+   - **a) Pe planșă (recomandat);** vederea 3D arată rezultatul după fiecare tușă (se reface din document). Sculptura în vederea
+     3D (tușa pe plasă) e o felie separată, după ce pensulele sunt probate.
+   - b) Și în vederea 3D, acum.
+6. **Ce se vede în timpul tușei:**
+   - **a) Dalele atinse, compuse și umbrite pe firul principal, la fiecare cadru (recomandat),** peste relieful de pe planșă, cu
+     același calcul ca workerul (aceeași funcție pură); la ridicarea mausului, tușa merge în workerul reliefului (cuantizarea și
+     amprentele), apoi un pas de anulare.
+   - b) Doar urma pensulei, cu relieful refăcut la ridicarea mausului.
+7. **Memoria istoricului:**
+   - **a) Pe dale (recomandat):** documentul și istoricul țin doar amprenta hărții stratului; o tușă scrie în bază doar dalele
+     pe care le-a schimbat, iar o dală neatinsă (sau atinsă, dar cu aceleași valori) își păstrează amprenta, deci octeții ei nu se
+     scriu din nou. O tușă pe un relief de 4000² costă istoricului câteva dale, nu stratul.
+   - b) Stratul întreg, cuantizat din nou la fiecare tușă, ca operațiile de azi: fiecare dală primește alt pas, alte octeți, altă
+     amprentă.
+
+## Decizia (contractul)
+
+Notațiile: grila are nx × ny celule de latură c (mm ai reliefului), cu centrul celulei (i, j) în ((i + ½)c, (j + ½)c) (ADR 0311
+§1); z(i, j) e valoarea stratului ales, înainte de tușă (Float32, golul NaN).
+
+### 1. Pensula și tușa
+
+- **Pensula:** felul (`adauga`, `scoate`, `netezeste`, `sterge`, `intinde`), raza R (mm de pe foaie, dusă în grilă împărțind la
+  scara elementului: matricea e o asemănare, ADR 0310), tăria t ∈ (0, 1], înălțimea h > 0 (mm, la adaugă și scoate; înălțimile
+  nu se scalează cu elementul, ca la finisare), căderea și, la ștergere, ținta (`dedesubt` sau `zero`).
+- **Marginile:** c / 2 ≤ R ≤ 512 · c; h ≤ 1000 mm; cel mult 20 000 de puncte pe tușă. Punctele sunt rotunjite la 10⁻⁶ mm.
+- **Tușa** e linia frântă a punctelor, în mm ai grilei. Un singur punct (un clic) e un disc.
+- **Distanța** d(i, j) e cea mai mică distanță de la centrul celulei la un segment al tușei (exactă: proiecția, apoi √). O
+  celulă cu d ≥ R nu se atinge. La egalitate între două segmente, primul câștigă.
+- **Ponderea** α = t · f(d / R), cu f după cădere:
+
+  | Căderea | f(u), 0 ≤ u < 1 |
+  |---|---|
+  | netedă (implicit) | (1 − u²)² |
+  | sferică | √(1 − u²) |
+  | liniară | 1 − u |
+  | plată | 1 |
+
+- **Golul:** pe un strat care adună sau scade, golul se citește ca 0 și se poate umple (o celulă goală care iese exact 0 rămâne
+  goală); pe celelalte moduri, golul rămâne gol și nu se citește (ca la operațiile, ADR 0325 §4).
+
+### 2. Pensulele
+
+Fie ẑ = z, sau 0 pentru un gol citit ca 0.
+
+| Pensula | Valoarea nouă |
+|---|---|
+| adaugă | ẑ + h · α |
+| scoate | ẑ − h · α |
+| netezește | ẑ + α · (m − ẑ), cu m media celulelor citite din pătratul de (2k + 1)² celule în jurul ei (în grilă), k = min(64, max(1, round(R / (2c)))); fără nicio celulă citită, neschimbată |
+| șterge, spre dedesubt | ẑ + α · (T − ẑ), iar cu α ≥ 1 celula devine goală; T = 0 pe un strat care adună sau scade, 1 pe unul care înmulțește, altfel compusul straturilor vizibile de sub el (de la planul zero, ADR 0311 §7) |
+| șterge, spre zero | ẑ + α · (0 − ẑ) (rămâne o valoare) |
+| întinde | ẑ + α · (Z(q) − ẑ), cu q = p − min(σ, R) · u: σ lungimea tușei până la punctul ei cel mai apropiat de p, u direcția segmentului acela; Z(q) interpolat biliniar între centrele celulelor din jur (cele citite, cu ponderile împărțite la suma lor) |
+
+- **Netezirea** citește stratul de dinainte de tușă (m nu se schimbă în timpul ei), iar marginea grilei se sare (nu se
+  oglindește: e o netezire locală, nu una care păstrează volumul, ca operația din ADR 0325 §4).
+- **Întinderea** trage materialul în direcția tușei, cel mult cu raza pe tușă; la începutul tușei (σ < R) cu cât a mers. Pe o
+  pantă z = a · x, cu tușa de-a lungul lui x, plată și cu tăria 1, o celulă cu σ ≥ R devine a · (x − R): panta mutată înainte cu R.
+- Golul de pe stratul care nu adună rămâne gol la toate pensulele; ștergerea nu umple niciun gol.
+
+### 3. Pe hârtie (proba)
+
+- **Adaugă,** pe un strat gol care adună, cu tușa dreaptă de la (x₁, y₀) la (x₂, y₀): o celulă cu x₁ ≤ x ≤ x₂ primește
+  h · t · f(|y − y₀| / R); dincolo de capete, discul din capătul cel mai apropiat. Tușa dusă înainte și înapoi pe același drum dă
+  exact aceleași valori (învelitoarea).
+- **Netezește,** plată, cu tăria 1, pe o treaptă verticală (coloanele i < i₀ la H, restul la 0), cu tușa de-a lungul treptei: o
+  celulă de pe coloana i, departe de marginea grilei, devine H · clamp(i₀ − i + k, 0, 2k + 1) / (2k + 1). Pe relieful de probă
+  (64 × 32 de celule de 2,5 mm, coloanele 0–31 la 5 mm), cu R = 10 mm (k = 2): coloanele 29…34 dau 5, 4, 3, 2, 1, 0.
+- **Șterge** spre dedesubt, plată, cu tăria 1: celulele din rază devin goale; cu tăria ½, jumătate din valoare (pe un strat care
+  adună), ori la jumătatea drumului spre compusul de sub el (pe unul care înlocuiește).
+- **Întinde:** panta mutată înainte cu R, ca mai sus.
+
+### 4. Tușa văzută (pe firul principal)
+
+- Modul pânzei „Sculptura” (`src/app/ModSculptura.tsx`, adus la prima folosire, ca bagheta): pornit din secțiunea Relieful a
+  panoului, butonul **Sculptează…** (evenimentul ferestrei `cncvs2-sculptura`; panoul și editarea nu se importă). Cât ține,
+  editorul e oprit (`Editare.activ`); Escape și **Gata** ies; spațiul și rotița rămân ale pânzei.
+- Banda modului: pensula, stratul, raza (mm), tăria (%), înălțimea (mm, la adaugă și scoate), căderea, ținta ștergerii; `[` și
+  `]` micșorează și măresc raza cu 10 %. Cursorul e cercul pensulei.
+- La apăsare, modul citește straturile vizibile ale reliefului din bază (un strat din formă lipsă se reface din rețetă). Fiecare
+  segment nou al tușei schimbă doar celulele din jurul lui (cutia segmentului plus raza): aceeași funcție pură ca în worker
+  (`src/relief/sculptura.ts`) dă valorile noi, apoi compusul și umbrirea doar pe blocurile atinse (cu reducerea desenului de pe
+  planșă, `factorReducere`, și lumina lui), desenate peste relief într-o pânză a modului. Între cadre, mișcările se adună.
+
+### 5. Tușa aplicată (în workerul reliefului)
+
+- La ridicarea mausului, cererea nouă `sculptura` a workerului primește harta stratului, octeții doar ai dalelor pe care tușa le
+  citește (cele atinse și vecinele lor, până la k sau R), straturile de sub el (doar pentru ștergerea spre dedesubt pe un mod care
+  nu adună) și tușa. Răspunsul nou `strat`: harta nouă, amprenta ei și octeții **doar ai dalelor noi**. O dală neatinsă, sau
+  atinsă dar cu aceleași valori, își păstrează intrarea din hartă.
+- Aplicația păstrează dalele noi și harta în bază, apoi forma nouă trece prin `document.forma` (cu instanța și nodul date): **un
+  pas de anulare pe tușă**. Aceeași hartă nu face niciun pas. Tușele trase repede una după alta merg la rând, fiecare pe
+  rezultatul celei dinainte. Un relief schimbat altfel între timp (o anulare, alt strat ascuns) oprește coada și reîncarcă modul.
+- **Cuantizarea din nou** atinge doar dalele schimbate: eroarea pe tușă rămâne cel mult (M − m) / 131 068 pe celulă (ADR 0311
+  §5), iar celulele unei dale atinse, dar neschimbate de pensulă, se mută cel mult atât.
+
+## Feliile
+
+| Felia | Ce face |
+|---|---|
+| 22.A↑a | ADR-ul, oracolul pe hârtie și partea pură (`src/relief/sculptura.ts`: distanța, căderile, adaugă, scoate, netezește; dalele schimbate în hartă), cererea `sculptura` a workerului |
+| 22.A↑b | Șterge și întinde, în partea pură și în worker |
+| 22.A↑c | Modul pânzei „Sculptura”: banda, cursorul, tușa văzută pe dalele atinse, aplicarea în worker, pasul de anulare, butonul din panou, manualul |
+
+## Se redeschide dacă
+
+- o tușă nu se vede fluid pe relieful cel mai mare (8192², raza cea mai mare): atunci se măsoară și se micșorează cadrul (blocurile
+  reduse), nu se schimbă contractul pensulelor;
+- owner-ul vrea sculptura pe compus (răspunsul 4b), sau în vederea 3D (5b).
