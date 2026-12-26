@@ -58,12 +58,22 @@ function adauga(m: Miscare[], r: ReturnType<typeof parcurge>): string | null {
   return null;
 }
 
-/** Rampa pe buclă (de la vârful ei 0), apoi tura plină la −d; freza rămâne la capătul rampei. */
-export function intrareRampa(b: Contur, dp: number, d: number, unghi: number, par: ParametriTraseu): Intrare | string {
+/**
+ * Cât coboară drumul coborârii pentru lungimea lui (mm): `lungimePe`, dacă e dat și nu e mai mic decât coborârea trecerii (cel mai
+ * mare dintre ele; buzunarul dă cea mai mare coborâre dintre treceri, ca fiecare trecere să aibă același drum în plan, felia
+ * 3.Bt-9, ADR 0153 §4), altfel d − dp. Cu mai mult decât coborârea trecerii, panta iese mai mică decât unghiul.
+ */
+const coborareDrum = (dp: number, d: number, lungimePe?: number): number => Math.max(d - dp, lungimePe ?? 0);
+
+/**
+ * Rampa pe buclă (de la vârful ei 0), apoi tura plină la −d; freza rămâne la capătul rampei. Lungimea rampei e cea pentru
+ * `lungimePe` mm de coborâre (`coborareDrum`; lipsă, d − dp).
+ */
+export function intrareRampa(b: Contur, dp: number, d: number, unghi: number, par: ParametriTraseu, lungimePe?: number): Intrare | string {
   const P = lungimeBucla(b);
   const start = b.varfuri[0]?.p;
   if (!start || !(P > 0)) return 'bucla n-are lungime';
-  const L = (d - dp) / tan(unghi);
+  const L = coborareDrum(dp, d, lungimePe) / tan(unghi);
   const m: Miscare[] = [];
   deasupra(m, start, dp, par);
   const e = adauga(m, parcurge(b, [{ s: 0, z: -dp }, { s: L, z: -d }, { s: L + P, z: -d }], par.avans, par.avansPlonjare));
@@ -72,13 +82,16 @@ export function intrareRampa(b: Contur, dp: number, d: number, unghi: number, pa
   return { miscari: m, la };
 }
 
-/** Zigzagul pe primii `lungime` mm ai buclei, apoi tura plină la −d de unde a rămas freza. */
-export function intrareZigzag(b: Contur, dp: number, d: number, unghi: number, lungime: number, par: ParametriTraseu): Intrare | string {
+/**
+ * Zigzagul pe primii `lungime` mm ai buclei, apoi tura plină la −d de unde a rămas freza. Numărul rampelor e cel pentru
+ * `lungimePe` mm de coborâre (`coborareDrum`; lipsă, d − dp).
+ */
+export function intrareZigzag(b: Contur, dp: number, d: number, unghi: number, lungime: number, par: ParametriTraseu, lungimePe?: number): Intrare | string {
   const P = lungimeBucla(b);
   const start = b.varfuri[0]?.p;
   if (!start || !(P > 0)) return 'bucla n-are lungime';
   const L = Math.min(lungime, P);
-  const n = rampeZigzag(d - dp, L, unghi);
+  const n = rampeZigzag(coborareDrum(dp, d, lungimePe), L, unghi);
   const dus = bucataBuclei(b, 0, L), intors = inverseaza(dus);
   const m: Miscare[] = [];
   deasupra(m, start, dp, par);
@@ -97,12 +110,14 @@ export function intrareZigzag(b: Contur, dp: number, d: number, unghi: number, l
 /**
  * Elicea în jurul lui `centru`, de rază `raza`, în sensul cerut (trigonometric la urcare: materialul de scos în dreapta
  * mersului, ca la inele), care se termină pe raza spre `spre` (punctul buclei în care continuă freza); apoi cercul plin la −d.
- * Freza rămâne pe cerc, pe raza spre `spre`.
+ * Freza rămâne pe cerc, pe raza spre `spre`. Lungimea elicei e cea pentru `lungimePe` mm de coborâre (`coborareDrum`; lipsă,
+ * d − dp).
  */
 export function intrareElice(
   centru: Punct, raza: number, spre: Punct, dp: number, d: number, unghi: number, trigonometric: boolean, par: ParametriTraseu,
+  lungimePe?: number,
 ): Intrare | string {
-  const L = (d - dp) / tan(unghi);
+  const L = coborareDrum(dp, d, lungimePe) / tan(unghi);
   // Elicea (L mm) se termină în unghiul țintei; cercul plin de după ea se închide tot acolo.
   const tinta = Math.atan2(spre.y - centru.y, spre.x - centru.x);
   const inceput = trigonometric ? tinta - L / raza : tinta + L / raza;

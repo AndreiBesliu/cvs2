@@ -55,7 +55,7 @@ const REFUZ_PREFIX = 'i/e: ';
  * Refuzul buclei scurte la care nu se ajunge (felia 3.Bt-5): bucla, lungimea ei, plonjarea sau o freză mai mică; din 3.Bt-6, și
  * locul ei (mijlocul cutiei buclei, în coordonatele foii), iar freza nu ajunge la ea de pe niciun inel tăiat.
  */
-const refuzScurta = (d: string, l: string, unde = '(50.000, 50.000)'): string => `${REFUZ_PREFIX}bucla de la ${d} mm de contur, lângă ${unde}, are ${l} mm, `
+const refuzScurta = (d: string, l: string, unde = '(50.000; 50.000)'): string => `${REFUZ_PREFIX}bucla de la ${d} mm de contur, lângă ${unde}, are ${l} mm, `
   + 'mai puțin de 3.142 mm (cât cea mai mică elice): pe ea, coborârea ar fi o plonjare, iar freza nu ajunge la ea de pe niciun inel tăiat; '
   + 'alege plonjarea sau o freză mai mică';
 
@@ -107,7 +107,7 @@ test('buzunarul cât freza (raza 3,0005: un singur inel, de 0,003 mm): rampa, zi
     assert.equal(r.ok, false, JSON.stringify(cob));
     if (!r.ok) {
       // Pe hârtie: P = 2π · 0,0005 = 0,0031416 mm, sub π mm; buzunarul n-are alt inel, deci nicio legătură.
-      assert.equal(r.motiv, REFUZ_PREFIX + 'bucla de la 3.000 mm de contur, lângă (50.000, 50.000), are 0.003 mm, mai puțin de 3.142 mm (cât cea '
+      assert.equal(r.motiv, REFUZ_PREFIX + 'bucla de la 3.000 mm de contur, lângă (50.000; 50.000), are 0.003 mm, mai puțin de 3.142 mm (cât cea '
         + 'mai mică elice): pe ea, coborârea ar fi o plonjare, iar freza nu ajunge la ea de pe niciun inel tăiat; alege plonjarea sau o freză mai mică',
       JSON.stringify(cob));
     }
@@ -209,7 +209,7 @@ test('doi lobi legați printr-un canal mai îngust decât freza: la bucla scurt�
   for (const cob of [RAMPA, ZIGZAG, { fel: 'rampa', unghi: 45 }, { fel: 'elice', unghi: 3, raza: 3 }]) {
     const j = programDinDocument(deschis(lobi(cob)));
     assert.equal(j.ok, false, JSON.stringify(cob));
-    if (!j.ok) assert.equal(j.motiv, refuzScurta('3.000', '0.351', '(13.087, 43.001)'), JSON.stringify(cob));
+    if (!j.ok) assert.equal(j.motiv, refuzScurta('3.000', '0.351', '(13.087; 43.001)'), JSON.stringify(cob));
   }
   const dd = deschis(lobi({ fel: 'plonjare' }));
   const r = await calculeazaExportul(dd, { origine: 'stanga-jos', z0: 'sus' });
