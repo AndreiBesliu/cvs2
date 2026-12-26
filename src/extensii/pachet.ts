@@ -58,6 +58,12 @@ export function caleBuna(c: string): boolean {
 }
 
 const text = (x: unknown, max: number): string | null => (typeof x === 'string' && x.length > 0 && x.length <= max ? x : null);
+/**
+ * Caracterele pe care numele unei extensii nu le are voie (felia 3.Bu-11): de control, de direcție (care întorc textul de după
+ * ele), cele fără lățime și ghilimelele care ar închide citatul în care aplicația pune numele („…”), deci numele n-ar mai putea
+ * spune, într-o confirmare, ceva în numele lui cvs2. Apostroful rămâne.
+ */
+export const NUME_OPRIT = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff"\u00ab\u00bb\u2039\u203a\u201c-\u201f\u2033\u2036]/;
 const hex = (b: ArrayBuffer): string => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 /** Pură: manifestul, dacă are forma lui (fără a privi fișierele). */
@@ -69,7 +75,7 @@ export function citesteManifest(x: unknown): { readonly ok: true; readonly manif
   const id = typeof m.id === 'string' && /^[a-z0-9-]{1,40}$/.test(m.id) ? m.id : null;
   if (!id) return { ok: false, motiv: 'id' };
   const nume = text(m.nume, 60), versiune = text(m.versiune, 20), intrare = text(m.intrare, 200);
-  if (!nume || !versiune) return { ok: false, motiv: 'manifest', detaliu: 'nume' };
+  if (!nume || !versiune || NUME_OPRIT.test(nume) || nume.trim() !== nume) return { ok: false, motiv: 'manifest', detaliu: 'nume' };
   const lista = (y: unknown): string[] | null => (y === undefined ? [] : Array.isArray(y) && y.every((s) => typeof s === 'string') ? y : null);
   const stiluri = lista(m.stiluri), permisiuni = lista(m.permisiuni);
   if (!stiluri || !permisiuni) return { ok: false, motiv: 'manifest', detaliu: 'liste' };

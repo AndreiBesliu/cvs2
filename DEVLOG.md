@@ -24659,3 +24659,20 @@ care îl închid oricum; banda pe un rând, strânsă de la două cereri sau pe 
 proba F / F2 cu ordinea rea forțată. Probele întâi, roșii pe `ba99a2a3d`; ADR 0154 („A noua recenzie”), manualul în ambele limbi,
 fișa, otrăvurile V68–V88 (și cele vechi mutate). Pornirea neschimbată (117,4 kB), totalul 1 252,8 / 1 400 kB.
 
+## 2026-12-26 — Felia 3.Bu-11: versiunea nouă, descărcările, lucrările aplicației care a deschis fila, numele (Model: Claude Opus 5.5)
+
+**Prompt:** punctele 4–8 și mărunțișurile recenziilor lui 3.Bu-6…9 (`ba99a2a3d`: o versiune nouă care mută fereastra,
+descărcările, protocolul de la `window.opener`, numele care se dă drept altceva, banda; cererile amânate judecate din nou la
+clicul din bandă, inventarul cu metodele tuturor serviciilor), din ordinea „… apoi 4–8 și mărunțișurile. Împarte în 3.Bu-10 /
+3.Bu-11”; scrise de sesiunea principală.
+
+**Started:** 26.12, 15:20.
+
+**Completed:** 26.12, 16:12. O versiune nouă peste extensia deschisă o redeschide fără să schimbe fereastra; descărcările prin
+poartă (felul `descarcare`); lucrările aplicației care a deschis fila, cu dialogul închis, prin poartă, cu „(aplicația care a
+deschis fila)”; numele de extensie cu caractere de direcție, fără lățime, de control sau cu ghilimele, refuzat la citirea
+pachetului; semnul extensiilor și „(extensie)” în confirmare; desenul și piesele judecate din nou la clicul din bandă (piesele,
+`ocupat` sub un dialog); inventarul cu metodele tuturor serviciilor. Proba senderului prin Easy 3Draw, căzută nespus din 3.Bu-9,
+deschide reluarea din bandă. Probele întâi, roșii pe `1eb962830`; ADR 0154 („A zecea recenzie”), manualul în ambele limbi, fișa,
+otrăvurile V89–V102 (V62, `3.Xc` E05–E06, `3.Xe` E13–E14, `3.Cu-2` E02 mutate; V88 scoasă). Pornirea 117,5 kB (+0,1; cu ușa și
+cu Atelierul 124,8 / 125), totalul 1 253,3 / 1 400 kB.

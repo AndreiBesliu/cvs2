@@ -74,9 +74,10 @@ o('E11', EXT, "      forme: deschisa.manifest.permisiuni.includes('forme') ? (f)
 o('E12', APP, "    if (id === 'extensii.trimite-selectia') return extensie?.forme ? buton(id, atribut, extra, t('actiune.trimite-la', { nume: extensie.nume })) : null;\n",
   "    if (id === 'extensii.trimite-selectia') return buton(id, atribut, extra, t('actiune.trimite-la', { nume: extensie?.nume ?? '' }));\n", 'e2e',
   'butonul „Trimite la” stă în bara selecției și fără nicio extensie deschisă')
-o('E13', APP, "    if (coadaImport !== null || dialogDeschis.current) return 'ocupat';\n", '', 'e2e',
+# E13, E14 mutate în 3.Bu-11 (starea se citește prin `ocupataPentruExtensii` și se judecă din nou când ușa se deschide).
+o('E13', APP, "    if (ocupataPentruExtensii.current()) return 'ocupat';\n    if (doarCitesteAcum.current()) return 'doar-citire';\n", "    if (doarCitesteAcum.current()) return 'doar-citire';\n", 'e2e',
   'o propunere a extensiei înlocuiește fișierul ales de om în fereastra Importă deschisă')
-o('E14', 'src/app/App.tsx', "    usa(() => { deschideFereastra('proiectare'); pornesteImport([f], null, de); });", "    usa(() => { pornesteImport([f], null, de); });", 'e2e', 'fereastra Importă se deschide fără să treacă la Proiectare')
+o('E14', 'src/app/App.tsx', "      deschideFereastra('proiectare');\n      pornesteImportRef.current([f], null, de);", "      pornesteImportRef.current([f], null, de);", 'e2e', 'fereastra Importă se deschide fără să treacă la Proiectare')
 o('E15', APP, "        deschideFereastra(FEREASTRA_EXTENSIE);\n", '', 'e2e',
   'după trimitere, fereastra extensiei nu se arată')
 o('E16', DIA, '        {de !== undefined && <p className="mic" data-testid="import-de">{t(\'import.propus-de\', { nume: de })}</p>}\n', '', 'e2e',

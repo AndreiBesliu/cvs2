@@ -336,6 +336,42 @@ banda (opt așezări) și întrebarea închiderii; F / F2 cu ordinea rea forțat
 coada, axul), cererile dialogului primirii și întrebarea închiderii în inventar (`extensii.poarta.test.ts`, 18), `Ov:` / `A:` în
 emulator.
 
+**A zecea recenzie (26.12, felia 3.Bu-11): versiunea nouă, descărcările, lucrările aplicației care a deschis fila, numele.**
+Restul recenziilor lui 3.Bu-6…9 (`ba99a2a3d`):
+
+- **Versiunea nouă instalată de om mutea fereastra.** O versiune nouă peste extensia deschisă o repornește, iar carcasa o aducea
+  în față, oricare ar fi fost fereastra omului (de pildă instalată din bibliotecă cât stătea în Mașina, lângă Oprește). Acum
+  redeschiderea aceleiași extensii (`reluata`) nu schimbă fereastra: în față rămâne ce era în față, iar extensia vine în
+  fereastra ei doar dacă era deja acolo.
+- **Descărcările nu treceau prin poartă.** `descarcari.salveaza` poate deschide fereastra „Salvează ca” a browserului, care
+  blochează pagina, cu Oprește sub ea. Acum, cât mașina se mișcă, fișierul așteaptă în bandă (felul nou `descarcare`, cu numele
+  fișierului, „Descarcă” și „Renunță la fișier”), iar extensia primește răspunsul pe loc, ca înainte. Fișierul a ajuns deja la
+  aplicație, deci rămâne în bandă și după închiderea extensiei; un fișier nou îl înlocuiește pe cel de dinainte.
+- **Lucrările aplicației care a deschis fila** (protocolul „cvs2-lucrare” de la `window.opener`, ADR 0126; doar în afara
+  instanței live) treceau pe lângă poartă. Acum, cu dialogul închis, o lucrare a ei așteaptă în bandă ca una trimisă de o
+  extensie, cu numele aplicației și „(aplicația care a deschis fila)”; „Renunță” îi răspunde „renunțat”. Cu dialogul deschis, o
+  lucrare nouă îl înlocuiește, ca înainte (omul care apasă din nou „Trimite” vrea ultima variantă).
+- **Numele unei extensii se putea da drept altceva.** Un nume cu caractere de direcție (care întorc textul de după ele), fără
+  lățime, de control sau cu ghilimele (care ar închide citatul în care aplicația pune numele) se refuză acum la citirea
+  pachetului (`NUME_OPRIT`, motivul „manifest”, detaliul „nume”), la fel un nume cu spații la margini. Fereastra confirmării
+  pornirii arată semnul extensiilor (piesa de puzzle a butonului Extensii, nu semnul ales de extensie) și „(extensie)” lângă
+  nume, ca banda.
+- **Cererile amânate se judecă din nou la clicul din bandă.** Desenul propus și piesele trimise la imprimantă nu se mai deschid
+  peste un dialog deschis între timp (sau peste fereastra Importă), iar desenul nici pe o filă trecută între timp doar pe citire;
+  ușa le lasă atunci fără nimic de făcut (extensia a primit deja răspunsul). Piesele trimise cu un dialog deschis primesc
+  `ocupat`, ca desenul. Importul pornit din bandă e cel de acum (`pornesteImportRef`), nu cel din clipa cererii.
+- **Inventarul intrărilor** citește acum și metodele serviciilor `forme`, `imprimanta`, `descarcari` și `stocare`, nu doar ale
+  mașinii: o metodă nouă fără locul ei în inventar cade în probă.
+- **O probă veche, căzută din 3.Bu-9 fără să fie spusă** (`trenulet.spec.ts`, „pe mașină, prin cvs2”, în completul 51940414955,
+  lângă F / F2): reluarea cerută de Easy 3Draw cât lucrarea e în pauză așteaptă în bandă (lucrarea e tot pornită), deci proba o
+  deschide acum de acolo. Aplicația era cum spune ADR-ul.
+
+Probele întâi, roșii pe `1eb962830`: în browser, versiunea nouă instalată din bibliotecă cât omul stă în Mașina
+(`extensii.stari.spec.ts`), descărcarea cât rulează o lucrare și piesele trimise cu Setările deschise
+(`extensii.poarta.spec.ts`), lucrarea aplicației care a deschis fila (`primire.spec.ts`). Unitar, numele oprite
+(`extensii.pachet.test.ts`), descărcarea și lucrarea aplicației prin poartă și inventarul serviciilor
+(`extensii.poarta.test.ts`, 20). Textele confirmării, cu „(extensie)”, în probele senderului prin extensie.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -360,10 +396,11 @@ emulator.
   au ajuns deja la aplicație. O trimitere nouă o înlocuiește pe cea veche. Răspunsul gol la „Din Easy 3Draw…” (lista goală)
   arăta extensia și cât rula o lucrare, ca „urmare a unei cereri a omului”; dar `laCerere` n-are termen, deci răspunsul poate
   veni oricând: din 3.Bu-9 trece și el prin poartă (vestea „n-a trimis nicio piesă”, cu „Arată extensia”).
-- Poarta (felia 3.Bu-9) nu acoperă protocolul „cvs2-lucrare” de la `window.opener` (ADR 0126): acolo trimite o aplicație deschisă
-  de om, nu o extensie, iar dialogul primirii se deschide ca înainte. Nici redeschiderea unei extensii după o versiune nouă
-  instalată de om, nici descărcările unei extensii (fereastra browserului) nu trec prin ea. (Rămase pentru felia 3.Bu-11, cu
-  numele unei extensii care s-ar da drept altceva.)
+- O extensie instalată înainte de felia 3.Bu-11, cu un nume pe care citirea pachetului îl refuză acum, își păstrează numele
+  până la reinstalare: numele se judecă doar la citirea pachetului. Numele din catalogul bibliotecii vin din depozitul nostru.
+- O cerere amânată pe care ușa n-o mai poate deschide la clicul din bandă pleacă fără niciun mesaj: extensia primise deja
+  răspunsul. Reverificarea e o pază, neprobată: sub un dialog deschis banda e inertă, deci azi nu se poate da clic pe ea, iar o
+  filă trece doar pe citire când alta ia proiectul (două file, într-o probă care încă nu există).
 - Un controler fără `Ov:` în rapoarte (felia 3.Bu-10) lasă starea axului necunoscută: un ax lăsat pornit după capătul lucrării
   nu ține atunci mașina „în mișcare”.
 - Închisă de om (×) cât rulează o lucrare, fereastra extensiei lasă locul Proiectării, ca înainte; doar `host.inchide` duce în

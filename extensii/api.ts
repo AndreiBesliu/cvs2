@@ -102,7 +102,8 @@ export interface HostApi {
   };
   /**
    * Descărcările (ADR 0129), cu permisiunea `descarcari`: textul, octeții sau `Blob`-ul, cel mult 64 MB, descărcat de cvs2 cu
-   * numele curățat, doar cu un tip de date sau desen (`.zip`, `.json`, `.gcode`, `.stl`…); răspunsul e numele. Refuzurile:
+   * numele curățat, doar cu un tip de date sau desen (`.zip`, `.json`, `.gcode`, `.stl`…); răspunsul e numele. Cât mașina se
+   * mișcă, descărcarea așteaptă în banda extensiilor, până o face omul (răspunsul vine tot pe loc). Refuzurile:
    * `descarcari:permisiune`, `:nume`, `:date`, `:prea-mare`.
    */
   readonly descarcari: {

@@ -111,8 +111,9 @@ o('E02', GAZ, "          : serviciu === 'masina'\n", "          : serviciu === '
 o('E03', GAZ, "  if (gazda.activ && ext.manifest.permisiuni.includes('masina')) {", '  if (false) {', 'e2e', 'starea nu se trimite cadrului')
 # E04, mutată în 3.Bu-3 (24.12): cadrul cere anularea după id.
 o('E04', GAZ, '      masinaPentruExtensii.citeste()?.anuleaza(ext.id);\n', '', 'e2e', 'confirmarea unei extensii oprite rămâne deschisă')
-o('E05', APP, "    if (x !== null) deschideFereastra(FEREASTRA_EXTENSIE);\n", "    if (x !== null) void 0;\n", 'e2e', 'extensia deschisă nu-și arată fereastra')
-o('E06', 'src/app/App.tsx', "    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare');\n", '', 'e2e', 'după ×, fereastra rămâne goală')
+# E05, E06 mutate în 3.Bu-11 (versiunea nouă a aceleiași extensii nu schimbă fereastra: ramurile s-au despărțit).
+o('E05', APP, "    else if (x.reluata !== true) deschideFereastra(FEREASTRA_EXTENSIE);\n", "    else if (x.reluata !== true) void 0;\n", 'e2e', 'extensia deschisă nu-și arată fereastra')
+o('E06', 'src/app/App.tsx', "    if (x === null) { if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare'); }\n", "    if (x === null) { }\n", 'e2e', 'după ×, fereastra rămâne goală')
 # 3.Bs (23.12): mutată pe codul de azi (ab854770b și feliile de după: alte dialoguri s-au adăugat după `modalMasina`).
 o('E07', APP, ' || modalExtensii || modalMasina || dialogAsezare', ' || modalExtensii || dialogAsezare', 'e2e', 'aplicația nu e inertă sub confirmare')
 # 3.Bs (23.12): mutată pe codul de azi (18d254c7b: fereastra Imprimanta are și ea capitolul ei).

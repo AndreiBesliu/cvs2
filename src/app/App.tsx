@@ -58,7 +58,7 @@ import type { Jurnal } from './jurnalErori.ts';
 import type { CerereLucrare } from './DialogLucrare.tsx';
 import type { ZonaRelativa } from './modImagineCalcul.ts';
 import type { LucrarePrimita } from './primireLucrare.ts';
-import { lucrarePornita, type PoartaUi } from './lucrare.ts';
+import { lucrarePornita, usaPrimirii, type PoartaUi } from './lucrare.ts';
 // Doar tipul ferestrei Mașina: bucata ei rămâne la cerere (un import de valoare ar trage-o în pornire).
 import type { PanouMasina as TipPanouMasina } from './PanouMasina.tsx';
 import { ConflictDeScriere, eroareDeMediu, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
@@ -255,7 +255,7 @@ const ORIUNDE: ReadonlySet<string> = new Set(['vedere.paleta', 'vedere.tema', 'v
  */
 const FEREASTRA_EXTENSIE = 'extensie';
 /** Extensia deschisă: id-ul, numele și, cu permisiunea `forme` (ADR 0166), unde pleacă formele trimise din desen. */
-type ExtensieDeschisa = { readonly id: string; readonly nume: string; readonly forme: ((f: FormeCvs2) => void) | null };
+type ExtensieDeschisa = { readonly id: string; readonly nume: string; readonly forme: ((f: FormeCvs2) => void) | null; readonly reluata?: boolean };
 type Fereastra = IdFereastra | typeof FEREASTRA_EXTENSIE;
 
 /** O instanță, în cuvinte: numele piesei, sau primul ei element (și câte mai are). */
@@ -452,7 +452,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     const asculta = (): void => {
       if (oprire || location.hash !== '#primeste-lucrare' || !window.opener) return;
       oprire = () => {};
-      void incarcaPrimirea().then((m) => { if (!terminat) oprire = m.ascultaPrimirea(window, setCerereLucrare); }, () => { oprire = null; });
+      // Prin poarta extensiilor (felia 3.Bu-11): cât mașina se mișcă, lucrarea așteaptă în bandă, cu numele aplicației.
+      const usa = (c: CerereLucrare): PoartaUi | null => usaPrimirii.citeste()?.({ id: `primire:${c.origine}`, nume: c.lucrare.de_la.aplicatie }) ?? null;
+      void incarcaPrimirea().then((m) => { if (!terminat) oprire = m.ascultaPrimirea(window, setCerereLucrare, usa); }, () => { oprire = null; });
     };
     asculta();
     addEventListener('hashchange', asculta);
@@ -493,12 +495,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   };
   /**
    * O extensie deschisă din meniul ei vine în fereastra ei; închisă (×, `host.inchide()`), fereastra pleacă la Proiectare, ori la
-   * `spre` (Mașina, după `host.inchide()` cât mașina se mișcă; felia 3.Bu-9).
+   * `spre` (Mașina, după `host.inchide()` cât mașina se mișcă; felia 3.Bu-9). Redeschisă la o versiune nouă (`reluata`),
+   * fereastra rămâne cea de acum: omul care a instalat-o din Mașina rămâne în Mașina, lângă Oprește (felia 3.Bu-11).
    */
   const [laExtensie] = useState(() => (x: ExtensieDeschisa | null, spre?: Fereastra): void => {
     setExtensie(x);
-    if (x !== null) deschideFereastra(FEREASTRA_EXTENSIE);
-    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare');
+    if (x === null) { if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare'); }
+    else if (x.reluata !== true) deschideFereastra(FEREASTRA_EXTENSIE);
   });
   /** „Deschide în Mașina” din fereastra exportului (ADR 0132 §7): fiecare cerere are numărul ei, iar Mașina încarcă exportul. */
   const [cerereMasina, setCerereMasina] = useState(0);
@@ -1519,10 +1522,20 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * extensiei, prin ușa porții (felia 3.Bu-9). Cât e deschis alt dialog, sau fila doar citește, refuzul ajunge la extensie.
    */
   const propuneForme = useRef<PropuneFormeCarcasa>(() => 'indisponibila');
+  // Starea de acum, citită și când ușa se deschide mai târziu, din bandă (felia 3.Bu-11): între timp se poate fi deschis un
+  // dialog sau fereastra Importă, iar fila poate fi trecut doar pe citire (o închidere a ușii prinde starea din clipa cererii).
+  const ocupataPentruExtensii = useRef<() => boolean>(() => false);
+  ocupataPentruExtensii.current = () => coadaImport !== null || dialogDeschis.current;
+  const doarCitesteAcum = useRef<() => boolean>(() => false);
+  doarCitesteAcum.current = () => doarCiteste(mod);
   propuneForme.current = (f, de, usa) => {
-    if (coadaImport !== null || dialogDeschis.current) return 'ocupat';
-    if (doarCiteste(mod)) return 'doar-citire';
-    usa(() => { deschideFereastra('proiectare'); pornesteImport([f], null, de); });
+    if (ocupataPentruExtensii.current()) return 'ocupat';
+    if (doarCitesteAcum.current()) return 'doar-citire';
+    usa(() => {
+      if (ocupataPentruExtensii.current() || doarCitesteAcum.current()) return;
+      deschideFereastra('proiectare');
+      pornesteImportRef.current([f], null, de);
+    });
     return null;
   };
   const [gazdaForme] = useState(() => ({ propune: ((f, de, u) => propuneForme.current(f, de, u)) as PropuneFormeCarcasa }));
@@ -1534,7 +1547,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [deImprimat, setDeImprimat] = useState<(DinEasy3Draw & { readonly k: number }) | null>(null);
   const [gazdaImprimanta] = useState(() => ({
     trimite: ((piese, de, usa) => {
-      usa(() => { deschideFereastra('imprimanta'); setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 })); });
+      // Ca la desenul propus (felia 3.Bu-11): nu peste un dialog deschis, nici când ușa se deschide mai târziu, din bandă.
+      if (ocupataPentruExtensii.current()) return 'ocupat';
+      usa(() => {
+        if (ocupataPentruExtensii.current()) return;
+        deschideFereastra('imprimanta');
+        setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));
+      });
       return null;
     }) as TrimiteImprimantaCarcasa,
   }));

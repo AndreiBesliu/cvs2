@@ -16,6 +16,8 @@ export type CarcasaExtensii = {
   readonly imprimanta: TrimiteImprimantaCarcasa;
   /** Fereastra extensiei, arătată omului (când „Din Easy 3Draw…” n-a primit piese). */
   readonly arataExtensia: () => void;
+  /** Descărcarea unui fișier salvat de extensie, din pagina lui cvs2 (poate deschide „Salvează ca” al browserului). */
+  readonly descarca: (nume: string, date: Blob) => void;
 };
 
 /** Ce primesc serviciile cadrului: aceleași forme ca fără poartă, dar fiecare schimbare a interfeței trece prin ea. */
@@ -26,6 +28,11 @@ export type GazdePazite = {
   readonly usaMasina: (fel: 'confirmare' | 'lucrare', detaliu?: DetaliuBanda) => PoartaUi;
   /** Fereastra extensiei, prin poartă (fără răspuns de dat extensiei). */
   readonly arataExtensia: () => void;
+  /**
+   * Descărcarea unui fișier al extensiei (`descarcari.salveaza`), prin poartă (felia 3.Bu-11): cât mașina se mișcă, așteaptă în
+   * bandă, cu numele fișierului, până la „Descarcă” (fereastra „Salvează ca” a browserului blochează pagina, cu Oprește sub ea).
+   */
+  readonly descarca: (nume: string, date: Blob) => void;
   /**
    * „Din Easy 3Draw…”: cu permisiunea `imprimanta`, cererea se numără (true: cadrul o trimite extensiei); fără ea, extensia se
    * arată, prin poartă (false).
@@ -49,6 +56,7 @@ export function gazdePrinPoarta(p: Poarta, deLa: ExtensieCerere, c: CarcasaExten
     trimitePiese,
     usaMasina: (fel, detaliu) => usa(p, fel, deLa, detaliu),
     arataExtensia,
+    descarca: (nume, date) => { usa(p, 'descarcare', deLa, { fisier: nume })(() => { c.descarca(nume, date); }); },
     cerePiese: (cuPermisiune) => {
       if (!cuPermisiune) { arataExtensia(); return false; }
       asteptate.cere();

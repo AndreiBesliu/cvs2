@@ -69,7 +69,15 @@ export function ConfirmareMasina({ cerere: c }: { readonly cerere: CerereConfirm
       data-fel={c.fel} onKeyDown={tasta}>
       <div className="dialog-cutie">
         <h2 id="confirmare-masina-titlu">{t(titlu)}</h2>
-        <p data-testid="confirmare-masina-cere">{t(cere, { extensie: c.extensie, alta: c.inlocuit?.deLa ?? '' })}</p>
+        {/* Semnul extensiilor (piesa de puzzle de pe butonul Extensii, nu semnul ales de extensie) și „(extensie)” lângă nume:
+            cererea vine de la o extensie, nu de la cvs2 (felia 3.Bu-11). */}
+        <p className="confirmare-extensie" data-testid="confirmare-masina-cere">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" data-testid="confirmare-masina-semn">
+            <path d="M10 3a2 2 0 0 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 0 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 0 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4z"
+              fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          </svg>
+          {' '}{t(cere, { extensie: c.extensie, alta: c.inlocuit?.deLa ?? '' })}
+        </p>
         {c.inlocuit && (
           <p className="masina-program" data-testid="confirmare-masina-inlocuit">
             {t('masina.confirmare.incarca.acum')}{' '}<strong>{c.inlocuit.nume ?? '—'}</strong>{' · '}{t('masina.program.linii', { n: c.inlocuit.program.numar })}<br />

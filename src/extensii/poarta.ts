@@ -14,16 +14,21 @@ import type { PoartaUi } from '../app/lucrare.ts';
 /**
  * Felurile cererilor care ar schimba fereastra sau ar deschide un dialog, câte una de fiecare în bandă. `inchidere` (felia
  * 3.Bu-10): întrebarea de la închiderea unei extensii cu lucru nesalvat, venită după salvările ei (până la 5 s după ×).
+ * `descarcare` (felia 3.Bu-11): un fișier salvat de extensie, a cărui descărcare poate deschide fereastra „Salvează ca” a
+ * browserului, peste pagină.
  */
-export type FelBanda = 'confirmare' | 'lucrare' | 'inchidere' | 'imprimanta' | 'import' | 'extensie';
+export type FelBanda = 'confirmare' | 'lucrare' | 'inchidere' | 'imprimanta' | 'import' | 'descarcare' | 'extensie';
 /** Ordinea benzii: întâi ce așteaptă un răspuns de la mașină, apoi restul. */
-export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inchidere', 'imprimanta', 'import', 'extensie'];
+export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inchidere', 'imprimanta', 'import', 'descarcare', 'extensie'];
 
 /** Ce mai spune o cerere în bandă: fișierul propus sau încărcat, ce cere confirmarea. */
 export type DetaliuBanda = { readonly fisier?: string; readonly ce?: 'porneste' | 'reia' | 'incarca' };
 
-/** Extensia care cere: id-ul instalat (după el se caută numele și semnul arătate omului) și numele din manifest, de rezervă. */
-export type ExtensieCerere = { readonly id: string; readonly nume: string };
+/**
+ * Extensia care cere: id-ul instalat (după el se caută numele și semnul arătate omului) și numele din manifest, de rezervă.
+ * `aplicatie` (felia 3.Bu-11): nu o extensie, ci aplicația care a deschis fila (protocolul „cvs2-lucrare”), cu numele ei.
+ */
+export type ExtensieCerere = { readonly id: string; readonly nume: string; readonly aplicatie?: true };
 
 export type CerereBanda = {
   readonly fel: FelBanda;
@@ -128,7 +133,7 @@ export function usa(p: Poarta, fel: FelBanda, extensie: ExtensieCerere, detaliu?
  */
 export const INTRARI_EXTENSIE = {
   'serviciu:stocare': 'nimic',
-  'serviciu:descarcari.salveaza': 'nimic',
+  'serviciu:descarcari.salveaza': ['descarcare'],
   'serviciu:masina.stare': 'nimic',
   'serviciu:masina.pauza': 'nimic',
   'serviciu:masina.opreste': 'nimic',

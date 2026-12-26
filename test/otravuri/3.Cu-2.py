@@ -47,7 +47,8 @@ o('E01', C, """          : serviciu === 'imprimanta'
           ? servesteImprimanta(""", """          : serviciu === 'imprimanta-nu'
           ? servesteImprimanta(""", 'e2e', 'cadrul nu servește imprimanta')
 # E02, mutată în 3.Bu-9: dialogul pieselor se deschide prin ușa porții extensiilor.
-o('E02', A, "usa(() => { deschideFereastra('imprimanta'); setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 })); });", "usa(() => { deschideFereastra('imprimanta'); });", 'e2e', 'piesele primite, dar dialogul nu se deschide')
+# E02 mutată în 3.Bu-11 (ușa piesele judecă din nou starea: corpul ei are mai multe rânduri).
+o('E02', A, "        setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));\n", '', 'e2e', 'piesele primite, dar dialogul nu se deschide')
 o('E03', N, "  useEffect(() => { if (e3dK > 0) { setDinDesen(false); setE3dDeschis(true); } }, [e3dK]);", '', 'e2e',
   'fereastra deschisă înaintea pieselor nu deschide dialogul')
 o('E04', E, '          const verdict = rez === null ? \'taie\' : r === undefined ? \'bun\' : r.motiv;', "          const verdict = rez === null ? 'taie' : 'bun';",

@@ -5,7 +5,7 @@
  * 3.Bu-10).
  */
 import type { PoartaUi } from './lucrare.ts';
-import { ascultaLucrari, citesteLucrare, primit, type Lucrare, type VerificareLucrare } from './primireLucrare.ts';
+import { ascultaLucrari, citesteLucrare, primit, type FereastraPrimire, type Lucrare, type VerificareLucrare } from './primireLucrare.ts';
 
 /**
  * O lucrare care așteaptă răspunsul omului. `origine`: adresa paginii care a trimis, „null” pentru o pagină deschisă din
@@ -28,9 +28,19 @@ function inlocuieste(c: CerereLucrare, laCerere: (c: CerereLucrare) => void): vo
   laCerere(c);
 }
 
-/** Ascultarea lucrărilor, cu înlocuirea: `laCerere` primește fiecare lucrare nouă. Întoarce oprirea. */
-export function ascultaPrimirea(w: Window, laCerere: (c: CerereLucrare) => void): () => void {
-  return ascultaLucrari(w, (lucrare, origine, raspunde) => { inlocuieste({ lucrare, origine, raspunde }, laCerere); });
+/**
+ * Ascultarea lucrărilor, cu înlocuirea: `laCerere` primește fiecare lucrare nouă. Întoarce oprirea. Cu `usa` (felia 3.Bu-11),
+ * o lucrare venită cu dialogul închis trece prin poarta extensiilor: cât mașina se mișcă, așteaptă în bandă, iar „Renunță” (sau
+ * o lucrare nouă, care îi ia locul) îi răspunde „renuntat”. Cu dialogul deschis, o lucrare nouă îl înlocuiește, ca înainte:
+ * omul care a apăsat din nou „Trimite” vrea ultima variantă, iar dialogul arată lucrarea nouă.
+ */
+export function ascultaPrimirea(w: FereastraPrimire, laCerere: (c: CerereLucrare) => void, usa?: (c: CerereLucrare) => PoartaUi | null): () => void {
+  return ascultaLucrari(w, (lucrare, origine, raspunde) => {
+    const c: CerereLucrare = { lucrare, origine, raspunde };
+    const u = curenta === null ? usa?.(c) ?? null : null;
+    if (u === null) { inlocuieste(c, laCerere); return; }
+    u(() => { inlocuieste(c, laCerere); }, () => { raspunde(primit(lucrare.id, null)); });
+  });
 }
 
 /**

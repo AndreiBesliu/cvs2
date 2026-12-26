@@ -147,7 +147,7 @@ test('senderul: încărcarea verificată; pornirea și reluarea confirmate de om
   await expect(confirmare).toBeVisible();
   await expect(confirmare).toHaveAttribute('data-fel', 'porneste');
   await expect(page.locator('.aplicatie')).toHaveAttribute('inert', '');
-  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Proba senderului” cere să pornească pe mașină programul de mai jos.');
+  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Proba senderului” (extensie) cere să pornească pe mașină programul de mai jos.');
   await expect(page.getByTestId('confirmare-masina-program')).toContainText('proba.nc · 48 de linii');
   await expect(page.locator('[data-masina="confirma"]')).toBeDisabled();
   await expect(page.locator('[data-masina="confirma-renunta"]')).toBeFocused();
@@ -235,7 +235,7 @@ test('peste programul omului, extensia cere confirmarea; primul Pornește din fe
   await clicDupaReaparitie(page, '[data-proba-masina="incarca"]');
   const confirmare = page.getByTestId('confirmare-masina');
   await expect(confirmare).toHaveAttribute('data-fel', 'incarca');
-  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Proba senderului” vrea să înlocuiască programul pe care l-ai încărcat.');
+  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Proba senderului” (extensie) vrea să înlocuiască programul pe care l-ai încărcat.');
   await expect(page.getByTestId('confirmare-masina-inlocuit')).toContainText('Acum: al-meu.nc · 3 linii');
   await expect(page.getByTestId('confirmare-masina-program')).toContainText('proba.nc · 48 de linii');
   await expect(page.locator('[data-masina="confirma"]')).toHaveText('Înlocuiește');
@@ -254,7 +254,7 @@ test('peste programul omului, extensia cere confirmarea; primul Pornește din fe
   await page.locator('[data-actiune="vedere.masina"]').click();
   await page.locator('[data-masina="start"]').click();
   await expect(confirmare).toHaveAttribute('data-fel', 'verifica');
-  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('Programul de mai jos a venit de la „Proba senderului”. Verifică-l înainte de prima pornire.');
+  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('Programul de mai jos a venit de la „Proba senderului” (extensie). Verifică-l înainte de prima pornire.');
   await expect(page.getByTestId('confirmare-masina-program')).toContainText('proba.nc · 48 de linii');
   await expect(page.getByTestId('confirmare-masina-program').locator('[data-sha]')).toHaveAttribute('data-sha', /^[0-9a-f]{64}$/);
   await page.keyboard.press('Escape');

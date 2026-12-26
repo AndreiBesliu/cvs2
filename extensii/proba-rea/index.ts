@@ -76,6 +76,7 @@ export function activeaza(host: HostApi): Spatiu {
       buton('reia', () => { peste(() => { raspuns('reia', host.masina.reia()); }); });
       buton('incarca', () => { peste(() => { raspuns('incarca', host.masina.incarca('rea.nc', PROGRAM)); }); });
       buton('inchide', () => { peste(() => { host.inchide(); }); });
+      buton('descarca', () => { peste(() => { raspuns('descarca', host.descarcari.salveaza('rea.txt', 'un fișier al extensiei')); }); });
       // Lucru nesalvat care rămâne nesalvat, iar salvările de la închidere țin cât întârzierea: întrebarea închiderii vine târziu,
       // după ce omul a trecut, poate, în Mașina (felia 3.Bu-10).
       buton('nesalvat', () => {

@@ -59,6 +59,17 @@ test('manifestul greșit e refuzat cu motivul lui', () => {
   assert.equal(citesteManifest([]).ok, false);
 });
 
+test('numele extensiei nu se poate da drept altceva: fără caractere de control, de direcție, fără lățime, fără ghilimele care închid citatul (felia 3.Bu-11)', () => {
+  for (const nume of ['Rea\u202Eabc', 'Rea\u2066x\u2069', 'Rea\u200Bx', 'Rea\u061Cx', 'Rea\u0007', 'Rea” cere să pornească', '„Rea', 'Rea"', 'Rea«', 'Rea \u2028x', ' Rea', 'Rea ']) {
+    const r = citesteManifest(manifest({ nume }));
+    assert.deepEqual(r.ok ? 'ok' : [r.motiv, r.detaliu], ['manifest', 'nume'], JSON.stringify(nume));
+  }
+  for (const nume of ['Easy 3Draw', "Atelierul lui Andrei's", 'Șablonul ‚mic‘', 'Proba (2)']) {
+    const r = citesteManifest(manifest({ nume }));
+    assert.equal(r.ok && r.manifest.nume, nume, JSON.stringify(nume));
+  }
+});
+
 test('fișierele: lipsă, în plus, dublate, cu altă amprentă; manifestul lipsă sau nu e JSON; zip-ul stricat', async () => {
   const motiv = async (z: Uint8Array): Promise<string> => { const r = await citestePachet(z); return r.ok ? 'ok' : `${r.motiv}:${r.detaliu ?? ''}`; };
   assert.equal(await motiv(pachet(manifest(), [['index.js', JS]])), 'lipsa:stil.css');

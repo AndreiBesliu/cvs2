@@ -137,7 +137,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
   // ușa porții (felia 3.Bu-9). Fereastra extensiei, arătată când „Din Easy 3Draw…” n-a primit piese, tot prin poartă: cu omul mutat
   // între timp în Mașina, nu i se ia fereastra (recenzia lui 3.Bu-8).
   const g = gazdePrinPoarta(poarta, { id: ext.id, nume: ext.manifest.nume }, {
-    propune: forme.propune, imprimanta: imprimanta.trimite, arataExtensia: () => { laEveniment({ tip: 'imprimanta-gol' }); },
+    propune: forme.propune, imprimanta: imprimanta.trimite, arataExtensia: () => { laEveniment({ tip: 'imprimanta-gol' }); }, descarca,
   });
   const servicii: ServiciiMasina = {
     activ: gazda.activ,
@@ -166,7 +166,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
           ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita)
             .catch(() => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
           : Promise.resolve(serviciu === 'descarcari'
-            ? servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, descarca)
+            ? servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, g.descarca)
             : { ok: false, eroare: `serviciu-necunoscut:${text(m.serviciu, 40)}` });
         void raspuns.then((r) => {
           port.postMessage(r.ok ? { tip: 'raspuns', id, ok: true, rezultat: r.rezultat } : { tip: 'raspuns', id, ok: false, eroare: r.eroare });

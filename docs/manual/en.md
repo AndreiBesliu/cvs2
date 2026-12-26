@@ -3251,14 +3251,16 @@ column, most urgent first.
   which files, with the board, the bit and the time. **Accept** checks each file like one loaded with **File…** and opens the
   Machine window; **No** tells the app you declined the job. The good files sit under the buttons, in cutting order: pick one in
   **File of the received job** and press **Load received file**; the refused ones sit below, each with its reason. Nothing
-  starts by itself, and the job is lost when the page reloads (the app can send it again). On the live instance, receiving
-  is off for now.
+  starts by itself, and the job is lost when the page reloads (the app can send it again). While the machine is moving, the
+  dialog doesn't open: the job waits in the extensions band, at the bottom, with the app's name and “(the app that opened this
+  tab)” and **See the received job** (the Extensions chapter). On the live instance, receiving is off for now.
 - **From an extension** (the Extensions chapter): a program loaded by an extension shows “from” it next to its name. A start
   or a resume asked by an extension asks you first, in a window of the app: **Start** (or **Resume**) can be pressed after a
   second, and **No** and Escape send nothing. Over a program you loaded (or one from another extension), the extension asks
   you first: the window shows the current program and the new one, **Replace** can be pressed after a second, and **No** and
   Escape keep yours. The first time you press **Start** on a program that came from an extension, the window shows where it
-  came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); once **Start** has
+  came from (with the extensions mark and “(extension)” next to the name), the name, the lines and the start of the
+  fingerprint (over WiFi, also the connection warning); once **Start** has
   started it, the same program doesn’t ask again (if the machine didn’t take the start, for example it was on hold, it asks
   again). A closed extension takes its requests with it: none still on its way opens a window (not
   even the **Incoming job** dialog) or loads a program. While the machine is moving, these questions don't open over the
@@ -3787,7 +3789,8 @@ it, and the app’s interface stays the same.
   3Draw”. A dot on the button says an installed extension has a new version in the library: the app knows it from the last
   time you opened the menu or the library (it asks for nothing at startup), and the dot goes away after you update or remove it. When the library has a newer version of an installed extension, its row shows the
   versions (“18.6.0 → 18.20.0”) and **Update**: it brings the new version in one click, with its data. An open extension saves its
-  work first, then reopens by itself at the new version; if it has changes it cannot save, it asks you first, and **Stay**
+  work first, then reopens by itself at the new version, without changing your window (if you installed it from the Machine
+  window, you stay in Machine); if it has changes it cannot save, it asks you first, and **Stay**
   stops the update. If the new version
   asks for something more, a window first says what it asks for and what is new since your version, and there **Update** installs it; at the end, **Open** opens its
   window and **Close** leaves it for later.
@@ -3877,13 +3880,16 @@ it, and the app’s interface stays the same.
   “(extension)” (with its mark, if it is installed): parts sent to the printer (**Open Printer**; the Printer tab also gets a
   mark), a proposed drawing (**Open Import**), a sent job (**See the received job**), a start, a resume or a program replacement
   that asks for confirmation (**See the request**), the question asked when it closes with unsaved work (**See the
-  question**; **×** is **Keep it open**), or its window, when it sent no parts to **From Easy 3Draw…** (**Show the
-  extension**). Only the latest request of each kind stays: a new one replaces the earlier one and says so (“sent … again”).
+  question**; **×** is **Keep it open**), a file it wants to download (**Download**: the browser may then open its “Save as”
+  window, over the page; **×** is **Dismiss the file**), or its window, when it sent no parts to **From Easy 3Draw…** (**Show
+  the extension**). A job sent by the app that opened this tab (the Machine chapter) waits there too, with its name and “(the
+  app that opened this tab)”. Only the latest request of each kind stays: a new one replaces the earlier one and says so (“sent … again”).
   **×** dismisses it (for example, **Dismiss the parts**). The band stays on a single row and doesn't move or cover anything in
   the Machine window: with one request, its text is cut with “…” (whole when you hold the mouse on it); from two requests, or on
   a phone, the band is a single button, “N extension requests”, which opens the list above it; Escape or a click outside closes
-  it. The parts and the drawing stay in the band after the extension closes; the job, the confirmation, the question and the
-  notice go with it. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
+  it. The parts, the drawing and the file stay in the band after the extension closes; the job, the confirmation, the question
+  and the notice go with it. A request the app can no longer open when you click it (for example, the proposed drawing, with
+  the tab switched to read-only in the meantime) goes away with nothing else. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
   gets “busy”), and **No** and Escape always close it. With
   the machine stopped, a request goes straight through, as before, and one of the same kind in the band goes away. An
   extension that closes itself while the machine is moving, with its window in front, leaves you in the Machine window.
@@ -3897,7 +3903,9 @@ it, and the app’s interface stays the same.
 - Easy 3Draw also uses the machine from its CNC export, under **On the machine, through cvs2**: it loads a file,
   starts it (with the question above), pauses, resumes and stops it. The machine’s state sits above the buttons.
 - The extension runs isolated: it can’t see your projects or the machine’s port, and it can’t reach the internet; of your
-  account it sees only what you allowed it (above); it talks to the app only through what the app gives it.
+  account it sees only what you allowed it (above); it talks to the app only through what the app gives it. Its name always
+  shows with “(extension)” next to it, and a package whose name has quotes, invisible characters or characters that turn the
+  text around is refused at installation: an extension can't speak in the app's name.
 - An installed extension’s page says where it came from, when, and how much its data takes. **Remove** asks you first and
   says what is lost: the extension and its data in this browser (for example, the saved circuits), which can’t be brought
   back. There, **Remove** deletes it, and **Keep** (or Escape) takes you back to the page.

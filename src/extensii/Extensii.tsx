@@ -39,7 +39,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { createPortal } from 'react-dom';
 import { aboneazaCont, contTinut } from '../app/dreptCont.ts';
 import type { Jurnal } from '../app/jurnalErori.ts';
-import { masinaPentruExtensii } from '../app/lucrare.ts';
+import { masinaPentruExtensii, usaPrimirii } from '../app/lucrare.ts';
 import { ascultaTelefon, peTelefon } from '../app/pornireTelefon.ts';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
@@ -50,7 +50,7 @@ import type { FormeCvs2 } from '../../extensii/api.ts';
 import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../../shared/biblioteca.ts';
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
 import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
-import { creeazaPoarta, type ElementBanda, type FelBanda } from './poarta.ts';
+import { creeazaPoarta, usa as usaPoartii, type ElementBanda, type FelBanda } from './poarta.ts';
 import { intrebareaInchiderii } from './poartaGazde.ts';
 
 /** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
@@ -110,12 +110,15 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   readonly onFereastra: () => void;
   /**
    * Extensia deschisă (id-ul și numele), sau null: carcasa îi arată fereastra, sau revine din ea la Proiectare (la Mașina, cu
-   * `spre`, după `host.inchide()` cât mașina se mișcă; felia 3.Bu-9).
+   * `spre`, după `host.inchide()` cât mașina se mișcă; felia 3.Bu-9). `reluata`: aceeași extensie, redeschisă la o versiune
+   * nouă (instalată de om, poate din altă fereastră): carcasa nu schimbă fereastra, iar extensia vine în fereastra ei doar dacă
+   * era deja în față (felia 3.Bu-11).
    */
   readonly onDeschisa: (x: {
     readonly id: string; readonly nume: string;
     /** Cu permisiunea `forme` (ADR 0166 §B): trimite extensiei formele alese de om în desen; altfel null. */
     readonly forme: ((f: FormeCvs2) => void) | null;
+    readonly reluata?: boolean;
   } | null, spre?: 'masina') => void;
   /** O fereastră a extensiilor (instalarea, gestionarea) e deschisă: aplicația de sub ea e inertă. */
   readonly onModal: (deschisa: boolean) => void;
@@ -195,6 +198,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   // Poarta extensiilor (felia 3.Bu-9): una pe aplicație; „se mișcă mașina?” se citește direct din sesiune, în clipa cererii.
   const [poarta] = useState(() => creeazaPoarta(() => masinaPentruExtensii.citeste()?.seMisca() ?? false));
   const banda = useSyncExternalStore(poarta.asculta, poarta.elemente);
+  // Lucrările aplicației care a deschis fila trec și ele prin poartă (felia 3.Bu-11), cu numele ei și „(aplicație)”.
+  useEffect(() => {
+    usaPrimirii.scrie((deLa) => usaPoartii(poarta, 'lucrare', { ...deLa, aplicatie: true }));
+    return () => { usaPrimirii.scrie(null); };
+  }, [poarta]);
   // Banda strânsă (felia 3.Bu-10): de la două cereri, sau pe telefon, un singur rând „N cereri ale extensiilor”, desfăcut de om
   // într-o listă peste fereastră; așa rândul de jos are mereu înălțimea lui, iar Oprește rămâne la vedere, întreg.
   const telefon = useSyncExternalStore(ascultaTelefon, peTelefon);
@@ -292,12 +300,17 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
     return () => { window.removeEventListener('hashchange', dinAncora); };
   }, []);
   useEffect(() => { onModal(cerere !== null || bib !== null || intrebare); }, [cerere, bib, intrebare, onModal]);
+  // Id-ul extensiei arătate de carcasă: o versiune nouă a aceleiași extensii o redeschide fără să schimbe fereastra.
+  const deschisaArata = useRef<string | null>(null);
   useEffect(() => {
     const spre = spreLaInchidere.current;
     spreLaInchidere.current = null;
+    const reluata = deschisa !== null && deschisaArata.current === deschisa.id;
+    deschisaArata.current = deschisa?.id ?? null;
     onDeschisa(deschisa ? {
       id: deschisa.id, nume: deschisa.manifest.nume,
       forme: deschisa.manifest.permisiuni.includes('forme') ? (f) => { pornit.current?.trimiteForme(f); } : null,
+      ...(reluata ? { reluata } : {}),
     } : null, spre ?? undefined);
   }, [deschisa, onDeschisa]);
 
@@ -753,7 +766,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
 
 /** Textul unei cereri din bandă, cu numele extensiei (și „(extensie)”, ca o extensie să nu poată vorbi în numele aplicației). */
 function textBanda(e: ElementBanda, nume: string): string {
-  const n = t('extensii.banda.nume', { nume });
+  const n = t(e.extensie.aplicatie ? 'extensii.banda.nume-aplicatie' : 'extensii.banda.nume', { nume });
   const fisier = e.detaliu?.fisier ?? '';
   switch (e.fel) {
     case 'imprimanta': return t(e.dinNou ? 'extensii.banda.imprimanta.din-nou' : 'extensii.banda.imprimanta', { nume: n });
@@ -765,16 +778,19 @@ function textBanda(e: ElementBanda, nume: string): string {
       return t(e.dinNou ? 'extensii.banda.confirmare.din-nou' : 'extensii.banda.confirmare', { nume: n, ce });
     }
     case 'inchidere': return t('extensii.banda.inchidere', { nume: n });
+    case 'descarcare': return t(e.dinNou ? 'extensii.banda.descarcare.din-nou' : 'extensii.banda.descarcare', { nume: n, fisier });
     case 'extensie': return t('extensii.banda.extensie', { nume: n });
   }
 }
 const DESCHIDE_BANDA = {
   imprimanta: 'extensii.banda.deschide.imprimanta', import: 'extensii.banda.deschide.import', lucrare: 'extensii.banda.deschide.lucrare',
-  confirmare: 'extensii.banda.deschide.confirmare', inchidere: 'extensii.banda.deschide.inchidere', extensie: 'extensii.banda.deschide.extensie',
+  confirmare: 'extensii.banda.deschide.confirmare', inchidere: 'extensii.banda.deschide.inchidere', descarcare: 'extensii.banda.deschide.descarcare',
+  extensie: 'extensii.banda.deschide.extensie',
 } as const satisfies Record<FelBanda, string>;
 const RENUNTA_BANDA = {
   imprimanta: 'extensii.banda.renunta.imprimanta', import: 'extensii.banda.renunta.import', lucrare: 'extensii.banda.renunta.lucrare',
-  confirmare: 'extensii.banda.renunta.confirmare', inchidere: 'extensii.banda.renunta.inchidere', extensie: 'extensii.banda.renunta.extensie',
+  confirmare: 'extensii.banda.renunta.confirmare', inchidere: 'extensii.banda.renunta.inchidere', descarcare: 'extensii.banda.renunta.descarcare',
+  extensie: 'extensii.banda.renunta.extensie',
 } as const satisfies Record<FelBanda, string>;
 
 /**

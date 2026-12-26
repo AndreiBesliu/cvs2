@@ -129,6 +129,30 @@ test('„Nu” și Escape răspund „renuntat”; o lucrare nouă o înlocuieș
   await expect(cvs2.getByTestId('masina-primita')).toHaveCount(0);
 });
 
+test('cât rulează o lucrare pe mașină, lucrarea trimisă nu deschide dialogul: așteaptă în banda extensiilor, cu numele aplicației (felia 3.Bu-11)', async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const cvs2 = await deschide(page, baseURL);
+  await cvs2.locator('[data-actiune="vedere.masina"]').click();
+  await cvs2.locator('[data-masina="viteza"]').selectOption('1');
+  await cvs2.locator('[data-masina="simulata"]').click();
+  await expect(cvs2.getByTestId('masina-stare')).toHaveText('Idle');
+  await cvs2.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lung.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG1 X50 F30\nG1 X0 F30\n', 'ascii') });
+  await cvs2.locator('[data-masina="start"]').click();
+  await expect(cvs2.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
+  await trimite(page, lucrare('m1', 'Ovalul', [fisier('a.nc', prog(1))]));
+  const b = cvs2.getByTestId('extensii-banda').locator('[data-banda="lucrare"]');
+  await expect(b).toContainText('Planificator Trenuleț (aplicația care a deschis fila) a trimis o lucrare.');
+  await expect(cvs2.getByTestId('dialog-lucrare')).toHaveCount(0);
+  await expect(cvs2.locator('.aplicatie')).not.toHaveAttribute('inert');
+  await cvs2.locator('[data-masina="opreste"]').click({ trial: true, timeout: 2000 });
+  // „Vezi lucrarea primită”: dialogul, la clicul omului; „Nu” răspunde „renuntat”.
+  await b.locator('[data-extensii="banda-deschide"]').click();
+  await expect(cvs2.getByTestId('lucrare-de-la')).toContainText('„Ovalul”');
+  await cvs2.locator('[data-masina="lucrare-renunta"]').click();
+  await expect.poll(async () => (await primite(page)).map((m) => [m.id, m.renuntat])).toEqual([['m1', true]]);
+  await cvs2.locator('[data-masina="opreste"]').click();
+});
+
 test('pe live, primirea nu se încarcă: niciun „gata”, nicio bucată a primirii; fără ancoră sau fără fereastra care a deschis fila, nici în afara live', async ({ page, baseURL }) => {
   const cerute: string[] = [];
   page.context().on('request', (r) => { if (/DialogLucrare|primireLucrare/.test(r.url())) cerute.push(r.url()); });

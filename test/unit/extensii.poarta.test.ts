@@ -21,10 +21,12 @@ import type { PoartaUi } from '../../src/app/lucrare.ts';
 import { invelisMasina, masinaSeMisca, refuzPornire, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
 import { servesteFormele } from '../../src/extensii/forme.ts';
 import { servesteImprimanta } from '../../src/extensii/imprimanta.ts';
+import { servesteDescarcarile } from '../../src/extensii/descarcari.ts';
 import { servesteMasina, type ServiciiMasina } from '../../src/extensii/masina.ts';
 import { cereriImprimanta, creeazaPoarta, esteMesajCadru, INTRARI_EXTENSIE, type FelBanda, type IntrareExtensie, type Poarta } from '../../src/extensii/poarta.ts';
 import { gazdePrinPoarta, intrebareaInchiderii, type CarcasaExtensii } from '../../src/extensii/poartaGazde.ts';
-import { cereDeLaExtensie, OCUPAT, raspundeLa, type CerereLucrare } from '../../src/app/cererileLucrarii.ts';
+import { ascultaPrimirea, cereDeLaExtensie, OCUPAT, raspundeLa, type CerereLucrare } from '../../src/app/cererileLucrarii.ts';
+import { ANCORA, type FereastraPrimire } from '../../src/app/primireLucrare.ts';
 import { usa } from '../../src/extensii/poarta.ts';
 import { cutie } from './ajutor-sectiuni.ts';
 import { programDeLinii } from './ajutor-sender.ts';
@@ -201,6 +203,47 @@ test('dialogul primirii are mereu o ieșire: o lucrare nouă cât e deschis prim
   raspundeLa(deschise[0]!, null);
 });
 
+test('lucrările aplicației care a deschis fila trec prin poartă cât mașina se mișcă; cu dialogul deschis, una nouă îl înlocuiește (felia 3.Bu-11)', TERMEN, async () => {
+  const LUCRARE = (id: string) => ({
+    protocol: 'cvs2-lucrare', versiune: 1, tip: 'lucrare', id, de_la: { aplicatie: 'Planificator' }, titlu: id,
+    fisiere: [{ nume: 'a.nc', text: 'G90\n', sha256: '8a5b2fbb7a03e4b9c62b04f1c7d62d6b7b0a6ad8e1bce6fd4a8a2bd5e5d7e7e7' }],
+  });
+  const raspunsuri: unknown[] = [];
+  const opener = { postMessage: (m: { tip?: string; id?: string; renuntat?: boolean }) => { if (m.tip === 'primit') raspunsuri.push([m.id, m.renuntat === true]); } };
+  const asc: ((ev: Event) => void)[] = [];
+  const w: FereastraPrimire = {
+    opener, location: { hash: ANCORA },
+    addEventListener: (t, f) => { if (t === 'message') asc.push(f); },
+    removeEventListener: () => {},
+  };
+  const da = (data: unknown): void => { for (const f of asc) (f as (ev: unknown) => void)({ source: opener, origin: 'https://planificator.example', data }); };
+  let misca = true;
+  const p = creeazaPoarta(() => misca);
+  const deschise: CerereLucrare[] = [];
+  const opreste = ascultaPrimirea(w, (c) => { deschise.push(c); }, (c) => usa(p, 'lucrare', { id: `primire:${c.origine}`, nume: c.lucrare.de_la.aplicatie, aplicatie: true }));
+  // Cât mașina se mișcă: în bandă, cu numele aplicației; a doua o înlocuiește pe prima, care primește „renuntat”.
+  da(LUCRARE('a1'));
+  da(LUCRARE('a2'));
+  assert.equal(deschise.length, 0);
+  assert.deepEqual(p.elemente().map((e) => [e.fel, e.extensie.nume, e.extensie.aplicatie, e.dinNou]), [['lucrare', 'Planificator', true, true]]);
+  assert.deepEqual(raspunsuri, [['a1', true]]);
+  // „Vezi lucrarea primită”: dialogul, la clicul omului.
+  p.deschide('lucrare');
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['a2']);
+  // Cu dialogul deschis, o lucrare nouă îl înlocuiește (cea veche primește „renuntat”), fără bandă.
+  da(LUCRARE('a3'));
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['a2', 'a3']);
+  assert.deepEqual(raspunsuri.slice(1), [['a2', true]]);
+  assert.deepEqual(p.elemente(), []);
+  raspundeLa(deschise[1]!, null);
+  // Cu mașina oprită, pe loc.
+  misca = false;
+  da(LUCRARE('a4'));
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['a2', 'a3', 'a4']);
+  raspundeLa(deschise[2]!, null);
+  opreste();
+});
+
 test('poarta: extensia oprită își ia cererile care așteaptă un răspuns; piesele și desenul trimise rămân', TERMEN, () => {
   const p = creeazaPoarta(() => true);
   const cereri = (['confirmare', 'lucrare', 'imprimanta', 'import', 'extensie'] as const).map((f) => cerere(f, 'a'));
@@ -271,6 +314,7 @@ function banc(st0: StareSesiune) {
     propune: (f, _de, usa) => { usa(() => { ui.push(`import:${f.name}`); }); return null; },
     imprimanta: (piese, _de, usa) => { usa(() => { ui.push(`imprimanta:${piese.length}`); }); return null; },
     arataExtensia: () => { ui.push('extensie'); },
+    descarca: (nume) => { ui.push(`descarcare:${nume}`); },
   };
   const g = gazdePrinPoarta(p, { id: EXT.id, nume: EXT.nume }, carcasa);
   const servicii: ServiciiMasina = {
@@ -354,6 +398,19 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
     b.p.deschide('imprimanta');
     assert.deepEqual(b.ui, ['imprimanta:1']);
   },
+  'serviciu:descarcari.salveaza': async () => {
+    // Fereastra „Salvează ca” a browserului blochează pagina (felia 3.Bu-11): cât mașina se mișcă, descărcarea așteaptă în bandă,
+    // cu numele fișierului; „Descarcă” o face. Răspunsul extensiei vine pe loc (numele curățat), ca înainte.
+    const b = banc(JOG());
+    assert.deepEqual(servesteDescarcarile(['descarcari'], 'salveaza', ['rea.txt', 'text'], b.g.descarca), { ok: true, rezultat: 'rea.txt' });
+    assert.deepEqual([b.ui, banda(b.p)], [[], ['descarcare:rea.txt']]);
+    b.p.deschide('descarcare');
+    assert.deepEqual([b.ui, banda(b.p)], [['descarcare:rea.txt'], []]);
+    // Cu mașina oprită, pe loc.
+    const c = banc(sesiune(OPRITA()));
+    servesteDescarcarile(['descarcari'], 'salveaza', ['a.json', '{}'], c.g.descarca);
+    assert.deepEqual(c.ui, ['descarcare:a.json']);
+  },
   'mesaj:inchidere-gata': async () => {
     // Întrebarea „ai lucru nesalvat”, venită după salvările extensiei (felia 3.Bu-10): cât mașina se mișcă, în bandă; „Vezi
     // întrebarea” o arată, iar „Rămâne deschisă” e „Rămân”, fără dialog.
@@ -414,6 +471,19 @@ test('inventarul: fiecare intrare cu poartă are probă; mesajele cadrului și m
   const masina = readFileSync(new URL('../../src/extensii/masina.ts', import.meta.url), 'utf8');
   const metode = [...masina.slice(masina.indexOf('switch (metoda)')).matchAll(/case '([a-z]+)'/g)].map((x) => x[1]).sort();
   assert.deepEqual(metode, Object.keys(INTRARI_EXTENSIE).filter((k) => k.startsWith('serviciu:masina.')).map((k) => k.slice(16)).sort());
+  // Și metodele celorlalte servicii (felia 3.Bu-11): `forme`, `imprimanta`, `descarcari` servesc doar metoda lor, fiecare în
+  // inventar; `stocare` nu atinge interfața deloc (o singură intrare, `nimic`), oricâte metode ar avea.
+  const citesteSursa = (f: string): string => readFileSync(new URL(`../../src/extensii/${f}`, import.meta.url), 'utf8');
+  for (const [serviciu, fisier] of [['forme', 'forme.ts'], ['imprimanta', 'imprimanta.ts'], ['descarcari', 'descarcari.ts']] as const) {
+    const sursa = citesteSursa(fisier);
+    const servite = [...new Set([...sursa.matchAll(/metoda !== '([a-z]+)'/g), ...sursa.matchAll(/case '([a-z]+)'/g)].map((x) => x[1]))].sort();
+    assert.ok(servite.length > 0, serviciu);
+    assert.deepEqual(servite, Object.keys(INTRARI_EXTENSIE).filter((k) => k.startsWith(`serviciu:${serviciu}.`)).map((k) => k.slice(10 + serviciu.length)).sort(), serviciu);
+  }
+  const stocare = citesteSursa('stocare.ts');
+  assert.ok([...stocare.slice(stocare.indexOf('switch (metoda)')).matchAll(/case '([a-z]+)'/g)].length > 0);
+  assert.equal(INTRARI_EXTENSIE['serviciu:stocare'], 'nimic');
+  assert.deepEqual(Object.keys(INTRARI_EXTENSIE).filter((k) => k.startsWith('serviciu:stocare')), ['serviciu:stocare']);
 });
 
 test('confirmarea din bandă se judecă din nou când se arată: alt program, extensia oprită, altă confirmare deschisă', TERMEN, async () => {

@@ -271,7 +271,7 @@ test('pe mașină, prin cvs2: din exportul CNC, încărcarea, pornirea cu confir
   await c.locator('#m-porneste').click();
   const confirmare = page.getByTestId('confirmare-masina');
   await expect(confirmare).toBeVisible();
-  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Easy 3Draw” cere să pornească pe mașină programul de mai jos.');
+  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Easy 3Draw” (extensie) cere să pornească pe mașină programul de mai jos.');
   await page.keyboard.press('Escape');
   await expect(c.locator('#masina-raspuns')).toHaveText('Ai ales să nu pornești.');
   await c.locator('#m-porneste').click();
@@ -282,6 +282,12 @@ test('pe mașină, prin cvs2: din exportul CNC, încărcarea, pornirea cu confir
   await c.locator('#m-pauza').click();
   await expect(stare).toHaveText(/^Mașina: în pauză \d+ %\./);
   await c.locator('#m-reia').click();
+  // În pauză lucrarea e tot pornită: reluarea cerută de extensie așteaptă în banda extensiilor (ADR 0154, felia 3.Bu-9), iar omul
+  // o deschide de acolo; Oprește a rămas tot timpul sub mână.
+  const cerereaReia = page.getByTestId('extensii-banda').locator('[data-banda="confirmare"]');
+  await expect(cerereaReia).toBeVisible();
+  await expect(confirmare).toHaveCount(0);
+  await cerereaReia.locator('[data-extensii="banda-deschide"]').click();
   await expect(confirmare).toHaveAttribute('data-fel', 'reia');
   await page.locator('[data-masina="confirma"]').click();
   await expect(stare).toHaveText(/^Mașina: rulează/);

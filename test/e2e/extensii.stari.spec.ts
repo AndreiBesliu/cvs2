@@ -225,6 +225,19 @@ test('o versiune nouă peste extensia deschisă, fără lucru nesalvat: se insta
   expect(await instalate(page)).toEqual(['Salut1.0.1 · deschisă']);
 });
 
+test('o versiune nouă instalată din fereastra Mașina, peste extensia deschisă în spate: extensia se redeschide, fereastra rămâne Mașina (felia 3.Bu-11)', async ({ page }) => {
+  await page.goto('/');
+  await instaleaza(page, 'salut-1.0.0.zip', Buffer.from(SALUT));
+  await deschide(page, 'salut');
+  await expect(cadru(page).locator('[data-salut="deschideri"]')).toHaveText('Deschideri: 1');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await instaleaza(page, 'salut-1.0.1.zip', await salut('1.0.1'));
+  await expect(cadru(page).locator('[data-salut="deschideri"]')).toHaveText('Deschideri: 2');
+  await page.waitForTimeout(300);
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
+  expect(await instalate(page)).toEqual(['Salut1.0.1 · deschisă']);
+});
+
 test('„Actualizează” din meniu, cu lucru nesalvat: întrebarea vine întâi, iar „Rămân” nu instalează; cât vine pachetul, fila spune „se actualizează…”', async ({ page }) => {
   const descarcarea = await bibliotecaDeProba(page, { id: 'salut', nume: 'Salut', versiune: '1.0.1', permisiuni: ['stocare'], octeti: await salut('1.0.1') });
   await page.goto('/');

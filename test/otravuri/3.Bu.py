@@ -274,7 +274,8 @@ o('V60', EX, "spreLaInchidere.current = poarta.seMisca() ? 'masina' : null;", 's
   'extensia care se închide singură cât rulează lucrarea, cu fereastra ei în față, duce omul la Proiectare, departe de Oprește')
 o('V61', EX, "document.getElementById('loc-banda-extensii')", "document.getElementById('loc-anunt-imprimanta')", 'e2e',
   'banda stă într-un rând al meniului de sus: apariția ei mută ferestrele, deci și Oprește (probele G2, P5)')
-o('V62', EX, "  const n = t('extensii.banda.nume', { nume });", '  const n = nume;', 'e2e',
+# V62 mutată în 3.Bu-11 (numele aplicației care a deschis fila are textul lui).
+o('V62', EX, "  const n = t(e.extensie.aplicatie ? 'extensii.banda.nume-aplicatie' : 'extensii.banda.nume', { nume });", '  const n = nume;', 'e2e',
   'banda spune numele extensiei fără „(extensie)”: o extensie ar putea vorbi în numele aplicației')
 o('V63', EX, 'onRenunta={() => { poarta.renunta(e.fel); }}', 'onRenunta={() => {}}', 'e2e',
   '× din bandă nu renunță la cerere')
@@ -331,8 +332,43 @@ o('V86', EX, '    intrebareaInchiderii(poarta, { id: d.id, nume: d.manifest.nume
   'întrebarea închiderii se deschide pe loc și cât mașina se mișcă: aplicația inertă, cu Oprește sub ea (cum era)')
 o('V87', PO, "new Set<FelBanda>(['confirmare', 'lucrare', 'inchidere', 'extensie'])", "new Set<FelBanda>(['confirmare', 'lucrare', 'extensie'])", 'poa',
   'întrebarea închiderii rămâne în bandă după ce extensia s-a oprit')
-o('V88', 'src/app/DialogLucrare.tsx', '    else onInchide();\n', '', 'e2e',
-  'dialogul primirii rămâne deschis după „Primește” pe o cerere căreia i-a răspuns altcineva între timp')
+# V88 (fără `else onInchide();` după „Primește”, în DialogLucrare) a scăpat în 3.Bu-10: e practic echivalentă azi, fiindcă o cerere
+# căreia i-a răspuns altcineva își închide singură dialogul (`inlocuieste` pune `curenta` pe null, iar App scoate cererea); paza
+# rămâne pentru o ordine pe care azi nimic n-o produce. Scoasă din listă în 3.Bu-11.
+
+# ── 3.Bu-11: versiunea nouă, descărcările, lucrările aplicației care a deschis fila, numele ─────────────────────────────
+AP = 'src/app/App.tsx'
+CL = 'src/app/cererileLucrarii.ts'
+PG = 'src/extensii/poartaGazde.ts'
+PC = 'src/extensii/pachet.ts'
+o('V89', AP, '    else if (x.reluata !== true) deschideFereastra(FEREASTRA_EXTENSIE);', '    else deschideFereastra(FEREASTRA_EXTENSIE);', 'e2e',
+  'o versiune nouă instalată din Mașina aduce extensia în față (cum era)')
+o('V90', AP, "    if (x === null) { if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare'); }\n    else if (x.reluata !== true) deschideFereastra(FEREASTRA_EXTENSIE);",
+  "    if (x !== null && x.reluata !== true) deschideFereastra(FEREASTRA_EXTENSIE);\n    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare');", 'e2e',
+  'redeschisă la versiunea nouă cu fereastra ei în față, extensia o pierde: carcasa trece la Proiectare (greșeala din drumul feliei)')
+o('V91', PG, "    descarca: (nume, date) => { usa(p, 'descarcare', deLa, { fisier: nume })(() => { c.descarca(nume, date); }); },",
+  '    descarca: (nume, date) => { c.descarca(nume, date); },', 'poa', 'descărcarea extensiei pe loc și cât mașina se mișcă (cum era)')
+o('V92', 'src/extensii/cadru.ts', 'servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, g.descarca)',
+  'servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, descarca)', 'e2e', 'cadrul descarcă pe lângă poartă')
+o('V93', PO, "  'serviciu:descarcari.salveaza': ['descarcare'],", "  'serviciu:descarcari.salveaza': 'nimic',", 'poa',
+  'inventarul spune descărcarea fără poartă')
+o('V94', CL, '    const u = curenta === null ? usa?.(c) ?? null : null;', '    const u = curenta === null ? null : null;', 'poa',
+  'lucrarea aplicației care a deschis fila deschide dialogul și cât mașina se mișcă (cum era)')
+o('V95', CL, '    const u = curenta === null ? usa?.(c) ?? null : null;', '    const u = usa?.(c) ?? null;', 'poa',
+  'cu dialogul deschis, lucrarea nouă a aplicației nu-l mai înlocuiește: așteaptă în bandă, sub dialog')
+o('V96', EX, "    usaPrimirii.scrie((deLa) => usaPoartii(poarta, 'lucrare', { ...deLa, aplicatie: true }));", '    usaPrimirii.scrie(null);', 'e2e',
+  'carcasa nu-și dă poarta primirii: lucrarea aplicației deschide dialogul cât mașina se mișcă')
+o('V97', EX, "t(e.extensie.aplicatie ? 'extensii.banda.nume-aplicatie' : 'extensii.banda.nume', { nume })", "t('extensii.banda.nume', { nume })", 'e2e',
+  'aplicația care a deschis fila apare în bandă ca „(extensie)”')
+o('V98', PC, ' || NUME_OPRIT.test(nume)', '', 'pac', 'numele cu caractere de direcție sau ghilimele trece la instalare (cum era)')
+o('V99', PC, ' || nume.trim() !== nume', '', 'pac', 'numele cu spații la margini trece')
+o('V100', PC, '\\ufeff"\\u00ab', '\\ufeff\\u00ab', 'pac', 'ghilimelele drepte rămân în nume și pot închide citatul aplicației')
+o('V101', AP, "      if (ocupataPentruExtensii.current()) return 'ocupat';\n      usa(() => {\n        if (ocupataPentruExtensii.current()) return;\n        deschideFereastra('imprimanta');",
+  "      usa(() => {\n        if (ocupataPentruExtensii.current()) return;\n        deschideFereastra('imprimanta');", 'e2e',
+  'piesele trimise cu un dialog deschis nu primesc „ocupat”')
+o('V102', 'src/i18n/masina.ro.ts', "  'masina.confirmare.porneste.cere': '„{extensie}” (extensie) cere să pornească pe mașină programul de mai jos.',",
+  "  'masina.confirmare.porneste.cere': '„{extensie}” cere să pornească pe mașină programul de mai jos.',", 'e2e',
+  'confirmarea pornirii nu spune că cererea vine de la o extensie')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],
@@ -342,6 +378,7 @@ SETURI = {
     'imp': ['test/unit/extensii.imprimanta.test.ts'],
     'poa': ['test/unit/extensii.poarta.test.ts'],
     'emu': ['test/unit/emulator.grbl.test.ts'],
+    'pac': ['test/unit/extensii.pachet.test.ts'],
 }
 E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/imprimanta.easy3draw.spec.ts', 'test/e2e/imprimanta.cerere.spec.ts',
-       'test/e2e/extensii.poarta.spec.ts']
+       'test/e2e/extensii.poarta.spec.ts', 'test/e2e/extensii.stari.spec.ts', 'test/e2e/primire.spec.ts']

@@ -63,3 +63,9 @@ export interface MasinaPentruExtensii {
 }
 /** Învelișul ferestrei Mașina, pus cât e montată; până la prima ei deschidere, null. */
 export const masinaPentruExtensii = semnal<MasinaPentruExtensii | null>(null);
+/**
+ * Ușa porții extensiilor pentru lucrările trimise de aplicația care a deschis fila (protocolul „cvs2-lucrare”, ADR 0126; felia
+ * 3.Bu-11): cât mașina se mișcă, dialogul primirii nu se deschide singur, ci lucrarea așteaptă în banda extensiilor. O pune
+ * modulul extensiilor cât e montat; până atunci, null (dialogul se deschide ca înainte). `deLa`: aplicația, cu numele ei.
+ */
+export const usaPrimirii = semnal<((deLa: { readonly id: string; readonly nume: string }) => PoartaUi) | null>(null);

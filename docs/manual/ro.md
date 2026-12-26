@@ -3120,13 +3120,16 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   cu **Fișier…** și deschide fereastra Mașina; **Nu** îi răspunde aplicației că n-ai vrut lucrarea. Fișierele bune stau sub butoane, în
   ordinea de tăiere: alegi unul din **Fișierul lucrării primite** și apeși **Încarcă lucrarea**; cele refuzate stau dedesubt,
   fiecare cu motivul. Nimic nu pornește singur, iar lucrarea se pierde la reîncărcarea paginii (aplicația o poate trimite din
-  nou). Pe instanța live, primirea e oprită deocamdată.
+  nou). Cât mașina se mișcă, dialogul nu se deschide: lucrarea așteaptă în banda extensiilor, jos, cu numele aplicației și
+  „(aplicația care a deschis fila)” și **Vezi lucrarea primită** (capitolul Extensiile). Pe instanța live, primirea e oprită
+  deocamdată.
 - **De la o extensie** (capitolul Extensiile): un program încărcat de o extensie are lângă nume „de la” ea. O pornire sau o
   reluare cerută de o extensie te întreabă întâi, într-o fereastră a aplicației: **Pornește** (sau **Reia**) se poate apăsa
   după o secundă, iar **Nu** și Escape nu trimit nimic. Peste un program încărcat de tine (sau de altă extensie), extensia îți
   cere întâi voie: fereastra arată programul de acum și pe cel nou, **Înlocuiește** se poate apăsa după o secundă, iar **Nu** și
   Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
-  cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după ce **Pornește** l-a pornit,
+  cine e (cu semnul extensiilor și „(extensie)” lângă nume), numele, liniile și începutul amprentei (prin WiFi, și
+  avertismentul legăturii); după ce **Pornește** l-a pornit,
   același program nu te mai întreabă (dacă mașina n-a primit pornirea, de pildă stătea în pauză, te întreabă din nou). O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră (nici dialogul
   **Lucrare primită**) și nu mai pune un program. Cât mașina se mișcă, întrebările acestea nu se deschid peste fereastra Mașina:
   așteaptă în banda extensiilor, jos, cu **Vezi cererea** (capitolul Extensiile); o pornire cerută atunci se refuză.
@@ -3641,7 +3644,8 @@ tu, iar interfața aplicației rămâne aceeași.
   3Draw”. Un punct pe buton spune că o extensie instalată are o versiune nouă în bibliotecă: aplicația o știe de când ai
   deschis ultima dată meniul sau biblioteca (la pornire nu cere nimic), iar punctul pleacă după actualizare sau scoatere. Când biblioteca are o versiune mai nouă a unei extensii instalate, rândul ei arată versiunile
   („18.6.0 → 18.20.0”) și **Actualizează**: o aduce dintr-un clic, cu datele ei. O extensie deschisă își salvează întâi
-  lucrul, apoi se redeschide singură la versiunea nouă; dacă are modificări pe care nu le poate salva, te întreabă înainte,
+  lucrul, apoi se redeschide singură la versiunea nouă, fără să-ți schimbe fereastra (dacă ai instalat-o din fereastra
+  Mașina, rămâi în Mașina); dacă are modificări pe care nu le poate salva, te întreabă înainte,
   iar **Rămân** oprește actualizarea. Dacă versiunea nouă cere ceva în plus, o
   fereastră spune întâi ce cere și ce e nou de la versiunea ta, iar acolo **Actualizează** o instalează; la capăt, **Deschide** îi deschide fereastra, iar
   **Închide** o lasă pentru mai târziu.
@@ -3733,13 +3737,16 @@ tu, iar interfața aplicației rămâne aceeași.
   „(extensie)” (cu semnul ei, dacă e instalată): piesele trimise la imprimantă (**Deschide Imprimanta**; fila Imprimanta are și
   ea un semn), un desen propus (**Deschide Importul**), o lucrare trimisă (**Vezi lucrarea primită**), o pornire, o reluare sau
   o înlocuire a programului care cere confirmarea (**Vezi cererea**), întrebarea de la închiderea ei, când are lucru nesalvat
-  (**Vezi întrebarea**; **×** e **Rămâne deschisă**), sau fereastra ei, când n-a trimis nicio piesă la **Din Easy 3Draw…**
-  (**Arată extensia**). Din fiecare fel stă doar ultima cerere: una nouă o înlocuiește pe cea de dinainte și o spune („a
+  (**Vezi întrebarea**; **×** e **Rămâne deschisă**), un fișier pe care vrea să-l descarce (**Descarcă**: browserul poate
+  deschide atunci fereastra „Salvează ca”, peste pagină; **×** e **Renunță la fișier**), sau fereastra ei, când n-a trimis
+  nicio piesă la **Din Easy 3Draw…** (**Arată extensia**). Tot acolo așteaptă o lucrare trimisă de aplicația care a deschis
+  fila (capitolul Mașina), cu numele ei și „(aplicația care a deschis fila)”. Din fiecare fel stă doar ultima cerere: una nouă o înlocuiește pe cea de dinainte și o spune („a
   trimis din nou”). **×** renunță la ea (de exemplu, **Renunță la piese**). Banda stă pe un singur rând și nu mută și nu
   acoperă nimic din fereastra Mașina: cu o cerere, textul ei e tăiat cu „…” (întreg când ții mausul pe el); de la două cereri,
   sau pe telefon, banda e un singur buton, „N cereri ale extensiilor”, care desface lista deasupra; Escape sau un clic în
-  afară o strâng. Piesele și desenul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea și vestea
-  pleacă odată cu ea. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
+  afară o strâng. Piesele, desenul și fișierul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea
+  și vestea pleacă odată cu ea. O cerere pe care aplicația n-o mai poate deschide la clicul tău (de exemplu, desenul propus,
+  cu fila trecută între timp doar pe citire) pleacă fără nimic altceva. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
   „ocupat”), iar **Nu** și Escape îl închid oricum. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
   închide singură cât mașina se mișcă, cu fereastra ei în față, te lasă în fereastra Mașina.
 - O extensie care a cerut asta primește forme din desen și îți propune forme pentru desen. Alege forme pe planșă: în bara
@@ -3751,7 +3758,9 @@ tu, iar interfața aplicației rămâne aceeași.
 - Easy 3Draw folosește mașina și din exportul lui CNC, la „Pe mașină, prin cvs2”: încarcă un fișier, îl pornește
   (cu întrebarea de mai sus), pune pauză, îl reia și îl oprește. Starea mașinii stă deasupra butoanelor.
 - Extensia rulează izolată: nu vede proiectele sau portul mașinii și nu iese pe internet; din cont vede doar ce i-ai dat voie
-  (mai sus); vorbește cu aplicația doar prin ce îi dă aceasta.
+  (mai sus); vorbește cu aplicația doar prin ce îi dă aceasta. Numele ei apare mereu cu „(extensie)” lângă el, iar un pachet
+  al cărui nume are ghilimele, caractere invizibile sau care întorc textul se refuză la instalare: o extensie nu poate scrie
+  în numele aplicației.
 - Pagina unei extensii instalate spune de unde a venit, când și cât ocupă datele ei. **Scoate** te întreabă întâi și spune
   ce se pierde: extensia și datele ei din browserul acesta (de exemplu, circuitele salvate), care nu se pot aduce înapoi.
   Acolo, **Scoate** o șterge, iar **Păstrează** (sau Escape) te întoarce la pagină.

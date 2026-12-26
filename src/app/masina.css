@@ -160,6 +160,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Confirmarea cerută de o extensie (felia 3.Bu-11): semnul extensiilor (piesa de puzzle), înaintea numelui. */
+.confirmare-extensie svg {
+  vertical-align: -3px;
+  color: var(--t-slab);
+}
+
 .masina-sha {
   color: var(--t-slab);
   font-family: var(--mono);

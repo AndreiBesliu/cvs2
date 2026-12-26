@@ -334,6 +334,41 @@ test('× pe o extensie cu lucru nesalvat, omul trecut în Mașina cât se salvea
   await page.locator('[data-masina="opreste"]').click();
 });
 
+test('o descărcare cerută de extensie cât rulează o lucrare: fereastra „Salvează ca” nu se deschide, fișierul așteaptă în bandă (felia 3.Bu-11)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await lucrareLunga(page);
+  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  let descarcari = 0;
+  page.on('download', () => { descarcari++; });
+  await cadru(page).locator('[data-rea="descarca"]').click();
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await expect(banda(page, 'descarcare')).toContainText('Proba rea (extensie) vrea să descarce fișierul „rea.txt”.', { timeout: 5000 });
+  await expect(cadru(page).locator('[data-rea="jurnal"] li')).toHaveText(['descarca: "rea.txt"']);
+  expect(descarcari).toBe(0);
+  await stopulSubMana(page);
+  // „Descarcă”: descărcarea, la clicul omului.
+  const [d] = await Promise.all([page.waitForEvent('download'), banda(page, 'descarcare').locator('[data-extensii="banda-deschide"]').click()]);
+  expect(d.suggestedFilename()).toBe('rea.txt');
+  await expect(page.getByTestId('extensii-banda')).toHaveCount(0);
+  await page.locator('[data-masina="opreste"]').click();
+});
+
+test('piese trimise la imprimantă cât e deschisă fereastra Setări, cu mașina oprită: refuzate („ocupat”), fereastra nu se schimbă sub dialog (felia 3.Bu-11)', async ({ page }) => {
+  await page.goto('/');
+  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await cadru(page).locator('[data-rea="imprimanta"]').click();
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.keyboard.press('Control+Comma');
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await expect(cadru(page).locator('[data-rea="jurnal"] li')).toHaveText(['imprimanta: imprimanta:ocupat'], { timeout: 5000 });
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
+  await expect(page.getByTestId('extensii-banda')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+});
+
 test('închisă de ea însăși cât rulează o lucrare, cu fereastra ei în față: după ea vine Mașina, nu Proiectarea', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
