@@ -41,7 +41,7 @@ o('V07', V, "const NODURI_MAXIME = 4_000_000;", "const NODURI_MAXIME = 40_000_00
 o('T01', R, "const q = indexOrientat(x, y, W, H, orientare);", "const q = y * w + x;", 't', 'orientarea TIFF ignorată')
 o('T02', R, "const intors = orientare >= 5 && orientare <= 8, w", "const intors = orientare >= 6 && orientare <= 8, w", 't', 'orientarea 5 nu mai schimbă laturile')
 o('T03', R, "out[(h - 1 - Math.floor(q / w)) * w + (q % w)]", "out[Math.floor(q / w) * w + (q % w)]", 't', 'rândurile întoarse pe dos')
-o('T04', T, "case 6: X = H - 1 - y; Y = x; break;", "case 6: X = y; Y = x; break;", 't', 'orientarea 6 greșită')
+o('T04', T, "\n    case 6: X = H - 1 - y; Y = x; break;", "\n    case 6: X = y; Y = x; break;", 't', 'orientarea 6 greșită')
 o('T05', R, "s = sursa(undefined);", "s = 'l' as const;", 't', 'TIFF-ul ignoră sursa')
 
 # ── PNG ──────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -41,7 +41,7 @@ o('G10', CR, "...(t.biti === 16 ? { fisier: { adancime: 16 } as const } : {})", 
 o('G11', TF, "    return o >= 5 && o <= 8 ? { latime: H, inaltime: W } : { latime: W, inaltime: H };",
   "    return { latime: W, inaltime: H };", 'relief', 'mărimea din antet nu ține seama de orientare')
 o('G12', TF, "        a = ex(es[s + alfa] ?? 0);", "        a = 255;", 'relief', 'alfa neasociat ignorat: pixelii transparenți nu mai sunt goi')
-o('G13', TF, "  return Y * (o >= 5 && o <= 8 ? H : W) + X;", "  return Y * W + X;", 'tiff',
+o('G13', TF, "  const t = o >= 5, w2 = t ? H : W;", "  const t = o >= 5, w2 = W;", 'tiff',
   'întoarcerea comună (și a trasării) greșește lățimea rândului la orientările 5–8')
 o('G14', TF, "    return { ok: true, img: r.img, latime: r.latime, inaltime: r.inaltime, dpi: r.dpi, pagini, pagina: p };",
   "    return { ok: true, img: r.img, latime: r.latime, inaltime: r.inaltime, dpi: null, pagini, pagina: p };", 'tiff',

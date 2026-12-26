@@ -197,7 +197,10 @@ export function orienteaza(img: ImagineRGBA, o: number): ImagineRGBA {
   return { latime: t ? img.inaltime : img.latime, inaltime: t ? img.latime : img.inaltime, date: intoarce(img.date, img.latime, img.inaltime, o, new Uint8ClampedArray(img.date.length)) };
 }
 
-/** Locul (rând cu rând, în imaginea întoarsă) al pixelului (x, y) după orientarea `o`; 1 sau altceva: neschimbat. */
+/**
+ * Locul (rând cu rând, în imaginea întoarsă) al pixelului (x, y) după orientarea `o`; 1 sau altceva: neschimbat. Pentru grila gri
+ * a reliefului; `intoarce` are aceeași regulă, desfășurată în buclă (un apel pe pixel o încetinea cu ~40 %).
+ */
 export function indexOrientat(x: number, y: number, W: number, H: number, o: number): number {
   let X = x, Y = y;
   switch (o) {
@@ -214,9 +217,20 @@ export function indexOrientat(x: number, y: number, W: number, H: number, o: num
 
 /** Pixelii RGBA (W × H) întorși după orientarea `o` (2–8), în `r` (de aceeași lungime). */
 function intoarce<T extends Uint8ClampedArray | Float64Array>(d: ArrayLike<number>, W: number, H: number, o: number, r: T): T {
+  const t = o >= 5, w2 = t ? H : W;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      const s = 4 * (y * W + x), q = 4 * indexOrientat(x, y, W, H, o);
+      let X = x, Y = y;
+      switch (o) {
+        case 2: X = W - 1 - x; break;
+        case 3: X = W - 1 - x; Y = H - 1 - y; break;
+        case 4: Y = H - 1 - y; break;
+        case 5: X = y; Y = x; break;
+        case 6: X = H - 1 - y; Y = x; break;
+        case 7: X = H - 1 - y; Y = W - 1 - x; break;
+        default: X = y; Y = W - 1 - x;
+      }
+      const s = 4 * (y * W + x), q = 4 * (Y * w2 + X);
       r[q] = d[s] ?? 0; r[q + 1] = d[s + 1] ?? 0; r[q + 2] = d[s + 2] ?? 0; r[q + 3] = d[s + 3] ?? 0;
     }
   }
