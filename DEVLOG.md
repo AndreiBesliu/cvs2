@@ -24745,7 +24745,7 @@ plafonul D + 1 șterge ρ cu freza vecinei mai groasă; oracolul copia formula a
 
 **Started:** 26.12, 18:17.
 
-**Completed:** 26.12, 18:55. Pragul față de bucla unui profil cu intrări: P + ρ√2, oricare ar fi frezele, afară de freze egale
+**Completed:** 26.12, 18:51. Pragul față de bucla unui profil cu intrări: P + ρ√2, oricare ar fi frezele, afară de freze egale
 (D + 1, ca pe `main`; limita, în ADR 0032, măsurată). Oracolul nou citește G-code-ul exportat și măsoară materialul dintre
 drumul degajării (ce taie programul cu `colturi` în plus față de cel fără) și orice tăiere a vecinei; scanarea recenzentului
 cade pe g-10 și trece pe g-11. Martorul măsurii, pe un program scris de mână. Corpusul și plăcile, octet cu octet.
