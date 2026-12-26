@@ -30,7 +30,7 @@ const REFUZ: Readonly<Record<CodRefuzRelief, CheieSimpla>> = {
   'prea-mare': 'import.relief.refuz.prea-mare', celula: 'import.relief.refuz.celula',
   gol: 'import.relief.refuz.gol', 'dale-lipsa': 'import.relief.refuz.altul', harta: 'import.relief.refuz.altul',
   grosimi: 'import.litofanie.refuz.grosimi', forma: 'import.relief.refuz.altul', operatie: 'import.relief.refuz.altul',
-  contur: 'import.relief.refuz.altul', plasa: 'import.relief.refuz.altul',
+  contur: 'import.relief.refuz.altul', plasa: 'import.relief.refuz.altul', sculptura: 'import.relief.refuz.altul',
 };
 
 /**

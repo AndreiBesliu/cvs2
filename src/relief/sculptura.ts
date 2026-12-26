@@ -1,0 +1,315 @@
+/**
+ * Sculptura reliefului (ADR 0381, feliile 22.A↑a–b), pură: pensulele pe un strat (adaugă, scoate, netezește; șterge și
+ * întinde în 22.A↑b), cu tușa ca linie frântă în mm ai grilei. Fiecare celulă primește pensula o singură dată pe tușă (§1:
+ * învelitoarea), după cea mai mică distanță d de la centrul ei la un segment al tușei, cu ponderea α = t · f(d / R).
+ *
+ * Totul pe dale (256 × 256, ADR 0311): tușa citește doar dalele de care are nevoie (`sursa.strat(k)`, o dată fiecare) și ține
+ * starea doar pe dalele atinse. Un segment nou schimbă doar celulele din cutia lui (plus raza): așa, același cod dă tușa văzută
+ * pe firul principal, segment cu segment (modul pânzei), și tușa aplicată în worker, toată odată, cu aceleași valori. Doar cu
+ * + − × ÷ și √ (`relief.determinism.test.ts`): aceeași hartă în browser și în Node.
+ *
+ * `hartaDupaTusa` scrie harta nouă a stratului (ADR 0381 §5): doar dalele schimbate se cuantizează din nou și primesc octeți și
+ * amprentă; restul își păstrează intrarea, deci istoricul de anulare și baza cresc doar cu ce a atins tușa.
+ */
+import type { ModRelief } from '../model/document.ts';
+import { sha256 } from './amprenta.ts';
+import { citeste, cuantizeaza, dalaDinOcteti, octetiDala } from './dala.ts';
+import { CELULE_DALA, dale as numarDale, LATURA_DALA } from './grila.ts';
+import { textHarta, type Harta, type IntrareDala } from './harta.ts';
+
+export const FELURI_PENSULA = ['adauga', 'scoate', 'netezeste', 'sterge', 'intinde'] as const;
+export type FelPensula = (typeof FELURI_PENSULA)[number];
+export const CADERI = ['neteda', 'sferica', 'liniara', 'plata'] as const;
+export type Cadere = (typeof CADERI)[number];
+export type TintaStergere = 'dedesubt' | 'zero';
+
+/** Pensula (ADR 0381 §1): raza în mm ai grilei (pe foaie, împărțită la scara elementului), tăria în (0, 1], înălțimea în mm. */
+export type Pensula = {
+  readonly fel: FelPensula;
+  readonly raza: number;
+  readonly taria: number;
+  readonly inaltime: number;
+  readonly cadere: Cadere;
+  readonly spre: TintaStergere;
+};
+
+/** O tușă: pensula, modul stratului pe care se trage (golul) și punctele (x0, y0, x1, y1, …), în mm ai grilei. */
+export type TusaDate = { readonly pensula: Pensula; readonly mod: ModRelief; readonly puncte: readonly number[] };
+
+/** Raza, cel mult atâtea celule (două dale). */
+export const RAZA_MAXIMA_CELULE = 512;
+export const INALTIME_MAXIMA = 1000;
+export const PUNCTE_MAXIM = 20_000;
+/** Jumătatea pătratului netezirii, cel mult atâtea celule. */
+export const K_MAXIM = 64;
+/** Pensulele din felia de acum (ADR 0381: șterge și întinde vin în 22.A↑b). */
+const FACUTE: ReadonlySet<FelPensula> = new Set(['adauga', 'scoate', 'netezeste']);
+const MODURI: ReadonlySet<string> = new Set(['aduna', 'scade', 'inalt', 'jos', 'inlocuieste', 'inmulteste']);
+
+type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
+
+/** f(u) din ADR 0381 §1; 0 de la u = 1 încolo. */
+export function cadere(c: Cadere, u: number): number {
+  if (!(u < 1)) return 0;
+  switch (c) {
+    case 'neteda': { const a = 1 - u * u; return a * a; }
+    case 'sferica': return Math.sqrt(1 - u * u);
+    case 'liniara': return 1 - u;
+    case 'plata': return 1;
+  }
+}
+
+/** Pe un strat care adună sau scade, golul e totuna cu 0 în compus, deci pensula îl citește ca 0 și îl poate umple. */
+export function golCaZero(mod: ModRelief): boolean {
+  return mod === 'aduna' || mod === 'scade';
+}
+
+/** Jumătatea pătratului netezirii (ADR 0381 §2): min(64, max(1, round(R / (2c)))). */
+export function kNetezire(raza: number, celula: number): number {
+  return Math.min(K_MAXIM, Math.max(1, Math.round(raza / (2 * celula))));
+}
+
+/** Un punct al tușei, rotunjit la 10⁻⁶ mm (ADR 0381 §1), ca tușa să fie aceeași oriunde e trimisă. */
+export function punctTusa(x: number): number {
+  return Math.round(x * 1e6) / 1e6;
+}
+
+/** De ce nu se poate trage tușa pe grila cu celula dată, sau null. */
+export function motivTusa(d: TusaDate, celula: number): string | null {
+  const p = d.pensula;
+  if (!(FELURI_PENSULA as readonly string[]).includes(p.fel)) return `pensula „${String(p.fel)}” nu există`;
+  if (!FACUTE.has(p.fel)) return `pensula „${p.fel}” vine în felia 22.A↑b`;
+  if (!(CADERI as readonly string[]).includes(p.cadere)) return `căderea „${String(p.cadere)}” nu există`;
+  if (p.spre !== 'dedesubt' && p.spre !== 'zero') return `ștergerea spre „${String(p.spre)}” nu există`;
+  if (!MODURI.has(d.mod)) return `modul stratului „${String(d.mod)}” nu există`;
+  if (!(Number.isFinite(p.raza) && p.raza >= celula / 2 && p.raza <= RAZA_MAXIMA_CELULE * celula)) {
+    return `raza pensulei trebuie să fie între o jumătate de celulă și ${RAZA_MAXIMA_CELULE} de celule`;
+  }
+  if (!(Number.isFinite(p.taria) && p.taria > 0 && p.taria <= 1)) return 'tăria pensulei trebuie să fie peste 0 și cel mult 100 %';
+  if (!(Number.isFinite(p.inaltime) && p.inaltime > 0 && p.inaltime <= INALTIME_MAXIMA)) return `înălțimea tușei trebuie să fie peste 0 și cel mult ${INALTIME_MAXIMA} mm`;
+  const n = d.puncte.length;
+  if (n < 2 || n % 2 !== 0 || n > 2 * PUNCTE_MAXIM) return `tușa trebuie să aibă între un punct și ${PUNCTE_MAXIM} de puncte, câte x și y`;
+  for (const x of d.puncte) if (!Number.isFinite(x)) return 'un punct al tușei nu e un număr';
+  return null;
+}
+
+/** Ce citește tușa: dalele stratului (valorile de dinainte de tușă) și, la ștergerea spre dedesubt, compusul de sub el. */
+export type SursaTusa = {
+  readonly strat: (k: number) => Float32Array;
+  readonly sub?: (k: number) => Float32Array;
+};
+
+/** O cutie de celule, cu marginile incluse. */
+export type Cutie = { readonly i0: number; readonly j0: number; readonly i1: number; readonly j1: number };
+
+/** Tușa în lucru: punctele se adaugă unul câte unul, iar valorile noi stau pe dalele atinse. */
+export type Tusa = {
+  /** Punctul următor (mm ai grilei): cutia celulelor schimbate de segmentul lui, sau null (nimic nou). */
+  readonly adauga: (x: number, y: number) => Cutie | null;
+  /** Valoarea celulei (i, j) acum: cea nouă, dacă tușa a atins-o, altfel cea de dinainte. */
+  readonly valoare: (i: number, j: number) => number;
+  /** Dalele atinse, cu valorile noi (în ordinea atingerii). */
+  readonly dale: () => ReadonlyMap<number, Float32Array>;
+  /** Dalele stratului citite (cele atinse și vecinele lor până la k sau R): ale lor sunt octeții de trimis workerului. */
+  readonly citite: () => ReadonlySet<number>;
+  /** Dalele compusului de dedesubt citite (ștergerea spre dedesubt). */
+  readonly cititeSub: () => ReadonlySet<number>;
+};
+
+type StareDala = { readonly nou: Float32Array; readonly dmin: Float32Array };
+
+/** Tușa nouă pe grila `g`, cu pensula și modul stratului din `d` (punctele lui `d` nu se folosesc aici), peste `sursa`. */
+export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa): Tusa {
+  const p = d.pensula, L = LATURA_DALA, { tx } = numarDale(g.nx, g.ny), c = g.celula, R = p.raza;
+  const gol0 = golCaZero(d.mod), k = kNetezire(R, c);
+  if (!FACUTE.has(p.fel)) throw new Error(`pensula ${p.fel} nu e făcută`);
+  const orig = new Map<number, Float32Array>(), stari = new Map<number, StareDala>();
+  const dalaOrig = (t: number): Float32Array => {
+    let v = orig.get(t);
+    if (!v) { v = sursa.strat(t); orig.set(t, v); }
+    return v;
+  };
+  const cubOrig = (i: number, j: number): number => dalaOrig(Math.floor(j / L) * tx + Math.floor(i / L))[(j % L) * L + (i % L)] ?? NaN;
+  const stare = (t: number): StareDala => {
+    let s = stari.get(t);
+    if (!s) {
+      s = { nou: Float32Array.from(dalaOrig(t)), dmin: new Float32Array(CELULE_DALA).fill(Infinity) };
+      stari.set(t, s);
+    }
+    return s;
+  };
+  let ax = NaN, ay = NaN;
+
+  /** Mediile de netezire pe cutia `b` (cu pătratul ±k în jurul fiecărei celule, în grilă), din stratul de dinainte. */
+  const medii = (b: Cutie): { readonly m: (i: number, j: number) => number } => {
+    const x0 = Math.max(0, b.i0 - k), x1 = Math.min(g.nx - 1, b.i1 + k), y0 = Math.max(0, b.j0 - k), y1 = Math.min(g.ny - 1, b.j1 + k);
+    const W = x1 - x0 + 2, S = new Float64Array(W * (y1 - y0 + 2)), N = new Float64Array(S.length);
+    for (let y = y0; y <= y1; y++) {
+      const r = (y - y0 + 1) * W, rs = r - W;
+      for (let x = x0; x <= x1; x++) {
+        const v = cubOrig(x, y), q = x - x0 + 1;
+        const s = v === v ? v : 0, n = v === v || gol0 ? 1 : 0;
+        S[r + q] = s + (S[rs + q] ?? 0) + (S[r + q - 1] ?? 0) - (S[rs + q - 1] ?? 0);
+        N[r + q] = n + (N[rs + q] ?? 0) + (N[r + q - 1] ?? 0) - (N[rs + q - 1] ?? 0);
+      }
+    }
+    const suma = (T: Float64Array, a0: number, b0: number, a1: number, b1: number): number => {
+      const ra = (b0 - y0) * W, rb = (b1 - y0 + 1) * W, qa = a0 - x0, qb = a1 - x0 + 1;
+      return (T[rb + qb] ?? 0) - (T[ra + qb] ?? 0) - (T[rb + qa] ?? 0) + (T[ra + qa] ?? 0);
+    };
+    return {
+      m: (i, j) => {
+        const a0 = Math.max(x0, i - k), a1 = Math.min(x1, i + k), b0 = Math.max(y0, j - k), b1 = Math.min(y1, j + k);
+        const n = suma(N, a0, b0, a1, b1);
+        return n > 0 ? suma(S, a0, b0, a1, b1) / n : NaN;
+      },
+    };
+  };
+
+  /** Valoarea nouă a celulei (i, j), la distanța d de tușă (ADR 0381 §2). */
+  const valoareNoua = (i: number, j: number, dist: number, med: { readonly m: (i: number, j: number) => number } | null): number => {
+    const z = cubOrig(i, j), gol = z !== z;
+    if (gol && !gol0) return NaN;
+    const zh = gol ? 0 : z, a = p.taria * cadere(p.cadere, dist / R);
+    switch (p.fel) {
+      case 'adauga': return zh + p.inaltime * a;
+      case 'scoate': return zh - p.inaltime * a;
+      case 'netezeste': {
+        const m = med ? med.m(i, j) : NaN;
+        if (m !== m) return z;
+        const v = zh + a * (m - zh);
+        return gol && v === 0 ? NaN : v;
+      }
+      default: return z;
+    }
+  };
+
+  /** Segmentul (bx, by) → (ex, ey): celulele mai aproape de el decât de restul tușei primesc valoarea nouă. */
+  const segment = (bx: number, by: number, ex: number, ey: number): Cutie | null => {
+    const dx = ex - bx, dy = ey - by, l2 = dx * dx + dy * dy;
+    const i0 = Math.max(0, Math.ceil((Math.min(bx, ex) - R) / c - 0.5)), i1 = Math.min(g.nx - 1, Math.floor((Math.max(bx, ex) + R) / c - 0.5));
+    const j0 = Math.max(0, Math.ceil((Math.min(by, ey) - R) / c - 0.5)), j1 = Math.min(g.ny - 1, Math.floor((Math.max(by, ey) + R) / c - 0.5));
+    if (i0 > i1 || j0 > j1) return null;
+    const med = p.fel === 'netezeste' ? medii({ i0, j0, i1, j1 }) : null;
+    let ci0 = Infinity, cj0 = Infinity, ci1 = -Infinity, cj1 = -Infinity;
+    for (let tj = Math.floor(j0 / L); tj <= Math.floor(j1 / L); tj++) {
+      for (let ti = Math.floor(i0 / L); ti <= Math.floor(i1 / L); ti++) {
+        const t = tj * tx + ti;
+        let s: StareDala | null = null;
+        for (let j = Math.max(j0, tj * L); j <= Math.min(j1, tj * L + L - 1); j++) {
+          const py = (j + 0.5) * c, rand = (j - tj * L) * L;
+          for (let i = Math.max(i0, ti * L); i <= Math.min(i1, ti * L + L - 1); i++) {
+            const px = (i + 0.5) * c;
+            let u = 0;
+            if (l2 > 0) {
+              u = ((px - bx) * dx + (py - by) * dy) / l2;
+              if (u < 0) u = 0; else if (u > 1) u = 1;
+            }
+            const qx = bx + u * dx - px, qy = by + u * dy - py, dist = Math.sqrt(qx * qx + qy * qy);
+            if (!(dist < R)) continue;
+            s ??= stare(t);
+            const idx = rand + (i - ti * L);
+            if (!(dist < (s.dmin[idx] ?? Infinity))) continue;
+            s.dmin[idx] = dist;
+            s.nou[idx] = valoareNoua(i, j, dist, med);
+            if (i < ci0) ci0 = i;
+            if (i > ci1) ci1 = i;
+            if (j < cj0) cj0 = j;
+            if (j > cj1) cj1 = j;
+          }
+        }
+      }
+    }
+    return ci0 > ci1 ? null : { i0: ci0, j0: cj0, i1: ci1, j1: cj1 };
+  };
+
+  return {
+    adauga: (x, y) => {
+      if (ax !== ax) { ax = x; ay = y; return segment(x, y, x, y); }
+      if (x === ax && y === ay) return null;
+      const b = segment(ax, ay, x, y);
+      ax = x; ay = y;
+      return b;
+    },
+    valoare: (i, j) => {
+      const t = Math.floor(j / L) * tx + Math.floor(i / L), s = stari.get(t);
+      return s ? s.nou[(j % L) * L + (i % L)] ?? NaN : cubOrig(i, j);
+    },
+    dale: () => new Map([...stari].map(([t, s]) => [t, s.nou])),
+    citite: () => new Set(orig.keys()),
+    cititeSub: () => new Set<number>(),
+  };
+}
+
+/** Tușa întreagă (toate punctele lui `d`), pe grila `g`, peste `sursa`; pensula se judecă întâi cu `motivTusa`. */
+export function aplicaTusa(g: Grila, d: TusaDate, sursa: SursaTusa): Tusa {
+  const t = tusaNoua(g, d, sursa);
+  for (let q = 0; q + 1 < d.puncte.length; q += 2) t.adauga(d.puncte[q]!, d.puncte[q + 1]!);
+  return t;
+}
+
+/** Harta unui strat nou, gol (ADR 0381 §1: „Strat nou de sculptură”). */
+export function hartaGoala(nx: number, ny: number): Harta {
+  const { tx, ty } = numarDale(nx, ny);
+  return { v: 1, nx, ny, dale: Array<IntrareDala>(tx * ty).fill(null) };
+}
+
+/**
+ * Citirea dalelor unei hărți, la cerere, din octeții dați (după amprentă): golul NaN, constanta, codurile. O dală ale cărei
+ * octeți lipsesc (sau nu sunt o dală) se citește goală, iar amprenta ei intră în `lipsa` (cine citește o refuză apoi).
+ */
+export function citireDale(h: Harta, octeti: (amprenta: string) => Uint8Array | undefined): {
+  readonly dala: (k: number) => Float32Array; readonly lipsa: () => ReadonlySet<string>;
+} {
+  const lipsa = new Set<string>(), cache = new Map<number, Float32Array>();
+  return {
+    dala: (k) => {
+      const v0 = cache.get(k);
+      if (v0) return v0;
+      const e = h.dale[k] ?? null, out = new Float32Array(CELULE_DALA);
+      if (e === null) out.fill(NaN);
+      else if (typeof e === 'number') out.fill(e);
+      else {
+        const o = octeti(e), dl = o ? dalaDinOcteti(o) : null;
+        if (dl) citeste(dl, out);
+        else { lipsa.add(e); out.fill(NaN); }
+      }
+      cache.set(k, out);
+      return out;
+    },
+    lipsa: () => lipsa,
+  };
+}
+
+/** Harta stratului după tușă (ADR 0381 §5): doar dalele schimbate, cuantizate din nou, cu octeții și amprenta lor. */
+export async function hartaDupaTusa(h: Harta, vechi: (k: number) => Float32Array, noi: ReadonlyMap<number, Float32Array>): Promise<{
+  readonly harta: Harta; readonly text: string; readonly amprenta: string;
+  readonly octeti: Readonly<Record<string, Uint8Array<ArrayBuffer>>>; readonly schimbate: readonly number[];
+}> {
+  const intrari: IntrareDala[] = [...h.dale], octeti: Record<string, Uint8Array<ArrayBuffer>> = {}, schimbate: number[] = [];
+  for (const k of [...noi.keys()].sort((a, b) => a - b)) {
+    const v = noi.get(k)!, o = vechi(k);
+    let la = true;
+    for (let q = 0; q < CELULE_DALA && la; q++) {
+      const a = v[q] ?? NaN, b = o[q] ?? NaN;
+      la = a === b || (a !== a && b !== b);
+    }
+    if (la) continue;
+    const dl = cuantizeaza(v);
+    if (dl.fel === 'gol') intrari[k] = null;
+    else if (dl.fel === 'constanta') intrari[k] = dl.m;
+    else {
+      const oc = octetiDala(dl), a = await sha256(oc);
+      octeti[a] = oc;
+      intrari[k] = a;
+    }
+    schimbate.push(k);
+  }
+  if (schimbate.length === 0) {
+    const text = textHarta(h);
+    return { harta: h, text, amprenta: await sha256(text), octeti, schimbate };
+  }
+  const harta: Harta = { v: 1, nx: h.nx, ny: h.ny, dale: intrari };
+  const text = textHarta(harta);
+  return { harta, text, amprenta: await sha256(text), octeti, schimbate };
+}
