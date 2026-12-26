@@ -153,8 +153,8 @@ test('„Importă” pune piesa: forma `model` în document, rețeaua în baza m
   await expect(m).toBeVisible();
   await expect(m).toContainText('trepte.stl');
   await expect(m).toContainText('48');
-  await expect(m).toContainText('40.00 × 40.00 × 12.00 mm');
-  await expect(m).toContainText('0.05 mm');
+  await expect(m).toContainText('40,00 × 40,00 × 12,00 mm');
+  await expect(m).toContainText('0,05 mm');
   await expect(m).toContainText('rolul „Relief 3D” din Tăierea');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   // Un pas de anulare: piesa pleacă.

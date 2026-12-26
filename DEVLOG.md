@@ -24278,7 +24278,7 @@ reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele d
 
 **Prompt:** sesiunea principală, felia 10 din auditul din 21.12, pornită de owner („Da, amândouă (Recommended)”).
 
-**Started:** 24.12, 08:25.
+**Started:** 24.12, 06:25.
 
 **Completed:** 24.12. Condiția c a intrărilor (ADR 0030 §3) trece prin `departeDeBucla`, cu cutia semicercului, ca la
 degajări. Contorul `contorApropieri` (doar pentru probe), proba pe numărători, otrăvurile 10.9g 5 / 5; programul, octet cu
@@ -24399,3 +24399,230 @@ cerere „Din Easy 3Draw…” pe o extensie eșuată nu se mai ține. Probele �
 recenzie”, „Ce nu s-a făcut”), manualul, fișa, otrăvurile V30–V37 (8 / 8; cele mutate prinse). Intrarea lui 3.Bu-7 de mai
 sus are orele în UTC (16:06 și 16:43; pe ora României, ca restul jurnalului, 18:06 și 18:43) și pomenește greșit `M6` printre
 pauzele de pe prima linie (doar `M0` și `M1`): jurnalul e doar de adăugat, deci îndreptarea stă aici, în ADR și în fișă.
+
+## 2026-12-24 — Felia 10.9↑g-6: intrările lângă o buclă tăiată cu altă freză (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-4: pragul condiției c (ADR 0030 §3 c) nu ține promisiunea de 1 mm de
+material între fante când frezele diferă; felie separată, care mișcă mașina, cu probele întâi.
+
+**Started:** 24.12, 15:55.
+
+**Completed:** 24.12, 16:26. Pragul (D + D_buclei) / 2 + 1 în `job.ts`; `Lumea` din oracolul intrărilor cu diametrul fiecărei
+bucle; `cam.intrari.freze.test.ts` (cazul A / B pe hârtie, prin oracol; freze egale neschimbate; pragul nu e mai strict);
+ADR 0030, precizarea. Otrăvurile 10.9g6 5 / 5.
+
+## 2026-12-24 — Felia 10.9↑g-5: buclele tăieturii proprii, la ambele bucle (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-4 (două lentile, fiecare cu un sceptic): proba buclelor tăieturii
+proprii judeca doar a doua buclă, plus trei mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 14:58.
+
+**Completed:** 24.12, 15:00. Haltera simetrică (H12, sora sărită doar la prima buclă; H13, doar la a doua), în
+`cam.intrari.perechi.test.ts`; nota marjei îndreptată, golul cutiei semicercului notat; orele de sfârșit ale lui 10.9↑g … g-4,
+ale commit-urilor. Otrăvurile 10.9g 12 / 12.
+
+## 2026-12-24 — Felia 10.9↑g-4: probele filtrului pe cutii, fără goluri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-3 (două lentile, fiecare cu un sceptic): un gol în probă (haltera
+deosebea doar cutia primei bucle) și cinci mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 12:25.
+
+**Completed:** 24.12. A doua insulă a halterei (H10, cutia ultimei bucle), gărzile documentului la ulp și nota marjei, haltera
+cu peretele de 0,8 mm (H11, buclele tăieturii proprii sărite), în `cam.intrari.perechi.test.ts`; H01–H03 pe setul „pe”, H08
+scoasă; fișa lui 10.9↑g-3 îndreptată (trei probe noi). Otrăvurile 10.9g 10 / 10.
+
+## 2026-12-24 — Felia 10.9↑g-3: probele filtrului pe cutii, pe fiecare ramură (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia de rezervă a lui 10.9↑g și g-2 (trei recenzenți, fiecare cu un sceptic): cinci
+mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 10:35.
+
+**Completed:** 24.12. Documentul la ulp al recenziei (H07, fără `, true`), grila la 44 mm (H08, cutia buclei) și haltera cu
+două bucle cu urechi (H09, cutia primei bucle), în `cam.intrari.perechi.test.ts`; comentariile probei și orele lui 10.9↑g
+(UTC), îndreptate. Otrăvurile 10.9g 9 / 9.
+
+## 2026-12-24 — Felia 3.Bt: încrucișările cu urechi, coborârea pe o buclă scurtă, buzunarul incrustației drepte (Model: Claude Opus 5.5)
+
+**Prompt:** „4 și 5 (Recommended)”, răspunsul owner-ului la feliile din auditul din 21.12; felia 4, întâi.
+
+**Started:** 24.12, 05:10.
+
+**Completed:** 24.12. ADR 0153. Încrucișările împletite cu urechi, refuzate în lucrare și în fereastra exportului (urechile
+dispăreau pe tăcute); o buclă mai scurtă decât π mm nu mai primește rampă, zigzag sau elice: coborârea se face pe primul inel
+destul de lung, iar bucla se taie după, la adâncime, printr-o legătură liberă, altfel refuz (pe `main`, R 12,601 cu rampa:
+36 491 de mișcări; acum sub 1 000); buzunarul incrustației drepte, verificat ca orice buzunar. Probele întâi, văzute căzând;
+suita unitară întreagă, verde; otrăvurile în `test/otravuri/3.Bt.py`; F04 din `16.B-c.py`, mutată.
+
+## 2026-12-24 — Felia 3.Bt-2: recenziile lui 3.Bt (Model: Claude Opus 5.5)
+
+**Prompt:** recenziile 51532500809 (Opus 5.5) și 51532505166 (Opus 5.6) ale lui 3.Bt, la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:20.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge legat primește coborârea pe ea, ca înainte de 3.Bt, cât are cel mult
+20 000 de mutări; doar bucla aproape punct se refuză. Probele (steaua, canalul în L, ganterele, elicea care încape), ADR 0153,
+manualul în ambele limbi, otrăvurile C11–C16.
+
+## 2026-12-24 — Felia 3.Bt-3: plafonul coborârii pe toată adâncimea (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-2 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:35.
+
+**Completed:** 24.12. Plafonul coborârii pe o buclă scurtă se socotește pe toată adâncimea operației (`mutariCoborareScurta`),
+nu pe o trecere: bucla aproape punct se refuză oricare ar fi pasul (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5). Zigzagul
+mai scurt decât bucla își numără turele pe lungimea lui; „1 tură”. Probele întâi (căzute pe plafonul pe trecere), ADR 0153,
+manualul, otrăvurile C17–C22. Cele 1 200 de stele la întâmplare nu se refuză.
+
+## 2026-12-24 — Felia 3.Bt-4: bucla aproape punct, după cât coboară freza la o tură (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-3 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 10:05.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge primește coborârea pe ea cât freza coboară cel puțin 0,002 mm la o
+tură (`coborarePeTura`, `COBORARE_PE_TURA_MINIMA`), fără pas, adâncime sau segmente: canalele cu capetele din poligoane trec, R
+3,002 se refuză (la 45° trece). Avertismentul spune turele pe toată adâncimea, o dată; refuzul, coborârea pe tură și un unghi mai
+mare. Probele întâi (14 căzute pe 3.Bt-3), ADR 0153 („A treia recenzie”), manualul, otrăvurile G01–G08 (C12, C13, C18 mutate).
+
+## 2026-12-24 — Felia 3.Bt-5: bucla scurtă se leagă mergând pe bucla tăiată, iar una la care nu se ajunge se refuză (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 3.Bt-4 (refuzul fals pe gaura de cheie: legarea doar din punctul în care rămăsese
+freza), faza A, „link a deferred loop from the loop just cut”; apoi decizia owner-ului pentru faza B, „Refuz, ca elicea
+(Recommended)”: o buclă mai scurtă decât cea mai mică elice la care nu se ajunge legat se refuză.
+
+**Started:** 24.12, 11:00.
+
+**Completed:** 24.12. ADR 0153 („A patra recenzie”). O buclă amânată la care nu se ajunge din punctul în care a rămas freza se
+leagă mergând pe bucla tăiată (`taieMergand`, `legareDePeBucla`): freza se întoarce pe legăturile pe care a venit până pe
+bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde legătura e liberă (grila de 0,5 mm, apoi înjumătățirea),
+apoi leagă bucla. Una la care nu se ajunge nici așa se refuză; coborârea pe bucla scurtă, `COBORARE_PE_TURA_MINIMA`,
+`coborarePeTura` și turele au plecat. Corpusul recenziei, măsurat înaintea refuzului: se refuză doar găurile izolate. Probele
+întâi (`buzunar.legare.test.ts`, 4 căzute pe 25e40f604), `buzunar.inelMic.test.ts` rescris, amprentele programelor neschimbate;
+manualul în ambele limbi; otrăvurile H01–H12.
+
+## 2026-12-24 — Felia 3.Bt-6: o buclă scurtă se leagă de pe oricare buclă tăiată în trecere, iar refuzul spune unde e (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia lui 3.Bt-5, trimisă de coordonator: `taieMergand` căuta doar pe ultima ancoră a trecerii, deci o buclă
+amânată la care se ajunge de pe un inel tăiat mai devreme era refuzată (canalul cu camera, insulele, cei doi L); „o buclă
+amânată se leagă dacă există un Q liber pe oricare buclă tăiată la −d în trecere”, cu mărunțișurile: legările mergând, mai
+multe într-o trecere („T” și „U”, cinci otrăvuri), grila, timpul, probele ADR-ului, locul în refuz.
+
+**Started:** 24.12, 14:20.
+
+**Completed:** 24.12, 15:35. ADR 0153 („A cincea recenzie”). La capătul trecerii, o buclă amânată pe care n-o leagă nici ancora
+se leagă de pe oricare buclă tăiată în trecere (`taieDeSus`, `legareDeSus`): întâi buclele rădăcinii ei, apoi ale rădăcinilor din
+aceeași bucată de la R − ε (`bucatiRadacini`), punctele la cel mult 0,5 mm; freza se ridică, vine deasupra lui Q și coboară acolo,
+pe drumul tăiat, cu avansul de plonjare, apoi legătura, bucla și, de pe ea, celelalte. Refuzul spune locul buclei (mijlocul
+cutiei, pe foaie; dintre mai multe, cea mai din stânga). Legătura se judecă pe marginea făcută o dată pe traseu (cutiile și
+indexul segmentelor), iar punctul de pe ancoră e `capatBucata` (bit cu bit capătul lui `bucataBuclei`): pieptenele cu 200 de
+capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe primite, octet cu octet; refuzurile, doar pe găurile
+izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
+otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
+H07, H10, H11 mutate pe codul nou.
+
+## 2026-12-24 — Felia 28.2↑-38: fila Unealta în docul din dreapta al Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, acum” la „28.2↑-38 (în Clasic, fila Unealta: ancora și
+înclinarea transformării)… O pornesc?”.
+
+**Started:** 24.12, 08:25.
+
+**Completed:** 24.12. Docul din dreapta are filele Proprietăți și Unealta; cu Transformarea, fila ține ancora, colțurile, „Ce
+ține fix Alt” și înclinarea, plecate din bara de sus a Clasicului. Pornirea neschimbată (124,775 / 125). Proba întâi:
+`clasic.unealta.spec.ts` (8). Otrăvurile: `test/otravuri/28.2-38.py`.
+
+## 2026-12-24 — Felia 28.1↑v: tastatura și focusul, felia 11 din auditul din 21.12 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, amândouă (Recommended)”: după 28.2↑-38, felia 11 din
+`docs/linii/audit-21-12.md`, fiecare problemă reprodusă întâi pe `main`, cu proba roșie.
+
+**Started:** 24.12, 10:30.
+
+**Completed:** 24.12. Câmpul ghidajului, Escape în import și în relief, focusul întors, meniul foii, densitatea de pixeli,
+Spațiul la Alt+Tab. Proba întâi: `tastatura.focus.spec.ts` (6). Numerele după limbă rămân la sesiunea principală. Pornirea
++18 B (124,794 / 125). Otrăvurile: `test/otravuri/28.1v.py`, 13 / 13.
+
+## 2026-12-24 — Felia 28.1↑v-2: numerele din panoul Proprietăți, după limbă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „desparte-l într-o felie a lui, 11-2, după 1–6, pe aceeași linie”, cu probele altor
+linii aduse la virgulă.
+
+**Started:** 24.12, 11:20.
+
+**Completed:** 24.12. Virgula în română, punctul în engleză, în textul de citit al panoului; câmpurile de scris citeau deja
+ambele forme. 25 de fișiere de probă ale altor linii, aduse la virgulă. Proba întâi: `panou.limba.spec.ts`. Pornirea neschimbată.
+Otrăvurile: `test/otravuri/28.1v-2.py`, 4 / 4.
+
+## 2026-12-24 — Felia 28.2↑-49: reparațiile recenziei filei Unealta (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „28.2↑-49 rămâne prima ta treabă după 11-2”, cu cele trei lucruri importante și trei
+mărunțișuri ale recenziei de rezervă a lui 28.2↑-38, fiecare cu proba întâi, roșie pe `ce5b4b171`.
+
+**Started:** 24.12, 13:00.
+
+**Completed:** 24.12. Fila Unealta nu mai ascunde panourile Proprietăților; docul strâns pune opțiunile înapoi în bara de sus;
+„Înclină” arată panoul ascuns; Escape în filă; iconița plecată din extensie; eticheta „Ancora și scalarea”. Pornirea
+neschimbată. Proba întâi: `clasic.unealta.recenzie.spec.ts` (5). Otrăvurile: `test/otravuri/28.2-49.py`.
+
+## 2026-12-24 — Felia 28.1↑v-3: reparațiile recenziei tastaturii și focusului (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v: două lucruri importante (focusul întors și pe
+ferestrele deschise cu mausul; titlul meniului din Clasic), câmpul ghidajului, mărunțișurile și punctul 11 al auditului, după
+28.2↑-49.
+
+**Started:** 24.12, 14:30.
+
+**Completed:** 24.12. Focusul ținut doar din tastatură; câmpul ghidajului fără schimbare; meniul foii; Escape în fonturi și
+în «Din CSV…»; Spațiul în modul imaginii; probele care lipseau. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-3.py`.
+
+## 2026-12-24 — Felia 28.1↑v-4: numerele rămase cu punct și densitatea cu separator de mii (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v-2: unghiurile și numerele rămase cu punct în panou și în
+arbore, celula reliefului fără probă, motivul greșit din ADR și densitatea „1.190” citită ca 1,19 kg/m³ („Dacă ai comis deja
+v-3, fă din ele un v-4”).
+
+**Started:** 24.12, 16:00.
+
+**Completed:** 24.12. Unghiurile, analiza, abaterea conturului, planul zero, numele propus al rolului și arborele piesei, cu
+zecimala limbii; densitatea cu separator de mii refuzată, cu motivul ei. Pornirea neschimbată. Otrăvurile:
+`test/otravuri/28.1v-4.py` și L05 în `28.1v-2.py`.
+
+## 2026-12-24 — Felia 28.2↑-50: în Clasic, fila din dreapta urmează unealta (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.2↑-49: efectul necondiționat pe unealtă (înclinarea
+deschisă, dar ascunsă; fila Unealta aleasă de om sărea la Transformare), plus patru mărunțișuri și panourile extensiei sub
+rândul contextului.
+
+**Started:** 24.12, 17:00.
+
+**Completed:** 24.12. Fila urmează unealta, înclinarea se închide la o unealtă fără opțiuni; focusul pe fila aleasă după
+Escape; panourile extensiei peste rândul contextului. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.2-50.py`.
+
+## 2026-12-24 — Felia 28.1↑v-5: focusul ținut cât e deschisă o fereastră (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v-3 și v-4: regresia focusului după un clic într-o
+fereastră deschisă din tastatură, plus patru mărunțișuri (comentariul probei, densitatea cu `citiriMii`, numele rolului,
+câmpurile reliefului).
+
+**Started:** 24.12, 18:00.
+
+Apoi, tot de la sesiunea principală, decizia owner-ului la întrebarea focusului (24.12): „Ca celelalte (Recommended)”.
+
+**Completed:** 24.12. Elementul ținut nu se schimbă cât e deschisă o fereastră; ferestrele meniului contului și paleta nu-și
+mai întorc singure focusul (deschise cu mausul, focusul rămâne pe pagină; din tastatură, se întoarce pe Cont sau pe butonul
+paletei); mărunțișurile. Pornirea 117,355 kB (−0,13). Otrăvurile: `test/otravuri/28.1v-5.py`, 12 / 12.
+
+## 2026-12-24 — Felia 28.1↑v-6: rolurile salvate înainte nu se mai pierd (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`): un lucru important (rolurile
+personalizate pierdute la citire) și șapte puncte (Escape în înclinare, toleranța în engleză, densitatea „785,500”, gesturile
+amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentele).
+
+**Started:** 24.12, 19:40.
+
+**Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
+

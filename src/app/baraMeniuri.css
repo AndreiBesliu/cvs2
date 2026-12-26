@@ -183,8 +183,48 @@
 .panou[data-deschis='false'] > .file-stanga,
 .panou[data-deschis='false'] > .straturi-ecran,
 .panou[data-fila='vectori'] > .lista-vectori,
-.panou[data-fila='trasee'] > .lista-vectori {
+.panou[data-fila='trasee'] > .lista-vectori,
+.panou[data-deschis='false'] > .fila-unealta,
+.panou[data-fila='unealta'] > .proprietati {
   display: none;
+}
+
+/*
+ * Fila Unealta a docului din dreapta (felia 28.2↑-38): opțiunile uneltei pe rânduri, eticheta deasupra valorii; panoul
+ * înclinării stă în fila, nu plutește.
+ */
+.fila-unealta h2 {
+  font-size: inherit;
+}
+
+.fila-unealta .optiune-unealta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-block: var(--sp-2);
+}
+
+.fila-unealta .optiune-unealta > span {
+  color: var(--t-slab);
+}
+
+.fila-unealta .optiune-unealta select {
+  max-width: 100%;
+}
+
+.fila-unealta .selector-ancora {
+  align-self: flex-start;
+}
+
+.fila-unealta .buton-unealta {
+  align-self: flex-start;
+  min-height: var(--tinta, 32px);
+}
+
+.fila-unealta .panou-retea {
+  position: static;
+  width: auto;
+  box-shadow: none;
 }
 
 .straturi-ecran h2 {

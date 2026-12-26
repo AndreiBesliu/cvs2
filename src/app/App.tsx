@@ -398,21 +398,17 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [cerereLucrare, setCerereLucrare] = useState<CerereLucrare | null>(null);
   /** Dialogul „Așază pe foi” (ADR 0210 §3), pe foaia activă. */
   const [dialogAsezare, setDialogAsezare] = useState(false);
-  /** Fereastra Aspectul, cu locul focusului de dinainte (acolo se întoarce la închidere). */
+  /** Fereastra Aspectul. Focusul îl întoarce `focusInapoi`, doar unei ferestre deschise din tastatură (felia 28.1↑v-5). */
   const [aspect, setAspect] = useState(false);
-  const focusAspect = useRef<Element | null>(null);
-  /** Fereastra „Frezele mele” (ADR 0300 §3), tot cu locul focusului de dinainte. */
+  /** Fereastra „Frezele mele” (ADR 0300 §3). */
   const [freze, setFreze] = useState(false);
   const [abonament, setAbonament] = useState(false);
-  const focusAbonament = useRef<Element | null>(null);
   /** Întoarcerea din Checkout (`?abonament=platit` / `renuntat`), arătată în panou (felia 29.A↑e-2); o singură dată. */
   const [intoarcereAbonament, setIntoarcereAbonament] = useState<Intoarcere | null>(null);
-  const deschideAbonamentul = useCallback((): void => { focusAbonament.current = document.activeElement; setAbonament(true); }, []);
-  const focusFreze = useRef<Element | null>(null);
-  /** Fereastra Setări (ADR 0330 §6), tot cu locul focusului de dinainte. */
+  const deschideAbonamentul = useCallback((): void => { setAbonament(true); }, []);
+  /** Fereastra Setări (ADR 0330 §6). */
   const [setari, setSetari] = useState(false);
-  const focusSetari = useRef<Element | null>(null);
-  /** Fereastra „Proiectele” (ADR 0370 §6), tot cu locul focusului de dinainte. */
+  /** Fereastra „Proiectele” (ADR 0370 §6). */
   const [proiecte, setProiecte] = useState(false);
   /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
   const [fisierProiect, setFisierProiect] = useState<File | null>(null);
@@ -420,7 +416,6 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | 'cont' | null>(null);
   /** Ce a făcut ultimul Ctrl+S cu fișierul legat al proiectului, spus în bara de jos până la schimbarea următoare a documentului. */
   const [fisierSalvat, setFisierSalvat] = useState<{ readonly fel: 'ok' | 'refuz'; readonly text: string } | null>(null);
-  const focusProiecte = useRef<Element | null>(null);
   /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */
   const salvare = useRef<Promise<unknown>>(Promise.resolve());
   /** Acțiunea în timpul căreia s-a scris documentul de acum (ADR 0370 §5): nota versiunii salvate o ține. */
@@ -735,10 +730,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const registruImport = useMemo(() => creeazaRegistru(ACTIUNI_IMPORT, contulPermite), []);
   const registruVedere = useMemo(() => creeazaRegistru(ACTIUNI_VEDERE, contulPermite), []);
   const registruExtensii = useMemo(() => creeazaRegistru(ACTIUNI_EXTENSII, contulPermite), []);
-  /** Unde era focusul când s-a deschis paleta: acolo se întoarce la închidere. */
-  const focusPaleta = useRef<Element | null>(null);
   const contextVedere: ContextVedere = {
-    paleta: () => { focusPaleta.current = document.activeElement; setPaleta(true); },
+    paleta: () => { setPaleta(true); },
     lista: () => { comutaPanou('lista'); },
     proprietati: () => { comutaPanou('proprietati'); },
     proiectare: () => { deschideFereastra('proiectare'); },
@@ -767,19 +760,16 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       setPotrivire((n) => n + 1);
     },
     tema: () => { schimbaTema(TEME[(TEME.indexOf(tema) + 1) % TEME.length] ?? 'auto'); },
-    // Paleta întoarce focusul înaintea acțiunii, iar meniul contului îl pune pe butonul Cont: fereastra îl ține minte.
-    aspect: () => { focusAspect.current = document.activeElement; setAspect(true); },
-    freze: () => { focusFreze.current = document.activeElement; setFreze(true); },
-    setari: () => { focusSetari.current = document.activeElement; setSetari(true); },
-    proiecte: () => { focusProiecte.current = document.activeElement; setProiecte(true); },
+    aspect: () => { setAspect(true); },
+    freze: () => { setFreze(true); },
+    setari: () => { setSetari(true); },
+    proiecte: () => { setProiecte(true); },
     // Ctrl+S (ADR 0370 §4): proiectul filei, scris în fișierul lui legat; nelegat sau cu fișierul schimbat pe disc, fereastra
     // „Proiectele” întreabă. Scrierea vine la cerere, cu bucata fișierului de proiect.
     'salveaza-fisier': () => {
-      const focus = document.activeElement;
       void import('./proiectLegat.ts').then((m) => m.laCtrlS(idProiect, t('proiecte.prefix'), () => salvare.current)).then((r) => {
         setFisierSalvat(r.cip);
         if (r.cerere === null) return;
-        focusProiecte.current = focus;
         setCerereProiecte(r.cerere);
         setProiecte(true);
       }, () => undefined);
@@ -1007,7 +997,6 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   useEffect(() => {
     const c = contTinut();
     if (config.ok && proiecteleLaPornire({ telefon: peTelefon(), cont: c !== null && c.drept !== null, gol: planseGoale(curenta.current.istoric.doc) })) {
-      focusProiecte.current = document.activeElement;
       setCerereProiecte('cont');
       setProiecte(true);
     }
@@ -1514,7 +1503,6 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     if (!fisiere[0]) return;
     // Un fișier de proiect nu e un import în desen: îl ia fereastra „Proiectele”, după o întrebare.
     if (/\.cvs2$/i.test(fisiere[0].name)) {
-      focusProiecte.current = document.activeElement;
       setFisierProiect(fisiere[0]);
       setProiecte(true);
       return;
@@ -2057,7 +2045,6 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               setTimeout(() => { executa(id); }, 0);
             }}
             onInchide={() => { setPaleta(false); }}
-            focusInapoi={focusPaleta.current}
           />
         </Suspense>
       )}
@@ -2154,17 +2141,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           onInchide={() => { setDialogAsezare(false); }} />
       )}
       {aspect && (
-        <Aspectul tema={tema} onTema={schimbaTema} onAranjament={alegeAranjament} onInchide={() => { setAspect(false); }}
-          focusInapoi={focusAspect.current} />
+        <Aspectul tema={tema} onTema={schimbaTema} onAranjament={alegeAranjament} onInchide={() => { setAspect(false); }} />
       )}
-      {freze && <FrezeleMele onInchide={() => { setFreze(false); }} focusInapoi={focusFreze.current} config={config.ok ? config.config : null} />}
-      {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} focusInapoi={focusAbonament.current} config={config.ok ? config.config : null} />}
-      {setari && <Setari onInchide={() => { setSetari(false); }} focusInapoi={focusSetari.current} config={config.ok ? config.config : null} />}
+      {freze && <FrezeleMele onInchide={() => { setFreze(false); }} config={config.ok ? config.config : null} />}
+      {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} config={config.ok ? config.config : null} />}
+      {setari && <Setari onInchide={() => { setSetari(false); }} config={config.ok ? config.config : null} />}
       {proiecte && (
         <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
-          onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }}
-          focusInapoi={focusProiecte.current} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
+          onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
           trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />
       )}
       {cerereLucrare && (

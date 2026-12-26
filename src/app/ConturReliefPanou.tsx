@@ -6,7 +6,7 @@
  * înaintea calculului. Un relief schimbat între timp nu primește conturul celui de dinainte.
  */
 import { useState, type ReactNode } from 'react';
-import { t } from '../i18n/t.ts';
+import { limba, t } from '../i18n/t.ts';
 import type { Document, FormaDoc, FormaRelief } from '../model/document.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar } from '../ui/numar.ts';
@@ -20,8 +20,8 @@ type Stare =
 /** Câmpurile scrise, ținute pe relief cât stă modulul încărcat (panoul se reface la fiecare alegere). */
 type Campuri = { readonly jos: string; readonly sus: string; readonly toleranta: string };
 const tinute = new Map<string, Campuri>();
-/** Toleranța baghetei, cât n-a scris omul (mm). */
-const TOLERANTA_IMPLICITA = '0,5';
+/** Toleranța baghetei, cât n-a scris omul (mm), cu zecimala limbii (felia 28.1↑v-5; era „0,5” și în engleză). */
+const tolerantaImplicita = (): string => (limba() === 'ro' ? '0,5' : '0.5');
 /** Numele evenimentului: același în `Editare.tsx`, care pornește modul (proba `conturRelief.piesa.test.ts` le compară). */
 const EVENIMENT_BAGHETA = 'cncvs2-bagheta';
 
@@ -38,7 +38,7 @@ export function ConturReliefPanou({ cheie, doc, idFoaie, instanta, nod, forma, d
   readonly formaAcum: () => FormaRelief | undefined;
   readonly onFa: (forme: readonly FormaDoc[]) => RezultatActiune;
 }): ReactNode {
-  const [campuri, setCampuri] = useState<Campuri>(() => tinute.get(cheie) ?? { jos: '', sus: '', toleranta: TOLERANTA_IMPLICITA });
+  const [campuri, setCampuri] = useState<Campuri>(() => tinute.get(cheie) ?? { jos: '', sus: '', toleranta: tolerantaImplicita() });
   const [stare, setStare] = useState<Stare | null>(null);
   const scrie = (c: Campuri): void => { tinute.set(cheie, c); setCampuri(c); setStare(null); };
   /** Bagheta (felia 19.1↑m-3): modul pânzei îl pornește editarea, la evenimentul ferestrei; toleranța scrisă, citită aici. */
@@ -61,7 +61,7 @@ export function ConturReliefPanou({ cheie, doc, idFoaie, instanta, nod, forma, d
     }, () => { setStare({ fel: 'eroare' }); });
   };
   const text = stare === null ? null
-    : stare.fel === 'ok' ? t('prop.relief.contur.ok', { n: stare.n, mm: stare.mm })
+    : stare.fel === 'ok' ? t('prop.relief.contur.ok', { n: stare.n, mm: limba() === 'ro' ? stare.mm.replace('.', ',') : stare.mm })
       : t(`prop.relief.contur.${stare.fel}`, { motiv: ('motiv' in stare ? stare.motiv : undefined) ?? '?' });
   return (
     <div className="prop-relief-contur" data-testid="prop-relief-contur">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { dpiImagine } from '../io/imagine.ts';
 import { reliefInBazin, ReliefAnulat } from '../jobs/bazinRelief.ts';
@@ -97,14 +98,9 @@ export function FereastraRelief({ nume, octeti, onAlege, stareImporta, importa, 
   const panza = useRef<HTMLCanvasElement>(null);
   const cutie = useRef<HTMLDivElement>(null);
   useEffect(() => { cutie.current?.focus(); }, []);
-  // Escape închide fereastra oriunde ar fi focusul (ca dialogul importului).
-  const inchide = useRef(onInchide);
-  inchide.current = onInchide;
-  useEffect(() => {
-    const tasta = (e: KeyboardEvent): void => { if (e.key === 'Escape') inchide.current(); };
-    document.addEventListener('keydown', tasta);
-    return () => { document.removeEventListener('keydown', tasta); };
-  }, []);
+  // Escape închide fereastra oriunde ar fi focusul (ca dialogul importului). Prin ascultătorul comun
+  // (felia 28.1↑v): tasta nu mai trece mai departe, la desen (unealta și selecția rămân), iar un strat de deasupra o ia primul.
+  useEscapeFereastra(onInchide);
 
   const schimba = (s: Partial<OptiuniImagine>): void => {
     const o = { ...optiuni, ...s };

@@ -393,7 +393,7 @@ test('DXF cu un arc aproape drept (R ≈ 4 000 mm), mărit din colț: piesa cre�
   await expect(page.locator('.dialog')).toHaveCount(0);
   const cutia = page.locator('.prop-rand', { has: page.locator('dt', { hasText: 'Cutia' }) }).locator('dd');
   // Săgeata arcului: β · c / 2 = 40 / 800 = 0,05 mm sub latură.
-  await expect(cutia).toHaveText('40.00 × 40.05 mm');
+  await expect(cutia).toHaveText('40,00 × 40,05 mm');
   await expect(page.getByTestId('bara-editare')).toBeVisible();
   await page.locator('[data-unealta="transformare"]').click();
   // La o piesă mică pe ecran, unele mânere se ascund; colțurile rămân.
@@ -410,13 +410,13 @@ test('DXF cu un arc aproape drept (R ≈ 4 000 mm), mărit din colț: piesa cre�
   await page.mouse.move(ne.x + ne.y - sub, sub, { steps: 6 });
   await page.mouse.up();
   await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
-  await expect.poll(async () => Number(/^([\d.]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? 0)).toBeGreaterThan(100);
+  await expect.poll(async () => Number((/^([\d,]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? '0').replace(',', '.'))).toBeGreaterThan(100);
   // Latura trasă: arcul plat a devenit curbe la mărire, iar arcele cercului devin curbe acum, la întindere (ADR 0240 §F.27;
   // înainte, refuzul „doar proporțional”). Eticheta o spune cât se trage; deasupra mânerului de rotire ar intra sub bare: stă
   // sub cutie, pe ecran (același loc ca motivul unui refuz).
   const e = await page.locator('[data-maner="e"]').boundingBox();
   if (!e) throw new Error('mânerul e n-are cutie');
-  const lata = Number(/^([\d.]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? 0);
+  const lata = Number((/^([\d,]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? '0').replace(',', '.'));
   await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
   await page.mouse.down();
   await page.mouse.move(e.x + e.width / 2 + 60, e.y + e.height / 2, { steps: 4 });
@@ -432,7 +432,7 @@ test('DXF cu un arc aproape drept (R ≈ 4 000 mm), mărit din colț: piesa cre�
   expect(m.y + m.height <= insula.y || m.y >= insula.y + insula.height || m.x + m.width <= insula.x || m.x >= insula.x + insula.width).toBe(true);
   await page.mouse.up();
   await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
-  await expect.poll(async () => Number(/^([\d.]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? 0)).toBeGreaterThan(lata);
+  await expect.poll(async () => Number((/^([\d,]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? '0').replace(',', '.'))).toBeGreaterThan(lata);
 });
 
 test('degruparea (ADR 0103): piesa unui DXF se desface pe contururi, din clic dreapta, din butonul de lângă boolean și cu Ctrl+Shift+G; Ctrl+Z o adună', async ({ page }) => {

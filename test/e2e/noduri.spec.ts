@@ -51,7 +51,7 @@ test('tragerea unui nod: dreptunghiul devine o cale cu colțul mutat; un pas de 
   // Colțul dreapta-sus al dreptunghiului 100 × 60 din (20, 20), dus în (140, 90).
   await trage(page, { x: 120, y: 80 }, { x: 140, y: 90 });
   await expect(randuri(page).first()).toContainText('cale');
-  await expect(page.locator('#root, body').getByText('120.00 × 70.00 mm')).toBeVisible();
+  await expect(page.locator('#root, body').getByText('120,00 × 70,00 mm')).toBeVisible();
   await expect(noduri(page)).toHaveAttribute('data-noduri', '4');
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   await expect(randuri(page).first()).toContainText('dreptunghi 100,00 × 60,00');

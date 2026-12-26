@@ -16,6 +16,9 @@ async function cuAranjament(page: Page, aranjament: 'clasic' | 'modern'): Promis
 }
 
 async function scrie(page: Page, camp: string, valoare: string): Promise<void> {
+  // În Clasic, Transformarea aduce fila Unealta (felia 28.2↑-50): câmpurile formei stau pe fila Proprietăți.
+  const fila = page.locator('[data-fila-dreapta="proprietati"]');
+  if (await fila.isVisible() && await fila.getAttribute('aria-selected') !== 'true') await fila.click();
   const c = page.locator(`.proprietati [data-camp="${camp}"]`);
   await c.fill(valoare);
   await c.press('Enter');

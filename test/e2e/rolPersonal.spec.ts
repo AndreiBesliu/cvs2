@@ -53,7 +53,7 @@ test('rolul salvat din panou trece pe un cerc, rămâne după reîncărcare, se 
   await scrie(page, 'pas', '2');
   await taierea(page).locator('[data-buton="salveaza-rol"]').click();
   // Numele propus: rolul, freza și adâncimea.
-  await expect(camp(page, 'nume-rol')).toHaveValue('exterior, Ø6, 6.5 mm');
+  await expect(camp(page, 'nume-rol')).toHaveValue('exterior, Ø6, 6,5 mm');
   await scrie(page, 'nume-rol', 'Decupare placaj');
   // Dreptunghiul are acum exact valorile rolului: lista Rolului îl arată, iar lista rolurilor îl numără.
   await expect(ales(page)).toHaveText('Decupare placaj');

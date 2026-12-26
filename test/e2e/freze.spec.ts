@@ -100,7 +100,7 @@ test('meniul contului: „Frezele mele…” înaintea manualului; frezele stand
   await f.locator('[data-freze="cauta"]').focus();
   await page.keyboard.press('Escape');
   await expect(f).toHaveCount(0);
-  await expect(page.locator('[data-editare="cont"]')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true); // deschisă cu mausul (felia 28.1↑v-5)
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
@@ -594,7 +594,7 @@ test('Escape închide fereastra oriunde ar fi focusul: chiar după „Salvează�
   await f.locator('[data-freze="salveaza"]').click();
   await expect(f).toHaveCount(0);
   expect(await tinta()).toBe('BODY');
-  await expect(page.locator('[data-editare="cont"]')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true); // deschisă cu mausul (felia 28.1↑v-5)
   // Salvată, deși fereastra s-a închis în clipa aceea.
   f = await deschideFrezele(page);
   await nume(f).getByText('Plată Ø6', { exact: true }).click();

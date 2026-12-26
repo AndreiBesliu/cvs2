@@ -122,6 +122,13 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   the Menu key) gives the sheet's menu: the properties, "Arrange on sheets…", the copy, moving it in the list and deleting.
   The left and right arrows, Home and End move between the tabs. With many sheets, the row scrolls, keeping the active tab
   in view.
+- **The right panel** has two tabs: **Properties** (the grid) and **Tool**, with the options of the chosen tool. With the
+  **Transform** tool, the Tool tab holds the anchor (one of the 9 points of the box), the rounded corners when scaling, "What
+  Alt holds fixed" and **Skew…**, which opens the skew right in the tab; in Classic, they are no longer in the top bar. With
+  another tool, the tab says the tool has no options here. The left and right arrows move between the tabs, and `Esc` closes
+  the skew. With the panel collapsed, the Transform options and the skew sit in the top bar and its extension, as in Islands.
+  Choosing the Transform tool (and switching to Classic with it chosen) brings the Tool tab by itself; a tool without options
+  takes the tab to Properties and closes the skew, without applying it.
 
 - **The context bar**, under the top bar, with the **Transform** tool and something selected: the width and height of the
   selection's box, the proportion lock and **Rotate by (°)**. Type a value and press Enter: the selection scales or rotates
@@ -158,7 +165,7 @@ you pan and zoom they move with the sheet, under the bars and panels too. If sha
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a
 horizontal guide, the left one a vertical guide. Drag a guide to move it and drop it back on the ruler to delete it;
-double-click it to type its exact position. Guides are saved with the project. **Guides** (the button next to Snap and Grid,
+double-click it to type its exact position (Enter, Tab or a click anywhere outside the field applies it, `Esc` cancels). Guides are saved with the project. **Guides** (the button next to Snap and Grid,
 while the sheet has guides) hides them on screen only: they stay in the project, but are no longer shown and nothing snaps to
 them. The choice is kept in the browser, per project; a new guide dragged out of a ruler shows them again.
 
@@ -1408,7 +1415,9 @@ centres; **Piece volume** is the wood above the zero plane; **Wood removed** is 
 face, over the whole relief rectangle. The sheet face is at the top of the relief or, if the finishing (or roughing) has a zero
 plane, that many mm above it; anything above the face is cut there, and the panel says so. **Weight** is the piece volume times
 the **Density**: from the sheet material, by name (MDF, particleboard, pine, spruce, lime, beech, oak, walnut, acrylic), or typed
-by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. Real wood
+by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. The density is
+written without a thousands separator (1190, not 1,190): a form with dots or commas for thousands is refused, with the reason next
+to the field. Real wood
 differs from the listed values by up to 15 %, so the weight is an estimate. On a slice (from **Cut into slices…**), only the
 slice is measured, as the job cuts it: the area is that of its footprint, and the volume and wood removed are those between its
 bottom and its face; the panel says which slice it is. Nothing here changes the project or what is cut.
@@ -2340,6 +2349,16 @@ rings). The kind is chosen under **Descent**:
   where it fits; after the helix, a full circle at depth, then the ring. Where the helix does not fit, the cutter goes down
   along the ring at the same angle, and the export summary says so.
 
+The ramp and the zigzag (and a helix that does not fit) do not go down on a ring shorter than π mm (for example the one in the
+middle of a pocket barely wider than the cutter): the cutter goes down on the first ring that is long enough, and the short ring
+is cut afterwards, at depth, linked from it in a straight line. If the short ring cannot be reached from where the cutter
+stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
+and links it from there. If it cannot be reached from that ring either, it is linked from any other ring cut in the pass: the
+cutter lifts, moves above it and goes down on the path already cut, at the plunge feed, then straight to the short ring. A short
+ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter, a small lobe beyond a channel
+narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge. The reason says where it is
+(X and Y on the sheet, as on the rulers) and what to do: choose plunging or a smaller cutter.
+
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths
 stay inside the pocket: on the ring, or on the helix's circle, in its piece.
@@ -2834,8 +2853,8 @@ operation. The path underneath stops at the **Gap (mm)** from the groove on top 
 **Ramp length (mm)**, **Linear** or **Smooth**; each pass cuts at most the step below the one before. The crossings are found
 exactly on the drawing; on Export, the toolpath refuses, with the reason and the place: paths that only touch, paths crossing
 at less than 10°, a point where three paths cross, a crossing next to the end of a path, and two crossings too close (the
-passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp or with splitting the
-sheet.
+passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp, with splitting the
+sheet or with tabs: with tabs ticked, the “Crossings” group shows the error and Export stays off.
 
 **Flip on the drawing…**, below the ramp shape, hides the window and shows the paths of the operation on the canvas, as a weave:
 at each crossing the path underneath is broken and the one on top runs over the gap. A click on a crossing flips it (the path

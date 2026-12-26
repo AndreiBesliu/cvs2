@@ -51,7 +51,7 @@ test('o imagine ca strat nou pe relieful ales; ochiul, modul, anularea și ordin
   await page.goto('/');
   await importaRelief(page);
   const z = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
-  await expect(z).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 5,00 mm');
   await importaPatrat(page);
   // Cu un relief ales, a doua alegere; implicit, piesa nouă (ca înainte).
   await expect(page.locator('[data-camp="relief-unde-piesa"]')).toBeChecked();
@@ -73,7 +73,7 @@ test('o imagine ca strat nou pe relieful ales; ochiul, modul, anularea și ordin
   const dupa = await straturiSalvate(page, 2);
   expect(dupa.map((s) => [s.id, s.nume, s.mod, s.vizibil])).toEqual([['s1', 'jumatati.png', 'aduna', true], ['s2', 'patrat.png', 'aduna', true]]);
   expect(dupa[1]?.dale).toBe(st.amprenta);
-  await expect(z).toHaveText('de la 0.00 la 10.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 10,00 mm');
   // De sus în jos, ca în compus: stratul nou primul.
   const randuri = page.getByTestId('prop-relief-straturi').locator('li');
   await expect(randuri).toHaveCount(2);
@@ -82,19 +82,19 @@ test('o imagine ca strat nou pe relieful ales; ochiul, modul, anularea și ordin
   // Ochiul: ascuns, stratul nu intră în compus.
   await s2.locator('[data-buton="strat-ochi"]').click();
   await expect(s2).toHaveAttribute('data-vizibil', 'false');
-  await expect(z).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 5,00 mm');
   expect((await straturiSalvate(page, 3))[1]?.vizibil).toBe(false);
   // Modul „scade”, apoi arătat: dreapta pătratului la −5, stânga la 0.
   await s2.locator('[data-camp="strat-mod"]').selectOption('scade');
   await s2.locator('[data-buton="strat-ochi"]').click();
-  await expect(z).toHaveText('de la -5.00 la 5.00 mm');
+  await expect(z).toHaveText('de la -5,00 la 5,00 mm');
   // Anularea: un pas pe fiecare schimbare, cu hărțile la loc.
   await page.locator('body').press('Control+z');
   await expect(s2).toHaveAttribute('data-vizibil', 'false');
   await page.locator('body').press('Control+z');
   await expect(s2.locator('[data-camp="strat-mod"]')).toHaveValue('aduna');
   await s2.locator('[data-buton="strat-ochi"]').click();
-  await expect(z).toHaveText('de la 0.00 la 10.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 10,00 mm');
   // Ordinea: stratul nou mutat sub cel dintâi (cu „adună”, același compus); numele, schimbat din câmp.
   await s2.locator('[data-buton="strat-jos"]').click();
   await expect(randuri.first()).toHaveAttribute('data-strat', 's1');
@@ -106,12 +106,12 @@ test('o imagine ca strat nou pe relieful ales; ochiul, modul, anularea și ordin
   await page.locator('[data-camp="strat-nume-s2"]').fill('logo');
   await page.locator('[data-camp="strat-nume-s2"]').press('Enter');
   await expect.poll(async () => (await straturiSalvate(page, 1)).map((s) => [s.id, s.nume])).toEqual([['s2', 'logo'], ['s1', 'jumatati.png']]);
-  await expect(z).toHaveText('de la 0.00 la 10.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 10,00 mm');
   // Ștergerea: ultimul strat rămas nu se poate șterge.
   await page.locator('[data-strat="s2"] [data-buton="strat-sterge"]').click();
   await expect(randuri).toHaveCount(1);
   await expect(page.locator('[data-strat="s1"] [data-buton="strat-sterge"]')).toBeDisabled();
-  await expect(z).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 5,00 mm');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 

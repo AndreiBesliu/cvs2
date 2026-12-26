@@ -90,6 +90,26 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   await expect(greutate).toHaveText('—');
   await densitate.fill('750');
   await expect(greutate).toHaveText('3,8 g');
+  // Cu separator de mii („1.190”, plexiglasul), refuzată cu motivul ei: citită ca zecimală ar fi 1,19 kg/m³, iar greutatea ar
+  // ieși de 1 000 de ori mai mică. Densitatea primită rămâne cea de dinainte (felia 28.1↑v-4).
+  await densitate.fill('1.190');
+  // Amândouă citirile sunt densități bune (1190 și 1,19 kg/m³): motivul spune ambiguitatea (felia 28.1↑v-6, ca la viteze).
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea: nu se știe dacă „1.190” înseamnă mii sau zecimale. Scrie 1190 sau 1,19, după cum ai vrut.');
+  await expect(densitate).toHaveAttribute('aria-invalid', 'true');
+  await expect(greutate).toHaveText('3,8 g');
+  // Motivul propune doar o densitate bună (felia 28.1↑v-6, ca la viteze): cu mii, „30.000” și „785,500” ar trece de 25 000
+  // kg/m³, deci rămâne citirea cu zecimale.
+  await densitate.fill('785,500');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea: scrie 785,5 („785,500” arată a mii, dar mii ar trece de plafon).');
+  await densitate.fill('30.000');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea: scrie 30 („30.000” arată a mii, dar mii ar trece de plafon).');
+  // Fără nicio citire bună (0,000: nici mii, nici zecimale nu e o densitate), motivul obișnuit.
+  await densitate.fill('0,000');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea e un număr mai mare decât 0, cel mult 25 000 kg/m³.');
+  await densitate.fill('1190');
+  await expect(greutate).toHaveText('6,1 g');
+  await densitate.fill('750');
+  await expect(greutate).toHaveText('3,8 g');
 
   // Materialul foii „MDF alb 18”: densitatea din listă (750), câmpul gol (densitatea scrisă era a foii fără material).
   await material(page, 'MDF alb 18');
@@ -133,6 +153,12 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   await page.locator('[data-camp="fin-plan-zero"]').fill('8');
   await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
   await expect(page.locator('[data-camp="fin-plan-zero"]')).toHaveValue('8');
+  // Un plan zero fracționar se scrie cu virgula limbii (felia 28.1↑v-4), apoi înapoi la 8.
+  await page.locator('[data-camp="fin-plan-zero"]').fill('7,5');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
+  await expect(page.getByTestId('relief-masura-fata')).toContainText('la 7,5 mm deasupra lui');
+  await page.locator('[data-camp="fin-plan-zero"]').fill('8');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
   await expect(page.getByTestId('relief-masura-fata')).toContainText('la 8 mm deasupra lui');
   await expect(page.getByTestId('relief-masura-volum')).toHaveText('6,14 cm³');
   await expect(page.getByTestId('relief-masura-scos')).toHaveText('10,24 cm³');

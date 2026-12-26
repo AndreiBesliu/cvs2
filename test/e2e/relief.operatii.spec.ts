@@ -85,7 +85,7 @@ test('negativul pe cupolă: compusul pe hârtie, stratul copt, harta din Node; p
   let jos = Infinity;
   for (let k = 0; k < v.length; k++) { const x = v[k]!; jos = Math.min(jos, (k % r.nx < r.nx / 2 ? 5 : 0) + (x === x ? x : 0)); }
   expect(jos).toBeLessThan(-1);
-  const zText = `de la ${jos.toFixed(2)} la 5.00 mm`;
+  const zText = `de la ${jos.toFixed(2).replace('.', ',')} la 5,00 mm`;
   await expect(inaltimi).toHaveText(zText);
 
   // O limită peste tot stratul: aceeași hartă, deci niciun pas.

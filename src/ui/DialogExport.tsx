@@ -921,12 +921,13 @@ export function DialogExport(
     }
     return t('motiv.canelura-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
   };
-  /** Motivul încrucișărilor împletite pe un rând (felia 16.B↑c): jocul, lungimea rampei, rampa intrării, despărțirea foii. */
+  /** Motivul încrucișărilor împletite pe un rând (felia 16.B↑c): jocul, lungimea rampei, rampa intrării, despărțirea foii, urechile. */
   const mesajIncrucisari = (p: Rand): string => {
     const m = motivIncrucisariRand(p);
     if (m === 'joc') return t('motiv.incrucisari-joc', { max: fmtMargine.format(MARGINI_OPERATIE.jocIncrucisari) });
     if (m === 'rampa') return t('motiv.incrucisari-rampa');
     if (m === 'despartire') return t('motiv.incrucisari-despartire');
+    if (m === 'urechi') return t('motiv.incrucisari-urechi');
     return t('motiv.incrucisari-lungime', { max: fmtMargine.format(MARGINI_OPERATIE.lungimeRampa) });
   };
   /** Motivul profilului desenat pe un rând (ADR 0304, feliile 16.A↑f-2…f-4): unde merge, fundul plat, adâncimea, opțiunile. */
