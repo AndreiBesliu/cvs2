@@ -1,6 +1,6 @@
 # ADR 0289: Locașurile dedesubt pe forma din cvs2
 
-**Starea:** propus pe 05.12.2026 de linia atelierului, la cuvântul owner-ului adus de sesiunea principală („porneste si
+**Starea:** acceptat pe 05.12.2026 de owner (mai jos); propus pe 05.12.2026 de linia atelierului, la cuvântul owner-ului adus de sesiunea principală („porneste si
 celelalte sesiuni”, apoi, despre sesiunea liniei, „si astea 3?”); merge înainte cu recomandările de mai jos (regula din 27.11:
 o alegere a owner-ului se pune grupat, cu recomandarea în față, iar linia merge înainte cu recomandarea), până la cuvântul
 lui. **Acceptat de owner pe 05.12.2026, în sesiunea liniei: „ok, mergem cu recomandările”** (toate cinci, cum sunt

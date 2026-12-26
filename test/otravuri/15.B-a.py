@@ -69,10 +69,10 @@ o('S14', AC, "  return q.docs.filter((s) => numar(s.get('necititeAutor')) > 0).l
   'semnul numără toate raportările, nu doar pe cele cu răspuns nou')
 
 # ---- Regulile ----
-o('G01', RG, "        || (request.auth != null && resource.data.autor == request.auth.uid);",
-  "        || request.auth != null;", 'reguli', 'orice om logat citește toate tichetele')
-o('G02', RG, "          || (request.auth != null && get(/databases/$(database)/documents/tichete/$(id)).data.autor == request.auth.uid);",
-  "          || request.auth != null;", 'reguli', 'orice om logat citește poza oricărui tichet')
+o('G01', RG, "      allow read: if are('tichete.citeste') || are('tichete.raspunde');\n\n      // Poza planșei",
+  "      allow read: if request.auth != null;\n\n      // Poza planșei", 'reguli', 'orice om logat citește toate tichetele')
+o('G02', RG, "        allow get: if are('tichete.citeste') || are('tichete.raspunde');",
+  "        allow get: if request.auth != null;", 'reguli', 'orice om logat citește poza oricărui tichet')
 
 # ---- Editorul, pe hârtie ----
 o('C01', RP, '  return intrari.filter((i) => !i.doarLocala && Date.parse(i.cand) >= inceput);',

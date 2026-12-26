@@ -1,6 +1,6 @@
 # ADR 0324: Mișcările finisării, ținute compact, și plafonul programului
 
-**Starea:** propus pe 29.11.2026, la cererea owner-ului („scrie ADR-ul pentru întrebarea 6, mișcările compacte”); **acceptat în
+**Starea:** acceptat pe 29.11.2026 de owner (mai jos); propus pe 29.11.2026, la cererea owner-ului („scrie ADR-ul pentru întrebarea 6, mișcările compacte”); **acceptat în
 aceeași zi, cu „1a, 2a, 3a, pornește refuzul devreme”**: plafonul în două trepte, blocul de tăieri în IR, nu încă mai puține
 puncte. Linia reliefului, felia **18.1↑h-9** (măsurătorile și ADR-ul, fără cod de produs), apoi 18.1↑h-10 (refuzul). Răspunde la
 întrebarea 6 din ADR 0323. La implementare, refuzul s-a dovedit posibil doar după cote, nu înaintea lor: vezi „Corectura”.
