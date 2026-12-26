@@ -166,6 +166,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 26.12.2026, seara (după unirea 364)
+
+- **În `main`:** plafoanele ușilor de import 2D (3.Bx, 3.Bx-2, unirea 364), peste pragul la zi și cele patru linii 3D noi (unirea 363, doar documente). Unirile 361–362 pe test (`7f2d8d7d51ba`, verificat pe adresă).
+- **La agenți:** 3.Bx-3 (PDF, EPS, DXF: lucrurile mai vechi ale recenziei); 3.Bu-12 (extensiile: proba generală pe tot inventarul intrărilor, cu Oprește la vedere și apăsabil, plus trei lucruri importante din dubla recenzie a lui 3.Bu-10/11); 3.Bt-11 (canalul, costul pe rădăcini, oracolul incrustației); 20.1↑l-2 (pereții „Doar piesa” până la baza piesei, banda violetă peste 3D); 28.9↑g-3 (marginea dopului drept; apoi dubla recenzie pe g-1…g-3); 28.9↑h; 3.Bv-2, 3.Bw-9, 3.By-3; liniile 3D 20.2↑, 21.E↑, 22.A↑, 22.B↑. Recenzia lui 28.1↑v-10 și cea Opus a lui 3.Bt-10, în lucru.
+- **La owner:** cheia `cvs2-github-actions` (expiră pe 01.01.2027); imprimanta (mesajul și jurnalul); 3.6m; probele în aer (ADR 0153, 10.9↑g).
+
 ## Starea pe 26.12.2026, seara (după unirea 362)
 
 - **În `main`:** roadmap-ul la zi (`4c6d86887`) și raportul celui de-al doilea audit al exportului (`docs/linii/audit-export-2.md`), peste 3.Bt-7…3.Bt-9 (unirea 361).
