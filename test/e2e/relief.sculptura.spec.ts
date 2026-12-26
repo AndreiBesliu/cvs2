@@ -140,15 +140,39 @@ test('adaugă pe un strat nou: 2 mm în capsula tușei, gol în rest; Înălțim
   await expect(inaltimi).toHaveText('de la 0,00 la 5,00 mm');
   await expect(banda.locator('[data-camp="sculptura-strat"]')).toHaveValue('nou');
   await expect(stare).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
-  // Două tușe una după alta, a doua începută cât prima e la rând: un singur strat nou, cu amândouă.
-  await tusa(page, 90, 60, 110, 60);
-  await tusa(page, 90, 100, 110, 100);
+  // Două tușe una după alta, a doua începută cât prima e la rând (cererea ei către worker, ținută 1,5 s): un singur strat nou,
+  // cu amândouă (otrava E05 a scăpat cât tușele nu se suprapuneau).
+  await page.evaluate(() => {
+    const w = window as unknown as { __intarzieSculptura?: boolean };
+    const o = Worker.prototype.postMessage as (this: Worker, m: unknown, t?: Transferable[]) => void;
+    Worker.prototype.postMessage = function (this: Worker, m: unknown, t?: Transferable[]) {
+      if (w.__intarzieSculptura && (m as { tip?: unknown } | null)?.tip === 'sculptura') { setTimeout(() => { o.call(this, m, t ?? []); }, 1500); return; }
+      o.call(this, m, t ?? []);
+    } as typeof Worker.prototype.postMessage;
+    w.__intarzieSculptura = true;
+  });
+  const pe = await ecran(page, await vedere(page));
+  for (const y of [60, 100]) {
+    const a = pe(90, y), b = pe(110, y);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 6 });
+    await page.mouse.up();
+  }
+  await expect(stare).toHaveAttribute('data-stare', 'lucru');
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await page.evaluate(() => { (window as unknown as { __intarzieSculptura?: boolean }).__intarzieSculptura = false; });
   await expect.poll(async () => {
     const x = relief(await documentSalvat(page, 6));
     return x.straturi.length === 2 ? (await valoriStrat(page, x.straturi[1]!.dale, x.nx, x.ny)).reduce((s, z) => (z === z ? s + 1 : s), 0) : -1;
   }, { timeout: 30_000 }).toBeGreaterThan(200);
   expect(relief(await documentSalvat(page, 6)).straturi).toHaveLength(2);
+  // Editorul e oprit cât ține modul: o tușă începută pe foaia goală, la stânga reliefului, nu golește selecția (otrava E01).
+  await expect(piese(page).first()).toHaveAttribute('aria-pressed', 'true');
+  await tusa(page, 35, 80, 60, 80);
+  await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await expect(piese(page).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('prop-relief')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('banda-sculptura')).toHaveCount(0);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
