@@ -34,7 +34,9 @@ async function numaraDesfacerile<T>(f: () => Promise<T>): Promise<{ r: T; n: num
   try { return { r: await f(), n }; } finally { globalThis.DecompressionStream = vechi; }
 }
 
-const cere = (o: Uint8Array<ArrayBuffer>) => reliefInBazin({ tip: 'din-imagine', imagine: new Blob([o]), optiuni: { sursa: 'l', sigma: 0, inaltime: 5, baza: 0, albSus: true }, scara: { dpi: 96 } });
+/** Doar verdictul (un răspuns întreg, cu dalele lui, ar umple memoria în diferența unei aserțiuni căzute). */
+const cere = async (o: Uint8Array<ArrayBuffer>) => verdict(await reliefInBazin({ tip: 'din-imagine', imagine: new Blob([o]), optiuni: { sursa: 'l', sigma: 0, inaltime: 5, baza: 0, albSus: true }, scara: { dpi: 96 } }));
+const verdict = (r: { ok: boolean; cod?: string; detaliu?: string }) => ({ ok: r.ok, ...(r.ok ? {} : { cod: r.cod, detaliu: r.detaliu }) });
 
 test('un PNG care se anunță prea lat se refuză din antet, fără să se desfacă nimic', async () => {
   for (const [w, h] of [[LATURA + 1, 1], [1, LATURA + 1], [100_000, 100_000]] as const) {
