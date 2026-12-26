@@ -24602,3 +24602,12 @@ proba bazinului, otrăvurile lipsă, PNG-ul pe 8 biți).
 
 **Completed:** 26.12. Punctele 1–5, cu probele întâi (roșii pe `2c4c24909`); punctul 6, scris ca limită în ADR 0158, cu felia
 3.By-3 propusă. Otrăvurile: `test/otravuri/3.By.py`.
+
+## 2026-12-26 — Felia 3.By-3: a doua recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-3: recenzia lui 3.By-2 (`5a8960991`) a găsit un lucru important adus de felie și
+trei găuri mai vechi, de aceeași natură” (ponderea 64, memoria parsării VRML, TIFF-ul ca relief, probe lipsă, mărunțișuri).
+
+**Started:** 26.12, 14:50.
+
+**Completed:** 26.12. Toate cele cinci puncte, cu probele întâi (roșii pe `5a8960991`). Otrăvurile: `test/otravuri/3.By-3.py`.

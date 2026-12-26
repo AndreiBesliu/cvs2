@@ -4673,6 +4673,10 @@
       "ro": "Octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura",
       "en": "Lost bytes at an M0 / M6 stop and after Stop close the connection"
     },
+    "76eef32c5c540679": {
+      "ro": "A doua recenzie a lui 3.By",
+      "en": "The second review of 3.By"
+    },
     "76f1efa4e16054e8": {
       "ro": "Clasicul: acțiunile editării în registru",
       "en": "Classic: the editor actions in the registry"
@@ -8672,6 +8676,10 @@
     "e0e343d87851b0d5": {
       "ro": "Încercarea benzii dopului în V pe adresa principală de test (<https://cncvectorstudio-test.web.app/>; 12.1↑c unită în `main` și publicată pe 08.11): un desen, rolul „incrustație în V” din panou, apoi în Exportă „Lemnul din jurul dopului: banda îngustă” (lățimea, decuparea, placa, punțile, altă freză pentru decupare); pe placa 12, dopul decupat (punțile rupte și curățate) lipit în locaș: să se oprească pe pereți, cu spațiul pentru fierăstrău între plăci",
       "en": "Trying the V plug band on the main test address (<https://cncvectorstudio-test.web.app/>; 12.1↑c merged into `main` and published on 08.11): a drawing, the “V inlay” role from the panel, then in Export “Wood around the plug: narrow band” (the width, the cut-out, the board, the tabs, another bit for the cut-out); on plate 12, the cut-out plug (tabs broken off and cleaned) glued into the pocket: it should stop on the walls, with the saw gap between the boards"
+    },
+    "e0e8c60c973ea80a": {
+      "ro": "**A doua recenzie a lui 3.By** (ADR 0158, „A doua recenzie”): ponderea unui `Transform` doar la vizita a doua (fișierele cinstite trec iar), plafoane pe nodurile și câmpurile VRML, TIFF-ul ca relief fără RGBA întreg, PNG-ul pe 16 biți judecat din antet și eliberat devreme; probele lipsă. Ieșirile intrărilor normale, octet cu octet.",
+      "en": "**The second review of 3.By** (ADR 0158, “The second review”): a `Transform` weighs only from its second visit (honest files pass again), caps on VRML nodes and fields, TIFF as relief without a whole RGBA, the 16-bit PNG judged from its header and released early; the missing tests. Outputs for normal inputs are byte-identical."
     },
     "e0eff612f83ed5c6": {
       "ro": "Chenarul: laturile tăiate pe bisectoare, fără motiv de colț",

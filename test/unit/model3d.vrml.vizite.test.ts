@@ -81,11 +81,45 @@ test('VRML: un fișier cinstit cu multe piese mici (20 000 de Transform cu `USE`
   }
 });
 
-test('VRML: un Transform cântărește 64, un `children` cu un singur nod 1', () => {
-  const o = text(`Transform { children Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } } }`);
-  // 64 (Transform) + 1 (`children`) + Shape: 1 (vizita) + 1 (`geometry`) + 1 (`coord`) + 15 (`coordIndex`).
-  assert.ok(citesteVrml(o, { lucruMaxim: 83 }).ok);
-  assert.deepEqual(citesteVrml(o, { lucruMaxim: 82 }), { ok: false, motiv: 'prea-repetat' });
+test('VRML: un Transform cântărește 1 la prima vizită și 64 de la a doua; un `children` cu un singur nod 1', () => {
+  const o = text(`DEF T Transform { children Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } } }\nGroup { children [ USE T ] }`);
+  // Shape: 1 (vizita) + 1 (`geometry`) + 1 (`coord`) + 15 (`coordIndex`) = 18. T: 1 + 1 (`children`) + 18 = 20. Grupul: 1 + 1
+  // (lista). `USE T`: 64 + 1 + 18 = 83.
+  assert.ok(citesteVrml(o, { lucruMaxim: 105 }).ok);
+  assert.deepEqual(citesteVrml(o, { lucruMaxim: 104 }), { ok: false, motiv: 'prea-repetat' });
+});
+
+/**
+ * Fișierele cinstite ale recenziei (350 000 de cuburi cu `USE`, 560 000 de dale fără niciun `DEF`), la o sutime: plafonul
+ * scade tot de o sută de ori (400 000). Cu ponderea plătită la fiecare `Transform`, amândouă erau refuzate.
+ */
+test('VRML: piese mici cinstite, cu `USE` și fără niciun `DEF`, trec (ponderea nu se plătește la prima vizită)', () => {
+  const cub = `DEF C Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}-1 ${TETRA_IX}-1 ${TETRA_IX}] } }`;
+  const cuUse = text(`${cub}\n${Array.from({ length: 4000 }, (_, k) => `Transform { translation ${k * 10} 0 0 children USE C }`).join('\n')}`);
+  const r = citesteVrml(cuUse, { lucruMaxim: 400_000 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 4001 * 12 * 9);
+  const dale = text(Array.from({ length: 5600 }, (_, k) => `Transform { translation ${k * 10} 0 0 children Shape { geometry IndexedFaceSet { coord Coordinate { point [ 0 0 0, 1 0 0, 1 1 0, 0 1 0 ] } coordIndex [ 0 1 2 3 -1 ] } } }`).join('\n'));
+  const d = citesteVrml(dale, { lucruMaxim: 400_000 });
+  assert.ok(d.ok, JSON.stringify(d));
+  assert.equal(d.T.length, 5600 * 2 * 9);
+  assert.deepEqual([...d.T.subarray(d.T.length - 18, d.T.length - 9)], [55_990, 0, 0, 55_991, 0, 0, 55_991, 1, 0]);
+});
+
+/** Parsarea: fiecare nod ține ~260 de octeți, deci nodurile și câmpurile au plafonul lor (recenzia lui 3.By-2). */
+test('VRML: peste 4 000 000 de noduri, refuz „prea-mare”, înaintea oricărei plimbări', () => {
+  const n = 4_000_001, cap = new TextEncoder().encode(ANTET), o = new Uint8Array(cap.length + 3 * n);
+  o.set(cap);
+  for (let k = 0; k < n; k++) o.set([0x61, 0x7b, 0x7d], cap.length + 3 * k);
+  assert.deepEqual(citesteVrml(o), { ok: false, motiv: 'prea-mare' });
+});
+
+test('VRML: plafoanele nodurilor și ale câmpurilor, la unitate; un câmp repetat se numără o dată', () => {
+  const o = text('Group { a 1 b 2 a 3 children [ Group { } Group { } ] }');
+  // Trei noduri; câmpurile: a, b, children.
+  assert.deepEqual(citesteVrml(o, { noduriMaxime: 3, campuriMaxime: 3 }), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(o, { noduriMaxime: 2 }), { ok: false, motiv: 'prea-mare' });
+  assert.deepEqual(citesteVrml(o, { campuriMaxime: 2 }), { ok: false, motiv: 'prea-mare' });
 });
 
 /**

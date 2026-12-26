@@ -19,13 +19,13 @@ o('G00', CR, "/** Semnătura unui TIFF clasic (II*\\0 sau MM\\0*); BigTIFF ajung
   'martorul: un spațiu într-un comentariu (trebuie să scape)')
 o('G01', TF, "  const ex = (v: number): number => (v * 255) / max;", "  const ex = (v: number): number => Math.round((v * 255) / max);", 'relief',
   'citirea exactă rotunjește la 8 biți: griul de 16 biți se pierde')
-o('G02', CR, "  if (esteTiff(cap)) return decodeazaTiff(new Uint8Array(await b.arrayBuffer()));", "", 'relief',
+o('G02', CR, "  if (esteTiff(cap)) return decodeazaTiff(new Uint8Array(await b.arrayBuffer()), sursa);", "", 'relief',
   'TIFF-ul nu mai ajunge la cititor: îl primește browserul, care nu-l decodează')
 o('G03', TF, "      } else { const v = ex(es[s] ?? 0); r = gg = b = foto === 0 ? 255 - v : v; }",
   "      } else { const v = ex(es[s] ?? 0); r = gg = b = v; }", 'relief', 'alb-e-zero citit ca negru-e-zero, la citirea exactă')
 o('G04', TF, "          const f = (c: number): number => (a > 0 ? Math.min(255, (c * 255) / a) : 0);",
   "          const f = (c: number): number => c;", 'relief', 'alfa asociat: culoarea nu se mai împarte la alfa')
-o('G05', TF, "  const exactInt = tot && orient >= 2 && orient <= 8 ?", "  const exactInt = tot && orient >= 2 && orient <= 1 ?", 'relief',
+o('G05', TF, "  const rgba = orient >= 2 && orient <= 8 ?", "  const rgba = orient >= 2 && orient <= 1 ?", 'relief',
   'orientarea nu se aplică pixelilor exacți')
 o('G06', CR, "  if (m && (m.latime > LATURA_MAXIMA || m.inaltime > LATURA_MAXIMA)) return { ok: false, cod: 'prea-mare', detaliu: `${m.latime} × ${m.inaltime}` };",
   "", 'relief', 'fără plafonul din antet: o imagine uriașă e refuzată de cititor („nesprijinit”), nu „prea mare”')
@@ -41,7 +41,7 @@ o('G10', CR, "...(t.biti === 16 ? { fisier: { adancime: 16 } as const } : {})", 
 o('G11', TF, "    return o >= 5 && o <= 8 ? { latime: H, inaltime: W } : { latime: W, inaltime: H };",
   "    return { latime: W, inaltime: H };", 'relief', 'mărimea din antet nu ține seama de orientare')
 o('G12', TF, "        a = ex(es[s + alfa] ?? 0);", "        a = 255;", 'relief', 'alfa neasociat ignorat: pixelii transparenți nu mai sunt goi')
-o('G13', TF, "  const t = o >= 5, w2 = t ? H : W;", "  const t = o >= 5, w2 = W;", 'tiff',
+o('G13', TF, "  return Y * (o >= 5 && o <= 8 ? H : W) + X;", "  return Y * W + X;", 'tiff',
   'întoarcerea comună (și a trasării) greșește lățimea rândului la orientările 5–8')
 o('G14', TF, "    return { ok: true, img: r.img, latime: r.latime, inaltime: r.inaltime, dpi: r.dpi, pagini, pagina: p };",
   "    return { ok: true, img: r.img, latime: r.latime, inaltime: r.inaltime, dpi: null, pagini, pagina: p };", 'tiff',

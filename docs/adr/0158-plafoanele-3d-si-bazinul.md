@@ -38,9 +38,24 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 3. **Blocurile și fișierul:** cel mult 200 000 de blocuri într-un PNG; un fișier de imagine peste 400 MiB nu se citește ca
    relief (`fisier-mare`).
 
+## A doua recenzie (felia 3.By-3, 26.12.2026)
+
+1. **Ponderea 64 refuza fișiere cinstite** (350 000 de cuburi cu `USE`; 560 000 de dale fără niciun `DEF`). Se plătește acum
+   doar la a doua vizită a aceluiași `Transform`. **Granița de refuz:** 8 × 5 000 000 = 40 000 000 de pași; un fișier cinstit
+   cere pe triunghi ~4 (intrările `coordIndex`) plus nodurile pieselor mici (cel mai scump măsurat, dalele de 2 triunghiuri,
+   ~7). Lanțurile și frunzele `Transform` refolosite rămân refuzate în ~2 s.
+2. **Memoria parsării:** cel mult 4 000 000 de noduri și 12 000 000 de câmpuri distincte, altfel `prea-mare` (30 MB de
+   `a{}`: ~1,1 GB în loc de 2,7 GB și mai mult). Un `Transform` distinct se plătește o singură dată, deci plafonul
+   nodurilor mărginește și timpul unei scene fără refolosiri.
+3. **TIFF ca relief:** doar sursa reliefului, rând cu rând, cu orientarea aplicată pe grila gri (gri 8192²: 3,0 GB →
+   ~1,0 GB; 5000² rotit: 1,6 GB → 0,44 GB); ieșirea, aceeași.
+4. **PNG-ul pe 16 biți:** canalele se judecă din antet, înaintea citirii; octeții desfăcuți se eliberează după ce sursa e
+   scoasă (RGB16 8192²: 3,3 GB → 1,1 GB); peste 200 000 de blocuri, refuz cu motivul lui.
+
 **Ce rămâne.**
 
 - PNG-ul pe 8 biți, JPEG-ul, WebP-ul, GIF-ul și BMP-ul le decodează browserul întregi înaintea verificării mărimii (1 MB
   care anunță 16 384² devine ~1 GiB), în relief, în trasare și în imaginile de pe foaie, fiecare cu plafonul ei. Citirea
   mărimii din antet, într-un singur loc, e propusă ca felia 3.By-3.
+- O singură bandă Deflate a unui TIFF se desface oricât, apoi se taie la mărimea cerută (bomba zlib de la PNG, în TIFF).
 - Calculul reliefului la 8192² ține oricum câteva tablouri de 64 de milioane de valori (sursa, netezirea, stratul).

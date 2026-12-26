@@ -91,11 +91,12 @@ export function inaltimi(g: Float64Array, o: Pick<OptiuniImagine, 'inaltime' | '
   return out;
 }
 
-/** Relieful unei imagini (ADR 0311 §2–§4): grila de înălțimi, nx · ny, cu j în sus. */
+/** Înălțimile din sursa gri deja scoasă (ADR 0311 §3–§4). */
 export function reliefDinGri(g: Float64Array, nx: number, ny: number, o: OptiuniImagine): Float32Array {
   return inaltimi(netezeste(g, nx, ny, o.sigma), o);
 }
 
+/** Relieful unei imagini (ADR 0311 §2–§4): grila de înălțimi, nx · ny, cu j în sus. */
 export function reliefDinPixeli(rgba: ArrayLike<number>, nx: number, ny: number, o: OptiuniImagine): Float32Array {
   return reliefDinGri(gri(rgba, nx, ny, o.sursa), nx, ny, o);
 }

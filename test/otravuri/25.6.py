@@ -64,7 +64,7 @@ o('T12', TI, '      for (let tx = 0; tx < peRand; tx++) linie.push(await desface
   'plăcile luate pe coloane')
 o('T13', TI, '    for (let j = 0; j < 4 * w; j++) { this.date[o + j] = Math.round((s[j] ?? 0) / kk); s[j] = 0; }',
   '    for (let j = 0; j < 4 * w; j++) { this.date[o + j] = Math.round((s[j] ?? 0) / k); s[j] = 0; }', 'nuc', 'reducerea: suma împărțită la k, nu la k²')
-o('T14', TI, '        case 6: X = H - 1 - y; Y = x; break;', '        case 6: X = y; Y = W - 1 - x; break;', 'nuc', 'orientarea 6 întoarsă ca 8')
+o('T14', TI, '    case 6: X = H - 1 - y; Y = x; break;', '    case 6: X = y; Y = W - 1 - x; break;', 'nuc', 'orientarea 6 întoarsă ca 8')
 o('T15', TI, '    const p = Math.min(pagini, Math.max(1, Math.round(o.pagina ?? 1)));\n    const r = await pagina(octeti, citesteIfd(v, le, lista[p - 1] ?? 0).e, le, o.maxPixeli ?? MAX_IMPLICIT);', '    const p = 1;\n    const r = await pagina(octeti, citesteIfd(v, le, lista[p - 1] ?? 0).e, le, o.maxPixeli ?? MAX_IMPLICIT);', 'nuc', 'mereu prima pagină')
 o('T16', TI, '    if ((nst & 1) === 0 && st !== 2) p.push(o);', '    p.push(o);', 'nuc', 'miniaturile numărate ca pagini')
 o('T17', TI, '  const dpi = unitate === 1 || !(rez > 0) ? null : unitate === 3 ? rez * 2.54 : rez;',

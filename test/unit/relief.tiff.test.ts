@@ -181,3 +181,40 @@ test('cititorul exact: eșantioanele la 0 … 255 fără rotunjire (16 biți, pa
   assert.deepEqual(marimeTiff(gri(3, 2, 8, new Uint8Array(6), [[274, 3, [5]]])), { latime: 2, inaltime: 3 });
   assert.equal(marimeTiff(Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9)), null);
 });
+
+// Recenzia lui 3.By-2: TIFF-ul ca relief scoate sursa rând cu rând, cu orientarea aplicată pe grila gri (fără RGBA întreg).
+/** Un TIFF color (RGB pe 16 biți, alfa neasociat) sau gri cu alfa pe 8, cu orientarea `o`. */
+function colorat(w: number, h: number, o: number, spp: 2 | 4): Uint8Array {
+  const biti = spp === 4 ? 16 : 8, v = Array.from({ length: w * h * spp }, (_, k) => (k * (spp === 4 ? 9973 : 37) + 11) % (spp === 4 ? 65536 : 256));
+  for (let p = 0; p < w * h; p += 5) v[p * spp + spp - 1] = 0; // goluri
+  return scrieTiff([{ etichete: [[256, 4, [w]], [257, 4, [h]], [258, 3, Array<number>(spp).fill(biti)], [259, 3, [1]], [262, 3, [spp === 4 ? 2 : 1]],
+    [274, 3, [o]], [277, 3, [spp]], [278, 4, [h]], [338, 3, [2]]], bucati: [biti === 16 ? pe16(v, true) : Uint8Array.from(v)] }], true);
+}
+
+test('TIFF ca relief, pe toate orientările și sursele: același strat ca din pixelii întorși ai cititorului', async () => {
+  for (const spp of [2, 4] as const) {
+    for (let o = 1; o <= 8; o++) {
+      const t = colorat(6, 4, o, spp), px = await decodeazaTiffExact(t);
+      if (!px.ok) assert.fail(px.detaliu);
+      for (const sursa of ['l', 'r', 'b'] as const) {
+        const din = ok(await relief(t, { ...O, sursa }));
+        const asteptat = ok(await reliefInBazin({ tip: 'din-imagine', imagine: { latime: px.latime, inaltime: px.inaltime, rgba: px.rgba }, optiuni: { ...O, sursa }, scara: { latimeMm: 10 } }));
+        assert.deepEqual([din.nx, din.ny, din.harta], [asteptat.nx, asteptat.ny, asteptat.harta], `spp ${spp}, orientarea ${o}, ${sursa}`);
+      }
+    }
+  }
+});
+
+test('TIFF ca relief nu face un RGBA întreg în virgulă mobilă, nici întors', async () => {
+  const w = 64, h = 64, vechi = globalThis.Float64Array;
+  let n = 0;
+  globalThis.Float64Array = class extends vechi {
+    constructor(...a: unknown[]) { super(...(a as [number])); n = Math.max(n, this.length); }
+  } as unknown as Float64ArrayConstructor;
+  try {
+    ok(await relief(colorat(w, h, 6, 4)));
+  } finally {
+    globalThis.Float64Array = vechi;
+  }
+  assert.ok(n < 4 * w * h, `un Float64Array de ${n}`);
+});

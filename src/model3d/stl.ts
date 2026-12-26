@@ -20,7 +20,7 @@ export type ModelCitit =
   | { readonly ok: false; readonly motiv: MotivStl; readonly triunghiuri?: number };
 export type StlCitit = ModelCitit;
 
-export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number; readonly lucruMaxim?: number };
+export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number; readonly lucruMaxim?: number; readonly noduriMaxime?: number; readonly campuriMaxime?: number };
 export type PlafoaneStl = PlafoaneModel;
 
 const SPATIU = (b: number): boolean => b === 0x20 || (b >= 0x09 && b <= 0x0d);

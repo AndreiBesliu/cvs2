@@ -45,16 +45,15 @@ o('B02', B, "calculeaza({ fel: 'cote', cerere: c }, transferCerere(c), cuOprire)
 o('B03', B, "  o.semnal?.addEventListener('abort', leaga, { once: true });\n", "", 'b', 'anularea apelantului nu mai ajunge la loturi')
 
 # ── 3.By-2 (recenzia): costul unui Transform, rândurile PNG-ului, blocurile, fișierul, bazinul ────────────────────────────────
-o('W01', V, "        muncit(LUCRU_TRANSFORM - 1);\n", "", 'v', 'un Transform cântărește cât un nod: refuzul vine după peste un minut')
+o('W01', V, "        if (vizitate.has(x)) muncit(LUCRU_TRANSFORM - 1); else vizitate.add(x);\n", "", 'v', 'un Transform cântărește cât un nod: refuzul vine după peste un minut')
 o('W02', V, "const LUCRU_TRANSFORM = 64;", "const LUCRU_TRANSFORM = 2;", 'v', 'pondere prea mică')
 o('W03', V, "muncit(Array.isArray(v) ? v.length : 1)", "muncit(Array.isArray(v) ? v.length : 0)", 'v', '`children` cu un singur nod nu se numără')
 o('P08', P, "if (inaltime * rand > (plafoane.octetiDesfacuti ?? OCTETI_DESFACUTI_MAXIMI)) return", "if (false) return", 'p', 'niciun plafon pe octeții desfăcuți')
 o('P09', P, "if (inaltime * rand > (plafoane.octetiDesfacuti", "if (inaltime * rand >= (plafoane.octetiDesfacuti", 'p', 'chiar la plafon, refuzat')
 o('P10', P, "OCTETI_DESFACUTI_MAXIMI = 8192 * (8192 * 6 + 1);", "OCTETI_DESFACUTI_MAXIMI = 8192 * (8192 * 8 + 1);", 'p', 'plafonul lasă un RGBA16 întreg')
-o('P11', P, "if (++blocuri > (plafoane.blocuriMaxime ?? BLOCURI_MAXIME)) return { eroare: 'stricat' };", "", 'p', 'niciun plafon pe blocuri')
+o('P11', P, "if (++blocuri > (plafoane.blocuriMaxime ?? BLOCURI_MAXIME)) return { eroare: 'prea-multe-blocuri' };", "", 'p', 'niciun plafon pe blocuri')
 o('P12', R, "  if (b.size > OCTETI_IMAGINE_MAXIMI) return", "  if (false) return", 'p', 'fișierul uriaș e citit')
-o('P13', R, "return { latime: p.latime, inaltime: p.inaltime, gri: p.gri, fisier", "return { latime: p.latime, inaltime: p.inaltime, rgba: p.rgba, fisier", 'p',
-  'relieful face iar RGBA-ul întreg')
+o('P13', R, "gri: p.gri(sursa(fisier)), fisier };", "rgba: p.rgba, fisier };", 'p', 'relieful face iar RGBA-ul întreg')
 o('P14', R, "if (p.eroare === 'prea-multi-octeti') return", "if (p.eroare === 'stricat') return", 'p', 'prea mulți octeți ajunge „imagine-citire”')
 o('P15', P, "out.set(gri(unRand, latime, 1, sursa), (inaltime - 1 - y) * latime);", "out.set(gri(unRand, latime, 1, sursa), y * latime);", 'g', 'rândurile întoarse pe dos')
 o('P16', P, "const a = x >= bpp ? brut[q + x - bpp] ?? 0 : 0, b = y > 0 ? brut[q + x - rand] ?? 0 : 0;",

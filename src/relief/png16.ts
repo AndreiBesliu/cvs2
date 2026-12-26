@@ -40,7 +40,7 @@ export type PngCitit = {
 };
 
 export type EroarePng =
-  | { readonly eroare: 'semnatura' | 'nesprijinit' | 'intretesut' | 'stricat' }
+  | { readonly eroare: 'semnatura' | 'nesprijinit' | 'intretesut' | 'stricat' | 'prea-multe-blocuri' }
   | { readonly eroare: 'prea-mare' | 'prea-multi-octeti'; readonly latime: number; readonly inaltime: number };
 
 /**
@@ -102,7 +102,7 @@ export async function citestePng(
   const idat: Uint8Array[] = [], text: Record<string, string> = {};
   let blocuri = 0;
   for (let i = 8; i + 12 <= o.length;) {
-    if (++blocuri > (plafoane.blocuriMaxime ?? BLOCURI_MAXIME)) return { eroare: 'stricat' };
+    if (++blocuri > (plafoane.blocuriMaxime ?? BLOCURI_MAXIME)) return { eroare: 'prea-multe-blocuri' };
     const n = v.getUint32(i), t = latin1(o.subarray(i + 4, i + 8));
     if (i + 12 + n > o.length) return { eroare: 'stricat' };
     const d = o.subarray(i + 8, i + 8 + n);
