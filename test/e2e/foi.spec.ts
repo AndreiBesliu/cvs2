@@ -215,8 +215,8 @@ test('exportul foii active: titlul spune foaia, iar programul e al ei, ca al pro
   // Pe prima foaie, altceva: un export care ar lua documentul întreg ar scrie programul ei.
   await adauga(page, 'cerc');
   await lista(page).locator('[data-actiune="foaie.adauga"]').click();
-  // Foaia activă e goală: exportul n-are ce scrie.
-  await expect(page.locator('[data-actiune="export.gcode"]')).toBeDisabled();
+  // Foaia activă e goală, dar prima are cercul: „Exportă” rămâne activ și deschide fereastra pe „Toate foile” (felia 28.9↑g-2, M2).
+  await expect(page.locator('[data-actiune="export.gcode"]')).toBeEnabled();
   await adauga(page, 'dreptunghi');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();

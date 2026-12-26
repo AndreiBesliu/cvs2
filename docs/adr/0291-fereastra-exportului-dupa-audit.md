@@ -758,7 +758,8 @@ adusă de sesiunea principală. Programul nu se schimbă: felia spune ce face ca
   nota și butonul oprit, al doilea clic forțat care nu mai pornește nimic, un singur fișier; editarea care oprește calculul,
   fără nicio descărcare până la Exportă nou, apoi programul cu adâncimea nouă; rezultatul de dinainte scos cât se calculează;
   foaia activă goală, cu arhiva citită și nota; „Trimite la mașină” de pe ea) și `test/unit/export.foaieGoala.test.ts`
-  (acțiunile și calculul „Toate foile” cu foaia activă goală: arhiva, nimic pentru Mașina, prima foaie arătată).
+  (acțiunile și calculul „Toate foile” cu foaia activă goală: arhiva, nimic pentru Mașina, prima foaie arătată). O probă veche,
+  `foi.spec.ts`, cerea „Exportă” oprit pe o foaie activă goală cu piese pe alta: acum îl cere activ (găsită de complet).
 - **Otrăvurile:** `28.9g-2.py`; ancorele din `11.4c.py` (E09), `11.5.py` (K04, K05, K17), `28.1d.py` (E04), `28.8f2.py` (E06),
   `28.9f.py` (E04) și `5.9.py` (E07), mutate pe codul nou și rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (starea calculului e un număr mic în
