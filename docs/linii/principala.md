@@ -166,6 +166,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 26.12.2026, noaptea (după unirea 370)
+
+- **În `main`:** 3.Bx-3 (unirea 368), 28.1↑v-7…v-11 (unirea 369), 3.Bw-8…10 (unirea 370) și 3.Bz (proba versiunilor). Publicarea lui `f3981096f` a căzut (rapidul unirii 367, anulat); totul pleacă acum cu vârful nou.
+- **Recenzii curate, de unit:** 10.9↑g-7…g-11 (ambele), împreună cu g-12 după dubla lui recenzie; 22.A↑-2 (dar unită odată cu 22.A↑-3: tușa pierdută la ieșirea din mod).
+- **La recenzie:** 20.2↑a decuparea 3D (dubla), 10.9↑g-12 (dubla), 3.Bu-12 (dubla), 28.9↑g-4/g-5 (una gata: se poate uni, cu propunerea „A mea” din ordinea globală; Opus încă rulează), 3.Bv-3, 20.1↑l-2 („Doar piesa”).
+- **La agenți:** 21.E↑-3 (banda pe partea greșită, extrudarea lentă), 22.A↑-3, 22.B↑-3, 3.Bt-12, 3.By-5, 3.Bw-11, 3.Bx-4, 28.9↑h, 28.1↑v-12, 10.9↑g-13 (după g-12).
+- **La owner:** cheia `cvs2-github-actions` (expiră pe 01.01.2027); imprimanta; 3.6m; probele în aer (ADR 0153, 10.9↑g, 20.2↑a, S1–S5).
+
 ## Starea pe 26.12.2026, seara (după unirea 367)
 
 - **În `main`:** îmbinările pe relief (22.B↑, unirea 365), plafoanele 3D (3.By…3.By-3, unirea 366), salvarea care nu pierde nimic (3.Bv, 3.Bv-2, unirea 367). Unirea 364 pe test (`6e4052bd13ed`, verificat pe adresă); 365–367, în drum.
