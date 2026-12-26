@@ -31,6 +31,14 @@ export type RezultatTiff =
 const MAX_IMPLICIT = 16_000_000;
 /** Peste atâția pixeli, fișierul se refuză (o scanare A0 la 600 dpi are ~0,7 Gpx). */
 const MAX_FISIER = 1_000_000_000;
+/**
+ * Mărimile unei pagini care fixează câtă memorie se cere (felia 3.Bx), oricât de mic ar fi fișierul: latura imaginii și a
+ * plăcii, eșantioanele pe pixel și octeții unei benzi sau plăci. O scanare A0 la 600 dpi are ~20 000 × 28 000 pixeli (o
+ * singură bandă în gri: 0,56 GB).
+ */
+const LATURA_MAXIMA = 200_000;
+const ESANTIOANE_MAXIME = 16;
+const BUCATA_MAXIMA = 1 << 30;
 
 class Stricat extends Error {}
 class Nesprijinit extends Error {}
@@ -145,9 +153,23 @@ function lzw(d: Uint8Array, n: number): Uint8Array {
   return o;
 }
 
-async function inflate(d: Uint8Array): Promise<Uint8Array> {
-  const s = new Blob([new Uint8Array(d)]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(s).arrayBuffer());
+/**
+ * Exact `n` octeți dintr-un flux Deflate (cu zerouri după capătul lui): bucata are o mărime știută, iar ce e peste ea se tăia oricum (`laMarime`), deci
+ * dezarhivarea se oprește acolo (felia 3.Bx: o bucată de câțiva KB se dezarhiva în gigaocteți).
+ */
+async function inflate(d: Uint8Array, n: number): Promise<Uint8Array> {
+  const cititor = new Blob([new Uint8Array(d)]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const out = new Uint8Array(n);
+  let total = 0;
+  while (total < n) {
+    const { done, value } = await cititor.read();
+    if (done) return out;
+    const loc = Math.min(value.length, n - total);
+    out.set(value.subarray(0, loc), total);
+    total += loc;
+  }
+  void cititor.cancel().catch(() => undefined);
+  return out;
 }
 
 /** Exact `n` octeți: tăiați, sau completați cu zero. */
@@ -197,6 +219,24 @@ export function orienteaza(img: ImagineRGBA, o: number): ImagineRGBA {
   return { latime: t ? img.inaltime : img.latime, inaltime: t ? img.latime : img.inaltime, date: intoarce(img.date, img.latime, img.inaltime, o, new Uint8ClampedArray(img.date.length)) };
 }
 
+/**
+ * Locul (rând cu rând, în imaginea întoarsă) al pixelului (x, y) după orientarea `o`; 1 sau altceva: neschimbat. Pentru grila gri
+ * a reliefului; `intoarce` are aceeași regulă, desfășurată în buclă (un apel pe pixel o încetinea cu ~40 %).
+ */
+export function indexOrientat(x: number, y: number, W: number, H: number, o: number): number {
+  let X = x, Y = y;
+  switch (o) {
+    case 2: X = W - 1 - x; break;
+    case 3: X = W - 1 - x; Y = H - 1 - y; break;
+    case 4: Y = H - 1 - y; break;
+    case 5: X = y; Y = x; break;
+    case 6: X = H - 1 - y; Y = x; break;
+    case 7: X = H - 1 - y; Y = W - 1 - x; break;
+    case 8: X = y; Y = W - 1 - x; break;
+  }
+  return Y * (o >= 5 && o <= 8 ? H : W) + X;
+}
+
 /** Pixelii RGBA (W × H) întorși după orientarea `o` (2–8), în `r` (de aceeași lungime). */
 function intoarce<T extends Uint8ClampedArray | Float64Array>(d: ArrayLike<number>, W: number, H: number, o: number, r: T): T {
   const t = o >= 5, w2 = t ? H : W;
@@ -220,18 +260,24 @@ function intoarce<T extends Uint8ClampedArray | Float64Array>(d: ArrayLike<numbe
 }
 
 type Pagina = {
-  /** Imaginea pe 8 biți (redusă sub plafon), sau, cu `exact`, null. */
+  /** Imaginea pe 8 biți (redusă sub plafon), sau, cu eșantioanele întregi (`randuri`), null. */
   readonly img: ImagineRGBA | null;
-  /** Cu `exact`: RGBA-ul întreg, după orientare, la 0 … 255 fără rotunjire. */
-  readonly exact: Float64Array | null;
   readonly latime: number; readonly inaltime: number; readonly dpi: number | null; readonly biti: number;
 };
 
-async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exact = false): Promise<Pagina> {
+/**
+ * Cine primește rândurile cu eșantioanele întregi: mărimea și orientarea din fișier, apoi fiecare rând (în ordinea din fișier,
+ * neorientat) ca RGBA la 0 … 255, fără rotunjire. Tabloul rândului se refolosește.
+ */
+export type PrimesteRanduri = (W: number, H: number, orientare: number) => (y: number, rgba: Float64Array) => void;
+
+async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, randuri?: PrimesteRanduri): Promise<Pagina> {
+  const exact = randuri !== undefined;
   const g = (t: number, implicit: number, i = 0): number => e.get(t)?.[i] ?? implicit;
   const W = g(256, 0), H = g(257, 0);
   if (!(W > 0 && H > 0 && Number.isInteger(W) && Number.isInteger(H))) throw new Stricat(`mărimea ${W} × ${H}`);
   if (W * H > MAX_FISIER) throw new Nesprijinit(`${W} × ${H} pixeli (peste 1 Gpx)`);
+  if (W > LATURA_MAXIMA || H > LATURA_MAXIMA) throw new Nesprijinit(`${W} × ${H} pixeli (o latură peste ${LATURA_MAXIMA})`);
   const compresie = g(259, 1), spp = Math.max(1, g(277, 1)), planar = spp > 1 ? g(284, 1) : 1;
   if (!CITITE.has(compresie)) throw new Nesprijinit(`Compression=${compresie}${COMPRESII[compresie] ? ` (${COMPRESII[compresie]})` : ''}`);
   const ccitt = compresie >= 2 && compresie <= 4;
@@ -247,6 +293,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   if (![0, 1, 2, 3, 5].includes(foto)) throw new Nesprijinit(`Photometric=${foto}`);
   const nCul = foto === 2 ? 3 : foto === 5 ? 4 : 1;
   if (spp < nCul) throw new Stricat(`SamplesPerPixel=${spp} pentru Photometric=${foto}`);
+  if (spp > ESANTIOANE_MAXIME) throw new Nesprijinit(`SamplesPerPixel=${spp} (peste ${ESANTIOANE_MAXIME})`);
   if (foto === 5 && g(332, 1) !== 1) throw new Nesprijinit(`InkSet=${g(332, 1)}`);
   if (ccitt && (biti !== 1 || spp !== 1)) throw new Stricat(`CCITT cu ${spp} eșantioane de ${biti} biți`);
   const predictor = g(317, 1);
@@ -274,9 +321,14 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   if (!(tw > 0 && th > 0)) throw new Stricat(`placa ${tw} × ${th}`);
   const offs = e.get(placi ? 324 : 273), cnts = e.get(placi ? 325 : 279);
   if (!offs) throw new Stricat(placi ? 'fără TileOffsets' : 'fără StripOffsets');
+  if (tw > LATURA_MAXIMA || th > LATURA_MAXIMA) throw new Nesprijinit(`placa ${tw} × ${th} (o latură peste ${LATURA_MAXIMA})`);
   const spc = planar === 2 ? 1 : spp, pr = Math.ceil((tw * spc * biti) / 8);
   const peRand = placi ? Math.ceil(W / tw) : 1, peImagine = peRand * Math.ceil(H / th), planuri = planar === 2 ? spp : 1;
   if (offs.length < peImagine * planuri) throw new Stricat(`${offs.length} bucăți în loc de ${peImagine * planuri}`);
+  // Bucățile unui rând de plăci (pe toate planurile) stau în memorie deodată, deci plafonul e pe toate la un loc; o placă
+  // mai înaltă decât imaginea se desface doar până la capătul ei.
+  const rand = planuri * peRand * Math.min(th, H) * pr;
+  if (rand > BUCATA_MAXIMA) throw new Nesprijinit(`benzi sau plăci de ${Math.ceil(rand / 1048576)} MB într-un rând (peste 1 GB)`);
   const desface = async (k: number, randuri: number): Promise<Uint8Array> => {
     const n = randuri * pr, o = offs[k] ?? 0;
     const c = cnts?.[k] ?? (compresie === 1 ? n : -1);
@@ -288,7 +340,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
       case 1: return laMarime(d, n);
       case 32773: return packBits(d, n);
       case 5: return lzw(d, n);
-      case 8: case 32946: return laMarime(await inflate(d), n);
+      case 8: case 32946: return laMarime(await inflate(d, n), n);
       case 2: return decodeazaCcitt(d, { latime: tw, randuri, fel: 'mh' });
       case 3: return decodeazaCcitt(d, { latime: tw, randuri, fel: 't4', doiD: (t4 & 1) === 1 });
       default: return decodeazaCcitt(d, { latime: tw, randuri, fel: 't6' });
@@ -310,12 +362,12 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   if (exact && W * H > maxPixeli) throw new Nesprijinit(`${W} × ${H} pixeli (peste ${maxPixeli})`);
   const red = exact ? null : new Reducere(W, H, k);
   const es = new Int32Array(W * spp), rgba = new Uint8ClampedArray(4 * W);
-  const tot = exact ? new Float64Array(4 * W * H) : null;
-  /** Cu `exact`: rândul y al imaginii, la 0 … 255 fără rotunjire, scris direct în `tot`. */
+  const linie = exact ? new Float64Array(4 * W) : null, primeste = randuri?.(W, H, orient);
+  /** Cu eșantioanele întregi: rândul y al imaginii, la 0 … 255 fără rotunjire, dat primitorului. */
   const coloreazaExact = (y: number): void => {
-    if (!tot) return;
+    if (!linie || !primeste) return;
     for (let x = 0; x < W; x++) {
-      const s = x * spp, q = 4 * (y * W + x);
+      const s = x * spp, q = 4 * x;
       let r: number, gg: number, b: number;
       if (foto === 2) { r = ex(es[s] ?? 0); gg = ex(es[s + 1] ?? 0); b = ex(es[s + 2] ?? 0); }
       else if (foto === 3 && hartaEx) { const i = es[s] ?? 0, n = max + 1; r = hartaEx[i] ?? 0; gg = hartaEx[n + i] ?? 0; b = hartaEx[2 * n + i] ?? 0; }
@@ -331,8 +383,9 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
           r = f(r); gg = f(gg); b = f(b);
         }
       }
-      tot[q] = r; tot[q + 1] = gg; tot[q + 2] = b; tot[q + 3] = a;
+      linie[q] = r; linie[q + 1] = gg; linie[q + 2] = b; linie[q + 3] = a;
     }
+    primeste(y, linie);
   };
   const coloreaza = (): void => {
     for (let x = 0; x < W; x++) {
@@ -362,7 +415,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
     const buc: Uint8Array[][] = [];
     for (let p = 0; p < planuri; p++) {
       const linie: Uint8Array[] = [];
-      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, placi ? th : randuri));
+      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, randuri));
       buc.push(linie);
     }
     for (let r = 0; r < randuri; r++) {
@@ -379,10 +432,9 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   }
   const img = red ? orienteaza({ latime: red.w, inaltime: red.h, date: red.date }, orient) : null;
   const t = orient >= 5 && orient <= 8;
-  const exactInt = tot && orient >= 2 && orient <= 8 ? intoarce(tot, W, H, orient, new Float64Array(tot.length)) : tot;
   const unitate = g(296, 2), rez = t ? g(283, g(282, 0)) : g(282, 0);
   const dpi = unitate === 1 || !(rez > 0) ? null : unitate === 3 ? rez * 2.54 : rez;
-  return { img, exact: exactInt, latime: t ? H : W, inaltime: t ? W : H, dpi, biti };
+  return { img, latime: t ? H : W, inaltime: t ? W : H, dpi, biti };
 }
 
 /** Antetul și lista paginilor; aruncă `Stricat` / `Nesprijinit` ca decodarea. */
@@ -409,11 +461,9 @@ export function marimeTiff(octeti: Uint8Array, pagina = 1): { readonly latime: n
   }
 }
 
-export type RezultatTiffExact =
+export type RezultatTiffRanduri =
   | {
     readonly ok: true;
-    /** RGBA-ul întreg (după orientare), rândurile de sus în jos, fiecare eșantion la 0 … 255, fără rotunjire. */
-    readonly rgba: Float64Array;
     readonly latime: number; readonly inaltime: number;
     /** Biții pe eșantion din fișier (1, 2, 4, 8, 16). */
     readonly biti: number;
@@ -421,19 +471,42 @@ export type RezultatTiffExact =
   }
   | { readonly ok: false; readonly cod: 'stricat' | 'nesprijinit'; readonly detaliu: string; readonly pagini?: number };
 
+export type RezultatTiffExact =
+  | (Extract<RezultatTiffRanduri, { ok: true }> & {
+    /** RGBA-ul întreg (după orientare), rândurile de sus în jos, fiecare eșantion la 0 … 255, fără rotunjire. */
+    readonly rgba: Float64Array;
+  })
+  | Extract<RezultatTiffRanduri, { ok: false }>;
+
 /**
  * Decodează pagina `pagina` cu eșantioanele întregi (relieful, ADR 0322 §5.1): fără reducere (peste `maxPixeli`, refuzul),
  * fiecare eșantion la v · 255 / (2^biți − 1), alb-e-zero, paleta, CMYK și alfa asociat socotite fără rotunjire.
  */
 export async function decodeazaTiffExact(octeti: Uint8Array, o: { readonly pagina?: number; readonly maxPixeli?: number } = {}): Promise<RezultatTiffExact> {
+  let tot = new Float64Array(0), W = 0, H = 0, orient = 1;
+  const r = await decodeazaTiffRanduri(octeti, o, (w, h, ori) => {
+    W = w; H = h; orient = ori; tot = new Float64Array(4 * w * h);
+    return (y, linie) => { tot.set(linie, 4 * w * y); };
+  });
+  if (!r.ok) return r;
+  const rgba = orient >= 2 && orient <= 8 ? intoarce(tot, W, H, orient, new Float64Array(tot.length)) : tot;
+  return { ...r, rgba };
+}
+
+/**
+ * Ca `decodeazaTiffExact`, dar fără RGBA întreg (ADR 0158, felia 3.By-3): rândurile ajung la primitor, care păstrează din ele
+ * ce-i trebuie (relieful: doar sursa gri). `latime` și `inaltime` sunt cele de după orientare.
+ */
+export async function decodeazaTiffRanduri(
+  octeti: Uint8Array, o: { readonly pagina?: number; readonly maxPixeli?: number }, primeste: PrimesteRanduri,
+): Promise<RezultatTiffRanduri> {
   let pagini = 0;
   try {
     const { v, le, lista } = deschide(octeti);
     pagini = lista.length;
     const p = Math.min(pagini, Math.max(1, Math.round(o.pagina ?? 1)));
-    const r = await pagina(octeti, citesteIfd(v, le, lista[p - 1] ?? 0).e, le, o.maxPixeli ?? Number.MAX_SAFE_INTEGER, true);
-    if (!r.exact) throw new Error('decodarea exactă n-a dat pixeli');
-    return { ok: true, rgba: r.exact, latime: r.latime, inaltime: r.inaltime, biti: r.biti, pagini, pagina: p, dpi: r.dpi };
+    const r = await pagina(octeti, citesteIfd(v, le, lista[p - 1] ?? 0).e, le, o.maxPixeli ?? Number.MAX_SAFE_INTEGER, primeste);
+    return { ok: true, latime: r.latime, inaltime: r.inaltime, biti: r.biti, pagini, pagina: p, dpi: r.dpi };
   } catch (err) {
     return refuzTiff(err, pagini);
   }

@@ -60,7 +60,7 @@ const AVERTISMENT_DXF = {
   'sarit-imagine': 'import.dxf.sarit-imagine', 'sarit-altele': 'import.dxf.sarit-altele', 'inclinate': 'import.dxf.inclinate',
   'proiectate': 'import.dxf.proiectate', 'blocuri-lipsa': 'import.dxf.blocuri-lipsa', 'blocuri-adanci': 'import.dxf.blocuri-adanci',
   'xref': 'import.dxf.xref', 'singulare': 'import.dxf.singulare', 'arce-eliptice': 'import.dxf.arce-eliptice',
-  'arce-plate': 'import.dxf.arce-plate', 'cubice-din-arce': 'import.dxf.cubice-din-arce',
+  'arce-plate': 'import.dxf.arce-plate', 'cubice-din-arce': 'import.dxf.cubice-din-arce', 'legare-sarita': 'import.dxf.legare-sarita',
   'spline-aproximate': 'import.dxf.spline-aproximate', 'spline-fara-control': 'import.dxf.spline-fara-control',
   'spline-invalide': 'import.dxf.spline-invalide', 'eroare-date': 'import.dxf.eroare-date',
 } as const satisfies Readonly<Record<CodAvertismentDxf, string>>;
@@ -332,7 +332,7 @@ export function DialogImport({
           </label>
           {legare.bifat && ok.legate && (
             <p data-testid="import-legate">
-              {ok.legate.rezultate === 0 ? t('import.leaga.nimic')
+              {ok.legate.sarit ? t('import.leaga.sarit') : ok.legate.rezultate === 0 ? t('import.leaga.nimic')
                 : t('import.leaga.gata', { n: ok.legate.legate, c: ok.legate.rezultate, i: ok.legate.inchise })}
               {ok.legate.t > 0 ? ` ${t('import.leaga.t', { n: ok.legate.t })}` : ''}
             </p>
