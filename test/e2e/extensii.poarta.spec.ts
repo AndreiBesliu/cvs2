@@ -391,7 +391,7 @@ const ASEZARI = [
   { nume: 'Clasic 1280, fontul lat', latime: 1280, inaltime: 800, aranjament: 'clasic', lat: true },
   { nume: 'Atelier 1280', latime: 1280, inaltime: 800, aranjament: 'atelier', lat: false },
   { nume: 'telefonul 390', latime: 390, inaltime: 800, aranjament: null, lat: false },
-  { nume: 'telefonul 360 × 640', latime: 360, inaltime: 640, aranjament: null, lat: false },
+  { nume: 'telefonul 360 × 640, fontul lat', latime: 360, inaltime: 640, aranjament: null, lat: true },
   { nume: 'Atelier pe telefonul 390', latime: 390, inaltime: 800, aranjament: 'atelier', lat: false },
 ] as const;
 for (const a of ASEZARI) {
@@ -442,7 +442,13 @@ for (const a of ASEZARI) {
     // Desfăcută de om, lista stă deasupra rândului de jos, în ecran; Escape o strânge, cu focusul pe buton.
     await arata.click();
     await expect(page.getByTestId('extensii-banda-lista')).toBeInViewport({ ratio: 1 });
-    await expect(banda(page, 'imprimanta').locator('[data-extensii="banda-deschide"]')).toBeInViewport();
+    // Ultima cerere a listei (piesele) se ajunge cu derularea listei, nu a ferestrei: cu fontul lat al Linux-ului, la 360 × 640
+    // patru cereri trec de înălțimea ei (completul lui 3.Bu-10, rularea 51952860807). Oprește rămâne unde era, întreg.
+    const deschidePiesele = banda(page, 'imprimanta').locator('[data-extensii="banda-deschide"]');
+    await deschidePiesele.scrollIntoViewIfNeeded();
+    await expect(deschidePiesele).toBeInViewport({ ratio: 1 });
+    expect(await masura('eliberare')).toEqual(cuReia);
+    await expect(page.getByTestId('extensii-banda-lista')).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('extensii-banda-lista')).toBeHidden();
     await expect(arata).toBeFocused();

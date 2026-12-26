@@ -365,6 +365,10 @@ Restul recenziilor lui 3.Bu-6…9 (`ba99a2a3d`):
 - **O probă veche, căzută din 3.Bu-9 fără să fie spusă** (`trenulet.spec.ts`, „pe mașină, prin cvs2”, în completul 51940414955,
   lângă F / F2): reluarea cerută de Easy 3Draw cât lucrarea e în pauză așteaptă în bandă (lucrarea e tot pornită), deci proba o
   deschide acum de acolo. Aplicația era cum spune ADR-ul.
+- **Proba benzii, căzută în completul lui 3.Bu-10** (rularea 51952860807, la 360 × 640): cu fontul lat al Linux-ului, patru
+  cereri trec de înălțimea listei (`max-height`), care se derulează în ea, iar ultima (piesele) nu se vedea fără derularea
+  listei. Lista se derulează cum e făcută; proba ajunge acum la ultima cerere derulând lista (fereastra și Oprește rămân pe loc,
+  măsurat) și forțează fontul lat la 360 × 640, deci aceeași ordine rea vine pe orice sistem.
 
 Probele întâi, roșii pe `1eb962830`: în browser, versiunea nouă instalată din bibliotecă cât omul stă în Mașina
 (`extensii.stari.spec.ts`), descărcarea cât rulează o lucrare și piesele trimise cu Setările deschise
