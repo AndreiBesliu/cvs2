@@ -348,7 +348,8 @@ async function decodeaza(b: Blob, sursa: SursaDin): Promise<PixeliRelief | Pixel
     if (latime > LATURA_MAXIMA || inaltime > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${latime} × ${inaltime}` };
     // La fel canalele (octetul 25 al antetului): cât ar ține desfăcut.
     const canale = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Readonly<Record<number, number>>)[cap[25] ?? -1];
-    if (canale && inaltime * (latime * canale * 2 + 1) > OCTETI_DESFACUTI_MAXIMI) return { ok: false, cod: 'png-canale', detaliu: `${latime} × ${inaltime}` };
+    // Întrețesut (octetul 28): îl refuză `citestePng`, cu motivul lui, ca până acum.
+    if (canale && cap[28] === 0 && inaltime * (latime * canale * 2 + 1) > OCTETI_DESFACUTI_MAXIMI) return { ok: false, cod: 'png-canale', detaliu: `${latime} × ${inaltime}` };
     const p = await citestePng(new Uint8Array(await b.arrayBuffer()), { laturaMaxima: LATURA_MAXIMA });
     if ('eroare' in p) {
       if (p.eroare === 'prea-mare') return { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` };

@@ -201,3 +201,11 @@ test('un IDAT scurt (zlib întreg, dar cu prea puține rânduri) se refuză', as
   assert.deepEqual(await citestePng(png([ihdr(2, 3)], Buffer.alloc(2 * 5))), { eroare: 'stricat' });
   assert.ok(!('eroare' in await citestePng(png([ihdr(2, 3)], Buffer.alloc(3 * 5)))));
 });
+
+test('un PNG întrețesut peste plafonul desfăcut spune întâi că e întrețesut, ca înainte', async () => {
+  const cap = Buffer.from(ihdr(LATURA, LATURA, 6));
+  cap[8 + 12] = 1; // octetul de întrețesere al IHDR
+  const d = cap.subarray(4, 8 + 13);
+  cap.writeUInt32BE(crc32(d) >>> 0, 8 + 13);
+  assert.deepEqual(await cere(png([cap], Buffer.from([0]))), { ok: false, cod: 'imagine-citire', detaliu: 'png: intretesut' });
+});

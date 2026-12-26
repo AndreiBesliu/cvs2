@@ -11,7 +11,8 @@
  * Plafoanele (ADR 0158, felia 3.By și recenziile ei). Un nod refolosit cu `USE` se plimbă de fiecare dată, deci câteva mii de
  * octeți pot cere miliarde de vizite fără nicio față, pe care plafonul triunghiurilor nu le vede. Se numără fiecare nod
  * vizitat, fiecare intrare din `coordIndex` citită și fiecare nod dintr-o listă (sau de sub un câmp) parcurs; un `Transform`
- * vizitat din nou, care își reface matricele, cântărește cât 64 de noduri. Peste 8 × triunghiurile maxime, `prea-repetat`.
+ * vizitat din nou, care își reface matricele, cântărește cât 64 de noduri, din care fiecare triunghi dat scade 32 (lucrul
+ * adevărat al unei piese refolosite se vede în triunghiuri; felia 3.By-4). Peste 8 × triunghiurile maxime, `prea-repetat`.
  * La parsare, fiecare nod și fiecare câmp țin memorie, deci au plafonul lor (`prea-mare`). Punctele se transformă abia când
  * ajung într-un triunghi, deci o listă mare de puncte refolosită nu costă.
  */
@@ -30,6 +31,10 @@ const ADANCIME = 200;
 const LUCRU_PE_TRIUNGHI = 8;
 /** Cât cântărește un `Transform` vizitat din nou (6 produse de matrice, 3 rotiri): prima vizită e plătită de parsare. */
 const LUCRU_TRANSFORM = 64;
+/** Cât scade fiecare triunghi dat din suprataxa vizitelor repetate: 2 triunghiuri pe `Transform` o anulează. */
+const CREDIT_TRIUNGHI = 32;
+/** Cel mai lung cuvânt (nume, număr, fel de nod) al unui VRML, în caractere. */
+const CUVANT_MAXIM = 65_536;
 /** Nodurile parsate (~260 de octeți fiecare): cel mult ~1 GB; 560 000 de piese mici au ~2 milioane. */
 const NODURI_MAXIME = 4_000_000;
 /** Câmpurile distincte ale nodurilor parsate (~100 de octeți fiecare). */
@@ -90,7 +95,11 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     while (i < o.length && o[i]! > 0x20 && o[i] !== 0x2c && o[i] !== 0x23 && o[i] !== 0x7b && o[i] !== 0x7d && o[i] !== 0x5b && o[i] !== 0x5d && o[i] !== 0x22) i++;
     return (la = i, 1);
   };
-  const cuvant = (): string => { let s = ''; for (let k = de; k < la; k++) s += String.fromCharCode(o[k]!); return s; };
+  // Cuvântul dintr-o bucată, cu plafonul lui: făcut caracter cu caracter, un cuvânt de sute de MB cerea zeci de GB.
+  const cuvant = (): string => {
+    if (la - de > CUVANT_MAXIM) throw new Stricat();
+    return String.fromCharCode.apply(null, o.subarray(de, la) as unknown as number[]);
+  };
   const priveste = (): number => { const p = i, r = urmator(); i = p; return r; };
   const numit = new Map<string, Nod>();
 
@@ -164,8 +173,11 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     return nr;
   };
 
-  let T = new Float32Array(9 * 1024), n = 0, sarite = 0, lucru = 0, preaRepetat = false;
-  const muncit = (k: number): void => { lucru += k; if (lucru > lucruMaxim) { preaRepetat = true; throw new Stricat(); } };
+  let T = new Float32Array(9 * 1024), n = 0, sarite = 0, lucru = 0, suprataxa = 0, preaRepetat = false;
+  const muncit = (k: number, peste = 0): void => {
+    lucru += k; suprataxa += peste;
+    if (lucru + Math.max(0, suprataxa - CREDIT_TRIUNGHI * n) > lucruMaxim) { preaRepetat = true; throw new Stricat(); }
+  };
   const numere = (n: Nod, c: string): number[] | undefined => { const v = n.f.get(c); return Array.isArray(v) && (v.length === 0 || typeof v[0] === 'number') ? v as number[] : undefined; };
   const copii = (n: Nod, c: string): Nod[] => { const v = n.f.get(c); if (v !== undefined) muncit(Array.isArray(v) ? v.length : 1); return v === undefined ? [] : Array.isArray(v) ? v.filter((x): x is Nod => typeof x !== 'number') : [v]; };
 
@@ -202,7 +214,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     for (const x of lista) {
       muncit(1);
       if (x.t === 'Transform') {
-        if (vizitate.has(x)) muncit(LUCRU_TRANSFORM - 1); else vizitate.add(x);
+        if (vizitate.has(x)) muncit(0, LUCRU_TRANSFORM - 1); else vizitate.add(x);
         const t = numere(x, 'translation') ?? [0, 0, 0], c = numere(x, 'center') ?? [0, 0, 0], s = numere(x, 'scale') ?? [1, 1, 1];
         const so = rotire(numere(x, 'scaleOrientation')), soI = rotire([...(numere(x, 'scaleOrientation') ?? [0, 0, 1, 0]).slice(0, 3), -(numere(x, 'scaleOrientation')?.[3] ?? 0)]);
         let r = ori(m, mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!));

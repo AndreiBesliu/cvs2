@@ -82,11 +82,44 @@ test('VRML: un fișier cinstit cu multe piese mici (20 000 de Transform cu `USE`
 });
 
 test('VRML: un Transform cântărește 1 la prima vizită și 64 de la a doua; un `children` cu un singur nod 1', () => {
-  const o = text(`DEF T Transform { children Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } } }\nGroup { children [ USE T ] }`);
+  // Fără fețe (doar -1), ca vizita a doua să se plătească întreagă.
+  const o = text(`DEF T Transform { children Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${'-1 '.repeat(15)}] } } }\nGroup { children [ USE T ] }`);
   // Shape: 1 (vizita) + 1 (`geometry`) + 1 (`coord`) + 15 (`coordIndex`) = 18. T: 1 + 1 (`children`) + 18 = 20. Grupul: 1 + 1
   // (lista). `USE T`: 64 + 1 + 18 = 83.
-  assert.ok(citesteVrml(o, { lucruMaxim: 105 }).ok);
+  assert.deepEqual(citesteVrml(o, { lucruMaxim: 105 }), { ok: false, motiv: 'fara-triunghiuri' });
   assert.deepEqual(citesteVrml(o, { lucruMaxim: 104 }), { ok: false, motiv: 'prea-repetat' });
+});
+
+test('VRML: fiecare triunghi dat scade 32 din suprataxa vizitelor repetate (lucrul adevărat se vede în triunghiuri)', () => {
+  const o = text(`DEF T Transform { children Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ 0 1 2 -1 ] } } }\nGroup { children [ USE T ] }`);
+  // T: 1 + 1 + (1 + 1 + 1 + 4) = 9, un triunghi. Grupul: 1 + 1. `USE T`: 1 + 63 de suprataxă − 32 (triunghiul) = 32, apoi 1 + 7.
+  // Lucrul: 9 + 2 + 1 + 1 + 7 = 20, plus 31 de suprataxă rămasă: 51.
+  assert.ok(citesteVrml(o, { lucruMaxim: 51 }).ok);
+  assert.deepEqual(citesteVrml(o, { lucruMaxim: 50 }), { ok: false, motiv: 'prea-repetat' });
+});
+
+/** Recenzia lui 3.By-3: un rând de 100 de dale (`DEF R`), refolosit: 560 000 de dale în 0,3 MB, la o sutime. */
+test('VRML: un grup cu Transform-uri înăuntru, refolosit cinstit (rânduri de dale), trece', () => {
+  const dala = (k: number): string => `Transform { translation ${k * 10} 0 0 children Shape { geometry IndexedFaceSet { coord Coordinate { point [ 0 0 0, 1 0 0, 1 1 0, 0 1 0 ] } coordIndex [ 0 1 2 3 -1 ] } } }`;
+  const rand = `DEF R Group { children [ ${Array.from({ length: 100 }, (_, k) => dala(k)).join('\n')} ] }`;
+  const rest = Array.from({ length: 55 }, (_, j) => `Transform { translation 0 ${(j + 1) * 10} 0 children USE R }`).join('\n');
+  const r = citesteVrml(text(`${rand}\n${rest}`), { lucruMaxim: 400_000 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 5600 * 2 * 9);
+  assert.deepEqual([...r.T.subarray(r.T.length - 18, r.T.length - 9)], [990, 550, 0, 991, 550, 0, 991, 551, 0]);
+});
+
+/** Fără fețe destule, o piesă refolosită plătește în continuare: un triunghi pe patru `Transform`. */
+test('VRML: refolosirea cu prea puține fețe față de Transform-uri rămâne refuzată', () => {
+  const t = 'Transform { rotation 1 1 1 0.7 scale 2 3 4 }';
+  const o = rasete(`Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ 0 1 2 -1 ] } } ${`${t} `.repeat(9)}`, 5);
+  assert.deepEqual(citesteVrml(o), { ok: false, motiv: 'prea-repetat' });
+});
+
+test('VRML: un cuvânt are cel mult 65 536 de caractere', () => {
+  const cu = (n: number): Uint8Array => text(`DEF ${'n'.repeat(n)} Group { }`);
+  assert.deepEqual(citesteVrml(cu(65_536)), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(cu(65_537)), { ok: false, motiv: 'format' });
 });
 
 /**
@@ -154,6 +187,8 @@ test('VRML: plafonul dat se ține la unitate; implicit e 8 × triunghiurile maxi
 
 test('VRML: textul refuzului, în ambele limbi', () => {
   assert.equal(cheieRefuzCitire('vrml', 'prea-repetat'), 'import.model.refuz.prea-repetat');
-  assert.match(roImport['import.model.refuz.prea-repetat'], /40 000 000/);
-  assert.match(enImport['import.model.refuz.prea-repetat'], /40,000,000/);
+  assert.match(roImport['import.model.refuz.prea-repetat'], /40 000 000.*fără refolosiri/s);
+  assert.match(enImport['import.model.refuz.prea-repetat'], /40,000,000.*without the reuse/s);
+  assert.match(roImport['import.model.refuz.prea-mare-fisier'], /4 000 000 de noduri.*12 000 000 de câmpuri/s);
+  assert.match(enImport['import.model.refuz.prea-mare-fisier'], /4,000,000 VRML nodes.*12,000,000 fields/s);
 });

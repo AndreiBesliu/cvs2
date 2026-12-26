@@ -24712,3 +24712,12 @@ important adus de felie, o dublare de memorie și patru găuri mai vechi […] F
 **Started:** 26.12, 12:03.
 
 **Completed:** 26.12, 13:02. Cele șase puncte (ADR 0157, la zi). `main` era tot `cf559288b`. Otrăvurile: `3.Bx` 63 / 63.
+
+## 2026-12-26 — Felia 3.By-4: a treia recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-4. Recenzia lui 3.By-3 (`1a1b1f884`) n-a găsit nimic adus de felie […]” (grupul
+cinstit refuzat, cuvântul lung, banda Deflate a TIFF-ului, mărunțișurile).
+
+**Started:** 26.12, 18:05.
+
+**Completed:** 26.12. Cu probele întâi; banda TIFF era deja închisă de 3.Bx. Otrăvurile: `test/otravuri/3.By-4.py`.

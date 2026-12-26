@@ -52,10 +52,22 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 4. **PNG-ul pe 16 biți:** canalele se judecă din antet, înaintea citirii; octeții desfăcuți se eliberează după ce sursa e
    scoasă (RGB16 8192²: 3,3 GB → 1,1 GB); peste 200 000 de blocuri, refuz cu motivul lui.
 
+## A treia recenzie (felia 3.By-4, 26.12.2026)
+
+1. **Un grup cu `Transform`-uri, refolosit cinstit** (rânduri de 100 de dale, 560 000 în 0,3 MB) era refuzat. Fiecare triunghi
+   dat scade acum **32** din suprataxa vizitelor repetate: două triunghiuri pe `Transform` o anulează, iar o scenă refolosită
+   e mărginită de lucrul ei adevărat (triunghiurile, cel mult 5 000 000). Scenele fără fețe destule rămân refuzate. Mesajul
+   sfătuiește iar exportul fără refolosiri.
+2. **Cuvintele:** un cuvânt (nume, număr, fel de nod) are cel mult **65 536** de caractere și se face dintr-o bucată; mai
+   lung, fișierul se refuză ca `format`. Făcut caracter cu caracter, un cuvânt cerea ~40 de octeți pe caracter.
+3. **Banda Deflate a unui TIFF** se oprește deja la mărimea ei (felia 3.Bx, ADR 0157, intrată în `main` între timp).
+4. **Nodurile VRML:** o piesă cu aspect are 6 noduri (`Transform`, `Shape`, `IndexedFaceSet`, `Coordinate`, `Appearance`,
+   `Material`) și ~9 câmpuri, deci 560 000 de piese fac ~3,4 milioane de noduri și ~5 milioane de câmpuri, sub plafoane.
+5. Un PNG întrețesut peste plafonul desfăcut spune întâi că e întrețesut, ca înainte.
+
 **Ce rămâne.**
 
 - PNG-ul pe 8 biți, JPEG-ul, WebP-ul, GIF-ul și BMP-ul le decodează browserul întregi înaintea verificării mărimii (1 MB
   care anunță 16 384² devine ~1 GiB), în relief, în trasare și în imaginile de pe foaie, fiecare cu plafonul ei. Citirea
-  mărimii din antet, într-un singur loc, e propusă ca felia 3.By-3.
-- O singură bandă Deflate a unui TIFF se desface oricât, apoi se taie la mărimea cerută (bomba zlib de la PNG, în TIFF).
+  mărimii din antet, într-un singur loc, rămâne o felie nouă, la cuvântul owner-ului.
 - Calculul reliefului la 8192² ține oricum câteva tablouri de 64 de milioane de valori (sursa, netezirea, stratul).
