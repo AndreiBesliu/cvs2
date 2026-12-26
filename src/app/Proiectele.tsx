@@ -28,6 +28,7 @@ import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import { stareInCont, zileRamaseCont } from './proiectContCalcul.ts';
 import { peTelefon } from './pornireTelefon.ts';
+import { refuzProiecte } from './refuzProiecte.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -35,17 +36,17 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
-const cod = (e: unknown): string => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '');
 
-/** Ce spune fereastra la un refuz al contului (ADR 0371 §4): dreptul, plafonul, coșul, legătura; altfel motivul serverului. */
+/** Mărimea unui fișier, în limba omului. */
+const marime = (octeti: number): string => {
+  const numar = new Intl.NumberFormat(limba(), { maximumFractionDigits: 1, useGrouping: false });
+  return octeti < 1024 * 1024 ? `${numar.format(Math.max(0.1, octeti / 1024))} kB` : `${numar.format(octeti / (1024 * 1024))} MB`;
+};
+
+/** Ce spune fereastra la un refuz al contului (ADR 0156): textul codului, în limba omului; altfel motivul erorii de aici. */
 function refuzCont(e: unknown, nume: string): string {
-  const c = cod(e);
-  if (c === 'functions/permission-denied') return t('proiecte.cont.refuz.drept');
-  if (c === 'functions/resource-exhausted') return t('proiecte.cont.refuz.plin', { motiv: motiv(e) });
-  if (c === 'functions/failed-precondition') return t('proiecte.cont.refuz.cos', { nume });
-  if (c === 'functions/unavailable' || c === 'functions/deadline-exceeded' || c === 'cont/indisponibil') return t('proiecte.cont.refuz.retea');
-  if (c === 'cont/altul') return t('proiecte.cont.refuz.altul');
-  return motiv(e);
+  const r = refuzProiecte(e, nume, marime);
+  return r === null ? motiv(e) : t(r.cheie, r.val);
 }
 
 /** Ce spune cartonașul despre fișierul de care e legat proiectul. */
@@ -437,8 +438,6 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
     curata();
     dezleaga(p.id).then(reciteste).then(() => { setStare(t('proiecte.legat.dezlegat', { nume: p.nume, fisier: fisierLegat })); }).catch(nereusit);
   };
-  const numar = new Intl.NumberFormat(limba(), { maximumFractionDigits: 1, useGrouping: false });
-  const marime = (octeti: number): string => (octeti < 1024 * 1024 ? `${numar.format(Math.max(0.1, octeti / 1024))} kB` : `${numar.format(octeti / (1024 * 1024))} MB`);
   /** O copie a proiectului; pentru cel al filei, întâi salvarea lui, ca să fie copiată ultima versiune. */
   const duplicaProiectul = (p: ProiectListat): void => {
     curata();

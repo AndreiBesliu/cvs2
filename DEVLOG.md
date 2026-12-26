@@ -24657,3 +24657,28 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+
+## 2026-12-26 — Felia 3.Bw: proiectele în cont și tichetele (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: felia 7 din auditul din 21.12, „Proiectele în cont și tichetele” (curățarea de noapte
+față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la ADR; refuzurile serverului în limba omului), pe
+`wip/audit-7-cont`, cu proba întâi.
+
+**Started:** 26.12, 09:25 UTC.
+
+**Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
+(funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
+
+## 2026-12-26 — Verificarea roadmap-ului și a cozii owner-ului (agent, pe `wip/roadmap-la-zi`) (Model: Claude Sonnet 5.6)
+
+**Prompt:** cererea owner-ului din sesiunea principală: „Ah, si, sa verifici ce mai este de actualitate pentru testele din
+roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
+**Started:** 26.12 (vezi git). **Completed:** 26.12.
+
+- Coada din fișa etapei 3 (94 de rânduri, acum 102): termene și canale moarte aduse la zi, întrebarea răspunsă din „Modelul”,
+  rânduri noi (probele pe mașină, plăcile 4, 10, 11, 17, cheile Stripe, piesele Easy 3Draw pe K1C, întrebările deschise,
+  GDPR), testul owner-ului din 26.12 (un pătrat pe USB) trecut doar cât a spus el. Feliile 3.Bc și 3.Bj, lipsă din jurnal.
+- Pragul: relief 2, suprafața și volumul, coliziunea, feliile, cotele, trasarea, Clasicul, senderul, aduse la zi.
+- ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
+- Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
+  emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.

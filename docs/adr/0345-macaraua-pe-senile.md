@@ -1,6 +1,6 @@
 # ADR 0345: Macaraua pe șenile și scobiturile pinionului ca prinderi
 
-**Starea:** propus pe 08.12.2026 de linia atelierului, la cuvântul owner-ului „continua cu felia urmatoare din nota liniei”.
+**Starea:** acceptat pe 12.12.2026 de owner (mai jos); propus pe 08.12.2026 de linia atelierului, la cuvântul owner-ului „continua cu felia urmatoare din nota liniei”.
 Nota avea deschisă, din ADR 0284 (3.Ci, 3.Cz), „macaraua pe șenile”, prima dintre ce rămăsese. Linia merge înainte cu
 recomandările de mai jos, până la cuvântul owner-ului (regula din 27.11: o alegere a owner-ului se pune grupat, cu
 recomandarea în față, iar linia merge înainte cu recomandarea). Feliile 3.Ya și 3.Yb ale liniei atelierului (ramura
