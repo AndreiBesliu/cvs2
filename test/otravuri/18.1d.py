@@ -103,7 +103,7 @@ o('R01', RO, "['finisare', 'relief3d', 'relief3d-decupat'] : [];", "['finisare',
 o('R03', RO, "  if (vf?.planZero !== undefined) valori['planZero'] = vf.planZero;\n", '', 'rol', 'planul zero al degroșării nu urmează finisarea')
 o('R04', RO, '  const luate = [...sculeProiect(doc, new Set([p.id])), fin.scula];', '  const luate = [...sculeProiect(doc, new Set([p.id]))];', 'rol',
   'freza plată ia numărul bilei finisării')
-o('R05', RP, "    if (baza === 'relief3d') return { ok: false, motiv: 'invalid' };\n", '', 'rol', 'rolul personalizat din „Relief 3D” refuzat cu alt motiv')
+o('R05', RP, "    if (baza === 'relief3d' || baza === 'relief3d-decupat') return { ok: false, motiv: 'invalid' };\n", '', 'rol', 'rolul personalizat din „Relief 3D” refuzat cu alt motiv')
 o('R06', FN, "    if (x === null) delete d[k];\n    else d[k] = x;", '    d[k] = x;', 'rol', '`null` nu scoate câmpul degroșării')
 o('R07', RO, "  const finPiesei = rol === 'finisare' ? p.operatii.find((o) => o.tip === 'finisare') : undefined;", '  const finPiesei = undefined;', 'rol',
   'înapoi la finisare, finisarea își pierde valorile și id-ul')

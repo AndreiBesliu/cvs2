@@ -94,6 +94,10 @@ o('D25', R, '    urechi: veche ? veche.urechi : structuredClone(URECHI_DECUPARE)
 o('D26', R, "  const veche = p.operatii.find((o) => o.tip === 'profil' && o.latura === 'exterior');", '  const veche = undefined as any;', 'r',
   'rolul dat din nou șterge valorile decupării de dinainte (adâncimea, urechile, rampa)')
 
+o('D30', 'src/model/rolPersonal.ts', "    if (baza === 'relief3d' || baza === 'relief3d-decupat') return { ok: false, motiv: 'invalid' };",
+  "    if (baza === 'relief3d') return { ok: false, motiv: 'invalid' };", 'r',
+  '„Relief 3D decupat” salvat ca rol personalizat: trei operații cu freze și valori diferite strânse într-una')
+
 # Fișa exportului.
 o('D27', G, "    if (f.decupare3d === true) return [...comune, 'rampa', 'intrari', 'urechi'];\n", '', 'e',
   'fișa decupării arată degajările, pe care lucrarea le refuză')
