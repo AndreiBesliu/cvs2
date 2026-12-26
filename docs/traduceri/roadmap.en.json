@@ -2201,6 +2201,10 @@
       "ro": "Primirea lucrărilor de la alte aplicații",
       "en": "Receiving jobs from other apps"
     },
+    "3546c5ff594b8013": {
+      "ro": "Reparațiile recenziei lui 21.E↑",
+      "en": "The fixes from the review of 21.E↑"
+    },
     "3547cc84067bda32": {
       "ro": "Încercarea îndreptării scanărilor (25.4↑c, ADR 0271) pe adresa principală de test (<https://cncvectorstudio-test.web.app/>; unită în `main`): din „Importă…”, o scanare strâmbă a ta (un desen tehnic, o pagină cu text sau un desen cu linii, pus oblic pe geamul scanerului; PNG, JPEG, TIFF sau PDF scanat): raportul propune „Îndreaptă scanarea”; bifată, imaginea se rotește înapoi, iar „Unghiul (°)” arată unghiul găsit (scrie altul, dacă vrei). Spune unde unghiul iese greșit sau unde nu-l găsește (ADR 0271, „Se redeschide dacă”): o margine întunecată a scanerului, un desen fără linii drepte; scanarea trimisă intră în probe",
       "en": "Trying the scan straightening (25.4↑c, ADR 0271) on the main test address (<https://cncvectorstudio-test.web.app/>; merged into `main`): from “Import…”, a crooked scan of yours (a technical drawing, a page of text or a line drawing, laid askew on the scanner glass; PNG, JPEG, TIFF or a scanned PDF): the report suggests “Straighten the scan”; ticked, the image is turned back, and “Angle (°)” shows the angle found (type another one, if you want). Tell me where the angle comes out wrong or where it is not found (ADR 0271, “Reopened if”): a dark scanner edge, a drawing without straight lines; the scan you send goes into the tests"
@@ -8924,6 +8928,10 @@
     "e2fd8b4926f3d51b": {
       "ro": "Extensia și programul verificat de om",
       "en": "The extension and the program the operator checked"
+    },
+    "e3062815a014c808": {
+      "ro": "**Reparațiile recenziei lui 21.E↑** (pe `880fc1db3`; ADR 0380, „Implementarea 21.E↑-2”; §2 precizat, cu recomandarea aplicată, cum a hotărât owner-ul pentru liniile 3D). **Două șine:** intervalul de celule al unui patrulater are o marjă relativă la coordonată (1e-9 · (1 + modulul coordonatei în celule)), deci celula cu centrul pe secțiunea dintre două patrulatere vecine, pe o șină sau pe o secțiune de capăt nu mai scapă (găurile izolate și celulele goale de lângă secțiunea de lungime 0 a șinelor care se încrucișează sau se ating). **Extrudarea:** stratul e unirea benzilor părților căii (laturile, vârfurile, capetele), iar dintre părțile care acoperă celula câștigă cea mai apropiată: un capăt drept nu mai lasă groapa în banda altei laturi; oracolul, scris din nou din ADR, cu limita colțului și cu capetele la ambele feluri de colțuri. Probele întâi, roșii pe codul de dinainte (`relief.vectori.goluri.test.ts`): cazul recenziei, 600 de perechi de șine cu coordonate rotunde, coordonate de 2 000 mm, șinele încrucișate și atinse, o șină pe centrele unui rând; groapa pe hârtie, cu toate felurile; trasee la întâmplare cu un profil de 8 mm, față de oracol. Pornirea neschimbată; documentul rămâne v47.",
+      "en": "**The fixes from the review of 21.E↑** (on `880fc1db3`; ADR 0380, “Implementation 21.E↑-2”; §2 clarified, with the recommendation applied, as the owner decided for the 3D lines). **Two rails:** a quadrilateral’s cell range has a margin relative to the coordinate (1e-9 · (1 + the coordinate’s magnitude in cells)), so a cell centred on the section between two neighbouring quadrilaterals, on a rail or on an end section no longer slips through (the isolated holes and the empty cells next to the zero-length section of rails that cross or touch). **Extrusion:** the layer is the union of the bands of the path’s parts (the sides, the vertices, the ends), and among the parts that cover a cell the nearest wins: a square end no longer leaves a pit in another side’s band; the oracle, rewritten from the ADR, with the corner limit and with the ends for both kinds of corners. Tests first, red on the code before (`relief.vectori.goluri.test.ts`): the review’s case, 600 pairs of rails with round coordinates, coordinates of 2,000 mm, crossing and touching rails, a rail on the centres of a row; the pit on paper, with every kind; random paths with an 8 mm profile, against the oracle. Startup unchanged; the document stays v47."
     },
     "e3092a68fc9456c9": {
       "ro": "Limita de 15° a căutării vecinelor, socotită exact, în verificarea din „Modelul”",

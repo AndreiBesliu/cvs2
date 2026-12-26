@@ -48,25 +48,25 @@ o('E08', V, "  const semn = G.a * G.d - G.b * G.c < 0 ? -1 : 1;\n  return {", " 
   'oglinda nu întoarce bulge-ul: arcele căii pe un relief oglindit se întorc spre partea cealaltă')
 
 # ---- Extrudarea ----
-o('E09', V, "            d = ai > ao ? ai : ao;", "            d = ai < ao ? ai : ao;", 'pur',
-  'colțul ramei cu distanța cea mai mică (greșeala din prima formă a ADR-ului: o fâșie iese din colț)')
-o('E10', V, "          if (o.colturi === 'ascutite' && ix * ox + iy * oy >= -COS_LIMITA) {",
-  "          if (o.colturi === 'ascutite') {", 'pur',
-  'limita colțului uitată: un colț foarte ascuțit iese ca un vârf nesfârșit')
-o('E11', V, "          if (o.capete === 'drepte' && (f.unde === 0 ? fata < 0 : fata > 0)) continue;",
-  "          if (o.capete === 'drepte' && fata < 0) continue;", 'pur',
-  'capătul drept doar la început: dincolo de capătul căii profilul se rotunjește')
-o('E12', V, "      const s = masca ? (masca[k] === 1 ? d : -d) : semn * latura * d;", "      const s = semn * latura * d;", 'pur',
-  'la o cale închisă, semnul vine din sensul desenului, nu din regiune (pătratul orar își pune profilul pe dos)')
-o('E13', V, "      const u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? s : -s;",
-  "      const u = o.asezare === 'mijloc' ? W / 2 + s : o.asezare === 'stanga' ? s : -s;", 'pur',
-  'profilul centrat, oglindit (stânga și dreapta lui inversate față de cale)')
-o('E14', V, "      const u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? s : -s;",
-  "      const u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? -s : s;", 'pur',
-  'stânga și dreapta căii inversate')
-o('E15', V, "  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = oglinda ? -1 : 1, nl = ls.length;",
-  "  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = 1, nl = ls.length;", 'pur',
-  'oglinda nu întoarce stânga căii deschise: pe un relief oglindit profilul trece pe partea cealaltă')
+o('E09', V, "{ const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; parte(ai > ao ? ai : ao, latura); }",
+  "{ const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; parte(ai < ao ? ai : ao, latura); }", 'pur',
+  'colțul ramei cu distanța cea mai mică (greșeala din prima formă a ADR-ului: o fâșie iese din colț). Mutată în 21.E↑-2')
+o('E10', V, "    return ix * ox + iy * oy >= -COS_LIMITA;", "    return true;", 'pur',
+  'limita colțului uitată: un colț foarte ascuțit iese ca un vârf nesfârșit. Mutată în 21.E↑-2')
+o('E11', V, "          } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex >= 0 ? 1 : -1);",
+  "          } else parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex >= 0 ? 1 : -1);", 'pur',
+  'capătul drept doar la început: dincolo de capătul căii profilul se rotunjește. Mutată în 21.E↑-2')
+o('E12', V, "          const sd = masca ? (inauntru ? d : -d) : semn * latura * d;", "          const sd = semn * latura * d;", 'pur',
+  'la o cale închisă, semnul vine din sensul desenului, nu din regiune (pătratul orar își pune profilul pe dos). Mutată în 21.E↑-2')
+o('E13', V, "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd)",
+  "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 + sd : o.asezare === 'stanga' ? sd : -sd)", 'pur',
+  'profilul centrat, oglindit (stânga și dreapta lui inversate față de cale). Mutată în 21.E↑-2')
+o('E14', V, "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd)",
+  "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? -sd : sd)", 'pur',
+  'stânga și dreapta căii inversate. Mutată în 21.E↑-2')
+o('E15', V, "  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = oglinda ? -1 : 1;",
+  "  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = 1;", 'pur',
+  'oglinda nu întoarce stânga căii deschise: pe un relief oglindit profilul trece pe partea cealaltă. Mutată în 21.E↑-2')
 o('E16', V, "  const z = o.start + o.scara * h, lim = o.limita ?? Infinity;", "  const z = o.start + h, lim = o.limita ?? Infinity;", 'pur',
   'scara înălțimii uitată')
 

@@ -24678,3 +24678,18 @@ ignorată, șinele care nu ajung la calcul), prinse de proba nouă din browser a
 prinse, martorul scăpat și E06 echivalentă. Despre E06: baza profilului e minimul tuturor bucăților și al vârfurilor, deci înălțimea
 citită e cel puțin 0 până la rotunjirea dublelor (~1e-15 mm), sub cuantizarea dalelor (~4,6e-5 mm la 3 mm de relief). Mărimea, din rapidul pe `463cad3b2` față de `main` `7f2d8d7d5`: totalul
 1 250,3 → 1 257,5 / 1 400 kB (+7,2), pornirea neschimbată (117,3 kB; cu ușa și cu Atelierul 124,6 / 125).
+
+## 2026-12-26 — Felia 21.E↑-2: reparațiile recenziei lui 21.E↑ (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „21.E↑-2: recenzia lui 21.E↑ (pe 880fc1db3) a găsit două lucruri importante, reproduse;
+repară-le în worktree-ul tău, pe aceeași ramură, apoi raportează un commit cu rapidul și completul verzi.” (celulele goale izolate
+în „Două șine”; groapa în spatele unui capăt drept, cu decizia: capătul drept golește o celulă doar când nicio altă parte a căii
+n-o acoperă, la fel cu colțurile rotunjite, precizată în ADR 0380 §2; plus mărunțișurile: oracolul „în colț” cu limita, capetele
+la „în colț”, șinele care se ating).
+
+**Started:** 26.12, 18:45 UTC.
+
+**Completed:** 26.12. Două șine: marja relativă a intervalului de celule (fără găuri: 0 din 600 de perechi, și la 2 000 mm);
+extrudarea ca unire a părților căii, cu „cea mai apropiată dintre părțile care acoperă celula”; oracolul la aceeași regulă, cu
+limita colțului; ADR 0380 §2 și §5 precizate. Otrăvurile: `test/otravuri/21.E-2.py`, iar E09–E15 din `21.E.py`, mutate pe codul
+nou.

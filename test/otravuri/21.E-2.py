@@ -1,0 +1,52 @@
+# Lista de otrăvuri a feliei 21.E↑-2 (după recenzia lui 21.E↑; ADR 0380 §2, precizarea din 26.12, și §5, marginile), 26.12.2026,
+# alese de autor: extrudarea ca unire a părților căii, cu „cea mai apropiată dintre părțile care acoperă celula”
+# (`src/relief/vectori.ts`), și marja intervalului de celule al patrulaterelor celor două șine (`src/relief/sine.ts`). Prinse de
+# `relief.vectori.goluri.test.ts` (pe hârtie, golurile, trasee la întâmplare cu un profil de 8 mm față de oracol) și de
+# `relief.vectori.test.ts` (pe hârtie și matricea față de oracol). Plus un martor. Se rulează cu `scripts/otravuri.py`
+# (docs/otravuri.md), dintr-o clonă, după commit. Otrăvurile vechi ale extrudării (21.E.py, E09–E15) sunt mutate pe codul nou.
+# o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
+O = []
+
+
+def o(id, fis, vechi, nou, set, ce):
+    O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
+
+
+V = 'src/relief/vectori.ts'
+S = 'src/relief/sine.ts'
+
+o('F00', V, "        // O parte la distanța d, de partea `latura` (+1 la stânga căii): o ia dacă acoperă celula și e mai aproape.",
+  "        // O parte la distanța d, de partea `latura` (+1 la stânga căii): o ia dacă acoperă celula și e mai aproape. ", 'pur',
+  'martorul: un spațiu într-un comentariu (trebuie să scape)')
+
+# ---- Extrudarea: părțile ----
+o('F01', V, "          if (h === h) { dMin = d; hMin = h; }", "          dMin = d; hMin = h;", 'pur',
+  'câștigă cea mai apropiată parte, chiar dacă nu acoperă celula: groapa din spatele capătului drept, înapoi')
+o('F02', V, "              if (ex * ix + ey * iy >= 0 && ex * ox + ey * oy <= 0) {", "              if (true) {", 'pur',
+  'colțul ramei în tot planul, nu doar în unghiul din afară')
+o('F03', V, "            if (t >= 0 && t <= 1) { const cr = l.tx * (y - l.ay) - l.ty * (x - l.ax);", "            if (t >= 0) { const cr = l.tx * (y - l.ay) - l.ty * (x - l.ax);", 'pur',
+  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment)')
+o('F04', V, "            else if (peArc(l, vx, vy)) parte(", "            else parte(", 'pur',
+  'banda arcului pe tot cercul, nu doar pe arc')
+o('F05', V, "    const prag = raza + h + 1e-9 * (1 + raza + h);", "    const prag = raza;", 'pur',
+  'arborele scapă laturile care ajung doar la colțurile blocului')
+o('F06', V, "          if (inchisa || li < nl - 1) {", "          if (li < nl - 1) {", 'pur',
+  'vârful dintre ultima și prima latură a unei căi închise uitat')
+o('F07', V, "            parte(Math.sqrt(fx * fx + fy * fy), sx * fy - sy * fx >= 0 ? 1 : -1);", "            parte(Math.sqrt(fx * fx + fy * fy), sx * fy - sy * fx >= 0 ? -1 : 1);", 'pur',
+  'partea capătului de început rotunjit, întoarsă')
+o('F08', V, "    if (!inColt) return false;", "    if (false) return false;", 'pur',
+  '„rotunjite” se îmbină și ele în colț (sub limită)')
+
+# ---- Două șine: marja ----
+o('F09', S, "const deLa = (z: number): number => Math.ceil(z - MARJA * (1 + Math.abs(z)));", "const deLa = (z: number): number => Math.ceil(z);", 'pur',
+  'fără marjă la începutul intervalului: celula de pe secțiunea comună scapă din amândouă patrulaterele')
+o('F10', S, "const panaLa = (z: number): number => Math.floor(z + MARJA * (1 + Math.abs(z)));", "const panaLa = (z: number): number => Math.floor(z);", 'pur',
+  'fără marjă la capătul intervalului: rândul de pe o șină orizontală iese')
+o('F11', S, "      const ey = MARJA * (1 + Math.abs(y / c)) * c;", "      const ey = 0;", 'pur',
+  'fără marjă pe Y la tăieturile laturilor: rândul cu centrul cu un ulp deasupra șinei nu atinge latura')
+
+
+# ---- Seturile ----
+SETURI = {
+    'pur': ['test/unit/relief.vectori.goluri.test.ts', 'test/unit/relief.vectori.test.ts'],
+}

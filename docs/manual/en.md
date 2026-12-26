@@ -1386,7 +1386,9 @@ profile that turns back in X is refused, with the reason. **Kind:**
   inside) or on one side, **Left of the path** / **Right of the path** (on a closed path, **Inside** / **Outside**), with the
   left end of the profile on the path. **Path corners:** **Mitred (like a frame)**, joined on the bisector (a corner sharper than
   about 11° is rounded), or **Rounded**. **Path ends** (on an open path): **Square** or **Rounded**. A semicircle along a line
-  gives a lying cylinder; along a circle, the top half of a torus; a moulding profile along a rectangle, a frame.
+  gives a lying cylinder; along a circle, the top half of a torus; a moulding profile along a rectangle, a frame. Where the
+  path comes close to itself, each spot takes the profile from the nearest part of the path that reaches it: a square end
+  does not cut into the profile of another side.
 - **Spin:** the profile turned around a vertical axis through the left end of its base: a line from (0, H) to (R, 0) gives a
   cone, a quarter circle a dome. **All 360°**, or, unticked, **From angle** / **To angle** (in degrees, from the sheet's X,
   anticlockwise): only that sector.

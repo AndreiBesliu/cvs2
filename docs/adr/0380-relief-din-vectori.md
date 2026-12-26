@@ -52,6 +52,23 @@ ei); la o cale închisă, pozitivă înăuntru (regiunea par-impar a căii, ca l
 Unde două părți ale căii vin mai aproape decât lățimea, câștigă partea cea mai apropiată (pentru un profil mai înalt la mijloc,
 e chiar unirea celor două).
 
+**Precizarea din 26.12 (21.E↑-2, după recenzie): părțile căii și cine câștigă.** Stratul e unirea benzilor părților căii, fiecare
+cu domeniul și distanța ei:
+- **latura** (o linie sau un arc): punctele al căror picior pe ea cade între capete (perpendiculara pe linie, raza pe arc); distanța
+  la latură;
+- **vârful dintre două laturi:** „în colț” (sub limita colțului), unghiul din afară, dincolo de capătul laturii care intră și
+  înaintea începutului celei care iese, cu distanța max(|t_in × (p − V)|, |t_out × (p − V)|); „rotunjit” sau peste limită, tot
+  planul, cu distanța |p − V|;
+- **capătul unei căi deschise:** „rotunjit”, tot planul, cu distanța la capăt; „drept”, nimic.
+
+O parte **acoperă** o celulă când celula e în domeniul ei și profilul ajunge acolo (u în [0, W], cu u din distanța și partea
+ei). **Dintre părțile care acoperă celula, câștigă cea mai apropiată; niciuna: gol.** Așa, un capăt drept nu golește o celulă pe
+care o acoperă altă parte a căii (prima formă golea tot ce era mai aproape de capăt decât de restul căii: o groapă în banda
+laturii de lângă capăt), iar o parte apropiată, de partea pe care profilul nu ajunge (la o așezare pe o parte), nu golește ce
+acoperă o parte mai depărtată. Partea: la latură, după produsul vectorial cu tangenta; la vârf, după suma celor două; la capăt,
+după tangenta lui; la o cale închisă, regiunea par-impar. La egalitate, prima parte, în ordinea laturilor (latura, vârful de la
+capătul ei, apoi capătul de început).
+
 **Așezarea profilului față de cale:**
 - **centrat** (implicit): mijlocul profilului pe cale, u = W/2 − s; privind în sensul căii, profilul se vede ca pe foaie (la o
   cale închisă, jumătatea din stânga a profilului înăuntru);
@@ -99,6 +116,8 @@ secțiunea la t e segmentul dintre cele două puncte: profilul se întinde pe lu
 - **Înălțimea:** scalată odată cu lățimea locală (implicit, ca forma să-și păstreze proporțiile: h · L(t) / W), ori păstrată.
 - **Sensul:** a doua șină se întoarce singură când e desenată în sens opus (capetele ei mai aproape de capetele opuse ale
   primei), deci nu contează în ce sens a fost trasă.
+- **Marginile:** banda e închisă: o celulă cu centrul chiar pe o șină, pe prima sau pe ultima secțiune ori pe secțiunea dintre
+  două patrulatere vecine e plină (21.E↑-2).
 - Unde secțiunile se suprapun (șine care se încrucișează), câștigă cea mai înaltă.
 
 ### 6. Ce ține stratul
@@ -215,3 +234,22 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
   scalată pe hârtie).
 - **Mărimea** (pe toată felia, din CI): totalul 1 250,3 → 1 257,5 / 1 400 kB (+7,2); pornirea neschimbată (117,3 kB; cu ușa și
   cu Atelierul 124,6 / 125).
+
+## Implementarea 21.E↑-2 (după recenzia lui 21.E↑)
+
+Recenzia (pe `880fc1db3`) a găsit două lucruri importante, reproduse, și trei mărunțișuri:
+- **Celule goale izolate în „Două șine”:** două patrulatere vecine își socotesc secțiunea comună din capete opuse, cu rotunjiri
+  diferite; o celulă cu centrul chiar pe ea scăpa din amândouă (pe 599 de perechi cu coordonate rotunde, 5 găuri). La fel o
+  celulă chiar pe o șină sau pe prima ori pe ultima secțiune (un rând întreg, pe o șină orizontală, când 1,9 / 0,2 − 0,5 iese
+  8,999999999999998), și cele 8–9 celule de lângă secțiunea de lungime 0 a două șine care se încrucișează sau se ating. Acum
+  intervalul de celule al unui patrulater (pe rânduri, pe coloane și tăieturile laturilor pe Y) are o marjă de 1e-9 · (1 + |z|)
+  celule, z fiind coordonata în celule: cu mult peste rotunjirea dublelor (2⁻⁵² · |z|; la 2 000 mm cu celula de 0,1 mm, z = 20 000,
+  rotunjirea ~4e-12), cu mult sub o celulă. O marjă fixă de 1e-9 ar fi ajuns până pe la un milion de celule; relativă, ajunge
+  oricând. Marja doar lărgește intervalul: celula o primește sau o refuză tot inversa hărții biliniare, după (t, w).
+- **Groapa în spatele unui capăt drept**, cu setările implicite (calea care pornește în banda altei laturi a ei): extrudarea
+  e acum unirea părților căii, cu „cea mai apropiată dintre părțile care acoperă celula” (precizarea din §2). Oracolul spune
+  aceeași regulă, scrisă din nou din ADR (forța brută peste părți, cu limita colțului), deci și combinația „în colț” cu capete
+  rotunjite e acum comparată cu el.
+- **Oracolul „în colț”** folosea altă regulă (banda cea mai mică dintre bisectoare, fără limita colțului) decât implementarea;
+  se potriveau doar pe laturi lungi și profile înguste. Acum, pe trasee la întâmplare cu un profil de 8 mm, cu toate felurile
+  de colțuri, capete și așezări, nicio celulă nu diferă.
