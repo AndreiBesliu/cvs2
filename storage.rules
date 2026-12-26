@@ -6,8 +6,8 @@ rules_version = '2';
 // permită, refuzul nu e umbrit de nimic (regulile se combină cu SAU).
 //
 // Singurele fișiere de acum sunt proiectele atașate raportărilor (`tichete/{id}/proiect.json.gz`). Le scrie callable-ul
-// `tichete`, odată cu tichetul, și le dă înapoi, prin el, doar cui poate citi tichetul (autorul, `tichete.citeste`,
-// `tichete.raspunde`, owner-ul); le șterge jobul `pastrareTichete`. Serverul trece prin Admin SDK, pe lângă reguli.
+// `tichete`, odată cu tichetul, și le dă înapoi, prin el, doar autorului, `tichete.citeste`,
+// `tichete.raspunde` și owner-ului; le șterge jobul `pastrareTichete`. Serverul trece prin Admin SDK, pe lângă reguli.
 //
 // De ce nu o regulă de citire pentru cine poate citi tichetul: ar cere documentele lui din Firestore (cel mult două pe
 // cerere), un rol IAM pe care publicarea din workflow nu-l poate acorda (firebase-tools îl cere doar interactiv) și CORS pe

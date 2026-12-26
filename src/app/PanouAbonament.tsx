@@ -14,6 +14,7 @@ import { t } from '../i18n/t.ts';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { abonamentPlatit, dreptInUrma, alegerea, liniaPlanului, pretText, type Intoarcere } from './abonamentPanou.ts';
+import { refuzAbonament } from './refuzAbonament.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import './abonament.css';
@@ -24,7 +25,11 @@ mesaje.catch(() => undefined);
 
 type Citire = { readonly fel: 'se-incarca' } | { readonly fel: 'offline' } | { readonly fel: 'eroare'; readonly motiv: string } | { readonly fel: 'gata'; readonly r: RaspunsCatalogCont };
 
-const motivDin = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+/** Motivul, în limba omului: refuzul serverului după codul lui (ADR 0156); altfel mesajul erorii de aici. */
+const motivDin = (e: unknown): string => {
+  const r = refuzAbonament(e);
+  return r === null ? (e instanceof Error ? e.message : String(e)) : t(r.cheie);
+};
 
 /** De câte ori se recitește catalogul după `?abonament=platit`, la `PAUZA_PLATA_MS`, până ajunge abonamentul în cont. */
 const INCERCARI_PLATA = 10;

@@ -280,22 +280,24 @@ test('sugestiile și contoarele lor zilnice: nimeni nu le scrie din client, nici
   }
 });
 
-test('tichetele: cei cu tichete.citeste sau tichete.raspunde și owner-ul le citesc și le listează pe toate; autorul, doar pe ale lui', async () => {
+// Editorul nu citește Firestore (ADR 0116, 15.B↑a): autorul își vede raportările prin callable (`mele`), care nu spune cine a
+// răspuns. O citire directă a documentului i-ar fi arătat uid-ul și adresa celui din echipă (felia 3.Bw-3).
+test('tichetele: cei cu tichete.citeste sau tichete.raspunde și owner-ul le citesc și le listează pe toate; autorul, nu', async () => {
   for (const uid of ['tcit', 'trasp', 'own', 'tot']) {
     await assertSucceeds(getDoc(doc(ca(uid), 'tichete/t1')));
     await assertSucceeds(getDoc(doc(ca(uid), 'tichete/t3')));
     assert.equal((await assertSucceeds(getDocs(collection(ca(uid), 'tichete')))).size, 3, uid);
   }
-  // Clientul (fără document de personal) își citește tichetul și lista filtrată pe el; nimic altceva.
-  await assertSucceeds(getDoc(doc(ca('om'), 'tichete/t1')));
-  assert.equal((await assertSucceeds(getDocs(query(collection(ca('om'), 'tichete'), where('autor', '==', 'om'))))).size, 1);
+  // Clientul (fără document de personal) nu citește nici tichetul lui, nici lista filtrată pe el.
+  await assertFails(getDoc(doc(ca('om'), 'tichete/t1')));
+  await assertFails(getDocs(query(collection(ca('om'), 'tichete'), where('autor', '==', 'om'))));
   await assertFails(getDoc(doc(ca('om'), 'tichete/t2')));
   await assertFails(getDoc(doc(ca('om'), 'tichete/t3')));
   await assertFails(getDocs(collection(ca('om'), 'tichete')));
   await assertFails(getDocs(query(collection(ca('om'), 'tichete'), where('autor', '==', 'om2'))));
   await assertFails(getDocs(query(collection(ca('om'), 'tichete'), where('stare', '==', 'nou'))));
   // Fără cont, personalul fără drept pe tichete (chiar cu drept pe sugestii sau pe conturi), rolurile goale sau stricate: nu.
-  for (const uid of [...FARA_NIMIC.filter((u) => u !== 'om'), 'sup', 'aud', 'scr', 'cit', 'ccit', 'cadm']) {
+  for (const uid of [...FARA_NIMIC, 'sup', 'aud', 'scr', 'cit', 'ccit', 'cadm']) {
     await assertFails(getDoc(doc(ca(uid), 'tichete/t2')));
     await assertFails(getDocs(collection(ca(uid), 'tichete')));
   }
@@ -303,10 +305,10 @@ test('tichetele: cei cu tichete.citeste sau tichete.raspunde și owner-ul le cit
 
 test('poza unui tichet: o citește, câte una, cine poate citi tichetul; nu se listează; nu o scrie nimeni din client', async () => {
   for (const uid of ['tcit', 'trasp', 'own']) await assertSucceeds(getDoc(doc(ca(uid), 'tichete/t2/poze/plansa')));
-  await assertSucceeds(getDoc(doc(ca('om'), 'tichete/t1/poze/plansa')));
+  await assertFails(getDoc(doc(ca('om'), 'tichete/t1/poze/plansa')));
   await assertFails(getDoc(doc(ca('om'), 'tichete/t2/poze/plansa')));
   await assertFails(getDoc(doc(ca('om'), 'tichete/t3/poze/plansa')));
-  for (const uid of [...FARA_NIMIC.filter((u) => u !== 'om'), 'sup', 'scr', 'cit']) await assertFails(getDoc(doc(ca(uid), 'tichete/t2/poze/plansa')));
+  for (const uid of [...FARA_NIMIC, 'sup', 'scr', 'cit']) await assertFails(getDoc(doc(ca(uid), 'tichete/t2/poze/plansa')));
   for (const uid of ['tcit', 'own', 'om']) await assertFails(getDocs(collection(ca(uid), 'tichete/t1/poze')));
   for (const uid of [null, 'om', 'trasp', 'own']) {
     await assertFails(setDoc(doc(ca(uid), 'tichete/t1/poze/plansa'), { tip: 'image/png', marime: 1 }));
