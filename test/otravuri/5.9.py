@@ -82,8 +82,9 @@ o('E06', DE, '    setRiscuriVazute(null);\n    setOrdineMea(muta(ordineMea, de, 
 # 3.Bs (23.12): mutată pe codul de azi (9d9b67733 și următoarele: plăcuțele, coliziunile și turația s-au adăugat în condiția
 # butonului, iar `data-buton` a trecut pe rândul următor); tot doar condiția `disabled`, garda din clic rămâne.
 # 28.9↑g (26.12): mutată pe codul de azi (condiția bifei e `riscOprit`).
-o('E07', DE, ' || riscOprit || placuteOprite || turatieOprita}\n            data-buton="exporta"',
-  ' || placuteOprite || turatieOprita}\n            data-buton="exporta"', 'e2e', 'Exportă nu cere bifa riscului')
+# 28.9↑g-2 (26.12): mutată din nou pe codul de azi (Exportă e oprit și cât se calculează, și pe o foaie activă goală).
+o('E07', DE, ' || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton="exporta"',
+  ' || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton="exporta"', 'e2e', 'Exportă nu cere bifa riscului')
 o('E08', DE, "latura: profil ? p.latura : 'interior'", 'latura: p.latura', 'e2e', 'V-carve-ul pe un rând de exterior rămâne exterior')
 o('E09', DE, 'mutaRand(ordine.indexOf(tras), loc); setTras(null);', 'setTras(null);', 'e2e', 'lăsarea rândului tras nu mută nimic')
 # 3.Bs (23.12): mutată pe codul de azi (d1acd1827: cu „Toate foile”, ordinea foii active stă în `ordineFoaie`).

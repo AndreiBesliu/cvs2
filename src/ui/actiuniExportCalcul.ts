@@ -193,8 +193,11 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     }
     facute.push({ k, nume, d, r });
   }
-  const activ = facute.find((x) => doc.foi[x.k]?.id === activa) ?? facute[0];
-  if (!activ) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };
+  // Foaia activă, dacă are ce tăia; altfel (felia 28.9↑g-2, M2) rezumatul și simularea sunt ale primei foi cu ceva de tăiat, dar
+  // nicio foaie nu e „activa”, iar Mașina nu primește nimic: altfel ar încărca programul altei foi decât cea arătată.
+  const activ = facute.find((x) => doc.foi[x.k]?.id === activa);
+  const afisata = activ ?? facute[0];
+  if (!afisata) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };
   // Semnătura unei foi: fișierele ei și ale dopurilor, cu numele și amprenta programului fără comentarii (ce face mașina).
   const fisiereFoii = (r: (typeof facute)[number]['r']): FisierExportat[] => [...r.fisiere, ...r.dopuri.flatMap((d) => d.fisiere)];
   const semnaturi = await Promise.all(facute.map(async ({ r }) => JSON.stringify(await Promise.all(
@@ -245,14 +248,15 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
   };
   const secunde = foi.every((f) => f.secunde !== null) ? foi.reduce((s, f) => s + (f.secunde ?? 0) * (1 + f.identice.length), 0) : null;
-  const { simulare, foaie, rezumat, sender, fisiere } = activ.r;
+  const { simulare, foaie, rezumat, fisiere } = afisata.r;
+  const sender = activ ? activ.r.sender : false;
   const avertismente = (await Promise.all(facute.map(async ({ nume, d, r }) => (await cuDesprinse(d, r.avertismente, r.desprinse)).map((a) => `${nume}: ${a}`)))).flat();
   const undeTine = [...new Set(facute.flatMap(({ d, r }) => operatiiDesprinse(d, r.desprinse)))];
   return {
     ok: true, program: zip, fisiere: [zip], dopuri: [], inceput: inceputuri(aleActivei, p), rezumat, sender,
     // Programul foii active pentru Mașina (felia 28.9↑g, M1): cu numele ei din arhivă („…-foaia-2.nc”, fără „-x<N>”: e foaia de pe
     // masă), ca operatorul să știe ce foaie a încărcat. Octeții, aceiași.
-    ...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {}),
+    ...(sender && activ ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {}),
     avertismente, ...(undeTine.length > 0 ? { undeTine } : {}),
     foi: { arhiva, foi, goale, secunde },
     simulare: (s) => simuleazaExport(simulare, foaie, s),

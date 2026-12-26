@@ -2931,7 +2931,9 @@ tick belongs to the risks you have seen: any move clears it, and so does a new r
 ticked); a change that doesn't touch the risks (the depth) leaves it.
 
 The **Export** button downloads the file and shows how many lines it has and its SHA-256 fingerprint (with it you check that
-exactly this file reaches the machine). If the cutter would leave the sheet, the window says by how much and where, and the
+exactly this file reaches the machine). While the program is being computed, the window says “Computing the program…”,
+**Export** is off, and the previous export's result is no longer shown; a value changed during the computation stops it, and
+the window says “The export stopped at the change; press Export again.”: until then nothing is downloaded. If the cutter would leave the sheet, the window says by how much and where, and the
 export asks you to confirm that nothing is in the way there (clamps, screws); the confirmation is written in the program's
 header. After an export this app's sender sends (the GRBL family), **Open in Machine** closes the window and loads the program
 in [the Machine](#masina), without starting it. With several sheets, the button names the sheet whose program it loads (“Open
@@ -3003,7 +3005,10 @@ straight sides (a circle), the tabs stay evenly spaced. On plaques laid out in r
 face the neighbours' tabs: even where neighbouring cuts merge, the plaques hold on to each other through them. With **Show
 toolpath**, the tabs placed by a rule show on the cutter path as small rings.
 
-**All sheets.** With several [sheets](#foile), the window asks **What to export: The active sheet / All sheets (N)**. **All
+**All sheets.** With several [sheets](#foile), the window asks **What to export: The active sheet / All sheets (N)**. If the
+active sheet has nothing to cut and other sheets do, **Export** in the bar works anyway and opens the window on **All sheets**:
+the window says the active sheet is empty and that the Machine gets no program (**Send to machine** doesn't send another sheet
+either); on **The active sheet**, **Export** is off, with the reason. **All
 sheets** makes one program per sheet, each exactly the one you would export from its sheet alone, and downloads them in a
 `.zip` archive (`cncvs2-stanga-jos-foile.zip`), with the sheet in each file's name (`cncvs2-stanga-jos-foaia-2.nc`); on
 RichAuto, `CNCVS2.ZIP`, with each sheet in its own folder (`F2/CNCVS2.NC`). Identical sheets (the same parts in the same

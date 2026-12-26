@@ -2815,7 +2815,9 @@ orice mutare o șterge, la fel un risc nou (de pildă o latură trecută pe exte
 riscurile (adâncimea) o lasă.
 
 Butonul **Exportă** descarcă fișierul și arată câte linii are și amprenta lui SHA-256 (cu ea verifici că pe mașină ajunge
-exact fișierul ăsta). Dacă freza ar ieși din foaie, fereastra spune cu cât și unde, iar exportul cere confirmarea ta că acolo
+exact fișierul ăsta). Cât se calculează programul, fereastra spune „Se calculează programul…”, **Exportă** e oprit, iar
+rezultatul exportului de dinainte nu mai stă la vedere; o valoare schimbată în timpul calculului îl oprește, iar fereastra spune
+„Exportul s-a oprit la schimbare; apasă din nou Exportă.”: până atunci nu se descarcă nimic. Dacă freza ar ieși din foaie, fereastra spune cu cât și unde, iar exportul cere confirmarea ta că acolo
 nu e nimic în cale (cleme, șuruburi); confirmarea se scrie în antetul programului. După un export pe care îl trimite
 senderul aplicației (familia GRBL), **Deschide în Mașina** închide fereastra și încarcă programul în [Mașina](#masina), fără
 să-l pornească. Cu mai multe foi, butonul spune foaia al cărei program îl încarcă („Deschide în Mașina: Foaia 2”), la fel
@@ -2881,7 +2883,10 @@ Pe un contur fără laturi drepte (un cerc), urechile rămân la distanțe egale
 urechile de la mijlocul laturilor cad față în față cu ale vecinelor: și când tăieturile vecine se unesc, plăcuțele se țin una
 de alta prin ele. Cu **Arată traseul**, urechile puse după regulă apar pe drumul frezei, ca inele mici.
 
-**Toate foile.** Cu mai multe [foi](#foile), fereastra întreabă **Ce exporți: Foaia activă / Toate foile (N)**. **Toate
+**Toate foile.** Cu mai multe [foi](#foile), fereastra întreabă **Ce exporți: Foaia activă / Toate foile (N)**. Dacă foaia
+activă n-are nimic de tăiat, iar alte foi au, **Exportă** din bară merge oricum și deschide fereastra pe **Toate foile**:
+fereastra spune că foaia activă e goală și că Mașina nu primește niciun program (nici **Trimite la mașină** nu trimite altă
+foaie); pe **Foaia activă**, **Exportă** e oprit, cu motivul. **Toate
 foile** face câte un program pe foaie, fiecare exact cel pe care l-ai exporta din foaia lui singură, și le descarcă într-o
 arhivă `.zip` (`cncvs2-stanga-jos-foile.zip`), cu foaia în numele fiecărui fișier (`cncvs2-stanga-jos-foaia-2.nc`); pe
 RichAuto, `CNCVS2.ZIP`, cu fiecare foaie în dosarul ei (`F2/CNCVS2.NC`). Foile identice (aceleași piese în aceleași locuri,

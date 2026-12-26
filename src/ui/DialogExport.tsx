@@ -76,6 +76,11 @@ type Props = {
   readonly onReseteaza: () => void;
   readonly stare: StareExport | null;
   /**
+   * Calculul exportului (felia 28.9↑g-2, R3): `calcul` cât rulează (fereastra o spune, Exportă e oprit), `oprit` după o editare
+   * care l-a oprit (până la Exportă-ul următor); lipsă = nimic de spus.
+   */
+  readonly calcul?: 'calcul' | 'oprit';
+  /**
    * Răspunsul la `$$` lipit de om (ADR 0046 §5, §8): îl ține „Mașina mea” (ADR 0295), ca traseul și exportul să estimeze pe
    * același profil; nu intră în document.
    */
@@ -450,7 +455,7 @@ function textPlanBanca(p: { readonly gauri: number; readonly coborari: number | 
 export function DialogExport(
   {
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
-    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri, masinaInCont = false,
+    onInchide, onReseteaza, stare, calcul, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri, masinaInCont = false,
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
@@ -462,7 +467,10 @@ export function DialogExport(
   const formatVectori: FormatVectori | null = format === 'gcode' ? null : format;
   // „Toate foile” (ADR 0210 §5): un program pe foaie, într-o arhivă; plăcuțele de judecat sunt atunci ale tuturor foilor. Cu ea,
   // rândurile sunt ale tuturor foilor, grupate pe foi (ADR 0291, 7a, felia 28.8↑q); altfel, ale foii active, ca înainte.
-  const [toate, setToate] = useState(false);
+  // Foaia activă fără nimic de tăiat (felia 28.9↑g-2, M2): cu alte foi, fereastra pornește pe „Toate foile”; pe „Foaia activă”,
+  // Exportă e oprit, cu motivul, iar Mașina nu primește programul altei foi.
+  const activaGoala = operatiiFoaie.length === 0 && finisariFoaie.length === 0;
+  const [toate, setToate] = useState(() => activaGoala && toateFoile !== undefined);
   const dateToate = toate && toateFoile ? toateFoile() : null;
   const operatii = dateToate?.operatii ?? operatiiFoaie;
   const finisari = dateToate?.finisari ?? finisariFoaie;
@@ -488,7 +496,7 @@ export function DialogExport(
   const postAles = POSTURI_EXPORT.find((x) => x.id === post);
   // „Trimite la mașină” (felia 28.1↑d) trimite doar ce vorbește senderul (familia GRBL); cu alt controler, butonul e iar
   // „Exportă”, iar nota postului spune de ce programul doar se descarcă.
-  const trimiteAcum = trimite && postAles?.sender !== false;
+  const trimiteAcum = trimite && postAles?.sender !== false && !activaGoala;
   // Un controler care citește doar mm (RichAuto) nu primește inch; alegerea omului rămâne pentru celelalte posturi.
   const unitati: Unitati = postAles?.inch === false ? 'mm' : unitatiCerute;
   // Strategia schimbării sculei (ADR 0084): aleasă de om, dacă postul ales o acceptă; altfel, implicita postului.
@@ -632,17 +640,17 @@ export function DialogExport(
   const cuCelelalte = (alte: readonly OperatieExport[]): readonly OperatieExport[] => [
     ...operatiiFoaie, ...alte.filter(((are) => (o: OperatieExport) => !are.has(o.cheie))(new Set(operatiiFoaie.map((o) => o.cheie)))),
   ];
-  const [param, setParam] = useState<Record<string, Rand>>(() => dinDocument(operatiiFoaie));
+  const [param, setParam] = useState<Record<string, Rand>>(() => dinDocument(toate && toateFoile ? cuCelelalte(toateFoile().operatii) : operatiiFoaie));
   /**
    * Rândurile operațiilor reliefului (felia 18.1↑d-4, ADR 0315), ca text, din valorile documentului; cu „Toate foile”, și ale
    * celorlalte foi (aduse la alegere, ca rândurile celorlalte operații).
    */
   const dinFinisari = (lista: readonly FinisareExport[]): Record<string, RandRelief> => Object.fromEntries(lista.map((f) => [f.cheie, randRelief(f, text)]));
-  const [paramRelief, setParamRelief] = useState<Readonly<Record<string, RandRelief>>>(() => dinFinisari(finisariFoaie));
   /** Finisările reliefului foii active, apoi ale celorlalte foi care nu sunt deja între ele. */
   const cuCeleRelief = (alte: readonly FinisareExport[]): readonly FinisareExport[] => [
     ...finisariFoaie, ...alte.filter(((are) => (f: FinisareExport) => !are.has(f.cheie))(new Set(finisariFoaie.map((f) => f.cheie)))),
   ];
+  const [paramRelief, setParamRelief] = useState<Readonly<Record<string, RandRelief>>>(() => dinFinisari(toate && toateFoile ? cuCeleRelief(toateFoile().finisari) : finisariFoaie));
   // Ordinea tăierii (ADR 0133 §3): null = automată; altfel cheile rândurilor, în ordinea omului, pornită din rangurile
   // documentului. Ordinea automată arătată e cea de la deschidere (o latură sau o freză schimbată o reface la export).
   // Finisările reliefului (ADR 0312 §7) au și ele rândul lor în ordine: fără rang, în față, ca în lucrare.
@@ -1432,6 +1440,10 @@ export function DialogExport(
   // Riscurile văzute, cu ordinea în care stau (R2): bifa e a lor; alte riscuri (sau altă ordine) o cer din nou.
   const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;
   const riscOprit = cheieRiscuri !== null && riscuriVazute !== cheieRiscuri;
+  // Cât se calculează programul (R3), Exportă și „Ocolește” sunt oprite: un al doilea clic nu mai pornește alt calcul.
+  const seCalculeaza = calcul === 'calcul';
+  // „Foaia activă” fără nimic de tăiat (M2): Exportă e oprit, cu motivul (alege „Toate foile”).
+  const foaieGoala = activaGoala && !dateToate;
   /**
    * Ordinea omului cu rândul de pe locul `de` mutat pe `la`; rezultatul vechi și bifa riscului nu mai sunt ale ei. Cu „Toate
    * foile”, doar în foaia rândului: un program nu-și taie rândurile altei foi.
@@ -2500,7 +2512,12 @@ export function DialogExport(
                 )}
                 {stare?.ok && (
                   <div className="dx-rez" data-rezultat="simulare">
-                    {stare.foi && foaie !== undefined && <p className="nota" data-nota="simulare-foaie">{t('export.foi.simulare', { foaie })}</p>}
+                    {stare.foi && foaie !== undefined && (
+                      <p className="nota" data-nota="simulare-foaie">
+                        {/* Foaia activă goală (M2): simularea e a primei foi cu ceva de tăiat, prima din rezultatul pe foi. */}
+                        {activaGoala ? t('export.foi.simulare.prima', { foaie: stare.foi.foi[0]?.nume ?? '' }) : t('export.foi.simulare', { foaie })}
+                      </p>
+                    )}
                     <PrevizualizareSimulare s={stare.simulare} limba={limba} />
                   </div>
                 )}
@@ -2581,9 +2598,9 @@ export function DialogExport(
             {ocolibile && (
               <div className="butoane">
                 <button type="button" data-buton="ocoleste" title={t('export.coliziune.ocoleste.titlu')}
-                  disabled={!valid || (cere !== undefined && !bifat) || riscOprit || placuteOprite || turatieOprita}
+                  disabled={!valid || (cere !== undefined && !bifat) || riscOprit || placuteOprite || turatieOprita || seCalculeaza}
                   onClick={() => {
-                    if (!valid || riscOprit || placuteOprite || turatieOprita) return;
+                    if (!valid || riscOprit || placuteOprite || turatieOprita || seCalculeaza) return;
                     setOcolireCeruta(coliziuni);
                     onExporta(cerereFereastra({ ocolire: coliziuni }));
                   }}>
@@ -2635,10 +2652,10 @@ export function DialogExport(
             <p role="status" className="nota" data-nota="unde-tine-puse">{t('export.urechi.undeTine.puse', { n: undeTinePuse })}</p>
           )}
         <div className="butoane">
-          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || riscOprit || placuteOprite || turatieOprita}
+          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}
             data-buton="exporta" data-trimite={trimiteAcum || undefined} title={valid ? undefined : motivInvalid}
             onClick={() => {
-              if (!valid || riscOprit || placuteOprite || turatieOprita) return;
+              if (!valid || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala) return;
               onExporta(cerereFereastra({
                 ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
                 // După ocolire (ADR 0395), atingerile 2D rămase se confirmă cu ocolirea tot cerută, pe aceeași listă.
@@ -2650,6 +2667,14 @@ export function DialogExport(
           <button type="button" onClick={onInchide}>{t('export.inchide')}</button>
           {onRaport && <button type="button" data-buton="raport" onClick={() => { onRaport({ origine, z0 }); }}>{t('export.raport.deschide')}</button>}
         </div>
+          {/* Calculul (R3): cât rulează, și după o editare care l-a oprit, ca omul să nu ia fișierul de dinainte drept cel nou. */}
+          {seCalculeaza && <p role="status" className="nota" data-testid="export-calcul">{t('export.calcul')}</p>}
+          {activaGoala && (foi ?? 0) > 1 && (
+            <p role="status" className={foaieGoala ? 'avertisment' : 'nota'} data-testid="export-foaia-goala">
+              {t(foaieGoala ? 'export.foaia-goala.activa' : 'export.foaia-goala.toate', { foaie: foaie ?? t('export.foi.activa') })}
+            </p>
+          )}
+          {calcul === 'oprit' && <p role="status" className="avertisment" data-testid="export-calcul-oprit">{t('export.calcul.oprit')}</p>}
           {stare && !stare.ok && !cere && !coliziuni && ((m) => (
             <div className="dx-invalid">
               <p role="status" className="avertisment" data-testid="export-stare">{t('export.eroare', { motiv: m.text })}</p>

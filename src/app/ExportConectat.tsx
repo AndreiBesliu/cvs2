@@ -93,6 +93,8 @@ type Props = {
   readonly onExporta: (noi: ReadonlyMap<string, Operatie[]>, c: CerereExport) => void;
   readonly onInchide: () => void;
   readonly onReseteaza: () => void;
+  /** Calculul exportului (felia 28.9↑g-2, R3): cât rulează, sau oprit de o editare; lipsă = nimic de spus. */
+  readonly calcul?: 'calcul' | 'oprit';
   /** „Deschide în Mașina” (ADR 0132 §7), dat de aplicație doar după un export pe care senderul îl vorbește. */
   readonly onDeschideInMasina?: () => void;
   /** Deschis din „Trimite la mașină” (ADR 0250, felia 28.1↑d): butonul principal o spune, iar aplicația duce programul în Mașina. */
@@ -388,7 +390,7 @@ function randuriFoii(
 }
 
 export function ExportConectat({
-  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
+  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, calcul, onExporta, onInchide, onReseteaza, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit, onAbonament,
 }: Props) {
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
@@ -656,6 +658,7 @@ export function ExportConectat({
       operatiiLume={exportFoaie.operatiiLume}
       doarCitire={doarCitire}
       stare={stare}
+      {...(calcul ? { calcul } : {})}
       onExporta={exporta}
       onInchide={onInchide}
       onReseteaza={onReseteaza}

@@ -62,9 +62,11 @@ o('K01', EC, '    if (ordinePasi(d, 0).length === 0) {', '    if (false) {', 'fo
   'foaia goală cerută workerului (refuz)')
 o('K02', EC, 'goale.push(nume);', 'void goale;', 'foi', 'foile goale nu se spun')
 o('K03', EC, "'cereConfirmare' in r ?", "'cereConfirmare' in {} ?", 'foi', 'refuzul ieșirii din foaie, fără sfatul exportului singur')
-o('K04', EC, 'const activ = facute.find((x) => doc.foi[x.k]?.id === activa) ?? facute[0];', 'const activ = facute[0];', 'foi',
+# 28.9↑g-2 (26.12): mutată pe codul de azi (foaia activă goală nu mai cade pe prima foaie cu ceva de tăiat, M2).
+o('K04', EC, '  const activ = facute.find((x) => doc.foi[x.k]?.id === activa);', '  const activ = facute[0];', 'foi',
   'Mașina primește prima foaie, nu pe cea activă')
-o('K05', EC, "  if (!activ) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };", "  if (false) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };",
+# 28.9↑g-2 (26.12): mutată pe codul de azi (refuzul ține de foaia arătată, `afisata`, M2).
+o('K05', EC, "  if (!afisata) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };", "  if (false) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };",
   'foi', 'toate foile goale: aruncă în loc de refuz')
 # 3.Bs (23.12): mutată pe codul de azi (17ded08b0: exportul fără text, semnătura pe octeți, `faraComentariiOcteti`).
 o('K06', EC, 'sha256Hex(faraComentariiOcteti(x.octeti))', 'sha256Hex(x.octeti)', 'foi',
@@ -83,7 +85,8 @@ o('K15', EC, 'if (p.toateFoile && toate) return', 'if (toate) return', 'foi', 'd
 o('K16', EC, "const contract = CONTRACTE[p.post ?? 'grbl-11'];", "const contract = CONTRACTE['grbl-11'];", 'foi', 'contractul postului ales ignorat')
 # 3.Bs (23.12): mutată pe codul de azi (bb82eea23: fișierele Mașinii poartă numele ales, `cuBaza`).
 # 28.9↑g (26.12): mutată pe codul de azi (programul pentru Mașina are numele foii din arhivă, M1).
-o('K17', EC, '...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {})', '...({})', 'foi',
+# 28.9↑g-2 (26.12): mutată din nou pe codul de azi (Mașina primește doar programul foii active, nu al alteia, M2).
+o('K17', EC, '...(sender && activ ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {})', '...({})', 'foi',
   'Mașina nu primește programul foii active')
 # Interfața (e2e).
 o('E01', DE, '{(foi ?? 0) > 1 && (', '{(foi ?? 0) > 0 && (', 'e2e', 'alegerea și cu o singură foaie')

@@ -18,19 +18,33 @@ async function exportaDocument(doc: Document, p: ParametriExport, semnal: AbortS
  * O operație a reliefului pe foaie (finisarea, ADR 0312; degroșarea, ADR 0313): e o operație de tăiere, deși nu e o tăietură
  * pe contur. Fără `finisariFoaie` (`model/finisare.ts`), ca verdictul să nu aducă în pornire codul finisării.
  */
-const areFinisare = (doc: Document): boolean => {
+const areFinisare = (doc: Document, k = 0): boolean => {
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
-  return (doc.foi[0]?.instante ?? []).some((i) => piese.get(i.piesa)?.operatii.some((o) => o.tip === 'finisare' || o.tip === 'degrosare') === true);
+  return (doc.foi[k]?.instante ?? []).some((i) => piese.get(i.piesa)?.operatii.some((o) => o.tip === 'finisare' || o.tip === 'degrosare') === true);
 };
 
-/** Ce cere un program: forme pe foaie și măcar o operație (o tăietură sau o finisare); altfel motivul. */
-const deExportat = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' | 'motiv.nicio-operatie' => (
-  elementeFoaie(ctx.document(), 0).length === 0 ? 'motiv.nimic-de-exportat'
-    : taieturiFoaie(ctx.document(), 0).length === 0 && !areFinisare(ctx.document()) ? 'motiv.nicio-operatie' : true);
+/** Foaia `k` a documentului `doc` are ce tăia: forme și măcar o operație (o tăietură sau o finisare). */
+const deTaiat = (doc: Document, k: number): boolean => elementeFoaie(doc, k).length > 0 && (taieturiFoaie(doc, k).length > 0 || areFinisare(doc, k));
 
-/** Ce cere fereastra exportului (ADR 0294): forme pe foaie; vectorii nu cer o operație. */
+/**
+ * Altă foaie a proiectului îndeplinește `cere` (felia 28.9↑g-2, M2): fereastra se deschide și de pe o foaie activă goală, pe
+ * „Toate foile”. Se caută doar când foaia activă nu e de ajuns, deci nu costă nimic în rest.
+ */
+const altaFoaie = (ctx: ContextExport, cere: (doc: Document, k: number) => boolean): boolean => {
+  const toate = ctx.toate?.();
+  return toate !== undefined && toate.foi.length > 1 && toate.foi.some((_, k) => cere(toate, k));
+};
+
+/** Ce cere un program: forme pe foaie și măcar o operație (o tăietură sau o finisare), aici sau pe altă foaie; altfel motivul. */
+const deExportat = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' | 'motiv.nicio-operatie' => {
+  const doc = ctx.document();
+  if (deTaiat(doc, 0) || altaFoaie(ctx, deTaiat)) return true;
+  return elementeFoaie(doc, 0).length === 0 ? 'motiv.nimic-de-exportat' : 'motiv.nicio-operatie';
+};
+
+/** Ce cere fereastra exportului (ADR 0294): forme pe foaie (sau pe altă foaie, pentru „Toate foile”); vectorii nu cer o operație. */
 const deDeschis = (ctx: ContextExport): true | 'motiv.nimic-de-exportat' => (
-  elementeFoaie(ctx.document(), 0).length === 0 ? 'motiv.nimic-de-exportat' : true);
+  elementeFoaie(ctx.document(), 0).length > 0 || altaFoaie(ctx, (d, k) => elementeFoaie(d, k).length > 0) ? true : 'motiv.nimic-de-exportat');
 
 export const ACTIUNI_EXPORT: readonly Actiune<ContextExport>[] = [
   // „Exportă” (ADR 0294): butonul din bară, din paletă și al tastei deschide fereastra exportului, cu formatul ales ultima

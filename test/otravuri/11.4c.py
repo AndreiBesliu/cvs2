@@ -76,8 +76,9 @@ o('E08', EC, "confirmare: iesireTextTinuta() === 'confirmare' }", 'confirmare: f
 # 3.Bs (23.12): mutată pe codul de azi (72988b74b: butonul „Ocolește” are aceeași condiție; 4b2a2df09: `turatieOprita` după
 # `placuteOprite`); ancora e doar a lui Exportă.
 # 28.9↑g (26.12): mutată pe codul de azi (bifa ordinii riscante e `riscOprit`, cheia riscurilor văzute).
-o('E09', DE, "riscOprit || placuteOprite || turatieOprita}\n            data-buton=\"exporta\"",
-  "riscOprit || turatieOprita}\n            data-buton=\"exporta\"", 'e2e',
+# 28.9↑g-2 (26.12): mutată din nou pe codul de azi (Exportă e oprit și cât se calculează, și pe o foaie activă goală).
+o('E09', DE, "riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton=\"exporta\"",
+  "riscOprit || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton=\"exporta\"", 'e2e',
   'butonul Exportă nu așteaptă bifa plăcuțelor')
 o('E10', PP, "{piesa && instanta.texte && textIese(piesa, instanta.texte) && <p", '{false && <p', 'e2e', 'panoul nu spune că textul iese')
 o('E11', ED, "      if (lovita && lovit) {", '      if (false) {', 'e2e', 'clicul pe literele unui text grupat nu-l alege')

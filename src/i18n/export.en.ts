@@ -627,6 +627,11 @@ export const enExport = {
   'export.foi.goale': 'Nothing to cut, not in the archive: {foi}.',
   // The sheets report and the cut list (ADR 0210 §6, slice 11.6↑): the window, the CSV (column headers) and printing.
   'export.raport.deschide': 'Sheets report…',
+  'export.calcul': 'Computing the program…',
+  'export.calcul.oprit': 'The export stopped at the change; press Export again.',
+  'export.foaia-goala.activa': '{foaie} has nothing to cut: choose “All sheets” to export the other sheets.',
+  'export.foaia-goala.toate': '{foaie} has nothing to cut: the archive has the other sheets, and the Machine gets no program.',
+  'export.foi.simulare.prima': 'The simulation is of the first sheet with something to cut: {foaie}.',
   'export.raport.titlu': 'Sheets report and cut list',
   'export.raport.parametri': 'Z0: {z0}; origin at the {colt} corner (the export’s).',
   'export.raport.parametri.centru': 'Z0: {z0}; origin at the sheet centre (the export’s).',

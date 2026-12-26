@@ -591,6 +591,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [dialogExport, setDialogExport] = useState(false);
   const [stareExport, setStareExport] = useState<StareExport | null>(null);
   /**
+   * Calculul exportului, arătat în fereastră (felia 28.9↑g-2, R3): `calcul` cât rulează (Exportă e oprit, rezultatul de dinainte
+   * nu mai stă la vedere); `oprit` după o editare care l-a oprit, până la Exportă-ul următor; null, nimic de spus.
+   */
+  const [calculExport, setCalculExport] = useState<'calcul' | 'oprit' | null>(null);
+  /**
    * Dialogul exportului deschis din „Trimite la mașină” (ADR 0250, felia 28.1↑d): după un export pe care senderul îl vorbește,
    * programul intră în Mașina fără clicul „Deschide în Mașina”. Ref, pentru rezultatul care vine după randare.
    */
@@ -638,6 +643,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     exportCalcul.current?.abort();
     exportCalcul.current = null;
   };
+  /** O editare oprește exportul (R3): dacă un calcul rula, fereastra spune că s-a oprit; altfel rămâne ce spunea. */
+  const anuleazaCalculul = (): void => {
+    const rula = exportInCurs.current;
+    setCalculExport((c) => (rula ? 'oprit' : c === 'calcul' ? null : c));
+  };
   /**
    * „Deschide în Mașina” (ADR 0132 §7) și capătul lui „Trimite la mașină” (felia 28.1↑d): închide exportul, deschide Mașina
    * și îi cere să încarce ultimul export, fără să-l pornească.
@@ -664,6 +674,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     opresteSimularea();
     opresteExportul();
     setStareExport(exportInCurs.current ? { ok: false, motiv: t('export.proiect-schimbat') } : null);
+    setCalculExport(null);
     exportInCurs.current = false;
     setBazaNoua((n) => n + 1);
     const h = istoricNou(d);
@@ -809,6 +820,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       if (cerere !== cerereExport.current) return;
       exportInCurs.current = false;
       exportCalcul.current = null;
+      setCalculExport(null);
       if (r.ok) {
         // Un fișier, sau câte unul pe freză (ADR 0084), cu numele dat de export (`numeFisier`, cu baza aleasă în fereastră).
         const fisiere = r.fisiere.map((f) => ({ octeti: f.octeti, sha256: f.sha256, linii: f.linii, nume: f.nume }));
@@ -1273,6 +1285,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     trimiteLaMasina.current = id === 'export.trimite';
     setTrimiteExport(trimiteLaMasina.current);
     setStareExport(null);
+    setCalculExport(null);
     // „Exportă” se deschide pe formatul ales ultima oară; programul și „Trimite la mașină”, pe G-code (ADR 0294).
     // „Exportă vectori” (felia 28.2↑-7), pe DXF.
     setFormatExport(id === 'export.gcode' ? formatTinut.current : id === 'export.vectori' ? 'dxf' : 'gcode');
@@ -1454,12 +1467,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     // Fila care n-a putut citi ultima versiune ar exporta una veche: refuză, cu motivul din bara de jos, în dialog.
     if (mod === 'necitita') {
       setStareExport({ ok: false, motiv: t('depozit.necitita', { motiv: motivNecitit }) });
+      setCalculExport(null);
       return;
     }
     const scris = ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => noi }));
     // Doar citirea nu oprește exportul (operațiile din document rămân cele de exportat); orice alt refuz, da.
     if (!scris.ok && scris.motiv !== 'motiv.doar-citire') {
       setStareExport({ ok: false, motiv: t(scris.motiv) });
+      setCalculExport(null);
       return;
     }
     // Parametrii, cum i-a dat fereastra (și „Toate foile”, ADR 0210 §5); valorile și ordinea operațiilor sunt scrise mai sus.
@@ -1469,11 +1484,16 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     opresteExportul();
     const ac = new AbortController();
     exportCalcul.current = ac;
+    // Cât se calculează (R3), fereastra o spune, iar rezultatul de dinainte nu mai stă la vedere: un fișier vechi nu se ia drept nou.
+    // Starea se pune înaintea rulării: un rezultat venit pe loc o scoate singur.
+    setStareExport(null);
+    setCalculExport('calcul');
     const r = ruleaza(registruExport, 'export.program', contextExport(parametri, ++cerereExport.current, ac.signal));
     // Un export refuzat înainte de calcul (nimic de exportat, nicio operație) spune de ce, nu lasă rezultatul vechi.
     if (!r.ok) {
       exportInCurs.current = false;
       exportCalcul.current = null;
+      setCalculExport(null);
       setStareExport({ ok: false, motiv: t(r.motiv) });
     }
   };
@@ -2066,7 +2086,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           stare={stareExport}
           onExporta={(noi, c) => { exporta(noi, c); }}
           onInchide={() => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); }}
-          onReseteaza={() => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null); }}
+          onReseteaza={() => { anuleazaCalculul(); cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null); }}
+          {...(calculExport === null ? {} : { calcul: calculExport })}
           onRaport={(p) => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); setRaport(p); }}
           // „Deschide în Mașina” (ADR 0132 §7): doar după un export pe care senderul îl vorbește; închide dialogul, deschide
           // Mașina și îi cere să încarce exportul, fără să-l pornească.
@@ -2075,12 +2096,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           {...(doarCiteste(mod) ? {} : {
             onAlegeUrechi: (a: NonNullable<typeof urechiAlese>) => {
               // Rezultatul ultimului export era al documentului de acum: îl scoate, ca fereastra să nu-l arate după urechile noi.
-              cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null);
+              anuleazaCalculul(); cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null);
               setUrechiAlese(a);
             },
             // „Inversează pe desen…” (felia 16.B↑c-2): ca la urechi, rezultatul ultimului export pleacă.
             onAlegeIncrucisari: (a: NonNullable<typeof incrucisariAlese>) => {
-              cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null);
+              anuleazaCalculul(); cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null);
               setIncrucisariAlese(a);
             },
           })}

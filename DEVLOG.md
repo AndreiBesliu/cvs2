@@ -24604,3 +24604,14 @@ răspunsul 2a).
 
 **Completed:** 26.12. R1, R2 și M1 (ADR 0291, „Implementarea 28.9↑g”; ADR 0133, precizarea din 26.12). Probele întâi, roșii pe
 `92672917d`. Otrăvurile: `test/otravuri/28.9g.py`, plus cinci ancore vechi mutate. Pornirea neschimbată.
+
+## 2026-12-26 — Felia 28.9↑g-2: starea calculului și foaia activă goală (Model: Claude Opus 5.5)
+
+**Prompt:** același ca la 28.9↑g (sesiunea principală, al doilea audit al ferestrei „Exportă”, 26.12). Felia 2: R3 (cât se
+calculează programul, fereastra o spune, Exportă e oprit; o editare care oprește calculul o spune; un fișier vechi nu se poate lua
+drept nou), M2 („Exportă” de pe o foaie activă goală, cu piese pe alte foi).
+
+**Started:** 26.12, 14:10 UTC.
+
+**Completed:** 26.12. R3 și M2 (ADR 0291, „Implementarea 28.9↑g-2”). Probele întâi, roșii pe codul feliei 1 (workerul CAM ținut de
+probă). Otrăvurile: `test/otravuri/28.9g-2.py`, plus nouă ancore vechi mutate. Programul neschimbat; pornirea neschimbată.

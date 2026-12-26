@@ -47,7 +47,8 @@ o('E02', AP, '        if (trimiteLaMasina.current && r.sender) {\n          duIn
   '„Trimite la mașină” se oprește în fereastra exportului')
 o('E03', AP, "    trimiteLaMasina.current = id === 'export.trimite';\n    ", '    trimiteLaMasina.current = true;\n', 'e2e',
   '„Exportă G-code” trimite și el, după o trimitere')
-o('E04', DE, '  const trimiteAcum = trimite && postAles?.sender !== false;\n', '  const trimiteAcum = trimite;\n', 'e2e',
+# 28.9↑g-2 (26.12): mutată pe codul de azi (foaia activă goală nu trimite nimic, M2).
+o('E04', DE, '  const trimiteAcum = trimite && postAles?.sender !== false && !activaGoala;\n', '  const trimiteAcum = trimite && !activaGoala;\n', 'e2e',
   'butonul spune „Trimite la mașină” și pentru NcStudio')
 o('E05', PP, 'aria-pressed={personalComun === null && rolComun === r}', "aria-pressed={r === 'exterior'}", 'e2e',
   'butonul apăsat nu urmează rolul piesei')

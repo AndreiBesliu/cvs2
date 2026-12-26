@@ -732,3 +732,34 @@ principală. **Mișcă mașina:** ordinea și riscul ajung în program.
   pe codul nou și rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (codul stă în fereastra
   exportului, adusă la cerere).
+
+## Implementarea 28.9↑g-2 (26.12): starea calculului și foaia activă goală
+
+Felia 2 din al doilea audit al ferestrei (26.12, constatările R3 și M2), tot la „Da, toate 8 (Recommended)” al owner-ului,
+adusă de sesiunea principală. Programul nu se schimbă: felia spune ce face calculul și ce foaie se exportă.
+
+- **R3, cât se calculează, fereastra o spune** (`calculExport`, `anuleazaCalculul` în `src/app/App.tsx`; proprietatea `calcul`
+  a ferestrei). Până acum, după Exportă, fereastra tăcea până venea fișierul, iar rezultatul de dinainte (Descărcat, amprenta,
+  „Deschide în Mașina”) stătea la vedere, deci un fișier vechi se putea lua drept nou, iar un al doilea clic pornea alt calcul.
+  Acum, la pornire, rezultatul de dinainte pleacă, sub butoane apare „Se calculează programul…” (`role="status"`), iar Exportă
+  și „Ocolește” sunt oprite până vine rezultatul sau refuzul. O editare care oprește calculul (o valoare din fereastră,
+  „Înapoi la ce e în proiect”, „Alege pe desen…”) o spune: „Exportul s-a oprit la schimbare; apasă din nou Exportă.”, iar
+  calculul oprit nu mai scrie nimic, nici dacă workerul vine după. Nota pleacă la Exportă nou, la deschiderea ferestrei din nou
+  și la un rezultat.
+- **M2, „Exportă” de pe o foaie activă goală** (`deExportat`, `deDeschis`, `altaFoaie`, `deTaiat` în `src/ui/actiuniExport.ts`;
+  `activaGoala`, `foaieGoala` în fereastră; `calculeazaToateFoile`). Până acum, pe o foaie activă fără nimic de tăiat,
+  „Exportă” era oprit, deși alte foi aveau piese. Acum e activ cât o foaie are ce tăia (cu forme pe ea, fereastra se
+  deschide), iar fereastra pornește pe „Toate foile”, cu nota „Foaia N n-are nimic de tăiat: arhiva are celelalte foi, iar
+  Mașina nu primește niciun program.”; arhiva are doar foile cu ce tăia. Pe „Foaia activă”, Exportă e oprit, cu nota care
+  trimite la „Toate foile”. Mașina nu primește niciodată programul altei foi decât cea activă: fără program pe foaia activă,
+  nici „Deschide în Mașina”, nici „Trimite la mașină” (butonul e atunci „Exportă”, iar fereastra rămâne). Simularea și
+  rezumatul arată prima foaie cu ce tăia, cu nota care o numește.
+- **Proba** (scrisă întâi, văzută căzând pe codul feliei 1): `test/e2e/export.calcul.spec.ts` (workerul CAM ținut de probă:
+  nota și butonul oprit, al doilea clic forțat care nu mai pornește nimic, un singur fișier; editarea care oprește calculul,
+  fără nicio descărcare până la Exportă nou, apoi programul cu adâncimea nouă; rezultatul de dinainte scos cât se calculează;
+  foaia activă goală, cu arhiva citită și nota; „Trimite la mașină” de pe ea) și `test/unit/export.foaieGoala.test.ts`
+  (acțiunile și calculul „Toate foile” cu foaia activă goală: arhiva, nimic pentru Mașina, prima foaie arătată).
+- **Otrăvurile:** `28.9g-2.py`; ancorele din `11.4c.py` (E09), `11.5.py` (K04, K05, K17), `28.1d.py` (E04), `28.8f2.py` (E06),
+  `28.9f.py` (E04) și `5.9.py` (E07), mutate pe codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (starea calculului e un număr mic în
+  `App.tsx`, textele stau în mesajele exportului).

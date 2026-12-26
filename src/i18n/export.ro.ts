@@ -646,6 +646,13 @@ export const roExport = {
   'export.foi.goale': 'Fără nimic de tăiat, nu sunt în arhivă: {foi}.',
   // Raportul foilor și lista de tăiere (ADR 0210 §6, felia 11.6↑): fereastra, CSV-ul (capetele coloanelor) și tipărirea.
   'export.raport.deschide': 'Raportul foilor…',
+  // Calculul exportului (felia 28.9↑g-2, R3): cât rulează și după o editare care l-a oprit.
+  'export.calcul': 'Se calculează programul…',
+  'export.calcul.oprit': 'Exportul s-a oprit la schimbare; apasă din nou Exportă.',
+  // Foaia activă goală, cu piese pe alte foi (felia 28.9↑g-2, M2).
+  'export.foaia-goala.activa': '{foaie} n-are nimic de tăiat: alege „Toate foile” ca să exporți celelalte foi.',
+  'export.foaia-goala.toate': '{foaie} n-are nimic de tăiat: arhiva are celelalte foi, iar Mașina nu primește niciun program.',
+  'export.foi.simulare.prima': 'Simularea e a primei foi cu ceva de tăiat: {foaie}.',
   'export.raport.titlu': 'Raportul foilor și lista de tăiere',
   'export.raport.parametri': 'Z0: {z0}; originea în colțul {colt} (ale exportului).',
   'export.raport.parametri.centru': 'Z0: {z0}; originea în centrul foii (ale exportului).',
