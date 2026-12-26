@@ -495,6 +495,34 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
+  // v48 (ADR 0352, felia 20.2↑a): decuparea 3D. Un model nou, „brosa.stl” (960 de triunghiuri, 30 × 20 × 8 mm, așezat drept,
+  // celula 0,25), degroșat cu freza plată Ø6 (T1) și decupat din placă cu aceeași freză: profilul pe dinafară pe model, cât
+  // placa (18 mm), 6 mm pe trecere, patru urechi de 8 × 3 mm. Rețeaua stă în afara documentului, aici doar amprenta ei.
+  48: (d) => {
+    const plata = { numar: 1, nume: 'freza plata', diametru: 6 };
+    d['piese'].push({
+      id: 'brosa', nume: 'Broșa',
+      radacina: {
+        tip: 'element', id: 'brosa', matrice: tr(0, 0),
+        forma: {
+          tip: 'model', retea: '7a1c3e5b9d2f4a6c8e0b1d3f5a7c9e2b4d6f8a0c1e3b5d7f9a2c4e6b8d0f1a3c', fisier: 'brosa.stl', triunghiuri: 960,
+          cutie: { min: [0, 0, 0], max: [30, 20, 8] }, asezare: {}, celula: 0.25, marime: [30, 20, 8],
+        },
+      },
+      operatii: [
+        {
+          id: 'degrosare', tip: 'degrosare', noduri: ['brosa'], scula: plata, latura: 'pe-linie', sens: 'urcare', adancime: 8, pas: 4,
+          pasLateral: 2.4, urechi: null, rampa: null, intrari: null, colturi: null, degrosare: { adaos: 0.5, unghi: 0 },
+        },
+        {
+          id: 'decupare', tip: 'profil', noduri: ['brosa'], scula: plata, latura: 'exterior', sens: 'urcare', adancime: 18, pas: 6,
+          urechi: { numar: 4, latime: 8, grosime: 3 }, rampa: null, intrari: null, colturi: null,
+        },
+      ],
+    });
+    d['foi'][0]['instante'].push({ id: 'brosa', piesa: 'brosa', x: 60, y: 300, rotire: 0 });
+    d['rev'] += 2;
+  },
 };
 
 let doc: Obj;
