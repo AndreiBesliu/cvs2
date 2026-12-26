@@ -24591,3 +24591,15 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
+
+## 2026-12-26 — Felia 28.9↑h: timpul și fișa pe posturile atelierelor (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, reparațiile auditului ferestrei „Exportă” (a doua oară), aprobate de owner („Da,
+toate 8 (Recommended)”, „Da, cu recomandările (Recommended)”): „28.9↑h, felia 3, timpul și fișa pe posturile atelierelor:
+R4 (estimarea citește programul cu dialectul contractului postului, deci NcStudio, Syntec și Mach4 au timp, fără eroarea
+cititorului GRBL în Rezultat; „Tipărește fișa de lucru” și pe ele), M4 (întârzierea axului la RichAuto, în „Pornirea și
+finalul”). Proba pe corpusul CAM, pe toate posturile, cu cititorul dialectelor; programul nu se schimbă.”
+
+**Started:** 26.12, 13:30 UTC.
+
+**Completed:** 26.12. Toate cele opt posturi au timp; programul neschimbat.

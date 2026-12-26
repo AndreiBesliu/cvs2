@@ -19,7 +19,8 @@ AC = 'src/ui/actiuniExportCalcul.ts'
 CC = 'src/jobs/calculCam.ts'
 
 # Workerul și calculul.
-o('C01', CC, "      : rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina);", "      : rezumatJob(e.exportat, sculeProgram(job.program), p.setariMasina);", 'dopuri',
+# C01 mutată la 28.9↑h (rezumatul primește contractul postului); aceeași greșeală.
+o('C01', CC, "      : rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina, [], contract);", "      : rezumatJob(e.exportat, sculeProgram(job.program), p.setariMasina, [], contract);", 'dopuri',
   'rezumatul dopului e al programului foii')
 o('C02', CC, "    const rezumat = ed.fisiere.length > 1", "    const rezumat = ed.fisiere.length > 99", 'dopuri',
   'cu un fișier pe freză, rezumatul doar al primului fișier al dopului')

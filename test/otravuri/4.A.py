@@ -86,8 +86,9 @@ o('K03', CAL, "      return { raspuns: r, transfer: r.ok ? deTransferat([r.progr
   "      return { raspuns: r, transfer: [] };", 'cam', 'octeții și mutările exportului copiate, nu transferate')
 o('K04', CAL, "    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),",
   "    simulare, foaie: { latime, inaltime, grosime: grosime + 1 }, desprinse: desprinseFoii(doc, simulare),", 'cam2', 'simularea exportului pe o foaie mai groasă')
-o('K05', CAL, "      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program))))",
-  "      ? rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program))", 'cam2', 'fișierele separate: rezumatul doar al primului')
+# K05 mutată la 28.9↑h (rezumatul primește contractul postului); aceeași greșeală.
+o('K05', CAL, "      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program), contract)))",
+  "      ? rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program), contract)", 'cam2', 'fișierele separate: rezumatul doar al primului')
 o('K06', LUC, '    lucrator.postMessage({ id, ok: true, raspuns }, transfer);', '    lucrator.postMessage({ id, ok: true, raspuns });', 'cam',
   'workerul nu transferă răspunsul')
 

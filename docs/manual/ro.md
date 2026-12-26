@@ -2894,7 +2894,9 @@ freza (alta decât cea activă, a cărei confirmare o dai aici) se exportă sing
 încarcă programul foii active. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
 **Din CSV…**, **Exportă** așteaptă bifa.
 
-**Rezumatul jobului** arată timpul estimat, pe operații și pe scule. Pentru timpii mașinii tale, lipește la „Setările
+**Rezumatul jobului** arată timpul estimat, pe operații și pe scule, pe orice post: programul e citit cum îl scrie
+controlerul (pe RichAuto, care nu primește pauza în program, se socotesc cele 3 s cât axul își ia turația, din setarea
+controlerului). Pentru timpii mașinii tale, lipește la „Setările
 mașinii” răspunsul controlerului la `$$` (din consola senderului); programul nu se schimbă. Cu setările GRBL din fabrică, un
 avans peste viteza lor maximă se spune ca notă; cu `$$`-ul tău lipit, ca avertisment: atunci e chiar mașina ta.
 

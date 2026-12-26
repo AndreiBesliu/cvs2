@@ -263,8 +263,8 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     const fisiere = ed.fisiere.map((f) => ({ ...f, nume: numeFisierDop(f.nume, k, contract.numeScurt === true) }));
     // Rezumatul dopului (fișa de lucru, ADR 0293, felia 28.8↑z): ca al foii, pe octeții programului lui; dopurile n-au bancă.
     const rezumat = ed.fisiere.length > 1
-      ? unesteRezumate(ed.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(d.program), p.setariMasina)))
-      : rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina);
+      ? unesteRezumate(ed.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(d.program), p.setariMasina, [], contract)))
+      : rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina, [], contract);
     dopuri.push({ element: d.element, program: ed.exportat, fisiere, semifabricat: d.semifabricat, rezumat });
   }
   const { latime, inaltime, grosime } = foaie.stoc;
@@ -275,8 +275,8 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     avertismente: [...job.avertismente, ...calculate.dopuri.flatMap((d) => d.avertismente)],
     // Cu fișiere separate, fiecare are scula lui; altfel, sculele programului, în ordinea în care se montează.
     rezumat: e.fisiere.length > 1
-      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program))))
-      : rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program)),
+      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program), contract)))
+      : rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program), contract),
     // Simularea (ADR 0047 §5) pornește pe firul principal după descărcare; mutările ei, de aici: IR-ul rămâne în worker.
     simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),
     ...(ocolite.length > 0 ? { ocolite } : {}),

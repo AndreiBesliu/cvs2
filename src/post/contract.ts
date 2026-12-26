@@ -46,6 +46,11 @@ export type Contract = {
   readonly liniaMaxima: number;
   /** Null: pauza nu se scrie; controlerul așteaptă axul singur, după setarea lui (RichAuto: întârzierea în ms). */
   readonly pauza: { readonly cuvant: string; readonly unitate: 's' | 'ms' } | null;
+  /**
+   * Cu `pauza` null, cât așteaptă controlerul axul singur după pornire (s), după setarea cerută în `setari`: postul nu scrie
+   * nimic, dar estimarea timpului o socotește.
+   */
+  readonly asteptareAxControler?: number;
   readonly arc: {
     /** Coarda minimă, în rezoluții (10⁻ᶻᵉᶜⁱᵐᵃˡᵉ în unitatea programului); sub ea arcul iese G1. */
     readonly coardaMinimaRezolutii: number;

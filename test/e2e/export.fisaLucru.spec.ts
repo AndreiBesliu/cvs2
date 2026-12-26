@@ -236,3 +236,14 @@ test('incrustația: după pagina foii, pagina dopului, cu semifabricatul, Z0 pe 
   expect(await dop.locator('[data-fisa-lucru="total"]').textContent()).not.toBe(await foaia.locator('[data-fisa-lucru="total"]').textContent());
   await expect(dop.locator('[data-fisa-lucru="desen"]')).toHaveCount(0);
 });
+
+test('posturile atelierelor (28.9↑h): NcStudio și Syntec au timpul în Rezultat, fără eroarea cititorului, și fișa de lucru', async ({ page }) => {
+  await deschide(page);
+  for (const post of ['ncstudio', 'syntec', 'mach4']) {
+    await page.locator('[data-camp="post"]').selectOption(post);
+    await exporta(page);
+    await expect(page.getByTestId('export-rezumat')).toContainText('Timp');
+    await expect(page.getByTestId('export-rezumat')).not.toContainText('Fără estimarea timpului');
+    await expect(page.locator('[data-buton="tipareste-fisa"]'), post).toHaveCount(1);
+  }
+});

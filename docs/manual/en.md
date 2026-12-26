@@ -3017,7 +3017,9 @@ of each sheet (the active sheet's, open); the simulation is of the active sheet.
 is exported alone, with its own confirmation. **Open in Machine** loads the active sheet's program. The plates the text comes
 out of are, here, those of all sheets: if you chose the confirmation in **From CSV…**, **Export** waits for the tick.
 
-The **job summary** shows the estimated time, per operation and per tool. For your machine's times, paste the controller's
+The **job summary** shows the estimated time, per operation and per tool, on every post: the program is read the way its
+controller reads it (on RichAuto, whose program carries no pause, the 3 s the controller waits for the spindle, from its
+setting, are counted). For your machine's times, paste the controller's
 answer to `$$` (from the sender's console) under “Machine settings”; the program does not change. With the GRBL factory
 settings, a feed above their maximum speed is told as a note; with your own `$$` pasted, as a warning: then it is your machine.
 

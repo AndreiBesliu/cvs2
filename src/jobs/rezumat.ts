@@ -14,7 +14,7 @@ import { GRBLHAL } from '../post/contracte/grblhal.ts';
 import type { ProgramExportat } from '../post/export.ts';
 import { posteaza } from '../post/post.ts';
 import type { Timpi } from '../sim/animatie.ts';
-import { estimeazaTimp, portiune, type Portiune } from '../sim/timp.ts';
+import { estimeazaTimp, portiune, type DialectTimp, type Portiune } from '../sim/timp.ts';
 
 /** Așteptarea axului după pornire: un parametru al mașinii; profilul mașinii vine în etapa 3. */
 export const ASTEPTARE_AX = 3;
@@ -82,6 +82,23 @@ export function unesteRezumate(r: readonly RezumatJob[]): RezumatJob {
 }
 
 /**
+ * Ce citește estimarea altfel decât GRBL 1.1 la programul unui contract (ADR 0125): comentariul, pauza în ms, G70 / G71,
+ * `%` și numărul de program, G43 H, `T M6` de la pornire (scula `prima`) și întârzierea axului din setările controlerului.
+ */
+function dialectTimp(k: Contract, prima: Scula | undefined): DialectTimp {
+  const c = k.comentariu;
+  return {
+    ...(c && c.inchidere === '' ? { comentariuPanaLaCapat: c.deschidere } : {}),
+    liniiIgnorate: [...k.inceput, ...k.final.filter((l) => l === '%')],
+    pauzaMs: k.pauza?.unitate === 'ms',
+    unitatiFanuc: k.unitati.mm === 'G71',
+    lungimeScula: k.scula.compensare.length > 0,
+    pornire: prima ? k.scula.pornire.map((l) => l.replaceAll('{n}', String(prima.numar))) : [],
+    intarziereAx: k.asteptareAxControler ?? 0,
+  };
+}
+
+/**
  * Rezumatul jobului (ADR 0046): estimarea pe octeții exportați, cu profilul mașinii (implicitele GRBL 1.1h, sau peste ele
  * răspunsul la `$$` lipit de om), împărțită pe secțiunile postului: fiecare operație adună secțiunile ei (o operație pe
  * mai multe elemente sau instanțe are mai multe), iar pornirea și finalul merg la „restul”. Pe scule (ADR 0084): fiecare
@@ -90,12 +107,15 @@ export function unesteRezumate(r: readonly RezumatJob[]): RezumatJob {
  */
 export function rezumatJob(
   program: Pick<ProgramExportat, 'octeti' | 'sectiuni'>, scule: readonly Scula[], setari: string | undefined, banca: readonly string[] = [],
+  contract: Contract = GRBL_11,
 ): RezumatJob {
   const pm = profilMasina(setari);
   if (!pm.ok) return { ok: false, sursa: 'setari', linie: pm.linie, motiv: pm.motiv };
   const profil = pm.profil;
   // Estimarea citește octeții (felia 18.1↑h-15): niciun text în worker.
-  const e = estimeazaTimp(program.octeti, profil, program.sectiuni.map((s) => s.linie), undefined, { opriri: true, banca });
+  const e = estimeazaTimp(program.octeti, profil, program.sectiuni.map((s) => s.linie), undefined, {
+    opriri: true, banca, dialect: dialectTimp(contract, scule[0]),
+  });
   if (!e.ok) return { ok: false, sursa: 'program', linie: e.linie, motiv: e.motiv };
   const adauga = (la: ReturnType<typeof zero> | undefined, p: Portiune | undefined): void => {
     if (!la || !p) return;
@@ -151,7 +171,7 @@ export function rezumatJob(
 export function rezumatTraseu(program: Program, foaie: Montaj['foaie'], setari: string | undefined): RezumatJob {
   const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, contractTimp(program), { asteptareAx: ASTEPTARE_AX });
   if (!r.ok) return { ok: false, sursa: 'program', linie: 0, motiv: r.motiv };
-  return rezumatJob(r, sculeProgram(program), setari, coduriBanca(program));
+  return rezumatJob(r, sculeProgram(program), setari, coduriBanca(program), contractTimp(program));
 }
 
 /**
