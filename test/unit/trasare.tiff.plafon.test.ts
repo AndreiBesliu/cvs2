@@ -67,9 +67,9 @@ test('mai multe benzi ținute deodată (pe planuri sau plăci) au un plafon comu
   const o = scrieTiff([{ etichete: planuri, bucati: Array.from({ length: 16 }, () => new Uint8Array(2)) }]);
   const mari = await alocariMari(64 << 20, async () => assert.deepEqual(await refuz(o), ['nesprijinit', 'benzi sau plăci de 16384 MB într-un rând (peste 1 GB)']));
   assert.equal(mari, 0);
-  // O placă de 16 × 100 000 pe o imagine de 8 × 8: se desfac doar 8 rânduri.
-  const inalta = tiff(etichete(8, 8, 1, 1, [[322, 4, [16]], [323, 4, [100_000]]]), new Uint8Array(16 * 8).fill(7), true);
-  const m2 = await alocariMari(100_000, async () => {
+  // O placă de 16 384 × 200 000 (3 GB) pe o imagine de 8 × 8: se desfac doar 8 rânduri.
+  const inalta = tiff(etichete(8, 8, 1, 1, [[322, 4, [16_384]], [323, 4, [200_000]]]), new Uint8Array(16_384 * 8).fill(7), true);
+  const m2 = await alocariMari(1 << 20, async () => {
     const r = await decodeazaTiff(inalta);
     if (!r.ok) assert.fail(r.detaliu);
     assert.deepEqual([r.latime, r.inaltime, r.img.date[0]], [8, 8, 7]);

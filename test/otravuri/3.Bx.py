@@ -57,9 +57,10 @@ o('T07', TF, 'const rand = planuri * peRand * Math.min(th, H) * pr;', 'const ran
 o('T08', TF, 'const rand = planuri * peRand * Math.min(th, H) * pr;', 'const rand = planuri * peRand * th * pr;', 'tiff', 'placa înaltă pe o imagine mică e refuzată')
 o('T09', TF, '    if (done) return out;', '    if (done) return out.subarray(0, total);', 'tiff', 'bandă scurtă: a doua alocare de mărimea ei')
 o('T10', TF, 'ty * peRand + tx, randuri));', 'ty * peRand + tx, placi ? th : randuri));', 'tiff', 'placa întreagă desfăcută')
-o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);\n", '', 'woff',
-  'lungimea uriașă trece de rotunjire și alocă')
-o('W04', WF, '    declarat += Math.ceil(lungime / 4) * 4;', '    declarat += (lungime + 3) & ~3;', 'woff', 'rotunjirea pe 32 de biți (doar ea, paza de dinainte rămâne)')
+# Paza pe o lungime și rotunjirea fără biți se acoperă una pe alta (fiecare singură e echivalentă), deci otrava le scoate
+# pe amândouă: defectul recenziei.
+o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);\n    declarat += Math.ceil(lungime / 4) * 4;",
+  '    declarat += (lungime + 3) & ~3;', 'woff', 'lungimea uriașă trece de rotunjirea pe 32 de biți și alocă')
 # 3.Bx-2: PDF.
 o('P05', PD, '      trepte++;\n      this.consuma(date.length);\n    }\n    if (trepte === 0) this.consuma(date.length);', '    }\n    this.consuma(date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
 o('P06', PD, '    if (this.decodati > PLAFON_DECODARE.total) throw', '    if (this.decodati > 8 * PLAFON_DECODARE.total) throw', 'pdf', 'totalul fișierului de 8 ori mai mare')

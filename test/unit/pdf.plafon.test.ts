@@ -64,13 +64,13 @@ const cuContinut = (filtru: string, date: Uint8Array): Uint8Array => pdf([
 
 test('PDF cu o bombă LZW sau RunLength de gigaocteți: refuz „plafon / decodare”, fără memoria lor', async () => {
   const lzwMare = lzwBomba(200_000); // ~ 760 MB
-  const rl = new Uint8Array(8_000_000).fill(129); // perechi (129, 129): 128 de octeți din 2, ~ 512 MB
+  const rl = new Uint8Array(12_000_000).fill(129); // perechi (129, 129): 128 de octeți din 2, ~ 768 MB
   for (const [filtru, date] of [['LZWDecode', lzwMare], ['RunLengthDecode', rl]] as const) {
     let r: Awaited<ReturnType<typeof citestePdf>> | undefined;
     const t = performance.now();
     const mb = await varfMemorie(async () => { r = await citestePdf(cuContinut(filtru, date)); });
     assert.ok(r && !r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', `${filtru}: ${JSON.stringify(r && !r.ok ? r : 'citit')}`);
-    assert.ok(mb < 700, `${filtru}: vârful de memorie ${mb.toFixed(0)} MB`);
+    assert.ok(mb < 600, `${filtru}: vârful de memorie ${mb.toFixed(0)} MB`);
     assert.ok(performance.now() - t < 20_000, filtru);
   }
 });
