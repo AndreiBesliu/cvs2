@@ -53,6 +53,9 @@ const amprenta = (r: RaspunsRelief): string => {
 };
 
 test('oglindirea și decuparea teșită: hărțile din Node, compusul pe hârtie, butonul fără vectori, anularea', async ({ page }) => {
+  // Importul reliefului, două îmbinări în workerul reliefului și documentul salvat citit de patru ori: ~17 s singură, ~26 s
+  // sub încărcare (două probe în paralel, mașina plină).
+  test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page, 160);
   await randuri(page).first().click();
@@ -116,6 +119,8 @@ test('oglindirea și decuparea teșită: hărțile din Node, compusul pe hârtie
 });
 
 test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit; o piesă cu o cale și un pătrat, refuzul ghidurilor', async ({ page }) => {
+  // Două importuri DXF, anvelopa în worker și un al treilea import: ~13 s singură, ~16 s sub încărcare.
+  test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page, 160);
   for (const [nume, y] of [['JOS', 10], ['SUS', 60]] as const) {

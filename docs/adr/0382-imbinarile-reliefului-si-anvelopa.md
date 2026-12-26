@@ -147,6 +147,43 @@ benzii, banda s-ar plia: refuzul `pliu`.
 7. **Oglindirea:** a) față de mijlocul grilei, una din patru direcții, jumătatea acoperită înlocuită (implementat, ca ArtCAM);
    b) față de o axă aleasă, cu modurile compusului (adună, păstrează înalt) la unire.
 
+## Implementarea (22.B↑a–f, 26.12)
+
+- **Codul:** `src/relief/imbinari.ts` (oglindirea, decuparea, îmbinarea spre contur, trecerea și dispecerul `aplicaImbinare`)
+  și `src/relief/anvelopaRelief.ts` (anvelopa și relieful pe vector), în cererea nouă `imbinare` a workerului reliefului
+  (`src/jobs/calculRelief.ts`, cu al doilea strat `cu` la trecere); în aplicație, `src/app/reliefImbinari.ts` (vectorii aleși
+  duși în grilă, stratul citit sau refăcut, harta nouă păstrată, stratul copt) și secțiunea `src/app/ImbinariRelief.tsx`,
+  sub Estomparea, adusă cu panoul. **Fără schemă nouă:** documentul rămâne v47.
+- **Citirea sursei la anvelopă și pe vector** (precizarea lui §5): biliniar între centrele celulelor stratului, cu punctul
+  ținut între centrele celulelor de la marginea cutiei (spre margine, ultima celulă plină); dacă celula cea mai apropiată e
+  goală, gol; golul unei vecine nu intră în medie (ponderile celor pline, împărțite la suma lor). Fâșia se desenează rând cu
+  rând pe fiecare patrulater convex (un patrulater neconvex sau întors e pliul); pe o celulă comună câștigă primul.
+- **Pe vector:** ghidurile sunt curba ∓ h / 2 pe normala de la fiecare vârf, bisectoarea (n1 + n2) / (1 + n1 · n2); un colț
+  care se întoarce cu peste ~143° (1 + n1 · n2 < 0,2) și o curbă mai strânsă decât h / 2 se refuză ca pliu.
+- **Trecerea:** reperele ponderii sunt cele implicite, din chenarul reliefului (liniară: mijlocul laturii din stânga și al
+  celei din dreapta; radială: centrul, plină 0, raza jumătatea laturii mici), nu puncte trase pe pânză: o felie a lor, dacă
+  se cer. Între contururi, ca la estompare: vectorii închiși aleși, fără ultimul, apoi ultimul.
+- **Panoul:** butonul e oprit fără regiune (decupare, spre contur), cu alt număr de căi deschise decât cere felul (anvelopa
+  două, pe vector una), la trecere fără al doilea strat sau, între contururi, fără cele două grupuri. O piesă cu mai multe
+  forme nu e un ghid: panoul o numără, dar aplicația refuză cu motivul ghidurilor (proba din browser).
+- **Determinismul:** doar + − × ÷ √ în `src/relief/`; arcele ghidurilor se aplatizează prin înjumătățirea bulge-ului
+  (β′ = β / (1 + √(1 + β²))), cubicele prin de Casteljau, sub 0,001 mm. Amprenta hărții din browser e cea din Node
+  (oglindirea, decuparea, anvelopa, în e2e).
+- **Timpii la 4000²**, într-un worker, măsurați pe containerul de lucru cu încărcarea ~44 pe 4 nuclee (deci mai mari decât pe
+  un calculator liber): oglindirea 0,2 s, decuparea 1,4 s, îmbinarea spre contur 1,6 s, anvelopa 5,6 s (1,8 s la o încărcare
+  mai mică, după desenarea pe rânduri), trecerea între contururi 6,8 s (aproape tot masca estompării între contururi, aceeași
+  ca la estompare). Pragul de 2 s se judecă pe un calculator liber.
+- **Commit-urile:** b și c împreună, d și e împreună (aceleași fișiere comune).
+- **Probele, scrise întâi și văzute căzând** (cererea `imbinare` lipsă, apoi felurile necunoscute ale dispecerului):
+  `relief.imbinari.test.ts` (16: oglindirea bit cu bit, decuparea, spre contur pe cinci profiluri și înălțimi, trecerea, toate
+  față de oracol și pe hârtie, și în worker pe reliefuri rotite și mărite), `relief.anvelopa.test.ts` (9: aplatizarea,
+  identitatea, trapezul, cortul pe lungime și pe X, arcele concentrice pe hârtie, stratul cu gaură, refuzurile, pe vector,
+  worker-ul), `relief.imbinari.taiat.test.ts` (un platou decupat teșit, tăiat cu bila Ø4 și judecat de oracolul 3D),
+  `relief.imbinari.spec.ts` (2, în browser).
+- **Otrăvurile** (`test/otravuri/22.B.py`): 40 și martorul. La prima rulare au scăpat trei: B02 era echivalentă (coloana din
+  mijloc a unei laturi impare se oglindește în ea însăși), mutată pe coloana de lângă mijloc; B31 (gaura din sursă umplută)
+  și B50 (refuzul ghidurilor din aplicație) au primit câte o probă nouă. Acum 40 / 40 prinse, martorul a scăpat.
+
 ## Se redeschide dacă
 
 - o îmbinare nu se poate face în timpul cerut (sub 2 s la 4000², într-un worker);
