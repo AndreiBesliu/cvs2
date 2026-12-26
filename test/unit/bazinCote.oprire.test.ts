@@ -65,7 +65,10 @@ test('anularea apelantului, cu loturile în lucru, le oprește pe toate', async 
   const ac = new AbortController();
   const { workere, scoate } = workereImitate(false, () => ac.abort());
   try {
-    await assert.rejects(exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 2000, semnal: ac.signal }, resurse), CalculAnulat);
+    // Loturile nu răspund niciodată: oprirea vine din semnal, nu din termenul lor.
+    const pornit = performance.now();
+    await assert.rejects(exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 20_000, semnal: ac.signal }, resurse), CalculAnulat);
+    assert.ok(performance.now() - pornit < 10_000, 'anularea a așteptat termenul loturilor');
     assert.equal(workere.filter((w) => w.fel === 'cote').length, 3);
     assert.deepEqual(workere.map((w) => w.oprit), workere.map(() => true));
   } finally {

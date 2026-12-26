@@ -62,6 +62,10 @@ test('un al doilea IHDR mare nu trece de antetul mic: se refuză înaintea desfa
   assert.deepEqual(await cere(o), { ok: false, cod: 'prea-mare', detaliu: '100000 × 100000' });
 });
 
+test('un antet mare se refuză din primii octeți, chiar dacă un al doilea IHDR ar fi mic', async () => {
+  assert.deepEqual(await cere(png([ihdr(100_000, 1), ihdr(1, 1)], Buffer.from([0, 0, 0]))), { ok: false, cod: 'prea-mare', detaliu: '100000 × 1' });
+});
+
 test('bomba zlib: un IDAT care dă mult peste cât cere antetul se refuză; un surplus mic se ignoră, ca până acum', async () => {
   const bomba = png([ihdr(1, 1)], Buffer.alloc(64 * 1024 * 1024));
   assert.ok(bomba.length < 100_000);
