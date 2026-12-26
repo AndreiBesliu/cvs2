@@ -93,7 +93,7 @@ const ascultatori = new Set<() => void>();
 const CHEILE = new Set<string>(Object.values(CHEI));
 
 /**
- * O schimbare din altă filă a aceluiași browser (felia 3.Bz-2, ca la celelalte setări, 3.Bz): opțiunile ei, pe loc, și aici.
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za-2, ca la celelalte setări, 3.Za): opțiunile ei, pe loc, și aici.
  * Altfel fila de aici ar tăia cu opțiunile ei vechi, iar la schimbarea ei următoare a îmbinării ar scrie pasul, înălțimea și
  * raza vechi peste cele noi. Opțiunile stau în mai multe chei: la oricare dintre ele, se citesc toate din nou din browser (unde
  * cealaltă filă le-a scris deja); stocarea golită (`key: null`) dă implicitele. Aceleași opțiuni nu redesenează nimic.

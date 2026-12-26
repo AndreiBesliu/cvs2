@@ -49,7 +49,7 @@ let ascultFilele = false;
 const ascultatori = new Set<() => void>();
 
 /**
- * O schimbare din altă filă a aceluiași browser (felia 3.Bz-2, ca la celelalte setări, 3.Bz): opțiunile ei, pe loc, și aici.
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za-2, ca la celelalte setări, 3.Za): opțiunile ei, pe loc, și aici.
  * Altfel fila de aici ar lega cu opțiunile ei vechi, iar la schimbarea ei următoare le-ar scrie întregi peste cele noi.
  * Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele; aceeași valoare nu redesenează nimic.
  */

@@ -33,7 +33,7 @@ let ascultFilele = false;
 const ascultatori = new Set<() => void>();
 
 /**
- * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici. Altfel fila
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici. Altfel fila
  * de aici ar arăta bifa veche, iar la schimbarea ei următoare ar scrie întregi setările ei vechi peste cele noi.
  * Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele; aceeași valoare nu redesenează nimic.
  */

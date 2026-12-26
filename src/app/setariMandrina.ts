@@ -27,7 +27,7 @@ let ascultFilele = false;
 const ascultatori = new Set<() => void>();
 
 /**
- * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici. Altfel fila
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici. Altfel fila
  * de aici ar ține în memorie setările vechi și, la schimbarea ei următoare (de pildă marja), le-ar scrie întregi peste cele noi
  * (de pildă motorul), deci judecata coliziunii ar folosi mașina veche. Cheia ștearsă sau stocarea golită (`key: null`) dau
  * implicitele; aceeași valoare nu redesenează nimic.

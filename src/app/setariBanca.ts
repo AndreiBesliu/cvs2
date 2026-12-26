@@ -41,7 +41,7 @@ let ascultFilele = false;
 const ascultatori = new Set<() => void>();
 
 /**
- * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): banca ei, pe loc, și aici. Altfel fila de
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za, ca la cote, 10.4↑g-2): banca ei, pe loc, și aici. Altfel fila de
  * aici ar ține în memorie banca veche și, la schimbarea ei următoare (de pildă banca pornită), ar scrie-o întreagă peste cea
  * nouă (de pildă burghiele adăugate între timp). Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele; aceeași
  * valoare nu redesenează nimic.

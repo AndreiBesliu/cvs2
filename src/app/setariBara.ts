@@ -81,7 +81,7 @@ let ascultFilele = false;
 const ascultatori = new Set<() => void>();
 
 /**
- * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici (în Setări și
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici (în Setări și
  * în bară). Altfel fila de aici ar ține în memorie setările vechi și, la schimbarea ei următoare (de pildă tăria), le-ar scrie
  * întregi peste cele noi (de pildă culoarea unei categorii). Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele;
  * aceeași valoare nu redesenează nimic.

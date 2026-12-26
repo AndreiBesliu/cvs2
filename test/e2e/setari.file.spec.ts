@@ -2,7 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { deschideMeniulContului } from './ajutor-panza.ts';
 
 /**
- * Celelalte setări ale aplicației cu două file deschise în același browser (felia 3.Bz, aceeași scăpare ca a cotelor, 10.4↑g-2,
+ * Celelalte setări ale aplicației cu două file deschise în același browser (felia 3.Za, aceeași scăpare ca a cotelor, 10.4↑g-2,
  * și a Mașinii mele, 28.9↑e): Pânza, Bara, Banca de burghie, Mandrina și motorul. Fiecare se citea din browser o singură dată
  * pe filă și se ținea în memorie; o schimbare făcută într-o filă nu ajungea în cealaltă, iar schimbarea următoare a celeilalte
  * scria întregi setările ei vechi peste cele noi. Aici: a doua filă are fereastra Setări deschisă de dinainte (a citit

@@ -6,7 +6,7 @@ import {
 import { ascultaOptiuniTaiere, CHEI_OPTIUNI_TAIERE, optiuniTaiere, schimbaOptiuniTaiere } from '../../src/app/optiuniTaiere.ts';
 
 /**
- * Opțiunile tăierii și ale legării, cu mai multe file deschise (felia 3.Bz-2; aceeași reparație ca a celorlalte setări, 3.Bz):
+ * Opțiunile tăierii și ale legării, cu mai multe file deschise (felia 3.Za-2; aceeași reparație ca a celorlalte setări, 3.Za):
  * fiecare depozit ascultă evenimentul „storage” de la prima citire. Legarea ține un singur text: aceeași valoare nu redesenează,
  * o cheie străină nu contează, altă valoare se ia pe loc, cheia ștearsă sau stocarea golită dau implicitele. Tăierea ține câte o
  * cheie pe opțiune (îmbinarea, un text cu modelul, pasul, înălțimea și raza): la o cheie a ei, totul se citește din nou din
@@ -46,7 +46,7 @@ function cuFereastra(f: (ascultatori: Eveniment[], stocare: Map<string, string>,
   }
 }
 
-test('legarea, altă filă (felia 3.Bz-2): schimbarea luată pe loc, doar a cheii ei, fără redesenări de prisos; ștearsă sau golită, implicitele', () => {
+test('legarea, altă filă (felia 3.Za-2): schimbarea luată pe loc, doar a cheii ei, fără redesenări de prisos; ștearsă sau golită, implicitele', () => {
   cuFereastra((ascultatori, stocare, emite) => {
     optiuniLegare();
     assert.equal(ascultatori.length, 1, 'prima citire pune ascultătorul celorlalte file');
@@ -93,7 +93,7 @@ test('legarea, altă filă (felia 3.Bz-2): schimbarea luată pe loc, doar a chei
   });
 });
 
-test('tăierea, altă filă (felia 3.Bz-2): orice cheie a ei se ia pe loc, citită din browser; o scriere de aici nu mai pune pasul vechi peste cel nou', () => {
+test('tăierea, altă filă (felia 3.Za-2): orice cheie a ei se ia pe loc, citită din browser; o scriere de aici nu mai pune pasul vechi peste cel nou', () => {
   cuFereastra((ascultatori, stocare, emite) => {
     const implicite = optiuniTaiere();
     assert.equal(ascultatori.length, 1, 'prima citire pune ascultătorul celorlalte file');

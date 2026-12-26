@@ -7,7 +7,7 @@ import { ascultaBanca, burghiuNou, CHEIE_BANCA, citesteBanca, schimbaBanca, seta
 import { ascultaPragZoomCote, CHEIE_PRAG_ZOOM_COTE, citestePragZoomCote, pragZoomCote, textPragZoomCote, tinePragZoomCote } from '../../src/app/pragZoomCote.ts';
 
 /**
- * Celelalte setări ale aplicației ținute în browser, cu mai multe file deschise (felia 3.Bz; aceeași reparație ca a cotelor,
+ * Celelalte setări ale aplicației ținute în browser, cu mai multe file deschise (felia 3.Za; aceeași reparație ca a cotelor,
  * 10.4↑g-2 și g-3): fiecare depozit ascultă evenimentul „storage” de la prima citire; aceeași valoare scrisă de altă filă nu
  * redesenează și lasă același obiect; o cheie străină nu contează; altă valoare se ia pe loc, cu o redesenare; cheia ștearsă
  * sau stocarea golită dau implicitele, iar golită din nou nu mai redesenează. În probă, fereastra e o imitație care ține
@@ -43,7 +43,7 @@ const DEPOZITE: readonly Depozit<unknown>[] = [
     dinText: citestePragZoomCote, alta: (p) => (p === 12 ? 15 : 12) }),
 ];
 
-test('altă filă (felia 3.Bz): fiecare depozit ia schimbarea pe loc, doar a cheii lui, fără redesenări de prisos; ștearsă sau golită, implicitele', () => {
+test('altă filă (felia 3.Za): fiecare depozit ia schimbarea pe loc, doar a cheii lui, fără redesenări de prisos; ștearsă sau golită, implicitele', () => {
   const ascultatori: ((e: StorageEvent) => void)[] = [];
   const emite = (key: string | null, newValue: string | null): void => {
     const e = { key, newValue } as unknown as StorageEvent;

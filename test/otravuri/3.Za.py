@@ -1,4 +1,4 @@
-# Lista de otrăvuri a feliei 3.Bz (celelalte setări ale aplicației cu mai multe file deschise: Pânza, Bara, Banca de burghie,
+# Lista de otrăvuri a feliei 3.Za (celelalte setări ale aplicației cu mai multe file deschise: Pânza, Bara, Banca de burghie,
 # Mandrina și motorul, pragul de zoom al cotelor; ADR 0330, „Mai multe file: celelalte setări ale aplicației”, 26.12.2026),
 # aleasă de autor: o schimbare din altă filă a aceluiași browser ajunge pe loc în depozitul de aici, o singură dată ascultată,
 # doar pentru cheia lui, fără redesenări de prisos, iar fila de aici nu mai scrie peste ea setările vechi. Se rulează cu

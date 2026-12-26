@@ -7,7 +7,7 @@ import { useLimba } from '../ui/useLimba.ts';
 import { schimbaOptiuniLegare, useOptiuniLegare } from './optiuniLegare.ts';
 
 /**
- * Textul unui câmp numeric al panoului, ținut la zi cu opțiunea lui (felia 3.Bz-2): o valoare venită din altă parte (altă filă
+ * Textul unui câmp numeric al panoului, ținut la zi cu opțiunea lui (felia 3.Za-2): o valoare venită din altă parte (altă filă
  * a browserului) înlocuiește textul doar când e alta decât cea scrisă în el. Ce scrie omul rămâne cum l-a scris, iar un număr
  * greșit rămâne în câmp, cu motivul, până la o valoare nouă a opțiunii.
  */

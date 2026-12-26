@@ -28,7 +28,7 @@ let ascultFilele = false;
 const ascultatori = new Set<() => void>();
 
 /**
- * Pragul pus de altă filă a aceluiași browser (felia 3.Bz): pe loc și aici, ca fila de aici să nu deseneze cotele cu pragul
+ * Pragul pus de altă filă a aceluiași browser (felia 3.Za): pe loc și aici, ca fila de aici să nu deseneze cotele cu pragul
  * vechi până la citirea ei următoare din cont. Nu se pierde nimic altfel (pragul vine doar din cont, nu se scrie din
  * aplicație), dar cotele celor două file ar arăta diferit. Cheia ștearsă sau stocarea golită (`key: null`) dau implicitul.
  */

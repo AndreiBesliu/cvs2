@@ -1,8 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /**
- * Opțiunile tăierii și ale legării cu două file deschise în același browser (felia 3.Bz-2, aceeași scăpare ca a celorlalte setări,
- * 3.Bz): se citeau din browser o singură dată pe filă și se țineau în memorie. O schimbare făcută într-o filă nu ajungea în
+ * Opțiunile tăierii și ale legării cu două file deschise în același browser (felia 3.Za-2, aceeași scăpare ca a celorlalte setări,
+ * 3.Za): se citeau din browser o singură dată pe filă și se țineau în memorie. O schimbare făcută într-o filă nu ajungea în
  * cealaltă, care tăia sau lega cu opțiunile ei vechi; legarea scria întregi opțiunile vechi peste cele noi, iar tăierea scria
  * pasul, înălțimea și raza îmbinării vechi odată cu modelul. Aici: a doua filă are panoul deschis de dinainte (a citit
  * opțiunile), prima schimbă câteva, a doua le vede fără reîncărcare, apoi schimbă alta, iar în browser rămân toate. Fiecare filă

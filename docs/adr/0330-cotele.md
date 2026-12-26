@@ -1116,7 +1116,7 @@ schimbarea următoare făcută în cealaltă scria întregi setările ei vechi p
   Ca să le poată asculta proba, `citesteAscunseAcum` și `ascultaAscunse` sunt acum exportate din `coteVedere.ts`; codul nu se
   schimbă altfel. Otrăvurile: `test/otravuri/10.4g3.py`.
 
-## Mai multe file: celelalte setări ale aplicației (3.Bz)
+## Mai multe file: celelalte setări ale aplicației (3.Za)
 
 26.12, în sesiunea principală: aceeași scăpare ca a cotelor (10.4↑g-2) și a Mașinii mele (28.9↑e), căutată în celelalte
 setări ținute în browser. Cinci depozite o aveau: Pânza (`cncvs2.panza`, 10.4↑j), Bara (`cncvs2.bara`, ADR 0053), Banca de
@@ -1133,9 +1133,9 @@ schimbarea marjei, deci coliziunea judecată cu mașina veche).
 - **Pragul de zoom**, lăsat afară în 10.4↑g-2 (vine doar din cont, deci nu se pierdea nimic), primește același ascultător: a
   doua filă desena cotele cu pragul vechi până la citirea ei următoare din cont.
 - **Nu intră încă:** alte alegeri ținute la fel în browser (densitățile și analiza reliefului, „Unde nu ajunge freza”); o
-  felie a lor, la cuvântul owner-ului. Opțiunile tăierii și ale legării au venit în 3.Bz-2 (ADR 0180 și ADR 0182, „Mai multe
+  felie a lor, la cuvântul owner-ului. Opțiunile tăierii și ale legării au venit în 3.Za-2 (ADR 0180 și ADR 0182, „Mai multe
   file”).
 - **Probele**, scrise întâi și căzute pe codul de dinainte: `setari.file.spec.ts` (două file, câte una pe secțiune: a doua
   vede schimbarea primei fără reîncărcare, iar schimbarea ei pe alt câmp n-o întoarce) și `setari.file.test.ts` (fereastra
-  imitată, pe toate cinci). Otrăvurile: `test/otravuri/3.Bz.py`, 17 / 17; ancora U13 din `10.4l.py`, dublată de ascultătorul
+  imitată, pe toate cinci). Otrăvurile: `test/otravuri/3.Za.py`, 17 / 17; ancora U13 din `10.4l.py`, dublată de ascultătorul
   nou, lungită și prinsă din nou. Serverul, documentul proiectului și pornirea nu se schimbă.

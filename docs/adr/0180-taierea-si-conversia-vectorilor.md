@@ -278,9 +278,9 @@ explicație, „Da, cu recomandările”), deci răspunsurile sunt recomandăril
 - **Toleranța măsurată doar pe noduri:** un dreptunghi a devenit cerc, la 58 mm de el (ediția întâi).
 - **Tăierea interactivă, cu clic pe bucată:** „Taie la intersecții” și ștergerea dau același lucru, fără o unealtă nouă.
 
-## Mai multe file (3.Bz-2, 26.12.2026)
+## Mai multe file (3.Za-2, 26.12.2026)
 
-26.12, în sesiunea principală, la „Da” al owner-ului, după 3.Bz (ADR 0330, „Mai multe file: celelalte setări ale aplicației”):
+26.12, în sesiunea principală, la „Da” al owner-ului, după 3.Za (ADR 0330, „Mai multe file: celelalte setări ale aplicației”):
 opțiunile tăierii (`optiuniTaiere.ts`: „Închide bucățile”, prelungirea, partea păstrată, „Între bucăți”, îmbinarea, numerele
 panourilor) se citeau o singură dată pe filă. Cu două file (fiecare cu proiectul ei: opțiunile sunt ale browserului), a doua
 tăia cu opțiunile ei vechi și le arăta în panoul Taie și în bara Cuțitului, iar la alegerea unui model de îmbinare scria
@@ -292,7 +292,7 @@ pasul, înălțimea și raza vechi peste cele noi (îmbinarea stă într-o singu
 - **Probele**, scrise întâi și căzute pe codul de dinainte: `optiuni.file.spec.ts` (două file: îmbinarea aleasă într-o filă
   se vede în cealaltă, înălțimea schimbată acolo nu întoarce pasul, „Închide bucățile” scoasă acolo se vede aici; aceeași
   probă pentru legare, ADR 0182) și `optiuni.file.test.ts` (fereastra și stocarea imitate). Otrăvurile:
-  `test/otravuri/3.Bz-2.py`; ancora H08 din `10.3h.py`, dublată de ascultătorul nou, lungită. Programul, documentul
+  `test/otravuri/3.Za-2.py`; ancora H08 din `10.3h.py`, dublată de ascultătorul nou, lungită. Programul, documentul
   proiectului și pornirea nu se schimbă.
 
 ## Se redeschide dacă

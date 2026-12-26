@@ -1,5 +1,5 @@
-# Lista de otrăvuri a feliei 3.Bz-2 (opțiunile tăierii și ale legării cu mai multe file deschise; ADR 0180 și ADR 0182, „Mai
-# multe file (3.Bz-2, 26.12.2026)”), aleasă de autor: o schimbare din altă filă a aceluiași browser ajunge pe loc în depozitul de
+# Lista de otrăvuri a feliei 3.Za-2 (opțiunile tăierii și ale legării cu mai multe file deschise; ADR 0180 și ADR 0182, „Mai
+# multe file (3.Za-2, 26.12.2026)”), aleasă de autor: o schimbare din altă filă a aceluiași browser ajunge pe loc în depozitul de
 # aici, o singură dată ascultată, doar pentru cheile lui, fără redesenări de prisos; fila de aici nu mai scrie peste ea opțiunile
 # vechi, iar câmpurile numerice ale panoului legării arată valoarea nouă. Se rulează cu `scripts/otravuri.py`, dintr-o clonă,
 # după commit. o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
