@@ -166,6 +166,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 26.12.2026, după-amiaza (după unirea 361)
+
+- **În `main`:** 3.Bt-7…3.Bt-9 (mișcă mașina; proba owner-ului în aer), peste 3.Bw…3.Bw-7 (unirea 360, publicarea în drum, serverul întâi).
+- **La agenți:** 3.Bt-10 (canalul, oracolul umărului), 3.Bw-8, 3.Bu-10, 3.Bv, 3.Bx-2, 3.By-2, 20.1↑l (cu rândul foii ascuns în vederea 3D); recenzia lui 28.1↑v-9; verificarea roadmap-ului gata pe `wip/roadmap-la-zi` (`4c6d86887`, de unit după rapid).
+
 ## Starea pe 26.12.2026, după-amiaza (după unirea 360)
 
 - **În `main`:** 3.Bw…3.Bw-7 (proiectele în cont; serverul întâi la publicare). Unirea 359 pe test din 26.12, dimineața (`cf559288b958`, verificat pe adresă).
