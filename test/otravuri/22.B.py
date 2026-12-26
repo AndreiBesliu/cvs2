@@ -1,0 +1,96 @@
+# Lista de otrăvuri a liniei 22.B↑ (îmbinările reliefului și anvelopa pe relief; ADR 0382), 26.12.2026, alese de autor:
+# oglindirea, decuparea (dreaptă, teșită), îmbinarea spre contur (profilurile), trecerea (ponderea, golurile), refuzurile
+# (`src/relief/imbinari.ts`); aplatizarea ghidurilor, ordinea lor, fâșia pe lungime și pe X, inversa biliniară, pliul, citirea
+# sursei și normalele relieful pe vector (`src/relief/anvelopaRelief.ts`); cererea workerului (`src/jobs/calculRelief.ts`); căile
+# și ponderile din aplicație (`src/app/reliefImbinari.ts`) și butonul din panou (`ImbinariRelief.tsx`). Prinse de
+# `relief.imbinari.test.ts`, `relief.anvelopa.test.ts`, `relief.imbinari.taiat.test.ts` și, în aplicația construită, de
+# `relief.imbinari.spec.ts`. Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
+O = []
+
+
+def o(id, fis, vechi, nou, set, ce):
+    O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
+
+
+I = 'src/relief/imbinari.ts'
+A = 'src/relief/anvelopaRelief.ts'
+C = 'src/jobs/calculRelief.ts'
+R = 'src/app/reliefImbinari.ts'
+P = 'src/app/ImbinariRelief.tsx'
+
+o('B00', I, "/** Stratul oglindit față de mijlocul grilei `g`, în direcția `d`. */", "/** Stratul oglindit față de mijlocul grilei `g`, în direcția `d`.  */", 'imbinari',
+  'martorul: un spațiu într-un comentariu (trebuie să scape)')
+# Oglindirea
+o('B01', I, "if (d === 'stanga-dreapta') { if (2 * i >= nx) si = nx - 1 - i; }", "if (d === 'stanga-dreapta') { if (2 * i > nx) si = nx - 1 - i; }", 'imbinari',
+  'stânga peste dreapta lasă prima coloană din dreapta neatinsă')
+o('B02', I, "else if (d === 'dreapta-stanga') { if (2 * i < nx - 1) si = nx - 1 - i; }", "else if (d === 'dreapta-stanga') { if (2 * i < nx) si = nx - 1 - i; }", 'imbinari',
+  'dreapta peste stânga atinge și mijlocul unei laturi pare')
+o('B03', I, "      else if (2 * j < ny - 1) sj = ny - 1 - j;", "      else if (2 * j < ny - 1) sj = ny - 2 - j;", 'imbinari', 'sus peste jos, oglinda mutată cu un rând')
+# Decuparea și îmbinarea spre contur
+o('B04', I, "    const lim = dk * tan;", "    const lim = dk / tan;", 'imbinari', 'teșitura cu cot α în loc de tan α')
+o('B05', I, "    out[k] = z > lim ? lim : z < -lim ? -lim : z;", "    out[k] = z > lim ? lim : z;", 'imbinari', 'teșitura nu ține valorile negative')
+o('B06', I, "    if (tan === null) { out[k] = z; continue; }", "    if (tan === null) { out[k] = 0; continue; }", 'imbinari', 'marginea dreaptă pune înăuntru planul zero')
+o('B07', I, "if (dk !== dk || z !== z) { out[k] = NaN; continue; }", "if (z !== z) { out[k] = NaN; continue; }", 'imbinari', 'decuparea nu golește în afara regiunii')
+o('B08', I, "h + (z - h) * profilImbinare(p, dk >= w ? 1 : dk / w)", "h + (z - h) * profilImbinare(p, dk / w)", 'imbinari', 'banda netăiată la 1 (profilul crește dincolo de ea)')
+o('B09', I, "  if (p === 'lin') return t * t * (3 - 2 * t);", "  if (p === 'lin') return t * t;", 'imbinari', 'profilul lin fără termenul cub')
+o('B10', I, "  const u = 1 - t;\n  return Math.sqrt(1 - u * u);", "  const u = 1 - t;\n  return Math.sqrt(1 - u);", 'imbinari', 'rotunjitul fără pătrat')
+o('B11', I, "out[k] = dk !== dk || z !== z ? z : h", "out[k] = dk !== dk ? z : z !== z ? h : h", 'imbinari', 'golul înăuntru umplut cu înălțimea conturului')
+o('B12', I, "return o.margine === 'dreapta' || (finit(o.unghi) && o.unghi > 0 && o.unghi < 90) ? null", "return o.margine === 'dreapta' || (finit(o.unghi) && o.unghi >= 0 && o.unghi < 90) ? null", 'imbinari',
+  'unghiul de 0° primit')
+o('B13', I, "      if (!d.some((x) => x === x)) return", "      if (false) return", 'imbinari', 'regiunea fără celule nu se refuză')
+# Trecerea
+o('B14', I, "    const t0 = t[k] ?? 0, w = profil === 'lin' ? t0 * t0 * (3 - 2 * t0) : t0;", "    const t0 = t[k] ?? 0, w = profil === 'lin' ? t0 * t0 * (3 - 2 * t0) : 1 - t0;", 'imbinari',
+  'trecerea liniară, cu ponderea întoarsă')
+o('B15', I, "    out[k] = w * (za === za ? za : 0) + (1 - w) * (zb === zb ? zb : 0);", "    out[k] = w * za + (1 - w) * (zb === zb ? zb : 0);", 'imbinari', 'golul stratului ales nu se ia 0')
+o('B16', I, "    if (za !== za && zb !== zb) { out[k] = NaN; continue; }", "    if (za !== za || zb !== zb) { out[k] = NaN; continue; }", 'imbinari', 'golul unuia golește trecerea')
+o('B17', I, "      if (!b || b.length !== v.length) return", "      if (false) return", 'imbinari', 'trecerea fără al doilea strat')
+# Anvelopa: aplatizarea, ordinea, fâșia
+o('B20', A, "  const m = { x: (a.x + b.x) / 2 + (beta / 2) * dy, y: (a.y + b.y) / 2 - (beta / 2) * dx };", "  const m = { x: (a.x + b.x) / 2 - (beta / 2) * dy, y: (a.y + b.y) / 2 + (beta / 2) * dx };", 'anvelopa',
+  'mijlocul arcului de partea cealaltă a corzii')
+o('B21', A, "  const b2 = beta / (1 + Math.sqrt(1 + beta * beta));", "  const b2 = beta / 2;", 'anvelopa', 'bulge-ul jumătății aproximat cu β / 2')
+o('B22', A, "(laDreapta(p1, p0, p3) <= tol && laDreapta(p2, p0, p3) <= tol)", "(laDreapta(p1, p0, p3) <= 100 * tol && laDreapta(p2, p0, p3) <= 100 * tol)", 'anvelopa',
+  'cubica aplatizată de 100 de ori mai grosier')
+o('B23', A, "  return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;", "  return p;", 'anvelopa',
+  'ghidul scris de la dreapta la stânga nu se întoarce')
+o('B24', A, "  const sus = mediaY(pa, lungimi(pa)) <= mediaY(pb, lungimi(pb)) ? pb : pa, jos = sus === pb ? pa : pb;", "  const sus = pb, jos = pa;", 'anvelopa',
+  'jos și sus după ordinea alegerii, nu după media lui y')
+o('B25', A, "    for (let i = 1; i < x.length; i++) if (!(x[i]! > x[i - 1]!)) return null;", "", 'anvelopa', 'pe X, un ghid care se întoarce, primit')
+o('B26', A, "    return x[0]! <= k.x0 + eps && x[x.length - 1]! >= k.x1 - eps ? x : null;", "    return x;", 'anvelopa', 'pe X, un ghid care nu acoperă cutia, primit')
+o('B27', A, "    if (s !== s || (s !== 0 && semn !== 0 && s !== semn)) return { ok: false, motiv: MOTIV_PLIU };", "", 'anvelopa', 'pliul nu se refuză')
+# Anvelopa: inversa și citirea sursei
+o('B28', A, "  return incearca(v1 < v2 ? v1 : v2, hx, hy, ex, ey, fx, fy, gx, gy) || incearca(v1 < v2 ? v2 : v1, hx, hy, ex, ey, fx, fy, gx, gy);",
+  "  return incearca(v1 < v2 ? v1 : v2, hx, hy, ex, ey, fx, fy, gx, gy);", 'anvelopa', 'doar prima rădăcină a inversei')
+o('B29', A, "        out[idx] = citeste(k.x0 + (u0 + invS * du) * W, k.y0 + invV * H);", "        out[idx] = citeste(k.x0 + (u0 + invS * du) * W, k.y0 + (1 - invV) * H);", 'anvelopa',
+  'stratul întors pe verticală în fâșie')
+o('B30', A, "    fx = fx < bi0 ? bi0 : fx > bi1 ? bi1 : fx;", "", 'anvelopa', 'punctul citit nu se ține în cutie pe X')
+o('B31', A, "    if (aproape !== aproape) return NaN;", "", 'anvelopa', 'o celulă cea mai apropiată goală nu dă gol')
+o('B32', A, "      if (!(xb >= xa)) continue;\n      const ia = Math.max(0, Math.ceil(xa / c - 0.5 - 1e-9)), ib = Math.min(nx - 1, Math.floor(xb / c - 0.5 + 1e-9));",
+  "      if (!(xb >= xa)) continue;\n      const ia = Math.max(0, Math.ceil(xa / c - 0.5 - 1e-9)), ib = Math.min(nx - 1, Math.floor(xb / c - 1.5 + 1e-9));", 'anvelopa',
+  'rândul patrulaterului scurtat cu o celulă la dreapta')
+# Relieful pe vector
+o('B33', A, "    nl.push({ x: -(p[i + 1]!.y - p[i]!.y) / d, y: (p[i + 1]!.x - p[i]!.x) / d });", "    nl.push({ x: (p[i + 1]!.y - p[i]!.y) / d, y: -(p[i + 1]!.x - p[i]!.x) / d });", 'anvelopa',
+  'normala de la dreapta: stratul întors pe vector')
+o('B34', A, "    const a = nl[i - 1] ?? nl[i]!, b = nl[i] ?? nl[i - 1]!, numitor = 1 + a.x * b.x + a.y * b.y;", "    const a = nl[i] ?? nl[i - 1]!, b = a, numitor = 2;", 'anvelopa',
+  'normala de la vârf fără bisectoare (banda se îngustează pe arc)')
+o('B35', A, "h = (k.y1 - k.y0) * (proportii ? Lt / (k.x1 - k.x0) : 1)", "h = (k.y1 - k.y0) * (proportii ? (k.x1 - k.x0) / Lt : 1)", 'anvelopa', 'proporțiile, întoarse')
+# Workerul
+o('B40', C, "  const motiv = motivImbinare(c.imbinare);\n  if (motiv) return { ok: false, cod: 'operatie', detaliu: motiv };\n", "", 'imbinari', 'workerul nu judecă îmbinarea')
+o('B41', C, "  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.imbinare, b, c.celula);", "  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celula }, c.imbinare, b, c.celula);", 'imbinari',
+  'contururile citite pe grila nescalată (relieful mărit)')
+# Aplicația și panoul
+o('B50', R, "    if (cai.length !== (o.fel === 'anvelopa' ? 2 : 1)) return { ok: false, fel: 'ghiduri' };", "    if (cai.length < 1) return { ok: false, fel: 'ghiduri' };", 'e2e',
+  'anvelopa cu un singur ghid, trimisă')
+o('B51', R, "    imb = { ...o, contururi: a.contururi };", "    imb = { ...o, contururi: a.contururi.slice(0, 0) };", 'e2e', 'regiunea fără contururi')
+o('B52', P, "lipsaCai = cai !== undefined && deschise !== cai;", "lipsaCai = false;", 'e2e', 'butonul anvelopei pornit cu un singur ghid')
+o('B53', P, "let tinute: Campuri = {\n  fel: 'oglinda', directie: 'stanga-dreapta', margine: 'tesita', unghi: '45',", "let tinute: Campuri = {\n  fel: 'oglinda', directie: 'stanga-dreapta', margine: 'tesita', unghi: '30',", 'e2e',
+  'unghiul implicit al teșiturii, altul')
+
+
+# ---- Seturile ----
+SETURI = {
+    'imbinari': ['test/unit/relief.imbinari.test.ts'],
+    'anvelopa': ['test/unit/relief.anvelopa.test.ts'],
+    'e2e': [],
+}
+E2E = ['test/e2e/relief.imbinari.spec.ts']
