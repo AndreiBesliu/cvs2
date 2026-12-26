@@ -43,7 +43,7 @@ const degrosare: Liber = {
 
 function doc(forma: FormaModel | FormaRelief, s: number, oglinda: boolean, zona?: Liber): Document {
   const d = {
-    schema: 47, rev: 0,
+    schema: 48, rev: 0,
     piese: [{
       id: 'p',
       radacina: {

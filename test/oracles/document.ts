@@ -333,7 +333,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 47;
+export const SCHEMA_CURENTA_O = 48;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2990,9 +2990,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v47 (o copie; un v47 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV47O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV47O;
+/** Un document primit de ușa curentă, cum iese din ea: v48 (o copie; un v48 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV48O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV48O;
 }
 
 /**
@@ -3924,9 +3924,11 @@ export function problemeReliefO(doc: Liber, versiune: number = SCHEMA_V28_O): st
       if (!esteObiect(o) || !Array.isArray(o['noduri'])) return;
       const pe3d = (versiune >= 29 && o['tip'] === 'finisare') || (versiune >= 30 && o['tip'] === 'degrosare');
       const felul = o['tip'] === 'degrosare' ? 'degroșarea' : 'finisarea';
+      // v48 (ADR 0352): decuparea 3D, un profil pe dinafară, poate referi un relief (și un contur 2D, în aceeași operație).
+      const decupare = versiune >= SCHEMA_V48_O && o['tip'] === 'profil' && o['latura'] === 'exterior';
       for (const n of o['noduri'] as unknown[]) {
         if (pe3d && !ids.has(n) && !modele.has(n)) rez.push(`[relief] piese[${i}].operatii[${k}].noduri: ${arata(n)} nu e un relief (${felul} lucrează doar pe reliefuri)`);
-        if (!pe3d && ids.has(n)) rez.push(`[relief] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un relief (operațiile 2D taie doar contururi)`);
+        if (!pe3d && !decupare && ids.has(n)) rez.push(`[relief] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un relief (operațiile 2D taie doar contururi)`);
       }
     });
   });
@@ -4384,9 +4386,13 @@ export function problemeModeleO(doc: Liber, versiune: number = SCHEMA_V38_O): st
     ops.forEach((o: unknown, k) => {
       if (!esteObiect(o) || !Array.isArray(o['noduri'])) return;
       if (versiune >= SCHEMA_V40_O && (o['tip'] === 'finisare' || o['tip'] === 'degrosare')) return;
+      // v48 (ADR 0352): și decuparea 3D, un profil pe dinafară.
+      if (versiune >= SCHEMA_V48_O && o['tip'] === 'profil' && o['latura'] === 'exterior') return;
       for (const n of o['noduri'] as unknown[]) {
         if (!ids.has(n)) continue;
-        rez.push(versiune >= SCHEMA_V40_O
+        rez.push(versiune >= SCHEMA_V48_O
+          ? `[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (doar finisarea, degroșarea și decuparea 3D, un profil pe dinafară, taie un model)`
+          : versiune >= SCHEMA_V40_O
           ? `[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (doar finisarea și degroșarea taie un model)`
           : `[model] piese[${i}].operatii[${k}].noduri: ${arata(n)} e un model 3D (nicio operație nu taie încă un model)`);
       }
@@ -4688,3 +4694,23 @@ export function ridicaV47O(doc: unknown): DocV47O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV47O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V47_O); }
 export function migreazaV1V47O(v1: DocV1O): DocV47O { return ridicaPanaLaO(v1, SCHEMA_V47_O) as DocV47O; }
 export function migreazaV46V47O(v46: DocV46O): DocV47O { return ridicaPanaLaO(v46, SCHEMA_V47_O) as DocV47O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v48 (ADR 0352, felia 20.2↑a): decuparea 3D. Scris din ADR:
+// - un profil cu `latura: 'exterior'` poate referi un model 3D sau un relief (conturul e silueta lor văzută de sus, socotită
+//   de lucrare); orice alt profil, buzunar, V-carve, teșire, textură sau găurire pe un model sau pe un relief rămâne refuzat
+//   (`[model]`, `[relief]`);
+// - niciun câmp nou: valorile profilului (adâncimea, pasul, urechile, rampa, intrările) sunt cele de până atunci;
+// - migrarea v47 → v48 schimbă doar numărul; un v47 cu un profil pe un model sau pe un relief nu e un v47 valid (îl refuză
+//   regulile v38 și v28), deci nu urcă.
+
+export const SCHEMA_V48_O = 48;
+/** v48 (ADR 0352): ca v47; un profil pe dinafară poate referi un model 3D sau un relief. */
+export type DocV48O = Liber & { schema: 48; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV48(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V48_O); }
+export function verificaPanaLaV48O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V48_O); }
+export function ridicaV48O(doc: unknown): DocV48O { return ridicaPanaLaO(doc, SCHEMA_V48_O) as DocV48O; }
+export function usaCurentaV48O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V48_O); }
+export function migreazaV1V48O(v1: DocV1O): DocV48O { return ridicaPanaLaO(v1, SCHEMA_V48_O) as DocV48O; }
+export function migreazaV47V48O(v47: DocV47O): DocV48O { return ridicaPanaLaO(v47, SCHEMA_V48_O) as DocV48O; }

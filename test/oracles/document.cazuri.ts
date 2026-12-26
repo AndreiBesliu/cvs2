@@ -7488,3 +7488,39 @@ export const REFUZATE_V47: readonly RefuzV18[] = [
   rF('CS3 `conservativ` ca text', docCs47('da'), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true'),
   rF('CS4 `conservativ: null`', docCs47(null), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v48 (ADR 0352, felia 20.2↑a): decuparea 3D. Un profil cu `latura: 'exterior'` poate referi un model 3D sau un relief (conturul
+// e silueta lor, socotită de lucrare); orice alt profil și orice alt fel de operație pe ei rămân refuzate. Niciun câmp nou.
+// Migrarea v47 → v48 schimbă doar numărul; un v47 cu un profil pe un model sau pe un relief nu e un v47 valid (îl refuză
+// regulile modelului și ale reliefului de la v47). Cazurile pe hârtie, scrise din ADR.
+
+const laV48 = (d: Liber): Liber => cuSchema(d, 48);
+/** Decuparea `o2` a nodului `r` (modelul sau relieful documentului): profil pe dinafară, cât placa (18), cu ce se schimbă. */
+const decupare48 = (v: Liber = {}): Liber => opV18({ id: 'o2', noduri: ['r'], latura: 'exterior', adancime: 18, pas: 6, ...v });
+/** Documentul cubului v38 (`r`) lângă dreptunghiul `e` (profilul `o1`), cu operațiile date în plus, implicit v48. */
+const docDc48 = (alte: readonly Liber[], schema = 48): Liber => docM38(model38(), schema, { operatii: [opV18(), ...alte] });
+/** La fel, cu un relief (v28) în locul modelului. */
+const docDcR48 = (alte: readonly Liber[], schema = 48): Liber => docRelief28(relief28(), { operatii: [opV18(), ...alte] }, schema);
+
+export const VALIDE_V48: readonly CazV18[] = [
+  ...VALIDE_V47.map((c) => ({ nume: `${c.nume} (v48)`, doc: laV48(c.doc) })),
+  { nume: 'DC01 decuparea unui model 3D (ADR 0352)', doc: docDc48([decupare48()]) },
+  { nume: 'DC02 decuparea unui relief', doc: docDcR48([decupare48()]) },
+  { nume: 'DC03 decuparea cu urechi, rampă și intrări (valorile profilului de până atunci)', doc: docDc48([decupare48({ urechi: { numar: 4, latime: 8, grosime: 3 }, rampa: { lungime: 12 }, intrari: { raza: 3 } })]) },
+  { nume: 'DC04 decuparea, după degroșarea și finisarea aceluiași model', doc: docDc48([degrosare30({ id: 'd1' }), finisare29({ id: 'f1' }), decupare48({ id: 'o4' })]) },
+  { nume: 'DC05 un profil pe dinafară pe model și pe dreptunghi deodată (ușa îl primește; lucrarea le taie pe rând)', doc: docDc48([decupare48({ noduri: ['r', 'e'] })]) },
+  { nume: 'DC06 ușa primește și degajările sau despărțirea pe o decupare (le refuză lucrarea, cu motiv)', doc: docDc48([decupare48({ colturi: { tip: 'dog-bone' } })]) },
+];
+
+const opDc = 'piese.0.operatii.1';
+
+export const REFUZATE_V48: readonly RefuzV18[] = [
+  ...REFUZATE_V47.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v49)', doc: docDc48([decupare48()], 49), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('DC0 un v47 cu decuparea unui model (la v47 doar finisarea și degroșarea taie un model)', docDc48([decupare48()], 47), 'model', `${opDc}.noduri`, 'ADR 0352: nu e un v47 valid'),
+  rF('DC1 un v47 cu decuparea unui relief', docDcR48([decupare48()], 47), 'relief', `${opDc}.noduri`, 'ADR 0352: nu e un v47 valid'),
+  rF('DC2 un profil pe dinăuntru pe model', docDc48([decupare48({ latura: 'interior' })]), 'model', `${opDc}.noduri`, 'ADR 0352: doar pe dinafară'),
+  rF('DC3 un profil pe linie pe model', docDc48([decupare48({ latura: 'pe-linie' })]), 'model', `${opDc}.noduri`, 'ADR 0352: doar pe dinafară'),
+  rF('DC4 un buzunar pe relief', docDcR48([buzunar({ id: 'o2', noduri: ['r'], latura: 'exterior' })]), 'relief', `${opDc}.noduri`, 'ADR 0352: doar profilul'),
+];

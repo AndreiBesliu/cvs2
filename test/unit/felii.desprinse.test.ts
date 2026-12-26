@@ -67,7 +67,7 @@ async function felia(rInel: number | null, schimba?: (d: Document) => Document):
   const st = await stratDinGrila(v, n, n);
   const forma = { tip: 'relief', nx: n, ny: n, celula: CM, straturi: [{ id: 's', mod: 'aduna', vizibil: true, dale: st.amprenta }] };
   const r = incarca({
-    schema: 47, rev: 0,
+    schema: 48, rev: 0,
     piese: [{
       id: 'p', nume: 'Relief', operatii: OPERATII,
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'm', forma, matrice: { ...I } }] },
