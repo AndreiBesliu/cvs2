@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { gest as actiune, type Gest } from './gestActiune.ts';
 import '../i18n/carcasa.ts';
 // Etichetele acțiunilor planșelor stau în mesajele editorului (ADR 0210): fereastra le așteaptă înainte de randare.
 import '../i18n/editare.ts';
@@ -36,7 +37,11 @@ type Props = {
   readonly elemente: readonly ElementPaleta[];
   /** Scurtătura arătată a unei acțiuni (`scurtaturi.ts`, primită de la aplicație: paleta nu-și aduce o copie). */
   readonly tasta: (id: string) => string | undefined;
-  /** O acțiune activă, aleasă: paleta se închide, iar aplicația o rulează prin registru. */
+  /**
+   * Rulează o acțiune activă, aleasă: paleta se închide întâi (aplicația nu mai e inertă, iar fereastra de fișiere a
+   * importului se poate deschide), apoi aplicația o rulează prin registru, cu gestul care a ales-o (Enter sau clic) în
+   * `gest.acum`: o fereastră cerută de acțiune îl ia de acolo (`gestActiune.ts`, felia 28.1↑v-11).
+   */
   readonly onAlege: (id: string) => void;
   readonly onInchide: () => void;
 };
@@ -56,15 +61,6 @@ const GESTURI: Readonly<Record<string, CheieSimpla>> = {
   'foaie.stoc': 'paleta.gest.panou',
   'document.rol': 'paleta.gest.panou',
 };
-
-/**
- * Rândurile care deschid o fereastră a aplicației (felia 28.1↑v-10): doar alegerea lor se ține pentru fereastra care vine
- * (`focusInapoi.ts`, după `data-fereastra`). Toate rândurile `export.`, plus acestea. Lista vine dintr-o sondă care a rulat
- * fiecare rând activ al paletei; `vedere.salveaza-fisier` lipsește: un proiect legat se scrie fără fereastră.
- */
-const DESCHID_FEREASTRA: ReadonlySet<string> = new Set(['import.svg', 'vedere.aspect', 'vedere.freze', 'vedere.setari',
-  'vedere.proiecte', 'extensii.biblioteca', 'extensii.din-fisier', 'extensii.easy3draw']);
-const deschideFereastra = (id: string): boolean => id.startsWith('export.') || DESCHID_FEREASTRA.has(id);
 
 /** Grupurile, în ordinea paletei, după prefixul id-ului. */
 const GRUPURI: ReadonlyArray<readonly [CheieSimpla, readonly string[]]> = [
@@ -117,12 +113,23 @@ export function Paleta({ elemente, tasta, onAlege, onInchide }: Props) {
     if (curent) document.getElementById(`paleta-${curent.id}`)?.scrollIntoView({ block: 'nearest' });
   }, [curent]);
 
-  const alege = (e: ElementPaleta | undefined): void => {
+  const alege = (e: ElementPaleta | undefined, gest: Gest): void => {
     if (e?.id.startsWith(DESCHIDE_EXTENSIA)) {
       // O extensie: paleta se închide, iar gazda extensiilor o deschide (ca din meniul ei).
       onInchide();
       window.dispatchEvent(new CustomEvent(EVENIMENT_EXTENSII, { detail: { deschide: e.id.slice(DESCHIDE_EXTENSIA.length) } satisfies CerereExtensiiPaleta }));
-    } else if (e?.stare.ok && !(e.id in GESTURI)) onAlege(e.id);
+    } else if (e?.stare.ok && !(e.id in GESTURI)) {
+      const id = e.id;
+      onInchide();
+      setTimeout(() => {
+        actiune.acum = gest;
+        try {
+          onAlege(id);
+        } finally {
+          actiune.acum = null;
+        }
+      }, 0);
+    }
   };
 
   const apasa = (ev: React.KeyboardEvent<HTMLInputElement>): void => {
@@ -132,7 +139,7 @@ export function Paleta({ elemente, tasta, onAlege, onInchide }: Props) {
       setActiv((Math.min(activ, lista.length - 1) + pas + lista.length) % Math.max(lista.length, 1));
     } else if (ev.key === 'Enter') {
       ev.preventDefault();
-      alege(curent);
+      alege(curent, 'tastatura');
     } else if (ev.key === 'Escape' || ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k')) {
       // Ctrl+K o închide, ca pe un comutator (și nu ajunge la căutarea browserului).
       ev.preventDefault();
@@ -177,10 +184,9 @@ export function Paleta({ elemente, tasta, onAlege, onInchide }: Props) {
                     aria-selected={e === curent}
                     aria-disabled={!e.stare.ok || gest !== undefined}
                     data-icona={e.id}
-                    data-fereastra={deschideFereastra(e.id) ? '' : undefined}
                     className="paleta-optiune"
                     onPointerMove={() => { if (e !== curent) setActiv(lista.indexOf(e)); }}
-                    onClick={() => { alege(e); }}
+                    onClick={() => { alege(e, 'maus'); }}
                   >
                     <span className="paleta-nume">{numeleLui(e)}</span>
                     {gest ? <span className="paleta-motiv">{t(gest)}</span>

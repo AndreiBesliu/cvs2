@@ -12,10 +12,9 @@ def o(id, fis, vechi, nou, set, ce):
 F = 'src/ui/focusInapoi.ts'
 E2E = ['test/e2e/tastatura.ferestre.spec.ts', 'test/e2e/clasic.meniuri.spec.ts']
 
-o('Z01', F, "      if (e.key === 'Enter') asteapta = rand?.matches(RAND_FEREASTRA) === true ? 'tastatura' : null;", "      if (e.key === 'Enter') dinTastatura = true;", 'e2e',
-  'regresia lui v-7: paleta deschisă cu mausul, Enter pe „Grila”: la plecarea paletei, focusul ajunge pe butonul paletei')
-o('Z02', F, "      asteapta = in_(e.target, RAND_FEREASTRA) ? 'maus' : null;\n      return;", "      dinTastatura = false;\n      return;", 'e2e',
-  'Ctrl+K, apoi un clic pe „Grila”: plecarea paletei nu mai urmează Ctrl+K, focusul rămâne pe pagină')
+# Z01 și Z02 retrase în 28.1↑v-11: tastele și clicurile din paletă nu mai ating `focusInapoi` (paleta e o fereastră, iar
+# gestul rândului pleacă împreună cu acțiunea, prin `gest.acum`); paleta deschisă cu mausul și închisă cu un rând rămâne
+# păzită de `28.1v-7.py` (Y07, Y08) și de `28.1v-11.py`.
 o('Z03', F, "      dinTastatura = asteapta === 'tastatura';\n", "", 'e2e',
   'fereastra aleasă cu Enter din paleta deschisă cu mausul nu întoarce focusul pe buton')
 # Z04 retrasă: paza care scotea paleta din ferestrele așteptate era moartă (alegerea se pune doar cât paleta e deschisă,

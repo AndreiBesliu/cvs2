@@ -31,6 +31,7 @@
  * ceva nesalvat: „Rămân” oprește instalarea), apoi o redeschide la versiunea nouă; extensia deschisă se ține minte la
  * reîncărcarea paginii (`tinuta.ts`: scrisă când a pornit, ștearsă când omul o închide ori când n-a pornit).
  */
+import { gest } from '../ui/gestActiune.ts';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { aboneazaCont, contTinut } from '../app/dreptCont.ts';
@@ -371,8 +372,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       cerutaImprimanta.current = x.id;
       deschideExtensia(x);
     },
-    lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },
-  }, () => { setMeniu(null); fisier.current?.click(); });
+    // Cerute de o acțiune aleasă din paletă, fereastra bibliotecii și cea a instalării iau gestul ei (felia 28.1↑v-11).
+    lipsa: (id) => { setMeniu(null); gest.ceruta(); deschideBiblioteca(id, false); },
+  }, () => { setMeniu(null); gest.ceruta(); fisier.current?.click(); });
   useZipLasat((f) => { setMeniu(null); setCerere({ fel: 'fisier', fisier: f }); });
   /**
    * „Actualizează la …” dintr-un clic, în meniu (ADR 0230 §D): versiunea nouă nu cere nimic în plus, deci fără fereastră.

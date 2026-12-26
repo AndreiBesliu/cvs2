@@ -25,7 +25,7 @@ o('V04', 'src/ui/DialogImport.tsx', "  useEscapeFereastra(onInchide);", "  useEs
   'Escape nu mai închide dialogul importului')
 o('V06', F, "    ultim = a instanceof HTMLElement && a !== document.body ? a : null;", "", 'e2e',
   'focusul nu se mai întoarce pe butonul care a deschis fereastra')
-o('V07', F, "    if (poate(ultim)) ultim.focus({ preventScroll: true });", "", 'e2e',
+o('V07', F, "    ultim.focus({ preventScroll: true });\n", "", 'e2e',
   'fereastra plecată nu întoarce focusul (exportul deschis din tastatură)')
 # V03 (garda câmpului ghidajului) și V08 (amânarea întoarcerii focusului) au scăpat: codul lor era de prisos și a plecat.
 # V05 e otrava de mai jos (Escape fără `stopPropagation`), scoasă ca practic echivalentă. V15 a fost ascultătorul densității

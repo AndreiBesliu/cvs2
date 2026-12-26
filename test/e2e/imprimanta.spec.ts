@@ -34,6 +34,10 @@ const porneste = async (o: OptiuniImprimantaFalsa): Promise<ImprimantaFalsa> => 
 test.afterEach(async () => { await Promise.all(pornite.splice(0).map((i) => i.inchide())); });
 
 const deschide = async (page: Page): Promise<void> => {
+  // Interceptarea selectorului de fișiere pornește la primul ascultător și ajunge în browser după o clipă: pusă abia odată cu
+  // gestul (`Promise.all([waitForEvent, press])`), sub încărcare gestul o întrecea și selectorul nu mai venea (felia
+  // 28.1↑v-11: 3 din 12 sub încărcare). Un ascultător de la început o ține pornită înaintea oricărui gest.
+  page.on('filechooser', () => undefined);
   await page.goto('/');
   await page.locator('[data-actiune="vedere.imprimanta"]').click();
   await expect(page.getByTestId('imprimanta')).toBeVisible();

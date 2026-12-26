@@ -39,7 +39,7 @@ o('E04', X, "      if (deschisa?.id === x.id && stare.fel === 'pornit' && pornit
   'extensia deschisă e redeschisă, nu întrebată')
 o('E05', X, "          if (cerutaImprimanta.current === deschisa.id) { cerutaImprimanta.current = null; pornit.current?.cereImprimanta(); }\n", '', 'e2e',
   'extensia pornită de buton nu mai e întrebată')
-o('E06', X, "    lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },", "    lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, true); },", 'e2e',
+o('E06', X, "    lipsa: (id) => { setMeniu(null); gest.ceruta(); deschideBiblioteca(id, false); },", "    lipsa: (id) => { setMeniu(null); gest.ceruta(); deschideBiblioteca(id, true); },", 'e2e',
   'pagina din bibliotecă spune „un link îți propune”')
 o('E07', D, "      if (d.imprimanta === true && d.deschide !== undefined) {", "      if (false) {", 'e2e', 'gazda ignoră cererea imprimantei (doar deschide)')
 o('E08', P, '<button type="button" data-imprimanta="din-e3d" disabled={trimitere} onClick={cereDinEasy3Draw}>',

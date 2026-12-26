@@ -14,16 +14,11 @@ F = 'src/ui/focusInapoi.ts'
 PL = 'src/ui/Paleta.tsx'
 EX = 'src/extensii/Extensii.tsx'
 IM = 'src/app/PanouImprimanta.tsx'
+# V01–V03, V08 și V09 retrase în 28.1↑v-11: marcajul rândurilor cu fereastră (`data-fereastra`) a plecat; gestul pleacă
+# împreună cu acțiunea (`28.1v-11.py`).
 E2E = ['test/e2e/tastatura.ferestre.spec.ts', 'test/e2e/trenulet.desen.spec.ts', 'test/e2e/imprimanta.spec.ts',
        'test/e2e/biblioteca.spec.ts']
 
-o('V01', F, "      if (e.key === 'Enter') asteapta = rand?.matches(RAND_FEREASTRA) === true ? 'tastatura' : null;",
-  "      if (e.key === 'Enter') asteapta = 'tastatura';", 'e2e',
-  'Enter pe „Grila” (fără fereastră) din paleta deschisă cu mausul, apoi un SVG lăsat pe planșă: focusul ajunge pe buton')
-o('V02', F, "      asteapta = in_(e.target, RAND_FEREASTRA) ? 'maus' : null;", "      asteapta = 'maus';", 'e2e',
-  'Ctrl+K, un clic pe „Grila”, apoi fereastra din adresă: focusul nu mai revine pe ce era focusat la Ctrl+K')
-o('V03', F, "const RAND_FEREASTRA = '[data-fereastra]:not([aria-disabled=\"true\"])';", "const RAND_FEREASTRA = '[data-fereastra]';", 'e2e',
-  'Enter pe „Exportă G-code” oprit, apoi o fereastră fără gest: ia alegerea rămasă')
 o('V04', F, "  document.addEventListener('cancel', () => { asteapta = null; }, true);\n", "", 'e2e',
   'selectorul de fișiere închis fără fișier lasă alegerea lui „Importă” pentru fereastra de după')
 o('V05', F, "  window.addEventListener('blur', () => { inCadru(document.activeElement); });\n", "", 'e2e',
@@ -31,13 +26,8 @@ o('V05', F, "  window.addEventListener('blur', () => { inCadru(document.activeEl
 o('V06', F, "    if (!(a instanceof HTMLIFrameElement) || document.querySelector(DESCHISA) !== null) return;",
   "    if (document.querySelector(DESCHISA) !== null) return;", 'e2e',
   'W04 din 28.1↑v-9: orice pierdere a focusului ferestrei (și selectorul de fișiere) șterge alegerea lui „Importă”')
-o('V07', F, "    dinTastatura = tab;\n    ultim = tab ? a : null;", "    dinTastatura = false;\n    ultim = null;", 'e2e',
+o('V07', F, "    dinTastatura = cuTab;\n    ultim = cuTab ? a : null;", "    dinTastatura = false;\n    ultim = null;", 'e2e',
   'intrat cu Tab în extensie, fereastra de deasupra nu mai întoarce focusul în cadru')
-o('V08', PL, "const deschideFereastra = (id: string): boolean => id.startsWith('export.') || DESCHID_FEREASTRA.has(id);",
-  "const deschideFereastra = (id: string): boolean => DESCHID_FEREASTRA.has(id);", 'e2e',
-  'rândurile „Exportă…” nu mai sunt marcate: fereastra aleasă cu Enter din paletă nu întoarce focusul')
-o('V09', PL, "new Set(['import.svg', ", "new Set([", 'e2e',
-  '„Importă” din paletă nu mai e marcat: fereastra importului, aleasă cu Enter, nu întoarce focusul')
 o('V10', EX, "              onModal(cerere !== null || intrebare);\n            }}",
   "              onModal(cerere !== null || intrebare);\n              setTimeout(() => { buton.current?.focus(); }, 0);\n            }}", 'e2e',
   'P04 întoarsă: biblioteca deschisă cu mausul își duce singură focusul pe piesa de puzzle')

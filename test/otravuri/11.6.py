@@ -97,7 +97,7 @@ o('U08', ST, '  body > :not(.raport-foi-tipar, .fisa-lucru-tipar) {', '  body > 
   'la tipar rămâne și aplicația')
 # 3.Bs (23.12): mutată pe codul de azi (7dd7b9a8b: Escape prin `useEscapeFereastra`, pe `document`).
 o('U09', DR, '  useEscapeFereastra(onInchide);', '  useEscapeFereastra(() => undefined);', 'e2e', 'Escape nu închide raportul')
-o('U10', AP, "    else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });", '', 'e2e', 'paleta nu deschide raportul')
+o('U10', AP, "      setRaport({ origine: 'stanga-jos', z0: 'sus' });", '', 'e2e', 'paleta nu deschide raportul')
 o('U11', AP, '      : registruExport.actiuni.has(id) ? stare(registruExport, id, contextExport())',
   "      : id === 'export.gcode' ? stare(registruExport, id, contextExport())", 'e2e', 'raportul nu are starea lui (refuzat ca necunoscut)')
 o('U12', AP, 'setDialogExport(false); setRaport(p); }}', "setDialogExport(false); setRaport({ origine: 'stanga-jos', z0: 'sus' }); }}", 'e2e',
