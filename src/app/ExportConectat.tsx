@@ -93,8 +93,6 @@ type Props = {
   readonly onExporta: (noi: ReadonlyMap<string, Operatie[]>, c: CerereExport) => void;
   readonly onInchide: () => void;
   readonly onReseteaza: () => void;
-  /** Calculul exportului (felia 28.9↑g-2, R3): cât rulează, sau oprit de o editare; lipsă = nimic de spus. */
-  readonly calcul?: 'calcul' | 'oprit';
   /** „Deschide în Mașina” (ADR 0132 §7), dat de aplicație doar după un export pe care senderul îl vorbește. */
   readonly onDeschideInMasina?: () => void;
   /** Deschis din „Trimite la mașină” (ADR 0250, felia 28.1↑d): butonul principal o spune, iar aplicația duce programul în Mașina. */
@@ -390,11 +388,23 @@ function randuriFoii(
 }
 
 export function ExportConectat({
-  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, calcul, onExporta, onInchide, onReseteaza, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
+  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza: reseteazaAplicatia, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit, onAbonament,
 }: Props) {
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
   const banca = useBanca();
+  /**
+   * Calculul exportului (felia 28.9↑g-2, R3), ținut de fereastră, nu de aplicație (nimic în pornire): `calcul` de la Exportă până
+   * vine rezultatul sau refuzul (o stare nouă), cu rezultatul de dinainte ascuns (un fișier vechi nu se ia drept nou); `oprit`
+   * după o schimbare care l-a oprit, până la Exportă-ul următor.
+   */
+  const [calcul, setCalcul] = useState<'calcul' | 'oprit' | null>(null);
+  useEffect(() => { if (stare) setCalcul(null); }, [stare]);
+  /** Orice schimbare face vechi rezultatul (aplicația îl scoate și oprește calculul); un calcul care rula se spune oprit. */
+  const onReseteaza = (): void => {
+    setCalcul((c) => (c === 'calcul' ? 'oprit' : c));
+    reseteazaAplicatia();
+  };
   /**
    * „Mașina mea” (ADR 0295, felia 28.9↑a): postul, unitățile, originea, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și
    * `$$`-ul, ținute în browser pentru toate proiectele. Textele se țin în fereastră cum le scrie omul; în „Mașina mea” ajung doar
@@ -629,6 +639,7 @@ export function ExportConectat({
     const masinaJudecata = masinaColiziune(setariMandrina());
     // `$$`-ul lipit (ADR 0046 §8): estimarea timpului îl citește, doar dacă e ceva lipit.
     const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;
+    setCalcul('calcul');
     onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });
   };
 
@@ -657,8 +668,8 @@ export function ExportConectat({
       descrieri={exportFoaie.descrieri}
       operatiiLume={exportFoaie.operatiiLume}
       doarCitire={doarCitire}
-      stare={stare}
-      {...(calcul ? { calcul } : {})}
+      stare={calcul === 'calcul' ? null : stare}
+      {...(calcul !== null ? { calcul } : {})}
       onExporta={exporta}
       onInchide={onInchide}
       onReseteaza={onReseteaza}
@@ -686,13 +697,16 @@ export function ExportConectat({
       {...(onRaport ? { onRaport } : {})}
       {...(onAlegeUrechi ? {
         onAlegeUrechi: (cheie: string, u: { readonly numar: number; readonly latime: number; readonly grosime: number }) => {
-          // Cheia rândului e `<piesă>/<operație>`; id-urile n-au „/” (`schemaDocument.ts`).
+          // Cheia rândului e `<piesă>/<operație>`; id-urile n-au „/” (`schemaDocument.ts`). Aplicația scoate rezultatul: un calcul
+          // care rula se spune oprit.
+          setCalcul((c) => (c === 'calcul' ? 'oprit' : c));
           const k = cheie.indexOf('/');
           if (k > 0) onAlegeUrechi({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...u });
         },
       } : {})}
       {...(onAlegeIncrucisari ? {
         onAlegeIncrucisari: (cheie: string, p: ParametriIncrucisariRand) => {
+          setCalcul((c) => (c === 'calcul' ? 'oprit' : c));
           const k = cheie.indexOf('/');
           if (k > 0) onAlegeIncrucisari({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...p });
         },

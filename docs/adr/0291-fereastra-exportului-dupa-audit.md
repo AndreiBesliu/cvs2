@@ -738,15 +738,15 @@ principală. **Mișcă mașina:** ordinea și riscul ajung în program.
 Felia 2 din al doilea audit al ferestrei (26.12, constatările R3 și M2), tot la „Da, toate 8 (Recommended)” al owner-ului,
 adusă de sesiunea principală. Programul nu se schimbă: felia spune ce face calculul și ce foaie se exportă.
 
-- **R3, cât se calculează, fereastra o spune** (`calculExport`, `anuleazaCalculul` în `src/app/App.tsx`; proprietatea `calcul`
-  a ferestrei). Până acum, după Exportă, fereastra tăcea până venea fișierul, iar rezultatul de dinainte (Descărcat, amprenta,
+- **R3, cât se calculează, fereastra o spune** (starea `calcul` în `src/app/ExportConectat.tsx`, adus la cerere; proprietatea
+  `calcul` a ferestrei). Până acum, după Exportă, fereastra tăcea până venea fișierul, iar rezultatul de dinainte (Descărcat, amprenta,
   „Deschide în Mașina”) stătea la vedere, deci un fișier vechi se putea lua drept nou, iar un al doilea clic pornea alt calcul.
-  Acum, la pornire, rezultatul de dinainte pleacă, sub butoane apare „Se calculează programul…” (`role="status"`), iar Exportă
+  Acum, cât rulează, rezultatul de dinainte nu se mai arată, sub butoane apare „Se calculează programul…” (`role="status"`), iar Exportă
   și „Ocolește” sunt oprite până vine rezultatul sau refuzul. O editare care oprește calculul (o valoare din fereastră,
   „Înapoi la ce e în proiect”, „Alege pe desen…”) o spune: „Exportul s-a oprit la schimbare; apasă din nou Exportă.”, iar
   calculul oprit nu mai scrie nimic, nici dacă workerul vine după. Nota pleacă la Exportă nou, la deschiderea ferestrei din nou
   și la un rezultat.
-- **M2, „Exportă” de pe o foaie activă goală** (`deExportat`, `deDeschis`, `altaFoaie`, `deTaiat` în `src/ui/actiuniExport.ts`;
+- **M2, „Exportă” de pe o foaie activă goală** (`deExportat`, `deDeschis`, `oFoaie`, `are` în `src/ui/actiuniExport.ts`;
   `activaGoala`, `foaieGoala` în fereastră; `calculeazaToateFoile`). Până acum, pe o foaie activă fără nimic de tăiat,
   „Exportă” era oprit, deși alte foi aveau piese. Acum e activ cât o foaie are ce tăia (cu forme pe ea, fereastra se
   deschide), iar fereastra pornește pe „Toate foile”, cu nota „Foaia N n-are nimic de tăiat: arhiva are celelalte foi, iar
@@ -762,5 +762,41 @@ adusă de sesiunea principală. Programul nu se schimbă: felia spune ce face ca
   `foi.spec.ts`, cerea „Exportă” oprit pe o foaie activă goală cu piese pe alta: acum îl cere activ (găsită de complet).
 - **Otrăvurile:** `28.9g-2.py`; ancorele din `11.4c.py` (E09), `11.5.py` (K04, K05, K17), `28.1d.py` (E04), `28.8f2.py` (E06),
   `28.9f.py` (E04) și `5.9.py` (E07), mutate pe codul nou și rulate din nou.
-- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (starea calculului e un număr mic în
-  `App.tsx`, textele stau în mesajele exportului).
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate. Prima formă a feliei (`b16c805a7`) ținea starea calculului
+  în `App.tsx` și creștea pornirea cu 149 B gzip; mutată în fereastră (la 28.9↑g-3), pornirea crește doar cu verdictul M2 din
+  registru (care trebuie să judece și celelalte foi): 116 758 → 116 830 B gzip, +65 B cu amprentele bucăților scoase (cifra
+  porții rămâne 117,4 kB; cu ușa 124,2 → 124,3, cu Clasicul 124,6 → 124,7, cu Atelierul 124,7 / 125). Textele stau în mesajele
+  exportului.
+
+## Implementarea 28.9↑g-3 (26.12): greșelile înainte de clic
+
+Felia 4 din al doilea audit al ferestrei (26.12, constatarea R5), tot la „Da, toate 8 (Recommended)” al owner-ului, adusă de
+sesiunea principală. Programul nu se schimbă: felia oprește mai devreme ce lucrarea oricum refuza.
+
+- **Marginea dopului decupat** (`margineMinimaDopDecupat`, `margineDopPreaMica`, `TRECERE_DOP` în `src/model/incrustatie.ts`;
+  `margineDop`, `margineDopMica` în `src/ui/exportRand.ts`). Până acum, fereastra judeca doar marginea între 0 și plafon, iar
+  „marginea dopului decupat (5 mm) trebuie să fie cel puțin cât freza lui (Ø6)” venea abia după clic, deși cu valorile propuse
+  chiar de fereastră (marginea 5, freza Ø6) „decupat” nu se putea exporta niciodată. Acum regula e una singură, în model, citită
+  și de lucrare (`dopDrept.ts` ia `TRECERE_DOP`) și de fereastră: la dopul decupat simplu, marginea cel puțin cât cea mai mică
+  freză a dopului (ale dopului, cu bifa „Altă freză pentru dop”, altfel ale locașului); în trepte, cât prima freză plus 0,5 mm.
+  O margine prea mică se spune în grupul Dopul, cu câmpul marcat, „Du-mă la …” și Exportă oprit.
+- **Marginea propusă trece cu freza propusă** (`margineDopPropusa`): la alegerea dopului decupat, o margine prea mică urcă la
+  cea mai mică bună, rotunjită în sus la milimetru (cu Ø6, 6; în trepte cu Ø6, 7); una care trece rămâne. Nu coboară singură
+  (o freză a dopului mai mică, aleasă după, lasă marginea cum e), iar implicitul documentului (5 mm) nu se schimbă, deci
+  documentele de azi și programele lor rămân.
+- **Urechile** (`urechiGresite` în `src/ui/exportRand.ts`), cu regula lucrării (`job.ts`): mai groase decât foaia; tăietura care
+  nu ajunge la vârful lor (foaia minus grosimea, de la fața de sus), deci n-ar exista; mai scurte decât freza. Se spun în grupul
+  Urechile (grosimea, respectiv lungimea, marcată), cu Exportă oprit și cu motivul lângă el. La locurile alese fără niciun loc nu
+  se judecă (n-au urechi), ca lucrarea.
+- **Proba** (scrisă întâi, văzută căzând pe codul feliei 2): `test/unit/export.greseliInainte.test.ts` (regula pe hârtie,
+  citirea din rând, propunerea și aceeași hotărâre ca lucrarea pe documente, de o parte și de alta a pragului: dopul simplu și în
+  trepte, urechile) și `test/e2e/export.greseliInainte.spec.ts` (propunerea la „decupat”, exportul cu dopul, greșeala în Dopul
+  cu „Du-mă la …”; dopul în trepte; urechile la 7 mm pe 18, cât foaia și mai scurte decât freza). **Proba octeților**
+  (`test/unit/dopDrept.margine.octeti.test.ts`), pe cele cinci dopuri decupate ale corpusului: cu marginea scrisă (5 sau 8),
+  programul locașului și al dopului octet cu octet ca pe `92672917d`; cu marginea propusă pornind de la 0,5 (3, 2, 7, 4 și 7),
+  locașul, aceiași octeți, iar dopul, aceleași linii mutate cu Δ pe X și Y și semifabricatul din antet mai mare cu 2·Δ: diferența
+  vine doar din margine. `incrustatieDreapta.spec.ts` și `incrustatie3d.spec.ts` (dopul decupat, simplu și la gaură) cer marginea
+  propusă (6) și scriu apoi 5, cu freza dopului Ø3, ca secțiunea și potrivirea să rămână cele de dinainte.
+- **Otrăvurile:** `28.9g-3.py`. Regula marginii și propunerea, scrise și în ADR 0171 („Precizarea din 26.12”).
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; programul, octet cu octet (`dopDrept.ts` ia aceeași
+  valoare din model); pornirea, neschimbată (codul stă în fereastra exportului, adusă la cerere).

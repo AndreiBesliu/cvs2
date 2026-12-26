@@ -2219,7 +2219,7 @@ adresa de test față de cea live au lista lor.
 | Tăietura | **exterior** (piesa rămâne înăuntru), **interior** (o gaură), **pe linie** (freza pe contur), **buzunar** (golește conturul, vezi mai jos), **găurire** (doar pe o operație numai cu cercuri), **V-carve** (sapă forma cu freza în V, vezi mai jos), **incrustație în V** (locașul și dopul lui, vezi [Incrustația în V](#incrustatie)), **incrustație cu pereți drepți** (un buzunar cu dopul lui, vezi [Incrustația cu pereți drepți](#incrustatie-drept)); pe o cale deschisă: pe linie, **stânga** sau **dreapta** (partea pe care merge freza, privind în sensul săgeții de pe planșă) |
 | Sens | **urcare**: materialul care rămâne e în dreapta sensului de mers (ax M3); **opoziție**: invers. Pe linie nu contează; acolo, alături, **Direcția**: **ca desenul**, **invers** sau **cel mai scurt drum** (o cale deschisă pornește din capătul mai apropiat de locul în care a rămas freza; o buclă închisă rămâne cum e desenată) |
 | Adâncimea, Pasul | cât de adânc se taie și cât coboară o trecere (mm) |
-| Urechi | punți care țin piesa în foaie pe ultimele treceri: câte pe buclă, lungimea și grosimea punții (de la fața de jos); **Locurile**: la distanțe egale, alese pe desen, unde ține sau pe laturi (vezi [Urechile alese pe desen](#export)) |
+| Urechi | punți care țin piesa în foaie pe ultimele treceri: câte pe buclă, lungimea și grosimea punții (de la fața de jos); **Locurile**: la distanțe egale, alese pe desen, unde ține sau pe laturi (vezi [Urechile alese pe desen](#export)). Urechile care n-ar exista (tăietura nu ajunge la vârful lor, mai groase decât foaia, mai scurte decât freza) se spun în grupul lor, înainte de Exportă |
 | Rampă | freza coboară de-a lungul buclei, nu drept în material; lungimea rampei (cel puțin 1 mm) |
 | Intrări | freza intră pe contur și iese pe câte un sfert de cerc, prin deșeu, ca peretele piesei să nu păstreze urma |
 | Colțuri | degajarea colțurilor în care freza nu intră: **dog-bone** (pe diagonală) sau **T-bone** (în peretele mai lung). Un colț a cărui degajare ar lăsa sub 1 mm de material până la alt perete al piesei, sau până la degajarea altui colț (la baza unei limbi sau a unui deget subțire), rămâne fără ea, cu un avertisment. Și colțurile cu o latură curbă (un „D”, un umăr rotund, o lentilă, o curbă importată) primesc degajarea; unde freza nu ajunge deloc în colț, avertismentul o spune |
@@ -2471,7 +2471,8 @@ Valorile incrustației, în panou (sub Adâncime și Pas) și pe fișa ei din fe
 - **Cât iese peste placă** (la dopul decupat; tot H): placa dopului e groasă cât adâncimea plus H, iar partea care iese peste
   placă se rindeluiește după lipire.
 - **Marginea dopului** (implicit 5 mm): cât lemn rămâne în jurul desenului pe semifabricatul dopului; la cel decupat, cel puțin
-  cât freza lui.
+  cât cea mai mică freză a lui (în trepte, prima freză plus 0,5 mm). La alegerea dopului decupat, fereastra urcă o margine prea
+  mică la cea mai mică bună (cu Ø6, 6 mm); una scrisă apoi prea mică se spune în grupul Dopul, înainte de Exportă.
 - **Punți pe buclă**, **Lățimea punții**, **Grosimea punții** (doar în fereastra exportului, la dopul decupat; implicit 4, 4 mm
   și 1 mm): ca urechile; grosimea se măsoară de la fața de jos a plăcii dopului. Pe o buclă mică (punctul unui „i”) încap mai
   puține, cu avertisment. Valorile implicite nu se scriu în proiect până nu le schimbi.
@@ -2499,7 +2500,7 @@ decupat flanșa se taie prin placă, cu punți. Spre exterior, semifabricatul e 
 **Refuzurile**, cu motivul, la export: incrustația pe altceva decât un buzunar; o freză în V la dop; jocul lateral cel puțin cât
 raza celei mai mici freze a locașului; pe față, jocul de sub dop sub 0,1 mm sau cel puțin cât adâncimea; o parte a desenului
 mai îngustă decât freza; marginea dopului decupat mai mică decât freza lui; punți cel puțin cât placa dopului de groase; o buclă
-pe care nu încape nicio punte (lățimea plus freza); la o gaură, dopul ridicat sprijinit pe fund (n-are fund). Cu treaptă:
+pe care nu încape nicio punte (lățimea plus freza); la o gaură, dopul ridicat sprijinit pe fund (n-are fund). Marginea dopului decupat se judecă deja în fereastră, înainte de clic. Cu treaptă:
 dopul pe față, sau pe fund la o gaură; umărul la fund sau mai jos (la gaură, la fața de jos); umărul cel mult cât jocul
 lateral de lat; jocul g sub 0,1 mm, pe umăr cel puțin D − d, pe fund cel puțin d; o deschidere care dispare sub umăr (o parte
 mai îngustă decât freza, cu elementul ei); la dopul decupat, marginea mai mică decât prima lui freză plus 0,5 mm, sau flanșa

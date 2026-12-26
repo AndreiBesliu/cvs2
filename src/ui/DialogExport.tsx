@@ -35,10 +35,10 @@ import {
 } from './exportRelief.ts';
 import {
   bandaBuna, CHEI_COLT, CHEI_LATURA, citesteRest, ORIGINI, DIAMETRU_FUND_IMPLICIT, faraNumar, incrustatieVRand, inMargini,
-  INTRARI_IMPLICITE, intregInMargini, jocFolosit, laturi, LUNGIME_ZIGZAG_IMPLICITA, margineBuna, MAXIM_REST, PLACUTE_NUMITE, puntiBune,
+  INTRARI_IMPLICITE, intregInMargini, jocFolosit, laturi, LUNGIME_ZIGZAG_IMPLICITA, margineBuna, margineDopMica, MAXIM_REST, PLACUTE_NUMITE, puntiBune,
   RAMPA_IMPLICITA, razaEliceImplicita, restBun, rezervaExplicatii, legaDescrierile, idDescriere, spatiuFolosit, textStrans, UNGHI_COBORARE_IMPLICIT, URECHI_IMPLICITE, type BunRand,
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
-  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
+  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, urechiGresite, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, cheieFrezaT, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
@@ -1177,6 +1177,21 @@ export function DialogExport(
     ];
   };
   const gauriBune = operatii.every((o) => motiveGaura(o.cheie, param[o.cheie]).length === 0);
+  // Marginea dopului decupat și urechile (felia 28.9↑g-3, constatarea R5 a celui de-al doilea audit): judecate înainte de clic,
+  // cu regula lucrării, în grupul lor (Dopul, Urechile), cu „Du-mă la …”; până acum, exportul le refuza abia după clic.
+  const motiveDop = (p: Rand | undefined): string[] => {
+    const m = p ? margineDopMica(p) : null;
+    if (!m) return [];
+    return [m.inTrepte
+      ? t('motiv.dop-margine-trepte', { margine: fmtFreza.format(m.margine), minim: fmtFreza.format(m.minim), freza: fmtFreza.format(m.freza) })
+      : t('motiv.dop-margine', { margine: fmtFreza.format(m.margine), freza: fmtFreza.format(m.freza) })];
+  };
+  const motiveUrechi = (o: OperatieExport | undefined, p: Rand | undefined): string[] => (o && p ? urechiGresite(p, o.grosime, o.valori.urechi?.alese ?? 0) : [])
+    .map((g) => (g.fel === 'incap' ? t('motiv.urechi-incap', { grosime: fmtFreza.format(g.grosime), foaie: fmtFreza.format(g.foaie) })
+      : g.fel === 'varf' ? t('motiv.urechi-varf', { adancime: fmtFreza.format(g.adancime), varf: fmtFreza.format(g.varf), grosime: fmtFreza.format(g.grosime) })
+        : t('motiv.urechi-scurte', { latime: fmtFreza.format(g.latime), freza: fmtFreza.format(g.freza), grosime: fmtFreza.format(g.grosime) })));
+  const dopuriBune = operatii.every((o) => motiveDop(param[o.cheie]).length === 0);
+  const urechiLaLoc = operatii.every((o) => motiveUrechi(o, param[o.cheie]).length === 0);
   // Numele fișierului (ADR 0291 §5): propunerea din numele foii (altfel baza de azi), până când omul scrie altul. Pe un
   // controler cu nume scurte (stick FAT), numele e al lui (`CNCVS2.NC`): câmpul nu se aplică.
   const numeScurt = postAles?.numeScurt === true;
@@ -1223,7 +1238,7 @@ export function DialogExport(
     }
     return out;
   };
-  const valid = operatiiBune && urechiBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
+  const valid = operatiiBune && urechiBune && urechiLaLoc && dopuriBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
     && decalariBune && canelurileBune && incrucisarileBune && peretiiBuni && perneleBune && texturileBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
   /**
@@ -1721,6 +1736,8 @@ export function DialogExport(
     })]),
     ...(retrageriBune ? [] : [t('motiv.retragere-invalida', { max: MARGINI_OPERATIE.retragereCompleta })]),
     ...(gauriBune ? [] : operatii.flatMap((o) => motiveGaura(o.cheie, param[o.cheie])).slice(0, 1)),
+    ...(urechiLaLoc ? [] : operatii.flatMap((o) => motiveUrechi(o, param[o.cheie])).slice(0, 1)),
+    ...(dopuriBune ? [] : operatii.flatMap((o) => motiveDop(param[o.cheie])).slice(0, 1)),
     ...(vcarveBune ? [] : [t('motiv.vcarve-freza')]),
     ...(varfuriBune ? [] : [t('motiv.varf-invalid')]),
     ...(vPeLinie ? [] : [t('motiv.v-pe-linie')]),
@@ -1860,6 +1877,9 @@ export function DialogExport(
     // Găurirea (ADR 0087): un cerc pe care freza scrisă nu-l poate găuri se spune lângă freză, înainte de clic (ADR 0291, felia
     // 28.8↑h; până acum, exportul îl refuza abia după clic, cu id-ul intern).
     for (const m of motiveGaura(cheie, p)) pune(m, 'freza');
+    // Urechile față de foaie, adâncime și freză, și marginea dopului decupat (felia 28.9↑g-3), înainte de clic, în grupul lor.
+    for (const m of motiveUrechi(dupaCheie.get(cheie), p)) pune(m, 'urechi');
+    for (const m of motiveDop(p)) pune(m, 'dop');
     return out;
   };
   // Prima fișă cu o greșeală, în ordinea listei: „du-mă acolo” de lângă Exportă.

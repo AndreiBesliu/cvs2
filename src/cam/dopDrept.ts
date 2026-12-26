@@ -13,7 +13,7 @@ import { cutieContur } from '../geom/cutie.ts';
 import { IDENTITATE, transformaContur } from '../geom/matrice.ts';
 import { offsetFigura } from '../geom/offset.ts';
 import { VERSIUNE_SCHEMA, type Document, type IncrustatieDreapta, type Nod, type Operatie } from '../model/document.ts';
-import { esteGaura, PUNTI_DOP_DREPT, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
+import { esteGaura, PUNTI_DOP_DREPT, TRECERE_DOP, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
 import { ordineTaieturi, type Taietura } from '../model/lume.ts';
 import { conturDeTaiat } from './contur.ts';
 import { contururiRegiuni, figuraDreapta, frezeIncrustatieDreapta, refuzIncrustatieDreapta, valoriBuzunarDrept, type NivelDreapta } from './incrustatieDreapta.ts';
@@ -24,8 +24,11 @@ import { lungimeBucla } from './parcurgere.ts';
 
 /** Cât trece marginea regiunii dopului ridicat de marginea semifabricatului, cel puțin (mm): fața se coboară până dincolo. */
 const DINCOLO_DE_MARGINE = 1;
-/** Cât e mai lată decât freza cea mai lată fâșia dintre dop și marginea regiunii (mm): freza trece pe toată fața. */
-const TRECERE = 0.5;
+/**
+ * Cât e mai lată decât freza cea mai lată fâșia dintre dop și marginea regiunii (mm): freza trece pe toată fața. Stă în model
+ * (`TRECERE_DOP`), ca fereastra exportului să judece marginea dopului decupat în trepte cu aceeași valoare (felia 28.9↑g-3).
+ */
+const TRECERE = TRECERE_DOP;
 
 const fix = (x: number): string => String(Math.round(x * 1000) / 1000);
 

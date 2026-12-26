@@ -209,6 +209,8 @@ test('„Împreună (secțiunea)” la dopul decupat: neîntors, „Peste placă
   const inc = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await alege(inc, 'inc-dop', 'decupat');
   await inc.locator('[data-camp="inc-freza-dop"]').check();
+  // La „decupat”, fereastra a urcat marginea la 6 (Ø6 al locașului, felia 28.9↑g-3); cu freza dopului Ø3, 5 trece.
+  await inc.locator('[data-camp="inc-margine"]').fill('5');
   await page.locator('[data-buton="exporta"]').click();
   await expect(page.getByTestId('export-dopuri')).toContainText('groasă de exact 5 mm');
   await page.getByRole('button', { name: 'Închide' }).click();
@@ -246,6 +248,8 @@ test('„Împreună (secțiunea)” la gaura prin foaie: placa groasă cât foai
   await alege(inc, 'inc-locas', 'gaura');
   await alege(inc, 'inc-dop', 'decupat');
   await inc.locator('[data-camp="inc-freza-dop"]').check();
+  // La „decupat”, fereastra a urcat marginea la 6 (Ø6 al locașului, felia 28.9↑g-3); cu freza dopului Ø3, 5 trece.
+  await inc.locator('[data-camp="inc-margine"]').fill('5');
   await page.locator('[data-buton="exporta"]').click();
   await expect(page.getByTestId('export-dopuri')).toContainText('groasă de exact 20 mm');
   await page.getByRole('button', { name: 'Închide' }).click();

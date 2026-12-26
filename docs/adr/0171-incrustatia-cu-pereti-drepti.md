@@ -158,3 +158,14 @@ v22).
 6. **Unde alegi incrustația cu pereți drepți?**
    - **a)** un rol nou, „incrustație cu pereți drepți”, lângă „incrustație în V”, în panou și în fereastra exportului;
    - b) o bifă „cu dop” pe buzunar.
+
+## Precizarea din 26.12 (felia 28.9↑g-3): marginea dopului decupat, judecată și propusă de fereastră
+
+Marginea cea mai mică a dopului decupat era doar a lucrării (`dopDrept.ts`), care o refuza după clic, deși fereastra exportului
+propunea ea însăși marginea 5 cu freza Ø6, deci „decupat” nu se putea exporta cu valorile ei. Acum regula stă o singură dată, în
+model (`margineMinimaDopDecupat`, `margineDopPreaMica`, `TRECERE_DOP` în `src/model/incrustatie.ts`), citită de lucrare (aceeași
+valoare, programele octet cu octet) și de fereastră: simplu, cât cea mai mică freză a dopului; în trepte (ADR 0175 §3), cât prima
+freză plus 0,5 mm. **Marginea propusă:** la alegerea dopului decupat, fereastra urcă o margine prea mică la cea mai mică bună,
+rotunjită în sus la milimetru (cu Ø6, 6; în trepte, 7); una care trece rămâne, iar marginea nu coboară singură. Implicitul
+documentului rămâne 5 mm (`INCRUSTATIE_DREAPTA_IMPLICITA`), deci documentele de azi nu se schimbă. Detaliile, în ADR 0291
+(„Implementarea 28.9↑g-3”).

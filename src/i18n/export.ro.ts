@@ -794,6 +794,12 @@ export const roExport = {
   // Găurirea (ADR 0087), spusă în fișă înainte de clic (ADR 0291, felia 28.8↑h).
   'motiv.gaurire.mare': 'Cercul de Ø{cerc} trece de două diametre ale frezei (Ø{freza}): în centru ar rămâne un miez. Alege o freză de cel puțin Ø{minim}, sau taie-l ca buzunar.',
   'motiv.gaurire.burghiu': 'Cercul de Ø{cerc} e mai mare decât burghiul (Ø{freza}): un burghiu găurește doar cercul cât el, în centru. Alege un burghiu cât cercul, sau o freză plată (care merge în elice).',
+  // Marginea dopului decupat și urechile, judecate înainte de clic (felia 28.9↑g-3, constatarea R5), cu regula lucrării.
+  'motiv.dop-margine': 'Marginea dopului decupat ({margine} mm) trebuie să fie cel puțin cât cea mai mică freză a lui (Ø{freza}): altfel șanțul decupării iese din placă.',
+  'motiv.dop-margine-trepte': 'Marginea dopului decupat în trepte ({margine} mm) trebuie să fie cel puțin {minim} mm: prima lui freză (Ø{freza}) ocolește tija până la {minim} mm dincolo de flanșă.',
+  'motiv.urechi-varf': 'Tăietura de {adancime} mm nu ajunge la vârful urechilor (la {varf} mm de fața de sus): urechile n-ar exista. Taie mai adânc de {varf} mm sau fă urechile mai groase de {grosime} mm.',
+  'motiv.urechi-incap': 'Urechile de {grosime} mm nu încap în foaia de {foaie} mm: fă-le mai subțiri.',
+  'motiv.urechi-scurte': 'Urechile de {latime} mm sunt mai scurte decât freza (Ø{freza}): puntea de peste tăietură ar fi mai subțire de {grosime} mm sau n-ar exista. Fă-le de cel puțin {freza} mm.',
   'motiv.gaurire.mic': 'Cercul de Ø{cerc} e mai mic decât freza (Ø{freza}): găurirea cere o freză cel mult cât cercul.',
   'motiv.fund-plat-invalid': 'Fundul plat: freza dreaptă cere un număr între 1 și {n}, un diametru peste 0, de cel mult {diametru} mm, și un pas lateral peste 0, de cel mult jumătate din diametru.',
   'motiv.perna-margine': 'Lățimea benzii pernei ridicate e un număr cel puțin cât diametrul frezei ({d} mm).',

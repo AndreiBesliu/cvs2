@@ -24615,3 +24615,17 @@ drept nou), M2 („Exportă” de pe o foaie activă goală, cu piese pe alte fo
 
 **Completed:** 26.12. R3 și M2 (ADR 0291, „Implementarea 28.9↑g-2”). Probele întâi, roșii pe codul feliei 1 (workerul CAM ținut de
 probă). Otrăvurile: `test/otravuri/28.9g-2.py`, plus nouă ancore vechi mutate. Programul neschimbat; pornirea neschimbată.
+
+## 2026-12-26 — Felia 28.9↑g-3: greșelile înainte de clic (Model: Claude Opus 5.5)
+
+**Prompt:** același ca la 28.9↑g (sesiunea principală, al doilea audit al ferestrei „Exportă”, 26.12). Felia 4: R5 (marginea
+dopului decupat față de freză și urechile față de adâncime, judecate în grupul lor, cu „Du-mă la …”, înainte de clic; marginea
+propusă de fereastră trece cu freza propusă).
+
+**Started:** 26.12, 15:15 UTC.
+
+**Completed:** 26.12, 17:15 UTC. R5 (ADR 0291, „Implementarea 28.9↑g-3”). Regula marginii, o singură dată în model
+(`dopDrept.ts` o ia de acolo); probele întâi, cu aceeași hotărâre ca lucrarea pe documente, și proba octeților pe dopurile
+decupate ale corpusului. Otrăvurile: `test/otravuri/28.9g-3.py`. Programul, octet cu octet. Pe drum, starea calculului lui
+28.9↑g-2 s-a mutat din `App.tsx` în fereastră (`ExportConectat`): pornirea creștea cu 149 B gzip, acum doar cu verdictul M2
+din registru (+65 B; cifra porții, 117,4 kB, neschimbată); ancorele lui `28.9g-2.py`, mutate.
