@@ -14,13 +14,15 @@ await incarcaLimba('ro', async () => ro);
 
 test('versiunile care nu se pot citi: nimic de șters, eroarea de mediu rămâne în jurnalul local', async () => {
   const stricat = (): never => { throw new DOMException('baza e stricată (probă)', 'UnknownError'); };
-  let deschideri = 0;
-  Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: { databases: async () => [{ name: 'cncvs2-proiecte' }], open: () => { deschideri += 1; return stricat(); } } });
+  // Toate bazele există: o curățare care ar merge mai departe le-ar deschide, ca să șteargă din ele.
+  const baze = ['cncvs2-proiecte', 'cncvs2-imagini', 'cncvs2-relief', 'cncvs2-modele'];
+  const deschise: string[] = [];
+  Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: { databases: async () => baze.map((name) => ({ name })), open: (nume: string) => { deschise.push(nume); return stricat(); } } });
   const local: string[] = [], trimise: string[] = [];
   const jurnal = { adaugaLocala: (_t: string, e: unknown) => { local.push((e as Error).name); }, adauga: (_t: string, e: unknown) => { trimise.push((e as Error).name); } } as unknown as Jurnal;
   const d = docDin({ latime: 100, inaltime: 100, grosime: 10 }, { id: 'e1', matrice: ID, forma: { tip: 'cerc', raza: 5 } });
   await curata(() => d, 'proiect', jurnal);
   assert.deepEqual(trimise, []);
   assert.ok(local.length >= 1 && local.every((n) => n === 'UnknownError'), local.join());
-  assert.ok(deschideri <= 2, `curățarea a continuat: ${deschideri} deschideri`);
+  assert.deepEqual(deschise.filter((n) => n !== 'cncvs2-proiecte' && n !== 'cncvs2-proiecte-lista'), [], 'nicio bază de resurse deschisă');
 });
