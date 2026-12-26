@@ -215,11 +215,12 @@ test('suprapunerea fără pliu se refuză: vectorul care se încrucișează, arc
   // Vectorul pe un arc de 350° (raza 20, banda 10): banda nu atinge capătul celălalt.
   const r4 = peVectorStrat(sursa2, g2, arcuri(40, 40, 20, (-85 * Math.PI) / 180, (265 * Math.PI) / 180, 4), false);
   assert.ok(r4.ok, r4.ok ? '' : r4.motiv);
-  // O tură întreagă, cu cusătura (y = 40,25) chiar pe centrele celulelor: primul și ultimul patrulater se ating pe ea, pe laturile
-  // amândurora: se primește, iar celulele cusăturii au valoare (din primul).
-  const r5 = anvelopaPeStrat(sursa2, g2, arcuri(40.25, 40.25, 15, 0, 2 * Math.PI, 4), arcuri(40.25, 40.25, 25, 0, 2 * Math.PI, 4), 'lungime');
+  // O tură întreagă, pornită de jos, cu cusătura verticală (x = 40,25) chiar pe centrele celulelor: primul și ultimul patrulater
+  // se ating pe ea, pe laturile amândurora (ultimul o vede prin toleranța rândului): se primește, iar celulele cusăturii au
+  // valoare (din primul).
+  const r5 = anvelopaPeStrat(sursa2, g2, arcuri(40.25, 40.25, 15, -Math.PI / 2, (3 * Math.PI) / 2, 4), arcuri(40.25, 40.25, 25, -Math.PI / 2, (3 * Math.PI) / 2, 4), 'lungime');
   assert.ok(r5.ok, r5.ok ? '' : r5.motiv);
-  for (let i = 112; i <= 128; i++) assert.ok(r5.valori[80 * g2.nx + i]! === r5.valori[80 * g2.nx + i]!, `cusătura, (${i}, 80)`);
+  for (let j = 31; j <= 49; j++) assert.ok(r5.valori[j * g2.nx + 80]! === r5.valori[j * g2.nx + 80]!, `cusătura, (80, ${j})`);
 });
 
 /** Ghidul exact al unei polilinii, pe lungime, pornit din capătul cu x mai mic (ca nucleul, scris din nou). */

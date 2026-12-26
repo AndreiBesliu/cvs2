@@ -102,6 +102,8 @@ o('B53', P, "let tinute: Campuri = {\n  fel: 'oglinda', directie: 'stanga-dreapt
 RF = 'src/cam/reliefFinisare.ts'
 o('B60', A, "          if (strict || l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };\n", "", 'anvelopa',
   'suprapunerea primită: prima trecere câștigă tăcut')
+# B61 și B62 au scăpat la prima rulare (26.12): cusătura orizontală a turii întregi nu ajungea la ultimul patrulater (rândul
+# lui nu taie dreapta y a centrelor fără toleranță); acum cusătura e verticală, văzută de ambele patrulatere.
 o('B61', A, "          if (strict || l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };", "          if (true) return { ok: false, motiv: MOTIV_SUPRAPUNERE };", 'anvelopa',
   'orice atingere a două patrulatere nevecine refuzată (și cusătura unei ture întregi)')
 o('B62', A, "        luat[idx] = strict ? q + 1 : -(q + 1);", "        luat[idx] = q + 1;", 'anvelopa', 'fiecare celulă luată „strict”: cusătura refuzată')
