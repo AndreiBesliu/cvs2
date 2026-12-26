@@ -1399,6 +1399,12 @@ gone from the radius) or **Between two outlines**: full on the vectors chosen ne
 relief’s left side to its right side, or from its centre to half of the shorter side. **Reverse** swaps the marks. It is one
 undo step.
 
+**Joins and deformations:** with a relief selected, the **Joins and deformations** section changes a chosen layer (by default the
+top one). **Mirror at the middle** copies the chosen half, mirrored, over the other, about the middle of the relief (**Which
+half**: **Left over right**, **Right over left**, **Bottom over top** or **Top over bottom**, on the relief’s own axes, so also on
+a rotated relief); the halves meet at the middle without a step. **Apply the join** is one undo step; a layer with a recipe loses
+it, as said beforehand.
+
 **Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
 **Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle
 from the horizontal, from 0°, almost white, to 90°, dark blue). For slopes, **Slope limit**: **From the finishing bit** (a V-bit

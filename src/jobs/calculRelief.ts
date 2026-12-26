@@ -21,6 +21,7 @@ import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from
 import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
 import { motivOperatie, motivOperatieValori, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
 import { mascaContururi, mascaEstompare, motivEstompare, type Estompare, type MatriceFoaie } from '../relief/estompare.ts';
+import { aplicaImbinare, motivImbinare, type Imbinare } from '../relief/imbinari.ts';
 import { compusDala, dalaModel, FACTORI_MODEL, maximPeDala, type DalaModel, type TampoaneModel } from '../relief/model.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -35,6 +36,7 @@ export type { DalaModel } from '../relief/model.ts';
 export type { ConturForma, ParametriForma, Profil } from '../relief/forme.ts';
 export type { FelZero, UndeZero } from '../relief/zero.ts';
 export type { OperatieStrat } from '../relief/operatii.ts';
+export type { Imbinare } from '../relief/imbinari.ts';
 
 /** Pixelii unei imagini, rând cu rând de sus în jos, RGBA (testele și imaginile deja decodate). */
 export type PixeliRelief = {
@@ -149,6 +151,18 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number;
     readonly matrice: MatriceFoaie;
     readonly estompare: Estompare;
+  }
+  | {
+    /**
+     * O îmbinare pe stratul dat (ADR 0382): oglindirea, decuparea, îmbinarea spre contur, trecerea, anvelopa, relieful pe
+     * vector; contururile, în grila reliefului la scara foii (`celulaFoaie`), ca la stratul din formă. Răspunsul e stratul nou.
+     */
+    readonly tip: 'imbinare';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly strat: StratDeDesenat;
+    /** Trecerea (ADR 0382 §4): al doilea strat, B. */
+    readonly cu?: StratDeDesenat;
+    readonly imbinare: Imbinare;
   }
   | {
     /** Estomparea între două contururi (felia 19.1↑h-2), duse în grila reliefului ca la stratul din formă (`celulaFoaie`). */
@@ -495,6 +509,37 @@ async function operatie(c: Extract<CerereRelief, { tip: 'operatie' }>): Promise<
   return dinValori(operatiePeStrat(v, g, c.operatie), g);
 }
 
+/** Valorile unui strat dat, decodate din dalele lui pe grila (nx, ny); o hartă a altei grile ori dale lipsă, refuzul. */
+function valoriStrat(s: StratDeDesenat, nx: number, ny: number): Float32Array | RefuzRelief {
+  const h = hartaDinText(s.harta);
+  if (!h || h.nx !== nx || h.ny !== ny) return { ok: false, cod: 'harta' };
+  const d = daleDinHarta(h, (a) => s.octeti[a]);
+  if (!d.ok) return { ok: false, cod: 'dale-lipsa', detaliu: d.lipsa.join(',') };
+  return grilaDinDale(nx, ny, d.dale);
+}
+
+/**
+ * O îmbinare (ADR 0382): valorile stratului (și ale celui de-al doilea, la trecere), schimbate de îmbinare, apoi stratul nou;
+ * o îmbinare greșită sau imposibilă (regiunea fără celule, ghidurile, pliul) e refuzul `operatie`, cu motivul nucleului.
+ */
+async function imbinare(c: Extract<CerereRelief, { tip: 'imbinare' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const motiv = motivImbinare(c.imbinare);
+  if (motiv) return { ok: false, cod: 'operatie', detaliu: motiv };
+  const v = valoriStrat(c.strat, c.nx, c.ny);
+  if (!(v instanceof Float32Array)) return v;
+  let b: Float32Array | undefined;
+  if (c.cu) {
+    const x = valoriStrat(c.cu, c.nx, c.ny);
+    if (!(x instanceof Float32Array)) return x;
+    b = x;
+  }
+  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.imbinare, b);
+  if (!r.ok) return { ok: false, cod: 'operatie', detaliu: r.motiv };
+  return dinValori(r.valori, g);
+}
+
 /** Estomparea liniară sau radială (ADR 0325 §5): masca pe grilă; o estompare greșită e refuzul `forma`, cu motivul. */
 async function estompare(c: Extract<CerereRelief, { tip: 'estompare' }>): Promise<ReliefDinImagine | RefuzRelief> {
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
@@ -722,7 +767,7 @@ function contur(c: Extract<CerereRelief, { tip: 'contur' }>): ConturReliefRaspun
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
-    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'din-grila' ? await dinGrila(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'din-grila' ? await dinGrila(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'imbinare' ? await imbinare(c) : c.tip === 'desen' ? desen(c)
     : c.tip === 'analiza' ? analiza(c) : c.tip === 'masura' ? masura(c) : c.tip === 'spre-png' ? await sprePng(c) : c.tip === 'spre-plasa' ? sprePlasa(c) : c.tip === 'maxim' ? maxim(c)
     : c.tip === 'contur' ? contur(c) : model(c);
   const transfer: ArrayBuffer[] = [];

@@ -1363,6 +1363,12 @@ contururile unul în celălalt sau separate. Un reper lăsat gol ia valoarea imp
 reliefului la cel din dreapta, sau din centrul lui până la jumătatea laturii mai mici. **Întoarce** schimbă reperele între ele.
 E un pas de anulare.
 
+**Îmbinări și deformări:** cu un relief ales, secțiunea **Îmbinări și deformări** schimbă un strat ales (implicit cel de sus).
+**Oglindirea la mijloc** copiază jumătatea aleasă, oglindită, peste cealaltă, față de mijlocul reliefului (**Ce jumătate**:
+**Stânga peste dreapta**, **Dreapta peste stânga**, **Jos peste sus** sau **Sus peste jos**, pe axele reliefului, deci și pe un
+relief rotit); jumătățile se întâlnesc la mijloc fără treaptă. **Aplică îmbinarea** face un pas de anulare; un strat cu rețetă își
+pierde rețeta, spus înainte.
+
 **Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
 **Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**
 (unghiul pantei față de orizontală, de la 0°, aproape alb, la 90°, albastru închis). La pante, **Pragul pantei**: **După freza
