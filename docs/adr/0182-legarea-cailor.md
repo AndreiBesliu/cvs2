@@ -245,6 +245,15 @@ opțiuni (§7), iar implicitul e răspunsul. Restul (§1–§6) putea sta împre
 - **Numele „Unește”:** e al reuniunii (ADR 0067), iar verificarea îl folosește pentru nodurile aceleiași forme.
 - **Legarea la import pornită implicit:** fișierul are ultimul cuvânt; opțiunea există (§7), oprită.
 
+## Mai multe file (3.Bz-2, 26.12.2026)
+
+Opțiunile legării (`cncvs2.legare`, §7) se citeau o singură dată pe filă. Cu două file, a doua lega cu opțiunile ei vechi,
+iar la schimbarea ei următoare le scria întregi peste cele noi (golul și lipirea alese în cealaltă filă se pierdeau). Acum
+depozitul ascultă evenimentul `storage`, ca setările din ADR 0330 („Mai multe file: celelalte setări ale aplicației”), iar
+câmpurile numerice ale panoului (lipirea, pragul, raza, teșitura) iau valoarea nouă când e alta decât cea scrisă în ele; ce
+scrie omul rămâne cum l-a scris, iar un număr greșit rămâne în câmp, cu motivul, până la o valoare nouă a opțiunii. Probele
+și otrăvurile: ADR 0180, „Mai multe file (3.Bz-2)”; ancora U03 din `10.3o.py`, mutată pe scrierea nouă.
+
 ## Se redeschide dacă
 
 - owner-ul vrea alte implicite decât răspunsurile lui;

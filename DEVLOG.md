@@ -24747,3 +24747,15 @@ after, poisons caught, CI rapid + complet green.”
 (ADR 0330, „Mai multe file: celelalte setări ale aplicației”; trimiteri în ADR 0053, 0309, 0392). Probele, roșii înainte:
 `setari.file.spec.ts`, `setari.file.test.ts`. Otrăvurile: `test/otravuri/3.Bz.py`, 17 / 17; U13 din `10.4l.py`, mutată și
 prinsă. Pornirea neschimbată (aceeași bucată, octet cu octet, măsurată în același dosar), totalul +0,4 kB.
+
+## 2026-12-26 — Felia 3.Bz-2: opțiunile tăierii și ale legării urmează filele celelalte (Model: Claude Opus 5.5)
+
+**Prompt:** „Da”, în sesiunea principală, la întrebarea de după 3.Bz: „Should I fix the cutting and joining options the same
+way?” (`optiuniTaiere.ts` și `optiuniLegare.ts`, rămase fără ascultătorul celorlalte file).
+
+**Started:** 26.12, 21:55 (ora României).
+
+**Completed:** 26.12. Opțiunile tăierii și ale legării ascultă filele celelalte (ADR 0180 și ADR 0182, „Mai multe file
+(3.Bz-2)”); câmpurile numerice ale panoului legării iau valoarea nouă. Probele, roșii înainte: `optiuni.file.spec.ts`,
+`optiuni.file.test.ts`. Otrăvurile: `test/otravuri/3.Bz-2.py`; H08 din `10.3h.py` și U03 din `10.3o.py`, mutate. Pornirea
+neschimbată (aceeași bucată, octet cu octet, măsurată în același dosar), totalul +0,3 kB.

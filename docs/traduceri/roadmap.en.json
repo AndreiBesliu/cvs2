@@ -7253,6 +7253,10 @@
       "ro": "Buzunarul, adus din etapa 5",
       "en": "The pocket, brought forward from stage 5"
     },
+    "b51d6b8640d0238c": {
+      "ro": "**Opțiunile tăierii și ale legării urmează filele celelalte** (ADR 0180 și ADR 0182, „Mai multe file (3.Bz-2)”; la „Da” al owner-ului, după 3.Bz). Se citeau o singură dată pe filă: cu două file (fiecare cu proiectul ei), a doua tăia și lega cu opțiunile ei vechi; legarea le scria întregi peste cele noi, iar tăierea scria pasul, înălțimea și raza vechi ale îmbinării odată cu modelul. Acum amândouă depozitele ascultă evenimentul `storage` de la prima citire sau scriere, o singură dată; tăierea, cu nouă chei, le citește pe toate din nou la oricare dintre ele; câmpurile numerice ale panoului legării iau valoarea nouă când e alta decât cea scrisă. Rămân, pentru o felie a lor: densitățile și analiza reliefului, „Unde nu ajunge freza”. **Probele**, roșii pe codul de dinainte: `optiuni.file.spec.ts` (2: două file, cu proiecte diferite), `optiuni.file.test.ts` (fereastra și stocarea imitate). **Otrăvurile:** `test/otravuri/3.Bz-2.py`; H08 din `10.3h.py` (dublată, lungită) și U03 din `10.3o.py` (mutată pe scrierea nouă). **Mărimea:** pornirea neschimbată (aceeași bucată, octet cu octet), totalul +0,3 kB (1 259,5 / 1 400).",
+      "en": "**Cutting and joining options follow the other tabs** (ADR 0180 and ADR 0182, “Mai multe file (3.Bz-2)”; at the owner's “Da”, after 3.Bz). They were read once per tab: with two tabs (each with its own project), the second cut and joined with its old options; joining wrote them whole over the new ones, and cutting wrote the joint's old step, height and radius along with the model. Now both stores listen to the `storage` event from the first read or write, once; cutting, with nine keys, rereads them all on any of them; the joining panel's number fields take the new value when it differs from the one written there. Left for a slice of their own: the relief densities and analysis, “Where the cutter can't reach”. **Probes**, red on the old code: `optiuni.file.spec.ts` (2: two tabs, with different projects), `optiuni.file.test.ts` (window and storage imitated). **Poisons:** `test/otravuri/3.Bz-2.py`; H08 from `10.3h.py` (doubled, lengthened) and U03 from `10.3o.py` (moved to the new write). **Size:** startup unchanged (the same chunk, byte for byte), total +0.3 kB (1 259.5 / 1 400)."
+    },
     "b52896d7055ba085": {
       "ro": "Simularea",
       "en": "Simulation"
@@ -10080,6 +10084,10 @@
     "ffe54281cb008762": {
       "ro": "**Otrăvurile elicelor, rulate din nou pe codul de azi** (fără mașină; ADR 0340, felia 1 a auditului elicelor, acceptat cu recomandările, la cuvântul owner-ului transmis de sesiunea principală: „zi-le sesiunilor sa continue cu recomandarile, acolo unde inca asteapta”; în sesiunea cloud a liniei atelierului, pe `wip/3.Xh-biblioteca-ui`). Cele 22 de ancore VOID din audit fuseseră aduse la zi pe 26.11 (cu 3.Cf-2); de atunci au trecut opt felii, deci listele elicelor (`3.Tq`, `3.Tr`, `3.Ts`, `3.Tt` și cele în engleză, 472 de otrăvuri) au fost rulate toate din nou, în clonă: **toate prinse**, `3.Tq` 138 / 138, `3.Tr` 141 / 141, `3.Ts` 134 / 134, `3.Tt` 35 / 35, cele în engleză 24 / 24. Listele primesc `E2E_BUILD = False` (spec-urile lor își fac pagina din surse). Doar liste: nicio versiune nouă.",
       "en": "**The propeller mutation lists, rerun on today’s code** (no machine; ADR 0340, slice 1 of the propeller audit, accepted with the recommendations on the owner’s word relayed by the main session: “zi-le sesiunilor sa continue cu recomandarile, acolo unde inca asteapta”; in the atelier line’s cloud session, on `wip/3.Xh-biblioteca-ui`). The audit’s 22 VOID anchors had been brought up to date on 26.11 (with 3.Cf-2); eight slices have landed since, so the propeller lists (`3.Tq`, `3.Tr`, `3.Ts`, `3.Tt` and the English ones, 472 mutations) were all rerun, in a clone: **all caught**, `3.Tq` 138 / 138, `3.Tr` 141 / 141, `3.Ts` 134 / 134, `3.Tt` 35 / 35, the English ones 24 / 24. The lists get `E2E_BUILD = False` (their specs build the page from the sources). Lists only: no new version."
+    },
+    "fff8126cac5ee82f": {
+      "ro": "Opțiunile tăierii și ale legării urmează filele celelalte",
+      "en": "Cutting and joining options follow the other tabs"
     }
   }
 }

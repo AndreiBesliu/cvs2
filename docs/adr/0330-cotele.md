@@ -1132,8 +1132,9 @@ schimbarea marjei, deci coliziunea judecată cu mașina veche).
   lista de preîncărcare a pornirii.
 - **Pragul de zoom**, lăsat afară în 10.4↑g-2 (vine doar din cont, deci nu se pierdea nimic), primește același ascultător: a
   doua filă desena cotele cu pragul vechi până la citirea ei următoare din cont.
-- **Nu intră încă:** alte alegeri ținute la fel în browser (opțiunile tăierii și ale legării, densitățile și analiza
-  reliefului, „Unde nu ajunge freza”); o felie a lor, la cuvântul owner-ului.
+- **Nu intră încă:** alte alegeri ținute la fel în browser (densitățile și analiza reliefului, „Unde nu ajunge freza”); o
+  felie a lor, la cuvântul owner-ului. Opțiunile tăierii și ale legării au venit în 3.Bz-2 (ADR 0180 și ADR 0182, „Mai multe
+  file”).
 - **Probele**, scrise întâi și căzute pe codul de dinainte: `setari.file.spec.ts` (două file, câte una pe secțiune: a doua
   vede schimbarea primei fără reîncărcare, iar schimbarea ei pe alt câmp n-o întoarce) și `setari.file.test.ts` (fereastra
   imitată, pe toate cinci). Otrăvurile: `test/otravuri/3.Bz.py`, 17 / 17; ancora U13 din `10.4l.py`, dublată de ascultătorul
