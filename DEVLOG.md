@@ -24689,3 +24689,95 @@ lipsă, timpul la raza maximă.)
 prelungită; dala sub pas nu mai e „schimbată”, iar aplicația ia aceeași amprentă drept „nimic”; modul: cheia, ieșirea care
 așteaptă, alegerea făcută între timp, Înălțimea, stratul ascuns, focusul; ADR 0381 la zi (cu timpii măsurați la raza maximă).
 Probele întâi, roșii; otrăvurile `22.A.py` rulate din nou, cu cele trei otrăvi de mână ale recenziei.
+
+## 2026-12-26 — Felia 3.Bx: plafoanele ușilor de import 2D (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „You implement slice **3.Bx** of the cncvs2 repo (CNC Vector Studio): **felia 8 din
+auditul din 21.12, „Plafoanele ușilor de import 2D”**. The owner approved it on 26.12.” (cu fontul compus, PDF LZW /
+RunLength, DXF MINSERT, WOFF / TIFF Deflate, memoria EPS, legarea capetelor și steagul UTF-8 la ZIP).
+
+**Started:** 26.12, 09:32.
+
+**Completed:** 26.12, 10:12. Feliile 3.Bx … 3.Bx-8 (ADR 0157). Fiecare ușă refuză devreme sau se oprește la plafon;
+ieșirea fișierelor obișnuite neschimbată. Otrăvurile: `test/otravuri/3.Bx.py`, 46 / 46; ancorele `10.3r` R02 și `9.5` I16,
+mutate.
+
+## 2026-12-26 — Felia 3.Bx-2: recenzia plafoanelor de import (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.Bx-2 (de la sesiunea principală). Recenzia lui 3.Bx (`87bce0f8f`) a găsit un lucru
+important adus de felie, o dublare de memorie și patru găuri mai vechi […] Fă 3.Bx-2 în `/home/user/cvs2-a8-import`, peste
+`87bce0f8f`, după ce aduci `main` (`cf559288b` sau mai nou). Fiecare punct cu proba întâi, roșie pe `87bce0f8f`.”
+
+**Started:** 26.12, 12:03.
+
+**Completed:** 26.12, 13:02. Cele șase puncte (ADR 0157, la zi). `main` era tot `cf559288b`. Otrăvurile: `3.Bx` 63 / 63.
+
+## 2026-12-26 — Felia 22.B↑: îmbinările reliefului și anvelopa pe relief (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, linia 3D a îmbinărilor (cererea owner-ului din 26.12, „Vreau sa avansam mai repede pa
+partea de 3d in general”, cu „Îmbinări pe relief (Recommended)” și „Cu recomandările (Recommended)”): rândul 72 din prag și
+partea de relief a rândului 28, ADR 0382, cu recomandarea implementată; valorile pe hârtie și oracolul întâi; fără schemă nouă
+și fără creștere la pornire.
+
+**Started:** 26.12, 13:50 UTC.
+
+**Completed:** 26.12. ADR 0382 propus (șapte întrebări, recomandarea implementată); feliile 22.B↑a–f (oglindirea, decuparea,
+îmbinarea spre contur, anvelopa, relieful pe vector, trecerea), plus 22.B↑f-2 (proba din browser, otrăvurile, documentele).
+Otrăvurile `test/otravuri/22.B.py`: 40 / 40, martorul a scăpat (B02, echivalentă la prima rulare, mutată; B31 și B50, cu
+probe noi). Pornirea +6 B gzip (hash-uri), totalul +6,8 kB. Nu e unită în `main` și nu e publicată.
+
+## 2026-12-26 — Felia 3.By: plafoanele 3D și bazinul cotelor (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „You implement slice **3.By** […] **felia 9 din auditul din 21.12, „Plafoanele 3D și
+bazinul”** […] 1. VRML import with a visit counter […] 2. 16-bit PNG with the size checked first […] 3. The relief heights
+pool stops the other workers at the first failure.”
+
+**Started:** 26.12, 09:30.
+
+**Completed:** 26.12. Cele trei reparații, cu probele întâi (roșii pe `cf559288b`); ADR 0158. Ieșirile intrărilor normale,
+neschimbate. Otrăvurile: `test/otravuri/3.By.py`.
+
+## 2026-12-26 — Felia 3.By-2: reparațiile recenziei lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-2 […] recenzia lui 3.By (`2c4c24909`) confirmă că felia nu strică nimic […] Plafonul
+VRML lasă însă o trecere practică” (șase puncte: ponderea `Transform`, memoria PNG-ului pe 16 biți, blocurile și fișierul,
+proba bazinului, otrăvurile lipsă, PNG-ul pe 8 biți).
+
+**Started:** 26.12, 11:20.
+
+**Completed:** 26.12. Punctele 1–5, cu probele întâi (roșii pe `2c4c24909`); punctul 6, scris ca limită în ADR 0158, cu felia
+3.By-3 propusă. Otrăvurile: `test/otravuri/3.By.py`.
+
+## 2026-12-26 — Felia 3.By-3: a doua recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-3: recenzia lui 3.By-2 (`5a8960991`) a găsit un lucru important adus de felie și
+trei găuri mai vechi, de aceeași natură” (ponderea 64, memoria parsării VRML, TIFF-ul ca relief, probe lipsă, mărunțișuri).
+
+**Started:** 26.12, 14:50.
+
+**Completed:** 26.12. Toate cele cinci puncte, cu probele întâi (roșii pe `5a8960991`). Otrăvurile: `test/otravuri/3.By-3.py`.
+
+## 2026-12-26 — Felia 3.Bv: salvarea care nu pierde nimic (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, felia 6 din auditul din 21.12, „Salvarea care nu pierde nimic”, aprobată de owner pe
+26.12: fila întreabă la muncă nesalvată, limitele `.cvs2` dintr-un loc, ușa fără numere nefinite, resursele lipsă întrebate,
+curățarea cu alte file și clipboard, coada salvărilor doar cu ultimul document.
+
+**Started:** 26.12, 09:00.
+
+**Completed:** 26.12. Toate șase (ADR 0155). Ușa: oracolul independent are aceeași regulă. Pornirea cu ușa și cu Atelierul
+124,96 / 125 kB. Otrăvurile: `test/otravuri/3.Bv.py`.
+
+Creșterea lui 3.Bv față de `main`: +0,29 kB la pornire, +1,5 kB la total.
+
+## 2026-12-26 — Felia 3.Bv-2: reparațiile recenziei lui 3.Bv (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, recenzia lui 3.Bv (`13be66797`): textul ținut pe obiectul piesei crește cu istoricul
+de anulare (important), plus opt mărunțișuri (rev, acordul de plecare, oracolul, curățarea, textul „lipsă”, „Creează”,
+Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
+
+**Started:** 26.12, 14:00.
+
+**Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
+−5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
+U06 din 3.Bv și 8 vechi, mutate.

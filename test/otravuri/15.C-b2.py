@@ -17,15 +17,15 @@ P = 'src/app/Proiectele.tsx'
 
 # Salvarea.
 o('E01', A, "  for (const harta of hartiDinTexte([text])) {", "  for (const harta of [] as string[]) {", 'e2e', 'reliefurile nu intră în fișier')
-o('E02', A, "      if (o) resurse.push({ fel: 'dala', amprenta: dala, octeti: o });\n      else lipsa += 1;", "      if (!o) lipsa += 1;", 'e2e', 'dalele reliefului nu intră în fișier')
-o('E03', A, "    if (i) resurse.push({ fel: 'imagine', amprenta: sursa, octeti: new Uint8Array(await i.octeti.arrayBuffer()), tip: i.tip, latimePx: i.latimePx, inaltimePx: i.inaltimePx });\n    else lipsa += 1;",
-  "    if (!i) lipsa += 1;", 'e2e', 'imaginile nu intră în fișier')
+o('E02', A, "      if (o) resurse.push({ fel: 'dala', amprenta: dala, octeti: o });\n      else altundeva(dala);", '      if (!o) altundeva(dala);', 'e2e', 'dalele reliefului nu intră în fișier')
+o('E03', A, "    if (i) resurse.push({ fel: 'imagine', amprenta: sursa, octeti: new Uint8Array(await i.octeti.arrayBuffer()), tip: i.tip, latimePx: i.latimePx, inaltimePx: i.inaltimePx });\n    else altundeva(sursa);",
+  '    if (!i) altundeva(sursa);', 'e2e', 'imaginile nu intră în fișier')
 o('E04', A, "    document: v.text, resurse, miniatura: p?.miniatura ?? null,", "    document: v.text, resurse, miniatura: null,", 'e2e', 'miniatura nu intră în fișier')
 o('E05', A, "    document: v.text, resurse, miniatura: p?.miniatura ?? null,", "    document: JSON.stringify(JSON.parse(v.text), null, 1), resurse, miniatura: p?.miniatura ?? null,", 'e2e',
   'documentul din fișier, rescris cu spații (alți octeți decât ai browserului)')
-o('E06', A, "    nume: p?.nume ?? prefix, data: acum.toISOString()", "    nume: prefix, data: acum.toISOString()", 'e2e', 'fișierul nu poartă numele proiectului')
+o('E06', A, '    nume: p?.nume ?? prefix, data: new Date().toISOString()', '    nume: prefix, data: new Date().toISOString()', 'e2e', 'fișierul nu poartă numele proiectului')
 # 3.Bs (23.12): mutată pe codul de azi (c03286167: „Salvează” desface `fisier` în `{ p, f, fara }`; descărcarea, fără ferestrele browserului)
-o('E07', P, "      descarca(f.nume, fara ? f.fara : f.cu);", "      descarca(f.nume, f.cu);", 'e2e', 'bifa „Fără imagini și reliefuri” nu schimbă fișierul')
+o('E07', P, '      descarca(f.nume, (fara ? null : f.cu) ?? f.fara);', '      descarca(f.nume, f.cu ?? f.fara);', 'e2e', 'bifa „Fără imagini și reliefuri” nu schimbă fișierul')
 o('E08', P, "    void (p.id === idProiect ? asteaptaSalvarea().catch(() => undefined) : Promise.resolve())\n      .then(() => pregatesteFisier(p.id, prefix))",
   "    void Promise.resolve()\n      .then(() => pregatesteFisier(p.id, prefix))", 'e2e', 'fișierul proiectului filei, fără să aștepte salvarea')
 o('E09', P, "                {fisier.f.resurse > 0 ? (", "                {fisier.f.resurse < 0 ? (", 'e2e', 'panoul nu mai arată cele două mărimi și bifa')
