@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
+import type { DetaliiRefuz, RefuzAbonament } from '../../../shared/refuzuri.ts';
 import { abonamentExistent, CALE_CATALOG, catalogDin, type Catalog } from '../../../shared/abonamente.ts';
 import { cerereAbonamentDin, type FelPlata, type NivelAfisat, type RaspunsCatalogCont, type RaspunsPlata } from '../../../shared/abonamentCont.ts';
 import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
@@ -19,6 +20,9 @@ import type { Instanta } from '../instanta.ts';
  */
 
 /** Sesiunea Checkout, cu tot ce alege serverul. */
+/** Codul refuzului, în `details` (ADR 0156). */
+const codRefuz = (refuz: RefuzAbonament): DetaliiRefuz<RefuzAbonament> => ({ refuz });
+
 export type CerereCheckout = {
   readonly client: string;
   readonly pret: string;
@@ -113,18 +117,18 @@ export async function trateazaAbonamentul(
     const cont = await refCont.get();
     if (c.actiune === 'portal') {
       const client = cont.get('stripe.client') as unknown;
-      if (typeof client !== 'string' || client === '') throw new HttpsError('failed-precondition', 'contul n-are încă un abonament de gestionat');
-      if (ctx.stripe === null) throw new HttpsError('unavailable', INDISPONIBILA);
+      if (typeof client !== 'string' || client === '') throw new HttpsError('failed-precondition', 'contul n-are încă un abonament de gestionat', codRefuz('fara-abonament'));
+      if (ctx.stripe === null) throw new HttpsError('unavailable', INDISPONIBILA, codRefuz('plata-indisponibila'));
       return { ok: true, fel: 'portal', url: await ctx.stripe.portal(client, `${baza}/`) };
     }
     const email = normalizeazaEmail(token?.email);
-    if (!email || token?.email_verified !== true) throw new HttpsError('failed-precondition', 'confirmă întâi adresa de e-mail');
-    if (!cont.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă');
+    if (!email || token?.email_verified !== true) throw new HttpsError('failed-precondition', 'confirmă întâi adresa de e-mail', codRefuz('email-neconfirmat'));
+    if (!cont.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă', codRefuz('cont-neconfirmat'));
     const catalog = await catalogul(db);
     const nivel = catalog?.niveluri.find((n) => n.id === c.nivel && n.vizibil) ?? null;
     const pret = nivel?.preturi[c.perioada].stripe ?? null;
-    if (nivel === null || pret === null) throw new HttpsError('failed-precondition', 'nivelul nu e de vânzare acum');
-    if (ctx.stripe === null) throw new HttpsError('unavailable', INDISPONIBILA);
+    if (nivel === null || pret === null) throw new HttpsError('failed-precondition', 'nivelul nu e de vânzare acum', codRefuz('nivel-indisponibil'));
+    if (ctx.stripe === null) throw new HttpsError('unavailable', INDISPONIBILA, codRefuz('plata-indisponibila'));
     const tinut = cont.get('stripe.client') as unknown;
     const ab = abonamentDinDocument(cont.get('abonament'));
     const portal = async (client: string): Promise<RaspunsPlata> => ({ ok: true, fel: 'portal', url: await ctx.stripe!.portal(client, `${baza}/`) });
@@ -193,7 +197,7 @@ export async function trateazaAbonamentul(
       vazuta = r.reverifica;
       verificata = r.reverifica;
     }
-    if (serie === null) throw new HttpsError('aborted', 'o plată tocmai a început în altă fereastră; încearcă din nou');
+    if (serie === null) throw new HttpsError('aborted', 'o plată tocmai a început în altă fereastră; încearcă din nou', codRefuz('alta-fereastra'));
     const s = await ctx.stripe.checkout(cerere, cheie({ checkout: cerere, serie }));
     await db.runTransaction(async (tx) => {
       if (numarSerie((await tx.get(refCont)).get('stripe.serieCheckout')) === serie) tx.update(refCont, { 'stripe.sesiuneCheckoutSerie': serie });

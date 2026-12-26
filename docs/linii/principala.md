@@ -166,6 +166,24 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 26.12.2026, seara (după unirea 362)
+
+- **În `main`:** roadmap-ul la zi (`4c6d86887`) și raportul celui de-al doilea audit al exportului (`docs/linii/audit-export-2.md`), peste 3.Bt-7…3.Bt-9 (unirea 361).
+- **La agenți:** 28.9↑g (`wip/28.9g-ordine`, Opus: reparațiile 1, 2, 4 ale auditului; apoi S1–S5, ADR 0297), 28.9↑h (`wip/28.9h-texte`, Sonnet: 3, 5–8); 3.Bt-10, 3.Bu-10, 3.Bw-8, 3.Bx-2, 3.By-2, 20.1↑l (cu rândul foii ascuns în 3D); recenzia lui 3.Bv; dubla recenzie a lui 10.9↑g-9 (`7e415e85a`).
+- **La owner:** cheia `cvs2-github-actions` (expiră pe 01.01.2027); imprimanta (mesajul și jurnalul); prag „Cote” și „Export 2D”; 3.6m; probele în aer (ADR 0153, 10.9↑g).
+
+## Starea pe 26.12.2026, după-amiaza (după unirea 361)
+
+- **În `main`:** 3.Bt-7…3.Bt-9 (mișcă mașina; proba owner-ului în aer), peste 3.Bw…3.Bw-7 (unirea 360, publicarea în drum, serverul întâi).
+- **La agenți:** 3.Bt-10 (canalul, oracolul umărului), 3.Bw-8, 3.Bu-10, 3.Bv, 3.Bx-2, 3.By-2, 20.1↑l (cu rândul foii ascuns în vederea 3D); recenzia lui 28.1↑v-9; verificarea roadmap-ului gata pe `wip/roadmap-la-zi` (`4c6d86887`, de unit după rapid).
+
+## Starea pe 26.12.2026, după-amiaza (după unirea 360)
+
+- **În `main`:** 3.Bw…3.Bw-7 (proiectele în cont; serverul întâi la publicare). Unirea 359 pe test din 26.12, dimineața (`cf559288b958`, verificat pe adresă).
+- **La agenți și linii:** 3.Bt-10 (agentul buzunarului: avertismentul canalului, varianta a, și mărunțișurile recenziei lui 3.Bt-9; recenzia Opus a lui 3.Bt-9 încă rulează); 3.Bu-10 (extensiile, cu proba căzută `extensii.poarta.spec.ts:112`); 3.Bv (salvarea); 3.Bw-8; 3.Bx-2 (WOFF, TIFF, PDF, EPS, capetele); 3.By-2 (VRML, PNG16); 20.1↑l (comutatorul „Cu placa / Doar piesa”); verificarea roadmap-ului (`wip/roadmap-la-zi`); 28.1↑v-9 (`db9deede5`, porțile verzi, recenzia în lucru); 10.9↑g-9 (linia tăierii).
+- **Workflow:** auditul panoului de export (`wf_98850032-a25`, patru direcții, fiecare verificată; raportul în scratchpad, apoi în `docs/linii/`).
+- **La owner:** probele în aer de pe mașină din ADR 0153 și 10.9↑g; cheile Stripe; rândurile din coadă pe care le va propune verificarea roadmap-ului.
+
 ## Starea pe 26.12.2026, dimineața (după unirea 359)
 
 - **În `main`:** lotul aranjamentelor 28.2↑-38…-50, 28.1↑v…v-6. Unirea 358 pe test din 24.12, 19:2x (`f295d36726df`, verificat pe adresă). Limita săptămânală a oprit totul pe 24.12, ~20:00; repornit pe 26.12, 09:00.

@@ -22,7 +22,7 @@ o('P02', PL, "    preturi: { luna: n.preturi.luna.suma, an: n.preturi.an.suma },
 o('P03', PL, "    const nivel = catalog?.niveluri.find((n) => n.id === c.nivel && n.vizibil) ?? null;",
   "    const nivel = catalog?.niveluri.find((n) => n.id === c.nivel) ?? null;", 'e', 'un nivel ascuns se vinde')
 o('P04', PL, "    if (!email || token?.email_verified !== true) throw", "    if (!email) throw", 'e', 'plata fără adresa confirmată')
-o('P05', PL, "    if (!cont.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă');\n", '', 'e',
+o('P05', PL, "    if (!cont.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă', codRefuz('cont-neconfirmat'));\n", '', 'e',
   'plata pentru un cont nedeschis')
 o('P06', PL, "    if (typeof tinut === 'string' && tinut !== '' && ab !== null && abonamentExistent(ab)) return portal(tinut);",
   "    if (typeof tinut === 'string' && tinut !== '' && ab !== null && ab.stare === 'active') return portal(tinut);", 'e',
@@ -39,7 +39,7 @@ o('P10', PL, "  test: { exacte: ['https://cncvectorstudio-test.firebaseapp.com',
   'e', 'tiparul canalelor fără capăt (o adresă cu cale sau cu altă gazdă după el)')
 o('P11', PL, "  live: { exacte: ['https://cncvectorstudio.com',", "  live: { exacte: ['https://cncvectorstudio-test.web.app', 'https://cncvectorstudio.com',", 'e',
   'live întoarce pe test')
-o('P12', PL, "    if (ctx.stripe === null) throw new HttpsError('unavailable', INDISPONIBILA);\n    const tinut",
+o('P12', PL, "    if (ctx.stripe === null) throw new HttpsError('unavailable', INDISPONIBILA, codRefuz('plata-indisponibila'));\n    const tinut",
   "    if (ctx.stripe === null) return { ok: true, fel: 'checkout', url: '' };\n    const tinut", 'e',
   'fără Stripe, plata pare reușită')
 o('P13', PL, "      const plata: FelPlata = ctx.stripe === null ? 'indisponibila' : ctx.instanta === 'live' ? 'live' : 'test';",

@@ -248,8 +248,30 @@ test('trimiterea nu trece de ce lipsește (cu o reîncercare), iar partea trebui
   const c = cereriTrimite(r.urcare, [sch])[0]!;
   assert.equal(((await fa('ana', c)) as RaspunsTrimite).ok, true);
   assert.equal(((await fa('ana', c)) as RaspunsTrimite).ok, true, 'o reîncercare a aceleiași părți trece');
+  assert.equal(await cod(fa('ana', c)), 'resource-exhausted', 'peste de două ori ce lipsea');
   const strain = fis(9, CERERE_OCTETI - 10);
-  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [strain])[0]!)), 'resource-exhausted');
+  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [strain])[0]!)), 'invalid-argument', 'un fișier pe care salvarea nu l-a numit');
+});
+
+// Felia 3.Bw (auditul din 21.12, felia 7): partea trebuie să fie a unui fișier lipsă al salvării, cu mărimea declarată la
+// începere. Altfel, un fișier dintr-o singură parte, verificat doar după amprentă, intra în cont cu altă mărime decât cea
+// socotită în spațiu (și nu se mai putea coborî).
+test('o parte cu altă mărime decât cea declarată e refuzată; nimic nu intră în cont cu mărimea greșită', async () => {
+  const sch = schelet(1);
+  const adevarat = fis(2, 700);
+  const mic = { octeti: adevarat.octeti, f: { sha256: adevarat.f.sha256, marime: 1 } };
+  const r = await incepe('ana', null, 0, sch, [mic]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
+  assert.equal(await cod(fa('ana', cereriTrimite(r.urcare, [adevarat])[0]!)), 'invalid-argument');
+  assert.equal(await cod(incheie('ana', r.urcare)), 'failed-precondition', 'fișierul declarat mic nu s-a primit');
+  assert.equal((await db.collection('conturi/ana/fisiereProiecte').get()).size, 0);
+  // Un fișier declarat într-o parte, trimis ca prima parte a unuia în două: partea n-ar mai fi verificată după amprentă.
+  const gol = fis(3, PARTE_OCTETI);
+  const r2 = await incepe('ana', null, 0, sch, [gol]);
+  if (r2.stare !== 'urca') throw new Error('conflict');
+  const gunoi = { sha256: gol.f.sha256, marime: PARTE_OCTETI + 1, n: 0, date: Buffer.alloc(PARTE_OCTETI).toString('base64') };
+  assert.equal(await cod(fa('ana', { actiune: 'trimite', urcare: r2.urcare, parti: [gunoi] })), 'invalid-argument');
 });
 
 test('plafoanele: spațiul contului, proiectele, rata urcărilor; versiunile păstrate sunt cele mai noi', async () => {
@@ -292,4 +314,82 @@ test('fișierele se țin în Storage sub contul omului; Firestore ține fișiere
   assert.ok(nume.every((n) => n.startsWith('proiecte/ana/')), nume.join(','));
   assert.equal((await db.collection('conturi/ana/fisiereProiecte').get()).size, 2);
   assert.equal((await db.collection('conturi/ana/urcariProiecte').get()).size, 0, 'urcarea încheiată pleacă');
+});
+
+// Felia 3.Bw-4 (ADR 0156): refuzul poartă un cod în `details`, după care aplicația alege textul, în limba omului.
+const refuz = async (p: Promise<unknown>): Promise<unknown> => {
+  try {
+    await p;
+    return 'fără eroare';
+  } catch (e) {
+    return (e as HttpsError).details;
+  }
+};
+
+test('refuzurile spun codul lor, cu datele de care are nevoie textul', async () => {
+  const sch = schelet(1);
+  const id = (await urca('ana', null, 0, sch, [])).incheiat;
+  assert.equal(id.stare, 'pusa');
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [fis(2, 11 * MB)])), { refuz: 'plin-spatiu', folosit: sch.f.marime + schelet(2).f.marime + 11 * MB, spatiu: 10 * MB });
+  await db.doc('setari/conturi').delete();
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [], 'Al doilea', { proiecte: 1, versiuni: 10, urcariPeOra: 100 })), { refuz: 'plin-numar', maxim: 1 });
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [], 'x', { proiecte: 200, versiuni: 10, urcariPeOra: 1 })), { refuz: 'prea-des', maxim: 1 });
+  assert.deepEqual(await refuz(incepe('exp', null, 0, schelet(2), [])), { refuz: 'fara-drept' });
+  assert.deepEqual(await refuz(fa('necunoscut', { actiune: 'lista' })), { refuz: 'cont-neconfirmat' });
+  assert.deepEqual(await refuz(incheie('ana', 'nuexista')), { refuz: 'intrerupta' });
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'descarca', parti: [{ sha256: schelet(9).f.sha256, n: 0 }] })), { refuz: 'lipsa-din-cont' });
+  if (id.stare !== 'pusa') return;
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'stergeDeTot', proiect: id.proiect })), { refuz: 'doar-din-cos' });
+  await fa('ana', { actiune: 'sterge', proiect: id.proiect });
+  assert.deepEqual(await refuz(incepe('ana', id.proiect, 1, schelet(3), [])), { refuz: 'in-cos' });
+  const r = await incepe('ana', null, 0, schelet(4), []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const rea = { ...schelet(4).f, n: 0, date: schelet(5).octeti.toString('base64') };
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'trimite', urcare: r.urcare, parti: [rea] })), { refuz: 'fisier-stricat' });
+});
+
+// Felia 3.Bw-7: o parte nu se mai rescrie de cum pornește încheierea, care îi verifică octeții (altfel versiunea ar ieși cu
+// un conținut care nu mai are amprenta lui).
+test('o parte trimisă cât merge încheierea e refuzată, iar versiunea are octeții ei', async () => {
+  const sch = schelet(1);
+  const mare = fis(3, PARTE_OCTETI + 10);
+  const r = await incepe('ana', null, 0, sch, [mare]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch, mare])) await fa('ana', c);
+  const gunoi = { actiune: 'trimite', urcare: r.urcare, parti: [{ ...mare.f, n: 0, date: Buffer.alloc(PARTE_OCTETI, 7).toString('base64') }] };
+  let refuzat = '';
+  const fI: typeof fisiere = {
+    ...fisiere,
+    citeste: async (cale) => {
+      const o = await fisiere.citeste(cale);
+      if (cale.endsWith(`/${mare.f.sha256}/1`)) refuzat = await cod(fa('ana', gunoi));
+      return o;
+    },
+  };
+  const incheiat = await trateazaProiectele(db, fI, 'ana', { actiune: 'incheie', urcare: r.urcare }, new Date(ceas += 1000));
+  assert.equal((incheiat as { stare: string }).stare, 'pusa');
+  assert.equal(refuzat, 'aborted');
+  assert.ok((await descarca('ana', mare.f)).equals(mare.octeti));
+});
+
+test('o încheiere cât o parte încă se scrie e refuzată; după scriere, salvarea se reia', async () => {
+  const sch = schelet(1);
+  const mare = fis(3, PARTE_OCTETI + 10);
+  const r = await incepe('ana', null, 0, sch, [mare]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const cereri = cereriTrimite(r.urcare, [sch, mare]);
+  for (const c of cereri) await fa('ana', c);
+  let rezultat = '';
+  const fI: typeof fisiere = {
+    ...fisiere,
+    scrie: async (cale, octeti, tip) => {
+      if (rezultat === '') rezultat = await cod(incheie('ana', r.urcare));
+      await fisiere.scrie(cale, octeti, tip);
+    },
+  };
+  await trateazaProiectele(db, fI, 'ana', cereri[0]!, new Date(ceas += 1000));
+  assert.equal(rezultat, 'aborted');
+  assert.equal(await versiuniInCont('ana'), 0);
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa', 'scrierea terminată, urcarea se încheie');
 });
