@@ -18,6 +18,7 @@ import type { CerereTrasare, RaspunsTrasare, ZonaTrasare } from '../jobs/calculT
 import type { CaiTrasate } from '../trasare/trasare.ts';
 import type {
   AvertismenteImagine, FisierImport, ImagineDeImport, PrevizualizareImport, RaportImagine, UnitateDxf, UnitateWmf,
+  LegateImport,
 } from './actiuniImportTipuri.ts';
 
 /**
@@ -37,10 +38,10 @@ export type OptiuniPrevizualizare = {
 };
 
 /** Căile ușii, cu capetele legate la cerere (felia 10.3↑r), și ce s-a legat; fără cerere, aceleași căi. */
-function legate(cai: ReadonlyArray<CaleImport>, leaga: boolean, peStraturi = false): { readonly cai: ReadonlyArray<CaleImport>; readonly legate?: { legate: number; rezultate: number; inchise: number; t: number } } {
+function legate(cai: ReadonlyArray<CaleImport>, leaga: boolean, peStraturi = false): { readonly cai: ReadonlyArray<CaleImport>; readonly legate?: LegateImport } {
   if (!leaga) return { cai };
   const r = leagaCapeteleImport(cai, peStraturi);
-  return { cai: r.cai, legate: { legate: r.legate, rezultate: r.rezultate, inchise: r.inchise, t: r.t } };
+  return { cai: r.cai, legate: { legate: r.legate, rezultate: r.rezultate, inchise: r.inchise, t: r.t, ...(r.sarit ? { sarit: r.sarit } : {}) } };
 }
 
 /** Așezarea imaginii unei pagini PDF (ADR 0270): DPI-ul pe lățimea ei și orientarea (1–8, ca eticheta TIFF). */

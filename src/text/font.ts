@@ -35,6 +35,11 @@ export type { CerereInstanta, CodRefuzFont, Font, InstantaFont, RezultatFont };
 
 /** Imbricarea glifelor compuse: mai adânc (sau o glifă care se conține pe sine), refuzat. */
 const ADANCIME_COMPUSE = 16;
+/**
+ * Punctele unei glife compuse: cel mult cât poate număra TrueType (`maxp` le ține pe 16 biți). Componentele se înmulțesc de
+ * la un nivel la altul (felia 3.Bx: 16 niveluri cu câte 10 componente cer 10^16 puncte dintr-un font de câțiva KB).
+ */
+const PUNCTE_GLIFA = 65_535;
 
 /**
  * Ce fel de fișier e, după primii patru octeți (fără să-l citească): font, colecție, WOFF, WOFF2 sau altceva; un text XML
@@ -666,10 +671,15 @@ function contururiTrueType(o: Octeti, t: Tabele, numarGlife: number, locaLunga: 
     const lista = componente(a);
     const d = v?.delte(g, lista.length + 4, null, null, null);
     const rez: ConturFont[] = [];
+    // Punctele de până acum, în ordine (potrivirea pe puncte le numără de la începutul glifei).
+    const toate: PunctFont[] = [];
     lista.forEach(({ steag, glifa, arg1, arg2, m: transformare }, k) => {
       const m = transformare ?? { a: 1, b: 0, c: 0, d: 1 };
       const aplica = (q: PunctFont, dx: number, dy: number): PunctFont => ({ x: m.a * q.x + m.c * q.y + dx, y: m.b * q.x + m.d * q.y + dy, peCurba: q.peCurba });
       const comp = contururi(glifa, drum);
+      if (comp.reduce((n, c) => n + c.length, toate.length) > PUNCTE_GLIFA) {
+        throw new FontStricat(`glifa compusă ${g} are peste ${PUNCTE_GLIFA} de puncte`);
+      }
       let dx = 0, dy = 0;
       if (steag & XY) {
         const x = d ? arg1 + d[2 * k]! : arg1, y = d ? arg2 + d[2 * k + 1]! : arg2;
@@ -682,14 +692,18 @@ function contururiTrueType(o: Octeti, t: Tabele, numarGlife: number, locaLunga: 
         }
       } else {
         // Punctul `arg2` al componentei (transformată) se pune peste punctul `arg1` al celor de dinainte.
-        const toate = rez.flat(), ale = comp.flat();
+        const ale = comp.flat();
         const tinta = toate[arg1], al = ale[arg2];
         if (!tinta || !al) throw new FontStricat(`puncte de potrivire în afara glifei (${arg1}, ${arg2})`);
         const t2 = aplica(al, 0, 0);
         dx = tinta.x - t2.x;
         dy = tinta.y - t2.y;
       }
-      for (const c of comp) rez.push(c.map((q) => aplica(q, dx, dy)));
+      for (const c of comp) {
+        const nou = c.map((q) => aplica(q, dx, dy));
+        rez.push(nou);
+        for (const q of nou) toate.push(q);
+      }
     });
     return rez;
   };

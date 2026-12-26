@@ -131,7 +131,7 @@ export type AvertismenteImagine = { readonly 'sub-rezolutie': number; readonly '
 export type UnitatiImport = { readonly mmPeUnitate: number; readonly declarate: boolean; readonly unitate: UnitateDxf | null };
 
 /** Ce a legat bifa „Leagă capetele căilor” (ADR 0182 §7, felia 10.3↑r), la SVG și PDF; lipsă: bifa oprită. */
-export type LegateImport = { readonly legate: number; readonly rezultate: number; readonly inchise: number; readonly t: number };
+export type LegateImport = { readonly legate: number; readonly rezultate: number; readonly inchise: number; readonly t: number; readonly sarit?: true };
 
 type Comune = {
   readonly ok: true;

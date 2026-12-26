@@ -1,0 +1,121 @@
+# Lista de otrăvuri a feliei 3.Bx (auditul din 21.12, felia 8: plafoanele ușilor de import 2D), 26.12.2026, aleasă de autor.
+# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă a ramurii, după commit. Fără e2e: textele și ușile
+# sunt judecate din probele unitare.
+# o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
+O = []
+
+
+def o(id, fis, vechi, nou, set, ce):
+    O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
+
+
+CP = 'src/io/capete.ts'
+LG = 'src/io/legareImport.ts'
+PD = 'src/io/pdfObiecte.ts'
+WF = 'src/text/woff.ts'
+TF = 'src/trasare/tiff.ts'
+DX = 'src/io/dxf.ts'
+FT = 'src/text/font.ts'
+EP = 'src/io/eps.ts'
+ZP = 'src/io/scrieZip.ts'
+
+# ── Legarea capetelor ────────────────────────────────────────────────────────────────────────────────────────────────
+o('C01', CP, "          if (radacina(b.membri[0] as number) === radacina(j)) continue;\n", '', 'leg',
+  'bucata deja în grupul capătului se cercetează iar: pătratic la rozetă')
+o('C02', CP, 'const fx = Math.floor((2 * p.x) / tol), fy = Math.floor((2 * p.y) / tol);', 'const fx = Math.floor(p.x / (2 * tol)), fy = Math.floor(p.y / (2 * tol));', 'leg',
+  'bucăți de 2·tol: capetele unei bucăți nu mai sunt sigur în același grup, saltul pierde legături')
+o('C03', CP, '      for (let dy = -1; dy <= 1; dy++) {', '      for (let dy = 0; dy <= 1; dy++) {', 'leg',
+  'celula de sub nu se mai caută: capete apropiate nu se mai leagă')
+o('C04', CP, 'celule.get(`${k}\\n${cx + dx},${cy + dy}`)', 'celule.get(`\\n${cx + dx},${cy + dy}`)', 'leg',
+  'cheia (stratul) pierdută la căutare: capetele nu se mai găsesc')
+o('C05', LG, 'const grupuri = grupeazaCapete(2 * n, capat, tol, strat);', "const grupuri = grupeazaCapete(2 * n, capat, tol, () => '');", 'leg',
+  'PDF: capetele din straturi diferite se leagă între ele')
+o('C06', CP, "          if (Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY)) > tol) continue;\n", '', 'leg',
+  'cutia bucății nu se mai judecă: două rozete alăturate sunt pătratice')
+o('C07', CP, "      b.minX = Math.min(b.minX, p.x); b.maxX = Math.max(b.maxX, p.x);\n", '', 'leg', 'cutia bucății nu crește pe X: capete din ea se pierd')
+# ── PDF ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+o('P01', PD, '    if (start + k > this.plafon) throw', '    if (start + k > this.plafon + 1) throw', 'pdf', 'plafonul fluxului e cu un octet mai mare')
+o('P02', PD, '    if (start + k > this.plafon) throw', '    if (start + k >= this.plafon) throw', 'pdf', 'fluxul exact cât plafonul e refuzat')
+o('P03', PD, 'export function lzw(date: Uint8Array, early = 1, plafon: number = PLAFON_DECODARE.flux)', 'export function lzw(date: Uint8Array, early = 1, plafon: number = Infinity)', 'pdf',
+  'LZW fără plafon implicit: sute de MB scrise înainte de refuz')
+o('P04', PD, 'export function runLength(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux)', 'export function runLength(date: Uint8Array, plafon: number = Infinity)', 'pdf',
+  'RunLength fără plafon implicit')
+# ── WOFF și TIFF ─────────────────────────────────────────────────────────────────────────────────────────────────────
+o('W01', WF, '    if (total + value.length > lungime) {', '    if (total + value.length > Infinity) {', 'woff',
+  'tabelul nu se mai oprește la lungimea declarată: eroare de alt fel, după dezarhivare')
+o('W02', WF, "    if (declarat > PLAFON_WOFF) throw new FontStricat('fontul despachetat e prea mare');\n", '', 'woff',
+  'suma declarată nu se mai judecă')
+o('T01', TF, 'laMarime(await inflate(d, n), n)', "laMarime(new Uint8Array(await new Response(new Blob([new Uint8Array(d)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), n)", 'tiff',
+  'Deflate dezarhivat întreg înainte de tăiat')
+o('T02', TF, 'if (W > LATURA_MAXIMA || H > LATURA_MAXIMA)', 'if (H > LATURA_MAXIMA)', 'tiff', 'lățimea fără plafon')
+o('T03', TF, 'if (W > LATURA_MAXIMA || H > LATURA_MAXIMA)', 'if (W > LATURA_MAXIMA)', 'tiff', 'înălțimea fără plafon')
+o('T04', TF, 'if (spp > ESANTIOANE_MAXIME)', 'if (spp > 65535)', 'tiff', 'eșantioane pe pixel fără plafon')
+o('T05', TF, 'if (tw > LATURA_MAXIMA || th > LATURA_MAXIMA)', 'if (false)', 'tiff', 'placa fără plafon de latură')
+o('T06', TF, 'if (rand > BUCATA_MAXIMA)', 'if (false)', 'tiff', 'rândul de benzi de gigaocteți se alocă')
+# 3.Bx-2 (recenzia): rândul întreg, o singură alocare, placa tăiată la imagine.
+o('T07', TF, 'const rand = planuri * peRand * Math.min(th, H) * pr;', 'const rand = Math.min(th, H) * pr;', 'tiff', 'doar o bucată judecată: planurile trec de 1 GB')
+o('T08', TF, 'const rand = planuri * peRand * Math.min(th, H) * pr;', 'const rand = planuri * peRand * th * pr;', 'tiff', 'placa înaltă pe o imagine mică e refuzată')
+o('T09', TF, '    if (done) return out;', '    if (done) return out.subarray(0, total);', 'tiff', 'bandă scurtă: a doua alocare de mărimea ei')
+o('T10', TF, 'ty * peRand + tx, randuri));', 'ty * peRand + tx, placi ? th : randuri));', 'tiff', 'placa întreagă desfăcută')
+# Paza pe o lungime și rotunjirea fără biți se acoperă una pe alta (fiecare singură e echivalentă), deci otrava le scoate
+# pe amândouă: defectul recenziei.
+o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);\n    declarat += Math.ceil(lungime / 4) * 4;",
+  '    declarat += (lungime + 3) & ~3;', 'woff', 'lungimea uriașă trece de rotunjirea pe 32 de biți și alocă')
+# 3.Bx-2: PDF.
+o('P05', PD, '      trepte++;\n      this.consuma(date.length);\n    }\n    if (trepte === 0) this.consuma(date.length);', '    }\n    this.consuma(date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
+o('P06', PD, '    if (this.decodati > PLAFON_DECODARE.total) throw', '    if (this.decodati > 8 * PLAFON_DECODARE.total) throw', 'pdf', 'totalul fișierului de 8 ori mai mare')
+PF = 'src/io/pdf.ts'
+o('P07', PF, "    if (gata !== null) w.doc.consuma(gata.length);\n", '', 'pdf', 'formele refolosite nu mai costă nimic')
+o('P08', PF, '    w.formeDecodate.set(f, date);\n', '', 'pdf', 'fiecare Do decodează din nou')
+# ── DXF ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+o('D01', DX, '  if (bloc.entitati.length === 0) return;\n', '', 'dxf', 'blocul gol cu 10^18 celule se parcurge')
+# ── Fontul compus ────────────────────────────────────────────────────────────────────────────────────────────────────
+o('F01', FT, 'const PUNCTE_GLIFA = 65_535;', 'const PUNCTE_GLIFA = 65_536;', 'font', 'plafonul cu un punct mai sus')
+o('F02', FT, 'const PUNCTE_GLIFA = 65_535;', 'const PUNCTE_GLIFA = 32_767;', 'font', 'plafonul sub o glifă care încape')
+o('F03', FT, '        for (const q of nou) toate.push(q);\n', '', 'font', 'punctele de potrivire nu se mai țin: glifele puse pe puncte dau eroare')
+# ── EPS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+o('E01', EP, "        this.numara(k);\n        this.pune(new Array<Val>(k).fill(null));", '        this.pune(new Array<Val>(k).fill(null));', 'eps', 'array nu se numără')
+o('E02', EP, '        this.numara(k);\n        this.pune(new Sir(new Uint8Array(k)));', '        this.pune(new Sir(new Uint8Array(k)));', 'eps', 'string nu se numără')
+o('E03', EP, '        this.numara(k);\n        const parte', '        const parte', 'eps', 'roll nu se numără')
+o('E04', EP, '        this.numara(x);\n        // Fără', '        // Fără', 'eps', 'copy pe stivă nu se numără')
+o('E05', EP, '          this.numara(sursa.length);\n', '', 'eps', 'copy de tablou nu se numără')
+o('E06', EP, '      this.numara(this.stiva.length - i);\n', '', 'eps', 'marca (counttomark) nu se numără')
+o('E07', EP, '        this.numara(el.length);\n', '', 'eps', 'aload nu se numără')
+o('E08', EP, '        this.numara(a.length);\n', '', 'eps', 'astore nu se numără')
+o('E09', EP, '        if (!(o instanceof Sir)) this.numara(n);\n', '', 'eps', 'getinterval nu se numără')
+o('E10', EP, '    this.numara(p.corp.length);\n', '', 'eps', 'bind nu se numără')
+o('E11', EP, "        if (a instanceof Sir) this.numara(a.b.length);\n        if (b instanceof Sir) this.numara(b.b.length);\n", '', 'eps', 'eq pe șiruri nu se numără')
+o('E12', EP, '        if (a instanceof Sir && b instanceof Sir) this.numara(a.b.length + b.b.length);\n', '', 'eps', 'gt pe șiruri nu se numără')
+o('E13', EP, 'const x = this.sir(v); this.numara(x.b.length); this.pune', 'const x = this.sir(v); this.pune', 'eps', 'cvn nu se numără')
+o('E14', EP, '        this.numara(x instanceof Sir ? x.b.length : x instanceof Nume ? x.v.length : 0);\n', '', 'eps', 'cvs nu se numără')
+o('E16', EP, '        if (sursa instanceof Fisier) this.numara(sursa.filtre.length);\n', '', 'eps', 'lanțul de filtre nu se numără')
+o('E17', EP, "        if (this.dictionare.length >= DICTIONARE_MAXIME) throw new EroarePs('limitcheck: dictstack');\n", '', 'eps', 'stiva dicționarelor fără plafon')
+o('E18', EP, "    if (c.subcai.length >= ELEMENTE_MAXIME) throw new EroarePs('limitcheck: cale');\n", '', 'eps', 'subcăile unei căi fără plafon')
+o('E19', EP, '    this.numara(c.subcai.length);\n    const subcai', '    const subcai', 'eps', 'copiile căii la gsave nu se numără')
+o('E20', EP, '    const c = this.gs.cale;\n    this.numara(c.subcai.length);\n', '    const c = this.gs.cale;\n', 'eps', 'clip nu se numără')
+o('E21', EP, 'const OPERATII_MAXIME = 20_000_000;', 'const OPERATII_MAXIME = 40_000_000;', 'eps', 'plafonul lucrului dublu')
+o('E22', EP, '    this.operatii += cat;', '    this.operatii += 1;', 'eps', 'costul operațiilor mari nu se mai adună')
+# 3.Bx-2: literalele din proceduri și căutările adânci.
+o('E23', EP, '          this.numara();\n          this.pune(t);', '          this.pune(t);', 'eps', 'literalele din proceduri nu se numără')
+o('E24', EP, '        if (n - i > CAUTARE_GRATUITA) this.numara(n - i - CAUTARE_GRATUITA);\n', '', 'eps', 'căutarea adâncă, găsită, nu se numără')
+o('E25', EP, 'const CAUTARE_GRATUITA = 8;', 'const CAUTARE_GRATUITA = 100;', 'eps', 'toate căutările gratuite')
+# 3.Bx-2: bugetul capetelor.
+o('C08', CP, '            if (--ramase < 0) return null;\n', '', 'leg', 'fără buget: aranjamentul advers e pătratic')
+o('C09', CP, 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 }', 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 4_000 }', 'leg', 'buget de 100 de ori mai mare')
+o('C10', CP, 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 }', 'export const BUGET_CAPETE = { baza: 0, peCapat: 0 }', 'leg', 'fără buget deloc: nimic nu se mai leagă')
+o('C11', LG, '  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0, sarit: true };', '  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0 };', 'leg', 'sărit fără să o spună')
+o('C12', DX, "?? (n['legare-sarita']++, []);", "?? [];", 'leg', 'DXF: sărit fără avertisment')
+# ── ZIP ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+o('Z01', ZP, "    v.setUint16(la + 2, n.some((c) => c > 0x7f) ? 0x0800 : 0, true); // numele e UTF-8\n", '', 'zip', 'bitul UTF-8 nu se mai pune')
+o('Z02', ZP, "n.some((c) => c > 0x7f) ? 0x0800 : 0", 'true ? 0x0800 : 0', 'zip', 'bitul UTF-8 și la numele ASCII: alți octeți decât înainte')
+
+SETURI = {
+    'leg': ['test/unit/capete.test.ts', 'test/unit/legare.rozeta.test.ts', 'test/unit/legare.import.test.ts', 'test/unit/dxf.test.ts'],
+    'pdf': ['test/unit/pdf.plafon.test.ts', 'test/unit/pdf.obiecte.test.ts'],
+    'woff': ['test/unit/text.woff.plafon.test.ts'],
+    'tiff': ['test/unit/trasare.tiff.plafon.test.ts', 'test/unit/trasare.tiff.test.ts'],
+    'dxf': ['test/unit/dxf.plafon.test.ts'],
+    'font': ['test/unit/text.compusa.test.ts', 'test/unit/text.font.test.ts'],
+    'eps': ['test/unit/eps.plafon.test.ts', 'test/unit/eps.test.ts'],
+    'zip': ['test/unit/zip.utf8.test.ts'],
+}

@@ -210,6 +210,9 @@ type Lucru = {
   readonly forme: FormaPdf[];
   readonly imagini: ImagineAsezata[];
   varfuri: number;
+  /** Formele decodate (felia 3.Bx-2) și octeții lor ținuți. */
+  readonly formeDecodate: Map<Flux, Uint8Array | null>;
+  octetiTinuti: number;
 };
 
 /** Stiva conținutului marcat: fiecare BDC / BMC pune vizibilitatea și stratul lui; ascuns dacă unul de deasupra e oprit. */
@@ -217,6 +220,33 @@ type Marcat = { readonly vizibil: boolean; readonly strat: string | null };
 
 /** Vârfurile produse de toată citirea trec de plafon (`PLAFON_IMPORT.varfuriLucru`): citirea se oprește. */
 class PestePlafon extends Error {}
+
+/** Cât se ține din formele decodate (peste atât, o formă se decodează din nou când e desenată iar). */
+const FORME_TINUTE = 64 * 1024 * 1024;
+
+/**
+ * Conținutul unui Form XObject, decodat o dată oricâte `Do` îl desenează (null: flux stricat). Fiecare desenare în plus
+ * intră în totalul fișierului, cât lungimea lui: interpretarea costă și când decodarea nu.
+ */
+async function formaDecodata(w: Lucru, f: Flux): Promise<Uint8Array | null> {
+  const gata = w.formeDecodate.get(f);
+  if (gata !== undefined) {
+    if (gata !== null) w.doc.consuma(gata.length);
+    return gata;
+  }
+  let date: Uint8Array | null;
+  try {
+    date = await w.doc.decodeaza(f);
+  } catch (e) {
+    if (e instanceof PdfPestePlafon) throw e;
+    date = null;
+  }
+  if (date === null || w.octetiTinuti + date.length <= FORME_TINUTE) {
+    w.formeDecodate.set(f, date);
+    w.octetiTinuti += date?.length ?? 0;
+  }
+  return date;
+}
 
 /**
  * Interpretează un flux de conținut (al paginii sau al unui Form XObject), cu `pagina` = harta în mm a paginii și `ctm0` =
@@ -324,11 +354,8 @@ async function interpreteaza(
       n['forme-adanci']++;
       return;
     }
-    let date: Uint8Array;
-    try {
-      date = await doc.decodeaza(f);
-    } catch (e) {
-      if (e instanceof PdfPestePlafon) throw e;
+    const date = await formaDecodata(w, f);
+    if (date === null) {
       n['fluxuri-stricate']++;
       return;
     }
@@ -562,7 +589,7 @@ async function paginaInterpretata(octeti: Uint8Array, optiuni: OptiuniPdf, n: Nu
     const p = lista[nr - 1];
     if (!p || !Number.isInteger(nr)) return { ok: false, cod: 'pagina', ...pag };
     const harta = hartaPaginii(p);
-    const w: Lucru = { doc, straturi: await straturi(doc, catalog), n, forme: [], imagini: [], varfuri: 0 };
+    const w: Lucru = { doc, straturi: await straturi(doc, catalog), n, forme: [], imagini: [], varfuri: 0, formeDecodate: new Map(), octetiTinuti: 0 };
     const continut = await continutPagina(doc, p, n);
     try {
       await interpreteaza(w, continut, p.resurse, harta.m, IDENTITATE, [], new Set());

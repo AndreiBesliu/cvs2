@@ -61,7 +61,8 @@ o('I12', EPS, '    if (this.pictate.has(c.id)) return;', '', 'eps', 'o cale umpl
 o('I13', EPS, 'if (this.pictate.has(c.id)) c.id = this.idUrmator++;', '', 'eps', 'calea schimbată după grestore nu se mai pictează')
 o('I14', EPS, 'if (!c.decupaj && !this.pictate.has(c.id) &&', 'if (!c.decupaj &&', 'eps', 'newpath după gsave fill grestore numără o cale nepictată')
 o('I15', EPS, 'if (!c.decupaj && !this.pictate.has(c.id) &&', 'if (!this.pictate.has(c.id) &&', 'eps', 'calea decupajului numărată și nepictată')
-o('I16', EPS, '    const start = c.curenta.start;\n    c.curenta = { start, cur: start, varfuri: [], desenate: 0, autor: false };\n    c.subcai.push(c.curenta);',
+# I16, mutată în 3.Bx (26.12): subcăile trec prin plafonul `subcale`.
+o('I16', EPS, '    const start = c.curenta.start;\n    c.curenta = { start, cur: start, varfuri: [], desenate: 0, autor: false };\n    this.subcale(c, c.curenta);',
   '    c.curenta = null;', 'eps', 'după closepath, lineto nu mai pornește o subcale din start')
 o('I17', EPS, 'return { x: c.x + m.a * dx + m.c * dy, y: c.y + m.b * dx + m.d * dy };', 'return { x: c.x + dx, y: c.y + dy };',
   'eps', 'relativele fără matrice')

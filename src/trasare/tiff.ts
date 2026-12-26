@@ -31,6 +31,14 @@ export type RezultatTiff =
 const MAX_IMPLICIT = 16_000_000;
 /** Peste atâția pixeli, fișierul se refuză (o scanare A0 la 600 dpi are ~0,7 Gpx). */
 const MAX_FISIER = 1_000_000_000;
+/**
+ * Mărimile unei pagini care fixează câtă memorie se cere (felia 3.Bx), oricât de mic ar fi fișierul: latura imaginii și a
+ * plăcii, eșantioanele pe pixel și octeții unei benzi sau plăci. O scanare A0 la 600 dpi are ~20 000 × 28 000 pixeli (o
+ * singură bandă în gri: 0,56 GB).
+ */
+const LATURA_MAXIMA = 200_000;
+const ESANTIOANE_MAXIME = 16;
+const BUCATA_MAXIMA = 1 << 30;
 
 class Stricat extends Error {}
 class Nesprijinit extends Error {}
@@ -145,9 +153,23 @@ function lzw(d: Uint8Array, n: number): Uint8Array {
   return o;
 }
 
-async function inflate(d: Uint8Array): Promise<Uint8Array> {
-  const s = new Blob([new Uint8Array(d)]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(s).arrayBuffer());
+/**
+ * Exact `n` octeți dintr-un flux Deflate (cu zerouri după capătul lui): bucata are o mărime știută, iar ce e peste ea se tăia oricum (`laMarime`), deci
+ * dezarhivarea se oprește acolo (felia 3.Bx: o bucată de câțiva KB se dezarhiva în gigaocteți).
+ */
+async function inflate(d: Uint8Array, n: number): Promise<Uint8Array> {
+  const cititor = new Blob([new Uint8Array(d)]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const out = new Uint8Array(n);
+  let total = 0;
+  while (total < n) {
+    const { done, value } = await cititor.read();
+    if (done) return out;
+    const loc = Math.min(value.length, n - total);
+    out.set(value.subarray(0, loc), total);
+    total += loc;
+  }
+  void cititor.cancel().catch(() => undefined);
+  return out;
 }
 
 /** Exact `n` octeți: tăiați, sau completați cu zero. */
@@ -232,6 +254,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   const W = g(256, 0), H = g(257, 0);
   if (!(W > 0 && H > 0 && Number.isInteger(W) && Number.isInteger(H))) throw new Stricat(`mărimea ${W} × ${H}`);
   if (W * H > MAX_FISIER) throw new Nesprijinit(`${W} × ${H} pixeli (peste 1 Gpx)`);
+  if (W > LATURA_MAXIMA || H > LATURA_MAXIMA) throw new Nesprijinit(`${W} × ${H} pixeli (o latură peste ${LATURA_MAXIMA})`);
   const compresie = g(259, 1), spp = Math.max(1, g(277, 1)), planar = spp > 1 ? g(284, 1) : 1;
   if (!CITITE.has(compresie)) throw new Nesprijinit(`Compression=${compresie}${COMPRESII[compresie] ? ` (${COMPRESII[compresie]})` : ''}`);
   const ccitt = compresie >= 2 && compresie <= 4;
@@ -247,6 +270,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   if (![0, 1, 2, 3, 5].includes(foto)) throw new Nesprijinit(`Photometric=${foto}`);
   const nCul = foto === 2 ? 3 : foto === 5 ? 4 : 1;
   if (spp < nCul) throw new Stricat(`SamplesPerPixel=${spp} pentru Photometric=${foto}`);
+  if (spp > ESANTIOANE_MAXIME) throw new Nesprijinit(`SamplesPerPixel=${spp} (peste ${ESANTIOANE_MAXIME})`);
   if (foto === 5 && g(332, 1) !== 1) throw new Nesprijinit(`InkSet=${g(332, 1)}`);
   if (ccitt && (biti !== 1 || spp !== 1)) throw new Stricat(`CCITT cu ${spp} eșantioane de ${biti} biți`);
   const predictor = g(317, 1);
@@ -274,9 +298,14 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
   if (!(tw > 0 && th > 0)) throw new Stricat(`placa ${tw} × ${th}`);
   const offs = e.get(placi ? 324 : 273), cnts = e.get(placi ? 325 : 279);
   if (!offs) throw new Stricat(placi ? 'fără TileOffsets' : 'fără StripOffsets');
+  if (tw > LATURA_MAXIMA || th > LATURA_MAXIMA) throw new Nesprijinit(`placa ${tw} × ${th} (o latură peste ${LATURA_MAXIMA})`);
   const spc = planar === 2 ? 1 : spp, pr = Math.ceil((tw * spc * biti) / 8);
   const peRand = placi ? Math.ceil(W / tw) : 1, peImagine = peRand * Math.ceil(H / th), planuri = planar === 2 ? spp : 1;
   if (offs.length < peImagine * planuri) throw new Stricat(`${offs.length} bucăți în loc de ${peImagine * planuri}`);
+  // Bucățile unui rând de plăci (pe toate planurile) stau în memorie deodată, deci plafonul e pe toate la un loc; o placă
+  // mai înaltă decât imaginea se desface doar până la capătul ei.
+  const rand = planuri * peRand * Math.min(th, H) * pr;
+  if (rand > BUCATA_MAXIMA) throw new Nesprijinit(`benzi sau plăci de ${Math.ceil(rand / 1048576)} MB într-un rând (peste 1 GB)`);
   const desface = async (k: number, randuri: number): Promise<Uint8Array> => {
     const n = randuri * pr, o = offs[k] ?? 0;
     const c = cnts?.[k] ?? (compresie === 1 ? n : -1);
@@ -288,7 +317,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
       case 1: return laMarime(d, n);
       case 32773: return packBits(d, n);
       case 5: return lzw(d, n);
-      case 8: case 32946: return laMarime(await inflate(d), n);
+      case 8: case 32946: return laMarime(await inflate(d, n), n);
       case 2: return decodeazaCcitt(d, { latime: tw, randuri, fel: 'mh' });
       case 3: return decodeazaCcitt(d, { latime: tw, randuri, fel: 't4', doiD: (t4 & 1) === 1 });
       default: return decodeazaCcitt(d, { latime: tw, randuri, fel: 't6' });
@@ -362,7 +391,7 @@ async function pagina(f: Uint8Array, e: Ifd, le: boolean, maxPixeli: number, exa
     const buc: Uint8Array[][] = [];
     for (let p = 0; p < planuri; p++) {
       const linie: Uint8Array[] = [];
-      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, placi ? th : randuri));
+      for (let tx = 0; tx < peRand; tx++) linie.push(await desface(p * peImagine + ty * peRand + tx, randuri));
       buc.push(linie);
     }
     for (let r = 0; r < randuri; r++) {
