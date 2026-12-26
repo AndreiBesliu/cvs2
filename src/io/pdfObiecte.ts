@@ -632,6 +632,12 @@ export class DocumentPdf {
 
   /* ── Filtrele ── */
 
+  /** Octeți decodați (sau refolosiți) în plus: cu totul, cel mult plafonul fișierului. */
+  consuma(octeti: number): void {
+    this.decodati += octeti;
+    if (this.decodati > PLAFON_DECODARE.total) throw new PdfPestePlafon('fișierul decodat trece de plafon');
+  }
+
   /** Octeții decodați ai unui flux, prin filtrele lui, în ordine. Un filtru de imagine (DCT, JPX…) aruncă `PdfStricat`. */
   async decodeaza(f: Flux): Promise<Uint8Array> {
     const r = await this.decodeazaImagine(f);
@@ -650,6 +656,7 @@ export class DocumentPdf {
     const filtre = Array.isArray(fil) ? fil : fil === null ? [] : [fil];
     const parametri = Array.isArray(par) ? par : [par];
     let codec: string | null = null, dpCodec: Dict = new Map<string, Val>();
+    let trepte = 0;
     for (let i = 0; i < filtre.length; i++) {
       const nume = numeDin(filtre[i]);
       const p = await this.rezolva(parametri[i] ?? null);
@@ -678,9 +685,11 @@ export class DocumentPdf {
         default: throw new PdfStricat(`filtru necunoscut: ${nume ?? '?'}`);
       }
       if (date.length > PLAFON_DECODARE.flux) throw new PdfPestePlafon('un flux decodat trece de plafon');
+      // Fiecare treaptă costă, și cele de dinaintea ultimei (un filtru de după poate arunca tot ce a primit).
+      trepte++;
+      this.consuma(date.length);
     }
-    this.decodati += date.length;
-    if (this.decodati > PLAFON_DECODARE.total) throw new PdfPestePlafon('fișierul decodat trece de plafon');
+    if (trepte === 0) this.consuma(date.length);
     return { date, codec, parametri: dpCodec };
   }
 }
@@ -822,7 +831,7 @@ class Iesire {
   }
 
   octeti(): Uint8Array {
-    return this.b.slice(0, this.n);
+    return this.b.subarray(0, this.n);
   }
 }
 

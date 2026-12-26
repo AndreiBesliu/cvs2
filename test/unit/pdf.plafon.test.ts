@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citestePdf } from '../../src/io/pdf.ts';
-import { lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
+import { DocumentPdf, lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
 import { flux, pdf } from './ajutor-pdf.ts';
 import { varfMemorie } from './ajutor-bombe.ts';
 
@@ -73,4 +73,53 @@ test('PDF cu o bombă LZW sau RunLength de gigaocteți: refuz „plafon / decoda
     assert.ok(mb < 700, `${filtru}: vârful de memorie ${mb.toFixed(0)} MB`);
     assert.ok(performance.now() - t < 20_000, filtru);
   }
+});
+
+/** Un filtru care scoate zerouri, urmat de ASCIIHex, care le sare pe toate: ~123 MB de lucru care nu lasă nimic. */
+const LANT = '/Filter [/LZWDecode /ASCIIHexDecode]';
+
+/** Ca `lzwBomba`, dar cu zerouri. */
+function lzwZerouri(n: number): Uint8Array {
+  const b = lzwBomba(n);
+  // Al doilea cod e litera: 'a' (97) devine 0, deci tot șirul e din zerouri.
+  b[1] = b[1]! & 0x80;
+  b[2] = b[2]! & 0x3f;
+  return b;
+}
+
+const cuContinuturi = (refs: string, forma: Uint8Array, extra = ''): Uint8Array => pdf([
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /XObject << /F 5 0 R >> >> /Contents ${refs} >>`,
+  flux('', `${extra}0 0 m 10 10 l S`),
+  flux(`/Type /XObject /Subtype /Form /BBox [0 0 100 100] ${LANT}`, forma),
+]);
+
+test('fiecare treaptă a filtrelor intră în total: un conținut repetat printr-un lanț care nu lasă nimic e refuzat', async () => {
+  const z = lzwZerouri(30_000);
+  assert.ok(lzw(z).subarray(0, 1000).every((x) => x === 0));
+  const b = cuContinuturi('[5 0 R 5 0 R 5 0 R 5 0 R 5 0 R 5 0 R 4 0 R]', z);
+  const r = await citestePdf(b);
+  assert.ok(!r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', JSON.stringify(r.ok ? 'citit' : r));
+});
+
+test('o formă desenată de multe ori se decodează o dată', async (ctx) => {
+  const spion = ctx.mock.method(DocumentPdf.prototype, 'decodeaza');
+  const r = await citestePdf(cuContinuturi('4 0 R', lzwZerouri(30_000), '/F Do '.repeat(40)));
+  assert.ok(r.ok, JSON.stringify(r.ok ? '' : r));
+  // Conținutul paginii și forma.
+  assert.equal(spion.mock.callCount(), 2);
+});
+
+test('formele refolosite intră în total cât lungimea lor', async () => {
+  // O formă de 32 MB de spații (RunLength), desenată de 17 ori: peste 512 MB de interpretat.
+  const forma = Uint8Array.from({ length: 2 * 250_000 + 1 }, (_, i) => (i === 500_000 ? 128 : i % 2 === 0 ? 129 : 32));
+  const r = await citestePdf(pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /XObject << /F 5 0 R >> >> /Contents 4 0 R >>',
+    flux('', '/F Do '.repeat(17)),
+    flux('/Type /XObject /Subtype /Form /BBox [0 0 100 100] /Filter /RunLengthDecode', forma),
+  ]));
+  assert.ok(!r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', JSON.stringify(r.ok ? 'citit' : r));
 });
