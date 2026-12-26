@@ -18,6 +18,8 @@ V = 'src/relief/vectori.ts'
 S = 'src/relief/sine.ts'
 C = 'src/jobs/calculRelief.ts'
 R = 'src/model/vectoriRelief.ts'
+A = 'src/app/reliefVectori.ts'
+U = 'src/app/VectoriRelief.tsx'
 
 o('E00', V, "  // Cât de departe de cale poate ajunge profilul (în colț, până la LIMITA_COLT ori, pe bisectoare).",
   "  // Cât de departe de cale poate ajunge profilul (în colț, până la LIMITA_COLT ori, pe bisectoare). ", 'pur',
@@ -119,9 +121,20 @@ o('E32', R, "  return { ok: true, profil: p.instanta, cale: c.instanta, caleInch
 o('E33', R, "    if (!acc.relief && acc.contururi > 0) out.push(", "    if (acc.contururi > 0) out.push(", 'pur',
   'o instanță cu relief intră printre vectori (ar ajunge profil sau cale)')
 
+# ---- Panoul și aplicația (prin browser) ----
+o('E34', A, "{ ...cerere, profil: profil[0]!, sina1: s1[0]!, sina2: s2[0]! }", "{ ...cerere, profil: profil[0]!, sina1: s2[0]!, sina2: s1[0]! }", 'e2e',
+  'șinele trimise invers: profilul pornește de la a doua șină aleasă')
+o('E35', U, "  if (c.fel === 'sine') return { fel: 'sine', inaltimeSine: c.inaltimeSine, ...inaltime };",
+  "  if (c.fel === 'sine') return { fel: 'sine', inaltimeSine: 'pastrata', ...inaltime };", 'e2e',
+  'alegerea „Înălțimea profilului” ignorată: mereu păstrată')
+o('E36', U, "...(roluri.sine ? { sine: roluri.sine } : {}) }, cerere, c.mod, nume)", "}, cerere, c.mod, nume)", 'e2e',
+  'șinele nu ajung la calcul: „Fă stratul” la două șine nu face nimic')
+
 
 # ---- Seturile ----
 SETURI = {
     'pur': ['test/unit/relief.vectori.test.ts', 'test/unit/relief.vectori.roluri.test.ts'],
     'strat': ['test/unit/relief.vectori.strat.test.ts'],
+    'e2e': [],
 }
+E2E = ['test/e2e/relief.vectori.spec.ts']

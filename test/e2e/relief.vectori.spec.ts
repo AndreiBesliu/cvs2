@@ -17,7 +17,8 @@ import { spreGrila } from '../../src/relief/vectori.ts';
  * la (60, 50): 20 mm lățime, 10 mm înălțime, mai înalt la stânga), aleși în ordinea aceasta (Shift + clic). „Extrudare”, centrat,
  * pune un strat nou, vizibil, „adună”, numit „Extrudare”, cu harta din Node (aceeași hartă în browser și în Node, ADR 0310 §3).
  * Apoi Spin (conul de rază 20 în jurul capătului din stânga al bazei, (40, 50)), cu calea sărită și spusă. Un profil care nu
- * atinge relieful e refuzat, cu motivul. Anularea scoate straturile.
+ * atinge relieful e refuzat, cu motivul. Anularea scoate straturile. Două șine (liniile de la y = 20 și y = 45) și același profil
+ * dau stratul „Două șine”, cu harta din Node.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -54,20 +55,23 @@ async function shiftClic(page: Page, x: number, y: number): Promise<void> {
 }
 
 /** Stratul calculat în Node din documentul salvat, cu aceeași cerere: amprenta și valorile lui. */
-async function inNode(text: string, fel: 'extrudare' | 'spin' | 'turn'): Promise<{ readonly amprenta: string; readonly valori: Float32Array; readonly nx: number; readonly celula: number }> {
+async function inNode(text: string, fel: 'extrudare' | 'spin' | 'turn' | 'sine'): Promise<{ readonly amprenta: string; readonly valori: Float32Array; readonly nx: number; readonly celula: number }> {
   const r = incarca(JSON.parse(text));
   if (!r.ok) throw new Error(r.motiv);
   const lume = elementeFoaie(r.doc, 0), rel = lume.find((e) => e.forma.tip === 'relief');
   if (!rel || rel.forma.tip !== 'relief') throw new Error('fără relief');
   const linii = lume.filter(esteContur).map(conturElement);
-  const cale = linii.find((c) => c.varfuri[0]!.p.y === c.varfuri[1]!.p.y), profil = linii.find((c) => c.varfuri[0]!.p.y !== c.varfuri[1]!.p.y);
+  const orizontale = linii.filter((c) => c.varfuri[0]!.p.y === c.varfuri[1]!.p.y).sort((a, b) => a.varfuri[0]!.p.y - b.varfuri[0]!.p.y);
+  const cale = orizontale[0], profil = linii.find((c) => c.varfuri[0]!.p.y !== c.varfuri[1]!.p.y);
   if (!cale || !profil) throw new Error('fără cale sau profil');
   const G = spreGrila(rel.matrice), f = rel.forma, m = rel.matrice;
   if (!G) throw new Error('matricea');
   const inaltime = { start: 0, scara: 1 };
+  // Două șine: liniile orizontale, de sus în jos pe foaie (în ordinea în care le alege proba).
   const vectori: Vectori = fel === 'extrudare'
     ? { fel, cale, profil, asezare: 'mijloc', colturi: 'ascutite', capete: 'drepte', ...inaltime }
-    : fel === 'spin' ? { fel, profil, ...inaltime } : { fel: 'turn', profil, ...inaltime };
+    : fel === 'sine' ? { fel, sina1: cale, sina2: orizontale[1] ?? cale, profil, inaltimeSine: 'scalata', ...inaltime }
+      : fel === 'spin' ? { fel, profil, ...inaltime } : { fel: 'turn', profil, ...inaltime };
   const n = await reliefInBazin({ tip: 'din-vectori', nx: f.nx, ny: f.ny, celula: f.celula, celulaFoaie: f.celula * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), spreGrila: G, vectori });
   if (!n.ok || n.tip !== 'din-imagine') throw new Error(JSON.stringify(n));
   const h = hartaDinText(n.harta), d = h ? daleDinHarta(h, (a) => n.octeti[a]) : null;
@@ -125,6 +129,8 @@ test('relieful, calea și profilul, aleși: extrudarea și Spin-ul sunt straturi
   await expect.poll(async () => straturi(await documentSalvat(page, 5)).map((s) => s.nume ?? null)).toEqual(['jumatati.png', 'Extrudare', 'Spin']);
   const t2 = await documentSalvat(page, 5);
   expect(straturi(t2)[2]!.dale, 'conul: harta din browser = harta din Node').toBe((await inNode(t2, 'spin')).amprenta);
+  // Doar relieful ales: lista straturilor (cu vectorii aleși alături, panoul arată selecția, nu straturile).
+  await randuri(page).first().click();
   await expect(page.getByTestId('prop-relief-straturi').locator('li')).toHaveCount(3);
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   await expect(page.getByTestId('prop-relief-straturi').locator('li')).toHaveCount(2);
@@ -147,5 +153,37 @@ test('un profil a cărui rotire nu atinge relieful e refuzat, cu motivul spus; r
   await sectiune.locator('[data-buton="relief-din-vectori"]').click();
   await expect(page.getByTestId('relief-vectori-stare')).toHaveAttribute('data-stare', 'forma', { timeout: 30_000 });
   await expect(page.getByTestId('relief-vectori-stare')).toHaveText('Stratul nu cuprinde centrul niciunei celule a reliefului: pune vectorii peste relief.');
+  await randuri(page).first().click();
   await expect(page.getByTestId('prop-relief-straturi').locator('li')).toHaveCount(1);
+});
+
+test('două șine și profilul, aleși: stratul „Două șine”, cu harta din Node', async ({ page }) => {
+  test.setTimeout(90_000); // stratul calculat în worker și refăcut în Node, plus importul reliefului
+  await page.goto('/');
+  await importaRelief(page, 160, 128);
+  await page.locator('[data-editare="lipire"]').click();
+  await linie(page, { x: 20, y: 20 }, { x: 140, y: 20 });
+  await linie(page, { x: 20, y: 45 }, { x: 140, y: 45 });
+  await linie(page, { x: 40, y: 60 }, { x: 60, y: 50 });
+  await expect(randuri(page)).toHaveCount(4);
+  await page.locator('[data-unealta="selectie"]').click();
+  // Ordinea alegerii: relieful, prima șină, a doua, profilul (ultimul ales).
+  await randuri(page).first().click();
+  await shiftClic(page, 80, 20);
+  await shiftClic(page, 80, 45);
+  await shiftClic(page, 50, 55);
+  const sectiune = page.getByTestId('prop-relief-vectori');
+  await sectiune.locator('[data-camp="relief-vectori-fel"]').selectOption('sine');
+  await expect(page.getByTestId('relief-vectori-roluri')).toHaveText('Profilul: ultima formă aleasă; șinele: cele două forme alese înaintea lui (deschise).');
+  await expect(sectiune.locator('[data-camp="relief-vectori-inaltimeSine"]')).toHaveValue('scalata');
+  await sectiune.locator('[data-buton="relief-din-vectori"]').click();
+  await expect(page.getByTestId('relief-vectori-stare')).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await expect.poll(async () => straturi(await documentSalvat(page, 5)).map((s) => s.nume ?? null)).toEqual(['jumatati.png', 'Două șine']);
+  const text = await documentSalvat(page, 5), n = await inNode(text, 'sine');
+  expect(straturi(text)[1]!.dale, 'harta din browser = harta din Node').toBe(n.amprenta);
+  // Între șine, profilul (20 mm lățime, 10 înălțime, mai înalt la prima șină) întins pe 25 mm, cu înălțimea scalată cu 25 / 20:
+  // în celula de la (80, 21,875), w = 0,075, u = 1,5, h = 9,25, scalată 11,5625 (păstrată ar fi 9,25).
+  const j = Math.floor(21.25 / n.celula), i = Math.floor(80 / n.celula);
+  expect(Math.abs(n.valori[j * n.nx + i]! - 11.5625)).toBeLessThan(0.01);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
