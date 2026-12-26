@@ -210,6 +210,101 @@ test('netezește treapta stratului imaginii: coloanele 29 … 34 dau 5, 4, 3, 2,
   await expect.poll(async () => relief(await documentSalvat(page, 5)).straturi[0]?.dale).toBe(imagine.dale);
 });
 
+/** Cererile tușelor către workerul reliefului, ținute 1,5 s cât e pornit (ca a doua tușă să înceapă cât prima e la rând). */
+async function intarzieWorkerul(page: Page, pornit: boolean): Promise<void> {
+  await page.evaluate((p) => {
+    const w = window as unknown as { __intarzieSculptura?: boolean; __intarziereLegata?: boolean };
+    if (!w.__intarziereLegata) {
+      const o = Worker.prototype.postMessage as (this: Worker, m: unknown, t?: Transferable[]) => void;
+      Worker.prototype.postMessage = function (this: Worker, m: unknown, t?: Transferable[]) {
+        if (w.__intarzieSculptura && (m as { tip?: unknown } | null)?.tip === 'sculptura') { setTimeout(() => { o.call(this, m, t ?? []); }, 1500); return; }
+        o.call(this, m, t ?? []);
+      } as typeof Worker.prototype.postMessage;
+      w.__intarziereLegata = true;
+    }
+    w.__intarzieSculptura = p;
+  }, pornit);
+}
+
+test('tușele la rând: alegerea făcută între timp rămâne, Ctrl+Z le oprește, Escape le așteaptă; un strat ascuns, refuzat; Înălțimea nu oprește Netezește', async ({ page }) => {
+  test.setTimeout(150_000);
+  await cuSculptura(page);
+  const banda = page.getByTestId('banda-sculptura'), stare = page.getByTestId('sculptura-stare'), alegere = banda.locator('[data-camp="sculptura-strat"]');
+  const imagine = relief(await documentSalvat(page, 3)).straturi[0]!;
+  await alegere.selectOption('nou');
+  await banda.locator('[data-camp="sculptura-raza"]').fill('8');
+  await banda.locator('[data-camp="sculptura-taria"]').fill('100');
+  await banda.locator('[data-camp="sculptura-inaltime"]').fill('1');
+  await banda.locator('[data-camp="sculptura-cadere"]').selectOption('plata');
+  // O tușă pusă: stratul „Sculptură” (rev. 4).
+  await tusa(page, 90, 80, 110, 80);
+  await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await expect.poll(async () => relief(await documentSalvat(page, 4)).straturi.length, { timeout: 30_000 }).toBe(2);
+  // Încă o tușă pe „Strat nou”, la rând; între timp omul alege stratul imaginii: la sosire, alegerea lui rămâne (rev. 5).
+  await alegere.selectOption('nou');
+  await intarzieWorkerul(page, true);
+  await tusa(page, 90, 60, 110, 60);
+  await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  await alegere.selectOption(imagine.id);
+  await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await expect.poll(async () => relief(await documentSalvat(page, 5)).straturi.length, { timeout: 30_000 }).toBe(3);
+  await expect(alegere).toHaveValue(imagine.id);
+  // Ctrl+Z cât o tușă pe stratul imaginii e la rând: anularea (a stratului nou de mai sus) rămâne, iar tușa de la rând nu se
+  // mai pune (relieful s-a schimbat între timp; rev. 6). Focusul lăsat în listă nu ia Ctrl+Z: apăsarea pe pânză îl scoate.
+  await tusa(page, 90, 80, 110, 80);
+  await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  await page.keyboard.press('Control+z');
+  await expect(stare).toHaveAttribute('data-stare', 'schimbat', { timeout: 30_000 });
+  await page.waitForTimeout(2500);
+  const r6 = relief(await documentSalvat(page, 6));
+  expect([r6.straturi.length, r6.straturi[0]!.dale]).toEqual([2, imagine.dale]);
+  // Escape cu o tușă la rând: banda rămâne (Gata oprit) până se pune tușa, apoi modul iese (rev. 7); Ctrl+Z o scoate (rev. 8).
+  await tusa(page, 90, 80, 110, 80);
+  await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  await page.keyboard.press('Escape');
+  await expect(banda).toBeVisible();
+  await expect(banda.locator('[data-buton="sculptura-gata"]')).toBeDisabled();
+  await expect(banda).toHaveCount(0, { timeout: 30_000 });
+  await expect.poll(async () => relief(await documentSalvat(page, 7)).straturi[0]?.dale, { timeout: 30_000 }).not.toBe(imagine.dale);
+  await intarzieWorkerul(page, false);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => relief(await documentSalvat(page, 8)).straturi[0]?.dale, { timeout: 30_000 }).toBe(imagine.dale);
+  // Un strat ascuns: în listă, „(ascuns)”; tușa pe el e refuzată, fără nicio schimbare (rev. 9).
+  await page.locator(`[data-strat="${imagine.id}"] [data-buton="strat-ochi"]`).click();
+  await expect.poll(async () => relief(await documentSalvat(page, 9)).straturi[0]?.vizibil).toBe(false);
+  await page.locator('[data-buton="relief-sculptura"]').click();
+  await expect(stare).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await alegere.selectOption(imagine.id);
+  await expect(alegere.locator('option:checked')).toHaveText(/\(ascuns\)$/);
+  await tusa(page, 90, 80, 110, 80);
+  await expect(stare).toHaveAttribute('data-stare', 'ascuns');
+  await expect(stare).toContainText('e ascuns');
+  const r9 = relief(await documentSalvat(page, 9));
+  expect([r9.straturi.length, r9.straturi[0]!.dale]).toEqual([2, imagine.dale]);
+  // Arătat din nou (rev. 10): o înălțime greșită rămasă de la Adaugă nu oprește Netezește (câmpul ei nici nu se vede; rev. 11).
+  await page.locator(`[data-strat="${imagine.id}"] [data-buton="strat-ochi"]`).click();
+  await expect.poll(async () => relief(await documentSalvat(page, 10)).straturi[0]?.vizibil).toBe(true);
+  await banda.locator('[data-camp="sculptura-inaltime"]').fill('x');
+  await banda.locator('label').filter({ has: page.locator('[data-camp="sculptura-pensula"][value="netezeste"]') }).click();
+  await tusa(page, 130, 60, 130, 100);
+  await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  await expect.poll(async () => relief(await documentSalvat(page, 11)).straturi[0]?.dale, { timeout: 30_000 }).not.toBe(imagine.dale);
+});
+
+test('„Sculptează…” pe alt relief, cu modul deschis, îl pornește din nou: alegerea stratului e a fiecărui relief', async ({ page }) => {
+  test.setTimeout(120_000);
+  await cuSculptura(page);
+  const banda = page.getByTestId('banda-sculptura'), alegere = banda.locator('[data-camp="sculptura-strat"]');
+  await alegere.selectOption('nou');
+  // Al doilea relief, la (0, 0); modul rămâne pe primul până la „Sculptează…”.
+  await importaRelief(page, 40);
+  await expect(piese(page)).toHaveCount(2);
+  await page.locator('[data-buton="relief-sculptura"]').click();
+  await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  // Pe al doilea relief, ținta e stratul lui de sus (implicitul), nu „nou” rămas de la primul.
+  await expect(alegere).not.toHaveValue('nou');
+});
+
 test.describe('în engleză', () => {
   test.use({ locale: 'en-GB' });
   test('înălțimea implicită și marginile razei, cu punct', async ({ page }) => {

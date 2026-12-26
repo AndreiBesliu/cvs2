@@ -5,7 +5,7 @@
  * peticul compusului, umbrit ca desenul de pe planșă, se pune peste relief într-o pânză a modului, la fiecare cadru. La ridicarea
  * mausului, tușa merge în workerul reliefului (doar dalele citite), dalele noi se păstrează, iar forma nouă trece prin
  * `document.forma`: un pas de anulare pe tușă. Tușele trase repede merg la rând; un relief schimbat altfel între timp (o anulare)
- * oprește coada și reîncarcă modul. Spațiul și rotița rămân ale pânzei; `[` și `]` schimbă raza; Escape și „Gata” ies. Vine la
+ * oprește coada și reîncarcă modul, iar Gata și Escape așteaptă tușele de la rând (felia 22.A↑-2). Spațiul și rotița rămân ale pânzei; `[` și `]` schimbă raza; Escape și „Gata” ies. Vine la
  * cerere, la prima folosire.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
@@ -53,7 +53,8 @@ const tinteTinute = new Map<string, string>();
 const NOU = 'nou';
 
 type Stare =
-  | { readonly fel: 'incarca' | 'gata' | 'lucru' | 'ok' | 'lipsa' | 'schimbat' | 'plin' }
+  | { readonly fel: 'incarca' | 'gata' | 'lucru' | 'ok' | 'nimic' | 'lipsa' | 'schimbat' | 'plin' }
+  | { readonly fel: 'ascuns'; readonly nume: string }
   | { readonly fel: 'refuz' | 'eroare'; readonly motiv: string }
   | { readonly fel: 'camp'; readonly camp: string }
   | { readonly fel: 'raza'; readonly min: string; readonly max: string };
@@ -82,7 +83,20 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
   // Stratul ales: „nou” (null) sau un strat al reliefului; dacă acela a plecat (o anulare a stratului nou, o ștergere), „nou”:
   // o tușă nu atinge niciodată un strat pe care omul nu l-a ales.
   const idTinta: string | null = alegere !== NOU && f?.straturi.some((s) => s.id === alegere) ? alegere : null;
-  const alege = (id: string): void => { tinteTinute.set(cheieRelief, id); setAlegere(id); };
+  // Alegerea și în ref: tușa care începe imediat după o alta (înaintea randării) citește alegerea de acum, nu pe cea randată.
+  const alegereRef = useRef(alegere);
+  const alege = (id: string): void => { tinteTinute.set(cheieRelief, id); alegereRef.current = id; setAlegere(id); };
+  const [iese, setIese] = useState(false);
+  /** Ținta după alegerea de acum, pe forma dată: „nou” (null) sau stratul ales, dacă e încă în relief. */
+  const tintaDorita = (fv: FormaRelief): string | null => {
+    const a = alegereRef.current;
+    return a !== NOU && fv.straturi.some((s) => s.id === a) ? a : null;
+  };
+  /** Gata, Escape: cu tușe la rând, ieșirea așteaptă să se pună (un Ctrl+Z de după n-ar mai putea fi acoperit de ele). */
+  const iesi = (): void => {
+    if (L.current.inZbor > 0) { L.current.iese = true; setIese(true); return; }
+    acum.current.onIesi();
+  };
   const [stare, setStare] = useState<Stare>({ fel: 'incarca' });
   const radacina = useRef<HTMLDivElement>(null);
   const desen = useRef<HTMLCanvasElement>(null);
@@ -97,9 +111,15 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     pas: 0, coada: Promise.resolve(), inZbor: 0, formaUltima: null as FormaRelief | null,
     imagine: null as HTMLCanvasElement | null, areDesen: false, cursor: null as { readonly x: number; readonly y: number } | null,
     deAdaugat: [] as Array<{ readonly x: number; readonly y: number }>, cadru: 0,
+    /** Alegerea stratului la începutul tușei în lucru (ca sosirea ei să n-o suprascrie pe una făcută între timp). */
+    alegereTusa: NOU,
+    /** Ultima tușă terminată n-a schimbat nimic (sub pasul cuantizării). */
+    nimic: false,
+    /** Ieșirea cerută cât erau tușe la rând: se iese când se termină. */
+    iese: false,
   });
-  const acum = useRef({ v, relief, campuri, idTinta, onAplica, onIesi });
-  acum.current = { v, relief, campuri, idTinta, onAplica, onIesi };
+  const acum = useRef({ v, relief, campuri, idTinta, onAplica, onIesi, iesi });
+  acum.current = { v, relief, campuri, idTinta, onAplica, onIesi, iesi };
 
   useLayoutEffect(() => {
     const masoara = (): void => {
@@ -179,8 +199,8 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     deseneaza();
   };
 
-  /** Totul de la capăt: coada oprită, peticele șterse, straturile citite din nou. */
-  const reincarca = (f0: FormaRelief, tinta: string | null): void => {
+  /** Totul de la capăt: coada oprită, peticele șterse, straturile citite din nou; apoi starea `dupa` (implicit „gata”). */
+  const reincarca = (f0: FormaRelief, tinta: string | null, dupa: Stare = { fel: 'gata' }): void => {
     const l = L.current, gen = ++l.gen;
     l.straturi = null; l.local = new Map(); l.tusa = null; l.formaUltima = null; l.areDesen = false; l.semn = semn(f0); l.tinta = tinta;
     const mi = marimeImagine(f0.nx, f0.ny), im = document.createElement('canvas');
@@ -191,12 +211,14 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       if (gen !== L.current.gen) return;
       if (!m) { setStare({ fel: 'lipsa' }); return; }
       l.straturi = m;
-      setStare({ fel: 'gata' });
+      setStare(dupa);
     }, (e: unknown) => { if (gen === L.current.gen) setStare({ fel: 'eroare', motiv: String(e) }); });
     deseneaza();
   };
 
-  // Relieful se citește la pornire și ori de câte ori s-a schimbat altfel decât prin tușele modului (o anulare, alt strat).
+  // Relieful se citește la pornire și ori de câte ori s-a schimbat altfel decât prin tușele modului (o anulare, alt strat). O
+  // schimbare din afară cât sunt tușe la rând le oprește (altfel una ar acoperi, de pildă, un Ctrl+Z): spus pe bandă. Tușa pusă
+  // de mod își scrie semnul înaintea pasului de anulare, în același cadru, deci randarea de după îl găsește la zi.
   useEffect(() => {
     const l = L.current;
     if (!f) return;
@@ -205,13 +227,18 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       if (idTinta !== l.tinta && l.inZbor === 0) schimbaTinta(f, idTinta);
       return;
     }
-    if (l.inZbor > 0 && l.formaUltima && semn(l.formaUltima) === l.semn) return;
-    reincarca(f, idTinta);
+    reincarca(f, idTinta, l.inZbor > 0 ? { fel: 'schimbat' } : { fel: 'gata' });
   }, [f, idTinta]);
-  /** Alt strat ales, fără tușe în lucru: dacă e citit, doar ținta se schimbă; altfel (un strat ascuns), se citește. */
+  // Demontat (relieful plecat, altă foaie, vederea 3D, alt relief): tușele încă la rând nu se mai pun.
+  useEffect(() => () => { L.current.gen++; }, []);
+  /**
+   * Alt strat ales, fără tușe în lucru: dacă e citit, doar ținta se schimbă; un strat ascuns rămâne neales (tușa pe el e
+   * refuzată, deci nu se citește); altfel se citește.
+   */
   function schimbaTinta(f0: FormaRelief, tinta: string | null): void {
     const l = L.current;
     if (tinta === null || l.straturi?.has(tinta)) { l.tinta = tinta; return; }
+    if (f0.straturi.some((s) => s.id === tinta && !s.vizibil)) return;
     reincarca(f0, tinta);
   }
   useEffect(() => { deseneaza(); }, [v.tx, v.ty, v.scara, relief?.matrice]);
@@ -223,14 +250,15 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     if (!tusa || !date || !rel || !l.straturi) return;
     const d: TusaDate = { ...date, puncte: l.puncte };
     const noi = tusa.dale(), citite = tusa.citite(), cititeSub = tusa.cititeSub(), tintaLaApasare = l.tinta, gen = l.gen;
+    const alegereLaApasare = l.alegereTusa;
     for (const [k, x] of noi) l.local.set(k, x);
     l.inZbor++;
     setStare({ fel: 'lucru' });
     const opreste = (s: Stare): void => {
       if (gen !== L.current.gen) return;
       const fa = acum.current.relief?.forma;
-      if (fa) reincarca(fa, acum.current.idTinta);
-      setStare(s);
+      if (fa) reincarca(fa, acum.current.idTinta, s);
+      else setStare(s);
     };
     l.coada = l.coada.then(async () => {
       if (gen !== L.current.gen || !l.straturi) return;
@@ -243,7 +271,9 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       const r = await aplicaTusa(fPrinsa, l.straturi, tinta, d, citite, cititeSub);
       if (gen !== L.current.gen) return;
       if (!r.ok) { opreste(r.fel === 'refuz' || r.fel === 'eroare' ? { fel: r.fel, motiv: r.motiv ?? '?' } : { fel: 'lipsa' }); return; }
-      if (r.strat === null) { for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k); return; }
+      // Nicio dală schimbată (sub pasul cuantizării): nimic de pus, niciun pas de anulare.
+      if (r.strat === null) { l.nimic = true; for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k); return; }
+      l.nimic = false;
       const fAcum = l.formaUltima ?? acum.current.relief?.forma ?? null;
       if (!fAcum || semn(fAcum) !== l.semn) { opreste({ fel: 'schimbat' }); return; }
       const nou = formaDupaTusa(fAcum, tinta, baza, r.strat.amprenta, t('editare.sculptura.strat-nou.nume'));
@@ -252,22 +282,28 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       l.semn = semn(nou.forma);
       l.formaUltima = nou.forma;
       l.tinta = nou.id;
-      if (tinta === null) alege(nou.id);
+      // Pe „Strat nou”, ținta devine stratul făcut, dacă omul n-a ales între timp altul.
+      if (tinta === null && alegereRef.current === alegereLaApasare) alege(nou.id);
       const a = acum.current.onAplica(nou.forma);
       if (!a.ok) { opreste({ fel: 'refuz', motiv: t(a.motiv) }); return; }
       for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k);
     }).catch((e: unknown) => { opreste({ fel: 'eroare', motiv: String(e) }); }).finally(() => {
       l.inZbor--;
-      if (gen === L.current.gen && l.inZbor === 0) setStare((s) => (s.fel === 'lucru' ? { fel: 'ok' } : s));
+      if (l.inZbor > 0) return;
+      // Ieșirea cerută cât erau tușe la rând: acum, oricum s-au terminat (și după o oprire).
+      if (l.iese) { acum.current.onIesi(); return; }
+      if (gen === L.current.gen) setStare((s) => (s.fel === 'lucru' ? { fel: l.nimic ? 'nimic' : 'ok' } : s));
     });
   };
 
   /** Pensula din câmpuri (raza dusă în grilă), sau câmpul greșit; motivul pensulei pe grila reliefului. */
   const pensula = (rel: ReliefSculptat, mod: ModRelief): { readonly p: Pensula } | Stare => {
     const c = acum.current.campuri;
-    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), inaltime = citesteNumar(c.inaltime);
+    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), cuInaltime = c.fel === 'adauga' || c.fel === 'scoate';
     if (raza === null || !(raza > 0)) return { fel: 'camp', camp: t('editare.sculptura.raza') };
     if (taria === null || !(taria > 0 && taria <= 100)) return { fel: 'camp', camp: t('editare.sculptura.taria') };
+    // Înălțimea e doar a lui Adaugă și Scoate (câmpul lor); celelalte pensule n-o citesc, deci una greșită rămasă nu le oprește.
+    const inaltime = cuInaltime ? citesteNumar(c.inaltime) : 1;
     if (inaltime === null || !(inaltime > 0 && inaltime <= INALTIME_MAXIMA)) return { fel: 'camp', camp: t('editare.sculptura.inaltime') };
     const k = scara(rel.matrice), celula = rel.forma.celula;
     const p: Pensula = { fel: c.fel, raza: raza / k, taria: taria / 100, inaltime, cadere: c.cadere, spre: c.spre };
@@ -311,20 +347,30 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       e.preventDefault();
       e.stopPropagation();
       const l = L.current, rel = acum.current.relief;
-      if (!rel || !l.straturi) return;
-      // Alt strat ales între timp: întâi tușele în lucru, apoi ținta nouă (ori stratul citit, dacă e ascuns).
-      if (acum.current.idTinta !== l.tinta) {
+      // Focusul lăsat într-un câmp al benzii ar lua tastele de după tușă (Ctrl+Z, [ și ]): apăsarea pe pânză nu-l mută singură
+      // (prevenită), deci îl scoatem.
+      const activ = document.activeElement;
+      if (activ instanceof HTMLElement && el.contains(activ)) activ.blur();
+      if (!rel || !l.straturi || l.iese) return;
+      // Forma de acum: cea pusă de ultima tușă, dacă randarea n-a ajuns-o încă din urmă; ținta, din alegerea de acum (ref).
+      const fv = l.formaUltima ?? rel.forma, dorita = tintaDorita(fv);
+      // Un strat ascuns nu se sculptează: tușa nu s-ar vedea nici pe planșă, nici în compus (refuzat înainte de orice citire).
+      const ascuns = dorita === null ? undefined : fv.straturi.find((s) => s.id === dorita && !s.vizibil);
+      if (ascuns) { setStare({ fel: 'ascuns', nume: ascuns.nume ?? ascuns.id }); return; }
+      // Alt strat ales între timp: întâi tușele în lucru, apoi ținta nouă.
+      if (dorita !== l.tinta) {
         if (l.inZbor > 0) return;
-        schimbaTinta(rel.forma, acum.current.idTinta);
+        schimbaTinta(fv, dorita);
         if (!l.straturi) return;
       }
-      const tinta = l.tinta, mod: ModRelief = tinta === null ? 'aduna' : rel.forma.straturi.find((s) => s.id === tinta)?.mod ?? 'aduna';
+      const tinta = l.tinta, mod: ModRelief = (tinta === null ? undefined : fv.straturi.find((s) => s.id === tinta)?.mod) ?? 'aduna';
       const r = pensula(rel, mod);
       if (!('p' in r)) { setStare(r); return; }
       const date = { pensula: r.p, mod };
       const straturi = l.straturi, local = l.local;
       const baza = tinta === null ? null : straturi.get(tinta);
-      const sub = cereSub({ ...date, puncte: [] }) ? subDala(rel.forma, straturi, tinta) : undefined;
+      const sub = cereSub({ ...date, puncte: [] }) ? subDala(fv, straturi, tinta) : undefined;
+      l.alegereTusa = alegereRef.current;
       l.tusa = tusaNoua(rel.forma, date, {
         strat: (k) => local.get(k) ?? baza?.dala(k) ?? new Float32Array(65_536).fill(NaN),
         ...(sub ? { sub } : {}),
@@ -363,7 +409,7 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        acum.current.onIesi();
+        acum.current.iesi();
         return;
       }
       const tinta = e.target as HTMLElement | null;
@@ -411,9 +457,10 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
   const text = stare.fel === 'refuz' || stare.fel === 'eroare' ? t(`editare.sculptura.${stare.fel}`, { motiv: stare.motiv })
     : stare.fel === 'camp' ? t('editare.sculptura.camp', { camp: stare.camp })
       : stare.fel === 'raza' ? t('editare.sculptura.raza-margini', { min: stare.min, max: stare.max })
+        : stare.fel === 'ascuns' ? t('editare.sculptura.ascuns', { nume: stare.nume })
         : stare.fel === 'plin' ? t('editare.sculptura.plin', { n: STRATURI_RELIEF_MAXIM })
           : stare.fel === 'gata' ? '' : t(`editare.sculptura.${stare.fel}` as CheieSimpla);
-  const greseala = stare.fel === 'refuz' || stare.fel === 'eroare' || stare.fel === 'camp' || stare.fel === 'raza' || stare.fel === 'plin' || stare.fel === 'lipsa' || stare.fel === 'schimbat';
+  const greseala = stare.fel === 'refuz' || stare.fel === 'eroare' || stare.fel === 'camp' || stare.fel === 'raza' || stare.fel === 'ascuns' || stare.fel === 'plin' || stare.fel === 'lipsa' || stare.fel === 'schimbat';
   return (
     <div ref={radacina} className="mod-urechi" data-testid="mod-sculptura">
       <canvas ref={desen} className="sculptura-desen" aria-hidden="true" />
@@ -430,7 +477,9 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
         <label>
           {t('editare.sculptura.strat')}
           <select value={idTinta ?? NOU} data-camp="sculptura-strat" onChange={(e) => { alege(e.target.value); }}>
-            {[...f.straturi].reverse().map((s) => <option key={s.id} value={s.id}>{numeStrat(s)}</option>)}
+            {[...f.straturi].reverse().map((s) => (
+              <option key={s.id} value={s.id}>{s.vizibil ? numeStrat(s) : t('editare.sculptura.strat.ascuns', { nume: numeStrat(s) })}</option>
+            ))}
             {f.straturi.length < STRATURI_RELIEF_MAXIM && <option value={NOU}>{t('editare.sculptura.strat.nou')}</option>}
           </select>
         </label>
@@ -469,7 +518,7 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
         {tintaStrat?.reteta && <span className="nota" data-testid="sculptura-copt">{t('editare.sculptura.copt', { nume: numeStrat(tintaStrat) })}</span>}
         <span className="nota" data-testid="sculptura-ajutor">{t('editare.sculptura.ajutor')}</span>
         <span className={greseala ? 'motiv-urechi' : 'nota'} role="status" data-testid="sculptura-stare" data-stare={stare.fel}>{text}</span>
-        <button type="button" className="principal" data-buton="sculptura-gata" onClick={onIesi}>{t('editare.sculptura.gata')}</button>
+        <button type="button" className="principal" data-buton="sculptura-gata" disabled={iese} onClick={iesi}>{t('editare.sculptura.gata')}</button>
       </div>
     </div>
   );

@@ -1444,8 +1444,9 @@ A stroke puts the brush once on each cell, however many times you pass over it: 
 the top one by default, or any other, or **New sculpting layer** (a “Sculpting” layer that adds, on top: the layer below
 stays untouched). The stroke shows on the sheet while you drag, and when you release the button it goes into the relief as
 **one undo step** (Ctrl+Z); the history keeps only the changed tiles. A layer made from a shape, once sculpted, loses its
-recipe (it is baked), and the band says so beforehand. With the mode on, `[` and `]` shrink and grow the radius, holding the
-space bar moves the sheet, and **Done** or Escape leave. What is cut follows the sculpted relief, as on any layer.
+recipe (it is baked), and the band says so beforehand. A hidden layer is not sculpted (the list says “(hidden)”): show it first.
+A stroke that does not change the relief (below its step) makes no undo step. With the mode on, `[` and `]` shrink and grow the
+radius, holding the space bar moves the sheet, and **Done** or Escape leave, once the strokes still queued are applied. What is cut follows the sculpted relief, as on any layer.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

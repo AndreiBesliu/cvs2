@@ -1405,8 +1405,9 @@ foaie) e mărimea pensulei, **Tăria** (%) cât din efect pune o tușă, iar **C
 ea: pentru mai mult, încă o tușă. **Stratul** e cel de sus, implicit, sau oricare altul, ori **Strat nou de sculptură**
 (un strat „Sculptură” care adună, deasupra: stratul de dedesubt rămâne neatins). Tușa se vede pe planșă cât tragi, iar
 când ridici butonul se pune în relief, ca **un pas de anulare** (Ctrl+Z); istoricul ține doar dalele schimbate. Un strat
-făcut dintr-o formă, sculptat, își pierde rețeta (se coace), iar banda o spune înainte. Cu modul pornit, `[` și `]`
-micșorează și măresc raza, spațiul ținut mută foaia, iar **Gata** sau Escape ies. Ce se taie urmează relieful sculptat, ca
+făcut dintr-o formă, sculptat, își pierde rețeta (se coace), iar banda o spune înainte. Un strat ascuns nu se sculptează (în
+listă scrie „(ascuns)”): arată-l întâi. O tușă care nu schimbă relieful (sub pasul lui) nu face niciun pas. Cu modul pornit, `[`
+și `]` micșorează și măresc raza, spațiul ținut mută foaia, iar **Gata** sau Escape ies, după ce se pun tușele încă la rând. Ce se taie urmează relieful sculptat, ca
 pe orice strat.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile

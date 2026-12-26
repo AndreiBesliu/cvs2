@@ -2091,7 +2091,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       )}
       {sculptura && p.activ !== false && (
         <Suspense fallback={null}>
-          <ModSculptura cerere={sculptura} relief={reliefSculptat} vedere={vedere} zona={p.zona} marime={marime}
+          {/* Cheia: alt relief cerut cu modul deschis îl pornește din nou (alegerea stratului e a fiecărui relief). */}
+          <ModSculptura key={`${sculptura.instanta}/${sculptura.nod}`} cerere={sculptura} relief={reliefSculptat} vedere={vedere} zona={p.zona} marime={marime}
             onAplica={(f) => ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => sculptura.nod, instantaEditata: () => sculptura.instanta })}
             onIesi={() => { setSculptura(null); }} />
         </Suspense>
