@@ -8,7 +8,7 @@ import test from 'node:test';
 import { incarca, jsonCanonic } from '../../src/model/incarcare.ts';
 import { incarcaCurent } from '../../src/model/usaCurenta.ts';
 import { docDin, ID } from './ajutor-document.ts';
-import { categoriiO, verificaV2 } from '../oracles/document.ts';
+import { categoriiO, verificaO, verificaV1, verificaV10, verificaV2, verificaV3 } from '../oracles/document.ts';
 import { CAZURI_0155 } from '../oracles/document.cazuri.ts';
 
 const doc = docDin({ latime: 100, inaltime: 100, grosime: 10 }, { id: 'e1', matrice: ID, forma: { tip: 'cerc', raza: 5 } });
@@ -49,11 +49,16 @@ test('rev: cel mult 2⁵², ca reviziile următoare să rămână întregi sigur
   for (const rev of [2 ** 52 + 1, Number.MAX_SAFE_INTEGER]) assert.match(motiv({ ...doc, rev }), /rev/, String(rev));
 });
 
-test('oracolul documentului (independent) judecă la fel cazurile pe hârtie ale ADR 0155', () => {
+/** Ușa oracolului pentru versiunea cazului; cele curente, prin `verificaO`. */
+const oracol = (x: unknown): string[] => ({ 1: verificaV1, 2: verificaV2, 3: verificaV3, 10: verificaV10 }[(x as { schema: number }).schema] ?? verificaO)(x);
+
+test('oracolul documentului (independent) judecă la fel cazurile pe hârtie ale ADR 0155, la fiecare versiune', () => {
   for (const { nume, doc: x, categorie } of CAZURI_0155) {
     const migrat = incarca(x);
-    const refuz = verificaV2(x);
+    const refuz = oracol(x);
     assert.equal(migrat.ok, categorie === 'v', `ușa: ${nume}`);
     assert.deepEqual(categoriiO(refuz), categorie === 'v' ? [] : [categorie], `oracolul: ${nume}: ${refuz.join('; ')}`);
   }
+  // Și prin ușa întreagă a oracolului (lanțul de migrări), nu doar pe contractul versiunii.
+  for (const { nume, doc: x, categorie } of CAZURI_0155) assert.equal(verificaO(x).length === 0, categorie === 'v', `verificaO: ${nume}`);
 });

@@ -193,14 +193,19 @@ export function terminata(tx: IDBTransaction): Promise<void> {
 }
 
 /**
- * Textul unei piese sau al unei foi, ținut pe obiect (felia 3.Bv): documentul nu se schimbă pe loc (comenzile fac obiecte noi),
- * deci ce n-a fost atins nu se serializează din nou. La 100 000 de noduri, asta ținea ~180 ms pe fiecare salvare.
+ * Textele pieselor și ale foilor din ultima salvare, pe obiect (felia 3.Bv): documentul nu se schimbă pe loc (comenzile fac
+ * obiecte noi), deci ce n-a fost atins nu se serializează din nou (la 100 000 de noduri, ~180 ms pe salvare). Se țin doar
+ * cele de acum (felia 3.Bv-2): un text ținut cât obiectul ar fi crescut cu istoricul de anulare, ~1 GB după zeci de pași.
  */
-const texte = new WeakMap<object, string>();
-const tinut = (x: object): string => texte.get(x) ?? texte.set(x, jsonCanonic(x)).get(x)!;
+let texte = new Map<object, string>();
 
-/** JSON-ul canonic al documentului (aceiași octeți ca `jsonCanonic`), cu piesele și foile ținute. */
+/** JSON-ul canonic al documentului (aceiași octeți ca `jsonCanonic`), cu piesele și foile neatinse luate din salvarea de dinainte. */
 export function textDocument(doc: Document): string {
+  // Peste 2⁵², ușa nu-l mai primește (ADR 0155): o versiune care nu se mai deschide nu se scrie.
+  if (doc.rev > 2 ** 52) throw Error('rev');
+  const vechi = texte;
+  texte = new Map();
+  const tinut = (x: object): string => texte.set(x, vechi.get(x) ?? jsonCanonic(x)).get(x)!;
   const o = doc as unknown as Record<string, unknown>;
   return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>
     `${JSON.stringify(k)}:${k === 'piese' || k === 'foi' ? `[${(o[k] as object[]).map(tinut)}]` : jsonCanonic(o[k])}`)}}`;

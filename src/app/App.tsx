@@ -358,7 +358,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const dinBaza = useRef<Document>(docPornire);
   /** Ce e sigur în browser (scris de fila asta sau venit din bază): alt document pe planșă e muncă nesalvată (felia 3.Bv). */
   const salvat = useRef<Document>(docPornire);
-  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. */
+  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. Cine pune acordul îl și ia înapoi, dacă pagina n-a plecat (felia 3.Bv-2). */
   const plecare = useRef(false);
   // Acțiunile citesc și scriu starea sincron: referința ține mereu ultima valoare, starea React redesenează.
   const indexActiva = indexFoaieActiva(istoric.doc, foaieAleasa);
@@ -1023,14 +1023,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   }, []);
 
   // Imaginile foilor nefolosite (ADR 0272 §2): curățate o dată, în fila care scrie, după ce s-a liniștit pornirea.
-  const curatat = useRef(false);
   useEffect(() => {
-    if (mod !== 'scriitor' || curatat.current) return undefined;
-    const ceas = setTimeout(() => {
-      curatat.current = true;
+    const ceas = mod !== 'scriitor' ? undefined : setTimeout(() => {
       // Coșul proiectelor, apoi resursele nefolosite (`curatareResurse.ts`), la cerere.
-      void import('./curatareResurse.ts').then((m) => m.curataLaPornire(() => curenta.current.istoric.doc, idProiect, t('proiecte.prefix'), jurnal))
-        .catch((e: unknown) => { jurnal.adauga('salvare', e); });
+      // O bucată care nu vine ajunge la jurnal prin ascultătorul promisiunilor.
+      void import('./curatareResurse.ts').then((m) => m.curata(() => curenta.current.istoric.doc, idProiect, jurnal));
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
@@ -1738,12 +1735,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {lucrare
               ? <button type="button" disabled title={t('actualizare.dupa-lucrare.titlu')}>{t('actualizare.dupa-lucrare')}</button>
               : <button type="button" onClick={() => {
-                // Întâi salvarea; ce rămâne nesalvat (fila care nu scrie, salvarea căzută) se întreabă (felia 3.Bv), înainte
-                // de a schimba workerul: după el, „rămân” ar lăsa pagina veche sub un worker nou.
-                void salvare.current.then(() => {
-                  if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;
-                  aplicaActualizare();
-                });
+                void import('./reincarca.ts').then((m) => { m.reincarca(salvare.current, nesalvat, plecare, aplicaActualizare); });
               }}>{t('eroare.reincarca')}</button>}
           </span>
         );

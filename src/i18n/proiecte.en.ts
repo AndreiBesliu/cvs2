@@ -85,6 +85,7 @@ export const enProiecte = {
   'proiecte.pleaca': 'You have changes that are not saved: switching projects loses them.',
   'proiecte.pleaca.da': 'Open anyway',
   'proiecte.lipsa': { one: 'One image, relief or 3D model of the project is not in this browser (nor in the linked file). If I save, the copy goes without it.', other: '{n} images, reliefs or 3D models of the project are not in this browser (nor in the linked file). If I save, the copy goes without them.' },
+  'proiecte.cont.lipsa': { one: 'One image, relief or 3D model of the project is not in this browser (nor in your account). If I save, the version in the account goes without it.', other: '{n} images, reliefs or 3D models of the project are not in this browser (nor in your account). If I save, the version in the account goes without them.' },
   'proiecte.lipsa.da': 'Save without them',
   'proiecte.fisier.prea-mare': 'With images, reliefs and 3D models the file would be too big to open again: it is saved without them.',
   'proiecte.legat.refuz.prea-mare': '“{fisier}” would be too big to open again. Save it without images, reliefs and 3D models.',

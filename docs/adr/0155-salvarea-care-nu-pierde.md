@@ -23,8 +23,27 @@ lucruri (mai jos). **Mișcă mașina:** nu.
 6. **Ușa refuză un număr nefinit oriunde în document** (un `1e999` într-un câmp necunoscut devine `Infinity`, iar
    JSON-ul canonic cădea apoi la fiecare salvare) și **`rev` cel mult 2⁵²**, ca `rev + 1` să rămână întreg sigur la
    orice număr de comenzi. Aplicația nu ajunge niciodată acolo; un fișier scris de mână chiar la 2⁵² și editat ar fi
-   refuzat la redeschidere. Oracolul independent al documentului are aceeași regulă, cu cazurile pe hârtie
-   `CAZURI_0155`.
+   refuzat la redeschidere. Oracolul independent al documentului are aceeași regulă, la fiecare versiune, cu cazurile pe
+   hârtie `CAZURI_0155`. **Plafonul schimbă clauza din ADR 0024** („`rev` e un întreg sigur”): de acum `rev` e un întreg în
+   [0, 2⁵²]. Depozitul refuză, cu motiv, să scrie o versiune peste plafon, ca să nu scrie ce nu se mai deschide
+   (felia 3.Bv-2).
+
+## Completări (felia 3.Bv-2, recenzia lui 3.Bv)
+
+- **Textele pieselor și ale foilor** se țin doar pentru documentul salvat ultima oară: ținute cât obiectul, creșteau cu
+  istoricul de anulare (~1 GB la 100 000 de elemente).
+- **Acordul de plecare** („Deschide oricum”, „Reîncarcă”) e pentru o singură plecare: dacă alt `beforeunload` o oprește, se
+  întreabă din nou, iar adresa și proiectul ținut al filei se pun la loc. „Creează și deschide” întreabă înainte de a face
+  proiectul. „Reîncarcă” așteaptă salvarea cel mult 3 s.
+- **Lipsa aleasă** („Salvează fără ele”) se ține pe legătura fișierului; aceeași lipsă nu se mai întreabă. „Salvează în
+  cont” ia din versiunea din cont ce browserul nu mai are.
+- Curățarea care nu poate citi versiunile nu șterge nimic și spune eroarea în jurnal.
+
+## Limite știute (existente dinainte, fără cod)
+
+- `.cvs2` primește o intrare de 180 MB (cea mai mare rețea), dar serverul contului are 128 MB (`FISIER_MAX_OCTETI`).
+- Numerele nefinite intră și pe căi care nu trec prin ușă (clipboardul, importurile).
+- Sub ErrorBoundary, ascultătorul `beforeunload` pleacă, deci fila de eroare se închide fără întrebare.
 
 ## Ce nu s-a ales
 

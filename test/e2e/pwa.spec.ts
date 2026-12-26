@@ -462,6 +462,44 @@ test('actualizarea cu muncă nesalvată: „Reîncarcă” întreabă întâi; �
   }
 });
 
+test('actualizarea cât salvarea e blocată: „Reîncarcă” întreabă după câteva secunde, o singură dată (felia 3.Bv-2)', async ({ browser }) => {
+  const { page, server, inchide } = await deschide(browser);
+  try {
+    await page.goto('/');
+    await workerActiv(page);
+    await page.reload();
+    expect(await controlata(page)).toBe(true);
+    server.sw(`${(await (await page.request.get('/sw.js')).text())}${V2}`);
+    await page.reload();
+    const anunt = page.getByTestId('actualizare');
+    await expect(anunt).toBeVisible({ timeout: 20_000 });
+    await adauga(page, 'cerc');
+    // O tranzacție de scriere vie pe versiuni: salvările de acum stau la coadă, fără să cadă.
+    await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((ok, eroare) => {
+        const r = indexedDB.open('cncvs2-proiecte', 1);
+        r.onsuccess = () => { ok(r.result); };
+        r.onerror = () => { eroare(r.error); };
+      });
+      const st = db.transaction('versiuni', 'readwrite').objectStore('versiuni');
+      const tine = (): void => { st.get(['nimic', 0]).onsuccess = tine; };
+      tine();
+    });
+    await adauga(page, 'cerc');
+    const intrebari: string[] = [];
+    page.on('dialog', (d) => { intrebari.push(d.type()); void d.dismiss(); });
+    const buton = anunt.getByRole('button', { name: 'Reîncarcă' });
+    await buton.click();
+    await buton.click();
+    await buton.click();
+    await expect.poll(() => intrebari, { timeout: 15_000 }).toEqual(['confirm']);
+    await page.waitForTimeout(1000);
+    expect(intrebari).toEqual(['confirm']);
+  } finally {
+    await inchide();
+  }
+});
+
 /**
  * Progresul instalării (ADR 0097), pe bucata workerului simulării: pagina n-o cere la pornire, deci întârzierea ei ține doar
  * instalarea workerului, nu și pagina. Workbox aduce precache-ul câte un fișier, deci instalarea stă pe ea cât e întârziată.

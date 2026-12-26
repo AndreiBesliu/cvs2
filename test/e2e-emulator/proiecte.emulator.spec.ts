@@ -434,3 +434,57 @@ test('„Salvează în cont” cu o imagine lipsă din browser întreabă întâ
   await intreaba.locator('[data-buton="lipsa-da"]').click();
   await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 2.', LENT);
 });
+
+test('„Salvează în cont” cu o imagine pe care browserul n-o mai are, dar contul o are deja: nu întreabă, iar versiunea o numește (felia 3.Bv-2)', async ({ page }) => {
+  test.setTimeout(150_000);
+  const uid = await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  await deschide(page);
+  await intra(page);
+  await adauga(page, 'dreptunghi');
+  await expect.poll(() => textTinut(page)).toContain('"piese":[{');
+  // Proiectul cu o imagine, adus dintr-un fișier, apoi salvat în cont: scheletul și imaginea.
+  const png = Buffer.from(await page.evaluate(async () => {
+    const c = new OffscreenCanvas(4, 2), g = c.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.fillStyle = '#c33';
+    g.fillRect(0, 0, 4, 2);
+    return [...new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer())];
+  }));
+  const sursa = createHash('sha256').update(png).digest('hex');
+  const doc = JSON.parse(await textTinut(page)) as { schema: number; foi: Array<Record<string, unknown>> };
+  doc.foi[0] = { ...doc.foi[0], imagini: [{ id: 'img1', sursa, nume: 'poza.png', x: 10, y: 10, latime: 40, inaltime: 20, rotire: 0, opacitate: 0.4, vizibila: true, fixata: true }] };
+  const scris = scrieCvs2({
+    nume: 'Cu poza', data: '2026-12-26T12:00:00.000Z', aplicatie: 'proba', schema: doc.schema, document: jsonCanonic(doc),
+    resurse: [{ fel: 'imagine', amprenta: sursa, octeti: new Uint8Array(png), tip: 'image/png', latimePx: 4, inaltimePx: 2 }], miniatura: null, faraResurse: false,
+  });
+  if (!scris.ok) throw new Error(scris.motiv);
+  await deschideFereastra(page);
+  await fereastra(page).locator('[data-camp="fisier-proiect"]').setInputFiles({ name: 'cu-poza.cvs2', mimeType: 'application/octet-stream', buffer: Buffer.from(scris.octeti) });
+  await expect(stare(page)).toHaveText('Am adus din fișier proiectul „Cu poza”.');
+  await carton(page, 'Cu poza').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Cu poza” e în cont: versiunea 1.', LENT);
+  // Imaginea dispare din browser (curățare, memorie golită), iar proiectul primește o schimbare.
+  await page.evaluate(async (k) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-imagini');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    await new Promise<void>((ok) => {
+      const tx = db.transaction('imagini', 'readwrite');
+      tx.objectStore('imagini').delete(k);
+      tx.oncomplete = () => { ok(); };
+    });
+    db.close();
+  }, sursa);
+  await carton(page, 'Cu poza').locator('[data-buton="deschide"]').click();
+  await expect(page).toHaveTitle('Cu poza · CNC Vector Studio');
+  await adauga(page, 'cerc');
+  await deschideFereastra(page);
+  await carton(page, 'Cu poza').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Cu poza” e în cont: versiunea 2.', LENT);
+  await expect(page.getByTestId('proiecte-lipsa')).toHaveCount(0);
+  // Imaginea e tot în cont, o dată; versiunea nouă o numește (scheletul ei e al treilea fișier).
+  expect(await fisiereInCont(uid)).toBe(3);
+  await expect(dinCont(page).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '2');
+});

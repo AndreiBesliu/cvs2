@@ -81,13 +81,13 @@ export type RezultatScriere =
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /** Scrie octeții în fișier și ține legătura, cu ce a lăsat scrierea pe disc (clipa modificării, mărimea). */
-async function scrie(id: string, maner: FileSystemFileHandle, octeti: Uint8Array<ArrayBuffer>, rev: number, faraResurse: boolean): Promise<RezultatScriere> {
+async function scrie(id: string, maner: FileSystemFileHandle, octeti: Uint8Array<ArrayBuffer>, rev: number, faraResurse: boolean, lipsaStiuta = ''): Promise<RezultatScriere> {
   try {
     const w = await maner.createWritable();
     await w.write(octeti);
     await w.close();
     const dupa = await maner.getFile();
-    await tineLegatura(legaturaNoua(id, maner, maner.name, faraResurse, { rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));
+    await tineLegatura(legaturaNoua(id, maner, maner.name, faraResurse, { rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }, lipsaStiuta));
     return { ok: true, fisier: maner.name };
   } catch (e) {
     return { ok: false, motiv: 'scriere', fisier: maner.name, detaliu: motiv(e) };
@@ -97,7 +97,7 @@ async function scrie(id: string, maner: FileSystemFileHandle, octeti: Uint8Array
 /** „Salvează ca fișier…”, cu fișierul ales de om: îl scrie și leagă proiectul de el (o legătură veche e înlocuită). */
 export function scrieSiLeaga(id: string, maner: FileSystemFileHandle, f: FisierPregatit, faraResurse: boolean): Promise<RezultatScriere> {
   const octeti = faraResurse ? f.fara : f.cu;
-  return octeti ? scrie(id, maner, octeti, f.rev, faraResurse) : Promise.resolve({ ok: false, motiv: 'prea-mare', fisier: maner.name });
+  return octeti ? scrie(id, maner, octeti, f.rev, faraResurse, faraResurse ? '' : f.lipsesc) : Promise.resolve({ ok: false, motiv: 'prea-mare', fisier: maner.name });
 }
 
 /** Proiectul adus dintr-un fișier rămâne legat de el: în fișier e versiunea `rev`, cum a fost citită. */
@@ -145,9 +145,10 @@ export async function salveazaLegat(id: string, prefix: string, asteapta: () => 
     const vechi = await citesteCvs2(new Uint8Array(await peDisc.arrayBuffer()), sha256);
     if (vechi.ok) f = (await pregatesteFisier(id, prefix, new Map(vechi.resurse.map((r) => [r.amprenta, r])))) ?? f;
   }
-  if (!fara && f.lipsa > 0 && cum.faraCeLipseste !== true) return { ok: false, motiv: 'lipsa', fisier: l.fisier, lipsa: f.lipsa };
+  const stiuta = fara ? '' : f.lipsesc;
+  if (stiuta !== '' && cum.faraCeLipseste !== true && stiuta !== l.lipsaStiuta) return { ok: false, motiv: 'lipsa', fisier: l.fisier, lipsa: f.lipsa };
   const octeti = fara ? f.fara : f.cu;
-  return octeti ? scrie(id, l.maner, octeti, f.rev, fara) : { ok: false, motiv: 'prea-mare', fisier: l.fisier };
+  return octeti ? scrie(id, l.maner, octeti, f.rev, fara, stiuta) : { ok: false, motiv: 'prea-mare', fisier: l.fisier };
 }
 
 /** Ce face aplicația după Ctrl+S: ce spune bara de jos, ori ce i se cere ferestrei „Proiectele”. */

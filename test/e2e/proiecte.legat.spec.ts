@@ -847,4 +847,11 @@ test('Ctrl+S cu relieful lipsă și din fișier întreabă; „Renunță” las�
   await intreaba.locator('[data-buton="lipsa-da"]').click();
   await expect(stare(page)).toHaveText('Am salvat în „Proiect 1.cvs2”.');
   expect((await dinFisier(page, 'Proiect 1.cvs2')).document).toBe(await textTinut(page));
+  // Aceeași lipsă, aleasă deja: următorul Ctrl+S scrie fără să mai întrebe (felia 3.Bv-2).
+  await inchideFereastra(page);
+  await adauga(page, 'cerc');
+  await ctrlS(page);
+  await expect(cip(page)).toHaveText('Salvat în „Proiect 1.cvs2”');
+  await expect(intreaba).toHaveCount(0);
+  expect((await dinFisier(page, 'Proiect 1.cvs2')).document).toBe(await textTinut(page));
 });

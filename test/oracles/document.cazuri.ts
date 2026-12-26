@@ -43,7 +43,9 @@ import type {
   RampaO, SculaO, SensO, TaieturaV4O, UrechiO, DocV7O, IntrariO, OperatieV7O, PiesaV7O, ColturiO, DocV8O, OperatieV8O, PiesaV8O,
 } from './document.ts';
 // v23 (ADR 0105 §4): amprenta unui bloc e o funcție a literelor șablonului, nu o regulă: o calculează oracolul.
-import { amprentaContururiO } from './document.ts';
+import {
+  amprentaContururiO, migreazaV2V3O, ridicaV10O, ridicaO,
+} from './document.ts';
 
 type MatriceScrisa = { -readonly [K in keyof MatriceO]: number };
 
@@ -7502,5 +7504,10 @@ export const CAZURI_0155: ReadonlyArray<{ readonly nume: string; readonly doc: u
     { nume: 'câmp necunoscut Infinity', doc: { ...baza, nota: { a: [Number.POSITIVE_INFINITY] } }, categorie: 'finit' },
     { nume: 'câmp necunoscut -Infinity', doc: { ...baza, nota: Number.NEGATIVE_INFINITY }, categorie: 'finit' },
     { nume: 'câmp necunoscut 1e308', doc: { ...baza, nota: 1e308 }, categorie: 'v' },
+    // Felia 3.Bv-2: aceeași regulă la orice versiune, cum o aplică ușa (v1, v3, v10, versiunea curentă).
+    { nume: 'v1: câmp necunoscut Infinity', doc: v1([elV1('e1', T(1, 1))], { autor: Number.POSITIVE_INFINITY }), categorie: 'finit' },
+    { nume: 'v3: câmp necunoscut Infinity', doc: { ...migreazaV2V3O(baza), nota: Number.POSITIVE_INFINITY }, categorie: 'finit' },
+    { nume: 'v10: câmp necunoscut -Infinity', doc: { ...ridicaV10O(baza), nota: [Number.NEGATIVE_INFINITY] }, categorie: 'finit' },
+    { nume: 'curentă: câmp necunoscut Infinity', doc: { ...ridicaO(baza), nota: { x: Number.POSITIVE_INFINITY } }, categorie: 'finit' },
   ];
 })();

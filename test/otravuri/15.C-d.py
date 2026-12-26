@@ -32,7 +32,7 @@ o('U10', G, "(rev === null || l.scris.rev === rev ? 'la-zi' : 'in-urma');", "(re
 o('U11', G, "  f.lastModified !== l.scris.modificat || f.size !== l.scris.marime;", "  f.lastModified > l.scris.modificat || f.size !== l.scris.marime;", 'unit', 'un fișier înlocuit cu unul mai vechi nu se vede')
 o('U12', G, "  f.lastModified !== l.scris.modificat || f.size !== l.scris.marime;", "  f.lastModified !== l.scris.modificat;", 'unit', 'altă mărime, aceeași clipă: nu se vede')
 o('U13', G, ": boolean => fel === 'cvs2';", ": boolean => fel !== 'text';", 'unit', 'documentul comprimat se leagă')
-o('U14', G, "  ({ id, maner, fisier, faraResurse, scris });", "  ({ id, maner, fisier, faraResurse: false, scris });", 'unit', 'legătura nouă pierde bifa')
+o('U14', G, '  ({ id, maner, fisier, faraResurse, scris, ', '  ({ id, maner, fisier, faraResurse: false, scris, ', 'unit', 'legătura nouă pierde bifa')
 o('U15', G, "  if (typeof s !== 'object' || s === null) return false;", "  if (typeof s !== 'object') return false;", 'unit', 'o legătură fără „scris” aruncă')
 
 o('E01', LB, "const buna = (x: unknown): x is Legatura => esteLegatura(x) && typeof FileSystemFileHandle", "const buna = (x: unknown): x is Legatura => typeof x === 'object' && x !== null && typeof FileSystemFileHandle", 'e2e',
@@ -51,12 +51,12 @@ o('E09', PL, "  if (cum.peste !== true && peDisc && schimbatPeDisc(l, peDisc)) r
 o('E10', PL, '  if (cum.peste !== true && peDisc && schimbatPeDisc(', '  if (cum.peste === true && peDisc && schimbatPeDisc(', 'e2e', 'întreabă doar după „Scrie peste”')
 o('E11', PL, '  try {\n    peDisc = await l.maner.getFile();\n  } catch {\n    // Fișierul nu mai e acolo (șters, mutat): n-are ce acoperi, deci se scrie din nou.\n  }',
   '  peDisc = await l.maner.getFile();', 'e2e', 'un fișier șters de pe disc oprește Ctrl+S')
-o('E12', PL, "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };",
-  "{ rev, la: Date.now(), modificat: 0, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };", 'e2e', 'legătura nu ține clipa lăsată de scriere')
-o('E13', PL, "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };",
-  "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: 0 }));\n    return { ok: true, fisier: maner.name };", 'e2e', 'legătura nu ține mărimea lăsată de scriere')
-o('E14', PL, "{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };",
-  "{ rev: rev + 1, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }));\n    return { ok: true, fisier: maner.name };", 'e2e', 'legătura ține altă versiune decât cea scrisă')
+o('E12', PL, '{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }, lipsaStiuta));\n    return { ok: true, fisier: maner.name };',
+  '{ rev, la: Date.now(), modificat: 0, marime: dupa.size }, lipsaStiuta));\n    return { ok: true, fisier: maner.name };', 'e2e', 'legătura nu ține clipa lăsată de scriere')
+o('E13', PL, '{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }, lipsaStiuta));\n    return { ok: true, fisier: maner.name };',
+  '{ rev, la: Date.now(), modificat: dupa.lastModified, marime: 0 }, lipsaStiuta));\n    return { ok: true, fisier: maner.name };', 'e2e', 'legătura nu ține mărimea lăsată de scriere')
+o('E14', PL, '{ rev, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }, lipsaStiuta));\n    return { ok: true, fisier: maner.name };',
+  '{ rev: rev + 1, la: Date.now(), modificat: dupa.lastModified, marime: dupa.size }, lipsaStiuta));\n    return { ok: true, fisier: maner.name };', 'e2e', 'legătura ține altă versiune decât cea scrisă')
 o('E15', PL, '  const octeti = faraResurse ? f.fara : f.cu;', '  const octeti = f.cu;', 'e2e', '„Salvează ca fișier…” scrie mereu cu resurse')
 o('E16', PL, "{ rev, la: Date.now(), modificat: citit.lastModified, marime: citit.size }));", "{ rev, la: Date.now(), modificat: Date.now(), marime: citit.size }));", 'e2e',
   'fișierul abia deschis pare schimbat pe disc')
@@ -71,7 +71,7 @@ o('E21', PL, "  if (!voie) return { ok: false, motiv: 'voie', fisier: l.fisier }
 
 o('E22', B, "  await dezleaga(id, idb);\n", "", 'e2e', 'un proiect șters de tot își lasă legătura')
 o('E23', B, "objectStore(VERSIUNI).openKeyCursor(versiunile(id), 'prev'));", "objectStore(VERSIUNI).openKeyCursor(versiunile(id), 'next'));", 'e2e', 'proiectul e judecat după cea mai veche versiune')
-o('E24', F, "resurse: resurse.length, lipsa, rev: v.rev };", "resurse: resurse.length, lipsa, rev: 0 };", 'e2e', 'fișierul pregătit nu-și știe versiunea')
+o('E24', F, 'resurse: resurse.length, lipsa, lipsesc, rev: v.rev };', 'resurse: resurse.length, lipsa, lipsesc, rev: 0 };', 'e2e', 'fișierul pregătit nu-și știe versiunea')
 o('E25', F, "lipsa: 0, fel: gzip ? 'gzip' : 'text', rev: d.doc.rev };", "lipsa: 0, fel: 'cvs2', rev: d.doc.rev };", 'e2e', 'documentul simplu trece drept arhivă')
 o('E26', F, "lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev };", "lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev + 1 };", 'e2e', 'fișierul deschis nu-și știe versiunea')
 

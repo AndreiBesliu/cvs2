@@ -3647,7 +3647,8 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
     “Open a file…”. A file deleted from disk is written again.
   - If an image, a relief or a 3D model of the project is **missing from the browser**, `Ctrl+S` and “Save to…” take it
     from the linked file. If it is not there either, it asks before writing: **Save without them** writes the copy without
-    what is missing, **Cancel** leaves the file as it was. The same for “Save to account”.
+    what is missing, **Cancel** leaves the file as it was. The same missing items are not asked about again at the next
+    `Ctrl+S`. The same for “Save to account”, which takes from your account what the account already has.
   - On a project that is not linked, `Ctrl+S` opens the “Save as a file…” panel. The copy of a project (“Duplicate”),
     an old version opened alongside and a plain document (`.json`) are not linked. Firefox and Safari have no link: the
     file is downloaded, as before.

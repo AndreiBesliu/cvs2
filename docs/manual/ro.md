@@ -3509,7 +3509,8 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
     fișier…”. Un fișier șters de pe disc se scrie din nou.
   - Dacă o imagine, un relief sau un model 3D al proiectului **lipsește din browser**, `Ctrl+S` și „Salvează în…” îl iau
     din fișierul legat. Dacă nu e nici acolo, întreabă înainte de a scrie: **Salvează fără ele** scrie copia fără ce
-    lipsește, **Renunță** lasă fișierul cum era. La fel la „Salvează în cont”.
+    lipsește, **Renunță** lasă fișierul cum era. Aceeași lipsă nu se mai întreabă la `Ctrl+S`-ul următor. La fel la
+    „Salvează în cont”, care ia din cont ce contul are deja.
   - Pe un proiect nelegat, `Ctrl+S` deschide panoul „Salvează ca fișier…”. Copia unui proiect („Duplică”), o versiune
     veche deschisă alături și un document simplu (`.json`) nu sunt legate. În Firefox și Safari nu există legătura:
     fișierul se descarcă, ca înainte.

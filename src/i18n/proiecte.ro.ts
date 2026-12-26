@@ -88,6 +88,7 @@ export const roProiecte = {
   'proiecte.pleaca': 'Ai modificări care nu sunt salvate: dacă treci pe alt proiect, se pierd.',
   'proiecte.pleaca.da': 'Deschide oricum',
   'proiecte.lipsa': { one: 'O imagine, un relief sau un model 3D al proiectului nu e în acest browser (și nici în fișierul legat). Dacă salvez, copia rămâne fără ea.', few: '{n} imagini, reliefuri sau modele 3D ale proiectului nu sunt în acest browser (nici în fișierul legat). Dacă salvez, copia rămâne fără ele.', other: '{n} de imagini, reliefuri sau modele 3D ale proiectului nu sunt în acest browser (nici în fișierul legat). Dacă salvez, copia rămâne fără ele.' },
+  'proiecte.cont.lipsa': { one: 'O imagine, un relief sau un model 3D al proiectului nu e în acest browser (și nici în cont). Dacă salvez, versiunea din cont rămâne fără ea.', few: '{n} imagini, reliefuri sau modele 3D ale proiectului nu sunt în acest browser (nici în cont). Dacă salvez, versiunea din cont rămâne fără ele.', other: '{n} de imagini, reliefuri sau modele 3D ale proiectului nu sunt în acest browser (nici în cont). Dacă salvez, versiunea din cont rămâne fără ele.' },
   'proiecte.lipsa.da': 'Salvează fără ele',
   'proiecte.fisier.prea-mare': 'Cu imagini, reliefuri și modele 3D, fișierul ar fi prea mare ca să se mai poată deschide: se salvează fără ele.',
   'proiecte.legat.refuz.prea-mare': '„{fisier}” ar ieși prea mare ca să se mai poată deschide. Salvează-l fără imagini, reliefuri și modele 3D.',

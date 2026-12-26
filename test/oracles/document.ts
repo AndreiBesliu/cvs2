@@ -14,7 +14,8 @@
  * - compunerea merge de sus în jos: M = instanța, apoi M = compune(M, nod) pentru fiecare nod de pe drum. Rotirea
  *   neexactă folosește cos(r·π/180), sin(r·π/180), cu r adus în [0, 360): un r deja în interval rămâne NESCHIMBAT
  *   (`((r % 360) + 360) % 360` l-ar muta în ultimii biți: 0,1 → 0,10000000000002274);
- * - mărimile sunt strict pozitive, 0 ≤ razaColt ≤ min(latime, inaltime) / 2, `rev` e un întreg sigur ≥ 0; `nume`
+ * - mărimile sunt strict pozitive, 0 ≤ razaColt ≤ min(latime, inaltime) / 2, `rev` e un întreg în [0, 2⁵²] (ADR 0155,
+ *   care schimbă „întreg sigur” din ADR 0024); `nume`
  *   ≤ 200 de caractere, `campuri` ≤ 200 de chei, cheia ≤ 200, valoarea ≤ 10 000 (lungimile sunt unități UTF-16, ca
  *   `string.length`);
  * - lumea e mărginită: matricea compusă a fiecărui nod față de rădăcina piesei (pornind de la identitate), |x|, |y| ale
@@ -1467,46 +1468,47 @@ function areArceO(f: unknown): boolean {
   return f['tip'] === 'cale' && Array.isArray(f['varfuri']) && (f['varfuri'] as unknown[]).some((v) => esteObiect(v) && esteObiect(v['s']) && v['s']['tip'] === 'A');
 }
 
+/** ADR 0155: la orice versiune, ca ușa, un număr nefinit dintr-un câmp necunoscut, dacă restul e în regulă. */
+const cuFinit = (doc: unknown, rez: string[]): string[] => (rez.length === 0 && areNefinitO(doc) ? ['[finit] un număr nefinit în document'] : rez);
+
 /** Lista încălcărilor contractului v2 (ADR 0024); goală = document v2 valid (încă nemigrat). */
 export function verificaV2(doc: unknown): string[] {
-  const rez = verificaArboreO(doc, 2);
-  // ADR 0155: și aici, ca la versiunea curentă (`verificaVnO`), un număr nefinit dintr-un câmp necunoscut.
-  return rez.length === 0 && areNefinitO(doc) ? ['[finit] un număr nefinit în document'] : rez;
+  return cuFinit(doc, verificaArboreO(doc, 2));
 }
 
 /** Lista încălcărilor contractului v3 (ADR 0024 + ADR 0025); goală = document v3 valid. */
 export function verificaV3(doc: unknown): string[] {
-  return verificaArboreO(doc, 3);
+  return cuFinit(doc, verificaArboreO(doc, 3));
 }
 
 /** Lista încălcărilor contractului v4 (ADR 0024 + ADR 0025 + ADR 0027); goală = document v4 valid. */
 export function verificaV4(doc: unknown): string[] {
-  return verificaArboreO(doc, 4);
+  return cuFinit(doc, verificaArboreO(doc, 4));
 }
 
 /** Lista încălcărilor contractului v5 (ADR 0024 + 0025 + 0027 + 0028); goală = document v5 valid. */
 export function verificaV5(doc: unknown): string[] {
-  return verificaArboreO(doc, 5);
+  return cuFinit(doc, verificaArboreO(doc, 5));
 }
 
 /** Lista încălcărilor contractului v6 (ADR 0024 + 0025 + 0027 + 0028 + 0029); goală = document v6 valid. */
 export function verificaV6(doc: unknown): string[] {
-  return verificaArboreO(doc, 6);
+  return cuFinit(doc, verificaArboreO(doc, 6));
 }
 
 /** Lista încălcărilor contractului v7 (ADR 0024 + 0025 + 0027 + 0028 + 0029 + 0030); goală = document v7 valid. */
 export function verificaV7(doc: unknown): string[] {
-  return verificaArboreO(doc, 7);
+  return cuFinit(doc, verificaArboreO(doc, 7));
 }
 
 /** Lista încălcărilor contractului v8 (ADR 0024 + 0025 + 0027 + 0028 + 0029 + 0030 + 0032); goală = document v8 valid. */
 export function verificaV8(doc: unknown): string[] {
-  return verificaArboreO(doc, 8);
+  return cuFinit(doc, verificaArboreO(doc, 8));
 }
 
 /** Lista încălcărilor contractului v9 (… + ADR 0034: forma `cale` și plafoanele ei); goală = document v9 valid. */
 export function verificaV9(doc: unknown): string[] {
-  return verificaArboreO(doc, 9);
+  return cuFinit(doc, verificaArboreO(doc, 9));
 }
 
 /**
@@ -1514,7 +1516,7 @@ export function verificaV9(doc: unknown): string[] {
  * goală = document v10 valid. Migrarea și ușa întreagă sunt în `document.v10.ts`.
  */
 export function verificaV10(doc: unknown): string[] {
-  return verificaArboreO(doc, 10);
+  return cuFinit(doc, verificaArboreO(doc, 10));
 }
 
 /** Ciocnirile pasului vk → vk+1 (k = 3 … 7): o operație care are deja câmpul nou al pasului, oricare i-ar fi valoarea. */
@@ -1836,7 +1838,7 @@ export function verificaV1(doc: unknown): string[] {
   if (probleme.length > 0) return probleme;
   // Precizarea 5: „un document v1 cu valori peste aceste margini e refuzat la migrare”: se judecă documentul migrat,
   // apoi lanțul continuă la v3, la v4, la v5, la v6, la v7, la v8 și la v9.
-  return verificaV2V9(migreazaV1O(doc as DocV1O));
+  return cuFinit(doc, verificaV2V9(migreazaV1O(doc as DocV1O)));
 }
 
 /**
@@ -1878,7 +1880,7 @@ export function verificaPanaLaV10O(doc: unknown): string[] {
   if (s === 10) return verificaV10(doc);
   if (s === 1 || s === 2 || s === 3 || s === 4 || s === 5 || s === 6 || s === 7 || s === 8 || s === 9) {
     const p = verificaPanaLaV9O(doc);
-    return p.length > 0 ? p : ciocniriDespartireO(doc);
+    return cuFinit(doc, p.length > 0 ? p : ciocniriDespartireO(doc));
   }
   return [`[schema] schema = ${JSON.stringify(s)} nu e 1, 2, 3, 4, 5, 6, 7, 8, 9 sau 10`];
 }
@@ -1892,13 +1894,13 @@ export function verificaPanaLaV9O(doc: unknown): string[] {
   if (!esteObiect(doc)) return ['[schema] documentul nu e un obiect'];
   const s = doc['schema'];
   if (s === 1) return verificaV1(doc);
-  if (s === 2) return verificaV2V9(doc);
-  if (s === 3) return verificaV3V9(doc);
-  if (s === 4) return verificaV4V9(doc);
-  if (s === 5) return verificaV5V9(doc);
-  if (s === 6) return verificaV6V9(doc);
-  if (s === 7) return verificaV7V9(doc);
-  if (s === 8) return verificaV8V9(doc);
+  if (s === 2) return cuFinit(doc, verificaV2V9(doc));
+  if (s === 3) return cuFinit(doc, verificaV3V9(doc));
+  if (s === 4) return cuFinit(doc, verificaV4V9(doc));
+  if (s === 5) return cuFinit(doc, verificaV5V9(doc));
+  if (s === 6) return cuFinit(doc, verificaV6V9(doc));
+  if (s === 7) return cuFinit(doc, verificaV7V9(doc));
+  if (s === 8) return cuFinit(doc, verificaV8V9(doc));
   if (s === 9) return verificaV9(doc);
   return [`[schema] schema = ${JSON.stringify(s)} nu e 1, 2, 3, 4, 5, 6, 7, 8 sau 9`];
 }

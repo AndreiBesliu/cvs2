@@ -29,17 +29,17 @@ o('U02', AP, '      (scris) => { salvat.current = scris; setEroareSalvare(null);
 o('U03', AP, '        jurnal.adauga(\'salvare\', e);\n        // Altă filă', '        salvat.current = doc;\n        jurnal.adauga(\'salvare\', e);\n        // Altă filă', 'e2e',
   'o salvare căzută trece drept salvată: fila se închide fără întrebare')
 o('U04', PR, '      if (!nesalvat()) {', '      if (true) {', 'e2e', '„Deschide” pleacă pe alt proiect fără să întrebe')
-o('U05', PR, 'onClick={() => { plecare.current = true; treciPeProiect(pleaca); }}', 'onClick={() => { treciPeProiect(pleaca); }}', 'e2e',
+o('U05', PR, '                plecare.current = true;\n                setPleaca(null);\n', '                setPleaca(null);\n', 'e2e',
   '„Deschide oricum” e întrebat a doua oară de browser')
-o('U06', AP, "                  if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;\n", '', 'e2e',
+o('U06', 'src/app/reincarca.ts', "    if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;\n", '', 'e2e',
   '„Reîncarcă” nu întreabă de munca nesalvată')
 # ── Coada salvărilor ─────────────────────────────────────────────────────────────────────────────────────────────────
 o('Q01', PL, '      urmator ??= coada.catch', '      urmator = coada.catch', 'e2e', 'fiecare cerere se scrie: nimic nu se strânge')
 o('Q02', PL, '      ultimul = doc;\n', '      if (!urmator) ultimul = doc;\n', 'e2e', 'scrierea strânsă ia primul document, nu cel mai nou: cel mai nou se pierde')
 o('Q03', PL, "  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>",
   "  return `{${Object.keys(o).filter((k) => o[k] !== undefined).map((k) =>", 't', 'textul nu mai e canonic (cheile nesortate)')
-o('Q04', PL, "const tinut = (x: object): string => texte.get(x) ?? texte.set(x, jsonCanonic(x)).get(x)!;",
-  "const tinut = (x: object): string => jsonCanonic(x);", 't', 'textul pieselor nu se mai ține: 180 ms pe fiecare salvare la 100 000 de noduri')
+o('Q04', PL, 'const tinut = (x: object): string => texte.set(x, vechi.get(x) ?? jsonCanonic(x)).get(x)!;',
+  'const tinut = (x: object): string => texte.set(x, jsonCanonic(x)).get(x)!;', 't', 'textul pieselor nu se mai ține: 180 ms pe fiecare salvare la 100 000 de noduri')
 # ── Curățarea de la pornire ──────────────────────────────────────────────────────────────────────────────────────────
 o('C01', CU, '  if (await altaFilaScrie(idProiect)) return;\n', '', 'e2e', 'curățarea șterge cât altă filă are piesa în anulare')
 o('C02', CU, 'l.name !== aMea && ', '', 'e2e', 'blocarea proprie trece drept altă filă: nu se mai curăță niciodată')
@@ -55,7 +55,7 @@ o('L01', PF, '    const r = din.get(amprenta);\n', '    const r = undefined as R
   'fișierul legat nu dă resursele lipsă (dalele)')
 o('L02', PF, '    const textHarta = s?.text ?? (inFisier ? dec.decode(inFisier.octeti) : null);', '    const textHarta = s?.text ?? null;', 'e2e',
   'harta reliefului din fișierul legat nu se folosește')
-o('L03', LG, "  if (!fara && f.lipsa > 0 && cum.faraCeLipseste !== true) return { ok: false, motiv: 'lipsa', fisier: l.fisier, lipsa: f.lipsa };\n", '', 'e2e',
+o('L03', LG, "  if (stiuta !== '' && cum.faraCeLipseste !== true && stiuta !== l.lipsaStiuta) return { ok: false, motiv: 'lipsa', fisier: l.fisier, lipsa: f.lipsa };\n", '', 'e2e',
   'Ctrl+S scrie pe tăcute copia fără ce lipsește')
 # ── Ușa ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('D01', UC, "  if (adanc < 0) return { ok: false, motiv: 'număr nefinit' };\n", '', 'u', 'ușa primește 1e999 într-un câmp necunoscut')

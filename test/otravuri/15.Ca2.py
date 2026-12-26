@@ -47,9 +47,9 @@ o('U26', L, "    return ka < kb ? -1 : ka > kb ? 1 : 0;", "    return 0;", 'unit
 # drum prin care proiectul nesalvat intră în listă (E16 lovește același rând, cu altă mutație)
 o('E01', B, "  const cuVersiuni = [...await idCuVersiuni(idb), ...(deschis === null ? [] : [deschis])];", "  const cuVersiuni = [...await idCuVersiuni(idb)];", 'e2e',
   'proiectul filei, încă nesalvat, lipsește din listă')
-o('E02', P, '        treciPeProiect(id);\n', '        onInchide();\n', 'e2e',
+o('E02', P, '  const pleacaPe = (id: string): void => { cerePlecarea(() => { treciPeProiect(id); }); };', '  const pleacaPe = (id: string): void => { cerePlecarea(() => { onInchide(); }); };', 'e2e',
   '„Deschide” doar închide fereastra')
-o('E03', P, "    adaugaProiect(numeNouScris, prefix, Date.now())", "    adaugaProiect('', prefix, Date.now())", 'e2e', 'numele scris de om nu ajunge la proiectul nou')
+o('E03', P, '    const nume = numeNouScris;\n', "    const nume = '';\n", 'e2e', 'numele scris de om nu ajunge la proiectul nou')
 o('E04', P, "onClick={() => { if (aici) onInchide(); else pleacaPe(p.id); }}", "onClick={() => { pleacaPe(p.id); }}", 'e2e', '„Înapoi la el” reîncarcă pagina')
 o('E05', P, "window.open(adresaProiect(p.id), '_blank', 'noopener');", "window.open(adresaProiect(idProiect), '_blank', 'noopener');", 'e2e', '„În filă nouă” deschide proiectul filei, nu pe cel ales')
 o('E06', P, "    if (numeCurat(redenumit.text) === null) {\n      setRedenumit({ ...redenumit, gresit: true });\n      return;\n    }\n", "", 'e2e',

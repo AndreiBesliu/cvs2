@@ -27,14 +27,16 @@ export interface LegaturaFisier<M = unknown> {
   /** Fișierul a fost scris fără resurse (imagini, reliefuri, modele 3D): Ctrl+S îl scrie la fel. */
   readonly faraResurse: boolean;
   readonly scris: ScrisInFisier;
+  /** Resursele lipsă cu care omul a ales să scrie fișierul (felia 3.Bv-2): aceleași, nu se mai întreabă. */
+  readonly lipsaStiuta?: string;
 }
 
 const NUME_FISIER_MAXIM = 255;
 const intreg = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
 const finit = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 
-export const legaturaNoua = <M>(id: string, maner: M, fisier: string, faraResurse: boolean, scris: ScrisInFisier): LegaturaFisier<M> =>
-  ({ id, maner, fisier, faraResurse, scris });
+export const legaturaNoua = <M>(id: string, maner: M, fisier: string, faraResurse: boolean, scris: ScrisInFisier, lipsaStiuta = ''): LegaturaFisier<M> =>
+  ({ id, maner, fisier, faraResurse, scris, ...(lipsaStiuta === '' ? {} : { lipsaStiuta }) });
 
 /** O legătură citită din bază: una stricată nu e o legătură, iar proiectul se vede nelegat. */
 export function esteLegatura(x: unknown): x is LegaturaFisier {

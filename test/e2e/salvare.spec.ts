@@ -247,3 +247,62 @@ test('curățarea se amână cât altă filă scrie un proiect; după închidere
   await b.reload();
   await expect.poll(() => hartile(b), { timeout: 30_000 }).toEqual([]);
 });
+
+test('„Deschide oricum” oprit de alt `beforeunload`: fila rămâne pe proiectul ei, cu adresa lui, și încă întreabă (felia 3.Bv-2)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator('#proiect-nou-nume').fill('Raft');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  const id = await page.evaluate(() => location.hash.slice('#proiect='.length));
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator('[data-proiect="proiect"] [data-buton="deschide"]').click();
+  await expect(randuri(page)).toHaveCount(1);
+  await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  const adresa = await page.evaluate(() => location.hash);
+  await scrierileCad(page);
+  // Alt ascultător, ca al unei extensii cu lucru nesalvat: el oprește reîncărcarea, iar omul alege „Rămân”.
+  await page.evaluate(() => {
+    const alt = (e: BeforeUnloadEvent): void => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', alt);
+    (window as unknown as { __scoate: () => void }).__scoate = () => { window.removeEventListener('beforeunload', alt); };
+  });
+  await adauga(page, 'cerc');
+  await expect(banda(page)).toContainText('Salvarea n-a mers');
+  const intrebari: string[] = [];
+  page.on('dialog', (d) => { intrebari.push(d.type()); void d.dismiss(); });
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator(`[data-proiect="${id}"] [data-buton="deschide"]`).click();
+  await page.getByTestId('proiecte-pleaca').locator('[data-buton="pleaca-da"]').click();
+  await expect.poll(() => intrebari).toEqual(['beforeunload']);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe(adresa);
+  expect(await page.evaluate(() => sessionStorage.getItem('cncvs2.proiect'))).not.toBe(id);
+  await expect(randuri(page)).toHaveCount(2);
+  // Aplicația însăși întreabă din nou (fără celălalt ascultător), deși omul apăsase „Deschide oricum”.
+  await page.evaluate(() => { (window as unknown as { __scoate: () => void }).__scoate(); });
+  await expect.poll(() => intreabaLaIesire(page)).toBe(true);
+});
+
+test('„Creează și deschide” cu muncă nesalvată întreabă înainte de a face proiectul: „Renunță” nu lasă unul gol (felia 3.Bv-2)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  await scrierileCad(page);
+  await adauga(page, 'cerc');
+  await expect(banda(page)).toContainText('Salvarea n-a mers');
+  await page.keyboard.press('Control+o');
+  const proiecte = fereastra(page).locator('[data-proiect]');
+  await expect(proiecte).toHaveCount(1);
+  await fereastra(page).locator('#proiect-nou-nume').fill('Raft');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await page.getByTestId('proiecte-pleaca').locator('[data-buton="pleaca-renunta"]').click();
+  // Lista recitită (fereastra redeschisă): niciun proiect gol.
+  await page.keyboard.press('Escape');
+  await expect(fereastra(page)).toHaveCount(0);
+  await page.keyboard.press('Control+o');
+  await expect(proiecte.first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(proiecte).toHaveCount(1);
+});

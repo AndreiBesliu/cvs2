@@ -110,7 +110,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   /** Proiectul șters pentru care se întreabă „Ștergi de tot?”. */
   const [intrebare, setIntrebare] = useState<string | null>(null);
   /** Proiectul pe care fila vrea să treacă, cât se întreabă ce se face cu munca nesalvată (felia 3.Bv). */
-  const [pleaca, setPleaca] = useState<string | null>(null);
+  const [pleaca, setPleaca] = useState<(() => void) | null>(null);
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
@@ -122,7 +122,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   /** Proiectul al cărui fișier s-a schimbat pe disc de la ultima noastră scriere, cât se întreabă dacă se scrie peste el. */
   const [schimbat, setSchimbat] = useState<{ readonly p: ProiectListat; readonly fisier: string; readonly fara?: boolean } | null>(null);
   /** Salvarea care ar pierde resurse, cât se întreabă: în fișierul legat (cu felul ei) sau în cont (peste versiunea ei). */
-  const [lipsesc, setLipsesc] = useState<{ readonly n: number; readonly da: () => void } | null>(null);
+  const [lipsesc, setLipsesc] = useState<{ readonly n: number; readonly cont?: boolean; readonly da: () => void } | null>(null);
   /** Versiunile păstrate ale proiectului filei (ADR 0370 §5), cât panoul lor e deschis. */
   const [versiuni, setVersiuni] = useState<readonly RandVersiune[] | null>(null);
   /** Fișierul lăsat pe planșă, cât se întreabă. */
@@ -233,26 +233,31 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   // Escape renunță întâi la redenumire (câmpul îl oprește), apoi închide fereastra, oriunde ar fi focusul.
   useEscapeFereastra(onInchide);
 
-  /** Fila pleacă pe alt proiect abia după salvarea celui de acum; ce rămâne nesalvat se întreabă întâi. */
-  const pleacaPe = (id: string): void => {
+  /** Fila pleacă pe alt proiect abia după salvarea celui de acum; ce rămâne nesalvat se întreabă întâi (`mergi` pleacă). */
+  const cerePlecarea = (mergi: () => void): void => {
     setOcupat(true);
     void asteaptaSalvarea().catch(() => undefined).then(() => {
       if (!nesalvat()) {
-        treciPeProiect(id);
+        mergi();
         return;
       }
       setOcupat(false);
-      setPleaca(id);
+      setPleaca(() => mergi);
     });
   };
+  const pleacaPe = (id: string): void => { cerePlecarea(() => { treciPeProiect(id); }); };
   const creeaza = (ev: FormEvent): void => {
     ev.preventDefault();
     if (ocupat || lucrare) return;
-    setOcupat(true);
     setEroare('');
-    adaugaProiect(numeNouScris, prefix, Date.now()).then((p) => { pleacaPe(p.id); }, (e: unknown) => {
-      setOcupat(false);
-      setEroare(t('proiecte.nereusit', { motiv: motiv(e) }));
+    const nume = numeNouScris;
+    // Întrebarea vine înaintea proiectului nou (felia 3.Bv-2): la „Renunță” nu rămâne unul gol în listă.
+    cerePlecarea(() => {
+      setOcupat(true);
+      adaugaProiect(nume, prefix, Date.now()).then((p) => { treciPeProiect(p.id); }, (e: unknown) => {
+        setOcupat(false);
+        setEroare(t('proiecte.nereusit', { motiv: motiv(e) }));
+      });
     });
   };
   const salveazaNumele = (ev: FormEvent): void => {
@@ -307,7 +312,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
         }
         if (r.stare === 'lipsa') {
           setStare('');
-          setLipsesc({ n: r.n, da: () => { salveazaInContul(p, peste, true); } });
+          setLipsesc({ n: r.n, cont: true, da: () => { salveazaInContul(p, peste, true); } });
           return undefined;
         }
         if (r.stare === 'conflict') {
@@ -544,14 +549,20 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
           <div className="proiecte-fisier" data-testid="proiecte-pleaca" role="group" aria-labelledby="proiecte-pleaca-text">
             <p id="proiecte-pleaca-text">{t('proiecte.pleaca')}</p>
             <div className="proiect-butoane">
-              <button type="button" data-buton="pleaca-da" onClick={() => { plecare.current = true; treciPeProiect(pleaca); }}>{t('proiecte.pleaca.da')}</button>
+              <button type="button" data-buton="pleaca-da" onClick={() => {
+                plecare.current = true;
+                setPleaca(null);
+                pleaca();
+                // Alt `beforeunload` poate opri reîncărcarea: fila rămâne, deci întreabă din nou (felia 3.Bv-2).
+                setTimeout(() => { plecare.current = false; }, 1000);
+              }}>{t('proiecte.pleaca.da')}</button>
               <button type="button" data-buton="pleaca-renunta" autoFocus onClick={() => { setPleaca(null); }}>{t('proiecte.renunta')}</button>
             </div>
           </div>
         ) : null}
         {lipsesc ? (
           <div className="proiecte-fisier" data-testid="proiecte-lipsa" role="group" aria-labelledby="proiecte-lipsa-text">
-            <p id="proiecte-lipsa-text">{t('proiecte.lipsa', { n: lipsesc.n })}</p>
+            <p id="proiecte-lipsa-text">{t(lipsesc.cont ? 'proiecte.cont.lipsa' : 'proiecte.lipsa', { n: lipsesc.n })}</p>
             <div className="proiect-butoane">
               <button type="button" data-buton="lipsa-da" onClick={() => { setLipsesc(null); lipsesc.da(); }}>{t('proiecte.lipsa.da')}</button>
               <button type="button" data-buton="lipsa-renunta" onClick={() => { setLipsesc(null); }}>{t('proiecte.renunta')}</button>
