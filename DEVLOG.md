@@ -24619,3 +24619,16 @@ paletă; „în 28.1↑v-10 nu mai cârpim încă un ascultător: schimbăm regu
 
 **Completed:** 26.12. Rândurile cu fereastră marcate, cadrul ca gest, biblioteca, instalarea și imprimanta după regulă.
 Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-10.py`.
+
+## 2026-12-26 — Felia 28.1↑v-11: gestul pleacă împreună cu acțiunea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-10 (`fc5eea646`): trei lucruri importante (Ctrl+S pe un proiect
+nelegat, nemarcat; Easy 3Draw instalată, marcată; cadrul ținut o singură dată) și două mărunțișuri (Tab după un clic în
+cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatură) pleacă împreună cu acțiunea … Fără
+`data-fereastra` și fără listă.”
+
+**Started:** 26.12, 16:40.
+
+**Completed:** 26.12. Gestul în `gest.acum` cât rulează acțiunea, cerut de deschizătorul ferestrei; întoarcerea în cadru
+nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
+`test/otravuri/28.1v-11.py`.

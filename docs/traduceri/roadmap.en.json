@@ -1261,6 +1261,10 @@
       "ro": "Reparațiile din verificarea vectorilor, aduse din etapa 10",
       "en": "The repairs in the vector check, brought forward from stage 10"
     },
+    "1e2c4f81d17116c3": {
+      "ro": "**Gestul pleacă împreună cu acțiunea** (ADR 0250, recenzia lui 28.1↑v-10): paleta pune Enter sau clicul în `gest.acum` cât rulează acțiunea, iar deschizătorul ferestrei îl cere (și după promisiunea lui Ctrl+S); lista rândurilor cu fereastră a plecat; cadrul se ține și la al doilea ciclu; Tab contează doar 50 ms. Pornirea cu ușa și cu Atelierul 124,691 / 125 (+0,025). Otrăvurile 28.1v-11, 12 / 12; mutate, 10 / 10.",
+      "en": "**The gesture travels with the action** (ADR 0250, review of 28.1↑v-10): the palette puts Enter or the click in `gest.acum` while the action runs, and the window opener asks for it (also after the Ctrl+S promise); the list of rows with a window is gone; the frame is kept on the second cycle too; Tab counts only for 50 ms. Startup with the door and the Workshop 124.691 / 125 (+0.025). Poisons 28.1v-11, 12 / 12; moved, 10 / 10."
+    },
     "1e6adc373cc89618": {
       "ro": "3.Ck-1 (placa turnantă, ADR 0284)",
       "en": "3.Ck-1 (the turntable, ADR 0284)"
@@ -1712,6 +1716,10 @@
     "2a0fbb5a2734e8a3": {
       "ro": "Verificarea și repararea vectorilor; Cote; Tăierea și conversia; Transformarea traseelor",
       "en": "Checking and repairing vectors; Dimensions; Cutting and conversion; Transforming toolpaths"
+    },
+    "2a2001baf6394fa4": {
+      "ro": "Gestul pleacă împreună cu acțiunea",
+      "en": "The gesture travels with the action"
     },
     "2a30bb82297d37ec": {
       "ro": "Setări › Mandrina și motorul",

@@ -957,3 +957,39 @@ acoperit atunci de tragerea fișierului): `tastatura.ferestre.spec.ts`, `trenule
 `biblioteca.spec.ts`. **Otrăvurile:** `test/otravuri/28.1v-10.py`, 15 / 15 (V03 și V08 scăpaseră întâi: o tastă dată înaintea paletei, care vine leneș, cădea pe pagină, iar rândurile „Exportă…” n-aveau probă; acum probele așteaptă paleta, iar Enter pe „Raportul foilor” e probat); W01–W03 (28.1v-9) și P04 (3.Xh-3) retrase, codul lor a
 plecat; Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8) mutate pe codul nou, 4 / 4. W05 și Y09 rămân retrase: un rând fără fereastră sau
 oprit nu mai pune nicio alegere, deci „ultima tastă” n-ar schimba nimic.
+
+## Implementarea (28.1↑v-11): gestul pleacă împreună cu acțiunea
+
+Recenzia lui 28.1↑v-10 a găsit lista rândurilor cu fereastră (`data-fereastra`) greșită în ambele sensuri: „Salvează în
+fișier” deschide „Proiectele” pe un proiect nelegat, dar nu era în listă; Easy 3Draw era în listă, dar instalată nu deschide
+nicio fereastră, iar alegerea rămasă o lua fereastra de după (un `.zip`, `#biblioteca=`, o lucrare primită). O listă scrisă
+dinainte nu poate ști ce face un rând în starea de acum, deci a plecat. În locul ei:
+
+- **Gestul pleacă împreună cu acțiunea** (`src/ui/gestActiune.ts`, în pornire, doar un obiect). Paleta pune gestul cu care
+  s-a ales rândul (Enter: tastatura; clic: mausul) în `gest.acum` cât rulează acțiunea și îl uită în `finally`. Paleta e o
+  fereastră, deci evenimentele ei nu mai trec prin `focusInapoi`; rândurile nu mai poartă nimic.
+- **Deschizătorul ferestrei spune că a cerut-o** (`gest.ceruta()`, cu gestul de acum), sincron, în timpul acțiunii:
+  importul (înaintea selectorului de fișiere), raportul, exportul, Aspectul, Frezele mele, Setări, Proiectele, biblioteca,
+  biblioteca unei extensii lipsă și extensia din fișier. „Salvează în fișier” ia gestul înaintea promisiunii și îl dă
+  ferestrei din ea (`gest.ceruta(gestCerut)`). Un rând care, în starea de acum, nu deschide nimic nu lasă nimic în urmă,
+  deci o fereastră venită fără gest nu mai are ce lua. `focusInapoi` ține gestul cerut până apare fereastra (ferestrele vin
+  leneș); un gest în afara ferestrelor sau selectorul de fișiere închis fără fișier (`cancel`) îl uită.
+- **Focusul dus înapoi de aplicație nu e un gest.** Când `focusInapoi` întoarce focusul într-un cadru (o extensie intrată
+  cu Tab), pierderea focusului ferestrei se socotește tot intrare din tastatură (clipa ei e a unui Tab), deci cadrul se ține
+  și la al doilea ciclu (înainte, doar o dată).
+- **Tab contează doar imediat:** un `blur` spre un cadru se socotește intrat cu Tab doar în 50 ms de la tastă; un clic în
+  cadru, mai târziu, nu-l mai ține (înainte, Tab rămânea „ultima tastă” până la alta).
+- **Probele cu selectorul de fișiere** (`imprimanta.spec.ts`, „Trimite un fișier…”; `tastatura.ferestre.spec.ts`)
+  ascultă `filechooser` înaintea paginii: Playwright pornește interceptarea selectorului abia la primul ascultător, iar sub
+  încărcare tasta o lua înainte (3 din 12 cu procesorul ocupat); cu ascultătorul pus întâi, 16 / 16.
+
+Pornirea: 117,395 kB; cu ușa și cu Atelierul **124,691 / 125** (v-10: 124,666, deci +0,025 kB: obiectul `gest` și cele
+nouă cereri din aplicație). Încercate, fără câștig: `ceruta` ca funcție exportată (124,730), o singură cerere pentru import
+și export (124,693), `Object` ca funcție goală (124,694); prima variantă, cu gestul pus de `executa` aplicației,
+dădea 124,786. Proba întâi, roșie pe v-10: `tastatura.ferestre.spec.ts` (Ctrl+S cu Enter și cu un clic; Biblioteca și Easy 3Draw
+lipsă cu Enter; Setări din meniul contului după „Grila”; „Exportă”), `trenulet.desen.spec.ts` (două cicluri cu Tab; Tab,
+apoi un clic în cadru; Easy 3Draw instalată, apoi biblioteca din adresă). **Otrăvurile:** `test/otravuri/28.1v-11.py`
+(G01–G12: gestul nepus sau neuitat de paletă, întoarcerea socotită gest, Tab fără clipă, gestul luat după promisiune,
+fiecare deschizător fără cerere), 12 / 12; V01–V03, V08, V09 (28.1v-10) retrase, codul lor (lista rândurilor, Tab ca
+ultimă tastă) a plecat; Z01, Z02 (28.1v-8) retrase, evenimentele paletei nu mai ajung în `focusInapoi`; mutate pe codul nou:
+V04–V07 (28.1v-10), Y07, Y08 (28.1v-7), V07 (28.1v), U10 (11.6), E06 (3.Cu-3), 10 / 10.
