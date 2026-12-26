@@ -54,7 +54,8 @@ o('E01', APP, "if (oprire || location.hash !== '#primeste-lucrare' || !window.op
 o('E02', APP, "const primireActiva = config.ok && config.config.instanta !== 'live';", 'const primireActiva = config.ok;', 'e2e', 'primirea pornită și pe live')
 # 3.Bs (23.12): mutată pe codul de azi (5b7434438 și următoarele: dialogul primirii e unul din `altDialog`, cu celelalte ferestre)
 o('E03', APP, 'const altDialog = coadaImport !== null || cerereLucrare !== null || modalExtensii', 'const altDialog = coadaImport !== null || modalExtensii', 'e2e', 'aplicația nu e inertă sub dialogul primirii')
-o('E04', DIA, '  if (curenta) curenta.raspunde(primit(curenta.lucrare.id, null));\n  ', '', 'e2e', 'lucrarea înlocuită rămâne fără răspuns')
+# 3.Bu-10 (26.12): mutată în `cererileLucrarii.ts`, unde a trecut logica cererilor dialogului
+o('E04', 'src/app/cererileLucrarii.ts', '  if (curenta) curenta.raspunde(primit(curenta.lucrare.id, null));\n  ', '', 'e2e', 'lucrarea înlocuită rămâne fără răspuns')
 # 3.Bs (23.12): mutată pe codul de azi (f6150ff1b, unirea cu 13.A↑: „Primește” deschide fereastra Mașina, nu panoul din doc)
 o('E05', APP, " setLucrarePrimita(l); deschideFereastra('masina'); }}", ' setLucrarePrimita(l); }}', 'e2e', 'fereastra Mașina nu se deschide după „Primește”')
 o('E06', PAN, "x.cod === 'hash' ? t('masina.refuz.hash-primit') : textRefuz(x)", 'textRefuz(x)', 'e2e', 'amprenta greșită spune „exportă din nou”')

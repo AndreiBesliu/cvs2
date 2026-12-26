@@ -41,6 +41,11 @@ export interface ControlerWebSocket {
   readonly port: number;
   /** Viteza simulării (1×, 100×): cât timp al controlerului trece la fiecare pas de 10 ms. */
   viteza: number;
+  /**
+   * Cu `false`, controlerul nu mai răspunde la `?`: octetul cererii de raport se pierde, ca pe o legătură care întârzie, deci
+   * ultimul raport văzut de aplicație rămâne cel vechi (de pildă Idle, cât un jog abia confirmat rulează; felia 3.Bu-10).
+   */
+  rapoarte: boolean;
   /** Octeții programului ajunși la controler: cadrele primite, fără timpul real și fără citirile `$G`. */
   program(): Uint8Array;
   /** Câte conexiuni a primit. */
@@ -80,7 +85,7 @@ export function pornesteControler(opt: { readonly port?: number; readonly gazda?
   const comenzi: string[] = [];
   const alte: string[] = [];
   let conexiuni = 0;
-  const ctl = { viteza: 100 };
+  const ctl = { viteza: 100, rapoarte: true };
   const pod = opt.pod;
   const server = createServer((_cerere, raspuns) => { raspuns.writeHead(426).end(); });
   server.on('upgrade', (cerere, socket: Socket) => {
@@ -155,6 +160,7 @@ export function pornesteControler(opt: { readonly port?: number; readonly gazda?
         if (op !== 1 && op !== 2) continue;
         if (comandaPod(date.toString('utf8'))) continue;
         alte.push(date.toString('latin1'));
+        if (!ctl.rapoarte && date.length === 1 && date[0] === TIMP_REAL.raport) continue;
         const timpReal = date.length === 1 && OCTETI_TIMP_REAL.has(date[0] ?? 0);
         if (!timpReal && date.toString('latin1') !== '$G\n') primite.push(new Uint8Array(date));
         emu.scrie(new Uint8Array(date));
@@ -173,6 +179,8 @@ export function pornesteControler(opt: { readonly port?: number; readonly gazda?
         port,
         get viteza() { return ctl.viteza; },
         set viteza(v: number) { ctl.viteza = v; },
+        get rapoarte() { return ctl.rapoarte; },
+        set rapoarte(v: boolean) { ctl.rapoarte = v; },
         program: () => {
           const n = primite.reduce((s, o) => s + o.length, 0);
           const tot = new Uint8Array(n);

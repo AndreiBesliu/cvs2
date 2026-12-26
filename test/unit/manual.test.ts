@@ -388,6 +388,8 @@ const CONTROALE_EXTENSII: Readonly<Record<string, string | null>> = {
   'instaleaza-din-nou': 'extensii.refuz.din-nou',
   // banda extensiilor: cererile venite cât mașina se mișcă (poarta, ADR 0154, felia 3.Bu-9); eticheta se schimbă cu felul
   'banda-deschide': 'extensii.banda.deschide.imprimanta', 'banda-renunta': 'extensii.banda.renunta.imprimanta',
+  // banda strânsă (de la două cereri, sau pe telefon; felia 3.Bu-10): un singur buton, cu numărul cererilor
+  'banda-arata': null,
 };
 
 test('fiecare control al extensiilor (data-extensii) e numit în capitolul „extensii”, în ambele limbi', () => {

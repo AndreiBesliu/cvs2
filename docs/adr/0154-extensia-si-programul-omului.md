@@ -294,6 +294,48 @@ paletă: R1, R2, A5) și banda pieselor în `imprimanta.easy3draw.spec.ts`. Pe c
 schimbată, R1 și R2 pe Pornește activ, restul întâi pe bandă. Unitar, `test/unit/extensii.poarta.test.ts` (15). Reluarea cerută
 de extensie, din proba senderului, așteaptă acum în bandă.
 
+**A noua recenzie (26.12, felia 3.Bu-10): mișcările pe care poarta nu le vedea, dialogul fără ieșire, banda pe telefon,
+întrebarea închiderii.** Cele două recenzii ale lui 3.Bu-6…9 (`ba99a2a3d`) au găsit, în ordinea owner-ului:
+
+- **Jog-ul abia confirmat.** GRBL confirmă `$J=` cu `ok`, iar raportul care spune `Jog` vine abia la cererea următoare (~200 ms);
+  între ele, poarta vedea un Idle vechi și o cerere a extensiei schimba fereastra. Acum, cu legătura deschisă, mașina se mișcă și
+  cât ultimul raport nu e proaspăt (o comandă a primit răspuns după el), cât nu există încă un raport și cât o comandă stă în
+  coada senderului (`masinaSeMisca`). Probat unitar pe flux și în browser, cu controlerul fals care nu mai răspunde la `?`
+  (`rapoarte`), deci ordinea rea vine la fiecare rulare.
+- **Axul lăsat pornit.** Un program fără `M5` la capăt lasă axul să meargă după „terminat”. Alegerea: **axul pornit înseamnă
+  că mașina se mișcă.** Starea axului se citește din raport: câmpul `A:` (S, C) vine în GRBL 1.1 doar odată cu `Ov:` (o dată la
+  10 rapoarte în repaus și la 20 în mișcare, imediat după o schimbare a axului, a răcirii sau a corecțiilor), deci un `Ov:` fără
+  `A:` spune axul oprit, iar un raport fără niciunul nu schimbă ce se știe (`StareFlux.ax`, null până la primul `Ov:`, oprit la
+  banner). Un controler care nu trimite `Ov:` lasă starea necunoscută: atunci axul nu ține mașina „în mișcare”. Emulatorul și mașina
+  simulată trimit acum `Ov:` și `A:` ca `report.c` (proba lor, pe șirurile exacte). `$G` (M3 / M4) nu se cere: ar fi o comandă în
+  plus la fiecare câteva rapoarte, în fluxul altui program.
+- **Dialogul primirii fără ieșire.** O lucrare nouă a extensiei înlocuia cererea al cărei dialog era deschis din bandă, iar
+  dialogul rămânea pe cea veche: „Nu” și Escape nu mai găseau cererea, deci aplicația stătea inertă, cu Oprește sub ea. Acum
+  poarta stă înaintea dialogului (`cererileLucrarii.ts`, scos din dialog ca proba să-l judece fără React): o cerere devine a
+  dialogului doar când el se deschide, o lucrare venită cât e deschis primește `ocupat` (`masina:ocupat`), iar „Nu” și Escape îl
+  închid oricum. **Regula: niciun dialog modal deschis cât mașina se mișcă nu poate rămâne fără ieșire.**
+- **Banda pe telefon.** Banda creștea rândul de jos (la 390 × 800, o cerere îl ducea de la 30 la 137 px, patru îl scoteau pe
+  Oprește din ecran; pe calculator, patru cereri luau 218 din 768 px). Acum banda stă pe un singur rând, cât un cip al rândului
+  (30 px), iar locul ei pornește de la lățimea 0, deci nu trece pe un rând nou: cu o cerere, pe calculator, elementul ei, cu
+  textul tăiat cu „…”; de la două cereri, sau sub 40 rem, un singur buton, „N cereri ale extensiilor”, care desface lista
+  deasupra rândului de jos (peste fereastră, doar la clicul omului; Escape și un clic în afară o strâng). Cheia unui element e
+  felul lui (nu numărul cererii), deci o cerere nouă de același fel nu-l reface: un clic pornit pe el nu se pierde, iar cititorul
+  de ecran nu-l anunță ca pe unul nou. Proba măsoară fără derulare (o singură derulare a omului, înaintea benzii, la 360 × 640),
+  cu una și cu patru cereri, la 1024, 1280 (fontul lat), 1920, în Clasic, în Atelier, la 390 × 800, la 360 × 640 și în Atelier
+  pe telefon: rândul de jos își ține înălțimea, iar sub centrul lui Oprește e Oprește.
+- **Întrebarea închiderii** („are lucru nesalvat”) e un dialog modal care vine după salvările extensiei, până la 5 s după ×,
+  deci poate veni cât omul a trecut în Mașina. Trece acum prin poartă, ca un fel nou al benzii, `inchidere` (inventarul:
+  `mesaj:inchidere-gata`), cu „Vezi întrebarea” și „Rămâne deschisă” (× e „Rămân”); pleacă odată cu extensia.
+- **Proba instabilă a completului lui 3.Bu-9** (rularea 51940414955, `extensii.poarta.spec.ts`, F / F2: al treilea „fals” nu
+  plecase): după clicul pe fila extensiei, clicul dat imediat în cadru ajungea la elementul `iframe` al paginii, nu la buton
+  (cursa știută din `clicDupaReaparitie`). Proba forțează acum ordinea rea (un clic la mijlocul butonului imediat după filă) și
+  repetă clicul doar dacă n-a ajuns; aplicația nu era greșită.
+
+Probele întâi, roșii pe `ba99a2a3d`: în browser, jog-ul abia confirmat, axul lăsat pornit, dialogul primirii cu lucrări noi,
+banda (opt așezări) și întrebarea închiderii; F / F2 cu ordinea rea forțată. Unitar, mișcarea pe flux (Idle vechi, fără raport,
+coada, axul), cererile dialogului primirii și întrebarea închiderii în inventar (`extensii.poarta.test.ts`, 18), `Ov:` / `A:` în
+emulator.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -320,7 +362,10 @@ de extensie, din proba senderului, așteaptă acum în bandă.
   veni oricând: din 3.Bu-9 trece și el prin poartă (vestea „n-a trimis nicio piesă”, cu „Arată extensia”).
 - Poarta (felia 3.Bu-9) nu acoperă protocolul „cvs2-lucrare” de la `window.opener` (ADR 0126): acolo trimite o aplicație deschisă
   de om, nu o extensie, iar dialogul primirii se deschide ca înainte. Nici redeschiderea unei extensii după o versiune nouă
-  instalată de om, nici descărcările unei extensii (fereastra browserului) nu trec prin ea.
+  instalată de om, nici descărcările unei extensii (fereastra browserului) nu trec prin ea. (Rămase pentru felia 3.Bu-11, cu
+  numele unei extensii care s-ar da drept altceva.)
+- Un controler fără `Ov:` în rapoarte (felia 3.Bu-10) lasă starea axului necunoscută: un ax lăsat pornit după capătul lucrării
+  nu ține atunci mașina „în mișcare”.
 - Închisă de om (×) cât rulează o lucrare, fereastra extensiei lasă locul Proiectării, ca înainte; doar `host.inchide` duce în
   Mașina.
 

@@ -23,6 +23,11 @@ export type Raport = {
   readonly avans: number | null;
   readonly turatie: number | null;
   readonly override: { readonly avans: number; readonly rapid: number; readonly ax: number } | null;
+  /**
+   * Axul, când raportul îl spune: `A:S` (orar) sau `A:C` (antiorar) dau „pornit”, iar `Ov:` fără `A:` cu ax dă „oprit” (GRBL
+   * pune `A:` doar lângă `Ov:`, o dată la 10–20 de rapoarte și imediat după o schimbare). Lipsă: raportul nu spune (felia 3.Bu-10).
+   */
+  readonly ax?: 'pornit' | 'oprit';
 };
 
 export type Raspuns =
@@ -48,7 +53,7 @@ function raport(interior: string): Raport | null {
   const sub = subText === undefined ? null : /^\d+$/.test(subText) ? Number(subText) : Number.NaN;
   if (Number.isNaN(sub)) return null;
   let pozitie: Pozitie | null = null, wco: number[] | null = null, buffer: Raport['buffer'] = null;
-  let avans: number | null = null, turatie: number | null = null, override: Raport['override'] = null;
+  let avans: number | null = null, turatie: number | null = null, override: Raport['override'] = null, accesorii: string | null = null;
   for (const c of campuri) {
     const i = c.indexOf(':');
     if (i < 0) return null;
@@ -79,11 +84,15 @@ function raport(interior: string): Raport | null {
         if (!n || n.length !== 3) return null;
         override = { avans: n[0] ?? 100, rapid: n[1] ?? 100, ax: n[2] ?? 100 };
         break;
-      // Pinii (`Pn`), linia (`Ln`), accesoriile (`A`) și câmpurile altor controlere: citite, nefolosite încă.
+      case 'A':
+        accesorii = valoare;
+        break;
+      // Pinii (`Pn`), linia (`Ln`) și câmpurile altor controlere: citite, nefolosite încă.
       default: break;
     }
   }
-  return { stare: nume as StareMasina, sub, pozitie, wco, buffer, avans, turatie, override };
+  const ax = accesorii !== null && /[SC]/.test(accesorii) ? 'pornit' : override !== null ? 'oprit' : null;
+  return { stare: nume as StareMasina, sub, pozitie, wco, buffer, avans, turatie, override, ...(ax ? { ax } : {}) };
 }
 
 /** O linie de la controler (fără `\r\n`), clasificată. */

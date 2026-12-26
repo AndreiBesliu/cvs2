@@ -11,10 +11,13 @@
  */
 import type { PoartaUi } from '../app/lucrare.ts';
 
-/** Felurile cererilor care ar schimba fereastra sau ar deschide un dialog, câte una de fiecare în bandă. */
-export type FelBanda = 'confirmare' | 'lucrare' | 'imprimanta' | 'import' | 'extensie';
+/**
+ * Felurile cererilor care ar schimba fereastra sau ar deschide un dialog, câte una de fiecare în bandă. `inchidere` (felia
+ * 3.Bu-10): întrebarea de la închiderea unei extensii cu lucru nesalvat, venită după salvările ei (până la 5 s după ×).
+ */
+export type FelBanda = 'confirmare' | 'lucrare' | 'inchidere' | 'imprimanta' | 'import' | 'extensie';
 /** Ordinea benzii: întâi ce așteaptă un răspuns de la mașină, apoi restul. */
-export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'imprimanta', 'import', 'extensie'];
+export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inchidere', 'imprimanta', 'import', 'extensie'];
 
 /** Ce mai spune o cerere în bandă: fișierul propus sau încărcat, ce cere confirmarea. */
 export type DetaliuBanda = { readonly fisier?: string; readonly ce?: 'porneste' | 'reia' | 'incarca' };
@@ -52,7 +55,8 @@ export interface Poarta {
   /** „Renunță” din bandă: cererea pleacă, iar cine a cerut primește „renunțat”. */
   renunta(fel: FelBanda): void;
   /**
-   * Extensia s-a oprit: cererile ei care așteaptă un răspuns (confirmarea, lucrarea, fereastra ei) pleacă, cu „renunțat”; piesele
+   * Extensia s-a oprit: cererile ei care așteaptă un răspuns (confirmarea, lucrarea, întrebarea închiderii, fereastra ei) pleacă,
+   * cu „renunțat”; piesele
    * și desenul trimis rămân, cu numele ei (au ajuns la aplicație, ca înainte de poartă).
    */
   opresteExtensia(id: string): void;
@@ -61,7 +65,7 @@ export interface Poarta {
 }
 
 /** Felurile care pleacă odată cu extensia: răspunsul lor e al ei, iar fără ea nu mai are cui. */
-const CU_EXTENSIA: ReadonlySet<FelBanda> = new Set<FelBanda>(['confirmare', 'lucrare', 'extensie']);
+const CU_EXTENSIA: ReadonlySet<FelBanda> = new Set<FelBanda>(['confirmare', 'lucrare', 'inchidere', 'extensie']);
 
 /** Poarta, cu întrebarea „se mișcă mașina acum?”. */
 export function creeazaPoarta(seMisca: () => boolean): Poarta {
@@ -142,7 +146,7 @@ export const INTRARI_EXTENSIE = {
   'mesaj:esuat': 'nimic',
   'mesaj:eroare': 'nimic',
   'mesaj:nesalvat': 'nimic',
-  'mesaj:inchidere-gata': 'nimic',
+  'mesaj:inchidere-gata': ['inchidere'],
 } as const satisfies Readonly<Record<string, 'nimic' | 'fereastra-ei' | readonly FelBanda[]>>;
 
 export type IntrareExtensie = keyof typeof INTRARI_EXTENSIE;

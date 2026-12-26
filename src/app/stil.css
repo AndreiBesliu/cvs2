@@ -1385,6 +1385,7 @@ nav button[aria-pressed='true'] {
 /* ── Rândul de jos: starea, în cipuri mici ───────────────────────────────────────────────────────────────────── */
 
 .jos {
+  position: relative;
   grid-area: jos;
   display: flex;
   align-items: center;
@@ -1393,8 +1394,13 @@ nav button[aria-pressed='true'] {
   min-width: 0;
 }
 
-/* Locul benzii extensiilor (felia 3.Bu-9), umplut de modulul lor: gol, nu ocupă nimic; cu banda, la dreapta rândului. */
+/*
+ * Locul benzii extensiilor (felia 3.Bu-9), umplut de modulul lor: gol, nu ocupă nimic; cu banda, la dreapta rândului. Lățimea de
+ * pornire 0 (felia 3.Bu-10): banda ia doar ce rămâne pe rând și nu trece niciodată pe un rând nou, deci rândul de jos își ține
+ * înălțimea și fereastra de deasupra (cu Oprește) nu se strânge.
+ */
 #loc-banda-extensii {
+  flex: 1 1 0;
   margin-left: auto;
   min-width: 0;
   max-width: 100%;

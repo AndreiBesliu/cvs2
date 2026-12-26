@@ -1280,23 +1280,27 @@
  * Banda extensiilor (felia 3.Bu-9, poarta din ADR 0154): cererile venite cât mașina se mișca, în rândul de jos al aplicației
  * (`#loc-banda-extensii`, pus de carcasă), la dreapta. Rândul de jos e sub ferestre, deci banda nu mută și nu acoperă nimic din
  * fereastra Mașina (Oprește și Pauza rămân unde erau). Butonul acțiunii arată ca butoanele benzilor (cu margine și fundal).
+ *
+ * Banda nu mărește rândul de jos (felia 3.Bu-10): stă pe un singur rând, cu textul tăiat cu „…” (întreg în sfat și în listă).
+ * De la două cereri, sau pe telefon, e strânsă într-un buton, „N cereri ale extensiilor”, iar lista se desface deasupra, peste
+ * fereastră, doar la clicul omului (Escape și un clic în afară o strâng).
  */
 .banda-extensii {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  gap: var(--sp-1) var(--sp-2);
+  gap: var(--sp-2);
   min-width: 0;
   pointer-events: auto;
 }
 
-.element-banda {
+.element-banda,
+.banda-arata {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
   max-width: 100%;
-  padding: 2px 2px 2px var(--sp-3);
   border: 1px solid color-mix(in oklab, var(--traseu-taiere) 45%, var(--s-panou));
   border-radius: var(--r-2);
   background: color-mix(in oklab, var(--traseu-taiere) 12%, var(--s-panou));
@@ -1304,9 +1308,36 @@
   box-shadow: var(--umbra-1);
 }
 
+.element-banda {
+  padding: 0 0 0 var(--sp-2);
+}
+
 .element-banda-text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/*
+ * Pe rândul de jos, o singură linie cât un cip (30 px, ca rândul gol): textul întreg e în sfatul elementului și în lista
+ * desfăcută, iar butoanele au înălțimea cipurilor rândului, deci rândul nu crește nici cu densitatea mare.
+ */
+.banda-extensii:not([data-stransa]) .element-banda-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.banda-extensii > .element-banda,
+.banda-extensii > .banda-arata {
+  box-sizing: border-box;
+  height: 30px;
+  min-height: 0;
+}
+
+.banda-extensii > .element-banda button {
+  height: 26px;
+  min-height: 0;
+  min-width: 26px;
 }
 
 .element-banda .banda-deschide {
@@ -1323,6 +1354,52 @@
 .element-banda .banda-renunta {
   flex: none;
   padding: 0;
+}
+
+.banda-arata {
+  flex: none;
+  padding-inline: var(--sp-2);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.banda-arata:hover {
+  background: color-mix(in oklab, var(--traseu-taiere) 22%, var(--s-panou));
+}
+
+.banda-arata-semn {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--traseu-taiere);
+}
+
+/* Lista desfăcută stă deasupra rândului de jos (al cărui `position: relative` o ține), la dreapta lui, în lățimea lui. */
+.banda-lista {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--sp-1));
+  z-index: 6;
+  display: grid;
+  gap: var(--sp-2);
+  width: min(32rem, 100%);
+  box-sizing: border-box;
+  max-height: min(60vh, 24rem);
+  overflow-y: auto;
+  padding: var(--sp-2);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2);
+  background: var(--s-panou);
+  box-shadow: var(--umbra-2);
+}
+
+.banda-lista[hidden] {
+  display: none;
+}
+
+.banda-lista .element-banda {
+  padding-block: var(--sp-1);
 }
 
 /*

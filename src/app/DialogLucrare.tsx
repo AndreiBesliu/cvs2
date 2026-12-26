@@ -6,6 +6,10 @@
  * Ascultarea ține cererea care așteaptă omul. O lucrare nouă o înlocuiește, iar celei vechi i se răspunde „renuntat”: omul
  * care apasă din nou „Trimite” vrea ultima variantă. Nimic nu pornește singur: după „Primește”, fișierele verificate stau
  * în panoul mașinii, iar încărcarea și pornirea rămân ale omului.
+ *
+ * Dialogul are mereu o ieșire (felia 3.Bu-10): „Renunță” și Escape îl închid oricum, iar o lucrare a unei extensii venită cât
+ * e deschis nu-l schimbă pe sub mână, ci primește `ocupat`. Înainte, o lucrare nouă înlocuia cererea deschisă din bandă, iar
+ * dialogul rămânea pe cea veche, fără „Renunță” care să-l închidă: aplicația stătea inertă, cu Oprește sub ea.
  */
 import { useState, type ReactNode } from 'react';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
@@ -13,66 +17,20 @@ import '../i18n/masina.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { useLimba } from '../ui/useLimba.ts';
-import type { PoartaUi } from './lucrare.ts';
-import { ascultaLucrari, citesteLucrare, primit, verificaLucrare, type FisierLucrare, type Lucrare, type LucrarePrimita, type VerificareLucrare } from './primireLucrare.ts';
+import { ORIGINE_EXTENSIE, raspundeLa, type CerereLucrare } from './cererileLucrarii.ts';
+import { verificaLucrare, type FisierLucrare, type LucrarePrimita } from './primireLucrare.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
 export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
-/**
- * O lucrare care așteaptă răspunsul omului. `origine`: adresa paginii care a trimis, „null” pentru o pagină deschisă din
- * fișier, sau `extensie:<numele ei>` pentru o extensie instalată.
- */
-export type CerereLucrare = { readonly lucrare: Lucrare; readonly origine: string; readonly raspunde: (m: unknown) => void };
-
-/** Originea unei lucrări trimise de o extensie, cu numele ei din manifest. */
-export const ORIGINE_EXTENSIE = 'extensie:';
-
-let curenta: CerereLucrare | null = null;
-
-/** Cererea nouă o înlocuiește pe cea care așteaptă, iar celei vechi i se răspunde „renuntat”. */
-function inlocuieste(c: CerereLucrare, laCerere: (c: CerereLucrare) => void): void {
-  if (curenta) curenta.raspunde(primit(curenta.lucrare.id, null));
-  curenta = c;
-  laCerere(c);
-}
-
-/** Ascultarea lucrărilor, cu înlocuirea: `laCerere` primește fiecare lucrare nouă. Întoarce oprirea. */
-export function ascultaPrimirea(w: Window, laCerere: (c: CerereLucrare) => void): () => void {
-  return ascultaLucrari(w, (lucrare, origine, raspunde) => { inlocuieste({ lucrare, origine, raspunde }, laCerere); });
-}
-
-/**
- * O lucrare trimisă de extensia `nume` (ADR 0160 §B): aceeași formă și aceleași limite ca prin protocol, aceeași înlocuire.
- * Promisiunea dă mesajul `primit` (și „renuntat”); o lucrare fără forma protocolului dă null, fără dialog. Dialogul se deschide
- * prin ușa porții extensiilor (`usa`, ADR 0154, felia 3.Bu-9): cât mașina se mișcă, lucrarea așteaptă în bandă, iar „Renunță”
- * din bandă (sau o lucrare nouă, ori extensia oprită) îi răspunde „renuntat”. Deschisă mai târziu, doar dacă e încă cea care
- * așteaptă.
- */
-export function cereDeLaExtensie(x: unknown, nume: string, laCerere: (c: CerereLucrare) => void, usa: PoartaUi = (fa) => { fa(); }): Promise<unknown> {
-  const r = citesteLucrare(x);
-  if (!r.ok) return Promise.resolve(null);
-  return new Promise((raspunde) => {
-    inlocuieste({ lucrare: r.lucrare, origine: ORIGINE_EXTENSIE + nume, raspunde }, (c) => {
-      usa(() => { if (curenta === c) laCerere(c); }, () => { raspundeLa(c, null); });
-    });
-  });
-}
+export { ascultaPrimirea, cereDeLaExtensie, OCUPAT, ORIGINE_EXTENSIE, type CerereLucrare } from './cererileLucrarii.ts';
 
 /** De unde vine lucrarea, în limba omului. */
 function deUnde(origine: string): string {
   if (origine === 'null') return t('masina.lucrare.origine-fisier');
   if (origine.startsWith(ORIGINE_EXTENSIE)) return t('masina.lucrare.origine-extensie', { nume: origine.slice(ORIGINE_EXTENSIE.length) });
   return origine;
-}
-
-/** Răspunde cererii `c`, dacă e încă cea care așteaptă: una înlocuită și-a primit deja „renuntat”. */
-function raspundeLa(c: CerereLucrare, r: VerificareLucrare | null): boolean {
-  if (curenta !== c) return false;
-  curenta = null;
-  c.raspunde(primit(c.lucrare.id, r));
-  return true;
 }
 
 /** Placa, fața, freza și timpul unui fișier, când lucrarea le are. */
@@ -98,9 +56,12 @@ export function DialogLucrare({ cerere, onPrimita, onInchide }: {
   const primeste = async (): Promise<void> => {
     setVerific(true);
     const r = await verificaLucrare(l);
+    // Cererea nu mai e a dialogului (a răspuns altcineva între timp): dialogul se închide fără ea.
     if (raspundeLa(cerere, r)) onPrimita({ id: l.id, titlu: l.titlu, de_la: l.de_la, origine, ...r });
+    else onInchide();
   };
-  const nu = (): void => { if (raspundeLa(cerere, null)) onInchide(); };
+  // „Renunță” și Escape închid dialogul oricum (felia 3.Bu-10): o cerere înlocuită și-a primit deja „renuntat”.
+  const nu = (): void => { raspundeLa(cerere, null); onInchide(); };
   // Escape răspunde „Nu”, oriunde ar fi focusul (felia 3.Aw), dar nu cât se verifică fișierele.
   useEscapeFereastra(nu, !verific);
   const aplicatie = l.de_la.versiune ? `${l.de_la.aplicatie} ${l.de_la.versiune}` : l.de_la.aplicatie;

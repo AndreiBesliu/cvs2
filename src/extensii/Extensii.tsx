@@ -40,6 +40,7 @@ import { createPortal } from 'react-dom';
 import { aboneazaCont, contTinut } from '../app/dreptCont.ts';
 import type { Jurnal } from '../app/jurnalErori.ts';
 import { masinaPentruExtensii } from '../app/lucrare.ts';
+import { ascultaTelefon, peTelefon } from '../app/pornireTelefon.ts';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, t } from '../i18n/t.ts';
@@ -50,6 +51,7 @@ import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
 import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
 import { creeazaPoarta, type ElementBanda, type FelBanda } from './poarta.ts';
+import { intrebareaInchiderii } from './poartaGazde.ts';
 
 /** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
 const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
@@ -193,6 +195,30 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   // Poarta extensiilor (felia 3.Bu-9): una pe aplicație; „se mișcă mașina?” se citește direct din sesiune, în clipa cererii.
   const [poarta] = useState(() => creeazaPoarta(() => masinaPentruExtensii.citeste()?.seMisca() ?? false));
   const banda = useSyncExternalStore(poarta.asculta, poarta.elemente);
+  // Banda strânsă (felia 3.Bu-10): de la două cereri, sau pe telefon, un singur rând „N cereri ale extensiilor”, desfăcut de om
+  // într-o listă peste fereastră; așa rândul de jos are mereu înălțimea lui, iar Oprește rămâne la vedere, întreg.
+  const telefon = useSyncExternalStore(ascultaTelefon, peTelefon);
+  const [bandaDeschisa, setBandaDeschisa] = useState(false);
+  const bandaStransa = banda.length > 1 || telefon;
+  const bandaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!bandaStransa || banda.length === 0) setBandaDeschisa(false); }, [bandaStransa, banda.length]);
+  useEffect(() => {
+    if (!bandaDeschisa) return undefined;
+    // Escape și un clic în afara benzii strâng lista (fără să oprească tasta pentru alții: banda nu e un dialog).
+    const tasta = (ev: globalThis.KeyboardEvent): void => {
+      if (ev.key !== 'Escape' || ev.defaultPrevented) return;
+      ev.preventDefault();
+      setBandaDeschisa(false);
+      bandaRef.current?.querySelector<HTMLButtonElement>('[data-extensii="banda-arata"]')?.focus();
+    };
+    const apasare = (ev: PointerEvent): void => {
+      if (ev.target instanceof Node && bandaRef.current?.contains(ev.target)) return;
+      setBandaDeschisa(false);
+    };
+    document.addEventListener('keydown', tasta);
+    document.addEventListener('pointerdown', apasare, true);
+    return () => { document.removeEventListener('keydown', tasta); document.removeEventListener('pointerdown', apasare, true); };
+  }, [bandaDeschisa]);
   // După `host.inchide()` cât mașina se mișca: fereastra trece la Mașina, nu la Proiectare (Oprește la vedere; felia 3.Bu-9).
   const spreLaInchidere = useRef<'masina' | null>(null);
 
@@ -316,9 +342,20 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       if (pornit.current !== h) return;
       seInchide.current = false;
       if (!h.nesalvat()) { dupa(); return; }
-      dupaInchidere.current = dupa;
-      laRamas.current = () => {};
-      setIntrebare(true);
+      intreabaLaInchidere(() => { dupaInchidere.current = dupa; laRamas.current = () => {}; }, () => {});
+    });
+  };
+  /**
+   * Întrebarea „ai lucru nesalvat” (felia 3.Bu-10), prin poarta extensiilor: cât mașina se mișcă, așteaptă în bandă, iar Oprește
+   * rămâne sub mână; „Vezi întrebarea” o arată, „Rămâne deschisă” face ce face „Rămân”. `pregateste` pune ce urmează după
+   * răspuns (chiar înaintea dialogului), `ramane` e „Rămân” fără dialog.
+   */
+  const intreabaLaInchidere = (pregateste: () => void, ramane: () => void): void => {
+    const d = deschisaRef.current;
+    if (!d) return;
+    intrebareaInchiderii(poarta, { id: d.id, nume: d.manifest.nume }, () => { pregateste(); setIntrebare(true); }, () => {
+      if (cerutaImprimanta.current !== deschisaRef.current?.id) cerutaImprimanta.current = null;
+      ramane();
     });
   };
   /**
@@ -336,9 +373,10 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       seInchide.current = false;
       if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return true; }
       return new Promise<boolean>((gata) => {
-        dupaInchidere.current = () => { aprobata.current = { id, oricum: true }; gata(true); };
-        laRamas.current = () => { gata(false); };
-        setIntrebare(true);
+        intreabaLaInchidere(() => {
+          dupaInchidere.current = () => { aprobata.current = { id, oricum: true }; gata(true); };
+          laRamas.current = () => { gata(false); };
+        }, () => { gata(false); });
       });
     });
   };
@@ -641,10 +679,25 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   const locBanda = banda.length > 0 ? document.getElementById('loc-banda-extensii') : null;
   const cuPiese = banda.some((e) => e.fel === 'imprimanta');
   const locSemnImprimanta = cuPiese ? document.getElementById('loc-semn-imprimanta') : null;
+  // Fiecare fel își ține elementul (cheia e felul, nu numărul cererii): o cerere nouă de același fel îi schimbă doar textul, deci
+  // un clic pornit pe el nu se pierde, iar cititorul de ecran nu-l anunță ca pe unul nou (felia 3.Bu-10).
+  const elementeBanda = banda.map((e) => <ElementulBenzii key={e.fel} e={e} instalata={lista.find((x) => x.id === e.extensie.id) ?? null}
+    onDeschide={() => { setBandaDeschisa(false); poarta.deschide(e.fel); }} onRenunta={() => { poarta.renunta(e.fel); }} />);
   const bandaExtensii = banda.length > 0 && (
-    <div className="banda-extensii" role="region" aria-label={t('extensii.banda')} data-testid="extensii-banda">
-      {banda.map((e) => <ElementulBenzii key={e.nr} e={e} instalata={lista.find((x) => x.id === e.extensie.id) ?? null}
-        onDeschide={() => { poarta.deschide(e.fel); }} onRenunta={() => { poarta.renunta(e.fel); }} />)}
+    <div ref={bandaRef} className="banda-extensii" role="region" aria-label={t('extensii.banda')} data-testid="extensii-banda"
+      data-stransa={bandaStransa ? '' : undefined}>
+      {bandaStransa ? (
+        <>
+          <button type="button" className="banda-arata" data-extensii="banda-arata" aria-expanded={bandaDeschisa}
+            aria-controls="extensii-banda-lista" title={t('extensii.banda.de-ce')} onClick={() => { setBandaDeschisa((d) => !d); }}>
+            <span className="banda-arata-semn" aria-hidden="true" />
+            {t('extensii.banda.rezumat', { n: banda.length })}
+          </button>
+          <div id="extensii-banda-lista" className="banda-lista" data-testid="extensii-banda-lista" hidden={!bandaDeschisa}>
+            {elementeBanda}
+          </div>
+        </>
+      ) : elementeBanda}
     </div>
   );
   return (
@@ -711,16 +764,17 @@ function textBanda(e: ElementBanda, nume: string): string {
         : e.detaliu?.ce === 'incarca' ? t('extensii.banda.ce.incarca', { fisier }) : t('extensii.banda.ce.porneste');
       return t(e.dinNou ? 'extensii.banda.confirmare.din-nou' : 'extensii.banda.confirmare', { nume: n, ce });
     }
+    case 'inchidere': return t('extensii.banda.inchidere', { nume: n });
     case 'extensie': return t('extensii.banda.extensie', { nume: n });
   }
 }
 const DESCHIDE_BANDA = {
   imprimanta: 'extensii.banda.deschide.imprimanta', import: 'extensii.banda.deschide.import', lucrare: 'extensii.banda.deschide.lucrare',
-  confirmare: 'extensii.banda.deschide.confirmare', extensie: 'extensii.banda.deschide.extensie',
+  confirmare: 'extensii.banda.deschide.confirmare', inchidere: 'extensii.banda.deschide.inchidere', extensie: 'extensii.banda.deschide.extensie',
 } as const satisfies Record<FelBanda, string>;
 const RENUNTA_BANDA = {
   imprimanta: 'extensii.banda.renunta.imprimanta', import: 'extensii.banda.renunta.import', lucrare: 'extensii.banda.renunta.lucrare',
-  confirmare: 'extensii.banda.renunta.confirmare', extensie: 'extensii.banda.renunta.extensie',
+  confirmare: 'extensii.banda.renunta.confirmare', inchidere: 'extensii.banda.renunta.inchidere', extensie: 'extensii.banda.renunta.extensie',
 } as const satisfies Record<FelBanda, string>;
 
 /**

@@ -119,7 +119,7 @@ export interface HostApi {
    * - `porneste()`, `reia()`: după confirmarea omului, într-o fereastră a lui cvs2; reia din pauză sau după o eroare;
    * - `pauza()`, `opreste()`: direct (oprirea repornește controlerul: poziția se poate pierde);
    * - `trimite(lucrare)`: o lucrare în forma protocolului „cvs2-lucrare” v1, spre „Lucrarea primită”, după dialogul primirii;
-   *   răspunsul e mesajul `primit`.
+   *   răspunsul e mesajul `primit`; cât dialogul primirii e deschis cu altă lucrare, `masina:ocupat`.
    * Refuzurile: `masina:permisiune`, `:live`, `:fara-capabilitate`, `:neconectat`, `:fara-program`, `:faza`, `:in-lucru`,
    * `:nume`, `:date`, `:prea-mare`, `:program:<cod>[:<linia>]`, `:renuntat`, `:schimbat`, `:ocupat`, `:alarma`, `:bariera`,
    * `:nimic`, `:lucrare`, `:indisponibila`, `:fara-idle` (mașina încă se mișcă sau frânează: lipsește un raport Idle, la

@@ -20,7 +20,7 @@
  *   repaus sau la 30 în mișcare.
  * Modelul nostru, de verificat pe transcrierile reale (felia 3.5b; unde diferă, mașina are dreptate): frânarea (`franare` ms, cu
  * poziția oprită pe loc), starea Idle în timpul unei pauze `G4`, poziția din mijlocul unui bloc (pe segment sau pe arc), lipsa
- * accelerației din timpul blocurilor, rapoartele fără `Ov:` și `Pn:`, schimbarea decalajului văzută la raport (GRBL o marchează
+ * accelerației din timpul blocurilor, rapoartele fără `Pn:` (`Ov:` și `A:`, ca în `report.c`, din felia 3.Bu-10), schimbarea decalajului văzută la raport (GRBL o marchează
  * la comandă, și când valoarea rămâne aceeași). Ce nu modelează aruncă `Nemodelat`: un test nu trece
  * niciodată pe un răspuns inventat. Mașina simulată din aplicație (`laNemodelat: 'eroare'`) răspunde în schimb cu un mesaj și
  * `error:20`, ca omul să vadă ce nu știe simularea, iar fluxul să nu rămână fără răspuns.
@@ -156,6 +156,12 @@ export class EmulatorGrbl {
   /** Rapoartele de dat până la următorul `WCO:` (0: chiar următorul) și decalajul trimis ultima oară. */
   private contorWco = 0;
   private ultimulWco: Vec | null = null;
+  /**
+   * Rapoartele de dat până la următorul `Ov:` (0: chiar următorul), cu `A:` lângă el cât axul sau răcirea merg (felia 3.Bu-10;
+   * GRBL 1.1, `report.c`: o dată la 10 rapoarte în repaus și la 20 în mișcare, imediat după o schimbare a axului, a răcirii
+   * sau a override-urilor, iar raportul cu `WCO:` îl amână cu unul).
+   */
+  private contorOv = 0;
   private g92: Vec = { x: 0, y: 0, z: 0 };
   private tlo = 0;
   private modal = { miscare: 0, wcs: 0, plan: 17, unitati: 21, distanta: 90, avansMod: 94, ax: 5, racire: 9 };
@@ -294,19 +300,19 @@ export class EmulatorGrbl {
       case 0x7e:
         if (this.hold) { this.hold = null; this.proceseaza(); }
         return true;
-      case 0x90: this.override.avans = 100; return true;
-      case 0x91: this.override.avans = limit(this.override.avans + 10); return true;
-      case 0x92: this.override.avans = limit(this.override.avans - 10); return true;
-      case 0x93: this.override.avans = limit(this.override.avans + 1); return true;
-      case 0x94: this.override.avans = limit(this.override.avans - 1); return true;
-      case 0x95: this.override.rapid = 100; return true;
-      case 0x96: this.override.rapid = 50; return true;
-      case 0x97: this.override.rapid = 25; return true;
-      case 0x99: this.override.ax = 100; return true;
-      case 0x9a: this.override.ax = limit(this.override.ax + 10); return true;
-      case 0x9b: this.override.ax = limit(this.override.ax - 10); return true;
-      case 0x9c: this.override.ax = limit(this.override.ax + 1); return true;
-      case 0x9d: this.override.ax = limit(this.override.ax - 1); return true;
+      case 0x90: this.override.avans = 100; this.contorOv = 0; return true;
+      case 0x91: this.override.avans = limit(this.override.avans + 10); this.contorOv = 0; return true;
+      case 0x92: this.override.avans = limit(this.override.avans - 10); this.contorOv = 0; return true;
+      case 0x93: this.override.avans = limit(this.override.avans + 1); this.contorOv = 0; return true;
+      case 0x94: this.override.avans = limit(this.override.avans - 1); this.contorOv = 0; return true;
+      case 0x95: this.override.rapid = 100; this.contorOv = 0; return true;
+      case 0x96: this.override.rapid = 50; this.contorOv = 0; return true;
+      case 0x97: this.override.rapid = 25; this.contorOv = 0; return true;
+      case 0x99: this.override.ax = 100; this.contorOv = 0; return true;
+      case 0x9a: this.override.ax = limit(this.override.ax + 10); this.contorOv = 0; return true;
+      case 0x9b: this.override.ax = limit(this.override.ax - 10); this.contorOv = 0; return true;
+      case 0x9c: this.override.ax = limit(this.override.ax + 1); this.contorOv = 0; return true;
+      case 0x9d: this.override.ax = limit(this.override.ax - 1); this.contorOv = 0; return true;
       // Ușa, anularea jog-ului, oprirea axului în hold, răcirea: luate (nu ocupă bufferul), fără efect modelat aici.
       case 0x85:
         // Anularea jog-ului: mișcările de jog se opresc pe loc (modelul; GRBL frânează), cele ale programului rămân.
@@ -341,15 +347,26 @@ export class EmulatorGrbl {
     const avans = this.viteza0(this.stare === 'Run' && b ? this.viteza(b) : 0);
     const u = this.ultimulWco;
     if (u && (u.x !== wco.x || u.y !== wco.y || u.z !== wco.z)) this.contorWco = 0;
+    const repaus = this.stare === 'Idle' || this.stare === 'Alarm';
     let campWco = '';
     if (this.contorWco > 0) {
       this.contorWco--;
     } else {
-      this.contorWco = (this.stare === 'Idle' || this.stare === 'Alarm' ? 10 : 30) - 1;
+      this.contorWco = (repaus ? 10 : 30) - 1;
       this.ultimulWco = wco;
       campWco = `|WCO:${this.trei(wco)}`;
+      if (this.contorOv === 0) this.contorOv = 1;
     }
-    return `<${this.stare}|${poz}${bf}|FS:${avans},${Math.round(this.ax)}${campWco}>`;
+    let campOv = '';
+    if (this.contorOv > 0) {
+      this.contorOv--;
+    } else {
+      this.contorOv = (repaus ? 10 : 20) - 1;
+      const o = this.override;
+      const a = `${this.modal.ax === 3 ? 'S' : this.modal.ax === 4 ? 'C' : ''}${this.modal.racire === 8 ? 'F' : ''}`;
+      campOv = `|Ov:${o.avans},${o.rapid},${o.ax}${a ? `|A:${a}` : ''}`;
+    }
+    return `<${this.stare}|${poz}${bf}|FS:${avans},${Math.round(this.ax)}${campWco}${campOv}>`;
   }
 
   private wco(): Vec {
@@ -378,6 +395,7 @@ export class EmulatorGrbl {
     this.avans = 0; this.turatie = 0; this.scula = 0;
     this.override.avans = 100; this.override.rapid = 100; this.override.ax = 100;
     this.contorWco = 0;
+    this.contorOv = 0;
   }
 
   /** Bucla protocolului: liniile complete din buffer, cât au loc (planificatorul, golirea cerută). */
@@ -576,6 +594,7 @@ export class EmulatorGrbl {
     }
 
     // Se aplică.
+    const axInainte = this.modal.ax, racireInainte = this.modal.racire;
     this.modal = modal;
     this.avans = avans;
     if (val.has('S')) this.turatie = val.get('S') ?? 0;
@@ -584,6 +603,8 @@ export class EmulatorGrbl {
       if (m === 3 || m === 4 || m === 5) this.modal.ax = m;
       if (m === 8 || m === 9) this.modal.racire = m;
     }
+    // GRBL anunță schimbarea axului sau a răcirii în raportul următor (`sys.report_ovr_counter = 0`).
+    if (this.modal.ax !== axInainte || this.modal.racire !== racireInainte) this.contorOv = 0;
     if (nemodal === 10) {
       const p = val.get('P') ?? 0, l = val.get('L');
       if ((l !== 2 && l !== 20) || p < 0 || p > 6 || !Number.isInteger(p)) throw new Nemodelat(`G10 ${text}`);
@@ -613,6 +634,7 @@ export class EmulatorGrbl {
     }
     if (ms.includes(0)) this.hold = 'Hold:0';
     if (ms.includes(2) || ms.includes(30)) {
+      if (this.modal.ax !== 5 || this.modal.racire !== 9) this.contorOv = 0;
       this.modal = { ...this.modal, miscare: 1, wcs: 0, plan: 17, distanta: 90, avansMod: 94, ax: 5, racire: 9 };
       this.trimite('[MSG:Pgm End]');
     }

@@ -124,5 +124,6 @@ o('E12', CON, 'data-masina="confirma-renunta" autoFocus', 'data-masina="confirma
 o('E13', CON, "    if (e.key !== 'Escape') return;\n", "    if (e.key !== 'Esc') return;\n", 'e2e', 'Escape nu e „Nu”')
 o('E14', PAN, '        setDeLa(extensie);\n', '', 'e2e', 'fereastra Mașina nu spune de la cine e programul')
 o('E15', DLG, "  if (origine.startsWith(ORIGINE_EXTENSIE)) return t('masina.lucrare.origine-extensie', { nume: origine.slice(ORIGINE_EXTENSIE.length) });\n", '', 'e2e', 'dialogul primirii arată originea brută a extensiei')
-o('E16', DLG, '  if (!r.ok) return Promise.resolve(null);\n', '  if (!r.ok) return new Promise(() => {});\n', 'e2e', 'lucrarea fără formă nu primește niciun răspuns')
+# 3.Bu-10 (26.12): mutată în `cererileLucrarii.ts`, unde a trecut logica cererilor dialogului
+o('E16', 'src/app/cererileLucrarii.ts', '  if (!r.ok) return Promise.resolve(null);\n', '  if (!r.ok) return new Promise(() => {});\n', 'e2e', 'lucrarea fără formă nu primește niciun răspuns')
 o('E17', EDI, '  if (!activ) return acoperita;', "  if (!activ) return 'vedere.masina';", 'e2e', 'F1 nu ține seama de fereastra care acoperă')

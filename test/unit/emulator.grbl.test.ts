@@ -323,3 +323,40 @@ test('palparea fără contact: G38.2 → ALARM:5 (bufferul golit, fără ok); G3
   d.scrie('G38.2 Z-10\n');
   assert.deepEqual(pas(d), ['error:22']);
 });
+
+test('Ov: și A:: o dată la 10 rapoarte în repaus (20 în mișcare), amânat cu unul de WCO; axul și răcirea anunțate în raportul următor (felia 3.Bu-10)', () => {
+  const e = new EmulatorGrbl();
+  const rapoarte = (n: number): string[] => Array.from({ length: n }, () => { e.scrie('?'); return pas(e)[0] ?? ''; });
+  const cu = (r: readonly string[], camp: string) => r.map((x, k) => (x.includes(camp) ? k : -1)).filter((k) => k >= 0);
+  // La pornire: WCO în primul raport, Ov în al doilea; apoi Ov o dată la 10, iar unul cu WCO nu-l poartă și pe el.
+  const r = rapoarte(22);
+  assert.deepEqual(cu(r, '|WCO:'), [0, 10, 20]);
+  assert.deepEqual(cu(r, '|Ov:'), [1, 11, 21]);
+  assert.equal(r[1], '<Idle|MPos:0.000,0.000,0.000|FS:0,0|Ov:100,100,100>');
+  // M3: raportul următor spune axul (A:S), cu turația; un override îl anunță la fel; M5: Ov fără A.
+  e.scrie('M3 S18000\n');
+  assert.deepEqual(pas(e), ['ok']);
+  assert.deepEqual(rapoarte(2), ['<Idle|MPos:0.000,0.000,0.000|FS:0,18000|Ov:100,100,100|A:S>', '<Idle|MPos:0.000,0.000,0.000|FS:0,18000>']);
+  e.scrie(Uint8Array.of(0x9a));
+  assert.equal(rapoarte(1)[0], '<Idle|MPos:0.000,0.000,0.000|FS:0,18000|Ov:100,100,110|A:S>');
+  e.scrie('M4 M8\n');
+  pas(e);
+  assert.match(rapoarte(1)[0] ?? '', /\|A:CF>$/);
+  e.scrie('M5 M9\n');
+  pas(e);
+  assert.match(rapoarte(1)[0] ?? '', /\|Ov:100,100,110>$/);
+  // Un program care se încheie cu M2 oprește axul: anunțat la fel.
+  e.scrie('M3 S1000\n');
+  pas(e);
+  rapoarte(1);
+  e.scrie('M2\n');
+  pas(e);
+  assert.match(rapoarte(1)[0] ?? '', /\|Ov:100,100,110>$/);
+  // În mișcare, o dată la 20.
+  e.scrie('G1 X100 F300\n');
+  pas(e);
+  const run = rapoarte(45);
+  assert.ok(run.every((x) => x.startsWith('<Run|')));
+  const ov = cu(run, '|Ov:');
+  assert.ok(ov.length >= 2 && ov.every((k, i) => i === 0 || k - (ov[i - 1] ?? 0) === 20), JSON.stringify(ov));
+});

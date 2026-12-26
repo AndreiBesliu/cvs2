@@ -94,6 +94,8 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       if (s.oprita()) return refuz('renuntat');
       const r = await s.trimite(argumente[0], ext, s.oprita, s.usa?.('lucrare') ?? PE_LOC);
       if (s.oprita()) return refuz('renuntat');
+      // Dialogul primirii e deschis cu altă lucrare (felia 3.Bu-10): nu se schimbă pe sub mâna omului.
+      if (r === 'ocupat') return refuz('ocupat');
       return r === null ? refuz('lucrare') : { ok: true, rezultat: r };
     }
     default:

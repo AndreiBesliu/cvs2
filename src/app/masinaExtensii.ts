@@ -47,15 +47,22 @@ export function refuzPornire(st: StareSesiune, permis: boolean): string | null {
 
 /**
  * Mașina se mișcă (ADR 0154, poarta extensiilor, felia 3.Bu-9): o lucrare pornită și neterminată (și în pauză, la o oprire M0 /
- * M1, la golire, la M6), o procedură a omului (palparea, zero-ul, WCS-ul), o comandă încă în drum, ori un raport de mișcare sau
- * de oprire în mers (`Run`, `Jog`, `Home`, `Hold`, `Door`: jog-ul și homing-ul omului). Cât e așa, nicio extensie nu schimbă
- * fereastra și nu deschide un dialog: Oprește rămâne sub mâna omului.
+ * M1, la golire, la M6), o procedură a omului (palparea, zero-ul, WCS-ul), o comandă încă în drum sau în coada omului, ori un
+ * raport de mișcare sau de oprire în mers (`Run`, `Jog`, `Home`, `Hold`, `Door`: jog-ul și homing-ul omului). Cât e așa, nicio
+ * extensie nu schimbă fereastra și nu deschide un dialog: Oprește rămâne sub mâna omului.
+ *
+ * Și un `Idle` care nu mai e proaspăt (felia 3.Bu-10): GRBL răspunde `ok` la un `$J=` sau la un `G0` din consolă cum pune
+ * comanda în plan, deci până la raportul următor (200 ms; prin WiFi, mai mult) ultimul raport spune `Idle` despre o mașină care
+ * pleacă; ca la Pornește (`refuzStart`), un `Idle` vechi nu dovedește nimic. La fel, fără niciun raport încă. Și axul pornit
+ * (`A:S` / `A:C` în raport), și după capătul unui program care nu-l oprește: freza se învârte, iar Oprește e singurul buton care o
+ * oprește.
  */
 export function masinaSeMisca(st: StareSesiune): boolean {
   if (st.conexiune !== 'conectat') return false;
   const f = st.flux;
-  if (lucrareInceputa(f.faza) || inFlux(f.faza) || inCurs(st.procedura) || f.inZbor.length > 0) return true;
-  const r = f.raport?.stare;
+  if (lucrareInceputa(f.faza) || inFlux(f.faza) || inCurs(st.procedura) || f.inZbor.length > 0 || f.coada.length > 0) return true;
+  if (f.raport === null || !f.proaspat || f.ax === true) return true;
+  const r = f.raport.stare;
   return r === 'Run' || r === 'Jog' || r === 'Home' || r === 'Hold' || r === 'Door';
 }
 

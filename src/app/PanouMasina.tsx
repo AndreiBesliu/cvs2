@@ -124,7 +124,7 @@ function textProcedura(p: Procedura): string {
   if (s.pas === 'esuat') return t(`masina.palpare.esuat.${s.motiv ?? 'intrerupt'}` as CheieSimpla, { cod: s.cod ?? '' });
   return t(`masina.palpare.pas.${s.pas}` as CheieSimpla);
 }
-/** Originea unei lucrări trimise de o extensie instalată, cum o scrie dialogul primirii (`ORIGINE_EXTENSIE`, `DialogLucrare.tsx`). */
+/** Originea unei lucrări trimise de o extensie instalată, cum o scrie dialogul primirii (`ORIGINE_EXTENSIE`, `cererileLucrarii.ts`). */
 const ORIGINE_EXTENSIE = 'extensie:';
 /**
  * Cine a trimis lucrarea primită, de arătat: la o extensie instalată, numele ei, cum îl știe cvs2 (din manifest, în originea

@@ -3727,15 +3727,20 @@ tu, iar interfața aplicației rămâne aceeași.
   în dialogul **Lucrare primită**, ca de la o aplicație deschisă alături, cu extensia drept origine.
 - O extensie cu permisiunea **Piesele la imprimantă** trimite piese la imprimanta 3D (capitolul Imprimanta).
 - **Cât mașina se mișcă** (o lucrare pornită, și în pauză, la o oprire din program sau la o schimbare de sculă; ori o procedură
-  pornită de tine: palparea, jog-ul, homing-ul), nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog:
+  pornită de tine: palparea, jog-ul, homing-ul; și cât axul merge, ori o comandă încă n-a primit răspuns, iar mașina nu și-a
+  trimis starea de după ea), nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog:
   **Oprește** și **Pauza** rămân sub mână. Cererile așteaptă în banda extensiilor, în bara de jos, fiecare cu numele extensiei și
   „(extensie)” (cu semnul ei, dacă e instalată): piesele trimise la imprimantă (**Deschide Imprimanta**; fila Imprimanta are și
   ea un semn), un desen propus (**Deschide Importul**), o lucrare trimisă (**Vezi lucrarea primită**), o pornire, o reluare sau
-  o înlocuire a programului care cere confirmarea (**Vezi cererea**), sau fereastra ei, când n-a trimis nicio piesă la **Din
-  Easy 3Draw…** (**Arată extensia**). Din fiecare fel stă doar ultima cerere: una nouă o înlocuiește pe cea de dinainte și o
-  spune („a trimis din nou”). **×** renunță la ea (de exemplu, **Renunță la piese**). Banda nu mută și nu acoperă nimic din
-  fereastra Mașina. Piesele și desenul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea și vestea pleacă
-  odată cu ea. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
+  o înlocuire a programului care cere confirmarea (**Vezi cererea**), întrebarea de la închiderea ei, când are lucru nesalvat
+  (**Vezi întrebarea**; **×** e **Rămâne deschisă**), sau fereastra ei, când n-a trimis nicio piesă la **Din Easy 3Draw…**
+  (**Arată extensia**). Din fiecare fel stă doar ultima cerere: una nouă o înlocuiește pe cea de dinainte și o spune („a
+  trimis din nou”). **×** renunță la ea (de exemplu, **Renunță la piese**). Banda stă pe un singur rând și nu mută și nu
+  acoperă nimic din fereastra Mașina: cu o cerere, textul ei e tăiat cu „…” (întreg când ții mausul pe el); de la două cereri,
+  sau pe telefon, banda e un singur buton, „N cereri ale extensiilor”, care desface lista deasupra; Escape sau un clic în
+  afară o strâng. Piesele și desenul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea și vestea
+  pleacă odată cu ea. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
+  „ocupat”), iar **Nu** și Escape îl închid oricum. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
   închide singură cât mașina se mișcă, cu fereastra ei în față, te lasă în fereastra Mașina.
 - O extensie care a cerut asta primește forme din desen și îți propune forme pentru desen. Alege forme pe planșă: în bara
   selecției apare **Trimite la extensie**, cu numele extensiei deschise (de exemplu, **Trimite la Easy 3Draw**;

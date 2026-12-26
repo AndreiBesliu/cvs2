@@ -24642,3 +24642,20 @@ Mașina, starea „se încarcă” care oprește Pornește și încărcările. P
 browser, patru ale încărcării, banda pieselor; unitar 15), ADR 0154 („A opta recenzie”, „Ce nu s-a făcut”), manualul în ambele
 limbi, fișa, otrăvurile V38–V67 (cele vechi mutate, V33–V36 scoase). Unirea lui `main` (`cf559288b`) înaintea feliei: DEVLOG și
 catalogul controalelor; pornirea cu ușa și cu Clasicul 124,7 / 125 kB după unire, 124,6 după felie.
+
+## 2026-12-26 — Felia 3.Bu-10: mișcările pe care poarta nu le vedea, dialogul primirii, banda pe telefon (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia cu Opus a lui 3.Bu-6…9 (`ba99a2a3d`: jog-ul abia confirmat, axul lăsat pornit, întrebarea „nesalvat”, o
+versiune nouă care mută fereastra, descărcările, protocolul de la `window.opener`, numele care se dă drept altceva, banda),
+a doua recenzie (dialogul primirii blocat, banda pe telefon; ordinea: „1 (jog), A (dialogul blocat), B (banda pe telefon), 2
+(axul), 3 („nesalvat”), apoi 4–8 și mărunțișurile. Împarte în 3.Bu-10 / 3.Bu-11”) și completul căzut al lui 3.Bu-9 (F / F2,
+„Caută cauza la rădăcină … Pune reparația în 3.Bu-10 și spune-mi cauza în raport”); scrise de sesiunea principală.
+
+**Started:** 26.12, 13:45.
+
+**Completed:** 26.12, 15:20. Mașina se mișcă și cu un Idle vechi, fără raport, cu o comandă în coadă și cu axul pornit (`A:` /
+`Ov:` în raport, în emulator și în mașina simulată); dialogul primirii cu poarta înaintea lui, `masina:ocupat`, „Nu” și Escape
+care îl închid oricum; banda pe un rând, strânsă de la două cereri sau pe telefon; întrebarea închiderii prin poartă (`inchidere`);
+proba F / F2 cu ordinea rea forțată. Probele întâi, roșii pe `ba99a2a3d`; ADR 0154 („A noua recenzie”), manualul în ambele limbi,
+fișa, otrăvurile V68–V88 (și cele vechi mutate). Pornirea neschimbată (117,4 kB), totalul 1 252,8 / 1 400 kB.
+

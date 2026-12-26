@@ -3871,14 +3871,20 @@ it, and the app’s interface stays the same.
   **Incoming job** dialog, like one from an app opened next to it, with the extension as its origin.
 - An extension with the **Parts to the printer** permission sends parts to the 3D printer (the Printer chapter).
 - **While the machine is moving** (a started job, also on hold, at a pause in the program or at a tool change; or a procedure
-  you started: probing, jogging, homing), no request from an extension changes the window or opens a dialog: **Stop** and
+  you started: probing, jogging, homing; also while the spindle runs, or while a command has no answer yet and the machine
+  hasn't sent its state after it), no request from an extension changes the window or opens a dialog: **Stop** and
   **Pause** stay at hand. The requests wait in the extensions band, in the bottom bar, each with the extension's name and
   “(extension)” (with its mark, if it is installed): parts sent to the printer (**Open Printer**; the Printer tab also gets a
   mark), a proposed drawing (**Open Import**), a sent job (**See the received job**), a start, a resume or a program replacement
-  that asks for confirmation (**See the request**), or its window, when it sent no parts to **From Easy 3Draw…** (**Show the
+  that asks for confirmation (**See the request**), the question asked when it closes with unsaved work (**See the
+  question**; **×** is **Keep it open**), or its window, when it sent no parts to **From Easy 3Draw…** (**Show the
   extension**). Only the latest request of each kind stays: a new one replaces the earlier one and says so (“sent … again”).
-  **×** dismisses it (for example, **Dismiss the parts**). The band doesn't move or cover anything in the Machine window. The
-  parts and the drawing stay in the band after the extension closes; the job, the confirmation and the notice go with it. With
+  **×** dismisses it (for example, **Dismiss the parts**). The band stays on a single row and doesn't move or cover anything in
+  the Machine window: with one request, its text is cut with “…” (whole when you hold the mouse on it); from two requests, or on
+  a phone, the band is a single button, “N extension requests”, which opens the list above it; Escape or a click outside closes
+  it. The parts and the drawing stay in the band after the extension closes; the job, the confirmation, the question and the
+  notice go with it. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
+  gets “busy”), and **No** and Escape always close it. With
   the machine stopped, a request goes straight through, as before, and one of the same kind in the band goes away. An
   extension that closes itself while the machine is moving, with its window in front, leaves you in the Machine window.
 - An extension that asked for it receives shapes from the drawing and proposes shapes for the drawing. Choose shapes on

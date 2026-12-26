@@ -70,6 +70,12 @@ export type StareFlux = {
   readonly proaspat: boolean;
   /** Ultimul `WCO` primit (GRBL îl trimite din când în când). */
   readonly wco: readonly number[] | null;
+  /**
+   * Axul pornit, după ultimul raport care l-a spus (`A:S` / `A:C`, sau `Ov:` fără ele; GRBL le trimite o dată la 10–20 de
+   * rapoarte și imediat după o schimbare a axului); null: nespus încă (un controler fără câmpul `Ov:`). Bannerul (repornirea) îl
+   * oprește (felia 3.Bu-10).
+   */
+  readonly ax: boolean | null;
   readonly erori: readonly { readonly linie: number; readonly cod: number }[];
   /** Comenzile manuale care încă n-au plecat. */
   readonly coada: readonly ComandaManuala[];
@@ -173,7 +179,7 @@ export function refuzConsola(s: StareFlux, text: string): 'manual-lucrare' | nul
 
 export function fluxNou(capacitate = 128): StareFlux {
   return {
-    capacitate, program: null, faza: 'liber', urm: 0, inZbor: [], suma: 0, raport: null, proaspat: false, wco: null, erori: [],
+    capacitate, program: null, faza: 'liber', urm: 0, inZbor: [], suma: 0, raport: null, proaspat: false, wco: null, ax: null, erori: [],
     coada: [], bariera: null, motiv: null, necorelate: 0, asteaptaBanner: false,
   };
 }
@@ -328,6 +334,7 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
         s.raport = r.raport;
         s.proaspat = true;
         if (r.raport.wco) s.wco = r.raport.wco;
+        if (r.raport.ax) s.ax = r.raport.ax === 'pornit';
       } else if (r.tip === 'alarma') {
         actiuni.push({ tip: 'alarma', cod: r.cod });
         pierde(`ALARM:${r.cod}`);
@@ -335,6 +342,8 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
         if (!s.asteaptaBanner) golesteCoada();
       } else if (r.tip === 'banner') {
         pierde(s.motiv === 'oprit' ? 'oprit' : 'repornire');
+        // Controlerul a repornit: axul e oprit (GRBL îl oprește la reset).
+        s.ax = false;
         // Bannerul așteptat (după Oprește) eliberează comenzile scrise între timp; unul neașteptat (controlerul a repornit) le pierde.
         if (s.asteaptaBanner) s.asteaptaBanner = false;
         else golesteCoada();

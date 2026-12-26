@@ -76,6 +76,13 @@ export function activeaza(host: HostApi): Spatiu {
       buton('reia', () => { peste(() => { raspuns('reia', host.masina.reia()); }); });
       buton('incarca', () => { peste(() => { raspuns('incarca', host.masina.incarca('rea.nc', PROGRAM)); }); });
       buton('inchide', () => { peste(() => { host.inchide(); }); });
+      // Lucru nesalvat care rămâne nesalvat, iar salvările de la închidere țin cât întârzierea: întrebarea închiderii vine târziu,
+      // după ce omul a trecut, poate, în Mașina (felia 3.Bu-10).
+      buton('nesalvat', () => {
+        host.nesalvat(true);
+        host.laInchidere(() => new Promise((gata) => { setTimeout(gata, INTARZIERE_MS); }));
+        scrie('nesalvat: true');
+      });
       // Un răspuns „imprimanta-piese” necerut, pe portul prins la o cerere obișnuită (chiar refuzată).
       const fals = (piese: unknown[]): void => {
         void host.stocare.chei().catch(() => []).then(() => {

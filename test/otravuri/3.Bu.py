@@ -204,7 +204,9 @@ o('V27', EX, "    if (cerutaImprimanta.current !== deschisa?.id) cerutaImprimant
 o('V28', EX, "        else if (e.tip === 'esuat') { cerutaImprimanta.current = null; setStare(",
   "        else if (e.tip === 'esuat') { setStare(", 'e2e',
   'o pornire eșuată ține cererea: „Pornește din nou” cere piesele (cum era)')
-o('V29', EX, '    if (cerutaImprimanta.current !== deschisaRef.current?.id) cerutaImprimanta.current = null;\n', '', 'e2e',
+# V29, V47, V48 și V58, mutate în 3.Bu-10: „Rămâne deschisă” din bandă face și ea ce face „Rămân”, iar poarta vede coada și
+# întrebarea închiderii.
+o('V29', EX, '    // Extensia cerută prin „Din Easy 3Draw…” nu se mai deschide: cererea pleacă odată cu deschiderea renunțată.\n    if (cerutaImprimanta.current !== deschisaRef.current?.id) cerutaImprimanta.current = null;\n', '', 'e2e',
   '„Rămân” ține cererea extensiei care nu s-a mai deschis: o deschidere de mai târziu cere piesele (cum era)')
 
 # ── 3.Bu-8: a șaptea recenzie (refuzul cererii pe drumul asincron, piesele imprimantei cât rulează o lucrare, cererea pe o extensie eșuată) ──
@@ -242,9 +244,9 @@ o('V45', PG, "      if (!asteptate.primeste()) return 'aruncat';\n", '', 'poa',
   'un „imprimanta-piese” necerut (portul prins de extensie, și doar cu `stocare`) e primit (probele F, F2)')
 o('V46', PG, '      asteptate.cere();\n', '', 'poa',
   'răspunsul cerut de „Din Easy 3Draw…” se aruncă: piesele cerute de om nu mai ajung')
-o('V47', MX, 'inCurs(st.procedura) || f.inZbor.length > 0) return true;', 'f.inZbor.length > 0) return true;', 'poa',
+o('V47', MX, 'inCurs(st.procedura) || f.inZbor.length > 0 || f.coada.length > 0) return true;', 'f.inZbor.length > 0 || f.coada.length > 0) return true;', 'poa',
   'o procedură a omului (palparea) nu oprește cererile extensiei: dialogurile se deschid peste palpare')
-o('V48', MX, '|| f.inZbor.length > 0) return true;', ') return true;', 'poa',
+o('V48', MX, '|| f.inZbor.length > 0 || f.coada.length > 0) return true;', '|| f.coada.length > 0) return true;', 'poa',
   'o comandă a omului încă în drum nu oprește cererile extensiei')
 o('V49', MX, "return r === 'Run' || r === 'Jog' || r === 'Home' || r === 'Hold' || r === 'Door';", "return r === 'Run' || r === 'Hold' || r === 'Door';", 'poa',
   'jog-ul și homing-ul omului nu opresc cererile extensiei')
@@ -264,7 +266,7 @@ o('V56', PO, '        if (vechi) { scoate(c.fel); vechi.renunta(); }\n', '', 'po
   'o cerere care trece direct lasă în bandă cererea veche de același fel, care se mai poate deschide (proba P4)')
 o('V57', PO, '      if (!seMisca()) {', '      if (true) {', 'poa',
   'poarta nu mai ține nimic: orice cerere a unei extensii schimbă fereastra cât mașina se mișcă')
-o('V58', PO, "new Set<FelBanda>(['confirmare', 'lucrare', 'extensie'])", 'new Set<FelBanda>([])', 'poa',
+o('V58', PO, "new Set<FelBanda>(['confirmare', 'lucrare', 'inchidere', 'extensie'])", 'new Set<FelBanda>([])', 'poa',
   'confirmarea, lucrarea și vestea unei extensii închise rămân în bandă, fără cine să primească răspunsul')
 o('V59', CA, '      poarta.opresteExtensia(ext.id);\n', '', 'e2e',
   'cadrul închis nu-și ia cererile din bandă: „Vezi cererea” deschide confirmarea unei extensii închise')
@@ -285,6 +287,53 @@ o('V66', PM, '    setSeIncarca(++seIncarcaRef.current);', '    ++seIncarcaRef.cu
 o('V67', 'src/app/App.tsx', "deschideFereastra(spre ?? 'proiectare')", "deschideFereastra('proiectare')", 'e2e',
   'aplicația ignoră fereastra cerută la închiderea extensiei: cât rulează lucrarea, după ea vine Proiectarea')
 
+# ── Felia 3.Bu-10: mișcările pe care poarta nu le vedea, dialogul primirii, banda pe telefon, întrebarea închiderii ─────
+FX = 'src/machine/flux.ts'
+RS = 'src/machine/raspunsuri.ts'
+EMU = 'src/machine/emulator.ts'
+CL = 'src/app/cererileLucrarii.ts'
+o('V68', MX, '  if (f.raport === null || !f.proaspat || f.ax === true) return true;', '  if (f.raport === null || f.ax === true) return true;', 'poa',
+  'un Idle vechi (jog-ul abia confirmat, raportul încă nevenit) e luat drept mașina oprită')
+o('V69', MX, '  if (f.raport === null || !f.proaspat || f.ax === true) return true;', '  if (f.raport !== null && (!f.proaspat || f.ax === true)) return true;', 'poa',
+  'cu legătura deschisă și niciun raport încă, mașina e luată drept oprită')
+o('V70', MX, ' || f.inZbor.length > 0 || f.coada.length > 0) return true;', ' || f.inZbor.length > 0) return true;', 'poa',
+  'o comandă încă în coada senderului (jog-ul dinaintea trimiterii) nu ține mașina „în mișcare”')
+o('V71', MX, '  if (f.raport === null || !f.proaspat || f.ax === true) return true;', '  if (f.raport === null || !f.proaspat) return true;', 'poa',
+  'axul lăsat pornit după capătul programului (fără M5) nu ține mașina „în mișcare”')
+o('V72', FX, '        s.ax = false;\n', '', 'poa', 'după banner (controlerul repornit), axul rămâne „pornit”, cum era înainte')
+o('V73', FX, "        if (r.raport.ax) s.ax = r.raport.ax === 'pornit';\n", '', 'poa', 'starea axului din raport nu ajunge în flux')
+o('V74', RS, "/[SC]/.test(accesorii) ? 'pornit' : override !== null ? 'oprit' : null;", "/[SC]/.test(accesorii) ? 'pornit' : null;", 'poa',
+  'un `Ov:` fără `A:` nu spune axul oprit: oprit de om cu M5, axul rămâne „pornit”')
+o('V75', RS, "/[SC]/.test(accesorii) ? 'pornit'", "/S/.test(accesorii) ? 'pornit'", 'poa', 'axul pornit în sens invers (M4, `A:C`) nu e văzut')
+o('V76', EMU, "      case 0x9a: this.override.ax = limit(this.override.ax + 10); this.contorOv = 0; return true;",
+  "      case 0x9a: this.override.ax = limit(this.override.ax + 10); return true;", 'emu',
+  'emulatorul nu trimite `Ov:` imediat după o corecție a axului (GRBL o face)')
+o('V77', EMU, "campOv = `|Ov:${o.avans},${o.rapid},${o.ax}${a ? `|A:${a}` : ''}`;", 'campOv = `|Ov:${o.avans},${o.rapid},${o.ax}`;', 'emu',
+  'emulatorul nu spune axul și răcirea (`A:`)')
+o('V78', EMU, '      if (this.contorOv === 0) this.contorOv = 1;\n', '', 'emu',
+  'emulatorul trimite `Ov:` în același raport cu `WCO:` (GRBL îl amână cu unul)')
+o('V79', CL, '    if (curenta !== null) { raspunde(OCUPAT); return; }\n    usa(', '    usa(', 'poa',
+  'o lucrare nouă cât dialogul primirii e deschis nu primește „ocupat”: așteaptă în bandă, apoi îl înlocuiește')
+o('V80', CL, '      if (curenta !== null) { raspunde(OCUPAT); return; }\n      curenta = c;', '      curenta = c;', 'poa',
+  'o lucrare din bandă, deschisă cât alt dialog al primirii e deschis, îl înlocuiește pe sub mâna omului')
+o('V81', MAS, "      if (r === 'ocupat') return refuz('ocupat');\n", '', 'e2e',
+  'extensia primește „ocupat” ca o lucrare primită, nu ca refuzul `masina:ocupat`')
+o('V82', EX, '  const bandaStransa = banda.length > 1 || telefon;', '  const bandaStransa = banda.length > 1;', 'e2e',
+  'pe telefon, o singură cerere nu se strânge într-un buton')
+o('V83', 'src/app/stil.css', '#loc-banda-extensii {\n  flex: 1 1 0;\n', '#loc-banda-extensii {\n', 'e2e',
+  'banda trece pe un rând nou: rândul de jos crește, fereastra cu Oprește se strânge')
+o('V84', EX, '<ElementulBenzii key={e.fel} e={e}', '<ElementulBenzii key={e.nr} e={e}', 'e2e',
+  'o cerere nouă de același fel reface elementul benzii (un clic pornit pe el se pierde, cititorul îl anunță din nou)')
+o('V85', EX, "      if (ev.key !== 'Escape' || ev.defaultPrevented) return;", "      if (ev.key !== 'Escape' || ev.defaultPrevented || ev.key === 'Escape') return;", 'e2e',
+  'Escape nu mai strânge lista benzii')
+o('V86', EX, '    intrebareaInchiderii(poarta, { id: d.id, nume: d.manifest.nume }, () => { pregateste(); setIntrebare(true); }, () => {',
+  '    pregateste(); setIntrebare(true); if (d.id !== "") return;\n    intrebareaInchiderii(poarta, { id: d.id, nume: d.manifest.nume }, () => { pregateste(); setIntrebare(true); }, () => {', 'e2e',
+  'întrebarea închiderii se deschide pe loc și cât mașina se mișcă: aplicația inertă, cu Oprește sub ea (cum era)')
+o('V87', PO, "new Set<FelBanda>(['confirmare', 'lucrare', 'inchidere', 'extensie'])", "new Set<FelBanda>(['confirmare', 'lucrare', 'extensie'])", 'poa',
+  'întrebarea închiderii rămâne în bandă după ce extensia s-a oprit')
+o('V88', 'src/app/DialogLucrare.tsx', '    else onInchide();\n', '', 'e2e',
+  'dialogul primirii rămâne deschis după „Primește” pe o cerere căreia i-a răspuns altcineva între timp')
+
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],
     'em': ['test/unit/extensii.masina.test.ts'],
@@ -292,6 +341,7 @@ SETURI = {
     'tx': ['test/unit/extensii.texte.test.ts'],
     'imp': ['test/unit/extensii.imprimanta.test.ts'],
     'poa': ['test/unit/extensii.poarta.test.ts'],
+    'emu': ['test/unit/emulator.grbl.test.ts'],
 }
 E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/imprimanta.easy3draw.spec.ts', 'test/e2e/imprimanta.cerere.spec.ts',
        'test/e2e/extensii.poarta.spec.ts']

@@ -23,7 +23,9 @@ import { servesteFormele } from '../../src/extensii/forme.ts';
 import { servesteImprimanta } from '../../src/extensii/imprimanta.ts';
 import { servesteMasina, type ServiciiMasina } from '../../src/extensii/masina.ts';
 import { cereriImprimanta, creeazaPoarta, esteMesajCadru, INTRARI_EXTENSIE, type FelBanda, type IntrareExtensie, type Poarta } from '../../src/extensii/poarta.ts';
-import { gazdePrinPoarta, type CarcasaExtensii } from '../../src/extensii/poartaGazde.ts';
+import { gazdePrinPoarta, intrebareaInchiderii, type CarcasaExtensii } from '../../src/extensii/poartaGazde.ts';
+import { cereDeLaExtensie, OCUPAT, raspundeLa, type CerereLucrare } from '../../src/app/cererileLucrarii.ts';
+import { usa } from '../../src/extensii/poarta.ts';
 import { cutie } from './ajutor-sectiuni.ts';
 import { programDeLinii } from './ajutor-sender.ts';
 
@@ -53,6 +55,40 @@ test('se mișcă mașina: lucrarea pornită (și în pauză, la barieră), proce
   assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), inZbor: [{ cost: 3, sursa: { tip: 'manual', id: 'om-1' }, date: [] }] })), true);
   // Pornirea cerută de o extensie, cât ține o procedură: refuzată pe loc (sesiunea ar refuza-o), fără confirmare peste palpare.
   assert.equal(refuzPornire(sesiune(OPRITA(), PROCEDURA), true), 'procedura');
+});
+
+test('se mișcă mașina și cu un Idle vechi (jog-ul abia confirmat), fără raport, cu o comandă în coadă, cu axul pornit (felia 3.Bu-10)', TERMEN, () => {
+  // Drumul adevărat al fluxului: `$J=` plecat și confirmat (`ok`), cu raportul încă `Idle` (GRBL a pus jog-ul în plan, iar `?`
+  // vine abia peste 200 ms): mașina pleacă, deci se mișcă; abia raportul următor spune `Jog`.
+  let f = fluxNou();
+  f = pas(f, { tip: 'primit', linie: "Grbl 1.1h ['$' for help]" }).stare;
+  f = pas(f, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,0>' }).stare;
+  assert.equal(masinaSeMisca(sesiune(f)), false, 'Idle proaspăt');
+  f = pas(f, { tip: 'manual', id: 'J1', text: '$J=G91 G21 X100.000 F1000' }).stare;
+  assert.equal(masinaSeMisca(sesiune(f)), true, 'jog-ul în drum');
+  f = pas(f, { tip: 'primit', linie: 'ok' }).stare;
+  assert.deepEqual([f.raport?.stare, f.proaspat, f.inZbor.length, masinaSeMisca(sesiune(f))], ['Idle', false, 0, true], 'jog-ul confirmat, raportul încă Idle');
+  f = pas(f, { tip: 'primit', linie: '<Jog|MPos:1.000,0.000,0.000|FS:1000,0>' }).stare;
+  assert.equal(masinaSeMisca(sesiune(f)), true, 'Jog');
+  // Fără niciun raport încă (abia legată), cu o comandă a omului în coadă.
+  assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), raport: null })), true, 'fără raport');
+  assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), coada: [{ id: 'om-2', text: 'G0 X10' }] })), true, 'în coadă');
+  // Axul: spus de `A:` (lângă `Ov:`); `Ov:` fără ax îl oprește; un raport fără `Ov:` nu schimbă ce se știe; bannerul îl oprește.
+  let g = pas(fluxNou(), { tip: 'primit', linie: "Grbl 1.1h ['$' for help]" }).stare;
+  g = pas(g, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,18000|Ov:100,100,100|A:S>' }).stare;
+  assert.deepEqual([g.ax, masinaSeMisca(sesiune(g))], [true, true], 'A:S');
+  g = pas(g, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,18000>' }).stare;
+  assert.deepEqual([g.ax, masinaSeMisca(sesiune(g))], [true, true], 'fără Ov: axul rămâne cum era');
+  g = pas(g, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,0|Ov:100,100,100>' }).stare;
+  assert.deepEqual([g.ax, masinaSeMisca(sesiune(g))], [false, false], 'Ov: fără A:');
+  g = pas(g, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,9000|Ov:100,100,100|A:CF>' }).stare;
+  assert.equal(g.ax, true, 'A:C (antiorar), cu răcirea');
+  g = pas(g, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,0|Ov:100,100,100|A:F>' }).stare;
+  assert.equal(g.ax, false, 'doar răcirea');
+  g = pas(g, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,9000|Ov:100,100,100|A:S>' }).stare;
+  g = pas(g, { tip: 'primit', linie: "Grbl 1.1h ['$' for help]" }).stare;
+  assert.equal(g.ax, false, 'bannerul');
+  assert.equal(fluxNou().ax, null, 'nespus');
 });
 
 /** O cerere de probă: ce s-a făcut în interfață și ce i s-a răspuns. */
@@ -107,6 +143,62 @@ test('poarta: ultima cerere de fiecare fel o înlocuiește pe cea veche, care pr
   assert.deepEqual(directa.u, { facute: 1, renuntate: 0 });
   assert.deepEqual(noua.u, { facute: 0, renuntate: 1 });
   assert.deepEqual(p.elemente().map((e) => e.fel), ['confirmare', 'lucrare']);
+});
+
+test('dialogul primirii are mereu o ieșire: o lucrare nouă cât e deschis primește „ocupat”, iar cea din bandă se deschide doar cu dialogul închis (felia 3.Bu-10)', TERMEN, async () => {
+  const LUCRARE = (id: string) => ({
+    protocol: 'cvs2-lucrare', versiune: 1, tip: 'lucrare', id, de_la: { aplicatie: 'Rea' }, titlu: id,
+    fisiere: [{ nume: 'a.nc', text: 'G90\n', sha256: '8a5b2fbb7a03e4b9c62b04f1c7d62d6b7b0a6ad8e1bce6fd4a8a2bd5e5d7e7e7' }],
+  });
+  let misca = true;
+  const p = creeazaPoarta(() => misca);
+  const ext = { id: 'rea', nume: 'Rea' };
+  const deschise: CerereLucrare[] = [];
+  const laCerere = (c: CerereLucrare): void => { deschise.push(c); };
+  const raspunsuri: unknown[] = [];
+  const trimite = (id: string): void => { void cereDeLaExtensie(LUCRARE(id), 'Rea', laCerere, usa(p, 'lucrare', ext)).then((r) => { raspunsuri.push([id, r]); }); };
+  const asteapta = async (): Promise<void> => { await new Promise((r) => { setTimeout(r, 0); }); };
+  // Cât mașina se mișcă, lucrarea așteaptă în bandă; a doua îi ia locul, iar prima primește „renuntat”.
+  trimite('l1');
+  trimite('l2');
+  await asteapta();
+  assert.equal(deschise.length, 0);
+  assert.deepEqual(raspunsuri, [['l1', { protocol: 'cvs2-lucrare', versiune: 1, tip: 'primit', id: 'l1', renuntat: true, acceptate: [], refuzate: [] }]]);
+  // Omul o deschide din bandă: dialogul arată l2.
+  p.deschide('lucrare');
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['l2']);
+  // Lucrări noi cât dialogul e deschis: „ocupat”, fără să atingă dialogul, nici banda.
+  trimite('l3');
+  trimite('l4');
+  await asteapta();
+  assert.deepEqual(raspunsuri.slice(1), [['l3', OCUPAT], ['l4', OCUPAT]]);
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['l2']);
+  assert.deepEqual(p.elemente(), []);
+  // „Renunță”: cererea dialogului își primește răspunsul (o singură dată), iar dialogul se închide.
+  const l2 = deschise[0]!;
+  assert.equal(raspundeLa(l2, null), true);
+  assert.equal(raspundeLa(l2, null), false);
+  await asteapta();
+  assert.deepEqual(raspunsuri.slice(3), [['l2', { protocol: 'cvs2-lucrare', versiune: 1, tip: 'primit', id: 'l2', renuntat: true, acceptate: [], refuzate: [] }]]);
+  // Cu dialogul închis și mașina oprită, lucrarea următoare îl deschide pe loc.
+  misca = false;
+  trimite('l5');
+  await asteapta();
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['l2', 'l5']);
+  // O lucrare din bandă deschisă cât alt dialog e deschis (de pildă, al filei care a deschis aplicația): „ocupat”.
+  misca = true;
+  const l5 = deschise[1]!;
+  raspundeLa(l5, null);
+  trimite('l6');
+  await asteapta();
+  deschise.length = 0;
+  void cereDeLaExtensie(LUCRARE('l7'), 'Rea', laCerere, (fa) => { fa(); });
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['l7']);
+  p.deschide('lucrare');
+  await asteapta();
+  assert.deepEqual(raspunsuri.at(-1), ['l6', OCUPAT]);
+  assert.deepEqual(deschise.map((c) => c.lucrare.id), ['l7']);
+  raspundeLa(deschise[0]!, null);
 });
 
 test('poarta: extensia oprită își ia cererile care așteaptă un răspuns; piesele și desenul trimise rămân', TERMEN, () => {
@@ -261,6 +353,27 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
     assert.deepEqual([b.ui, banda(b.p)], [[], ['imprimanta']]);
     b.p.deschide('imprimanta');
     assert.deepEqual(b.ui, ['imprimanta:1']);
+  },
+  'mesaj:inchidere-gata': async () => {
+    // Întrebarea „ai lucru nesalvat”, venită după salvările extensiei (felia 3.Bu-10): cât mașina se mișcă, în bandă; „Vezi
+    // întrebarea” o arată, iar „Rămâne deschisă” e „Rămân”, fără dialog.
+    const b = banc(JOG());
+    const urme: string[] = [];
+    intrebareaInchiderii(b.p, EXT, () => { urme.push('intrebarea'); }, () => { urme.push('ramane'); });
+    assert.deepEqual([urme, banda(b.p)], [[], ['inchidere']]);
+    b.p.deschide('inchidere');
+    assert.deepEqual([urme, banda(b.p)], [['intrebarea'], []]);
+    intrebareaInchiderii(b.p, EXT, () => { urme.push('intrebarea'); }, () => { urme.push('ramane'); });
+    b.p.renunta('inchidere');
+    assert.deepEqual(urme, ['intrebarea', 'ramane']);
+    // Extensia oprită: întrebarea pleacă odată cu ea (nu mai are ce întreba).
+    intrebareaInchiderii(b.p, EXT, () => { urme.push('intrebarea'); }, () => { urme.push('ramane'); });
+    b.p.opresteExtensia(EXT.id);
+    assert.deepEqual([urme.slice(2), banda(b.p)], [['ramane'], []]);
+    // Cu mașina oprită, întrebarea se arată pe loc.
+    const c = banc(sesiune(OPRITA()));
+    intrebareaInchiderii(c.p, EXT, () => { urme.push('pe loc'); }, () => { urme.push('ramane'); });
+    assert.equal(urme.at(-1), 'pe loc');
   },
   'mesaj:imprimanta-piese': async () => {
     const b = banc(JOG());

@@ -64,3 +64,13 @@ export function gazdePrinPoarta(p: Poarta, deLa: ExtensieCerere, c: CarcasaExten
     },
   };
 }
+
+/**
+ * Întrebarea de la închiderea extensiei `deLa` (×, altă extensie, o versiune nouă peste ea), când după salvările ei (mesajul
+ * `inchidere-gata`, până la 5 s) mai rămâne ceva nesalvat (felia 3.Bu-10). E un dialog modal (aplicația de sub el e inertă), deci
+ * trece prin poartă: cât mașina se mișcă, așteaptă în bandă („Vezi întrebarea” o arată, „Rămâne deschisă” e „Rămân”), iar
+ * Oprește rămâne sub mână. `arata`: dialogul; `ramane`: extensia rămâne deschisă, ca la „Rămân”.
+ */
+export function intrebareaInchiderii(p: Poarta, deLa: ExtensieCerere, arata: () => void, ramane: () => void): void {
+  usa(p, 'inchidere', deLa)(arata, ramane);
+}
