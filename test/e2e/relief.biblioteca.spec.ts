@@ -95,7 +95,7 @@ test('rândurile reliefului: freza din „Frezele mele” aleasă, scrisă de Ex
   await page.locator('[data-actiune="export.gcode"]').click();
   await randFin.locator('[data-nav]').click();
   const nota = fin.locator('[data-nota="biblioteca-schimbata"]');
-  await expect(nota).toContainText('avansul 1.500');
+  await expect(nota).toContainText('avansul 1500');
   await nota.locator('[data-buton="ia-valorile-noi"]').click();
   await expect(nota).toHaveCount(0);
   await expect(fin.locator('[data-camp="relief-scula"]')).toHaveValue('7');
