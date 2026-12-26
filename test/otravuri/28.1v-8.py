@@ -18,9 +18,8 @@ o('Z02', F, "      asteapta = 'maus';\n      return;", "      dinTastatura = fal
   'Ctrl+K, apoi un clic pe „Grila”: plecarea paletei nu mai urmează Ctrl+K, focusul rămâne pe pagină')
 o('Z03', F, "      dinTastatura = asteapta === 'tastatura';\n", "", 'e2e',
   'fereastra aleasă cu Enter din paleta deschisă cu mausul nu întoarce focusul pe buton')
-o('Z04', F, "const fereastra = (n: Node): boolean => n instanceof Element && !n.matches(PALETA)\n",
-  "const fereastra = (n: Node): boolean => n instanceof Element\n", 'e2e',
-  'chiar paleta deschisă e luată drept fereastra aleasă: alegerea se pierde înaintea ferestrei')
+# Z04 retrasă: paza care scotea paleta din ferestrele așteptate era moartă (alegerea se pune doar cât paleta e deschisă,
+# iar orice gest de după o șterge înainte ca paleta să apară din nou); a ieșit din cod.
 o('Z05', F, "    asteapta = null;\n    dinTastatura = true;\n    if (in_(a, MENIU_TASTA)) return;",
   "    dinTastatura = true;\n    if (in_(a, MENIU_TASTA)) return;", 'e2e',
   'o alegere rămasă din paletă (rând oprit) trece peste un gest de după, din tastatură')

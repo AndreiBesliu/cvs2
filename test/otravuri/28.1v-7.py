@@ -31,6 +31,5 @@ o('Y07', F, "      if (e.key === 'Enter') asteapta = 'tastatura';\n", "", 'e2e',
   'un clic pe butonul paletei, apoi Enter pe „Aspectul…”: focusul rămâne pe pagină')
 o('Y08', F, "    if (in_(e.target, RAND_PALETA)) {\n      asteapta = 'maus';\n      return;\n    }\n", "", 'e2e',
   'Ctrl+K, apoi un clic pe „Aspectul…”: focusul revine pe ce era focusat la Ctrl+K')
-o('Y09', F, "    if (in_(a, PALETA)) {\n      if (e.key === 'Enter') asteapta = 'tastatura';\n      return;\n    }\n",
-  "    if (in_(a, PALETA)) {\n      asteapta = 'tastatura';\n      return;\n    }\n", 'e2e',
-  'orice tastă în paletă (Escape) o face „din tastatură”: paleta deschisă cu mausul întoarce focusul pe buton')
+# Y09 retrasă în 28.1↑v-8: alegerea din paletă se aplică doar ferestrei care apare după ea; o tastă de scris nu deschide
+# nicio fereastră, iar orice gest de după șterge alegerea, deci „orice tastă” și „Enter” dau același lucru.

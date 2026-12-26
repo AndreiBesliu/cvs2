@@ -241,3 +241,27 @@ test('Ctrl+K de pe buton, apoi un clic pe o comandă fără fereastră: la pleca
   await expect(paleta).toHaveCount(0);
   await expect(buton).toBeFocused();
 });
+
+test('un clic pe un rând oprit al paletei nu rămâne ales: Enter pe Cont și pe „Setări…” întoarce apoi focusul pe Cont (recenzia lui 28.1↑v-7)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  const cont = page.locator('[data-editare="cont"]');
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('duplica');
+  const oprit = paleta.locator('[role="option"][data-icona="document.duplica-selectia"]');
+  await expect(oprit).toHaveAttribute('aria-disabled', 'true');
+  await oprit.click({ force: true }); // oprit (`aria-disabled`): Playwright altfel nu dă clicul
+  await expect(paleta).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(paleta).toHaveCount(0);
+  await cont.focus();
+  await page.keyboard.press('Enter');
+  await page.getByTestId('meniu-cont').locator('[data-meniu-cont="setari"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await expect(cont).toBeFocused();
+});

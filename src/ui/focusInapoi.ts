@@ -83,8 +83,9 @@ export function instaleazaFocusInapoi(): void {
   }, true);
   const poate = (el: HTMLElement): boolean => el.isConnected && el.closest('[inert]') === null && el.checkVisibility()
     && !(el as HTMLButtonElement).disabled;
-  const fereastra = (n: Node): boolean => n instanceof Element && !n.matches(PALETA)
-    && (n.matches(MODAL) || [...n.querySelectorAll(MODAL)].some((m) => !m.matches(PALETA)));
+  // Fereastra care apare după alegere. Paleta nu poate fi ea: alegerea se pune doar cât paleta e deschisă, iar orice gest de
+  // după (Ctrl+K, un clic pe buton) o șterge înainte ca paleta să apară din nou.
+  const fereastra = (n: Node): boolean => n instanceof Element && (n.matches(MODAL) || n.querySelector(MODAL) !== null);
   new MutationObserver((schimbari) => {
     if (asteapta !== null && schimbari.some((s) => [...s.addedNodes].some(fereastra))) {
       dinTastatura = asteapta === 'tastatura';
