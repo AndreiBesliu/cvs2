@@ -97,6 +97,8 @@ deschisă. Punctul de pe fiecare șină se ia după **lungimea parcursă, ca fra
 secțiunea la t e segmentul dintre cele două puncte: profilul se întinde pe lungimea lui, u = w · W, w de la 0 (prima șină) la 1
 (a doua).
 - **Înălțimea:** scalată odată cu lățimea locală (implicit, ca forma să-și păstreze proporțiile: h · L(t) / W), ori păstrată.
+- **Sensul:** a doua șină se întoarce singură când e desenată în sens opus (capetele ei mai aproape de capetele opuse ale
+  primei), deci nu contează în ce sens a fost trasă.
 - Unde secțiunile se suprapun (șine care se încrucișează), câștigă cea mai înaltă.
 
 ### 6. Ce ține stratul
@@ -148,7 +150,7 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
 7. **Turn:** **a) axa pe baza profilului, corpul culcat pe placă, jumătatea de sus (recomandat, implementat)**; b) Turn ca Spin
    cu profilul citit vertical.
 8. **Ce ține stratul:** **a) copt acum, rețeta după (recomandat, implementat)**; b) rețeta din prima felie (document nou).
-9. **Două șine, înălțimea:** **a) scalată cu lățimea, cu „păstrată” la alegere (recomandat)**; b) doar păstrată.
+9. **Două șine, înălțimea:** **a) scalată cu lățimea, cu „păstrată” la alegere (recomandat, implementat)**; b) doar păstrată.
 
 ## Se redeschide dacă
 
@@ -189,3 +191,19 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
   trece prin workerul reliefului; stratul (copt, numit după fel) intră prin `document.forma`, într-un pas de anulare.
 - **Proba din browser** (`relief.vectori.spec.ts`): extrudarea și Spin-ul pe relieful din imagine, cu harta din browser egală cu
   cea din Node, din documentul salvat; refuzul unui Turn care nu atinge relieful; anularea.
+
+## Implementarea 21.E↑c (două șine)
+
+- **Calculul** (`src/relief/sine.ts`, pur): șinele, duse în grilă prin G, ca bucăți: liniile și **arcele exact** (punctul de pe
+  arc din unghi, cu `sinCosGrade`; prima formă aplatiza și arcele, iar pe sfertul de tor eroarea trecea de cuantizare),
+  cubicele aplatizate la 0,001 mm. Pe fiecare șină, n + 1 puncte la aceleași fracții de lungime, cu n = ⌈2 · L_max / c⌉ (cel
+  mult 200 000); între două secțiuni vecine, un patrulater umplut rând cu rând, cu (t, w) din inversa hărții biliniare (o ecuație
+  de gradul doi în t). Pe o șină curbă, secțiunile vecine se unesc prin corzi: un punct al stratului stă la cel mult
+  h² / (8R) de locul lui pe hârtie (h, pasul eșantioanelor; R, raza șinei), sub 1,3e-4 mm în probe.
+- **Refuzurile:** o șină închisă (`sina-inchisa`), o șină fără lungime (`sina-lungime`); rolurile spun întâi dacă lipsesc
+  șinele, dacă una are mai multe contururi sau e închisă.
+- **Rolurile** (`roluriVectori`): profilul e ultima formă aleasă, șinele cele două dinainte, în ordinea alegerii; restul, sărite.
+- **Panoul:** felul „Două șine”, cu „Înălțimea profilului” (scalată cu lățimea / păstrată); restul câmpurilor, ca la celelalte.
+- **Probele:** pe hârtie, două șine paralele = cilindrul culcat; depărtate (a doua desenată invers) = un cilindru care crește,
+  cu înălțimea scalată; cu înălțimea păstrată, o semi-elipsă; două arce concentrice (R 10 și 16, un sfert) = un sfert de tor,
+  cu toleranța de poziție a corzilor; pe relieful drept și pe cel rotit și oglindit; refuzurile.

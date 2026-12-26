@@ -24668,5 +24668,5 @@ rândurile 64 și 65 din prag, ADR 0380, pe `wip/21.E-extrudare`: ADR-ul întâi
 
 **Started:** 26.12, 14:47 UTC.
 
-**Completed:** 26.12. ADR 0380 (propus, implementat cu recomandările); 21.E↑a (partea pură și workerul) și 21.E↑b (secțiunea
-„Relief din vectori”). Otrăvurile: `test/otravuri/21.E.py`.
+**Completed:** 26.12. ADR 0380 (propus, implementat cu recomandările); 21.E↑a (partea pură și workerul), 21.E↑b (secțiunea
+„Relief din vectori”) și 21.E↑c (două șine, Two Rail Sweep). Otrăvurile: `test/otravuri/21.E.py`.

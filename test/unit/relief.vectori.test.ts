@@ -33,6 +33,11 @@ function mat(grade: number, s: number, oglinda: boolean, e: number, f: number): 
 }
 const aplica = (m: Matrice, x: number, y: number): [number, number] => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
 const ID: Matrice = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+/** Punctul de pe foaie, înapoi în coordonatele reliefului (inversa lui `aplica`). */
+function aplicaInv(m: Matrice, x: number, y: number): [number, number] {
+  const det = m.a * m.d - m.b * m.c, px = x - m.e, py = y - m.f;
+  return [(m.d * px - m.c * py) / det, (-m.b * px + m.a * py) / det];
+}
 
 /** Stratul din vectori pe relieful nx × ny de celulă c în matricea m: valorile, sau eșecul. */
 function strat(nx: number, ny: number, c: number, m: Matrice, v: Vectori): Float32Array {
@@ -165,7 +170,7 @@ const RELIEFURI: readonly { readonly nume: string; readonly m: Matrice; readonly
  * Celula comparată cu oracolul, sărită doar unde oracolul însuși e nesigur (o graniță: u la capătul profilului, bisectoarea,
  * capătul drept): acolo, o mutare de 1e-7 mm îi schimbă răspunsul.
  */
-function comparaOracol(nume: string, valori: Float32Array, nx: number, ny: number, c: number, m: Matrice, z: (x: number, y: number) => number, tol: number): { pline: number; sarite: number } {
+function comparaOracol(nume: string, valori: Float32Array, nx: number, ny: number, c: number, m: Matrice, z: (x: number, y: number) => number, tol: number, tolLa?: (x: number, y: number) => number): { pline: number; sarite: number } {
   let pline = 0, sarite = 0;
   const e = 1e-7;
   for (let j = 0; j < ny; j++) {
@@ -174,7 +179,7 @@ function comparaOracol(nume: string, valori: Float32Array, nx: number, ny: numbe
       const vec = [z(x + e, y), z(x - e, y), z(x, y + e), z(x, y - e)];
       if (vec.some((q) => Number.isNaN(q) !== Number.isNaN(z0) || (!Number.isNaN(q) && Math.abs(q - z0) > 1e-4))) { sarite++; continue; }
       if (Number.isNaN(z0)) { assert.ok(Number.isNaN(v), `${nume}: celula (${i}, ${j}) la (${x.toFixed(4)}, ${y.toFixed(4)}) trebuia goală, are ${v}`); continue; }
-      assert.ok(Math.abs(v - z0) <= tol, `${nume}: celula (${i}, ${j}) la (${x.toFixed(4)}, ${y.toFixed(4)}) are ${v}, oracolul ${z0}`);
+      assert.ok(Math.abs(v - z0) <= (tolLa ? tolLa(x, y) : tol), `${nume}: celula (${i}, ${j}) la (${x.toFixed(4)}, ${y.toFixed(4)}) are ${v}, oracolul ${z0}`);
       pline++;
     }
   }
@@ -257,4 +262,73 @@ test('refuzurile: înălțimea greșită, profilul închis, calea fără laturi,
   // Limita taie vârful.
   const r = stratDinVectori(g, G, { fel: 'extrudare', cale, profil: p, ...o, start: 0, scara: 1, limita: 1.5 });
   assert.ok(r.ok && Math.max(...Array.from(r.valori).filter((x) => x === x)) === 1.5);
+});
+
+/**
+ * Ca `comparaOracol`, cu cel mult 2 % din celule sărite (granițele, pe care o mutare de 1e-7 mm le schimbă). Pe șinele curbe,
+ * secțiunile sunt corzi între două eșantioane, deci un punct al stratului stă la cel mult δ = h² / (8R) de locul lui pe
+ * hârtie (h, pasul eșantioanelor; R, raza șinei): toleranța crește cu panta oracolului înmulțită cu δ.
+ */
+function comparaSine(nume: string, v: Float32Array, nx: number, ny: number, c: number, m: Matrice, z: (x: number, y: number) => number, tol: number, delta = 0): void {
+  const e = 1e-7;
+  const panta = (x: number, y: number): number => {
+    const z0 = z(x, y);
+    const d = [z(x + e, y), z(x - e, y), z(x, y + e), z(x, y - e)].map((q) => Math.abs(q - z0) / e);
+    return Math.max(...d.map((q) => (Number.isNaN(q) ? 0 : q)));
+  };
+  const { pline, sarite } = comparaOracol(nume, v, nx, ny, c, m, z, tol, delta > 0 ? (x, y) => tol + panta(x, y) * delta : undefined);
+  assert.ok(pline > 300 && sarite <= 0.02 * nx * ny, `${nume}: ${pline} pline, ${sarite} sărite`);
+}
+
+/** Două șine pe relieful dat (matricea m): șinele și profilul, în coordonatele reliefului, duse pe foaie. */
+function sinePe(m: Matrice, s1: Contur, s2: Contur, profil: Contur, inaltimeSine: 'scalata' | 'pastrata'): Vectori {
+  const pe = (c: Contur): Contur => ({ inchis: c.inchis, varfuri: c.varfuri.map((v) => {
+    const [x, y] = aplica(m, v.p.x, v.p.y), o = m.a * m.d - m.b * m.c < 0 && v.s.tip === 'A';
+    return { p: { x, y }, s: o && v.s.tip === 'A' ? { tip: 'A', bulge: -v.s.bulge } : v.s };
+  }) });
+  return { fel: 'sine', sina1: pe(s1), sina2: pe(s2), profil, inaltimeSine, start: 0, scara: 1 };
+}
+
+test('două șine pe hârtie: paralele dau cilindrul culcat; depărtate, cilindrul care crește (înălțimea scalată), cu șina a doua întoarsă', () => {
+  const nx = 140, ny = 80, c = 0.25;
+  const profil = semicerc(-50, 3, 3);
+  for (const r of RELIEFURI.slice(0, 2)) {
+    const ny2 = r.nx;
+    // Paralele, la 6 mm: secțiunea are 6 mm, cât profilul.
+    comparaSine(`paralele, ${r.nume}`, strat(r.nx, ny2, r.c, r.m, sinePe(r.m, deschis(L(2, 5), L(30, 5)), deschis(L(2, 11), L(30, 11)), profil, 'scalata')),
+      r.nx, ny2, r.c, r.m, (x, y) => {
+        const [u, v] = aplicaInv(r.m, x, y);
+        return u >= 2 && u <= 30 && v >= 5 && v <= 11 ? Math.sqrt(Math.max(0, 9 - (v - 8) ** 2)) : NaN;
+      }, 1e-4);
+    // Depărtate: de la 4 la 10 mm pe 30 mm; a doua șină desenată invers (se întoarce singură). Raza 2 + u / 10.
+    comparaSine(`depărtate, ${r.nume}`, strat(r.nx, ny2, r.c, r.m, sinePe(r.m, deschis(L(0, 3), L(30, 3)), deschis(L(30, 13), L(0, 7)), profil, 'scalata')),
+      r.nx, ny2, r.c, r.m, (x, y) => {
+        const [u, v] = aplicaInv(r.m, x, y), q = 2 + u / 10, w = v - 3;
+        return u >= 0 && u <= 30 && w >= 0 && w <= 2 * q ? Math.sqrt(Math.max(0, q * q - (w - q) ** 2)) : NaN;
+      }, 2e-4);
+  }
+  // Înălțimea păstrată: profilul de 3 mm, întins pe lățime (o semi-elipsă cu semiaxa verticală 3).
+  const v = strat(nx, ny, c, ID, sinePe(ID, deschis(L(0, 3), L(30, 3)), deschis(L(0, 7), L(30, 13)), profil, 'pastrata'));
+  comparaSine('păstrată', v, nx, ny, c, ID, (x, y) => {
+    const q = 2 + x / 10, w = y - 3;
+    return x >= 0 && x <= 30 && w >= 0 && w <= 2 * q ? 3 * Math.sqrt(Math.max(0, 1 - ((w - q) / q) ** 2)) : NaN;
+  }, 2e-4);
+});
+
+test('două șine pe hârtie: două arce concentrice (R 10 și 16, un sfert) dau un sfert de tor', () => {
+  const nx = 80, ny = 80, c = 0.25, b = Math.tan(Math.PI / 8);
+  const v = strat(nx, ny, c, ID, sinePe(ID, deschis(A(10, 0, b), L(0, 10)), deschis(A(16, 0, b), L(0, 16)), semicerc(0, 0, 3), 'scalata'));
+  comparaSine('sfertul de tor', v, nx, ny, c, ID, (x, y) => {
+    const q = Math.hypot(x, y) - 13;
+    return x >= 0 && y >= 0 && Math.abs(q) <= 3 ? Math.sqrt(Math.max(0, 9 - q * q)) : NaN;
+    // 202 de eșantioane pe sfert: pe șina mare h = 8π / 202 ≈ 0,1244, δ = h² / (8 · 16) ≈ 1,21e-4 mm (pe cea mică, 7,6e-5).
+  }, 2e-4, 1.3e-4);
+});
+
+test('două șine: refuzurile (o șină închisă, o șină fără lungime)', () => {
+  const g = { nx: 20, ny: 20, celula: 0.5 }, p = semicerc(0, 0, 2);
+  const r1 = stratDinVectori(g, ID, { fel: 'sine', sina1: inchis(L(0, 0), L(5, 0), L(2, 3)), sina2: deschis(L(0, 5), L(5, 5)), profil: p, inaltimeSine: 'scalata', start: 0, scara: 1 });
+  assert.ok(!r1.ok && r1.cod === 'sina-inchisa', JSON.stringify(r1));
+  const r2 = stratDinVectori(g, ID, { fel: 'sine', sina1: deschis(L(1, 1), L(1, 1)), sina2: deschis(L(0, 5), L(5, 5)), profil: p, inaltimeSine: 'scalata', start: 0, scara: 1 });
+  assert.ok(!r2.ok && r2.cod === 'sina-lungime', JSON.stringify(r2));
 });

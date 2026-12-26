@@ -11,6 +11,7 @@
  * - **Spin** (§3): profilul rotit în jurul axei verticale prin originea lui (capătul din stânga al bazei): z = h(r), pe 360° sau
  *   într-un sector (de la X-ul foii, în sens trigonometric).
  * - **Turn** (§4): forma strunjită culcată, cu axa pe baza profilului: z = √(r(u)² − v²).
+ * - **Două șine** (§5): profilul întins între două căi (`sine.ts`).
  *
  * Totul se socotește în grila reliefului la scara foii (ca stratul din formă, ADR 0325 §1): vectorii, de pe foaie, intră prin
  * G = s · M⁻¹ (`spreGrila`), o mișcare rigidă (cu oglindă, dacă relieful e oglindit), deci distanțele sunt cele de pe foaie.
@@ -21,6 +22,7 @@ import { inversa } from '../geom/inversa.ts';
 import { esteSimilitudine, TOLERANTA_SIMILITUDINE_LUME, type Matrice } from '../geom/matrice.ts';
 import { mascaForma, sinCosGrade, TOLERANTA_CUBICE, type GrilaForma } from './forme.ts';
 import { inaltimeProfil, profilGrafic, type CodProfil, type ProfilGrafic } from './profilGrafic.ts';
+import { sine, type InaltimeSine } from './sine.ts';
 
 /** Unde stă profilul față de cale: centrat, la stânga (înăuntru, la o cale închisă) sau la dreapta (în afară). */
 export type AsezareProfil = 'mijloc' | 'stanga' | 'dreapta';
@@ -39,12 +41,14 @@ export type Vectori = InaltimeVectori & (
   /** `sector`: de la unghiul `de` la unghiul `la`, în grade, de la X-ul foii, în sens trigonometric; lipsă, pe 360°. */
   | { readonly fel: 'spin'; readonly profil: Contur; readonly sector?: { readonly de: number; readonly la: number } }
   | { readonly fel: 'turn'; readonly profil: Contur }
+  /** Două șine (§5): profilul întins între `sina1` (w = 0) și `sina2` (w = 1), căi deschise; înălțimea scalată sau păstrată. */
+  | { readonly fel: 'sine'; readonly sina1: Contur; readonly sina2: Contur; readonly profil: Contur; readonly inaltimeSine: InaltimeSine }
 );
 
 export type FelVectori = Vectori['fel'];
 
 /** De ce nu se face stratul: codul (tradus de panou) și motivul, în română (pentru jurnal și probe). */
-export type CodVectori = CodProfil | 'inaltime' | 'cale-puncte' | 'cale-laturi' | 'sector-numere' | 'sector-gol' | 'gol';
+export type CodVectori = CodProfil | 'inaltime' | 'cale-puncte' | 'cale-laturi' | 'sector-numere' | 'sector-gol' | 'sina-inchisa' | 'sina-lungime' | 'gol';
 
 export type StratVectori =
   | { readonly ok: true; readonly valori: Float32Array; readonly celule: number }
@@ -358,6 +362,11 @@ export function stratDinVectori(g: GrilaForma, G: Matrice, v: Vectori): StratVec
   } else if (v.fel === 'spin') {
     const r = spin(g, G, pr.profil, v);
     if (!(r instanceof Float32Array)) return r;
+    valori = r;
+  } else if (v.fel === 'sine') {
+    if (v.sina1.inchis || v.sina2.inchis) return { ok: false, cod: 'sina-inchisa', motiv: 'șinele trebuie să fie căi deschise' };
+    const r = sine(g, prinG(v.sina1, G), prinG(v.sina2, G), pr.profil, v.inaltimeSine, (h) => inaltime(v, h));
+    if (!r) return { ok: false, cod: 'sina-lungime', motiv: 'o șină n-are lungime' };
     valori = r;
   } else valori = turn(g, G, pr.profil, v);
   let celule = 0;

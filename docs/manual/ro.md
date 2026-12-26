@@ -1340,7 +1340,7 @@ Fără bifă, scrii raza; celelalte profiluri merg la fel ca la stratul din form
 cursivul, pe curbă). Stratul primește numele textului, iar raza folosită intră în rețeta lui. Un text cu un font cu o singură
 linie (de gravură) n-are regiune: nu face relief, iar panoul spune de ce.
 
-**Relief din vectori:** un profil desenat (o cale deschisă) se duce de-a lungul unei căi sau se rotește. Alege relieful, apoi, cu
+**Relief din vectori:** un profil desenat (o cale deschisă) se duce de-a lungul unei căi, între două căi sau se rotește. Alege relieful, apoi, cu
 Shift + clic, vectorii, **profilul ultimul**: secțiunea **Relief din vectori** spune ce a luat drept profil și drept cale.
 Profilul se citește cum îl vezi pe foaie: X e lățimea, de la capătul din stânga la cel din dreapta; Y e înălțimea, deasupra
 punctului lui celui mai de jos, în mm, 1:1 (un semicerc de rază 3 dă 3 mm). Fiecare X are o singură înălțime: o latură
@@ -1357,6 +1357,11 @@ verticală e un salt, iar un profil care se întoarce pe X e refuzat, cu motivul
   X-ul foii, în sens trigonometric): doar sectorul acela.
 - **Turn:** forma strunjită, culcată pe placă, cu axa pe baza profilului: profilul e silueta jumătății de sus, deci văzută de
   sus forma e chiar profilul și oglinda lui. Un semicerc dă o sferă; o linie cu capetele coborâte pe axă, un cilindru culcat.
+- **Două șine:** profilul întins între două căi deschise, **șinele**, alese înaintea lui: la fiecare pas de-a lungul lor (după
+  lungimea parcursă, aceeași fracție pe amândouă), profilul se întinde de la prima șină la a doua. Sensul în care au fost
+  trase nu contează. **Înălțimea profilului:** **Scalată cu lățimea dintre șine** (forma își păstrează proporțiile: unde șinele
+  se depărtează, crește) sau **Păstrată**. Două șine paralele cu un semicerc dau un cilindru culcat; două arce concentrice, o
+  bucată de tor.
 
 Peste profil: **Înălțimea de start**, **Scara** și **Limita**, ca la stratul din formă; **Cum se combină** e modul stratului.
 **Fă stratul** pune un strat nou, vizibil, deasupra celorlalte, numit după fel („Extrudare”, „Spin”, „Turn”), într-un pas de

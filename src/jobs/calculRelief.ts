@@ -123,7 +123,7 @@ export type CerereRelief =
   }
   | {
     /**
-     * Relieful din vectori (ADR 0380, felia 21.E↑): extrudarea, Spin sau Turn, din vectorii de pe foaie (coordonatele lumii),
+     * Relieful din vectori (ADR 0380, felia 21.E↑): extrudarea, Spin, Turn sau două șine, din vectorii de pe foaie (coordonatele lumii),
      * duși în grilă prin `spreGrila` (G = s · M⁻¹), deci distanțele sunt cele de pe foaie, pe grila cu celula `celulaFoaie`.
      * Răspunsul e al unui strat nou (`din-imagine`); un profil care nu e grafic sau vectorii în afara reliefului, refuzul `forma`,
      * cu detaliul codul nucleului (`CodVectori`).

@@ -1,7 +1,8 @@
 /**
  * „Relief din vectori” în panoul Proprietăți (ADR 0380, felia 21.E↑): relieful ales și vectorii aleși alături dau un strat nou
  * din profilul desenat (ultima formă aleasă): **Extrudare** (de-a lungul căii, forma aleasă înaintea profilului), **Spin**
- * (rotit în jurul axei verticale prin capătul din stânga al bazei lui) sau **Turn** (forma strunjită, culcată pe baza lui).
+ * (rotit în jurul axei verticale prin capătul din stânga al bazei lui), **Turn** (forma strunjită, culcată pe baza lui) sau
+ * **Două șine** (întins între cele două forme alese înaintea lui).
  * Câmpurile se citesc la „Fă stratul” (cu virgula sau punctul zecimal); calculul e adus la primul clic (`reliefVectori.ts`,
  * workerul reliefului), iar forma nouă trece prin registru (`document.forma`, un pas de anulare).
  */
@@ -17,24 +18,26 @@ import type { CerereVectori } from './reliefVectori.ts';
 /** Codurile nucleului (`CodVectori`), fiecare cu textul lui în panou. */
 const CODURI = [
   'profil-inchis', 'profil-puncte', 'profil-nenumar', 'profil-latime', 'profil-intors', 'inaltime', 'cale-puncte', 'cale-laturi',
-  'sector-numere', 'sector-gol', 'gol',
+  'sector-numere', 'sector-gol', 'sina-inchisa', 'sina-lungime', 'gol',
 ] as const satisfies readonly CodVectori[];
 
 const ASEZARI = ['mijloc', 'stanga', 'dreapta'] as const;
 const COLTURI = ['ascutite', 'rotunjite'] as const;
 const CAPETE = ['drepte', 'rotunjite'] as const;
+const INALTIMI_SINE = ['scalata', 'pastrata'] as const;
 type Asezare = (typeof ASEZARI)[number];
 type Colturi = (typeof COLTURI)[number];
 type Capete = (typeof CAPETE)[number];
+type InaltimeSine = (typeof INALTIMI_SINE)[number];
 
 /** Câmpurile scrise de om, ținute cât stă modulul încărcat: un strat următor pornește de la cele de dinainte. */
 type Campuri = {
-  readonly fel: FelVectori; readonly asezare: Asezare; readonly colturi: Colturi; readonly capete: Capete;
+  readonly fel: FelVectori; readonly asezare: Asezare; readonly colturi: Colturi; readonly capete: Capete; readonly inaltimeSine: InaltimeSine;
   readonly plin: boolean; readonly de: string; readonly la: string;
   readonly start: string; readonly limita: string; readonly scara: string; readonly mod: ModRelief;
 };
 let tinute: Campuri = {
-  fel: 'extrudare', asezare: 'mijloc', colturi: 'ascutite', capete: 'drepte', plin: true, de: '0', la: '180',
+  fel: 'extrudare', asezare: 'mijloc', colturi: 'ascutite', capete: 'drepte', inaltimeSine: 'scalata', plin: true, de: '0', la: '180',
   start: '0', limita: '', scara: '1', mod: 'aduna',
 };
 
@@ -76,6 +79,7 @@ function cerereDin(c: Campuri, inchisa: boolean): CerereVectori | { readonly cam
   const inaltime = { start, scara, ...(limita !== undefined ? { limita } : {}) };
   if (c.fel === 'extrudare') return { fel: 'extrudare', asezare: c.asezare, colturi: c.colturi, capete: inchisa ? 'drepte' : c.capete, ...inaltime };
   if (c.fel === 'turn') return { fel: 'turn', ...inaltime };
+  if (c.fel === 'sine') return { fel: 'sine', inaltimeSine: c.inaltimeSine, ...inaltime };
   if (c.plin) return { fel: 'spin', ...inaltime };
   const de = numar(c.de, t('prop.relief.vectori.de'));
   if (typeof de !== 'number') return de;
@@ -100,7 +104,7 @@ export function VectoriRelief({ cheie, doc, idFoaie, alese, instanta, nod, dezac
     setStare({ cheie, stare: 'lucru' });
     const nume = t(`prop.relief.vectori.nume.${c.fel}`);
     import('./reliefVectori.ts').then((m) => m.stratDinVectori(doc, idFoaie, instanta, nod,
-      { profil: roluri.profil, ...(roluri.cale !== undefined ? { cale: roluri.cale } : {}) }, cerere, c.mod, nume)).then((r) => {
+      { profil: roluri.profil, ...(roluri.cale !== undefined ? { cale: roluri.cale } : {}), ...(roluri.sine ? { sine: roluri.sine } : {}) }, cerere, c.mod, nume)).then((r) => {
       if (!r.ok) {
         const cod = r.fel === 'forma' && (CODURI as readonly string[]).includes(r.motiv ?? '') ? r.motiv as CodVectori : null;
         setStare({ cheie, stare: r.fel, ...(cod ? { text: t(`prop.relief.vectori.cod.${cod}`) } : {}) });
@@ -112,7 +116,7 @@ export function VectoriRelief({ cheie, doc, idFoaie, alese, instanta, nod, dezac
     }, () => { setStare({ cheie, stare: 'eroare' }); });
   };
   const atribute = titlu ? { title: titlu } : {};
-  const select = <T extends string>(camp: 'fel' | 'asezare' | 'colturi' | 'capete', valori: readonly T[], eticheta: (v: T) => string): ReactNode => (
+  const select = <T extends string>(camp: 'fel' | 'asezare' | 'colturi' | 'capete' | 'inaltimeSine', valori: readonly T[], eticheta: (v: T) => string): ReactNode => (
     <label key={camp}>
       {t(`prop.relief.vectori.${camp}`)}
       <select data-camp={`relief-vectori-${camp}`} value={c[camp]} disabled={dezactivat} {...atribute}
@@ -135,12 +139,13 @@ export function VectoriRelief({ cheie, doc, idFoaie, alese, instanta, nod, dezac
       {select('fel', FELURI_VECTORI, (v) => t(`prop.relief.vectori.fel.${v}`))}
       <p className={roluri.ok ? 'prop-nota-piesa' : 'camp-motiv'} data-testid="relief-vectori-roluri">
         {roluri.ok
-          ? `${t(roluri.cale !== undefined ? (inchisa ? 'prop.relief.vectori.roluri.cale-inchisa' : 'prop.relief.vectori.roluri.cale') : 'prop.relief.vectori.roluri.profil')}${roluri.sarite > 0 ? ` ${t('prop.relief.vectori.sarite', { n: roluri.sarite })}` : ''}`
+          ? `${t(roluri.sine ? 'prop.relief.vectori.roluri.sine' : roluri.cale !== undefined ? (inchisa ? 'prop.relief.vectori.roluri.cale-inchisa' : 'prop.relief.vectori.roluri.cale') : 'prop.relief.vectori.roluri.profil')}${roluri.sarite > 0 ? ` ${t('prop.relief.vectori.sarite', { n: roluri.sarite })}` : ''}`
           : t(`prop.relief.vectori.${roluri.motiv}`)}
       </p>
       {c.fel === 'extrudare' && select('asezare', ASEZARI, (v) => t(v === 'mijloc' || !inchisa ? `prop.relief.vectori.asezare.${v}` : `prop.relief.vectori.asezare.${v}-inchisa`))}
       {c.fel === 'extrudare' && select('colturi', COLTURI, (v) => t(`prop.relief.vectori.colturi.${v}`))}
       {c.fel === 'extrudare' && !inchisa && select('capete', CAPETE, (v) => t(`prop.relief.vectori.capete.${v}`))}
+      {c.fel === 'sine' && select('inaltimeSine', INALTIMI_SINE, (v) => t(`prop.relief.vectori.inaltimeSine.${v}`))}
       {c.fel === 'spin' && (
         <label className="prop-bifa">
           <input type="checkbox" data-camp="relief-vectori-360" checked={c.plin} disabled={dezactivat} {...atribute}

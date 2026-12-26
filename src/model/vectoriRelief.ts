@@ -7,7 +7,7 @@
 import type { Document, Foaie, Nod } from './document.ts';
 
 /** Felurile reliefului din vectori (aceleași cu `Vectori['fel']` din `src/relief/vectori.ts`; modelul nu importă relieful). */
-export const FELURI_VECTORI = ['extrudare', 'spin', 'turn'] as const;
+export const FELURI_VECTORI = ['extrudare', 'spin', 'turn', 'sine'] as const;
 export type FelVectori = (typeof FELURI_VECTORI)[number];
 
 /** O instanță aleasă, alta decât relieful: câte contururi are și câte dintre ele sunt deschise. */
@@ -18,10 +18,15 @@ export type RoluriVectori =
     readonly ok: true;
     /** Instanța profilului (ultima aleasă) și, la extrudare, a căii (cea dinainte), cu calea închisă sau nu. */
     readonly profil: string; readonly cale?: string; readonly caleInchisa?: boolean;
+    /** La două șine, instanțele șinelor: cele două dinaintea profilului, în ordinea alegerii. */
+    readonly sine?: readonly [string, string];
     /** Câte forme alese în plus nu au rol (sărite). */
     readonly sarite: number;
   }
-  | { readonly ok: false; readonly motiv: 'fara-profil' | 'profil-inchis' | 'profil-mai-multe' | 'fara-cale' | 'cale-mai-multe' };
+  | {
+    readonly ok: false;
+    readonly motiv: 'fara-profil' | 'profil-inchis' | 'profil-mai-multe' | 'fara-cale' | 'cale-mai-multe' | 'fara-sine' | 'sina-mai-multe' | 'sina-inchisa';
+  };
 
 /** Câte contururi (deschise) are nodul. */
 function numara(n: Nod, acc: { contururi: number; deschise: number; relief: boolean }): void {
@@ -51,13 +56,21 @@ export function vectoriAlesi(doc: Document, foaie: Foaie | undefined, alese: rea
 
 /**
  * Rolurile vectorilor aleși pentru felul dat: profilul e ultima formă aleasă (un singur contur, deschis); la extrudare, calea e
- * cea dinainte (un singur contur, deschis sau închis). Restul formelor alese sunt sărite (numărate).
+ * cea dinainte (un singur contur, deschis sau închis); la două șine, șinele sunt cele două dinainte (fiecare un singur contur,
+ * deschis). Restul formelor alese sunt sărite (numărate).
  */
 export function roluriVectori(fel: FelVectori, v: readonly VectorAles[]): RoluriVectori {
   const p = v[v.length - 1];
   if (!p) return { ok: false, motiv: 'fara-profil' };
   if (p.contururi !== 1) return { ok: false, motiv: 'profil-mai-multe' };
   if (p.deschise !== 1) return { ok: false, motiv: 'profil-inchis' };
+  if (fel === 'sine') {
+    const a = v[v.length - 3], b = v[v.length - 2];
+    if (!a || !b) return { ok: false, motiv: 'fara-sine' };
+    if (a.contururi !== 1 || b.contururi !== 1) return { ok: false, motiv: 'sina-mai-multe' };
+    if (a.deschise !== 1 || b.deschise !== 1) return { ok: false, motiv: 'sina-inchisa' };
+    return { ok: true, profil: p.instanta, sine: [a.instanta, b.instanta], sarite: v.length - 3 };
+  }
   if (fel !== 'extrudare') return { ok: true, profil: p.instanta, sarite: v.length - 1 };
   const c = v[v.length - 2];
   if (!c) return { ok: false, motiv: 'fara-cale' };

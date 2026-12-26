@@ -22,6 +22,7 @@ function doc() {
       { id: 'pa', operatii: [], radacina: { tip: 'element', id: 'a', matrice: I, forma: linie(0, 0, 5, 0) } },
       { id: 'pb', operatii: [], radacina: { tip: 'element', id: 'b', matrice: I, forma: linie(0, 1, 4, 3) } },
       { id: 'pc', operatii: [], radacina: { tip: 'element', id: 'c', matrice: I, forma: { tip: 'cerc', raza: 2 } } },
+      { id: 'pd', operatii: [], radacina: { tip: 'element', id: 'd', matrice: I, forma: linie(0, 6, 5, 7) } },
       { id: 'pg', operatii: [], radacina: { tip: 'grup', id: 'g', matrice: I, copii: [
         { tip: 'element', id: 'g1', matrice: I, forma: linie(0, 0, 1, 1) },
         { tip: 'element', id: 'g2', matrice: I, forma: linie(2, 0, 3, 1) },
@@ -30,7 +31,7 @@ function doc() {
     foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 100, grosime: 18 }, instante: [
       { id: 'ir', piesa: 'pr', x: 0, y: 0, rotire: 0 }, { id: 'ia', piesa: 'pa', x: 0, y: 0, rotire: 0 },
       { id: 'ib', piesa: 'pb', x: 0, y: 0, rotire: 0 }, { id: 'ic', piesa: 'pc', x: 9, y: 9, rotire: 0 },
-      { id: 'ig', piesa: 'pg', x: 0, y: 0, rotire: 0 },
+      { id: 'ig', piesa: 'pg', x: 0, y: 0, rotire: 0 }, { id: 'id', piesa: 'pd', x: 0, y: 0, rotire: 0 },
     ] }],
   });
   if (!r.ok) assert.fail(r.motiv);
@@ -57,4 +58,15 @@ test('rolurile: profilul e ultima formă aleasă, calea cea dinainte; altfel, de
   assert.deepEqual(r('turn', ['ig']), { ok: false, motiv: 'profil-mai-multe' });
   assert.deepEqual(r('extrudare', ['ib']), { ok: false, motiv: 'fara-cale' });
   assert.deepEqual(r('extrudare', ['ig', 'ib']), { ok: false, motiv: 'cale-mai-multe' });
+});
+
+test('rolurile la două șine: profilul e ultima formă aleasă, șinele cele două dinainte, în ordinea alegerii', () => {
+  const d = doc(), f = d.foi[0], r = (alese: string[]) => roluriVectori('sine', vectoriAlesi(d, f, alese));
+  assert.deepEqual(r(['ir', 'ib', 'id', 'ia']), { ok: true, profil: 'ia', sine: ['ib', 'id'], sarite: 0 });
+  assert.deepEqual(r(['ia', 'ib', 'id', 'ia', 'ic']), { ok: false, motiv: 'profil-inchis' });
+  assert.deepEqual(r(['ic', 'ia', 'ib', 'id']), { ok: true, profil: 'id', sine: ['ia', 'ib'], sarite: 1 });
+  assert.deepEqual(r(['ig', 'ib', 'ia']), { ok: false, motiv: 'sina-mai-multe' });
+  assert.deepEqual(r(['ic', 'ib', 'ia']), { ok: false, motiv: 'sina-inchisa' });
+  assert.deepEqual(r(['ir', 'ia']), { ok: false, motiv: 'fara-sine' });
+  assert.deepEqual(r(['ic']), { ok: false, motiv: 'profil-inchis' });
 });

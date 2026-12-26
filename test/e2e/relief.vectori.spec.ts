@@ -54,7 +54,7 @@ async function shiftClic(page: Page, x: number, y: number): Promise<void> {
 }
 
 /** Stratul calculat în Node din documentul salvat, cu aceeași cerere: amprenta și valorile lui. */
-async function inNode(text: string, fel: Vectori['fel']): Promise<{ readonly amprenta: string; readonly valori: Float32Array; readonly nx: number; readonly celula: number }> {
+async function inNode(text: string, fel: 'extrudare' | 'spin' | 'turn'): Promise<{ readonly amprenta: string; readonly valori: Float32Array; readonly nx: number; readonly celula: number }> {
   const r = incarca(JSON.parse(text));
   if (!r.ok) throw new Error(r.motiv);
   const lume = elementeFoaie(r.doc, 0), rel = lume.find((e) => e.forma.tip === 'relief');
@@ -67,7 +67,7 @@ async function inNode(text: string, fel: Vectori['fel']): Promise<{ readonly amp
   const inaltime = { start: 0, scara: 1 };
   const vectori: Vectori = fel === 'extrudare'
     ? { fel, cale, profil, asezare: 'mijloc', colturi: 'ascutite', capete: 'drepte', ...inaltime }
-    : fel === 'spin' ? { fel, profil, ...inaltime } : { fel, profil, ...inaltime };
+    : fel === 'spin' ? { fel, profil, ...inaltime } : { fel: 'turn', profil, ...inaltime };
   const n = await reliefInBazin({ tip: 'din-vectori', nx: f.nx, ny: f.ny, celula: f.celula, celulaFoaie: f.celula * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), spreGrila: G, vectori });
   if (!n.ok || n.tip !== 'din-imagine') throw new Error(JSON.stringify(n));
   const h = hartaDinText(n.harta), d = h ? daleDinHarta(h, (a) => n.octeti[a]) : null;

@@ -1,5 +1,5 @@
 /**
- * Relieful din vectori (ADR 0380, felia 21.E↑), adus la primul clic din panou: profilul și calea alese, de pe foaia activă, în
+ * Relieful din vectori (ADR 0380, felia 21.E↑), adus la primul clic din panou: profilul, calea sau șinele alese, de pe foaia activă, în
  * coordonatele foii, cu matricea care le duce în grila reliefului ales la scara foii (`spreGrila`), apoi, în workerul reliefului,
  * stratul (`din-vectori`), păstrat în baza reliefurilor. Rezultatul e forma nouă a reliefului, cu stratul vizibil deasupra
  * celorlalte, în modul ales: se taie de îndată (prin compus). Stratul e copt (dalele, fără rețetă; răspunsul 8a).
@@ -16,7 +16,7 @@ import { spreGrila } from '../relief/vectori.ts';
 import { pastreazaStrat } from './reliefStocare.ts';
 
 /** Ce alege omul în afara vectorilor: felul cu opțiunile lui și înălțimea (fără profil și cale, care vin din roluri). */
-export type CerereVectori = Vectori extends infer V ? V extends Vectori ? Omit<V, 'profil' | 'cale'> : never : never;
+export type CerereVectori = Vectori extends infer V ? V extends Vectori ? Omit<V, 'profil' | 'cale' | 'sina1' | 'sina2'> : never : never;
 
 export type StratDinVectori =
   | { readonly ok: true; readonly forma: FormaRelief }
@@ -30,7 +30,7 @@ export type StratDinVectori =
  */
 export async function stratDinVectori(
   doc: Document, idFoaie: string | null | undefined, instanta: string, nod: string,
-  roluri: { readonly profil: string; readonly cale?: string }, cerere: CerereVectori, mod: ModRelief, nume: string,
+  roluri: { readonly profil: string; readonly cale?: string; readonly sine?: readonly [string, string] }, cerere: CerereVectori, mod: ModRelief, nume: string,
 ): Promise<StratDinVectori> {
   const d = doarFoaia(doc, idFoaie), lume = elementeFoaie(d, 0);
   const el = lume.find((e) => e.instanta === instanta && e.nod === nod);
@@ -38,12 +38,16 @@ export async function stratDinVectori(
   const f = el.forma;
   const contururi = (id: string): Contur[] => lume.filter((e) => e.instanta === id).filter(esteContur).map(conturElement);
   const profil = contururi(roluri.profil), cale = roluri.cale !== undefined ? contururi(roluri.cale) : [];
-  if (profil.length !== 1 || (cerere.fel === 'extrudare' && cale.length !== 1)) return { ok: false, fel: 'vectori' };
+  const s1 = roluri.sine ? contururi(roluri.sine[0]) : [], s2 = roluri.sine ? contururi(roluri.sine[1]) : [];
+  if (profil.length !== 1 || (cerere.fel === 'extrudare' && cale.length !== 1) || (cerere.fel === 'sine' && (s1.length !== 1 || s2.length !== 1))) {
+    return { ok: false, fel: 'vectori' };
+  }
   if (!cuStratNou(f, { dale: '', nume })) return { ok: false, fel: 'plin' };
   const G = spreGrila(el.matrice);
   if (!G) return { ok: false, fel: 'neuniform' };
   const s = Math.sqrt(Math.abs(el.matrice.a * el.matrice.d - el.matrice.b * el.matrice.c));
-  const vectori = (cerere.fel === 'extrudare' ? { ...cerere, profil: profil[0]!, cale: cale[0]! } : { ...cerere, profil: profil[0]! }) as Vectori;
+  const vectori = (cerere.fel === 'extrudare' ? { ...cerere, profil: profil[0]!, cale: cale[0]! }
+    : cerere.fel === 'sine' ? { ...cerere, profil: profil[0]!, sina1: s1[0]!, sina2: s2[0]! } : { ...cerere, profil: profil[0]! }) as Vectori;
   const r = await reliefInBazin({ tip: 'din-vectori', nx: f.nx, ny: f.ny, celula: f.celula, celulaFoaie: f.celula * s, spreGrila: G, vectori });
   if (!r.ok) return { ok: false, fel: r.cod === 'forma' ? 'forma' : 'eroare', motiv: r.detaliu ?? r.cod };
   if (r.tip !== 'din-imagine') return { ok: false, fel: 'eroare', motiv: r.tip };

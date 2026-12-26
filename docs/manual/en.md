@@ -1376,7 +1376,7 @@ thinner ones rise less. Unticked, you write the radius; the other profiles work 
 ones that are cut (with bold, italic, on a curve). The layer takes the text's name, and the radius used goes into its recipe. A
 text with a single-line (engraving) font has no region: it makes no relief, and the panel says why.
 
-**Relief from vectors:** a drawn profile (an open path) is carried along a path or spun. Select the relief, then, with Shift +
+**Relief from vectors:** a drawn profile (an open path) is carried along a path, stretched between two paths or spun. Select the relief, then, with Shift +
 click, the vectors, **the profile last**: the **Relief from vectors** section says what it took as the profile and as the path.
 The profile is read as you see it on the sheet: X is the width, from the left end to the right end; Y is the height, above its
 lowest point, in mm, 1:1 (a semicircle of radius 3 gives 3 mm). Each X has a single height: a vertical side is a step, and a
@@ -1393,6 +1393,11 @@ profile that turns back in X is refused, with the reason. **Kind:**
 - **Turn:** the turned shape, lying on the board, with its axis along the profile's base: the profile is the outline of the top
   half, so seen from above the shape is the profile and its mirror. A semicircle gives a sphere; a line with its ends brought
   down to the axis, a lying cylinder.
+- **Two rails:** the profile stretched between two open paths, the **rails**, selected before it: at each step along them (by
+  the length travelled, the same fraction on both), the profile spans from the first rail to the second. The direction they
+  were drawn in does not matter. **Profile height:** **Scaled with the width between the rails** (the shape keeps its
+  proportions: where the rails spread apart, it grows) or **Kept**. Two parallel rails with a semicircle give a lying cylinder;
+  two concentric arcs, a piece of a torus.
 
 On top of the profile: **Start height**, **Scale** and **Limit**, as for a layer from shape; **How it combines** is the layer's
 mode. **Make the layer** adds a new visible layer on top of the others, named after the kind (“Extrusion”, “Spin”, “Turn”), in one
