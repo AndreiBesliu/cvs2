@@ -211,6 +211,7 @@ for (const aranjament of ARANJAMENTE) {
     await tastaturaPePagina(page);
     // (c) Enter pe „Aspectul…” întoarce focusul pe buton; un clic pe rând îl lasă pe pagină.
     await buton.click();
+    await expect(paleta).toBeVisible();
     await page.keyboard.type('aspect');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('dialog-aspect')).toBeVisible();
@@ -219,6 +220,7 @@ for (const aranjament of ARANJAMENTE) {
     await expect(buton).toBeFocused();
     await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
     await buton.click();
+    await expect(paleta).toBeVisible();
     await page.keyboard.type('aspect');
     await paleta.locator('[role="option"][data-icona="vedere.aspect"]').click();
     await expect(page.getByTestId('dialog-aspect')).toBeVisible();
@@ -353,6 +355,7 @@ test('Enter pe „Importă”, selectorul închis fără fișier: alegerea nu tr
   const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
   const paleta = page.locator('.paleta[role="dialog"]');
   await buton.click();
+  await expect(paleta).toBeVisible();
   await page.keyboard.type('importa');
   await expect(paleta.locator('[role="option"][data-icona="import.svg"]')).toHaveAttribute('aria-selected', 'true');
   const alegere = page.waitForEvent('filechooser');
@@ -371,6 +374,8 @@ test('Enter pe un rând oprit care ar deschide o fereastră, apoi Escape: nimic 
   const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
   const paleta = page.locator('.paleta[role="dialog"]');
   await buton.click();
+  // Paleta vine leneș: o tastă dinaintea ei ar cădea pe pagină și ar alege ea însăși (otrava V03 trecea așa).
+  await expect(paleta).toBeVisible();
   await page.keyboard.type('exporta g');
   const rand = paleta.locator('[role="option"][data-icona="export.gcode"]');
   await expect(rand).toHaveAttribute('aria-selected', 'true');
@@ -398,6 +403,23 @@ test('paleta cu mausul, Enter pe „Grila”, apoi biblioteca deschisă din adre
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('fereastra-biblioteca')).toHaveCount(0);
   await tastaturaPePagina(page);
+});
+
+test('paleta deschisă cu mausul, Enter pe „Raportul foilor”: la Escape, focusul revine pe butonul paletei (28.1↑v-10)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  // Rândurile „Exportă…” deschid o fereastră (`data-fereastra`), deci Enter pe ele alege din tastatură.
+  await buton.click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('raport');
+  await expect(paleta.locator('[role="option"][aria-selected="true"]')).toHaveAttribute('data-icona', 'export.raport');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('dialog-raport')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-raport')).toHaveCount(0);
+  await expect(buton).toBeFocused();
 });
 
 test('Ctrl+K de pe buton, un clic pe „Grila”, apoi biblioteca din adresă: la Escape, focusul revine pe buton (28.1↑v-10)', async ({ page }) => {
