@@ -2269,13 +2269,16 @@ se ajunge, îl leagă de pe oricare alt inel tăiat în trecere: freza se ridic�
 cu avansul de plonjare, apoi merge drept la inelul scurt. Inelul scurt se leagă doar de pe inele din aceeași bucată a
 buzunarului: un canal mai îngust decât freza (cu mai mult de 0,0002 mm) desparte bucățile, iar unul lat exact cât ea, nu. Un
 inel lung de după un asemenea canal mai îngust primește coborârea lui, ca la începutul trecerii (cu plonjarea, o coborâre în
-plus). Un inel scurt la care nu se ajunge de pe niciun inel tăiat (o gaură izolată abia mai mare decât freza, un lob mic de după
+plus), afară de cazul în care se ajunge la el și pe alt drum, printr-un canal lat cât freza: atunci legătura poate trece și
+prin canalul mai îngust (cu cel mult 0,01 mm), intrând în pereții lui cel mult 0,005 mm, cât orice legătură. Un inel scurt la care nu se ajunge de pe niciun inel tăiat (o gaură izolată abia mai mare decât freza, un lob mic de după
 un canal mai îngust decât freza) oprește exportul, oricare ar fi unghiul: pe el, coborârea ar fi o plonjare. Motivul spune unde
 e (X și Y pe foaie, ca pe rigle) și ce se poate face: alege plonjarea sau o freză mai mică.
 
 Fiecare coboară întâi, cu avansul de plonjare, până la fundul trecerii de dinainte (acolo materialul e deja scos), apoi taie
 în pantă cu un avans ales așa încât freza să nu coboare mai repede decât la plonjare. Drumurile coborârii stau în buzunar:
-pe inel sau pe cercul elicei, în bucata lui.
+pe inel sau pe cercul elicei, în bucata lui. Pe fiecare trecere, rampa, zigzagul și elicea au aceeași lungime (cea pentru cea
+mai mare coborâre dintre treceri), deci fiecare trecere merge pe același drum, doar mai adânc: nicio mutare nu taie mai mult
+decât pasul. Deschiderea de sub umărul unei incrustații în trepte coboară întâi până la umăr.
 
 **Insulele.** Buzunarele de pe foaie cu aceeași adâncime sunt un singur buzunar, oricare ar fi piesa lor: o formă cu
 buzunar aflată în întregime în alta e o **insulă** (rămâne în picioare, iar freza o ocolește, cu peretele ei tăiat ca al

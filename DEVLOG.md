@@ -24511,6 +24511,27 @@ ADR-ul: cât de grav era gâtul pe `main`, „între rădăcini”. Manualul în
 corpusul CAM (818 programe), identice cu 3.Bt-7. Probele întâi (`buzunar.legareTrecere.test.ts`: 1 440 de programe, toate
 refuzate pe 80ad7d01f; oracolul; cutiile); otrăvurile K14–K17.
 
+## 2026-12-26 — Felia 3.Bt-9: trecerile buzunarului pe același drum în plan (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-9, de la sesiunea principală, pe `wip/audit-4-cam`, după `main` (cf559288b) adus: recenzia Opus pe 3.Bt-8
+a găsit o tăiere mai adâncă decât pasul, reprodusă prin exportul adevărat (incrustația în trepte pe o gaură de cheie cu canalul
+cât freza; deschiderea de sub umăr cu trecerile [6, 9] pornite de la față, legătura prin canal doar pe a doua trecere); reparația,
+la alegere, (a) adâncimea de pornire a deschiderii și / sau (b) legăturile hotărâte o dată, cu motivul în ADR 0153; invarianta pe
+orice treceri, și inegale; golul din oracole închis, cu martorul care cade pe 3.Bt-8; mărunțișul recenziei generale (§2 și
+manualul despre gâtul din aceeași rădăcină).
+
+**Started:** 26.12, 11:45.
+
+**Completed:** 26.12, 12:45. ADR 0153 (§4, „A opta recenzie”). Amândouă: rampa, zigzagul și elicea iau lungimea pentru cea mai mare
+coborâre dintre treceri (`lungimePe`), deci fiecare trecere are, mutare cu mutare, același drum în plan, iar o mutare a trecerii
+k trece pe unde a trecut aceeași mutare a trecerii k − 1 (invarianta pe orice treceri); deschiderea de sub umăr pornește de la d
+(`adancimeStart`, dat de `job.ts`), cu prima coborâre verticală până la umăr. Hotărârea legăturilor o dată ar fi cerut același
+punct al frezei pe fiecare trecere: exact ce dă drumul comun. Oracolul buzunarului judecă pasul și rapidele și pe deschiderea de
+sub umăr. Corpusul lui 3.Bt-5 (31 280) și corpusul CAM cu cazurile probelor (818), identice cu 3.Bt-8, afară de cele 38 de
+programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul adevărat, 4 608 programe, niciunul peste pas. Manualul
+în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
+otrăvurile L01–L15.
+
 ## 2026-12-24 — Felia 28.2↑-38: fila Unealta în docul din dreapta al Clasicului (Model: Claude Opus 5.5)
 
 **Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, acum” la „28.2↑-38 (în Clasic, fila Unealta: ancora și

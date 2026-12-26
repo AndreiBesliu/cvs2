@@ -170,10 +170,47 @@ o('K17', BZ, '  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(c
   '  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(cutieContur(c), cx) }))', 'b',
   'cutiile candidaților legării de sus socotite din nou la fiecare căutare (ca în 3.Bt-7)')
 
+# 3.Bt-9 (ADR 0153 §4, a opta recenzie): același drum în plan pe fiecare trecere, adâncimea de pornire a deschiderii de sub
+# umăr și oracolul buzunarului pe mutările ei.
+OB = 'test/oracles/buzunar.ts'
+o('L01', BZ, '    return pun(intrareRampa(b, dp, d, cob.unghi, p, lungimePe));', '    return pun(intrareRampa(b, dp, d, cob.unghi, p));', 't',
+  'rampa cu lungimea coborârii trecerii ei: pe trecerile inegale freza rămâne în locuri diferite, iar canalul cât freza se taie 6 mm dintr-odată')
+o('L02', BZ, 'pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p, lungimePe))', 'pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p))', 't',
+  'zigzagul cu rampele coborârii trecerii lui: pe trecerile inegale, alt număr de rampe, deci alt punct de ieșire (paritatea)')
+o('L03', BZ, "intrareElice(c, cob.raza, qp, dp, d, cob.unghi, p.sens === 'urcare', p, lungimePe)", "intrareElice(c, cob.raza, qp, dp, d, cob.unghi, p.sens === 'urcare', p)", 't',
+  'elicea cu lungimea coborârii trecerii ei: începe în alt unghi pe fiecare trecere inegală')
+o('L04', BZ, 'Math.max(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), 0)', 'Math.min(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), Infinity)', 't',
+  'lungimea pentru cea mai mică coborâre dintre treceri: pe cele mai adânci, rampa e a lor, deci drumul diferă')
+o('L05', BZ, '    const dp = kp === 0 ? start : (p.adancimi[kp - 1] ?? start);', '    const dp = kp === 0 ? 0 : (p.adancimi[kp - 1] ?? start);', 't',
+  'prima trecere pornește de la față, nu de la adâncimea de pornire: rampa deschiderii, de 6 mm pe lungimea pentru 3, de două ori mai abruptă decât unghiul')
+o('L06', BZ, '  if (d1 !== undefined && !(start >= 0 && start < d1)) {', '  if (false) {', 't',
+  'adâncimea de pornire nejudecată: de la 6 cu prima trecere la 6 (sau de la −1) programul se face')
+o('L07', BZ, '  if (d1 !== undefined && !(start >= 0 && start < d1)) {', '  if (d1 !== undefined && !(start >= 0 && start <= d1)) {', 't',
+  'pornirea chiar la prima trecere e primită: trecerea întâi n-ar coborî nimic')
+o('L08', CB, 'const coborareDrum = (dp: number, d: number, lungimePe?: number): number => Math.max(d - dp, lungimePe ?? 0);',
+  'const coborareDrum = (dp: number, d: number, lungimePe?: number): number => d - dp;', 't',
+  'coborârea ignoră lungimea dată: rampa, zigzagul și elicea iar altfel pe fiecare trecere inegală')
+o('L09', CB, '  const n = rampeZigzag(coborareDrum(dp, d, lungimePe), L, unghi);', '  const n = rampeZigzag(d - dp, L, unghi);', 't',
+  'zigzagul numără rampele din coborârea trecerii lui: 18 rampe pe 3 mm, 35 pe 6, altă paritate, alt punct de ieșire')
+o('L10', CB, '  const L = coborareDrum(dp, d, lungimePe) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);',
+  '  const L = (d - dp) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);', 't',
+  'rampa cu lungimea coborârii trecerii ei, în coborare.ts')
+o('L11', JB, 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);', 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri);', 't',
+  'deschiderea de sub umăr pornește de la față: rampa primei treceri, jumătate prin aer, altfel decât a doua (prima coborâre la Z0)')
+o('L12', OB, '  for (const l of aleDeschiderii.values()) for (const m of l) judecate.add(m.k);\n', '', 't',
+  'oracolul nu mai judecă mutările deschiderii: martorul de −15 trece')
+o('L13', OB, "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);", "  return /(^|, )deschiderea de sub umăr(,|$)/.test(s.descriere);", 't',
+  'eticheta deschiderii cerută cu diacritice: postul scrie „umar”, deci oracolul n-o mai vede')
+o('L14', OB, "      if (!m.rapida && e > op.pas + TOL.pas) raporteaza('trecere', id,", "      if (!m.rapida && e > 3 * op.pas + TOL.pas) raporteaza('trecere', id,", 't',
+  'pe deschidere, pragul pasului întreit: martorul (9 mm sub freză, cu pasul de 3) trece, iar canalul tăiat 6 mm dintr-odată la fel')
+o('L15', OB, "      if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id,", "      if (false) raporteaza('rapida', id,", 't',
+  'pe deschidere, rapidele prin material nu se mai judecă')
+
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],
     'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts', 'test/unit/buzunar.legare.test.ts',
           'test/unit/buzunar.legareTrecere.test.ts', 'test/unit/buzunar.numaratori.test.ts'],
+    't': ['test/unit/buzunar.treceri.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
     'i': ['test/unit/incrustatieDreapta.refuzuri.test.ts', 'test/unit/incrustatieDreapta.dop.test.ts', 'test/unit/incrustatieDreapta.potrivire.test.ts'],
 }
 E2E = ['test/e2e/export.incrucisari.spec.ts']

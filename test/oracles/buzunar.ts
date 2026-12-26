@@ -26,7 +26,9 @@
  *     Înaintea unei mutări a buzunarului, materialul de sub discul frezei e cel mult `pas` deasupra vârfului (nicio trecere
  *     mai adâncă decât pasul, ADR 0069 §4); o rapidă (G0) nu atinge material; nimic sub adâncimea bucății. Câmpul se taie
  *     cu discul lărgit cu jumătate de eșantion, cu eșantioanele la cel mult 0,02 mm în z, deci nu stă deasupra tăierii
- *     exacte cu mai mult de 0,01 mm, sub `TOL.pas`: o alarmă e reală.
+ *     exacte cu mai mult de 0,01 mm, sub `TOL.pas`: o alarmă e reală. Pasul și rapidele se judecă și pe mutările deschiderii
+ *     de sub umăr a incrustației drepte în trepte (eticheta „…, deschiderea de sub umăr, …”, ADR 0175 §3), cu pasul operației
+ *     bucății cu aceeași etichetă; pereții și acoperirea ei nu (alt contur decât desenul; felia 3.Bt-9).
  *  2. PERETELE: pe orice mutare sub fața de sus, centrul frezei stă în bucată (par-impar, deci în afara insulelor) și la
  *     cel puțin R − `TOL.perete` de margine. Garanția e exactă, nu eșantionată: δ e 1-Lipschitz pe drum, deci o bucată
  *     de drum de lungime L cu capetele fa, fb nu coboară sub (fa + fb − L) / 2; bisecția se oprește la 1e-4 mm.
@@ -670,6 +672,11 @@ function mutareDin(m: MutareOracol, k: number, fisier: number, rapida: boolean, 
   };
 }
 
+/** Eticheta deschiderii de sub umăr a incrustației drepte în trepte (ADR 0175 §3), cu sau fără diacritice. */
+function deschidereSubUmar(s: Sectiune): boolean {
+  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);
+}
+
 /** Felul tăieturii din eticheta postului: buzunarul (freza operației), restul cu o freză, sau altă operație. */
 function felSectiune(s: Sectiune): { readonly fel: 'buzunar' } | { readonly fel: 'rest'; readonly numar: number } | { readonly fel: 'alta' } {
   const r = /^buzunar, restul cu T(\d+)\b/.exec(s.descriere);
@@ -910,10 +917,20 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
 
   // Fiecare mutare sub fața de sus are o tăietură și o sculă cunoscută; mutările buzunarelor merg la bucata lor.
   const aleBucatii = new Map<string, Mutare[]>(bucati.map((b) => [b.id, []]));
+  // Deschiderea de sub umăr a incrustației drepte în trepte (ADR 0175 §3; felia 3.Bt-9): alt contur decât desenul, tăiat de la
+  // d la D, deci pereții și acoperirea nu sunt ai bucății; pasul pe trecere și rapidele, da, cu pasul operației bucății cu
+  // aceeași etichetă (altfel nimic nu judecă „niciodată mai adânc decât pasul” pe mutările ei).
+  const aleDeschiderii = new Map<string, Mutare[]>();
   for (const m of mutari) {
     const sub = subFata(m, TOL.rotunjire);
     if (sub && !m.sectiune) raporteaza('program', '-', `linia ${m.linie} (fișierul ${m.fisier + 1}): mutare sub fața de sus în afara oricărei tăieturi`);
     if (sub && (m.scula === null || !profile.has(m.scula))) raporteaza('program', '-', `linia ${m.linie}: mutare sub fața de sus cu o sculă necunoscută (${String(m.scula)})`);
+    if (m.sectiune && aleBucatii.has(m.sectiune.id) && deschidereSubUmar(m.sectiune)) {
+      const l = aleDeschiderii.get(m.sectiune.id) ?? [];
+      l.push(m);
+      aleDeschiderii.set(m.sectiune.id, l);
+      continue;
+    }
     if (!m.sectiune || felSectiune(m.sectiune).fel === 'alta') continue;
     const l = aleBucatii.get(m.sectiune.id);
     if (!l) {
@@ -941,7 +958,17 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   })();
   const judecate = new Set<number>();
   for (const l of aleBucatii.values()) for (const m of l) judecate.add(m.k);
+  for (const l of aleDeschiderii.values()) for (const m of l) judecate.add(m.k);
   const material = treceCampul(mutari, profile, camp, judecate);
+  for (const [id, l] of aleDeschiderii) {
+    const op = bucati.find((b) => b.id === id)!.op;
+    for (const m of l) {
+      const e = material.get(m.k) ?? -Infinity;
+      const unde = `linia ${m.linie}${m.fisier > 0 ? ` (fișierul ${m.fisier + 1})` : ''}, deschiderea de sub umăr`;
+      if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id, `${unde}: rapida (G0) atinge ${rot3(e)} mm de material`);
+      if (!m.rapida && e > op.pas + TOL.pas) raporteaza('trecere', id, `${unde}: taie ${rot3(e)} mm de material dintr-o dată, peste pasul de ${op.pas} mm`);
+    }
+  }
 
   for (const b of bucati) {
     masuri.push(judecaBucata(b, aleBucatii.get(b.id) ?? [], material, x.celulaAcoperire ?? 0.1, raporteaza));
