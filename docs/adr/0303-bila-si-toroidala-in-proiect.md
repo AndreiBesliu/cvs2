@@ -1,6 +1,6 @@
 # ADR 0303: Bila și toroidala în proiect: documentul v31, simularea, oracolul și CAM-ul
 
-**Starea:** propus pe 26.11.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.A-freze-e`), la cuvântul owner-ului
+**Starea:** acceptat pe 27.11.2026 de owner (mai jos); propus pe 26.11.2026, în sesiunea cloud a liniei frezelor (ramura `wip/16.A-freze-e`), la cuvântul owner-ului
 transmis de sesiunea principală: „Zi-le ca pot continua cu ce urmeaza la fiecare” (16.A↑d cere placa 4 tăiată, deci urmează
 16.A↑e). Întrebările de la capăt merg la owner grupat; linia merge mai departe cu recomandările. **Acceptat** pe 27.11, cu
 recomandările (1a, 2a, 3a, 4a, 5a), la cuvântul owner-ului transmis de sesiunea principală: „zi-le sesiunilor sa continue cu
