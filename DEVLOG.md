@@ -24591,3 +24591,16 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
+
+## 2026-12-26 — Felia 28.9↑g: „Toate foile” și ordinea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: reparațiile din al doilea audit al ferestrei „Exportă” (26.12), la „Da, toate 8
+(Recommended)” și „Da, cu recomandările (Recommended)” ale owner-ului; pe linia exportului, `wip/28.9g-ordine`, feliile 1, 2 și
+4 (în paralel, alt agent face 3 și 5–8 pe `wip/28.9h-texte`). Felia 1: R1 (ordinea „A mea” trece în „Toate foile” și înapoi),
+R2 (bifa legată de riscurile văzute), M1 (numele foii pe „Deschide în Mașina”, pe „Trimite la mașină” și pe program, cu
+răspunsul 2a).
+
+**Started:** 26.12, 13:15 UTC.
+
+**Completed:** 26.12. R1, R2 și M1 (ADR 0291, „Implementarea 28.9↑g”; ADR 0133, precizarea din 26.12). Probele întâi, roșii pe
+`92672917d`. Otrăvurile: `test/otravuri/28.9g.py`, plus cinci ancore vechi mutate. Pornirea neschimbată.

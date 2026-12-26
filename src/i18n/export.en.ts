@@ -519,6 +519,7 @@ export const enExport = {
   'export.exporta': 'Export',
   'export.gata': { one: 'Downloaded: {n} line, SHA-256 {sha}', other: 'Downloaded: {n} lines, SHA-256 {sha}' },
   'export.in-masina': 'Open in Machine',
+  'export.in-masina.foaie': 'Open in Machine: {foaie}',
   'export.in-masina.titlu': 'Loads the program into the Machine window without starting it',
   'export.fisa-lucru': 'Print the job sheet',
   'export.fisa-lucru.titlu': 'A page to keep by the machine: the bits in mounting order, the operations in cutting order, with their times, the origin and Z0, the file and the sheet drawing',
@@ -552,6 +553,7 @@ export const enExport = {
   'export.fisa-lucru.desen': 'Sheet drawing',
   'export.fisa-lucru.verifica': 'Before you start: the mounted bit is the one in the table, XY0 and Z0 are set as above, the file in the machine has the same fingerprint.',
   'export.trimite': 'Send to machine',
+  'export.trimite.foaie': 'Send to machine: {foaie}',
   'export.gata.fisier': { one: 'Downloaded {nume}: {n} line, SHA-256 {sha}', other: 'Downloaded {nume}: {n} lines, SHA-256 {sha}' },
   'export.gata.dop': {
     one: 'The plug, downloaded: {nume}, on a {latime} × {inaltime} mm blank, at least {grosime} mm thick (XY0 at the chosen corner, Z0 on its face); {n} line, SHA-256 {sha}',

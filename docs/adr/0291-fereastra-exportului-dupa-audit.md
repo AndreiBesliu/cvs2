@@ -695,3 +695,40 @@ reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (
 - **Otrăvurile:** `28.9f-5.py`; ancorele din `28.9f-4.py` (U01, U02, E03) și `28.9f-3.py` (U05, U06), mutate pe regula nouă și
   rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑g (26.12): „Toate foile” și ordinea
+
+Felia 1 din al doilea audit al ferestrei (26.12, constatările R1, R2 și M1), pornită la „Da, toate 8 (Recommended)” al
+owner-ului, cu răspunsul lui 2a („doar numele foii pe buton și pe program; alegerea foii vine cu etapa 13”), adusă de sesiunea
+principală. **Mișcă mașina:** ordinea și riscul ajung în program.
+
+- **R1, ordinea „A mea” trece în „Toate foile” și înapoi** (`cuOrdineaFoii`, `intrareToate`, `iesireToate` în
+  `src/ui/ordineExport.ts`; `alegeToate` în fereastră). Până acum „Toate foile” pornea din rangurile documentului, deci o
+  ordine aleasă pe foaia activă, nescrisă încă, se pierdea fără niciun cuvânt, iar arhiva tăia foaia în ordinea automată. Acum,
+  la intrare, ordinea pornește din cea arătată ultima oară acolo (altfel din ranguri), cu rândurile foii active în ordinea ei:
+  în fiecare foaie, rândurile foii active își iau între ele locurile pe care le ocupau, restul nu se mișcă, iar o foaie nu se
+  amestecă cu alta. Rândurile unei piese puse întâi pe o foaie de dinainte (comune) stau acolo și se mută doar între ele, ca
+  rangurile, care sunt ale piesei. La ieșire, ce s-a mutat în „Toate foile” se vede și pe foaia activă (Automată de acolo dă
+  Automată); fără nicio schimbare acolo, ordinea foii active rămâne a ei (dus-întors, aceeași, și cu piese comune). Cu totul
+  automat, ordinea rămâne null: la Exportă nu se scrie niciun rang, ca înainte. „Toate foile” e o singură ordine (A mea sau
+  Automată pentru toate foile), deci o foaie activă pe Automată intră acolo în ordinea ei automată, iar Exportă scrie atunci
+  rangurile tuturor foilor, ca înainte.
+- **R2, bifa „Taie în ordinea mea” e a riscurilor văzute** (`cheieRiscuri`, `riscOprit`): ține lista riscurilor, cu ordinea în
+  care stau, ca bifele turației, plăcuțelor și ieșirii din foaie. Un risc apărut după ea (o latură trecută pe exterior) o
+  scoate, iar Exportă și „Ocolește” cer iar omul; o schimbare care nu atinge riscurile (adâncimea) o lasă. Se șterge, ca
+  înainte, și la orice mutare (ADR 0133, precizarea din 26.12).
+- **M1, numele foii** (`export.in-masina.foaie`, `export.trimite.foaie`): cu mai multe foi, „Deschide în Mașina” și „Trimite
+  la mașină” spun foaia activă („Deschide în Mașina: Foaia 2”); cu „Toate foile”, programul ei pentru Mașina are numele ei din
+  arhivă (`cncvs2-stanga-jos-foaia-2.nc`, fără `-x<N>`: e foaia de pe masă), deci și panoul Mașina o spune. Octeții, aceiași;
+  antetul nu se schimbă (programul fiecărei foi rămâne cel exportat singur). Alegerea foii (sau coada foilor) vine cu etapa 13
+  (ADR 0210 §5).
+- **Proba** (scrisă întâi, văzută căzând pe `92672917d`): `test/unit/ordineExport.foi.test.ts` (partea pură, pe hârtie, cu
+  piesele comune și dus-întorsul), `test/unit/export.foi.test.ts` (numele programului pentru Mașina) și
+  `test/e2e/export.ordine.foi.spec.ts`: ordinea mea în arhivă, citită din programul descărcat (rapidele foii 1, apoi poarta pe
+  regiunea documentului, cu rangurile scrise), înapoi pe „Foaia activă”; mutarea făcută în „Toate foile”; ordinea altei foi,
+  păstrată după un drum pe foaia activă; bifa după un risc nou și după o adâncime; numele foii pe ambele butoane și în Mașina,
+  cu amprenta programului din arhivă.
+- **Otrăvurile:** `28.9g.py`; ancorele din `5.9.py` (E06, E07), `11.4c.py` (E09), `11.5.py` (K17) și `28.8n.py` (U09), mutate
+  pe codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (codul stă în fereastra
+  exportului, adusă la cerere).

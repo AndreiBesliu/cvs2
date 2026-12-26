@@ -15,7 +15,7 @@ import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
-import { legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
+import { iesireToate, intrareToate, legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
 import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
@@ -655,14 +655,21 @@ export function DialogExport(
   const dinRanguriToate = (d: ToateFoileExport): string[] | null => ordineDinRanguriPeFoi(d.foi.map((f) => f.chei), ranguriIn([...d.operatii, ...d.finisari]),
     new Set(d.finisari.map((f) => f.cheie)));
   const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(dinRanguri);
-  // Cu „Toate foile”: `undefined` cât omul n-a schimbat-o (se ia din ranguri, ca la deschidere).
+  // Cu „Toate foile”: `undefined` cât fereastra n-a intrat acolo (se ia din ranguri, ca la deschidere). La intrare, pornește din
+  // ordinea foii active (felia 28.9↑g, R1): ce a mutat omul pe ea trece și în arhivă, nu se pierde fără niciun cuvânt.
   const [ordineToate, setOrdineToate] = useState<string[] | null | undefined>(undefined);
+  /** Ordinea „Toate foile” de la ultima intrare: neschimbată la ieșire, ordinea foii active rămâne a ei (dus-întors, aceeași). */
+  const intrareInToate = useRef<string[] | null | undefined>(undefined);
   const ordineMea = dateToate ? (ordineToate === undefined ? dinRanguriToate(dateToate) : ordineToate) : ordineFoaie;
   const setOrdineMea = (o: string[] | null): void => { if (dateToate) setOrdineToate(o); else setOrdineFoaie(o); };
   // Foaia fiecărui rând (indicele ei în „Toate foile”); goală cu foaia activă.
-  const foaieDe = new Map((dateToate?.foi ?? []).flatMap((f, k) => f.chei.map((c) => [c, k] as const)));
-  // Bifa ordinii riscante: se șterge la orice mutare (ordinea nouă e alta decât cea văzută).
-  const [riscAcceptat, setRiscAcceptat] = useState(false);
+  const foaieDeIn = (d: ToateFoileExport | null): Map<string, number> => new Map((d?.foi ?? []).flatMap((f, k) => f.chei.map((c) => [c, k] as const)));
+  const foaieDe = foaieDeIn(dateToate);
+  /**
+   * Bifa ordinii riscante (felia 28.9↑g, R2): ține lista riscurilor văzute, cu ordinea lor (cheia lor), ca bifele turației,
+   * plăcuțelor și ieșirii: un risc apărut după ea (o latură schimbată) cere iar omul. Se șterge și la orice mutare (ADR 0133).
+   */
+  const [riscuriVazute, setRiscuriVazute] = useState<string | null>(null);
   // Lista turațiilor mici bifată (felia 28.9↑f): o turație nouă sau alt prag cere o bifă nouă.
   const [turatiiVazute, setTuratiiVazute] = useState<string | null>(null);
   // Rândul tras cu mânerul, cât ține tragerea.
@@ -705,7 +712,8 @@ export function DialogExport(
     setOcolireCeruta(null);
     setOrdineFoaie(dinRanguri());
     setOrdineToate(undefined);
-    setRiscAcceptat(false);
+    intrareInToate.current = undefined;
+    setRiscuriVazute(null);
   }
   const bifat = cere !== undefined && confirmata === cere;
   /**
@@ -737,10 +745,20 @@ export function DialogExport(
     // Rezultatul de până acum e al celeilalte alegeri.
     schimbat();
     setToate(da);
-    if (!da || !toateFoile) return;
+    if (!da) {
+      // Înapoi pe foaia activă (R1): ce s-a mutat în „Toate foile” se vede și aici; fără nicio schimbare acolo, ordinea ei rămâne.
+      if (ordineToate !== undefined && ordineToate !== intrareInToate.current) setOrdineFoaie(iesireToate(ordineToate, automataFoii));
+      return;
+    }
+    if (!toateFoile) return;
     const date = toateFoile(), alte = date.operatii;
     setParam((v) => ({ ...dinDocument(alte.filter((o) => !(o.cheie in v))), ...v }));
     setParamRelief((v) => ({ ...dinFinisari(date.finisari.filter((f) => !(f.cheie in v))), ...v }));
+    // Ordinea „Toate foile” (R1): cea arătată ultima oară acolo (altfel din ranguri), cu foaia activă în ordinea ei de acum.
+    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.chei),
+      ordineFoaie, automataFoii, foaieDeIn(date));
+    intrareInToate.current = intrare;
+    setOrdineToate(intrare);
   };
   const [placuteVazute, setPlacuteVazute] = useState<object | null>(null);
   const placuteOprite = pl?.confirmare === true && placuteVazute !== pl;
@@ -1411,6 +1429,9 @@ export function DialogExport(
   const riscuriOrdine = ordineMea === null ? [] : grupe.flatMap((g, k) => riscuri(g, randuriOrdine).map((r) => ({
     ...r, ...(dateToate ? { foaie: dateToate.foi[k]?.nume ?? '' } : {}),
   })));
+  // Riscurile văzute, cu ordinea în care stau (R2): bifa e a lor; alte riscuri (sau altă ordine) o cer din nou.
+  const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;
+  const riscOprit = cheieRiscuri !== null && riscuriVazute !== cheieRiscuri;
   /**
    * Ordinea omului cu rândul de pe locul `de` mutat pe `la`; rezultatul vechi și bifa riscului nu mai sunt ale ei. Cu „Toate
    * foile”, doar în foaia rândului: un program nu-și taie rândurile altei foi.
@@ -1420,14 +1441,14 @@ export function DialogExport(
     const a = ordineMea[de], b = ordineMea[la];
     if (dateToate && (a === undefined || b === undefined || foaieDe.get(a) !== foaieDe.get(b))) return;
     schimbat();
-    setRiscAcceptat(false);
+    setRiscuriVazute(null);
     setOrdineMea(muta(ordineMea, de, la));
   };
   /** Comută ordinea: cea automată (null) sau a omului, pornită din cea automată. */
   const alegeOrdine = (aMea: boolean): void => {
     if (aMea === (ordineMea !== null)) return;
     schimbat();
-    setRiscAcceptat(false);
+    setRiscuriVazute(null);
     setOrdineMea(aMea ? [...automata] : null);
   };
   /**
@@ -2447,7 +2468,10 @@ export function DialogExport(
                   {stare?.ok && (onDeschideInMasina || stare.rezumat.ok) && (
                     <div className="butoane">
                       {onDeschideInMasina && (
-                        <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>{t('export.in-masina')}</button>
+                        <button type="button" data-buton="in-masina" title={t('export.in-masina.titlu')} onClick={onDeschideInMasina}>
+                          {/* Cu mai multe foi (felia 28.9↑g, M1), și cu „Toate foile”, Mașina primește programul foii active: butonul o spune. */}
+                          {foaie === undefined ? t('export.in-masina') : t('export.in-masina.foaie', { foaie })}
+                        </button>
                       )}
                       {/* Fișa de lucru (ADR 0293): din rezumatul jobului, deci doar cu timpul socotit. */}
                       {stare.rezumat.ok && (
@@ -2557,9 +2581,9 @@ export function DialogExport(
             {ocolibile && (
               <div className="butoane">
                 <button type="button" data-buton="ocoleste" title={t('export.coliziune.ocoleste.titlu')}
-                  disabled={!valid || (cere !== undefined && !bifat) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}
+                  disabled={!valid || (cere !== undefined && !bifat) || riscOprit || placuteOprite || turatieOprita}
                   onClick={() => {
-                    if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita) return;
+                    if (!valid || riscOprit || placuteOprite || turatieOprita) return;
                     setOcolireCeruta(coliziuni);
                     onExporta(cerereFereastra({ ocolire: coliziuni }));
                   }}>
@@ -2602,7 +2626,7 @@ export function DialogExport(
               ))(t(r.fel === 'exterior' ? 'export.ordine.risc.exterior' : 'export.ordine.risc.despartire', { a: r.a, b: r.b })))}
             </div>
             <label>
-              <input type="checkbox" checked={riscAcceptat} data-camp="confirma-ordine" onChange={(e) => { setRiscAcceptat(e.target.checked); }} />
+              <input type="checkbox" checked={!riscOprit} data-camp="confirma-ordine" onChange={(e) => { setRiscuriVazute(e.target.checked ? cheieRiscuri : null); }} />
               {t('export.ordine.confirma')}
             </label>
           </div>
@@ -2611,17 +2635,17 @@ export function DialogExport(
             <p role="status" className="nota" data-nota="unde-tine-puse">{t('export.urechi.undeTine.puse', { n: undeTinePuse })}</p>
           )}
         <div className="butoane">
-          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}
+          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || riscOprit || placuteOprite || turatieOprita}
             data-buton="exporta" data-trimite={trimiteAcum || undefined} title={valid ? undefined : motivInvalid}
             onClick={() => {
-              if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita) return;
+              if (!valid || riscOprit || placuteOprite || turatieOprita) return;
               onExporta(cerereFereastra({
                 ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
                 // După ocolire (ADR 0395), atingerile 2D rămase se confirmă cu ocolirea tot cerută, pe aceeași listă.
                 ...(ocolita && ocolireCeruta ? { ocolire: ocolireCeruta } : {}),
               }));
             }}>
-            {t(trimiteAcum ? 'export.trimite' : 'export.exporta')}
+            {trimiteAcum ? (foaie === undefined ? t('export.trimite') : t('export.trimite.foaie', { foaie })) : t('export.exporta')}
           </button>
           <button type="button" onClick={onInchide}>{t('export.inchide')}</button>
           {onRaport && <button type="button" data-buton="raport" onClick={() => { onRaport({ origine, z0 }); }}>{t('export.raport.deschide')}</button>}

@@ -2926,14 +2926,16 @@ carved as a single region: in the list, the operations after the first show **wi
 place N. Pockets are
 not merged: each one is cut at its own place. If in your order the outside of a piece comes before another operation of the
 same piece or of a shape inside it (a circle drawn in a rectangle), or a sheet separation before another operation, the piece
-may come loose before it is done: the window names the operations, and **Export** asks for the **Cut in my order** tick (any move
-clears it).
+may come loose before it is done: the window names the operations, and **Export** asks for the **Cut in my order** tick. The
+tick belongs to the risks you have seen: any move clears it, and so does a new risk (say, a side switched to outside after you
+ticked); a change that doesn't touch the risks (the depth) leaves it.
 
 The **Export** button downloads the file and shows how many lines it has and its SHA-256 fingerprint (with it you check that
 exactly this file reaches the machine). If the cutter would leave the sheet, the window says by how much and where, and the
 export asks you to confirm that nothing is in the way there (clamps, screws); the confirmation is written in the program's
 header. After an export this app's sender sends (the GRBL family), **Open in Machine** closes the window and loads the program
-in [the Machine](#masina), without starting it.
+in [the Machine](#masina), without starting it. With several sheets, the button names the sheet whose program it loads (“Open
+in Machine: Sheet 2”), and so does **Send to machine** (“Send to machine: Sheet 2”).
 
 **The shank, collet or spindle that would touch the wood.** A bit that has its stick-out in the project (how far it sticks
 out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
@@ -3011,10 +3013,13 @@ cards show the operations of each sheet, under its name, and you can change them
 placed on several sheets (a linked copy, the plates from CSV) has the same operations on all of them, so its rows stand once,
 on the first sheet it is placed on; the other sheets say “Also N operations of the pieces on Sheet 1”. The order numbers
 start at 1 on each sheet, and in **Mine** a row moves only within its sheet (each sheet is a program of its own); a mistake on
-another sheet stops only **All sheets**. With **The active sheet**, the window shows, as before, only the active sheet. After
+another sheet stops only **All sheets**. The **Mine** order of the active sheet carries over to **All sheets** and back: what
+you moved on it is cut that way in the archive too. With **The active sheet**, the window shows, as before, only the active
+sheet. After
 the export, the window shows the sheets, the files and the time of each, then the time of all, and under the time the summary
 of each sheet (the active sheet's, open); the simulation is of the active sheet. A sheet the cutter leaves (other than the active one, whose confirmation you give here)
-is exported alone, with its own confirmation. **Open in Machine** loads the active sheet's program. The plates the text comes
+is exported alone, with its own confirmation. **Open in Machine** (and **Send to machine**) loads the active sheet's program,
+with its name from the archive (`cncvs2-stanga-jos-foaia-2.nc`): the button and the Machine name the sheet. The plates the text comes
 out of are, here, those of all sheets: if you chose the confirmation in **From CSV…**, **Export** waits for the tick.
 
 The **job summary** shows the estimated time, per operation and per tool. For your machine's times, paste the controller's

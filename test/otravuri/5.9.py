@@ -76,11 +76,13 @@ o('E03', EC, '        const { rang: _rang, ...faraRang } = operatieDinDialog(o, 
 o('E04', EC, 'automata: [...new Set(ordinePasi(faraRanguri(doc), 0).map(cheiePas))],', 'automata: [],', 'e2e',
   'ordinea automată arătată e cea a listei, nu a lucrării')
 o('E05', EC, '      ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),\n      ', '', 'e2e', 'cuprinderea nu ajunge în fereastră')
-o('E06', DE, '    setRiscAcceptat(false);\n    setOrdineMea(muta(ordineMea, de, la));', '    setOrdineMea(muta(ordineMea, de, la));', 'e2e',
+# 28.9↑g (26.12): mutată pe codul de azi (bifa ține riscurile văzute, `setRiscuriVazute`).
+o('E06', DE, '    setRiscuriVazute(null);\n    setOrdineMea(muta(ordineMea, de, la));', '    setOrdineMea(muta(ordineMea, de, la));', 'e2e',
   'mutarea nu șterge bifa riscului')
 # 3.Bs (23.12): mutată pe codul de azi (9d9b67733 și următoarele: plăcuțele, coliziunile și turația s-au adăugat în condiția
 # butonului, iar `data-buton` a trecut pe rândul următor); tot doar condiția `disabled`, garda din clic rămâne.
-o('E07', DE, ' || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}\n            data-buton="exporta"',
+# 28.9↑g (26.12): mutată pe codul de azi (condiția bifei e `riscOprit`).
+o('E07', DE, ' || riscOprit || placuteOprite || turatieOprita}\n            data-buton="exporta"',
   ' || placuteOprite || turatieOprita}\n            data-buton="exporta"', 'e2e', 'Exportă nu cere bifa riscului')
 o('E08', DE, "latura: profil ? p.latura : 'interior'", 'latura: p.latura', 'e2e', 'V-carve-ul pe un rând de exterior rămâne exterior')
 o('E09', DE, 'mutaRand(ordine.indexOf(tras), loc); setTras(null);', 'setTras(null);', 'e2e', 'lăsarea rândului tras nu mută nimic')

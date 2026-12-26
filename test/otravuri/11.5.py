@@ -82,7 +82,8 @@ o('K14', EC, 'const d = doarFoaia(doc, f.id), nume', 'const d = doc, nume', 'foi
 o('K15', EC, 'if (p.toateFoile && toate) return', 'if (toate) return', 'foi', 'documentul întreg dat = „Toate foile”, fără alegere')
 o('K16', EC, "const contract = CONTRACTE[p.post ?? 'grbl-11'];", "const contract = CONTRACTE['grbl-11'];", 'foi', 'contractul postului ales ignorat')
 # 3.Bs (23.12): mutată pe codul de azi (bb82eea23: fișierele Mașinii poartă numele ales, `cuBaza`).
-o('K17', EC, '...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(f.nume, p.origine, p.numeFisier) })) } : {})', '...({})', 'foi',
+# 28.9↑g (26.12): mutată pe codul de azi (programul pentru Mașina are numele foii din arhivă, M1).
+o('K17', EC, '...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) })) } : {})', '...({})', 'foi',
   'Mașina nu primește programul foii active')
 # Interfața (e2e).
 o('E01', DE, '{(foi ?? 0) > 1 && (', '{(foi ?? 0) > 0 && (', 'e2e', 'alegerea și cu o singură foaie')

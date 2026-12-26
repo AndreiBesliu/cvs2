@@ -131,3 +131,49 @@ export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, 
   });
   return rez;
 }
+
+/**
+ * Ordinea „Toate foile” cu rândurile foii active în ordinea ei (felia 28.9↑g, constatarea R1 a auditului din 26.12): în fiecare
+ * foaie (`foaieDe`), rândurile din `foaie` își iau între ele locurile pe care le ocupau în `toate`, în ordinea din `foaie`; restul
+ * rândurilor nu se mișcă, iar o foaie nu se amestecă cu alta. Un rând al lui `foaie` care nu e în `toate` nu intră. Rândurile unei
+ * piese puse întâi pe o foaie de dinainte (comune) stau acolo și se mută doar între ele, ca rangurile, care sunt ale piesei.
+ */
+export function cuOrdineaFoii(toate: readonly string[], foaie: readonly string[], foaieDe: ReadonlyMap<string, number>): string[] {
+  const loc = new Map(foaie.map((c, i) => [c, i] as const));
+  const rez = [...toate];
+  // Locurile rândurilor foii active, pe fiecare foaie a „Toate foile”.
+  const pe = new Map<number, number[]>();
+  toate.forEach((c, i) => {
+    if (!loc.has(c)) return;
+    const k = foaieDe.get(c) ?? -1;
+    const l = pe.get(k);
+    if (l) l.push(i);
+    else pe.set(k, [i]);
+  });
+  for (const locuri of pe.values()) {
+    const chei = locuri.map((i) => toate[i] as string).sort((a, b) => (loc.get(a) ?? 0) - (loc.get(b) ?? 0));
+    locuri.forEach((i, j) => { rez[i] = chei[j] as string; });
+  }
+  return rez;
+}
+
+/**
+ * Ordinea cu care fereastra intră în „Toate foile” (R1): pornită din `baza` (ultima arătată acolo, altfel cea din ranguri; null =
+ * automată, adică `automataToate`), cu rândurile foii active în ordinea ei (`foaie`; null = automată, `automataFoii`). Cu totul
+ * automat, rămâne null: la Exportă nu se scrie niciun rang, ca înainte.
+ */
+export function intrareToate(
+  baza: readonly string[] | null, automataToate: readonly string[], foaie: readonly string[] | null, automataFoii: readonly string[],
+  foaieDe: ReadonlyMap<string, number>,
+): string[] | null {
+  if (baza === null && foaie === null) return null;
+  return cuOrdineaFoii(baza ?? automataToate, foaie ?? automataFoii, foaieDe);
+}
+
+/**
+ * Ordinea foii active la ieșirea din „Toate foile” (R1): automată (null) dacă acolo era automată; altfel rândurile ei
+ * (`automataFoii`), cum stăteau acolo, iar cele lipsă la capăt (aceeași regulă ca `ordineAutomata`).
+ */
+export function iesireToate(toate: readonly string[] | null, automataFoii: readonly string[]): string[] | null {
+  return toate === null ? null : ordineAutomata(toate, automataFoii);
+}

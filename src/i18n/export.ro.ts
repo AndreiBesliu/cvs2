@@ -522,6 +522,8 @@ export const roExport = {
     other: 'Descărcat: {n} de linii, SHA-256 {sha}',
   },
   'export.in-masina': 'Deschide în Mașina',
+  // Cu mai multe foi (felia 28.9↑g, M1): foaia al cărei program îl primește Mașina, ca operatorul să nu pornească altă foaie.
+  'export.in-masina.foaie': 'Deschide în Mașina: {foaie}',
   'export.in-masina.titlu': 'Încarcă programul în fereastra Mașina, fără să-l pornească',
   'export.fisa-lucru': 'Tipărește fișa de lucru',
   'export.fisa-lucru.titlu': 'O pagină de lipit lângă mașină: frezele în ordinea montării, operațiile în ordinea tăierii, cu timpii, originea și Z0, fișierul și desenul foii',
@@ -555,6 +557,7 @@ export const roExport = {
   'export.fisa-lucru.desen': 'Desenul foii',
   'export.fisa-lucru.verifica': 'Înainte de pornire: freza montată e cea din tabel, XY0 și Z0 sunt puse ca mai sus, fișierul din mașină are aceeași amprentă.',
   'export.trimite': 'Trimite la mașină',
+  'export.trimite.foaie': 'Trimite la mașină: {foaie}',
   'export.gata.fisier': {
     one: 'Descărcat {nume}: {n} linie, SHA-256 {sha}',
     few: 'Descărcat {nume}: {n} linii, SHA-256 {sha}',

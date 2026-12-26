@@ -178,8 +178,10 @@ test('„Toate foile”: fiecare program din arhivă e, octet cu octet, cel expo
   assert.deepEqual(foi.foi.map((f) => f.activa === true), [false, true]);
   const [s1, s2] = foi.foi.map((f) => f.secunde ?? Number.NaN);
   assert.ok(Math.abs((foi.secunde ?? 0) - (2 * s1! + s2!)) < 1e-9);
-  // Panoul mașinii primește foaia activă (a doua), ca un export doar din ea; aceeași arhivă la al doilea export.
+  // Panoul mașinii primește foaia activă (a doua), ca un export doar din ea; aceeași arhivă la al doilea export. Numele ei e cel
+  // din arhivă (felia 28.9↑g, M1), ca operatorul să știe ce foaie a încărcat.
   assert.ok(r.masina && Buffer.from(r.masina[0]!.octeti).equals(Buffer.from(await singura('f2'))));
+  assert.deepEqual(r.masina.map((x) => x.nume), ['cncvs2-stanga-jos-foaia-2.nc']);
   const iar = await calculeazaExport(doarFoaia(d, 'f2'), { ...p, toateFoile: true }, undefined, d);
   assert.ok(iar.ok && Buffer.from(iar.fisiere[0]!.octeti).equals(Buffer.from(zip.octeti)), 'aceiași octeți');
 });
@@ -265,7 +267,8 @@ test('numele ales (ADR 0291 §5): baza lui în arhivă, în numele din ea și î
   assert.ok(citit.ok);
   assert.deepEqual(citit.intrari.map((x) => x.nume), ['Raft-foaia-1-x2.nc', 'Raft-foaia-2.nc']);
   assert.deepEqual(r.foi?.foi.map((f) => f.fisiere), [['Raft-foaia-1-x2.nc'], ['Raft-foaia-2.nc']]);
-  assert.deepEqual(r.masina?.map((x) => x.nume), ['Raft.nc']);
+  // Programul pentru Mașina are numele foii active din arhivă (felia 28.9↑g, M1), cu baza aleasă.
+  assert.deepEqual(r.masina?.map((x) => x.nume), ['Raft-foaia-2.nc']);
   const aziZip = await citesteZip(azi.fisiere[0]!.octeti, LIMITE);
   assert.ok(aziZip.ok);
   citit.intrari.forEach((x, i) => { assert.ok(Buffer.from(x.octeti).equals(Buffer.from(aziZip.intrari[i]!.octeti)), x.nume); });

@@ -2810,13 +2810,16 @@ V-carve-urile aceleiași piese, cu aceleași valori (freza, adâncimea, pasul, s
 regiune: în listă, operația de după prima arată **cu N**, adică se sapă odată cu locul N. Buzunarele nu se unesc: fiecare se taie la
 locul lui. Dacă în ordinea ta exteriorul unei piese vine înaintea altei operații a ei sau a unei forme din interiorul ei (un
 cerc desenat în dreptunghi), sau o despărțire a foii înaintea altei operații, piesa se poate desprinde înainte să fie gata:
-fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea** (orice mutare o șterge).
+fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea**. Bifa e a riscurilor pe care le-ai văzut:
+orice mutare o șterge, la fel un risc nou (de pildă o latură trecută pe exterior după ce ai bifat); o schimbare care nu atinge
+riscurile (adâncimea) o lasă.
 
 Butonul **Exportă** descarcă fișierul și arată câte linii are și amprenta lui SHA-256 (cu ea verifici că pe mașină ajunge
 exact fișierul ăsta). Dacă freza ar ieși din foaie, fereastra spune cu cât și unde, iar exportul cere confirmarea ta că acolo
 nu e nimic în cale (cleme, șuruburi); confirmarea se scrie în antetul programului. După un export pe care îl trimite
 senderul aplicației (familia GRBL), **Deschide în Mașina** închide fereastra și încarcă programul în [Mașina](#masina), fără
-să-l pornească.
+să-l pornească. Cu mai multe foi, butonul spune foaia al cărei program îl încarcă („Deschide în Mașina: Foaia 2”), la fel
+**Trimite la mașină** („Trimite la mașină: Foaia 2”).
 
 **Coada, mandrina sau motorul care ar atinge lemnul.** O freză care are în proiect lungimea liberă (cât iese din
 mandrină, din [Frezele mele](#freze)) e judecată la export cu mandrina și motorul din [Setări › Mandrina și motorul](#setari):
@@ -2887,11 +2890,13 @@ trei ori), iar o foaie fără nimic de tăiat nu intră. Cu **Toate foile**, lis
 numele ei, și le poți schimba de aici: **Exportă** le scrie pe toate. O piesă pusă pe mai multe foi (o copie legată, plăcuțele
 din CSV) are aceleași operații pe toate, deci rândurile ei stau o singură dată, la prima foaie pe care e pusă; celelalte foi
 spun „Și N operații ale pieselor de pe Foaia 1”. Numerele ordinii pornesc de la 1 pe fiecare foaie, iar în **A mea** un rând
-se mută doar în foaia lui (fiecare foaie e un program al ei); o greșeală pe altă foaie oprește doar **Toate foile**. Cu **Foaia
+se mută doar în foaia lui (fiecare foaie e un program al ei); o greșeală pe altă foaie oprește doar **Toate foile**. Ordinea
+**A mea** a foii active trece în **Toate foile** și înapoi: ce ai mutat pe ea se taie și în arhivă. Cu **Foaia
 activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,
 apoi timpul tuturor, iar sub **Timpul** rezumatul fiecărei foi (al foii active, deschis); simularea e a foii active. O foaie din care iese
 freza (alta decât cea activă, a cărei confirmare o dai aici) se exportă singură, cu confirmarea ei. **Deschide în Mașina**
-încarcă programul foii active. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
+(și **Trimite la mașină**) încarcă programul foii active, cu numele lui din arhivă (`cncvs2-stanga-jos-foaia-2.nc`): butonul și
+Mașina spun foaia. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
 **Din CSV…**, **Exportă** așteaptă bifa.
 
 **Rezumatul jobului** arată timpul estimat, pe operații și pe scule. Pentru timpii mașinii tale, lipește la „Setările

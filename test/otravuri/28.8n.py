@@ -28,7 +28,8 @@ o('U06', NF, "  if ([...nume].length > LUNGIME_NUME) return 'lung';\n", "", 'num
 o('U07', CALC, '  const numit = cuNumele(rest, p);', '  const numit = rest;', 'nume', 'exportul unei foi ignoră numele ales')
 o('U08', CALC, "nume: cuBaza(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p.origine, p.numeFisier)",
   "nume: numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt)", 'nume', 'numele din arhiva foilor rămân cele de azi')
-o('U09', CALC, "masina: fisiere.map((f) => ({ ...f, nume: cuBaza(f.nume, p.origine, p.numeFisier) }))", "masina: fisiere", 'nume',
+# 28.9↑g (26.12): mutată pe codul de azi (programul pentru Mașina are numele foii din arhivă, M1).
+o('U09', CALC, "masina: fisiere.map((f) => ({ ...f, nume: cuBaza(numeInArhiva(f.nume, activ.k + 1, 1, p.origine, false), p.origine, p.numeFisier) }))", "masina: fisiere", 'nume',
   'programul foii active, dus în Mașina, păstrează numele de azi')
 
 # Câmpul ferestrei (e2e).
