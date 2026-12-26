@@ -18,7 +18,7 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
  * - **Decuparea** teșită la 45°, cu cercul implicit (R15 din (70, 50)): fără vectori, butonul oprit, cu nota; cu cercul ales
  *   alături, harta din Node (cercul dus în grilă din documentul salvat), înălțimile pe hârtie.
  * - **Anvelopa**, între două linii dintr-un DXF (jos la y = 10, sus la y = 60, de la x = 20 la 140): harta din Node; fără al
- *   doilea ghid, butonul oprit.
+ *   doilea ghid, butonul oprit; cu o piesă care are o cale deschisă și un pătrat, refuzul ghidurilor.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -115,7 +115,7 @@ test('oglindirea și decuparea teșită: hărțile din Node, compusul pe hârtie
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
-test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit', async ({ page }) => {
+test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit; o piesă cu o cale și un pătrat, refuzul ghidurilor', async ({ page }) => {
   await page.goto('/');
   await importaRelief(page, 160);
   for (const [nume, y] of [['JOS', 10], ['SUS', 60]] as const) {
@@ -157,5 +157,20 @@ test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghi
     imbinare: { fel: 'anvelopa', ghiduri: [gr.contururi[0]!, gr.contururi[1]!], ghidare: 'lungime' },
   }));
   expect(s4.dale, 'anvelopa: harta din browser = harta din Node').toBe(nod);
+  // O piesă cu o cale deschisă și un pătrat (un singur DXF): panoul numără două căi deschise (JOS și linia ei), dar ghidul
+  // trebuie să fie o singură cale, deci anvelopa se refuză cu motivul ghidurilor, nu în worker.
+  const mix = lwpolilinie([[20, 35], [140, 35]], false, { strat: 'MIX' }) + lwpolilinie([[145, 30], [155, 30], [155, 40], [145, 40]], true, { strat: 'MIX' });
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf('MIX.dxf', dxf({ antet: [['$INSUNITS', 70, 4]], entitati: mix })));
+  await page.click('[data-buton="importa"]');
+  await expect(page.locator('.dialog')).toHaveCount(0);
+  await expect(randuri(page)).toHaveCount(4);
+  await randuri(page).first().click();
+  await shiftClic(100, 10);
+  await shiftClic(100, 35);
+  await imb.locator('[data-camp="relief-imb-fel"]').selectOption('anvelopa');
+  await expect(page.getByTestId('relief-imb-cai')).toContainText('Alese acum: 2');
+  await imb.locator('[data-buton="relief-imb-aplica"]').click();
+  await expect(stare).toHaveAttribute('data-stare', 'ghiduri', { timeout: 30_000 });
+  await expect(stare).toContainText('fiecare o singură cale');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

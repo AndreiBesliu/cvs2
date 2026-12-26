@@ -85,6 +85,9 @@ o('B40', C, "  const motiv = motivImbinare(c.imbinare);\n  if (motiv) return { o
 o('B41', C, "  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.imbinare, b, c.celula);", "  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celula }, c.imbinare, b, c.celula);", 'imbinari',
   'contururile citite pe grila nescalată (relieful mărit)')
 # Aplicația și panoul
+# B50 a scăpat la prima rulare (26.12): panoul pornește butonul doar cu exact două căi deschise, deci refuzul din aplicație
+# nu se vedea; îl atinge o piesă cu o cale deschisă și un pătrat (panoul numără două căi, ghidul cere o singură cale), cazul
+# nou din proba anvelopei.
 o('B50', R, "    if (cai.length !== (o.fel === 'anvelopa' ? 2 : 1)) return { ok: false, fel: 'ghiduri' };", "    if (cai.length < 1) return { ok: false, fel: 'ghiduri' };", 'e2e',
   'anvelopa cu un singur ghid, trimisă')
 o('B51', R, "    imb = { ...o, contururi: a.contururi };", "    imb = { ...o, contururi: a.contururi.slice(0, 0) };", 'e2e', 'regiunea fără contururi')
