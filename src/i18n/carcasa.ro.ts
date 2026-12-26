@@ -647,6 +647,8 @@ export const roCarcasa = {
   'prop.relief.imb.unghi': 'Unghiul teșiturii (°)',
   'prop.relief.imb.latime': 'Lățimea benzii (mm)',
   'prop.relief.imb.inaltime': 'Înălțimea la contur (mm)',
+  'prop.relief.imb.unghi.motiv': '„{camp}” trebuie să fie între 0° și 90°, fără capete.',
+  'prop.relief.imb.inaltime.motiv': '„{camp}” trebuie să fie între −{max} și {max} mm.',
   'prop.relief.imb.profil': 'Profilul',
   'prop.relief.imb.profil.liniar': 'Liniar',
   'prop.relief.imb.profil.lin': 'Lin',

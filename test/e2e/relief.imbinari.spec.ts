@@ -15,8 +15,9 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
  * Îmbinările reliefului, în aplicația construită (ADR 0382): relieful din imagine (160 × 80 mm, 64 × 32 de celule de 2,5 mm,
  * cele 32 de coloane din stânga la 5 mm, restul la 0).
  * - **Oglindirea**, stânga peste dreapta: tot stratul la 5 mm, harta egală cu cea din Node; compusul pe hârtie; anularea.
- * - **Decuparea** teșită la 45°, cu cercul implicit (R15 din (70, 50)): fără vectori, butonul oprit, cu nota; cu cercul ales
- *   alături, harta din Node (cercul dus în grilă din documentul salvat), înălțimile pe hârtie.
+ * - **Decuparea** teșită la 45°, cu cercul implicit (R15 din (70, 50)): fără vectori, butonul oprit, cu nota; un unghi în afara
+ *   lui (0°, 90°) și o înălțime la contur peste plafon, mesajul câmpului; cu cercul ales alături, harta din Node (cercul dus în
+ *   grilă din documentul salvat), înălțimile pe hârtie.
  * - **Anvelopa**, între două linii dintr-un DXF (jos la y = 10, sus la y = 60, de la x = 20 la 140): harta din Node; fără al
  *   doilea ghid, butonul oprit; cu o piesă care are o cale deschisă și un pătrat, refuzul ghidurilor.
  */
@@ -92,6 +93,20 @@ test('oglindirea și decuparea teșită: hărțile din Node, compusul pe hârtie
   await expect(page.getByTestId('relief-imb-regiune')).toContainText('Aleși acum: 1');
   await expect(imb.locator('[data-camp="relief-imb-margine"]')).toHaveValue('tesita');
   await expect(imb.locator('[data-camp="relief-imb-unghi"]')).toHaveValue('45');
+  // Unghiul în afara lui (0°, 90°) și o înălțime la contur peste plafon: mesajul câmpului, nimic trimis.
+  for (const unghi of ['0', '-5', '90']) {
+    await imb.locator('[data-camp="relief-imb-unghi"]').fill(unghi);
+    await imb.locator('[data-buton="relief-imb-aplica"]').click();
+    await expect(stare).toHaveAttribute('data-stare', 'camp');
+    await expect(stare).toHaveText('„Unghiul teșiturii (°)” trebuie să fie între 0° și 90°, fără capete.');
+  }
+  await imb.locator('[data-camp="relief-imb-fel"]').selectOption('contur');
+  await imb.locator('[data-camp="relief-imb-inaltime"]').fill('2000');
+  await imb.locator('[data-buton="relief-imb-aplica"]').click();
+  await expect(stare).toHaveText('„Înălțimea la contur (mm)” trebuie să fie între −1000 și 1000 mm.');
+  await imb.locator('[data-camp="relief-imb-inaltime"]').fill('0');
+  await imb.locator('[data-camp="relief-imb-fel"]').selectOption('decupare');
+  await imb.locator('[data-camp="relief-imb-unghi"]').fill('45');
   await imb.locator('[data-buton="relief-imb-aplica"]').click();
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   // Pe hârtie: în cerc, min(5, (15 − r) · tan 45°), 5 spre centru; în afară, golul (planul zero). Înălțimile se văd cu relieful

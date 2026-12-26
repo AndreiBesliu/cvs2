@@ -18,6 +18,7 @@
  */
 
 import type { Contur } from '../geom/conturBaza.ts';
+import { PLAFON } from '../model/document.ts';
 import { distanteForma, tanGrade } from './forme.ts';
 import { anvelopaPeStrat, peVectorStrat, type GhidareRelief } from './anvelopaRelief.ts';
 import { mascaContururi, mascaEstompare, motivEstompare, type Estompare, type MatriceFoaie } from './estompare.ts';
@@ -59,6 +60,12 @@ export type PondereTrecere =
 const finit = (x: number): boolean => Number.isFinite(x);
 
 /** De ce nu se poate face îmbinarea (fără valorile stratului), sau null. */
+/**
+ * Plafonul înălțimii la contur (mm, în valoare absolută; felia 22.B↑-2): cât grosimea cea mai mare a foii din document. Peste el,
+ * cotele n-ar mai avea sens pentru CAM (și de la ~3,4 · 10³⁸ n-ar mai încăpea într-o dală).
+ */
+export const INALTIME_IMBINARE_MAXIMA = PLAFON.grosime;
+
 export function motivImbinare(o: Imbinare): string | null {
   switch (o.fel) {
     case 'oglinda': return DIRECTII_OGLINDA.includes(o.directie) ? null : 'direcția oglindirii trebuie să fie una din cele patru';
@@ -70,6 +77,7 @@ export function motivImbinare(o: Imbinare): string | null {
       if (o.contururi.length === 0) return 'îmbinarea spre contur cere cel puțin un contur închis';
       if (!(finit(o.latime) && o.latime > 0)) return 'lățimea benzii trebuie să fie un număr pozitiv';
       if (!finit(o.inaltime)) return 'înălțimea conturului trebuie să fie un număr';
+      if (!(Math.abs(o.inaltime) <= INALTIME_IMBINARE_MAXIMA)) return `înălțimea conturului trebuie să fie între −${INALTIME_IMBINARE_MAXIMA} și ${INALTIME_IMBINARE_MAXIMA} mm`;
       return PROFILURI_IMBINARE.includes(o.profil) ? null : 'profilul trebuie să fie liniar, lin sau rotunjit';
     case 'anvelopa':
       if (!Array.isArray(o.ghiduri) || o.ghiduri.length !== 2) return 'anvelopa cere două ghiduri: două căi deschise';

@@ -629,6 +629,8 @@ export const enCarcasa = {
   'prop.relief.imb.unghi': 'Chamfer angle (°)',
   'prop.relief.imb.latime': 'Band width (mm)',
   'prop.relief.imb.inaltime': 'Height at the outline (mm)',
+  'prop.relief.imb.unghi.motiv': '“{camp}” must be between 0° and 90°, exclusive.',
+  'prop.relief.imb.inaltime.motiv': '“{camp}” must be between −{max} and {max} mm.',
   'prop.relief.imb.profil': 'Profile',
   'prop.relief.imb.profil.liniar': 'Linear',
   'prop.relief.imb.profil.lin': 'Smooth',

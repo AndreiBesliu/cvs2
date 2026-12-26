@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
 import { hartaDinText } from '../../src/relief/harta.ts';
-import { aplicaImbinare, motivImbinare, oglindeste, trecere, type DirectieOglinda, type Imbinare } from '../../src/relief/imbinari.ts';
+import { aplicaImbinare, INALTIME_IMBINARE_MAXIMA, motivImbinare, oglindeste, trecere, type DirectieOglinda, type Imbinare } from '../../src/relief/imbinari.ts';
 import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 import { conturCerc } from '../../src/geom/conturBaza.ts';
 import { contururiPeGrila } from '../../src/relief/formaPeGrila.ts';
@@ -28,6 +28,23 @@ test('oglindirea: fiecare direcție, cu laturile pare și impare, bit cu bit fa�
       assert.deepEqual(sir(oglindeste(v, g, d)), sir(oglindaO(v, g, d as DirectieO)), `${nx} × ${ny}, ${d}`);
     }
   }
+});
+
+test('oglindirea pe hârtie, pe grile mici, pară și impară: fiecare direcție, valorile scrise de mână', () => {
+  const g5 = { nx: 5, ny: 1, celula: 1 }, g4 = { nx: 4, ny: 1, celula: 1 }, s5 = Float32Array.of(1, 2, 3, 4, 5), s4 = Float32Array.of(1, 2, 3, 4);
+  assert.deepEqual(sir(oglindeste(s5, g5, 'stanga-dreapta')), [1, 2, 3, 2, 1]);
+  assert.deepEqual(sir(oglindeste(s5, g5, 'dreapta-stanga')), [5, 4, 3, 4, 5]);
+  assert.deepEqual(sir(oglindeste(s4, g4, 'stanga-dreapta')), [1, 2, 2, 1]);
+  assert.deepEqual(sir(oglindeste(s4, g4, 'dreapta-stanga')), [4, 3, 3, 4]);
+  // Pe coloană (j în sus: rândul 0 e jos).
+  const c5 = { nx: 1, ny: 5, celula: 1 }, c4 = { nx: 1, ny: 4, celula: 1 };
+  assert.deepEqual(sir(oglindeste(s5, c5, 'jos-sus')), [1, 2, 3, 2, 1]);
+  assert.deepEqual(sir(oglindeste(s5, c5, 'sus-jos')), [5, 4, 3, 4, 5]);
+  assert.deepEqual(sir(oglindeste(s4, c4, 'jos-sus')), [1, 2, 2, 1]);
+  assert.deepEqual(sir(oglindeste(s4, c4, 'sus-jos')), [4, 3, 3, 4]);
+  // Același lucru, din oracol (permutarea de indici).
+  assert.deepEqual(sir(oglindaO(s5, g5, 'stanga-dreapta')), [1, 2, 3, 2, 1]);
+  assert.deepEqual(sir(oglindaO(s4, c4, 'sus-jos')), [4, 3, 3, 4]);
 });
 
 test('oglindirea pe hârtie: rampa z = u, stânga peste dreapta, dă acoperișul min(u, W − u); jos peste sus, z = v', () => {
@@ -136,6 +153,13 @@ test('îmbinarea spre contur, refuzurile: lățimea benzii, înălțimea, profil
   }
   assert.match(motivImbinare({ fel: 'contur', contururi: cer, latime: 1, inaltime: Number.NaN, profil: 'lin' }) ?? '', /înălțime/);
   assert.match(motivImbinare({ fel: 'contur', contururi: cer, latime: 1, inaltime: 0, profil: 'x' } as unknown as Imbinare) ?? '', /profil/);
+  // Plafonul înălțimii la contur: cât grosimea cea mai mare a foii (1 000 mm), în valoare absolută; 1e30 ar da cote absurde,
+  // iar 1e39 nu mai încape într-o dală.
+  assert.equal(INALTIME_IMBINARE_MAXIMA, 1000);
+  for (const inaltime of [1000.001, -1000.001, 1e30, 1e39]) {
+    assert.match(motivImbinare({ fel: 'contur', contururi: cer, latime: 1, inaltime, profil: 'lin' }) ?? '', /1000 mm/, String(inaltime));
+  }
+  for (const inaltime of [1000, -1000, 0]) assert.equal(motivImbinare({ fel: 'contur', contururi: cer, latime: 1, inaltime, profil: 'lin' }), null, String(inaltime));
 });
 
 // Oglinda unei rotații e o matrice simetrică: doar relieful rotit fără oglindă deosebește matricea de transpusa ei.
@@ -171,17 +195,33 @@ for (const [numeCaz, m] of [['rotit cu 30°, oglindit și mărit de 1,5 ori', ma
   });
 }
 
-test('trecerea: față de oracol, cu golurile (unul gol: 0; amândouă: gol), liniar și lin; pe hârtie, rampa H (i + ½) / nx', () => {
+test('trecerea: față de oracol (ponderea din distanțe), cu golurile (unul gol: 0; amândouă: gol), liniar și lin; pe hârtie, rampa H (i + ½) / nx', () => {
   const nx = 16, ny = 3, g = { nx, ny, celula: 1 }, n = nx * ny, H = 6;
-  const a = new Float32Array(n).fill(0), b = new Float32Array(n).fill(H), t = new Float32Array(n);
-  for (let k = 0; k < n; k++) t[k] = 1 - ((k % nx) + 0.5) / nx;
+  const a = new Float32Array(n).fill(0), b = new Float32Array(n).fill(H);
+  for (let k = 0; k < n; k++) { a[k] = 0.1 * (k % 7); b[k] = H - 0.2 * (k % 5); }
   a[3] = NaN; b[3] = NaN; a[20] = NaN; b[37] = NaN;
-  for (const profil of ['liniar', 'lin'] as const) {
-    const r = trecere(a, b, t, profil);
-    const e = trecereO(a, b, t, profil === 'lin');
-    assert.deepEqual(sir(r), sir(Float32Array.from(e)), profil);
+  const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  // Liniară de la (0, 1) la (16, 1): t = 1 − x / 16, din proiecție; radială din (6, 1,5), raza 5: t = max(0, 1 − d / 5).
+  const ponderi = [
+    [{ fel: 'liniara', a: { x: 0, y: 1 }, b: { x: 16, y: 1 }, intoarce: false }, (x: number) => 1 - Math.min(1, Math.max(0, x / 16))],
+    [{ fel: 'radiala', centru: { x: 6, y: 1.5 }, plina: 0, raza: 5, intoarce: false }, (x: number, y: number) => Math.max(0, 1 - Math.hypot(x - 6, y - 1.5) / 5)],
+  ] as const;
+  for (const [estompare, t] of ponderi) {
+    for (const profil of ['liniar', 'lin'] as const) {
+      const r = aplicaImbinare(a, g, { fel: 'trecere', profil, pondere: { fel: 'estompare', matrice: ID, estompare } }, b);
+      if (!r.ok) assert.fail(r.motiv);
+      const e = trecereO(a, b, g, t, profil === 'lin');
+      for (let k = 0; k < n; k++) {
+        if (e[k] !== e[k]) { assert.ok(r.valori[k] !== r.valori[k], `${estompare.fel}, ${profil}: ${k} gol`); continue; }
+        assert.ok(Math.abs(r.valori[k]! - e[k]!) < 1e-5, `${estompare.fel}, ${profil}: ${k} are ${r.valori[k]}, oracolul ${e[k]}`);
+      }
+    }
   }
-  const r = trecere(a, b, t, 'liniar');
+  // Pe hârtie: A = 0, B = H, liniar, reperele de la mijlocul laturilor: z = H (i + ½) / nx; golul unuia, 0; al amândurora, gol.
+  const a0 = new Float32Array(n).fill(0), bH = new Float32Array(n).fill(H), t = new Float32Array(n);
+  for (let k = 0; k < n; k++) t[k] = 1 - ((k % nx) + 0.5) / nx;
+  a0[3] = NaN; bH[3] = NaN; a0[20] = NaN; bH[37] = NaN;
+  const r = trecere(a0, bH, t, 'liniar');
   for (let k = 0; k < n; k++) {
     if (k === 3) { assert.ok(r[k] !== r[k], 'gol în amândouă'); continue; }
     const e = k === 37 ? 0 : H * ((k % nx) + 0.5) / nx;

@@ -3,12 +3,13 @@
  * funcție `...O` face ce cere decizia, cât mai direct (o singură formulă, fără optimizări), pe o grilă nx × ny cu celula c
  * (j în sus, centrele celulelor la ((i + ½) c, (j + ½) c)); golul e NaN.
  *
- * - **Oglindirea** (§1): jumătatea acoperită ia valoarea celulei oglindite față de mijlocul grilei; mijlocul unei laturi impare
- *   rămâne.
+ * - **Oglindirea** (§1): o permutare de indici, min / max dintre indice și oglinda lui (nu bucla nucleului); mijlocul unei
+ *   laturi impare rămâne.
  * - **Decuparea** (§2): în afara regiunii, gol; înăuntru, dreaptă: neatins; teșită: |z| ≤ d · tan α, cu semnul lui z.
  * - **Îmbinarea spre contur** (§3): înăuntru, z′ = h + (z − h) · f(min(1, d / w)), cu f liniar, lin (t²(3 − 2t)) sau rotunjit
  *   (√(1 − (1 − t)²)).
- * - **Trecerea** (§4): t · A + (1 − t) · B, cu golul unuia luat 0 cât celălalt e plin.
+ * - **Trecerea** (§4): t · A + (1 − t) · B, cu t dat ca funcție a punctului (din distanțe, de cel care cheamă), golul unuia
+ *   luat 0 cât celălalt e plin.
  * - **Anvelopa** (§5): harta P(u, v) = (1 − v) J(u) + v S(u), cu ghidurile date exact (funcții ale lui u), inversată altfel decât
  *   nucleul: u prin înjumătățire pe semnul lui (S(u) − J(u)) × (P − J(u)), apoi v din proiecție; valoarea, din sursa dată ca
  *   funcție a punctului din cutie (o sursă liniară e exactă și biliniar).
@@ -21,19 +22,16 @@ export type DirectieO = 'stanga-dreapta' | 'dreapta-stanga' | 'jos-sus' | 'sus-j
 /** Centrul celulei (i, j), în mm ai grilei. */
 export const centruO = (g: GrilaO, i: number, j: number): readonly [number, number] => [(i + 0.5) * g.celula, (j + 0.5) * g.celula];
 
+/**
+ * Oglindirea ca permutare de indici (scrisă din ADR, altfel decât nucleul): stânga peste dreapta, fiecare coloană ia coloana cea
+ * mai din stânga dintre ea și oglinda ei, min(i, nx − 1 − i); dreapta peste stânga, cea mai din dreapta, max(…); jos peste sus și
+ * sus peste jos, la fel pe rânduri (j în sus). Mijlocul unei laturi impare e propria oglindă.
+ */
 export function oglindaO(v: ArrayLike<number>, g: GrilaO, d: DirectieO): Float64Array {
   const { nx, ny } = g, out = new Float64Array(nx * ny);
-  for (let j = 0; j < ny; j++) {
-    for (let i = 0; i < nx; i++) {
-      let si = i, sj = j;
-      // Jumătatea acoperită: coloanele (rândurile) de dincolo de mijloc, în direcția aleasă.
-      if (d === 'stanga-dreapta' && 2 * i >= nx) si = nx - 1 - i;
-      if (d === 'dreapta-stanga' && 2 * i < nx - 1) si = nx - 1 - i;
-      if (d === 'jos-sus' && 2 * j >= ny) sj = ny - 1 - j;
-      if (d === 'sus-jos' && 2 * j < ny - 1) sj = ny - 1 - j;
-      out[j * nx + i] = v[sj * nx + si] ?? NaN;
-    }
-  }
+  const col = (i: number): number => (d === 'stanga-dreapta' ? Math.min(i, nx - 1 - i) : d === 'dreapta-stanga' ? Math.max(i, nx - 1 - i) : i);
+  const rand = (j: number): number => (d === 'jos-sus' ? Math.min(j, ny - 1 - j) : d === 'sus-jos' ? Math.max(j, ny - 1 - j) : j);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) out[j * nx + i] = v[rand(j) * nx + col(i)] ?? NaN;
   return out;
 }
 
@@ -73,13 +71,19 @@ export function spreConturO(v: ArrayLike<number>, g: GrilaO, r: RegiuneO, w: num
   return out;
 }
 
-export function trecereO(a: ArrayLike<number>, b: ArrayLike<number>, t: ArrayLike<number>, lin: boolean): Float64Array {
-  const out = new Float64Array(a.length);
-  for (let k = 0; k < a.length; k++) {
-    const za = a[k] ?? NaN, zb = b[k] ?? NaN;
-    if (za !== za && zb !== zb) { out[k] = NaN; continue; }
-    const t0 = t[k] ?? 0, w = lin ? t0 * t0 * (3 - 2 * t0) : t0;
-    out[k] = w * (za === za ? za : 0) + (1 - w) * (zb === zb ? zb : 0);
+/**
+ * Trecerea din definiție (§4), cu ponderea dată ca funcție a centrului celulei (cel care cheamă o scrie din distanțe: pe hârtie,
+ * proiecția pe dreapta dintre reperele liniare, ori distanța la centru). Stratul nou e t′ · A + (1 − t′) · B, cu t′ = t (liniar)
+ * ori t²(3 − 2t) (lin); golul unuia e 0 cât celălalt e plin; golul amândurora rămâne gol.
+ */
+export function trecereO(a: ArrayLike<number>, b: ArrayLike<number>, g: GrilaO, pondere: (x: number, y: number) => number, lin: boolean): Float64Array {
+  const out = new Float64Array(g.nx * g.ny);
+  for (let j = 0; j < g.ny; j++) {
+    for (let i = 0; i < g.nx; i++) {
+      const k = j * g.nx + i, za = a[k] ?? NaN, zb = b[k] ?? NaN, [x, y] = centruO(g, i, j), t = pondere(x, y);
+      const w = lin ? t * t * (3 - 2 * t) : t;
+      out[k] = za !== za && zb !== zb ? NaN : w * (za !== za ? 0 : za) + (1 - w) * (zb !== zb ? 0 : zb);
+    }
   }
   return out;
 }

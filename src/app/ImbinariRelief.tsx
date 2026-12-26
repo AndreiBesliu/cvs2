@@ -11,7 +11,7 @@ import { useState, type ReactNode } from 'react';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
 import type { GhidareRelief } from '../relief/anvelopaRelief.ts';
-import { DIRECTII_OGLINDA, PROFILURI_IMBINARE, type DirectieOglinda, type MargineDecupare, type ProfilImbinare } from '../relief/imbinari.ts';
+import { DIRECTII_OGLINDA, INALTIME_IMBINARE_MAXIMA, PROFILURI_IMBINARE, type DirectieOglinda, type MargineDecupare, type ProfilImbinare } from '../relief/imbinari.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar } from '../ui/numar.ts';
 import type { AlegereImbinare } from './reliefImbinari.ts';
@@ -38,7 +38,7 @@ let tinute: Campuri = {
   fel: 'oglinda', directie: 'stanga-dreapta', margine: 'tesita', unghi: '45', latime: '3', inaltime: '0', profil: 'lin', ghidare: 'lungime', proportii: false,
   cu: null, pondere: 'liniara', intoarce: false, profilTrecere: 'lin',
 };
-type Gresit = { readonly camp: string; readonly motiv: CheieSimpla };
+type Gresit = { readonly camp: string; readonly motiv: CheieSimpla; readonly max?: number };
 
 type Stare = 'lucru' | 'ok' | 'acelasi' | 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'schimbat' | 'camp' | 'fara-forme' | 'neuniform' | 'ghiduri' | 'strat2' | 'contururi';
 
@@ -69,7 +69,7 @@ function alegere(c: Campuri, cu: string | undefined): AlegereImbinare | Gresit {
     case 'decupare': {
       if (c.margine === 'dreapta') return { fel: 'decupare', margine: 'dreapta', unghi: 45 };
       const a = citesteNumar(c.unghi);
-      if (a === null || !(a > 0 && a < 90)) return { camp: t('prop.relief.imb.unghi'), motiv: 'prop.relief.op.unghi.motiv' };
+      if (a === null || !(a > 0 && a < 90)) return { camp: t('prop.relief.imb.unghi'), motiv: 'prop.relief.imb.unghi.motiv' };
       return { fel: 'decupare', margine: 'tesita', unghi: a };
     }
     case 'contur': {
@@ -77,6 +77,7 @@ function alegere(c: Campuri, cu: string | undefined): AlegereImbinare | Gresit {
       if (w === null || !(w > 0)) return { camp: t('prop.relief.imb.latime'), motiv: 'prop.relief.forma.pozitiv' };
       const h = citesteNumar(c.inaltime, true);
       if (h === null) return { camp: t('prop.relief.imb.inaltime'), motiv: 'prop.relief.forma.camp' };
+      if (!(Math.abs(h) <= INALTIME_IMBINARE_MAXIMA)) return { camp: t('prop.relief.imb.inaltime'), motiv: 'prop.relief.imb.inaltime.motiv', max: INALTIME_IMBINARE_MAXIMA };
       return { fel: 'contur', latime: w, inaltime: h, profil: c.profil };
     }
     case 'anvelopa': return { fel: 'anvelopa', ghidare: c.ghidare };
@@ -102,7 +103,7 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
   const aplica = (): void => {
     if (!strat) return;
     const o = alegere(c, cu?.id);
-    if ('camp' in o) { setStare({ cheie, stare: 'camp', text: t(o.motiv, { camp: o.camp }) }); return; }
+    if ('camp' in o) { setStare({ cheie, stare: 'camp', text: t(o.motiv, { camp: o.camp, ...(o.max !== undefined ? { max: o.max } : {}) }) }); return; }
     const vechi = formaAcum();
     setStare({ cheie, stare: 'lucru' });
     import('./reliefImbinari.ts').then((m) => m.imbinarePeRelief(doc, idFoaie, instanta, nod, alese, strat.id, o)).then((r) => {
