@@ -24840,3 +24840,10 @@ versiunilor în spațiu, ordinea scoaterii, reîncercarea lui `incepe`, marcajul
 producție, dar a găsit una latentă, adusă de felie, cu o stare finală gravă […]”.
 
 **Completed:** 26.12. Lista unei versiuni nu se mai șterge prin `scoase`; o listă lipsă nu mai blochează curățarea; niturile.
+
+## 2026-12-26 — 3.Bz: proba notelor versiunilor, fără ceas (sesiunea principală) (Model: Claude Opus 5.5)
+
+**Started:** 26.12, 22:00 UTC, la completul roșu al unirii 369 (52004077610, `proiecte.versiuni.spec.ts:266`).
+
+**Completed:** 26.12. Cauza e comportamentul voit din 3.Bv (scrierile cerute între timp se strâng într-una), nu unirea 369;
+proba își așteaptă acum versiunea fiecărei acțiuni, iar cea care căzuse rulează pe un disc încetinit anume. Doar probe.
