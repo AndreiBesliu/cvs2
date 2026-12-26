@@ -7,7 +7,7 @@ import { scaraNod } from '../model3d/inRelief.ts';
 import '../i18n/carcasa.ts';
 import '../i18n/export.ts';
 import './grilaProprietati.css';
-import { t } from '../i18n/t.ts';
+import { limba as limbaDeAcum, t } from '../i18n/t.ts';
 import { inaltimeConV, PLAFON, type Document, type FormaDoc, type FormaModel, type FormaRelief, type ImagineFoaie, type Incrustatie, type Nod, type Operatie, type Piesa } from '../model/document.ts';
 import { esteGaura, PUNTI_DOP_DREPT, susLaMicron, valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
@@ -149,9 +149,13 @@ function pieseAlese(doc: Document, alese: readonly string[], indexFoaie: number)
   return [...rez.values()];
 }
 
-const mm = (x: number): string => x.toFixed(2);
-/** Diametrul unei freze: cu a treia zecimală când o are (Ø3,175, 1/8″), altfel ca restul (Ø6.00). */
-const mmFreza = (x: number): string => (x.toFixed(3).endsWith('0') ? x.toFixed(2) : x.toFixed(3));
+/** Un număr scris, în formatul limbii de acum: în română cu virgula zecimală, în engleză cu punct (felia 28.1↑v-2). */
+const inLimba = (s: string): string => (limbaDeAcum() === 'ro' ? s.replace('.', ',') : s);
+const mm = (x: number): string => inLimba(x.toFixed(2));
+/** Un unghi în grade, cu zecimala limbii (felia 28.1↑v-4): `t()` scria numărul cu punct, lângă mm-urile cu virgulă. */
+const grade = (x: number): string => inLimba(String(x));
+/** Diametrul unei freze: cu a treia zecimală când o are (Ø3,175, 1/8″), altfel ca restul (Ø6,00). */
+const mmFreza = (x: number): string => inLimba(x.toFixed(3).endsWith('0') ? x.toFixed(2) : x.toFixed(3));
 
 /** De ce literele plăcuței nu s-au putut face, în cuvinte (fontul, cu numele lui). */
 function motivPlacuta(r: Extract<RezultatPlacuta, { readonly ok: false }>): string {
@@ -186,9 +190,9 @@ const rand = (eticheta: string, valoare: ReactNode): ReactNode => (
 function coborare(c: Operatie['coborare']): string {
   if (!c || c.fel === 'plonjare') return t('export.coborare.plonjare');
   const nume = t(`export.coborare.${c.fel}`);
-  if (c.fel === 'zigzag') return t('prop.coborare.zigzag', { nume, unghi: c.unghi, mm: mm(c.lungime) });
-  if (c.fel === 'elice') return t('prop.coborare.elice', { nume, unghi: c.unghi, mm: mm(c.raza) });
-  return t('prop.coborare.rampa', { nume, unghi: c.unghi });
+  if (c.fel === 'zigzag') return t('prop.coborare.zigzag', { nume, unghi: grade(c.unghi), mm: mm(c.lungime) });
+  if (c.fel === 'elice') return t('prop.coborare.elice', { nume, unghi: grade(c.unghi), mm: mm(c.raza) });
+  return t('prop.coborare.rampa', { nume, unghi: grade(c.unghi) });
 }
 
 /** Rezumatul unei operații; la gaură (ADR 0175), adâncimea e a foii (`grosimeFoaie`), nu cea scrisă în operație. */
@@ -201,7 +205,7 @@ function operatie(o: Operatie, n: number, grosimeFoaie?: number): ReactNode {
           : o.tip === 'gaurire' ? t('export.latura.gaurire')
             : o.tip === 'vcarve' ? t(o.incrustatie?.fel === 'v' ? 'export.latura.incrustatie' : 'export.latura.vcarve') : t(`export.latura.${o.latura}`))}
         {o.tip === 'buzunar' && o.pasLateral !== undefined && rand(t('export.pas-lateral'), mm(o.pasLateral))}
-        {o.tip === 'buzunar' && rand(t('export.paralel'), o.strategie ? t('prop.strategie.paralel', { unghi: o.strategie.unghi }) : t('export.paralel.inele'))}
+        {o.tip === 'buzunar' && rand(t('export.paralel'), o.strategie ? t('prop.strategie.paralel', { unghi: grade(o.strategie.unghi) }) : t('export.paralel.inele'))}
         {o.tip === 'buzunar' && !o.strategie && rand(t('export.coborare'), coborare(o.coborare))}
         {o.tip === 'gaurire' && rand(t('export.gaurire.retragere'), String(o.retragereCompleta ?? 1))}
         {rand(t('export.sens'), t(`export.sens.${o.sens}`))}
@@ -215,8 +219,8 @@ function operatie(o: Operatie, n: number, grosimeFoaie?: number): ReactNode {
           ? t('prop.freza.valoare-profil', { numar: o.scula.numar, diametru: mmFreza(o.scula.diametru) })
           : o.scula.forma?.tip === 'v'
           ? o.scula.forma.varf
-            ? t('prop.freza.valoare-v-varf', { numar: o.scula.numar, unghi: o.scula.forma.unghi, diametru: mmFreza(o.scula.diametru), varf: mmFreza(o.scula.forma.varf) })
-            : t('prop.freza.valoare-v', { numar: o.scula.numar, unghi: o.scula.forma.unghi, diametru: mmFreza(o.scula.diametru) })
+            ? t('prop.freza.valoare-v-varf', { numar: o.scula.numar, unghi: grade(o.scula.forma.unghi), diametru: mmFreza(o.scula.diametru), varf: mmFreza(o.scula.forma.varf) })
+            : t('prop.freza.valoare-v', { numar: o.scula.numar, unghi: grade(o.scula.forma.unghi), diametru: mmFreza(o.scula.diametru) })
           : t('prop.freza.valoare', { numar: o.scula.numar, diametru: mmFreza(o.scula.diametru) }))}
         {o.tip === 'profil' && o.latura === 'pe-linie' && rand(t('export.directie'), t(o.directie === 'invers' ? 'export.directie.invers' : o.directie === 'scurt' ? 'export.directie.scurt' : 'export.directie.desen'))}
         {o.tip === 'vcarve' && rand(t('prop.fund'), o.fundPlat
@@ -512,7 +516,7 @@ export function PanouProprietati({
   const freza = frezaComuna(operatiiAlese);
   const diametru = (x: number): string => new Intl.NumberFormat(limba, { maximumFractionDigits: 3 }).format(x);
   const numeFreza = freza === null ? t('prop.atelier.freze-diferite')
-    : freza.forma?.tip === 'v' ? t('prop.atelier.freza.v', { unghi: freza.forma.unghi, diametru: diametru(freza.diametru) })
+    : freza.forma?.tip === 'v' ? t('prop.atelier.freza.v', { unghi: grade(freza.forma.unghi), diametru: diametru(freza.diametru) })
       : t('prop.atelier.freza.plata', { diametru: diametru(freza.diametru) });
   // Freza din bibliotecă (ADR 0300 §4): doar frezele care merg pe toate operațiile alese; aleasă, le schimbă freza și pașii,
   // într-un pas de anulare. Arătată e freza comună din bibliotecă; altfel „Scrisă de mână” (aceeași freză pe toate) sau „—”.
@@ -862,7 +866,7 @@ export function PanouProprietati({
             {rand(t('prop.model.fisier'), <span translate="no">{f.fisier}</span>)}
             {rand(t('prop.model.triunghiuri'), String(f.triunghiuri))}
             {rand(t('prop.model.marime'), t('prop.model.marime.valoare', { x: mm(f.marime[0]), y: mm(f.marime[1]), z: mm(f.marime[2]) }))}
-            {rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}
+            {rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: inLimba(String(Number(f.celula.toFixed(4)))) }))}
           </dl>
           <p className="prop-nota-piesa">{t('prop.model.nota')}</p>
           <BifaInaccesibil />
@@ -901,7 +905,7 @@ export function PanouProprietati({
             <h3>{t('prop.relief')}</h3>
             <dl>
               {rand(t('prop.relief.marime'), t('prop.mm2', { latime: mm(f.nx * f.celula), inaltime: mm(f.ny * f.celula) }))}
-              {rand(t('prop.relief.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}
+              {rand(t('prop.relief.celula'), t('prop.relief.celula.valoare', { mm: inLimba(String(Number(f.celula.toFixed(4)))) }))}
               {rand(t('prop.relief.celule'), t('prop.relief.celule.valoare', { nx: f.nx, ny: f.ny }))}
               {rand(t('prop.relief.z'), d === undefined ? t('prop.relief.z.calcul') : d === null ? t('prop.relief.z.lipsa')
                 : d.z === null ? '—' : t('prop.relief.z.valoare', { min: mm(d.z.min), max: mm(d.z.max) }))}

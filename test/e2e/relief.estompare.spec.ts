@@ -52,7 +52,7 @@ function peHartie(v: Float32Array, nx: number, ny: number, e: (i: number, j: num
 const inaltimiText = (z: (k: number) => number, n: number): string => {
   let jos = Infinity, sus = -Infinity;
   for (let k = 0; k < n; k++) { jos = Math.min(jos, z(k)); sus = Math.max(sus, z(k)); }
-  return `de la ${jos.toFixed(2)} la ${sus.toFixed(2)} mm`;
+  return `de la ${jos.toFixed(2)} la ${sus.toFixed(2)} mm`.replaceAll('.', ',');
 };
 
 test('liniară și radială, cu reperele implicite: masca pe hârtie și din Node, compusul, refuzurile; anularea', async ({ page }) => {

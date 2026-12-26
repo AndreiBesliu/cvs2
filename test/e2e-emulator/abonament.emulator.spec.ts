@@ -73,7 +73,7 @@ const NIVELURI = [
   { id: 'pro', nume: { ro: 'Pro', en: 'Pro' }, descriere: { ro: '', en: '' }, capabilitati: ['desen', 'export-gcode', 'cloud'], ordine: 2, preturi: { luna: 1999, an: 19900 } },
 ];
 
-test('pe serverul adevărat: proba contului nou, niciun plan de vânzare; Escape închide panoul și întoarce focusul', async ({ page }) => {
+test('pe serverul adevărat: proba contului nou, niciun plan de vânzare; Escape închide panoul și lasă focusul pe pagină', async ({ page }) => {
   test.setTimeout(90_000);
   const p = await intraSiDeschide(page);
   await expect(p.locator('[data-abonament="plan"]')).toHaveText('Ești în proba gratuită: mai sunt 14 zile.', LENT);
@@ -85,7 +85,8 @@ test('pe serverul adevărat: proba contului nou, niciun plan de vânzare; Escape
   await page.locator('body').focus();
   await page.keyboard.press('Escape');
   await expect(p).toHaveCount(0);
-  await expect(page.locator('[data-editare="cont"]')).toBeFocused();
+  // Deschis cu mausul din meniul contului: focusul rămâne pe pagină (felia 28.1↑v-5, „ca celelalte”).
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
 
 test('modul de test, prețul lunar și anual, „Alege” duce la plată; plata eșuată: sfârșitul grației și doar portalul', async ({ page }) => {

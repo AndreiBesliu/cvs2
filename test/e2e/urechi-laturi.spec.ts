@@ -118,7 +118,7 @@ test('regulile urechilor: „pe laturile scurte” ține toate copiile; „la mi
   await expect(page.getByTestId('semne-urechi').locator('circle.ureche-lemn')).toHaveCount(12);
   // Panoul spune regula scrisă în document.
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
-  await expect(page.locator('.prop-operatie').first()).toContainText('la mijlocul laturilor: 6.00 mm, puntea 2.00 mm');
+  await expect(page.locator('.prop-operatie').first()).toContainText('la mijlocul laturilor: 6,00 mm, puntea 2,00 mm');
   // Fereastra redeschisă își ia locurile din document; înapoi la „pe laturile lungi”, numărul se poate scrie din nou.
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(rand.locator('[data-camp="urechi-mijloc"]')).toBeChecked();

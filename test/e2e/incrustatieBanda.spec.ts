@@ -123,10 +123,10 @@ test('banda dopului în V: alegerile din fereastră, exportul pe placa exactă, 
   await page.getByRole('button', { name: 'Închide' }).click();
   await expect(page.locator('.prop-operatie')).toContainText('Lemnul din jurul dopuluibanda îngustă');
   const hartie = page.getByTestId('prop-incrustatie-hartie');
-  await expect(hartie).toContainText('Bandalată de 9.31 mm (cea mai mică: 9.31 mm)');
-  await expect(hartie).toContainText('Semifabricatul, în plancutia desenului plus 15.75 mm pe fiecare parte');
-  await expect(hartie).toContainText('Decupareaprin placa de 6.00 mm; punți pe buclă: 4, de 4.00 × 1.00 mm');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de 6.00 mm');
+  await expect(hartie).toContainText('Bandalată de 9,31 mm (cea mai mică: 9,31 mm)');
+  await expect(hartie).toContainText('Semifabricatul, în plancutia desenului plus 15,75 mm pe fiecare parte');
+  await expect(hartie).toContainText('Decupareaprin placa de 6,00 mm; punți pe buclă: 4, de 4,00 × 1,00 mm');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de 6,00 mm');
   // Redeschisă, fereastra arată valorile scrise.
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('banda');
@@ -263,17 +263,17 @@ test('lemnul din jurul dopului ales din panou: banda pe hârtie înainte de expo
   const jur = taierea(page).locator('[data-camp="inc-jur"]');
   const hartie = page.getByTestId('prop-incrustatie-hartie');
   await expect(jur).toHaveValue('fata');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5.50 mm');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5,50 mm');
   await expect(hartie).not.toContainText('Banda');
   await jur.selectOption('banda');
   await expect(page.locator('.prop-operatie')).toContainText('Lemnul din jurul dopuluibanda îngustă');
-  await expect(hartie).toContainText('Bandalată de 9.31 mm (cea mai mică: 9.31 mm)');
-  await expect(hartie).toContainText('Semifabricatul, în plancutia desenului plus 15.75 mm pe fiecare parte');
-  await expect(hartie).toContainText('Decupareaprin placa de 5.50 mm; punți pe buclă: 4, de 4.00 × 1.00 mm');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de 5.50 mm');
+  await expect(hartie).toContainText('Bandalată de 9,31 mm (cea mai mică: 9,31 mm)');
+  await expect(hartie).toContainText('Semifabricatul, în plancutia desenului plus 15,75 mm pe fiecare parte');
+  await expect(hartie).toContainText('Decupareaprin placa de 5,50 mm; punți pe buclă: 4, de 4,00 × 1,00 mm');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de 5,50 mm');
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop, cu banda îngustă (jocul 0.5 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop, cu banda îngustă (jocul 0,5 mm)');
   await page.locator('[data-actiune="export.gcode"]').click();
   const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('banda');
@@ -282,8 +282,8 @@ test('lemnul din jurul dopului ales din panou: banda pe hârtie înainte de expo
   // Înapoi pe fața coborâtă.
   await jur.selectOption('fata');
   await expect(hartie).not.toContainText('Banda');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5.50 mm');
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0.5 mm)');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5,50 mm');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0,5 mm)');
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('fata');
 });

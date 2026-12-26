@@ -30,12 +30,11 @@ const motivDin = (e: unknown): string => (e instanceof Error ? e.message : Strin
 const INCERCARI_PLATA = 10;
 const PAUZA_PLATA_MS = 3000;
 
-export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mergi = (url) => { location.assign(url); } }: {
+export function PanouAbonament({ config, onInchide, intoarcere, mergi = (url) => { location.assign(url); } }: {
   readonly config: Config | null;
   /** Întoarcerea din Checkout (felia 29.A↑e-2): după plată, panoul așteaptă webhook-ul, apoi reconfirmă contul. */
   readonly intoarcere?: Intoarcere;
   readonly onInchide: () => void;
-  readonly focusInapoi: Element | null;
   /** Unde duce o adresă Stripe (Checkout, portalul); probele o înlocuiesc. */
   readonly mergi?: (url: string) => void;
 }): ReactElement {
@@ -86,7 +85,6 @@ export function PanouAbonament({ config, onInchide, focusInapoi, intoarcere, mer
     reconfirmat.current = true;
     void import('./PanouCont.tsx').then((m) => m.reconfirmaContul(config)).catch(() => undefined);
   }, [citire, cont]);
-  useEffect(() => () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); }, [focusInapoi]);
   useEffect(() => { cutie.current?.querySelector<HTMLElement>('[data-abonament="inchide"]')?.focus(); }, []);
   useEscapeFereastra(onInchide);
 

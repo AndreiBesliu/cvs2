@@ -161,7 +161,7 @@ test('Butoane mari se aplică pe loc; Escape pune la loc densitatea, fără să 
   await expect(page.locator('html')).toHaveAttribute('data-densitate', 'normala');
   expect(await inaltimeaButonului(page)).toBeCloseTo(36, 0);
   expect(await tinut(page)).toBeNull();
-  await expect(page.locator('[data-editare="cont"]')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true); // deschisă cu mausul (felia 28.1↑v-5)
   // Renunță face la fel.
   const g = await deschideAspectul(page);
   await g.getByRole('switch', { name: 'Butoane mari' }).check();

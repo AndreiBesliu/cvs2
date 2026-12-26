@@ -1017,3 +1017,76 @@ Aspectul spun ce urmează. Oferta din Aspectul fără docurile cu file s-a abăt
   1024 px cu fontul lat, în engleză); `aranjamentClasic.test.ts` (vederea mutată, oferta, verificarea barei de stare).
   **Otrăvurile:** `test/otravuri/28.2-4.py`.
 
+
+## Implementarea (28.2↑-38)
+
+Fila Unealta în docul din dreapta (pornită de owner pe 24.12, „Da, acum”, la întrebarea sesiunii principale). Ancora și
+înclinarea Transformării pleacă din bara de sus a Clasicului (cum spunea -5).
+
+- **Filele:** docul din dreapta are **Proprietăți** (grila de azi) și **Unealta**, puse de modulul editării în panoul
+  proprietăților, ca filele docului din stânga (`FileDreapta`, în bucata barei de meniuri). Fila aleasă e a editării, ca o
+  acțiune (înclinarea) s-o poată aduce; stă pe panou (`data-fila`), iar CSS-ul ascunde grila cât e aleasă Unealta.
+  Săgețile stânga și dreapta trec între file. Strâns, panoul nu-și arată filele. Insulele și telefonul n-au filele.
+- **Cu Transformarea:** fila are ancora (cele 9 puncte), colțurile rotunjite la scalare și „Ce ține fix Alt”: aceleași
+  elemente ca în bara de sus (`optiuniTransformare`), deci aceleași chei ținute în browser; în Clasic, din bara de sus pleacă.
+  **Înclină…** deschide înclinarea chiar în filă (panoul de azi, `PanouInclinare`, așezat în filă, nu plutitor); „Înclină”
+  din meniul Vectori aduce fila Unealta, cu panoul deschis. X / Y ale ancorei rămân în grila proprietăților.
+- **Cu altă unealtă:** fila spune că unealta n-are opțiuni aici. Opțiunile celorlalte unelte (cercul, arcul) rămân în bara
+  de sus, pentru o felie a lor.
+- **Mărimea:** pornirea neschimbată (cu ușa și cu Atelierul 124,775 / 125): filele stau în bucata barei de meniuri.
+- **Proba întâi:** `clasic.unealta.spec.ts` (8: opțiunile în filă și plecate din bara de sus, ancora aplicată la lățimea
+  scrisă, „Ce ține fix Alt” după reîncărcare, înclinarea în filă și din meniu, nota celorlalte unelte și săgețile, Insulele,
+  1280 și 1024 px cu fontul lat în ambele limbi), roșie pe codul de dinainte (7 din 8; a opta spune că Insulele n-au filele).
+- **Otrăvurile 28.2-38:** 11 / 11 (U10, panoul înclinării plutitor, prinsă după ce proba a cerut panoul în șirul filei, sub
+  butonul lui). E11 (28.2-14) și E07 (28.2-29), fără țintă după felie, mutate pe codul nou, prinse.
+
+## Implementarea (28.2↑-49)
+
+Reparațiile recenziei de rezervă a lui 28.2↑-38 (trei lucruri importante și trei mărunțișuri), cerute de sesiunea principală
+pe 24.12, fiecare cu proba întâi, roșie pe `ce5b4b171`:
+
+- **Fila Unealta nu ascunde panourile Proprietăților.** Fila se întoarce pe Proprietăți când unealta se schimbă și când
+  unealta își pierde opțiunile (după „Aplică” al înclinării), deci panoul textului, „Nodul ales” și cota nu se mai pun în
+  grila ascunsă. Probele: „Înclină” din meniul Vectori, „Aplică”, tasta X, apoi textul scris; înclinarea deschisă în
+  fila Unealta, apoi tasta X.
+- **Docul din dreapta strâns.** Editarea citește `data-deschis` al panoului (al carcasei); strâns, filele nu se pun, iar
+  opțiunile Transformării și înclinarea stau ca în Insule (bara de sus și extensia). Deschis din nou cu panoul înclinării
+  deschis, fila Unealta vine singură (la fel la trecerea din Insule în Clasic).
+- **„Înclină” cu panoul deschis într-o filă ascunsă** îl arată (aduce fila Unealta), nu îl închide.
+- **Mărunțișurile:** iconița înclinării pleacă din extensia Clasicului cât fila Unealta o ține (manualul și ADR-ul spuneau
+  deja asta); Escape pe file sau în fila Unealta închide panoul înclinării; eticheta rândului e „Ancora și scalarea”, fiindcă
+  ține și colțurile și „Ce ține fix Alt”.
+- **Ce rămâne:** cu fila Unealta aleasă de mână și o unealtă fără opțiuni (de pildă Text), panoul textului e în grila
+  ascunsă până la clicul pe Proprietăți (fila spune că unealta n-are opțiuni aici). Ordinea Tab a filelor, în docul din
+  stânga și în cel din dreapta (portalul la capătul panoului, așezat sus cu `order`: în dreapta, 15 apăsări de Tab până la
+  file), rămâne pentru o felie a ei.
+- **Mărimea:** pornirea neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125); totalul +0,2 kB.
+- **Proba întâi:** `clasic.unealta.recenzie.spec.ts` (5), roșie pe codul de dinainte (5 din 5).
+- **Otrăvurile 28.2-49:** 9 / 9; U01, U04 și U05 (28.2-38), mutate pe codul nou.
+
+## Implementarea (28.2↑-50)
+
+Recenzia de rezervă a lui 28.2↑-49 (trei recenzenți, fiecare cu un sceptic) a găsit un lucru important adus de felie: efectul
+care ducea fila pe Proprietăți la orice schimbare a uneltei. Cu înclinarea deschisă în fila Unealta, X lăsa înclinarea
+deschisă, dar ascunsă, cu „Aplică” nicăieri și cu paralelogramul punctat pe pânză; iar fila Unealta aleasă de om sărea pe
+Proprietăți chiar la trecerea pe Transformare. Regula de acum, în Clasic: **fila urmează unealta, fără o stare „deschis, dar
+ascuns”.**
+
+- Trecerea pe **Transformare** aduce fila Unealta.
+- O unealtă **fără opțiuni** în filă duce fila pe Proprietăți, iar **înclinarea deschisă se închide**, ca la Escape (nimic nu
+  s-a aplicat); și cu docul strâns, deci la redeschiderea lui panoul textului rămâne la vedere.
+- Redeschiderea docului, sau trecerea din Insule, cu înclinarea deschisă aduce fila Unealta (efectul exista din -49, acum
+  cu probă și otravă).
+- **Escape** pe file sau în fila Unealta duce focusul pe fila aleasă, nu îl lasă pe fila nealeasă (`tabindex=-1`).
+- **Panourile extensiei** (înclinarea, rețeaua, offsetul) și sfaturile barei trec peste rândul contextului: rândul, plin,
+  prindea clicul peste câmpurile lor la 1280, 1024 și 900 px (o greșeală mai veche, din 28.2↑-0; în Insule nu e).
+- Mărunțișurile: ordinea Tab, numită pentru ambele docuri; manualul spune că, cu docul strâns, înclinarea stă în extensia
+  barei; lista `28.2-49.py` spune de ce lipsește R05, iar R10 a plecat odată cu efectul.
+
+- **Mărimea:** pornirea neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125).
+- **Proba întâi:** `clasic.unealta.recenzie2.spec.ts` (9), roșie pe codul de dinainte la (a), (b), docul strâns cu X,
+  Escape și cele trei mărimi; redeschiderea docului și trecerea din Insule mergeau deja, iar acum au otrava lor; proba 5 din `clasic.unealta.recenzie.spec.ts` cere și panoul
+  închis și previzualizarea plecată.
+- **Otrăvurile 28.2-50:** 6 / 6; R10 (28.2-49), scoasă odată cu efectul ei.
+- **Găsit de completul feliei:** `bara.selectie.zona.spec.ts` scria în câmpurile formei după ce alegea Transformarea; în Clasic,
+  ele stau acum pe fila Proprietăți, deci proba trece întâi pe ea.

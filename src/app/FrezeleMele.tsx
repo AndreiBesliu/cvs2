@@ -286,10 +286,8 @@ const MOTIV_IMPORT: Readonly<Record<MotivFisierFreze, () => string>> = {
   'prea-multe': () => t('freze.import.motiv.prea-multe', { max: MARGINI_FREZA.freze }),
 };
 
-export function FrezeleMele({ onInchide, focusInapoi, config }: {
+export function FrezeleMele({ onInchide, config }: {
   readonly onInchide: () => void;
-  /** Unde era focusul înainte: acolo se întoarce la închidere. */
-  readonly focusInapoi: Element | null;
   /** Configurația aplicației (legătura cu contul); fără ea, biblioteca rămâne doar în browser. */
   readonly config: Config | null;
 }): ReactNode {
@@ -341,10 +339,8 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     refCorp.current?.querySelector<HTMLElement>(s)?.focus();
   });
 
-  useEffect(() => {
-    refCauta.current?.focus();
-    return () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); };
-  }, [focusInapoi]);
+  // La închidere, focusul îl întoarce `focusInapoi` doar unei ferestre deschise din tastatură (felia 28.1↑v-5).
+  useEffect(() => { refCauta.current?.focus(); }, []);
   // Altă bibliotecă (intrarea în cont sau ieșirea, cât fereastra e deschisă): editorul se închide.
   useEffect(() => {
     void frezeMele(cheie).incarca();

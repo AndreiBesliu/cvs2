@@ -40,9 +40,10 @@ export type OperatieArbore = {
  * `div`-uri, nu din `li`: un rând al listei rămâne o instanță.
  */
 export function NivelPiesa({ elemente, operatii }: { readonly elemente: number; readonly operatii: readonly OperatieArbore[] }): ReactElement | null {
-  useLimba();
-  // Valorile exacte din document, cu punct, ca descrierile formelor din listă (fără exponent: `textNumar`).
-  const n = (x: number): string => textNumar(x);
+  // Valorile exacte din document (fără exponent: `textNumar`), cu zecimala limbii, ca descrierile formelor din listă după
+  // felia 3.Av și ca panoul (felia 28.1↑v-4): în română „(jocul 0,5 mm)”.
+  const ro = useLimba() === 'ro';
+  const n = (x: number): string => textNumar(x, ro);
   return (
     <div className="copii">
       <div className="nod" data-nod="piesa" data-icona="arbore.piesa">{t('arbore.piesa', { n: elemente })}</div>

@@ -132,10 +132,17 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, parametri, nu
     cutie.addEventListener('pointerdown', apasa as EventListener, true);
     window.addEventListener('keydown', tasta);
     window.addEventListener('keyup', tasta);
+    // Fereastra pierde focusul cu Spațiul ținut (Alt+Tab): ridicarea tastei ajunge în altă parte, deci Spațiul se uită aici, ca
+    // la pânză (felia 28.1↑v).
+    const uita = (): void => { spatiu = false; };
+    window.addEventListener('blur', uita);
+    document.addEventListener('visibilitychange', uita);
     return () => {
       cutie.removeEventListener('pointerdown', apasa as EventListener, true);
       window.removeEventListener('keydown', tasta);
       window.removeEventListener('keyup', tasta);
+      window.removeEventListener('blur', uita);
+      document.removeEventListener('visibilitychange', uita);
     };
   }, []);
 

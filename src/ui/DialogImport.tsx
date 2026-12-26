@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useEscapeFereastra } from './escapeFereastra.ts';
 import '../i18n/import.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { CODURI_AVERTISMENT_DXF, UNITATI_DXF } from '../io/dxfCoduri.ts';
@@ -259,14 +260,9 @@ export function DialogImport({
   const mm = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumSignificantDigits: 12 });
   const cutie = useRef<HTMLDivElement>(null);
   useEffect(() => { cutie.current?.focus(); }, []);
-  // Escape închide dialogul oriunde ar fi focusul (și când a căzut pe pagină; recenzia 2.7c).
-  const inchide = useRef(onInchide);
-  inchide.current = onInchide;
-  useEffect(() => {
-    const tasta = (e: KeyboardEvent): void => { if (e.key === 'Escape') inchide.current(); };
-    document.addEventListener('keydown', tasta);
-    return () => { document.removeEventListener('keydown', tasta); };
-  }, []);
+  // Escape închide dialogul oriunde ar fi focusul (și când a căzut pe pagină; recenzia 2.7c). Prin ascultătorul comun
+  // (felia 28.1↑v): tasta nu mai trece mai departe, la desen (unealta și selecția rămân), iar un strat de deasupra o ia primul.
+  useEscapeFereastra(onInchide);
   const ok = stare !== 'citire' && stare.ok ? stare : null;
   // Paginile unui PDF citit până la lista lor (și refuzat după aceea) sau ale unui TIFF (ADR 0229): peste una, alegerea.
   const pagini = stare === 'citire' ? 0 : stare.ok

@@ -70,7 +70,7 @@ test('semisfera în felii de 6 mm: planul înainte de clic, trei foi noi (6, 6, 
   }
   // Foaia primei felii e activă, cu felia aleasă: panoul îi spune fereastra, fără butonul feliilor.
   const m = page.getByTestId('prop-model');
-  await expect(m.getByTestId('felie-nota')).toContainText('de la 0.00 la 6.00 mm');
+  await expect(m.getByTestId('felie-nota')).toContainText('de la 0,00 la 6,00 mm');
   await expect(m.locator('[data-buton="felii"]')).toHaveCount(0);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   // Un pas de anulare: o singură foaie, cu modelul întreg.
@@ -101,7 +101,7 @@ test('un relief (jumătatea albă la 5 mm) în felii de 2 mm: fereastra citește
   const varfuri = (felii[0]?.radacina.copii[1]?.forma['varfuri'] ?? []) as Array<{ p: { x: number; y: number } }>;
   const xs = varfuri.map((v) => v.p.x), ys = varfuri.map((v) => v.p.y);
   expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map((v) => Math.round(v))).toEqual([0, 32, 0, 32]);
-  await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 0.00 la 2.00 mm');
+  await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 0,00 la 2,00 mm');
   // Măsura feliei (felia 21.C↑c-5): urma ei e doar jumătatea albă (32 × 32 mm, jumătatea neagră are 0, deci n-are lemn în
   // felie), cu 2 mm de lemn: 2 048 mm³, nu 5 120 cât relieful întreg (19.1↑j: 2 048 mm² și 5,12 cm³ pe toată grila). Fața plăcii
   // e la vârful ferestrei (2 mm), deci lemnul scos e cel de pe jumătatea neagră, tot 2 048 mm³.
@@ -113,7 +113,7 @@ test('un relief (jumătatea albă la 5 mm) în felii de 2 mm: fereastra citește
   await page.locator('body').press('PageDown');
   await page.locator('body').press('PageDown');
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
-  await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 4.00 la 5.00 mm');
+  await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 4,00 la 5,00 mm');
   await expect(page.getByTestId('relief-masura-felie')).toContainText('de la 4,00 la 5,00 mm', { timeout: 30_000 });
   await expect(page.getByTestId('relief-masura-volum')).toHaveText('1,02 cm³');
   await expect(page.getByTestId('relief-masura-proiectata')).toHaveText('1.024,0 mm²');
@@ -137,7 +137,7 @@ test('un model scalat pe foaie (mânerul tras cu Shift): planul urmează modelul
   // feliile de 6 mm sunt ⌈15 · s / 6⌉.
   // Cutia instanței (cu scara ei), din panou: „L × H mm”, iar modelul întreg are 30 × 30.
   const cutie = await page.locator('.prop-rand').filter({ hasText: 'Cutia' }).first().locator('dd').innerText();
-  const s = Number(cutie.split('×')[0]!.trim()) / 30;
+  const s = Number(cutie.split('×')[0]!.trim().replace(',', '.')) / 30;
   expect(s).toBeGreaterThan(1.2);
   await page.getByTestId('prop-model').locator('[data-buton="felii"]').click();
   const d = page.getByTestId('dialog-felii');
@@ -169,13 +169,13 @@ test('vederea 3D a unei felii (felia 21.C↑c-3): „Modelul” arată fereastra
   await d.locator('[data-buton="felii-taie"]').click();
   await expect(d).toHaveCount(0);
   // Foaia primei felii e activă: fereastra [0, 6], deci cel mult 6 mm sub fața plăcii ei.
-  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 0.00 la 6.00 mm');
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 0,00 la 6,00 mm');
   await vede(6);
   // A treia felie, [12, 15]: 3 mm.
   await page.locator('body').press('PageDown');
   await page.locator('body').press('PageDown');
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
-  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 12.00 la 15.00 mm');
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 12,00 la 15,00 mm');
   await vede(3);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

@@ -66,6 +66,14 @@
     visibility: hidden;
   }
 
+  /*
+   * Ce coboară din bara de sus și din extensia ei (panourile înclinării, rețelei, offsetului; sfaturile) trece peste rândurile
+   * Clasicului de dedesubt (felia 28.2↑-50): rândul contextului, plin, prindea clicul peste câmpurile lor.
+   */
+  :root .aplicatie[data-aranjament='clasic'] .sus > :is(.extensie, .insula.bara):has(.panou-retea, :hover > .sfat, :focus-visible > .sfat) {
+    z-index: 5;
+  }
+
   /* Bara de context: câmpurile uneltei alese (lățimea, înălțimea, rotirea), cât o țintă și marginile ei. */
   :root .aplicatie[data-aranjament='clasic'] > [data-loc='context'] {
     grid-area: context;

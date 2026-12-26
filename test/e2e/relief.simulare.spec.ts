@@ -36,7 +36,7 @@ test('cu „Relief 3D”: stratul din simulare e ascuns și „înlocuiește”;
   await importaRelief(page);
   await rolRelief3d(page);
   const z = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
-  await expect(z).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 5,00 mm');
   await page.locator('[data-buton="relief-din-simulare"]').click();
   await expect(page.getByTestId('relief-simulare-stare')).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   await expect(page.getByTestId('relief-simulare-stare')).toContainText('strat ascuns, „Tăietura simulată”');
@@ -45,7 +45,7 @@ test('cu „Relief 3D”: stratul din simulare e ascuns și „înlocuiește”;
   // Cel nou e sus (lista e de sus în jos), ascuns, „înlocuiește”; compusul rămâne al modelului.
   await expect(randuri.first()).toHaveAttribute('data-vizibil', 'false');
   await expect(randuri.first().locator('[data-camp="strat-mod"]')).toHaveValue('inlocuieste');
-  await expect(z).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 5,00 mm');
   // În documentul salvat (salvarea pleacă după schimbare): stratul de jos, al imaginii, apoi cel nou.
   await expect.poll(async () => (await straturiSalvate(page, 1)).map((s) => [s.nume ?? null, s.mod, s.vizibil]))
     .toEqual([['jumatati.png', 'aduna', true], ['Tăietura simulată', 'inlocuieste', false]]);
@@ -53,7 +53,7 @@ test('cu „Relief 3D”: stratul din simulare e ascuns și „înlocuiește”;
   await randuri.first().locator('[data-buton="strat-ochi"]').click();
   await randuri.last().locator('[data-buton="strat-ochi"]').click();
   await expect(randuri.last()).toHaveAttribute('data-vizibil', 'false');
-  await expect(z).toHaveText(/^de la 0\.0\d la 5\.00 mm$/);
+  await expect(z).toHaveText(/^de la 0,0\d la 5,00 mm$/);
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('[data-buton="relief-png"]').click()]);
   const p = await citestePng(new Uint8Array(readFileSync(await d.path())));
   if ('eroare' in p) throw new Error(p.eroare);
