@@ -629,10 +629,9 @@ function insereaza(e: EntitateDxf, M: Matrice, strat: string, adancime: number, 
   const dx = n(44), dy = n(45);
   const TR = compune(translatie(n(10), n(20)), rotatie(n(50)));
   const SB = compune(scalare(sx, sy), translatie(-bloc.baza.x, -bloc.baza.y));
-  // Rândurile și coloanele vin din fișier (felia 3.Bx): un bloc gol n-are ce parcurge, iar fiecare celulă costă cel puțin
-  // câte entități are, deci ce ar trece de plafonul lucrului se refuză înainte de buclă.
+  // Rândurile și coloanele vin din fișier (felia 3.Bx): fiecare celulă costă cel puțin câte entități are blocul, deci
+  // plafonul lucrului oprește orice matrice; un bloc gol nu costă nimic și n-are ce parcurge.
   if (bloc.entitati.length === 0) return;
-  if (coloane * randuri * bloc.entitati.length > PLAFON_IMPORT.varfuriLucru - st.lucru.n) throw new PestePlafon();
   for (let r = 0; r < randuri; r++) {
     for (let c = 0; c < coloane; c++) {
       const celula = coloane === 1 && randuri === 1 ? compune(TR, SB) : compune(TR, compune(translatie(c * dx, r * dy), SB));
