@@ -24681,3 +24681,17 @@ important adus de felie, o dublare de memorie și patru găuri mai vechi […] F
 **Started:** 26.12, 12:03.
 
 **Completed:** 26.12, 13:02. Cele șase puncte (ADR 0157, la zi). `main` era tot `cf559288b`. Otrăvurile: `3.Bx` 63 / 63.
+
+## 2026-12-26 — Felia 22.B↑: îmbinările reliefului și anvelopa pe relief (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, linia 3D a îmbinărilor (cererea owner-ului din 26.12, „Vreau sa avansam mai repede pa
+partea de 3d in general”, cu „Îmbinări pe relief (Recommended)” și „Cu recomandările (Recommended)”): rândul 72 din prag și
+partea de relief a rândului 28, ADR 0382, cu recomandarea implementată; valorile pe hârtie și oracolul întâi; fără schemă nouă
+și fără creștere la pornire.
+
+**Started:** 26.12, 13:50 UTC.
+
+**Completed:** 26.12. ADR 0382 propus (șapte întrebări, recomandarea implementată); feliile 22.B↑a–f (oglindirea, decuparea,
+îmbinarea spre contur, anvelopa, relieful pe vector, trecerea), plus 22.B↑f-2 (proba din browser, otrăvurile, documentele).
+Otrăvurile `test/otravuri/22.B.py`: 40 / 40, martorul a scăpat (B02, echivalentă la prima rulare, mutată; B31 și B50, cu
+probe noi). Pornirea +6 B gzip (hash-uri), totalul +6,8 kB. Nu e unită în `main` și nu e publicată.
