@@ -16,6 +16,10 @@
  *   (x₀ + u · W, y₀ + v · H): biliniar între centrele celulelor, cu punctul ținut între centrele celulelor de la marginea cutiei;
  *   o celulă cea mai apropiată goală dă gol, iar golul nu intră în medie. Celulele din afara fâșiei devin goale.
  * - **Pliul se refuză:** un patrulater neconvex (colțurile lui nu se întorc toate la fel) ori întors față de celelalte.
+ * - **Suprapunerea se refuză** (felia 22.B↑-2): o celulă luată de două patrulatere care nu sunt vecine în șir, strict înăuntrul
+ *   unuia dintre ele (fâșia trece de două ori peste ea, fără niciun patrulater întors: vectorul care se încrucișează, arcele de
+ *   peste o tură). Pe muchia comună a două patrulatere nevecine (cusătura unei ture întregi, vârful comun al unui evantai),
+ *   nu.
  * - **Pe vector:** ghidurile sunt vectorul mutat cu ∓ h / 2 pe normala lui de la stânga (la vârfuri, pe bisectoare, cu lungimea
  *   1 / cos(θ / 2), deci banda ține lățimea pe fiecare latură), u pe lungimea vectorului; h e înălțimea cutiei (cu proporțiile,
  *   h · L / W).
@@ -37,6 +41,9 @@ const COLT_MINIM = 0.2;
 
 const MOTIV_PLIU = 'fâșia se pliază: ghidurile se încrucișează, ori curba e mai strânsă decât jumătatea benzii';
 const MOTIV_X = 'pe X, fiecare ghid trebuie să meargă doar într-un sens pe X și să acopere toată lățimea cutiei stratului';
+const MOTIV_SUPRAPUNERE = 'fâșia trece de două ori peste aceleași celule: ghidurile (sau vectorul) se încrucișează ori se înfășoară peste ele';
+/** Cât de departe de laturi (în parametrii patrulaterului) e un centru de celulă „strict înăuntru”: mult peste toleranța inversei. */
+const MARJA = 1e-6;
 
 /** Cutia celulelor pline (în mm ai grilei), sau null pentru un strat gol. */
 export function cutiePlina(v: ArrayLike<number>, g: Grila): CutieStrat | null {
@@ -175,7 +182,8 @@ function semnPatrulater(a: Pt, b: Pt, c: Pt, d: Pt): number {
 
 /**
  * Stratul `v` (grila `g`, cutia `k`) întins în fâșia `F`: fiecare celulă din fâșie ia stratul de la (u, v) ei; în rest, gol.
- * Refuzul `pliu`, dacă un patrulater e neconvex ori întors față de celelalte.
+ * Refuzul pliului, dacă un patrulater e neconvex ori întors față de celelalte; al suprapunerii, dacă fâșia trece de două ori peste
+ * aceeași celulă.
  */
 function intinde(v: ArrayLike<number>, g: Grila, k: CutieStrat, F: Fasie): RezultatAnvelopa {
   const { nx, ny, celula: c } = g, n = F.u.length;
@@ -188,7 +196,8 @@ function intinde(v: ArrayLike<number>, g: Grila, k: CutieStrat, F: Fasie): Rezul
   // Celulele cutiei sursei, ca indici: punctul citit se ține între centrele lor de margine.
   const bi0 = Math.round(k.x0 / c), bi1 = Math.round(k.x1 / c) - 1, bj0 = Math.round(k.y0 / c), bj1 = Math.round(k.y1 / c) - 1;
   const W = k.x1 - k.x0, H = k.y1 - k.y0;
-  const out = new Float32Array(nx * ny).fill(NaN), luat = new Uint8Array(nx * ny);
+  // luat: 0 liberă; ±(q + 1) luată de patrulaterul q, cu plus dacă centrul e strict înăuntrul lui (departe de laturi).
+  const out = new Float32Array(nx * ny).fill(NaN), luat = new Int32Array(nx * ny);
   const citeste = (x: number, y: number): number => {
     let fx = x / c - 0.5, fy = y / c - 0.5;
     fx = fx < bi0 ? bi0 : fx > bi1 ? bi1 : fx;
@@ -230,12 +239,19 @@ function intinde(v: ArrayLike<number>, g: Grila, k: CutieStrat, F: Fasie): Rezul
       if (!(xb >= xa)) continue;
       const ia = Math.max(0, Math.ceil(xa / c - 0.5 - 1e-9)), ib = Math.min(nx - 1, Math.floor(xb / c - 0.5 + 1e-9));
       for (let i = ia; i <= ib; i++) {
-        const idx = j * nx + i;
-        if (luat[idx]) continue;
+        const idx = j * nx + i, l = luat[idx]!;
+        // Pe muchia comună cu patrulaterul de dinainte, celula rămâne a lui.
+        if (l !== 0 && q - ((l > 0 ? l : -l) - 1) <= 1) continue;
         const hx = (i + 0.5) * c - J0.x, hy = (j + 0.5) * c - J0.y;
         const k1 = ef + cruce(hx, hy, gx, gy), k0 = cruce(hx, hy, ex, ey);
         if (!inversa(k2, k1, k0, hx, hy, ex, ey, fx, fy, gx, gy)) continue;
-        luat[idx] = 1;
+        const strict = invS > MARJA && invS < 1 - MARJA && invV > MARJA && invV < 1 - MARJA;
+        if (l !== 0) {
+          // Luată de un patrulater nevecin: suprapunere, afară de o atingere pe laturile amândurora.
+          if (strict || l > 0) return { ok: false, motiv: MOTIV_SUPRAPUNERE };
+          continue;
+        }
+        luat[idx] = strict ? q + 1 : -(q + 1);
         out[idx] = citeste(k.x0 + (u0 + invS * du) * W, k.y0 + invV * H);
       }
     }

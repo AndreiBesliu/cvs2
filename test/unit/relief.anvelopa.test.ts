@@ -190,6 +190,72 @@ test('două arce concentrice (R 10 și 20, din (30, 4)), pe lungime: harta polar
   }
 });
 
+/** Arcul de la a0 la a1 (radiani), în `n` bucăți egale, câte un segment cu bulge (merge și peste o tură întreagă). */
+function arcuri(cx: number, cy: number, R: number, a0: number, a1: number, n: number): Contur {
+  const d = (a1 - a0) / n, varfuri: Contur['varfuri'][number][] = [];
+  for (let k = 0; k <= n; k++) {
+    const a = a0 + k * d;
+    varfuri.push({ p: { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) }, s: k < n ? { tip: 'A', bulge: Math.tan(d / 4) } : { tip: 'L' } });
+  }
+  return { inchis: false, varfuri };
+}
+
+test('suprapunerea fără pliu se refuză: vectorul care se încrucișează, arcele de 400°; arcele de 350°, de 360° (cusătura) și vectorul pe 350°, nu', () => {
+  const g2 = { nx: 160, ny: 160, celula: 0.5 }, sursa2 = stratCutie(g2, 0, 39, 0, 19, (x) => x);
+  // Vectorul trece de două ori prin (30, 30): banda de 10 mm s-ar suprapune peste ea însăși, fără niciun patrulater întors.
+  const r1 = peVectorStrat(sursa2, g2, linie([[10, 30], [50, 30], [50, 55], [30, 55], [30, 10]]), false);
+  assert.ok(!r1.ok && /de două ori/.test(r1.motiv), JSON.stringify(r1.ok ? 'ok' : r1.motiv));
+  // Două arce concentrice de 400°: fâșia se înfășoară peste ea.
+  const r2 = anvelopaPeStrat(sursa2, g2, arcuri(40, 40, 15, 0, (400 * Math.PI) / 180, 4), arcuri(40, 40, 25, 0, (400 * Math.PI) / 180, 4), 'lungime');
+  assert.ok(!r2.ok && /de două ori/.test(r2.motiv), JSON.stringify(r2.ok ? 'ok' : r2.motiv));
+  // De 350°: capetele aproape, fără nicio celulă comună; cu golul dintre ele gol.
+  const r3 = anvelopaPeStrat(sursa2, g2, arcuri(40, 40, 15, 0, (350 * Math.PI) / 180, 4), arcuri(40, 40, 25, 0, (350 * Math.PI) / 180, 4), 'lungime');
+  assert.ok(r3.ok, r3.ok ? '' : r3.motiv);
+  assert.ok(r3.valori[Math.floor(38 / 0.5) * g2.nx + Math.floor(60 / 0.5)]! !== r3.valori[Math.floor(38 / 0.5) * g2.nx + Math.floor(60 / 0.5)]!, 'golul dintre capete');
+  // Vectorul pe un arc de 350° (raza 20, banda 10): banda nu atinge capătul celălalt.
+  const r4 = peVectorStrat(sursa2, g2, arcuri(40, 40, 20, (-85 * Math.PI) / 180, (265 * Math.PI) / 180, 4), false);
+  assert.ok(r4.ok, r4.ok ? '' : r4.motiv);
+  // O tură întreagă, cu cusătura (y = 40,25) chiar pe centrele celulelor: primul și ultimul patrulater se ating pe ea, pe laturile
+  // amândurora: se primește, iar celulele cusăturii au valoare (din primul).
+  const r5 = anvelopaPeStrat(sursa2, g2, arcuri(40.25, 40.25, 15, 0, 2 * Math.PI, 4), arcuri(40.25, 40.25, 25, 0, 2 * Math.PI, 4), 'lungime');
+  assert.ok(r5.ok, r5.ok ? '' : r5.motiv);
+  for (let i = 112; i <= 128; i++) assert.ok(r5.valori[80 * g2.nx + i]! === r5.valori[80 * g2.nx + i]!, `cusătura, (${i}, 80)`);
+});
+
+/** Ghidul exact al unei polilinii, pe lungime, pornit din capătul cu x mai mic (ca nucleul, scris din nou). */
+function ghidFrant(pts: readonly (readonly [number, number])[]): GhidO {
+  const z = pts[pts.length - 1]!, a = pts[0]!, p = z[0] < a[0] || (z[0] === a[0] && z[1] < a[1]) ? pts.slice().reverse() : pts.slice();
+  const L = [0];
+  for (let k = 1; k < p.length; k++) L.push(L[k - 1]! + Math.hypot(p[k]![0] - p[k - 1]![0], p[k]![1] - p[k - 1]![1]));
+  const T = L[L.length - 1]!;
+  return (u) => {
+    const s = u * T;
+    let k = 1;
+    while (k < p.length - 1 && L[k]! < s) k++;
+    const w = (s - L[k - 1]!) / (L[k]! - L[k - 1]!);
+    return { x: p[k - 1]![0] + w * (p[k]![0] - p[k - 1]![0]), y: p[k - 1]![1] + w * (p[k]![1] - p[k - 1]![1]) };
+  };
+}
+
+test('fără refuzuri false: 40 de perechi de ghiduri frânte la întâmplare, evantaiul spre un ghid scurt; față de oracol', () => {
+  let seed = 12345;
+  const rnd = (): number => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  let n = 0;
+  for (let caz = 0; caz < 40; caz++) {
+    const nJ = 2 + Math.floor(rnd() * 5), nS = 2 + Math.floor(rnd() * 6), J: [number, number][] = [], S: [number, number][] = [];
+    for (let k = 0; k < nJ; k++) J.push([5 + (50 * k) / (nJ - 1) + (rnd() - 0.5) * 4, 3 + rnd() * 10]);
+    for (let k = 0; k < nS; k++) S.push([3 + (54 * k) / (nS - 1) + (rnd() - 0.5) * 4, 16 + rnd() * 12]);
+    const r = anvelopaPeStrat(sursa, g, linie(J), linie(rnd() < 0.5 ? S : S.slice().reverse()), 'lungime');
+    if (!r.ok) assert.fail(`cazul ${caz}: ${r.motiv}`);
+    n += laFelAnvelopa(r.valori, anvelopaO(g, ghidFrant(J), ghidFrant(S), K, fc), g, 2e-5, `cazul ${caz}`, () => false);
+  }
+  assert.ok(n > 40 * 500, `${n} celule comparate`);
+  // Evantaiul: ghidul de sus aproape un punct, deci toate patrulaterele se ating în el (pe laturi, nu înăuntru).
+  const r = anvelopaPeStrat(sursa, g, linie([[5, 5], [55, 5]]), linie([[30, 28], [30.01, 28]]), 'lungime');
+  if (!r.ok) assert.fail(r.motiv);
+  assert.ok(laFelAnvelopa(r.valori, anvelopaO(g, segmentO({ x: 5, y: 5 }, { x: 55, y: 5 }), segmentO({ x: 30, y: 28 }, { x: 30.01, y: 28 }), K, fc), g, 2e-5, 'evantaiul', () => false) > 1000);
+});
+
 test('refuzurile: un ghid închis sau fără lungime, pe X un ghid care se întoarce, ghidurile încrucișate (pliul), stratul gol', () => {
   const sus = linie([[0, 26], [60, 26]]);
   const r1 = anvelopaPeStrat(sursa, g, { inchis: true, varfuri: linie([[0, 0], [10, 0], [10, 10]]).varfuri }, sus, 'lungime');
