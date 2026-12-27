@@ -71,3 +71,38 @@ export async function intarzie(page: Page, ms: number): Promise<void> {
     } as typeof Worker.prototype.postMessage;
   }, ms);
 }
+
+/**
+ * Cererile `sculptura` către worker, ținute până la `elibereaza` (felia 22.A↑-4): o probă care pune un dialog, o ieșire sau o
+ * anulare între trimiterea tușei și sosirea ei nu mai depinde de cât de repede merge mașina.
+ */
+export async function tine(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    type W = { __tinute?: Array<readonly [Worker, unknown, Transferable[]]> | null; __tinereLegata?: boolean; __postOriginal?: (this: Worker, m: unknown, t?: Transferable[]) => void };
+    const w = window as unknown as W;
+    w.__tinute = [];
+    if (w.__tinereLegata) return;
+    w.__tinereLegata = true;
+    const o = Worker.prototype.postMessage as (this: Worker, m: unknown, t?: Transferable[]) => void;
+    w.__postOriginal = o;
+    Worker.prototype.postMessage = function (this: Worker, m: unknown, t?: Transferable[]) {
+      if (w.__tinute && (m as { tip?: unknown } | null)?.tip === 'sculptura') { w.__tinute.push([this, m, t ?? []]); return; }
+      o.call(this, m, t ?? []);
+    } as typeof Worker.prototype.postMessage;
+  });
+}
+
+/** Câte cereri `sculptura` sunt ținute acum. */
+export async function tinute(page: Page): Promise<number> {
+  return page.evaluate(() => (window as unknown as { __tinute?: unknown[] | null }).__tinute?.length ?? 0);
+}
+
+/** Trimite workerului cererile ținute, în ordine, și nu mai ține altele. */
+export async function elibereaza(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    type W = { __tinute?: Array<readonly [Worker, unknown, Transferable[]]> | null; __postOriginal?: (this: Worker, m: unknown, t?: Transferable[]) => void };
+    const w = window as unknown as W, q = w.__tinute ?? [];
+    w.__tinute = null;
+    for (const [x, m, t] of q) w.__postOriginal?.call(x, m, t);
+  });
+}

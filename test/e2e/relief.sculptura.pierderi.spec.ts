@@ -2,11 +2,11 @@ import { test, expect, type Page } from '@playwright/test';
 import { documentSalvat } from './ajutor-document.ts';
 import { deschideMeniulContului, ecran, vedere } from './ajutor-panza.ts';
 import { importaRelief } from './ajutor-relief.ts';
-import { cuSculptura, intarzie, pensula, pozitie, rev, straturi, tusa } from './ajutor-sculptura.ts';
+import { cuSculptura, elibereaza, pensula, pozitie, rev, straturi, tine, tinute, tusa } from './ajutor-sculptura.ts';
 
 /**
- * Nicio tușă pierdută pe tăcute (ADR 0381 §5, felia 22.A↑-4, recenzia lui 22.A↑-3), în aplicația construită, cu cererea tușei
- * către worker ținută anume (`intarzie`):
+ * Nicio tușă pierdută pe tăcute (ADR 0381 §5, felia 22.A↑-4, recenzia lui 22.A↑-3), în aplicația construită, cu cererile
+ * tușelor către worker ținute până le eliberează proba (`tine`, `elibereaza`), deci fără să depindă de cât de repede merge mașina:
  * - un dialog deschis cât tușa e la rând (Setări peste modul deschis; „Exportă” după ieșirea în vederea 3D): tușa așteaptă și se
  *   pune la închiderea lui; Escape închide dialogul, nu modul;
  * - mesajul unei tușe oprite după ieșire (vederea 3D, „Sculptează…” pe alt relief) ajunge în bara de jos la întoarcere;
@@ -25,13 +25,14 @@ test('Setări deschise cât tușa e la rând: tușa se pune la închidere; Escap
   const banda = page.getByTestId('banda-sculptura'), stare = page.getByTestId('sculptura-stare');
   await pensula(page, 'nou');
   const r0 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 2000);
+  await tine(page);
   await tusa(page, 90, 80, 110, 80);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
   await (await deschideMeniulContului(page)).locator('[data-meniu-cont="setari"]').click();
   await expect(page.getByTestId('dialog-setari')).toBeVisible();
   // Tușa vine din worker cât dialogul e deschis: își așteaptă pasul de anulare (nicio schimbare, nimic refuzat).
-  await page.waitForTimeout(3500);
+  await elibereaza(page);
+  await page.waitForTimeout(2500);
   expect(straturi(await documentSalvat(page, r0))).toHaveLength(1);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
   // Escape e al dialogului de deasupra: îl închide, iar modul rămâne deschis.
@@ -48,7 +49,7 @@ test('vederea 3D, apoi fereastra exportului cât tușa e la rând: tușa se pune
   await cuSculptura(page);
   await pensula(page, 'nou');
   const r0 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 2000);
+  await tine(page);
   await tusa(page, 90, 80, 110, 80);
   await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'lucru');
   const v3d = page.locator('[data-editare="vedere-3d"]');
@@ -56,7 +57,8 @@ test('vederea 3D, apoi fereastra exportului cât tușa e la rând: tușa se pune
   await expect(v3d).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-actiune="export.gcode"]').first().click();
   await expect(page.getByRole('dialog')).toHaveCount(1);
-  await page.waitForTimeout(3500);
+  await elibereaza(page);
+  await page.waitForTimeout(2500);
   expect(straturi(await documentSalvat(page, r0))).toHaveLength(1);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -72,13 +74,15 @@ test('a doua tușă la rând, vederea 3D, Ctrl+Z: mesajul tușei oprite se vede 
   await tusa(page, 90, 80, 110, 80);
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   const r1 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 2000);
+  await tine(page);
   await tusa(page, 90, 60, 110, 60);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
   const v3d = page.locator('[data-editare="vedere-3d"]');
   await v3d.click();
   await expect(v3d).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Control+z');
+  await expect.poll(async () => rev(await documentSalvat(page, 0))).toBe(r1 + 1);
+  await elibereaza(page);
   await expect(page.getByTestId('mod-sculptura')).toHaveCount(0, { timeout: 30_000 });
   // Clicul pe butonul 3D (o apăsare) nu strânge mesajul pe care omul încă nu l-a văzut.
   await v3d.click();
@@ -101,13 +105,16 @@ test('tușa modului care pleacă, oprită cât e deschis modul altui relief: mes
   await pensula(page, 'nou');
   await tusa(page, 90, 80, 110, 80);
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
-  await intarzie(page, 2000);
+  const r1 = rev(await documentSalvat(page, 0));
+  await tine(page);
   await tusa(page, 90, 60, 110, 60);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
   await randuri.nth(1).click();
   await page.locator('[data-buton="relief-sculptura"]').click();
   await expect(stare).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await page.keyboard.press('Control+z');
+  await expect.poll(async () => rev(await documentSalvat(page, 0))).toBe(r1 + 1);
+  await elibereaza(page);
   await expect(page.getByTestId('mod-sculptura')).toHaveCount(1, { timeout: 30_000 });
   await banda.locator('[data-buton="sculptura-gata"]').click();
   await expect(banda).toHaveCount(0);
@@ -156,7 +163,7 @@ test('aceeași piesă de două ori: tușa trasă pe a doua cât sosește tușa p
   await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await pensula(page, 'nou', '4');
   const r0 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 3000);
+  await tine(page);
   await tusa(page, p1.x + 20, p1.y + 15, p1.x + 40, p1.y + 15);
   await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'lucru');
   await randuri.nth(1).click();
@@ -165,12 +172,12 @@ test('aceeași piesă de două ori: tușa trasă pe a doua cât sosește tușa p
   await page.locator('[data-buton="relief-sculptura"]').click();
   await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await pensula(page, 'nou', '4');
-  await intarzie(page, 0);
   const pe = await ecran(page, await vedere(page)), a = pe(p2.x + 20, p2.y + 10), b = pe(p2.x + 40, p2.y + 10);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move((a.x + b.x) / 2, a.y, { steps: 6 });
   // Tușa primei instanțe (aceeași piesă) sosește cât mausul e apăsat: relieful celei de-a doua se schimbă sub tragere.
+  await elibereaza(page);
   await expect.poll(async () => rev(await documentSalvat(page, r0)), { timeout: 15_000 }).toBeGreaterThan(r0);
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.mouse.up();
@@ -188,13 +195,15 @@ test('două tușe la rând oprite de Ctrl+Z: banda le numără', async ({ page }
   await pensula(page, 'nou');
   await tusa(page, 90, 80, 110, 80);
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
-  await intarzie(page, 2500);
+  await tine(page);
   await tusa(page, 90, 60, 110, 60);
   await tusa(page, 90, 100, 110, 100);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  await expect.poll(() => tinute(page)).toBe(1);
   await page.keyboard.press('Control+z');
   await expect(stare).toHaveText('Relieful s-a schimbat între timp: 2 tușe n-au fost puse.', { timeout: 30_000 });
-  await page.waitForTimeout(3500);
+  await elibereaza(page);
+  await page.waitForTimeout(2500);
   await expect(stare).toHaveText('Relieful s-a schimbat între timp: 2 tușe n-au fost puse.');
 });
 
@@ -210,8 +219,8 @@ test('Clasicul: stratul de pe ecran al reliefului blocat cât modul e deschis op
   await lacat.click();
   await expect(lacat).toHaveAttribute('aria-pressed', 'true');
   const r0 = rev(await documentSalvat(page, 0));
-  // Refuzată pe loc, la apăsare (cu workerul ținut 3 s, un refuz la pasul de anulare ar veni abia după el).
-  await intarzie(page, 3000);
+  // Refuzată pe loc, la apăsare (cu cererile către worker ținute, un refuz la pasul de anulare n-ar mai veni).
+  await tine(page);
   await tusa(page, 90, 80, 110, 80);
   await expect(stare).toHaveAttribute('data-stare', 'refuz', { timeout: 1000 });
   await expect(stare).toContainText('strat blocat');
@@ -226,12 +235,13 @@ test('bagheta pornită cât modul Sculptează e deschis îl oprește; tușa de l
   await cuSculptura(page);
   await pensula(page, 'nou');
   const r0 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 2000);
+  await tine(page);
   await tusa(page, 90, 80, 110, 80);
   await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'lucru');
   await page.locator('[data-buton="relief-bagheta"]').click();
   await expect(page.getByTestId('banda-bagheta')).toBeVisible();
   await expect(page.getByTestId('banda-sculptura')).toHaveCount(0);
+  await elibereaza(page);
   await expect.poll(async () => straturi(await documentSalvat(page, r0)).length, { timeout: 30_000 }).toBe(2);
   await expect(page.getByTestId('mod-sculptura')).toHaveCount(0);
 });
@@ -258,7 +268,7 @@ test('același relief cerut din nou cât modul lui pleacă: modul se redeschide,
   const stare = page.getByTestId('sculptura-stare');
   await pensula(page, 'nou');
   const r0 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 4000);
+  await tine(page);
   await tusa(page, 90, 80, 110, 80);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
   const v3d = page.locator('[data-editare="vedere-3d"]');
@@ -270,6 +280,7 @@ test('același relief cerut din nou cât modul lui pleacă: modul se redeschide,
   // Un singur mod montat (cel care pleca s-a redeschis), cu tușa lui încă la rând.
   await expect(page.getByTestId('mod-sculptura')).toHaveCount(1);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  await elibereaza(page);
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   expect(straturi(await documentSalvat(page, r0 + 1))).toHaveLength(2);
   await expect(page.getByTestId('banda-sculptura')).toBeVisible();
@@ -284,13 +295,15 @@ test('Clasicul: stratul blocat cât două tușe sunt la rând: prima se refuză 
   await pensula(page, 'nou');
   await page.locator('.doc-stanga [data-panou="lista"]').getByRole('tab', { name: 'Vectori', exact: true }).click();
   const r0 = rev(await documentSalvat(page, 0));
-  await intarzie(page, 2500);
+  await tine(page);
   await tusa(page, 90, 80, 110, 80);
   await tusa(page, 90, 60, 110, 60);
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  await expect.poll(() => tinute(page)).toBe(1);
   const lacat = page.locator('[data-strat-lacat]').first();
   await lacat.click();
   await expect(lacat).toHaveAttribute('aria-pressed', 'true');
+  await elibereaza(page);
   await expect(stare).toHaveText('Tușa nu s-a pus: Relieful e pe un strat blocat: deblochează stratul ca să-l sculptezi. Încă 1 tușă de la rând n-a fost pusă.', { timeout: 30_000 });
   await page.waitForTimeout(3000);
   const t = await documentSalvat(page, 0);

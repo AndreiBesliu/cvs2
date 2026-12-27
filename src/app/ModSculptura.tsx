@@ -115,21 +115,6 @@ function cuIncaUna(s: Stare): Stare {
  */
 const dialogPeste = (): boolean => [...document.querySelectorAll('[role="dialog"][aria-modal="true"], dialog[open]')].some((e) => e.checkVisibility());
 
-/** Cursorul pânzei cât un mod e deschis: cel de dinainte se pune la loc când nu mai e deschis niciunul (felia 22.A↑-4). */
-const cursoare = new WeakMap<HTMLElement, { readonly vechi: string; n: number }>();
-function ceriCursor(panza: HTMLElement): () => void {
-  const c = cursoare.get(panza);
-  if (c) c.n++;
-  else cursoare.set(panza, { vechi: panza.style.cursor, n: 1 });
-  panza.style.cursor = 'crosshair';
-  return () => {
-    const x = cursoare.get(panza);
-    if (!x || --x.n > 0) return;
-    cursoare.delete(panza);
-    panza.style.cursor = x.vechi;
-  };
-}
-
 export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica, onIesi, pleaca, inert, onMesaj, blocat }: Props): ReactElement | null {
   const limba = useLimba();
   const cheieRelief = `${cerere.instanta}/${cerere.nod}`;
@@ -617,13 +602,17 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     };
   }, []);
 
-  // Cursorul de cruce pe pânză doar cât modul e deschis (nu cât pleacă sau e oprit); două moduri care se suprapun în timp nu-l lasă
-  // greșit (felia 22.A↑-4).
+  // Cursorul de cruce pe pânză doar cât modul e deschis, nu cât e montat (felia 22.A↑-4): un mod care pleacă îl pune la loc chiar
+  // atunci, înaintea celui nou (React curăță efectele vechi înaintea celor noi), deci cel nou îl găsește pe cel de dinainte.
+  // Pus la montare și scos la demontare, cum era, două moduri suprapuse îl lăsau pe dos.
   const deschis = !pleaca && !inert;
   useEffect(() => {
     if (!deschis) return undefined;
     const panza = radacina.current?.closest('.panza-cutie')?.querySelector<HTMLCanvasElement>('canvas.panza');
-    return panza ? ceriCursor(panza) : undefined;
+    if (!panza) return undefined;
+    const vechi = panza.style.cursor;
+    panza.style.cursor = 'crosshair';
+    return () => { panza.style.cursor = vechi; };
   }, [deschis]);
 
   if (!f) return null;

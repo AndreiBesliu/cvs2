@@ -237,8 +237,8 @@ o('E35', E, "                return b ? { ok: false, motiv: b } : ruleaza('docum
   'tușa trimisă înainte de blocarea stratului ocolește lacătul (selecția dată acțiunii)')
 o('E36', E, "        setSculpturi(plecaToate);\n        setBagheta({ instanta, nod, toleranta });", "        setBagheta({ instanta, nod, toleranta });", 'e2e',
   'bagheta pornită nu oprește modul Sculptează')
-o('E37', M, "    if (!x || --x.n > 0) return;", "    if (!x) return;", 'e2e',
-  'două moduri suprapuse: primul care pleacă pune la loc cursorul de dinainte cât al doilea e deschis')
+o('E37', M, "    return () => { panza.style.cursor = vechi; };", "    return undefined;", 'e2e',
+  'cursorul de cruce nu se pune la loc când modul nu mai e deschis (rămâne după Gata)')
 o('E38', E, "  return revine ? t : [...t, { id: id(), cerere: c, pleaca: false }];", "  return [...t, { id: id(), cerere: c, pleaca: false }];", 'e2e',
   'același relief cerut din nou cât modul lui pleacă face un mod nou (cel vechi pleacă mai departe)')
 
