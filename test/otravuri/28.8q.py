@@ -47,7 +47,7 @@ o('Q11', DE, '    const g = inGrupa.get(cheie) ?? { i: loc, n: ordine.length };'
   'numerele și săgețile pe ordinea întreagă, nu pe foaie')
 o('Q12', DE, '    if (dateToate && (a === undefined || b === undefined || foaieDe.get(a) !== foaieDe.get(b))) return;\n', '', 'e2e',
   'un rând tras pe altă foaie trece pe ea')
-o('Q13', DE, "    ...r, ...(dateToate ? { foaie: dateToate.foi[k]?.nume ?? '' } : {}),", '    ...r,', 'e2e', 'riscul ordinii fără numele foii')
+o('Q13', DE, "    ? toateOrdine.riscuri.map(({ foaie: k, ...r }) => ({ ...r, k, foaie: dateToate.foi[k]?.nume ?? '' }))", '    ? toateOrdine.riscuri.map(({ foaie: k, ...r }) => ({ ...r, k }))', 'e2e', 'riscul ordinii fără numele foii')
 # Rezultatul pe foi.
 o('Q14', DE, 'open={f.activa === true}', 'open', 'e2e', 'toate rezumatele deschise')
 o('Q15', CA, '    const activa = g.some((j) => facute[j] === activ);', '    const activa = g[0] === 0;', 'foi', 'prima foaie spusă activă')

@@ -16,7 +16,8 @@ import { CAZURI_DEG, CAZURI_DEG_0134, corpusDegajari, martorAdauga, type CazDeg,
 import type { Montaj } from '../oracles/regiune.cazuri.ts';
 import { programulAplicatiei } from './ajutor-lipire.ts';
 import {
-  avertizat, colturileJudecate, COLTURI, ctxDoc, dist, faraColturi, geometria, hartieDeg, judeca, mesaje, primaDiferenta, sha,
+  AVERTISMENTE_SCHIMBATE_G12, avertizat, colturileJudecate, COLTURI, ctxDoc, dist, faraColturi, geometria, hartieDeg, judeca, mesaje,
+  primaDiferenta, PROGRAME_SCHIMBATE_G12, sha,
 } from './ajutor-degajari.ts';
 
 const R = 3;
@@ -83,10 +84,12 @@ for (const c of CAZURI_DEG_0134) {
 /**
  * ADR 0134 §1: unde nu pică nici d, nici e, programul și avertismentele rămân aceleași, octet cu octet. Amprentele
  * programelor CU degajări (textul, apoi avertismentele) pe corpusul 2.6 și pe cazurile §8, pe 4 montaje, socotite pe
- * `46abd2a` (de dinainte de ADR 0134), într-o clonă curată: familia → [câte programe, sha256 al șirului de sha256].
+ * `46abd2a` (de dinainte de ADR 0134), într-o clonă curată: familia → [câte programe, sha256 al șirului de sha256]. Felia
+ * 10.9↑g-12 scoate din corpus cele 6 cazuri schimbate intenționat (proba lor: `cam.degajari.g12.corpus.test.ts`); amprenta
+ * celorlalte 104 e socotită pe g-11, unde corpusul întreg era încă amprenta de pe `46abd2a`.
  */
 const AMPRENTE_0134: Readonly<Record<'corpus' | 'cazuri', readonly [number, string]>> = {
-  corpus: [110, '499f3487694116aab6a2f2f7b878ae25ce635afcdb506eef85585414607dde61'],
+  corpus: [104, 'aa06e9bdd5e1f02c604cf10d62f80f351923fbf65f447c268410a006db3137ca'],
   cazuri: [104, '5140484e6de93562b9c6f62e5f62734b8e0de9a44aed19f730a1518f5162de00'],
 };
 
@@ -96,7 +99,10 @@ test('lipire: ADR 0134 §1: programele cu degajări ale corpusului 2.6 și ale c
   const caPe46abd2a = (a: string): string => a.replace('; o degajare cere un colț ascuțit în desen', '; degajarea pe arce vine cu importul SVG');
   const amprenta = (r: R): string => sha(r.ok ? `${r.text}\n--\n${(r.avertismente ?? []).map(caPe46abd2a).join('\n')}` : `REFUZ: ${r.motiv}`);
   const corpus: string[] = [], cazuri: string[] = [];
-  for (const c of corpusDegajari(0x2600, 110)) corpus.push(amprenta(await programulAplicatiei(c.doc, { origine: c.origine, z0: c.z0 })));
+  const scoase = [...PROGRAME_SCHIMBATE_G12, ...AVERTISMENTE_SCHIMBATE_G12];
+  for (const [k, c] of corpusDegajari(0x2600, 110).entries()) {
+    if (!scoase.includes(k)) corpus.push(amprenta(await programulAplicatiei(c.doc, { origine: c.origine, z0: c.z0 })));
+  }
   for (const c of CAZURI_DEG) for (const [k, origine] of COLTURI.entries()) cazuri.push(amprenta(await programulAplicatiei(c.doc, { origine, z0: k % 2 ? 'jos' : 'sus' })));
   assert.deepEqual({ corpus: [corpus.length, sha(corpus.join('\n'))], cazuri: [cazuri.length, sha(cazuri.join('\n'))] }, AMPRENTE_0134);
 });

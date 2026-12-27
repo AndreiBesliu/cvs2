@@ -158,6 +158,8 @@ test('din fereastra exportului: sprijinul pe față, apoi dopul decupat cu freza
   await expect(inc.locator('[data-camp="inc-fierastrau"]')).toHaveCount(0);
   // Decupat: fără sprijin; spațiul de deasupra e cât iese dopul peste placă.
   await alege(inc, 'inc-dop', 'decupat');
+  // Marginea propusă trece cu freza propusă (felia 28.9↑g-3): Ø6 a locașului cere 6.
+  await expect(inc.locator('[data-camp="inc-margine"]')).toHaveValue('6');
   await expect(inc.locator('[data-camp="inc-sprijin"]')).toHaveCount(0);
   await expect(inc.locator('[data-camp="inc-joc"]')).toHaveCount(0);
   await expect(inc.locator('label').filter({ has: page.locator('[data-camp="inc-fierastrau"]') })).toContainText('Cât iese peste placă (mm)');
@@ -170,6 +172,8 @@ test('din fereastra exportului: sprijinul pe față, apoi dopul decupat cu freza
   await inc.locator('[data-camp="dop-scula"]').fill('1');
   await expect(page.getByTestId('export-invalid')).toContainText('T1 are două freze');
   await inc.locator('[data-camp="dop-scula"]').fill('2');
+  // Cu freza dopului Ø3, marginea 5 trece.
+  await inc.locator('[data-camp="inc-margine"]').fill('5');
   await rand.locator('[data-camp="adancime"]').fill('6');
 
   const descarcari: Download[] = [];
