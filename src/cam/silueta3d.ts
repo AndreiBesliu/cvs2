@@ -11,11 +11,13 @@
  *   inelul exterior; golurile rămân (nu se decupează), iar mai multe bucăți se refuză, cu numărul lor.
  * - **Simplificarea spre afară**: colțurile convexe ale treptelor se mută în afară cu o jumătate de celulă, iar coardele dintre
  *   ele lasă vârfurile treptelor în stânga (spre piesă), la cel mult 1,5 celule: coarda stă afară, lângă trepte. Conturul ales se verifică întreg (simplu, cu fiecare vârf și
- *   fiecare latură a treptelor înăuntru sau pe el); dacă nu trece, rămân treptele (mereu bune).
+ *   fiecare latură a treptelor înăuntru sau pe el) și trebuie să treacă de ușa offsetului (`curataIntrare`: o țepușă de lățime
+ *   zero nu se taie propriu-zis, dar se atinge singură); dacă nu trece, rămân treptele (mereu bune).
  * - **În lume**: grila are originea în colțul stânga-jos al elementului, celula în mm de lume, și matricea rigidă a lui (cu
  *   oglindire, eventual); conturul iese trigonometric.
  */
 import { LINIE, type Contur } from '../geom/conturBaza.ts';
+import { curataIntrare } from '../geom/offset.ts';
 import { inelePeCelule } from './zonaRelief.ts';
 
 /** Grila siluetei: celulele (rândul j în sus), celula în mm de lume și matricea rigidă a elementului (x' = a·x + c·y + e). */
@@ -210,11 +212,19 @@ export function conturSilueta(g: GrilaSilueta): ConturSilueta {
   if (exterioare.length === 0) return { ok: false, motiv: 'goala' };
   if (exterioare.length > 1) return { ok: false, motiv: 'bucati', bucati: exterioare.length };
   const S = exterioare[0]!, P0 = simplificaSpreAfara(S, g.celula);
-  const P = cuprindeTreptele(P0, S, g.celula) ? P0 : S;
-  const { a, b, c, d, e, f } = g.m, oglindit = a * d - b * c < 0, m = P.length / 2;
-  const varfuri = Array.from({ length: m }, (_, k) => {
-    const q = oglindit ? m - 1 - k : k, x = P[2 * q]!, y = P[2 * q + 1]!;
-    return { p: { x: a * x + c * y + e, y: b * x + d * y + f }, s: LINIE };
-  });
-  return { ok: true, contur: { inchis: true, varfuri }, trepte: S.length / 2, varfuri: m, goluri: inele.length - 1 };
+  const { a, b, c, d, e, f } = g.m, oglindit = a * d - b * c < 0;
+  const inLume = (P: ArrayLike<number>): Contur => {
+    const m = P.length / 2;
+    const varfuri = Array.from({ length: m }, (_, k) => {
+      const q = oglindit ? m - 1 - k : k, x = P[2 * q]!, y = P[2 * q + 1]!;
+      return { p: { x: a * x + c * y + e, y: b * x + d * y + f }, s: LINIE };
+    });
+    return { inchis: true, varfuri };
+  };
+  // Conturul simplificat, doar dacă cuprinde treptele și trece de ușa offsetului (recenzia lui 20.2↑a: o coardă care se întoarce
+  // pe ea însăși face o țepușă de lățime zero, fără tăieri propriu-zise, pe care offsetul o refuză ca autointersecție). Altfel,
+  // treptele, mereu un inel simplu.
+  const C0 = cuprindeTreptele(P0, S, g.celula) ? inLume(P0) : null;
+  const ales = C0 !== null && curataIntrare(C0).ok ? C0 : inLume(S);
+  return { ok: true, contur: ales, trepte: S.length / 2, varfuri: ales.varfuri.length, goluri: inele.length - 1 };
 }

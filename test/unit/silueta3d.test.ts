@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conturSilueta, cuprindeTreptele, simplificaSpreAfara, type GrilaSilueta } from '../../src/cam/silueta3d.ts';
 import type { Contur } from '../../src/geom/conturBaza.ts';
+import { curataIntrare } from '../../src/geom/offset.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
@@ -141,6 +142,8 @@ test('proprietatea, pe 300 de măști la întâmplare: inel simplu, cuprinde cel
     const P = puncte(r.contur);
     assert.ok(arie(P) > 0, `masca ${k}: inelul nu e trigonometric`);
     assert.ok(simplu(P), `masca ${k}: inelul se taie`);
+    // Și nu se atinge singur (recenzia lui 20.2↑a: o țepușă de lățime zero trecea de `simplu`, iar offsetul o refuza).
+    assert.ok(curataIntrare(r.contur).ok, `masca ${k}: offsetul refuză conturul`);
     assert.ok(cuprinde(g, r.contur), `masca ${k}: o celulă plină iese din contur`);
     if (r.varfuri < r.trepte) simplificate++;
   }
@@ -169,4 +172,23 @@ test('o crestătură în piesă nu e acoperită de o coardă: conturul rămâne 
   const P = puncte(r.contur);
   // Fundul crestăturii, la 2 celule de fiecare perete: în afara conturului (coardele stau la cel mult 1,5 celule de trepte).
   for (const [x, y] of [[10, 15], [10, 10]] as const) assert.ok(!inPoligon(P, x, y, 0), `(${x}, ${y}) în contur`);
+});
+
+test('țepușa (recenzia lui 20.2↑a): coarda care se întoarce peste ea însăși nu e luată; conturul trece de ușa offsetului', () => {
+  // Masca recenzentului: simplificarea făcea aici o țepușă de lățime zero, care nu se taie propriu-zis, dar se atinge singură.
+  const SPIKE = [
+    '..........#######...................', '..........####..###.................', '..........###..####.................',
+    '..........##...##.#.................', '..........##.###....................', '.............#####..................',
+    '...............####.................', '.................##.................', '....................................',
+  ];
+  const ny = SPIKE.length, nx = SPIKE[0]!.length;
+  for (const celula of [0.25, 0.5, 1]) {
+    for (const ogl of [1, -1]) {
+      const g = grila(nx, ny, celula, (i, j) => SPIKE[ny - 1 - j]![i] === '#', { a: ogl, b: 0, c: 0, d: 1, e: 100, f: 100 });
+      const r = conturSilueta(g);
+      if (!r.ok) assert.fail(r.motiv);
+      assert.ok(curataIntrare(r.contur).ok, `celula ${celula}, oglindit ${ogl < 0}`);
+      assert.ok(cuprinde(g, r.contur));
+    }
+  }
 });
