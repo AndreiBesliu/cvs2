@@ -50,9 +50,9 @@ A patra rundă de recenzie pe aceeași ușă a găsit fișiere de zeci de KB car
 | Ce | Cost | De ce | La buget plin ține |
 |---|---|---|---|
 | Fiecare jeton al lexerului (și operanzii rămași fără operator) | 16 + octeții parcurși (alb, comentarii, jeton) | orice citire, și din fluxurile de obiecte, și a formelor reluate | ≤ ~30 de milioane de jetoane; ~8–18 s |
-| Element pus într-un tablou / dicționar; intrare xref; grup OCG judecat | 64 | se țin | ≤ ~8 milioane de elemente |
+| Element pus într-un tablou / dicționar; intrare xref sau de flux de obiecte; grup OCG judecat | 64; plus 256 pentru un șir nevid, un tablou sau un dicționar (obiect de sine stătător în memorie, ~200–300 de octeți) | se țin | ≤ ~8 milioane de elemente simple, ~1,5 milioane de șiruri |
 | Obiect parsat (și fiecare „N G obj” la reconstruire) | 256 | se parsează și se ține | ≤ 2 milioane |
-| Treaptă de filtru, și un flux decodat fără filtru (chiar gol) | 4096 + octeții ieșiți | un `DecompressionStream` gol costă timp | ≤ ~130 000 de trepte |
+| Treaptă de filtru, și un flux decodat fără filtru (chiar gol) | 4096 + octeții intrați, înaintea decodării (deci și dacă decodarea cade), + octeții ieșiți | un `DecompressionStream` gol costă timp; un lanț care nu lasă nimic costă cât citește | ≤ ~130 000 de trepte |
 | Subcale a paginii | 64 | se ține până la pictare | ≤ ~5 milioane (~550 MB) |
 | `Do` (și fără nume) | 1500 | cât o decodare mică în timp | ≤ ~350 000 |
 
@@ -60,18 +60,30 @@ A patra rundă de recenzie pe aceeași ușă a găsit fișiere de zeci de KB car
 și în EPS) 1 MB; operanzii unui operator 10 000; elementele unui tablou sau dicționar 100 000; lanțul de filtre 8; `q`
 100 000, conținutul marcat 10 000.
 
-**Fără muncă repetată** (liniar în loc de pătratic): la reconstruire, o valoare se citește doar până la următorul „N G obj”
-(un trailer, până la următorul), iar „endstream” se caută o dată în tot fișierul; căutarea „N G obj” are margini pe cifre și
+**Fără muncă repetată** (liniar în loc de pătratic): la reconstruire, „endstream” se caută o dată în tot fișierul; căutarea „N G obj” are margini pe cifre și
 alb; un offset dintr-un flux de obiecte se parsează o dată; un OCMD se judecă o dată; un `m` înlocuiește subcalea goală, iar
 `h` pe una goală nu face nimic; fluxurile de conținut se lipesc eliberând bucățile (unul singur, deloc); octeții decodați
 pleacă fără bufferul de lucru; un flux de nedecodat se numără o dată. `/W` cu toate lățimile 0 (ciclu nesfârșit) e refuzat.
 
-**Măsurat** (nodul 26, container de 4 nuclee, load ~20): cele mai scumpe pagini la buget plin țin 8–18 s și cel mult ~600 MB
-peste pornire (subcăile fără vârfuri, obiectele din fluxuri). Înainte: OOM sau minute.
+**Măsurat** (nodul 26, container de 4 nuclee, load ~40): cele mai scumpe pagini la buget plin țin până la ~8 s de procesor
+(~28 s de ceas la load 40; subcăile fără vârfuri, operatorii) și memoria crește cu până la ~630 MB (subcăile fără vârfuri;
+~440 MB cu șirurile mici din tablouri). Înainte: OOM sau minute. Peste acestea nu e o garanție, ci o măsurătoare; garanția
+o dă workerul cu termen (felia următoare).
 
 **Următorul pas, neînceput (apărarea a doua):** citirea PDF / EPS / DXF a importului într-un worker cu termen, oprit cu
 `terminate` și cu mesajul „fișierul cere prea mult”, ca un caz rămas să nu mai poată îngheța fila. Costă o felie: protocol și
 worker nou, mesajele și rezultatele trecute prin `structuredClone`, probele ușii, și ~30–40 kB în plus în total (copia
 geometriei în worker; pornirea neatinsă). Nefăcut aici.
+
+## Recenzia lui 3.Bx-4 (3.Bx-5, 27.12)
+
+- Octeții căutați și săriți de o imagine inline (`BI … EI`) se plătesc: fără `EI`, într-o formă reluată, costau nimic.
+- Reconstruirea nu mai taie valorile la următorul „N G obj” (un șir cu acest text strica desenul pe tăcute); bugetul
+  mărginește citirea valorilor neînchise.
+- Un obiect necerut, stricat sau peste un plafon de structură, nu refuză fișierul: la reconstruire e sărit, iar obiectele
+  unui flux de obiecte se parsează abia când sunt cerute.
+- Un flux pus de mai multe ori în `/Contents` se decodează o dată; conținutul lipit al paginii are plafonul unui flux.
+- Un șir sau un dicționar ținut plătește și alocarea; `)` fără pereche se sar în buclă; predictorul cu biți negativi e un flux
+  stricat, nu o cădere.
 
 **Se redeschide dacă** un fișier real cade peste un plafon.

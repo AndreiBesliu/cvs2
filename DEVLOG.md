@@ -25009,3 +25009,15 @@ perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (p�
 programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
 corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
 
+
+## 2026-12-27 — Felia 3.Bx-5: recenzia regulii bugetului PDF (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.Bx-5: recenzia lui 3.Bx-4 (33fc325cd) zice că nu se poate uni așa. […] Aduce întâi
+`origin/main`; are acum și unirile 368–372.” Obligatorii: imaginea inline fără `EI` într-o formă reluată; trunchierea la
+reconstruire; plafoanele de structură pe obiecte necerute. Recomandate: intrarea filtrelor; memoria peste 1 GB. Apoi, felia
+următoare: workerul cu termen.
+
+**Started:** 27.12, 00:45.
+
+**Completed:** 27.12, 03:01. ADR 0157, „Recenzia lui 3.Bx-4”; `main` adus (unirile 368–372).
+Otrăvurile: 86 / 86 (B14, N06, N10 scăpau întâi; probele întărite). Pornirea 117,5 kB, totalul 1 267,7 (plafon 1 400).

@@ -327,24 +327,28 @@ test('un șir nevid, un tablou și un dicționar ținute plătesc și alocarea',
   let u = 0;
   const text = '[(a) () <<>> [] 1 <41>]';
   new Cititor(new Lexer(B(text), 0, { consuma: (x) => { u += x; } }), false).valoare();
-  assert.equal(u, COST_PDF.jeton * 10 + text.length + COST_PDF.element * 6 + COST_PDF.alocare * 4);
+  // Prețurile pe hârtie (ADR 0157): jeton 16, element 64, alocare 256.
+  assert.equal(u, 16 * 10 + text.length + 64 * 6 + 256 * 4);
 });
 
 test('mii de „)” fără pereche se sar, fără să umple stiva', async () => {
   assert.equal(await verdict(comprimata(`${LINIE}\n${')'.repeat(200_000)}`)), 'ok');
 });
 
-test('predictorul cu biți negativi e un flux stricat, nu o cădere', async () => {
-  const b = pdf([
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R 5 0 R] >>',
-    flux('/Filter /FlateDecode /DecodeParms << /Predictor 12 /BitsPerComponent -8 >>', deflateSync(LINIE)),
-    flux('', LINIE),
-  ]);
-  const r = await citestePdf(b);
-  assert.ok(r.ok);
-  assert.equal(r.avertismente['fluxuri-stricate'], 1);
+test('predictorul cu biți negativi sau zero e un flux stricat, nu o cădere și nu gol pe tăcute', async () => {
+  // Cu 0 biți pe componentă, rândul are 0 octeți: fără pază, fluxul ar ieși gol, fără avertisment.
+  for (const bpc of [-8, 0]) {
+    const b = pdf([
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R 5 0 R] >>',
+      flux(`/Filter /FlateDecode /DecodeParms << /Predictor 12 /BitsPerComponent ${bpc} >>`, deflateSync(LINIE)),
+      flux('', LINIE),
+    ]);
+    const r = await citestePdf(b);
+    assert.ok(r.ok);
+    assert.equal(r.avertismente['fluxuri-stricate'], 1);
+  }
 });
 
 /* ── Pazele pe care otrăvurile recenziei le-au găsit neprobate (felia 3.Bx-5) ──────────────────────────────────────── */

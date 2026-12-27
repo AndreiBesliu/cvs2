@@ -179,4 +179,14 @@ test('o formă stricată se numără o dată, oricât e desenată', async () => 
   ]));
   assert.ok(dublu.ok);
   assert.equal(dublu.avertismente['fluxuri-stricate'], 1);
+  // Același flux trunchiat decodat prin două drumuri: ca formă și ca parte din /Contents.
+  const doua = await citestePdf(pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Resources << /XObject << /F 5 0 R >> >> /Contents [4 0 R 5 0 R] >>',
+    flux('', '/F Do'),
+    flux(dict, deflateSync(`0 0 m 10 10 l S ${'n '.repeat(10_000)}`).subarray(0, -6)),
+  ]));
+  assert.ok(doua.ok);
+  assert.equal(doua.avertismente['fluxuri-stricate'], 1);
 });
