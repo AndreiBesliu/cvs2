@@ -25010,3 +25010,10 @@ contur decât raza frezei). Corpusul 2.6 iese din nou întreg ca pe g-11 (110 / 
 măsurii, adaptivă (pragul căutat, măsura deasupra lui), în 6 părți; pragul cu vecina dreaptă, față de hârtie; fără toleranță;
 prima sculă după T, `T3M06`, G18 refuzat; ADR 0032 la zi (partea, „nu doar omiteri”, limita colțului convex al buzunarului).
 
+## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 21:05 UTC: „3.Bw-11: recenzia lui 3.Bw-8…10 (feb79be6b) n-a găsit nimic important; felia e în unirea
+370 […]. Fă mărunțișurile, pe o ramură nouă `wip/audit-7-cont-11` din feb79be6b […]”.
+
+**Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
+Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.

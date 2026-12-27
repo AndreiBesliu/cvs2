@@ -26,7 +26,7 @@ o('K05', A, "      throw new HttpsError('failed-precondition', 'doar un proiect 
   "      tx.delete(rp); return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'șters de tot din afara coșului')
 o('K06', A, "    tx.set(rs, { deMaturat: true, folosit: Math.max(0, s.folosit - liste), schimbatLa: cand }, { merge: true });\n    curata();\n    return { ok: true, proiect, stersLa: null, sters: true };",
   "    tx.set(rs, { deMaturat: true, folosit: Math.max(0, s.folosit - liste), schimbatLa: cand }, { merge: true });\n    return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'ștergerea de tot nu cere curățarea')
-o('K07', A, '    if (dupa >= vechi && scoase.length === 0) return;\n', '    return;\n', 'server', 'niciun marcaj al curățării')
+o('K07', A, '  return () => {\n    tx.set(r, { dupa: Math.min(dupa, vechi)', '  return () => {\n    if (r) return;\n    tx.set(r, { dupa: Math.min(dupa, vechi)', 'server', 'niciun marcaj al curățării')
 o('K08', A, "      tx.set(rs, { deMaturat: true, schimbatLa: Timestamp.fromMillis(acum) }, { merge: true });\n      curata();\n      return conflict(p);",
   "      return conflict(p);", 'server', 'un conflict la încheiere lasă părțile pentru totdeauna')
 

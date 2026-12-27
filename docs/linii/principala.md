@@ -166,6 +166,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 27.12.2026, noaptea (după unirea 373)
+
+- **În `main`:** 28.9↑g-1…g-5 (unirea 371), 10.9↑g-7…g-12 (unirea 372), 3.Bw-11 (unirea 373). Unirile 371–372 pe test (`2a1e9121515d`, verificat pe adresă); 373, în drum, cu serverul întâi.
+- **La recenzie:** 10.9↑g-13 (dubla: latura deșeului judecată cu `inRegiune`).
+- **La agenți și linii:** 20.2↑a-2, 21.E↑-3, 22.A↑-3, 22.B↑-4, 3.By-6, 3.Bx-5, 3.Bu-13, 3.Bv-4, 3.Bw-12, 3.Bt-12, 28.9↑g-6, apoi S1-1b și S2–S5, 28.9↑h (cu loc în pornire), 20.1↑l-3, 28.1↑v-13.
+- **La owner:** cheia `cvs2-github-actions` (expiră pe 01.01.2027); imprimanta; 3.6m; probele în aer (ADR 0153, 10.9↑g, 20.2↑a, 28.9↑g, S1–S5); pornirea la 124,995 / 125 kB.
+
 ## Starea pe 26.12.2026, noaptea (după unirea 370)
 
 - **În `main`:** 3.Bx-3 (unirea 368), 28.1↑v-7…v-11 (unirea 369), 3.Bw-8…10 (unirea 370) și 3.Bz (proba versiunilor). Publicarea lui `f3981096f` a căzut (rapidul unirii 367, anulat); totul pleacă acum cu vârful nou.
