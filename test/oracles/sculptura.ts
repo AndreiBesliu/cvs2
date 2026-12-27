@@ -87,17 +87,20 @@ export const EGALITATE_O = 1e-9;
  * (cele de lungime 0 sărite); un segment ia locul celui de până la el doar dacă e mai aproape cu mai mult de 10⁻⁹ mm, deci la
  * egalitate primul câștigă. Întoarce distanța, σ (lungimea tușei până la piciorul perpendicularei, ori capătul) și direcția
  * segmentului câștigător (0 pe disc). Distanța pe altă cale decât în cod: unghiurile de la capete (`distantaSegmentO`); piciorul
- * e exact capătul când unghiul de la el e obtuz.
+ * e exact capătul când unghiul de la el e obtuz. Cu raza dată, în lanț intră doar discul și segmentele la mai puțin de
+ * R + 10⁻⁹ mm (completarea din 22.A↑-3): unul mai departe nu ține locul nimănui (distanța întoarsă: Infinity, dacă niciunul).
  */
-export function celMaiApropiatO(px: number, py: number, puncte: readonly number[]): { readonly d: number; readonly sigma: number; readonly ux: number; readonly uy: number } {
-  let best = { d: Math.hypot(px - puncte[0]!, py - puncte[1]!), sigma: 0, ux: 0, uy: 0 }, L = 0;
+export function celMaiApropiatO(px: number, py: number, puncte: readonly number[], raza?: number): { readonly d: number; readonly sigma: number; readonly ux: number; readonly uy: number } {
+  const inLant = (d: number): boolean => raza === undefined || d < raza + EGALITATE_O;
+  const d0 = Math.hypot(px - puncte[0]!, py - puncte[1]!);
+  let best = { d: inLant(d0) ? d0 : Infinity, sigma: 0, ux: 0, uy: 0 }, L = 0;
   for (let k = 0; k + 3 < puncte.length; k += 2) {
     const ax = puncte[k]!, ay = puncte[k + 1]!, bx = puncte[k + 2]!, by = puncte[k + 3]!, lx = bx - ax, ly = by - ay, l = Math.hypot(lx, ly);
     if (l === 0) continue;
     const la = (px - ax) * lx + (py - ay) * ly, lb = (px - bx) * -lx + (py - by) * -ly;
     const t = la <= 0 ? 0 : lb <= 0 ? 1 : la / (l * l);
     const d = distantaSegmentO(px, py, ax, ay, bx, by);
-    if (d < best.d - EGALITATE_O) best = { d, sigma: L + t * l, ux: lx / l, uy: ly / l };
+    if (inLant(d) && d < best.d - EGALITATE_O) best = { d, sigma: L + t * l, ux: lx / l, uy: ly / l };
     L += l;
   }
   return best;
@@ -132,7 +135,7 @@ export function intindeO(
   p: { readonly raza: number; readonly taria: number; readonly cadere: CadereO }, puncte: readonly number[], i: number, j: number,
 ): number {
   const px = (i + 0.5) * c, py = (j + 0.5) * c, z = v[j * nx + i]!, gol = z !== z;
-  const b = celMaiApropiatO(px, py, puncte);
+  const b = celMaiApropiatO(px, py, puncte, p.raza);
   if (!(b.d < p.raza)) return z;
   if (gol && !golCaZero) return NaN;
   const Z = (a: number, e: number): number => { const w = v[e * nx + a]!; return w === w ? w : golCaZero ? 0 : NaN; };

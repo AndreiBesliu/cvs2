@@ -79,22 +79,82 @@ export function punctTusa(x: number): number {
 }
 
 /**
- * Cât de departe de grilă poate sta un punct al tușei (completarea din 22.A↑-3): în [−R, W + R] × [−R, H + R], cu 10⁻⁶ mm pentru
- * rotunjirea punctelor. Dincolo, punctul n-ar atinge nicio celulă în plus, dar rotunjirea distanțelor (~X · 2⁻⁵² la X mm de
- * origine) ar trece de pragul egalității (de la ~4 · 10⁶ mm) și ar hotărî din nou cine câștigă.
+ * Cât de departe de grilă poate sta un punct al tușei (completările din 22.A↑-3 și 22.A↑-4): în dreptunghiul grilei lărgit cu
+ * `MARGINE_RAZE` · R pe fiecare parte, cu 10⁻⁶ mm pentru rotunjirea punctelor. Dincolo, punctul n-ar atinge nicio celulă în plus,
+ * dar rotunjirea distanțelor (~X · 2⁻⁵² la X mm de origine) ar trece de pragul egalității (de la ~4 · 10⁶ mm) și ar hotărî din nou
+ * cine câștigă. 2R, nu R: după o tăietură a tușei la dreptunghi (`taietorTusa`), piciorul oricărei celule atinse e la cel puțin R
+ * de margine, deci lungimea tușei σ (Întinde citește min(σ, R)) e cel puțin R pe ambele drumuri, cel tăiat și cel adevărat.
  */
 export const TOLERANTA_PUNCT = 1e-6;
+export const MARGINE_RAZE = 2;
 function margine(g: { readonly nx: number; readonly ny: number }, celula: number, raza: number): readonly [number, number, number, number] {
-  return [-raza, -raza, g.nx * celula + raza, g.ny * celula + raza];
+  const m = MARGINE_RAZE * raza;
+  return [-m, -m, g.nx * celula + m, g.ny * celula + m];
 }
 
 /**
- * Punctul (x, y) al tușei adus pe marginea grilei plus raza (modul, la mausul tras dincolo), rotunjit la 10⁻⁶ mm: rotunjirea îl
- * poate scoate cu cel mult 5 · 10⁻⁷ mm, sub toleranța lui `motivTusa`.
+ * Tăietorul tușei (felia 22.A↑-4), pentru mausul tras dincolo de relief: fiecare punct nou dă punctele de adăugat la tușă, în
+ * dreptunghiul `margine`, cu același drum înăuntrul lui. Un segment care iese sau intră se taie la dreptunghi (Liang–Barsky);
+ * unul tot în afară nu dă nimic; o intrare după o ieșire se leagă pe marginea dreptunghiului, pe drumul mai scurt, prin colțurile
+ * dintre ele. Marginea e la cel puțin 2R + c / 2 de orice centru: legătura nu atinge nicio celulă și nu intră în lanțul egalității
+ * (R + 10⁻⁹). Punctele dinăuntru rămân exact cele date; cele de pe margine (tăieturile, colțurile) nu se rotunjesc: rotunjite,
+ * ar muta linia segmentului tăiat.
  */
-export function punctPeMargine(g: Grila, raza: number, x: number, y: number): { readonly x: number; readonly y: number } {
-  const [x0, y0, x1, y1] = margine(g, g.celula, raza);
-  return { x: punctTusa(x < x0 ? x0 : x > x1 ? x1 : x), y: punctTusa(y < y0 ? y0 : y > y1 ? y1 : y) };
+export function taietorTusa(g: Grila, raza: number): { readonly adauga: (x: number, y: number) => readonly number[] } {
+  const [x0, y0, x1, y1] = margine(g, g.celula, raza), w = x1 - x0, h = y1 - y0, per = 2 * (w + h);
+  const strange = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+  /** Locul pe perimetru (de la colțul (x0, y0), în sensul trigonometric) al unui punct de pe margine. */
+  const loc = (x: number, y: number): number => {
+    const dj = Math.abs(y - y0), dd = Math.abs(x - x1), ds = Math.abs(y - y1), dst = Math.abs(x - x0), m = Math.min(dj, dd, ds, dst);
+    if (m === dj) return strange(x - x0, 0, w);
+    if (m === dd) return w + strange(y - y0, 0, h);
+    if (m === ds) return w + h + strange(x1 - x, 0, w);
+    return 2 * w + h + strange(y1 - y, 0, h);
+  };
+  const colturi: ReadonlyArray<readonly [number, number, number]> = [[0, x0, y0], [w, x1, y0], [w + h, x1, y1], [2 * w + h, x0, y1]];
+  let ax = NaN, ay = NaN, ex = NaN, ey = NaN, out: number[] = [];
+  const pune = (x: number, y: number): void => {
+    if (x === ex && y === ey) return;
+    ex = x; ey = y;
+    out.push(x, y);
+  };
+  /** Legătura pe margine, de la ultimul punct pus (o ieșire) la (x, y) (o intrare), prin colțurile dintre ele. */
+  const ocoleste = (x: number, y: number): void => {
+    const s0 = loc(ex, ey), s1 = loc(x, y), inainte = (s1 - s0 + per) % per;
+    const sens = inainte <= per - inainte ? 1 : -1, d = sens === 1 ? inainte : per - inainte;
+    const pe = colturi.map(([s, cx, cy]) => ({ d: ((sens * (s - s0)) % per + per) % per, cx, cy })).filter((k) => k.d > 0 && k.d < d);
+    for (const k of pe.sort((a, b) => a.d - b.d)) pune(k.cx, k.cy);
+  };
+  const inauntru = (x: number, y: number): boolean => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  return {
+    adauga: (x, y) => {
+      out = [];
+      if (ax !== ax) {
+        if (inauntru(x, y)) pune(x, y);
+        ax = x; ay = y;
+        return out;
+      }
+      const dx = x - ax, dy = y - ay, p = [-dx, dx, -dy, dy], q = [ax - x0, x1 - ax, ay - y0, y1 - ay];
+      let t0 = 0, t1 = 1, afara = false;
+      for (let k = 0; k < 4 && !afara; k++) {
+        const pk = p[k]!, qk = q[k]!;
+        if (pk === 0) { if (qk < 0) afara = true; continue; }
+        const r = qk / pk;
+        if (pk < 0) { if (r > t1) afara = true; else if (r > t0) t0 = r; } else if (r < t0) afara = true; else if (r < t1) t1 = r;
+      }
+      if (!afara) {
+        const punct = (t: number): readonly [number, number] => (t === 0 ? [ax, ay] : t === 1 ? [x, y] : [strange(ax + t * dx, x0, x1), strange(ay + t * dy, y0, y1)]);
+        const [px, py] = punct(t0), [qx, qy] = punct(t1);
+        if (t0 > 0) {
+          if (ex === ex) ocoleste(px, py);
+          pune(px, py);
+        }
+        pune(qx, qy);
+      }
+      ax = x; ay = y;
+      return out;
+    },
+  };
 }
 
 /**

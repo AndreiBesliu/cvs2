@@ -3,15 +3,17 @@
  * - **La marginea razei:** un segment cu distanța de la celulă în [R, R + 10⁻⁹) nu pune nimic, dar intră în lanț: altfel, pe
  *   întors, un segment cu distanța R − 10⁻¹⁵ ar lua celula pe care primul o lăsa neschimbată (cu căderea plată, Întinde o trage
  *   în sens opus). Cazurile recenzentului: direcții pitagoreice, cu celule exact la distanța R.
- * - **Punctele tușei mărginite** la grila reliefului plus raza: dincolo, rotunjirea distanțelor (~X · 2⁻⁵²) trece de pragul
- *   egalității și hotărăște din nou; workerul refuză un punct de dincolo, iar modul îl aduce pe margine.
+ * - **Punctele tușei mărginite** la grila reliefului plus 2R (22.A↑-4; înainte R): dincolo, rotunjirea distanțelor (~X · 2⁻⁵²)
+ *   trece de pragul egalității și hotărăște din nou; workerul refuză un punct de dincolo, iar modul taie tușa la margine
+ *   (`taietorTusa`, proba lui în `relief.sculptura.taiere.test.ts`).
  * - **Pragul de jos al egalității:** dus-întors = dus, bit cu bit, la x ≈ 6 000 … 9 500 mm (cade cu un prag de 10⁻¹³).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dale as numarDale } from '../../src/relief/grila.ts';
-import { aplicaTusa, motivTusa, punctPeMargine, type Cadere, type Pensula, type TusaDate } from '../../src/relief/sculptura.ts';
+import { aplicaTusa, motivTusa, taietorTusa, type Cadere, type Pensula, type TusaDate } from '../../src/relief/sculptura.ts';
 import { raspundeRelief } from '../../src/jobs/calculRelief.ts';
+import { celMaiApropiatO } from '../oracles/sculptura.ts';
 
 type G = { readonly nx: number; readonly ny: number; readonly celula: number };
 const pensula = (p: Partial<Pensula>): Pensula => ({ fel: 'intinde', raza: 6, taria: 1, inaltime: 1, cadere: 'plata', spre: 'dedesubt', ...p });
@@ -70,11 +72,11 @@ test('la marginea razei: segmentul de la distanța R − 10⁻¹⁵ nu ia celula
   assert.equal(rele, 0, `${rele} din ${cazuri} cazuri, ${celule} celule: dus-întors ≠ dus`);
 });
 
-test('punctele tușei: workerul refuză un punct dincolo de grilă plus raza; modul îl aduce pe margine', async () => {
-  const g = { nx: 64, ny: 32, celula: 0.5 }, R = 2, W = 32, H = 16, p = pensula({ fel: 'adauga', raza: R });
-  // Marginea: [−R, W + R] × [−R, H + R], cu 10⁻⁶ mm pentru rotunjirea punctelor.
-  assert.equal(motivTusa({ pensula: p, mod: 'aduna', puncte: [-R, -R, W + R, H + R] }, g.celula, g), null);
-  for (const pt of [[-R - 0.001, 5], [5, -R - 0.001], [W + R + 0.001, 5], [5, H + R + 0.001], [4e6, 5], [5, -1e7]]) {
+test('punctele tușei: workerul refuză un punct dincolo de grilă plus 2R; tăietorul modului dă doar puncte dinăuntru', async () => {
+  const g = { nx: 64, ny: 32, celula: 0.5 }, R = 2, M = 2 * R, W = 32, H = 16, p = pensula({ fel: 'adauga', raza: R });
+  // Marginea (22.A↑-4): [−2R, W + 2R] × [−2R, H + 2R], cu 10⁻⁶ mm pentru rotunjirea punctelor.
+  assert.equal(motivTusa({ pensula: p, mod: 'aduna', puncte: [-M, -M, W + M, H + M] }, g.celula, g), null);
+  for (const pt of [[-M - 0.001, 5], [5, -M - 0.001], [W + M + 0.001, 5], [5, H + M + 0.001], [4e6, 5], [5, -1e7]]) {
     assert.match(motivTusa({ pensula: p, mod: 'aduna', puncte: [5, 5, ...pt] }, g.celula, g) ?? '', /grila reliefului/, `${pt.join(', ')}`);
   }
   // Fără grilă (verificarea pensulei din bandă), punctele nu se judecă.
@@ -82,16 +84,17 @@ test('punctele tușei: workerul refuză un punct dincolo de grilă plus raza; mo
   const r = await raspundeRelief({ tip: 'sculptura', ...g, strat: null, straturi: [], tusa: { pensula: p, mod: 'aduna', puncte: [5, 5, 4e6, 5] } });
   assert.equal(r.raspuns.ok, false);
   assert.equal((r.raspuns as { cod?: string }).cod, 'sculptura');
-  // Modul aduce punctul pe margine (rotunjit la 10⁻⁶ mm): de acolo, aceeași tușă trece.
-  for (const [x, y, ex, ey] of [[4e6, 5, W + R, 5], [-1e7, -1.5, -R, -1.5], [10, 99, 10, H + R], [10.25, 7.5, 10.25, 7.5]] as const) {
-    const q = punctPeMargine(g, R, x, y);
-    assert.deepEqual([q.x, q.y], [ex, ey], `${x}, ${y}`);
-    assert.equal(motivTusa({ pensula: p, mod: 'aduna', puncte: [5, 5, q.x, q.y] }, g.celula, g), null);
+  // Tăietorul: un punct dinăuntru rămâne exact el; un salt până departe se taie pe margine, cu aceeași pantă; o rază „nerotundă”
+  // dă puncte pe margine pe care workerul le primește.
+  for (const raza of [R, 1.0000006]) {
+    const t = taietorTusa(g, raza), m = 2 * raza;
+    assert.deepEqual(t.adauga(10.25, 7.5), [10.25, 7.5]);
+    const q = t.adauga(4e6, 7.5 + (4e6 - 10.25) * 0.5);
+    assert.equal(q.length, 2);
+    assert.ok(Math.abs(q[0]! - 10.25 - (q[1]! - 7.5) * 2) < 1e-9 && (q[0] === W + m || q[1] === H + m), `${q.join(', ')}`);
+    assert.equal(motivTusa({ pensula: pensula({ fel: 'adauga', raza }), mod: 'aduna', puncte: [10.25, 7.5, ...q] }, g.celula, g), null);
+    assert.deepEqual(t.adauga(-1e9, -1e9), []);
   }
-  // O rază care nu e un multiplu „rotund”: punctul rotunjit iese din margine cu mai puțin decât toleranța, deci trece.
-  const q = punctPeMargine(g, 1.0000006, 1e9, -1e9);
-  assert.ok(q.y < -1.0000006, `${q.y}`);
-  assert.equal(motivTusa({ pensula: pensula({ fel: 'adauga', raza: 1.0000006 }), mod: 'aduna', puncte: [q.x, q.y] }, g.celula, g), null);
 });
 
 test('pragul egalității: dus-întors = dus, bit cu bit, la coordonate de 6 000 … 9 500 mm (un prag de 10⁻¹³ nu ajunge)', () => {
@@ -120,4 +123,15 @@ test('pragul egalității: dus-întors = dus, bit cu bit, la coordonate de 6 000
   }
   assert.ok(schimbate > 100_000, `${schimbate} celule schimbate`);
   assert.equal(rele, 0, `${rele} din 40 de cazuri: dus-întors ≠ dus`);
+});
+
+test('oracolul: în lanțul egalității intră doar discul și segmentele la mai puțin de R + 10⁻⁹ (ca în ADR și în cod)', () => {
+  // R = 0,5: fl(fl(R + 10⁻⁹) − 10⁻⁹) e chiar dublul de sub R. Discul primului punct la R + 10⁻⁹ și un segment care ajunge la
+  // dublul de sub R: fără tăietură, discul ar ține locul (al doilea n-ar fi „mai aproape cu mai mult de 10⁻⁹”), iar celula n-ar
+  // primi nimic; cu ea, discul nu intră în lanț, iar segmentul o ia.
+  const R = 0.5, RL = R + 1e-9, d2 = 0.49999999999999994;
+  assert.ok(RL - 1e-9 === d2 && d2 < R);
+  assert.equal(celMaiApropiatO(0, 0, [RL, 0, d2, 0], R).d, d2);
+  assert.equal(celMaiApropiatO(0, 0, [RL, 0, d2, 0]).d, RL);
+  assert.equal(celMaiApropiatO(0, 0, [RL, 0], R).d, Infinity);
 });
