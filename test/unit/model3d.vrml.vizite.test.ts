@@ -208,7 +208,7 @@ test('VRML: intrările matricelor sub 1e-300 sunt 0, în factori și în produse
   const forma = `Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } }`;
   const cu = (a: string, b: string, c = '1'): Uint8Array => text(`Transform { scale ${c} ${c} ${c} children [ Transform { scale ${a} ${a} ${a} children [ Transform { scale ${b} ${b} ${b} children [ ${forma} ] } ] } ] }`);
   assert.deepEqual(citesteVrml(cu('1e-310', '1', '1e300')), { ok: false, motiv: 'fara-triunghiuri' }, 'un factor');
-  assert.deepEqual(citesteVrml(cu('1e-160', '1e160', '1e-160')), { ok: false, motiv: 'fara-triunghiuri' }, 'un produs');
+  assert.deepEqual(citesteVrml(cu('1e-160', '1e300', '1e-160')), { ok: false, motiv: 'fara-triunghiuri' }, 'un produs');
   const r = citesteVrml(cu('1e-299', '1', '1e299'));
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(r.T.length, 36);

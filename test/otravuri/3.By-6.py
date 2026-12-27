@@ -43,7 +43,7 @@ o('E21', M, "    if ((id?.length ?? 0) > ID_MAXIM || (p?.length ?? 0) > CUVANT_M
 o('E22', C, "z.intrari.filter((i) => i.nume.length <= CUVANT_MAXIM).map(", "z.intrari.map(", 'o', 'nume de intrări uriașe în părți')
 o('E23', P, "latin1(d.subarray(0, z)) === CHEIE_TEXT && d.length - z - 1 <= TEXT_MAXIM", "latin1(d.subarray(0, z)) === CHEIE_TEXT", 'p', 'textul fără plafon')
 o('E24', P, "      if (d[z] === 0 && latin1(d.subarray(0, z)) === CHEIE_TEXT && d.length - z - 1 <= TEXT_MAXIM) valoare = d.subarray(z + 1);", "      if (d.indexOf(0) > 0) valoare = d.subarray(d.indexOf(0) + 1);", 'p', 'orice cheie de text')
-o('E25', R, "      if (p.eroare === 'intretesut') return { ok: false, cod: 'png-intretesut' };\n", "", 'p', 'al doilea drum la întrețesut')
+# E25 (scoasă): un PNG întrețesut ajunge doar din verificarea antetului (un singur IHDR), deci al doilea drum era mort.
 o('E26', R, "    if (cap[28] !== 0) return { ok: false, cod: 'png-intretesut' };\n", "", 'p', 'antetul întrețesut citește fișierul întreg')
 
 SETURI = {

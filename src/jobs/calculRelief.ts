@@ -370,7 +370,6 @@ async function decodeaza(b: Blob, sursa: SursaDin): Promise<PixeliRelief | Pixel
       if (p.eroare === 'prea-mare') return { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` };
       if (p.eroare === 'prea-multi-octeti') return { ok: false, cod: 'png-canale', detaliu: `${p.latime} × ${p.inaltime}` };
       if (p.eroare === 'prea-multe-blocuri') return { ok: false, cod: 'png-blocuri' };
-      if (p.eroare === 'intretesut') return { ok: false, cod: 'png-intretesut' };
       return { ok: false, cod: 'imagine-citire', detaliu: `png: ${p.eroare}` };
     }
     // Fără RGBA-ul întreg (felia 3.By-2): doar sursa, din octeții desfăcuți, care apoi se eliberează (nimeni nu-i mai ține).

@@ -27,6 +27,8 @@ test('OBJ: vârfurile au un plafon, iar o față cu prea mulți indici se refuz�
   assert.deepEqual(citesteObj(enc(TRI), { varfuriMaxime: 2 }), { ok: false, motiv: 'prea-mare' });
   assert.ok(citesteObj(enc(`v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\n`), { triunghiuriMaxime: 2 }).ok);
   assert.deepEqual(citesteObj(enc(`${TRI}f 1 2 3 ${'1 '.repeat(100)}\n`), { triunghiuriMaxime: 2 }), { ok: false, motiv: 'prea-mare' });
+  // Plafonul feței oprește citirea înaintea restului rândului (aici, un indice stricat).
+  assert.deepEqual(citesteObj(enc(`${TRI}f ${'1 '.repeat(100)}abc\n`), { triunghiuriMaxime: 2 }), { ok: false, motiv: 'prea-mare' });
 });
 
 test('STL text și DXF 3D: un număr sau un rând are cel mult 4 096 de caractere', () => {
@@ -36,6 +38,9 @@ test('STL text și DXF 3D: un număr sau un rând are cel mult 4 096 de caracter
   const dxf = (rand: string): Uint8Array => enc(`999\n${rand}\n0\nSECTION\n2\nENTITIES\n0\n3DFACE\n8\n0\n10\n0\n20\n0\n30\n0\n11\n1\n21\n0\n31\n0\n12\n0\n22\n1\n32\n0\n0\nENDSEC\n0\nEOF\n`);
   assert.ok(citesteDxf3d(dxf('a'.repeat(4096))).ok);
   assert.deepEqual(citesteDxf3d(dxf('a'.repeat(4097))), { ok: false, motiv: 'format' });
+  // Un rând prea lung acolo unde vine un cod (nu o valoare) nu e sfârșitul fișierului.
+  const la_coada = new TextDecoder().decode(dxf('a')) + `${'9'.repeat(4097)}\n`;
+  assert.deepEqual(citesteDxf3d(enc(la_coada)), { ok: false, motiv: 'format' });
 });
 
 const model = (id: string, ref = id, extra = ''): Uint8Array => enc(`<model unit="millimeter"><resources><object id="${id}" ${extra}><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="${ref}"/></build></model>`);
@@ -44,6 +49,9 @@ test('3MF: id-ul unui obiect și calea unei părți au un plafon; un atribut cu 
   assert.ok(citeste3mf(model('n'.repeat(256))).ok);
   assert.deepEqual(citeste3mf(model('n'.repeat(257))), { ok: false, motiv: 'format' });
   assert.deepEqual(citeste3mf(model('1', 'n'.repeat(257))), { ok: false, motiv: 'format' });
+  // Și un obiect netrimis de nicăieri.
+  const netrimis = new TextDecoder().decode(model('1')).replace('</resources>', `<object id="${'n'.repeat(257)}"/></resources>`);
+  assert.deepEqual(citeste3mf(enc(netrimis)), { ok: false, motiv: 'format' });
   assert.ok(citeste3mf(model('1', '1', `${'a'.repeat(20_000)}="x"`)).ok);
   const cuCale = (p: string): Uint8Array => enc(`<model unit="millimeter"><resources><object id="2"><components><component p:path="${p}" objectid="1"/></components></object></resources><build><item objectid="2"/></build></model>`);
   const parti = { [`${'p'.repeat(4096)}`]: model('1') };
