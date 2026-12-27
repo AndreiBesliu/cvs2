@@ -3,6 +3,7 @@ import type { Montaj } from '../ir/montaj.ts';
 import type { Contract } from './contract.ts';
 import { posteaza, posteazaPeScule, type OptiuniPost, type Sectiune } from './post.ts';
 import { bazaFisier } from './numeFisier.ts';
+import { cutiaProgramului, type Cutie } from './cutie.ts';
 
 /**
  * Exportul: octeții exacți ai programului și amprenta lor SHA-256. Senderul trimite exact octeții ăștia și arată același
@@ -18,6 +19,8 @@ export type ProgramExportat = {
   readonly aproximari: number;
   /** Unde începe în program lucrarea fiecărei operații, apoi finalul (ADR 0046): pentru rezumatul jobului. */
   readonly sectiuni: readonly Sectiune[];
+  /** Unde ajunge freza (ADR 0297, S2): cutia programului scris; null fără nicio mișcare (sau pentru o arhivă). */
+  readonly cutie: Cutie | null;
 };
 
 /**
@@ -51,10 +54,13 @@ export async function sha256Hex(octeti: Uint8Array<ArrayBuffer>): Promise<string
 /** Amprenta octeților scriși de post (ASCII strict: altfel, nimic). Octeții nu se copiază. */
 async function codifica(
   r: { readonly octeti: Uint8Array<ArrayBuffer>; readonly ascii: boolean; readonly linii: number; readonly aproximari: number; readonly sectiuni: readonly Sectiune[] },
-  extensie: string,
+  contract: Contract,
 ): Promise<ProgramExportat | null> {
   if (!r.ascii) return null;
-  return { octeti: r.octeti, sha256: await sha256Hex(r.octeti), linii: r.linii, extensie, aproximari: r.aproximari, sectiuni: r.sectiuni };
+  return {
+    octeti: r.octeti, sha256: await sha256Hex(r.octeti), linii: r.linii, extensie: contract.extensie, aproximari: r.aproximari, sectiuni: r.sectiuni,
+    cutie: cutiaProgramului(r.octeti, contract.comentariu),
+  };
 }
 
 /**
@@ -73,7 +79,7 @@ export async function exporta(
     if (!r.ok) return r;
     const fisiere: FisierExportat[] = [];
     for (const f of r.fisiere) {
-      const c = await codifica(f, contract.extensie);
+      const c = await codifica(f, contract);
       if (!c) return ascii;
       fisiere.push({
         ...c, scula: f.scula, nume: numeFisier(contract, montaj.origine, fisiere.length, f.scula, f.banca === true),
@@ -86,7 +92,7 @@ export async function exporta(
   }
   const r = posteaza(program, montaj, contract, optiuni);
   if (!r.ok) return r;
-  const c = await codifica(r, contract.extensie);
+  const c = await codifica(r, contract);
   if (!c) return ascii;
   return { ok: true, exportat: c, fisiere: [{ ...c, scula: null, nume: numeFisier(contract, montaj.origine, 0, null) }] };
 }

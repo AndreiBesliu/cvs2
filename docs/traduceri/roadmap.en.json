@@ -561,6 +561,10 @@
       "ro": "Modelul din felii, partea pură",
       "en": "The model from slices, the pure part"
     },
+    "0d20dcbfb140687e": {
+      "ro": "Unde ajunge freza: cutia programului și cursa mașinii",
+      "en": "Where the tool goes: the program box and the machine travel"
+    },
     "0d493396f68b6e4c": {
       "ro": "3.Xh-3 (fereastra bibliotecii)",
       "en": "3.Xh-3 (the library window)"
@@ -6796,6 +6800,10 @@
     "a6885e8731da8a2c": {
       "ro": "**Otrăvurile lui 3.Bw, rulate:** setul `server` punea trei fișiere de emulator în același `node --test`, deci baza era roșie; separate, iar T06 (o `DOMException` are `code` numeric) prinsă cu proba ei. 19 / 19 prinse, plus cele 15 ancore mutate, 15 / 15.",
       "en": "**The poisons of 3.Bw, run:** the `server` set put three emulator files in one `node --test`, so the baseline was red; split, and T06 (a `DOMException` has a numeric `code`) caught with its test. 19 / 19 caught, plus the 15 moved anchors, 15 / 15."
+    },
+    "a68c05f392a264b7": {
+      "ro": "**Unde ajunge freza: cutia programului și cursa mașinii** (ADR 0297, „Implementarea 28.9↑s-2”; sugestia S2 a celui de-al doilea audit al ferestrei, pornită de owner cu „S2 cutia și cursa”, adusă de sesiunea principală). După export, Rezultat › „Unde ajunge freza” arată de unde până unde merge freza pe X, Y și Z, în coordonatele programului și în unitățile fișierului, cu întinderea: a foii, a fiecărui fișier, a fiecărui dop, a fiecărei foi cu „Toate foile”; citită din octeții scriși, în orice dialect. Cu `$$` lipit (sau citit), întinderea peste cursa mașinii (`$130`–`$132`) e un avertisment acolo (cutia se știe abia după export), nu un refuz. Fișa de lucru o scrie lângă Z-ul sigur. Programul, neschimbat. Proba întâi (pe hârtie; corpusul CAM pe fiecare contract și origine, față de cititorul independent; cursa la limită; e2e). Pusă deoparte la 00:10 pentru 28.9↑g-6, reluată peste 28.9↑s-6 și 28.9↑g-7; pornirea, neschimbată (starea exportului ține cutia fără ramuri: cu ele, +32 de octeți). Otrăvurile `28.9s-2.py` 23 / 23; ancora E03 din `28.8z.py`, mutată și prinsă. Fără schemă. Completed",
+      "en": "**Where the tool goes: the program box and the machine travel** (ADR 0297, „Implementation 28.9↑s-2”; suggestion S2 of the window's second audit, started by the owner with „S2 the box and the travel”, brought by the main session). After the export, Result › „Where the tool goes” shows from where to where the tool travels on X, Y and Z, in program coordinates and in the file's units, with the span: for the sheet, each file, each plug, each sheet with „All sheets”; read from the written bytes, in any dialect. With `$$` pasted (or read), a span beyond the machine travel (`$130`–`$132`) is a warning there (the box is known only after the export), not a refusal. The job sheet writes it next to the safe Z. The program, unchanged. Proof first (on paper; the CAM corpus on each contract and origin, against the independent reader; the travel at the limit; e2e). Set aside at 00:10 for 28.9↑g-6, resumed on top of 28.9↑s-6 and 28.9↑g-7; startup unchanged (the export state keeps the box without branches: with them, +32 bytes). Poisons `28.9s-2.py` 23 / 23; the E03 anchor in `28.8z.py`, moved and caught. No schema. Completed"
     },
     "a6ae6e459977da35": {
       "ro": "Escape oriunde ar fi focusul, în dialogurile rămase",

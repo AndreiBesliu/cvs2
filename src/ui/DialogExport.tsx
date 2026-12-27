@@ -9,7 +9,7 @@ import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
   PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, pragTuratieMica, propunereNume, turatieMaximaDin, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
   PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, TURATIE_IMPLICITA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
-  type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
+  type Coliziune, type Cutie, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati, unesteCutii,
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
@@ -17,6 +17,7 @@ import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
 import { aliniatePeGlobal, ceDifera, cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, legaturiPeOrdine, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
+import { CutieProgram, type IntrareCutie } from './CutieProgram.tsx';
 import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
 import { DesenColt, DesenZ0, type DesenComun } from './exportDesene.tsx';
@@ -428,6 +429,25 @@ function Rezumat({ r, operatii, limba, alte, foaie }: {
   );
 }
 
+
+/**
+ * Cutiile de arătat în „Unde ajunge freza” (ADR 0297, S2): a foii exportate (judecată față de cursă), a fiecărui fișier când sunt
+ * mai multe (doar de văzut: le cuprinde a foii) și a fiecărui dop (alt semifabricat, judecat); cu „Toate foile”, a fiecărei foi.
+ */
+function intrariCutie(s: Extract<StareExport, { readonly ok: true }>, foaie: string | undefined): IntrareCutie[] {
+  const rez: IntrareCutie[] = [];
+  if (s.foi) {
+    for (const [k, f] of s.foi.foi.entries()) {
+      if (f.cutie) rez.push({ cheie: `foaie-${k}`, eticheta: f.nume, cutie: f.cutie, judecata: true });
+      for (const [j, d] of f.dopuri.entries()) if (d.cutie) rez.push({ cheie: `foaie-${k}-dop-${j}`, eticheta: d.fisiere.join(', '), cutie: d.cutie, judecata: true });
+    }
+    return rez;
+  }
+  if (s.cutie) rez.push({ cheie: 'foaia', eticheta: foaie ?? t('export.cutie.foaia'), cutie: s.cutie, judecata: true });
+  if (s.fisiere && s.fisiere.length > 1) for (const f of s.fisiere) if (f.cutie) rez.push({ cheie: `fisier-${f.nume}`, eticheta: f.nume, cutie: f.cutie, judecata: false });
+  for (const d of s.dopuri ?? []) if (d.cutie) rez.push({ cheie: `dop-${d.nume}`, eticheta: d.nume, cutie: d.cutie, judecata: true });
+  return rez;
+}
 
 /**
  * Începutul fiecărui fișier scris (ADR 0292): câte un rând strâns pe fișier, cu numele și câte linii arată, primul desfăcut;
@@ -2246,13 +2266,17 @@ export function DialogExport(
   };
   /** Dopurile din starea exportului (câte un rând pe fișier), strânse pe dop, în ordinea lor (fișa de lucru, felia 28.8↑z). */
   const dopuriFisa = (fisiere: NonNullable<Extract<StareExport, { ok: true }>['dopuri']>): DopPentruFisa[] => {
-    const pe = new Map<number, { semifabricat: DopPentruFisa['semifabricat']; rezumat: RezumatJob; fisiere: { nume: string; sha256: string }[] }>();
+    const pe = new Map<number, { semifabricat: DopPentruFisa['semifabricat']; rezumat: RezumatJob; fisiere: { nume: string; sha256: string }[]; cutii: (Cutie | undefined)[] }>();
     for (const f of fisiere) {
-      const d = pe.get(f.dop) ?? { semifabricat: { latime: f.latime, inaltime: f.inaltime, grosimeMinima: f.grosimeMinima, ...(f.exacta ? { exacta: true as const } : {}) }, rezumat: f.rezumat, fisiere: [] };
+      const d = pe.get(f.dop) ?? { semifabricat: { latime: f.latime, inaltime: f.inaltime, grosimeMinima: f.grosimeMinima, ...(f.exacta ? { exacta: true as const } : {}) }, rezumat: f.rezumat, fisiere: [], cutii: [] };
       d.fisiere.push({ nume: f.nume, sha256: f.sha256 });
+      d.cutii.push(f.cutie ?? undefined);
       pe.set(f.dop, d);
     }
-    return [...pe.entries()].sort(([a], [b]) => a - b).map(([, d]) => d);
+    return [...pe.entries()].sort(([a], [b]) => a - b).map(([, { cutii, ...d }]) => {
+      const cutie = unesteCutii(cutii);
+      return { ...d, ...(cutie ? { cutie } : {}) };
+    });
   };
   /** Foaia unei pagini (mărimea, desenul): fără ea (desenul n-a ieșit), pagina rămâne, fără mărime și fără desen. */
   const foaiePagina = async (id?: string): Promise<FoaieTipar | null> => {
@@ -2272,7 +2296,7 @@ export function DialogExport(
         rezumat: stare.rezumat, operatii: operatiiFisa,
         fisiere: stare.fisiere && stare.fisiere.length > 0 ? stare.fisiere : [{ nume: stare.nume ?? '', sha256: stare.sha256 }],
       });
-      return { ...(foaie === undefined ? {} : { numeFoaie: foaie }), identice: [], fisiere: fisa.fisiere, fisa };
+      return { ...(foaie === undefined ? {} : { numeFoaie: foaie }), identice: [], fisiere: fisa.fisiere, fisa, ...(stare.cutie ? { cutie: stare.cutie } : {}) };
     })(), ...paginiDopuri({ operatii: operatiiFisa, dopuri: dopuriFisa(stare.dopuri ?? []), ...(foaie === undefined ? {} : { numeFoaie: foaie }) })];
     // Paginile dopurilor n-au foaie (semifabricatul lor stă în pagină), deci nici desen.
     setTipar(await Promise.all(pagini.map(async (p) => ({ ...p, foaie: p.dop ? null : await foaiePagina(p.idFoaie) }))));
@@ -2650,6 +2674,8 @@ export function DialogExport(
                   {/* Începutul fiecărui fișier scris (ADR 0292): în afara regiunii anunțate, ca să nu fie citit la fiecare export. */}
                   {stare?.ok && stare.inceput && stare.inceput.length > 0 && <InceputFisiere inceput={stare.inceput} />}
                 </div>
+                {/* Unde ajunge freza (ADR 0297, S2, felia 28.9↑s-2): cutia programului, cu cursa din `$$` (un avertisment, nu un refuz). */}
+                {stare?.ok && <CutieProgram intrari={intrariCutie(stare, foaie)} setari={setariMasina} limba={limba} />}
                 {stare?.ok && !stare.foi && <div className="dx-rez" data-rezultat="timp"><Rezumat r={stare.rezumat} operatii={operatii} limba={limba}
                   alte={new Map(finisari.map((f) => [f.cheie, f.descriere]))} /></div>}
                 {/* Rezultatul pe foi (ADR 0291, 7a, felia 28.8↑q): timpul pe operații al fiecărei foi; a foii active, deschis. */}

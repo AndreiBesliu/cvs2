@@ -133,3 +133,24 @@ export const PRAG_TURATIE_FARA_SETARI = 1000;
 export function pragTuratieMica(turatieMaxima: number | null): number {
   return turatieMaxima !== null && turatieMaxima > 0 ? turatieMaxima * PARTE_TURATIE_MICA : PRAG_TURATIE_FARA_SETARI;
 }
+
+/**
+ * Cursa mașinii pe X, Y și Z, `$130`–`$132` din răspunsul la `$$` (GRBL 1.1, grblHAL), în mm (ADR 0297, S2). O axă lipsă, cu
+ * valoarea zero sau de necitit, ori scrisă de două ori, nu se știe: fără ea, cutia programului nu se judecă pe axa aceea.
+ */
+export function cursaDin(text: string): { X?: number; Y?: number; Z?: number } {
+  const rez: { X?: number; Y?: number; Z?: number } = {};
+  for (const [k, axa] of (['X', 'Y', 'Z'] as const).entries()) {
+    const numar = String(130 + k);
+    let gasita: number | null = null, scrise = 0;
+    for (const linie of text.split(/\r?\n/)) {
+      const m = /^\s*\$(\d+)\s*=\s*(.*?)\s*$/.exec(linie);
+      if (m?.[1] !== numar) continue;
+      scrise++;
+      const valoare = /^(\d+(?:\.\d+)?)\s*(?:\(.*\))?$/.exec(m[2] ?? '');
+      gasita = valoare?.[1] !== undefined ? Number(valoare[1]) : null;
+    }
+    if (scrise === 1 && gasita !== null && Number.isFinite(gasita) && gasita > 0) rez[axa] = gasita;
+  }
+  return rez;
+}

@@ -5,7 +5,7 @@ import {
   AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
   Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
-  type ParametriCanelura, type Coliziune, type LocOcolit, margineDopPreaMica, margineMinimaDopDecupat,
+  type ParametriCanelura, type Coliziune, type Cutie, type LocOcolit, margineDopPreaMica, margineMinimaDopDecupat,
 } from './actiuniExportTipuri.ts';
 import { citesteNumar, citesteViteza } from './numar.ts';
 
@@ -1157,8 +1157,10 @@ export type CerereExport = ParametriExport & {
 export type StareExport =
   | {
     readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[];
-    /** Cu fișiere separate pe sculă (ADR 0084): fiecare fișier descărcat, cu liniile și amprenta lui. */
-    readonly fisiere?: readonly { readonly nume: string; readonly linii: number; readonly sha256: string }[];
+    /** Cu fișiere separate pe sculă (ADR 0084): fiecare fișier descărcat, cu liniile, amprenta și cutia lui (ADR 0297, S2). */
+    readonly fisiere?: readonly { readonly nume: string; readonly linii: number; readonly sha256: string; readonly cutie?: Cutie | null }[];
+    /** Unde ajunge freza (ADR 0297, S2): cutia programului foii (a fișierelor ei, fără dopuri); cu „Toate foile”, pe foi. */
+    readonly cutie?: Cutie | undefined;
     /** Cu un singur fișier: numele lui, cum s-a descărcat (ADR 0291 §5: baza aleasă de om, sau cea de azi). */
     readonly nume?: string;
     /**
@@ -1171,6 +1173,8 @@ export type StareExport =
       readonly exacta?: boolean;
       /** Al câtelea dop (de la 0) și rezumatul programului lui (fișa de lucru, felia 28.8↑z): fișierele unui dop au același număr. */
       readonly dop: number; readonly rezumat: RezumatJob;
+      /** Unde ajunge freza pe semifabricatul dopului (ADR 0297, S2). */
+      readonly cutie?: Cutie | null;
     }[];
     /** `calcul`: simularea rulează (după descărcare); apoi rezultatul ei. */
     readonly rezumat: RezumatJob; readonly simulare: SimulareExport | 'calcul';

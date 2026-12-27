@@ -25067,3 +25067,17 @@ WIP-ul lui S2 pe ramura lui; apoi „oprește S1-1b […] și fă întâi 28.9�
 `RezultatJob.reordonat`; poarta o citește din program (singură pe linie, înaintea primei etichete); `calculCam.ts` nu aplică
 drumul scurt pe un post fără comentarii, iar fereastra oprește bifa pe RichAuto, cu nota. J06 prinsă; J07 practic echivalentă;
 U04–U07 pe setul `pur`. Pusă peste 28.9↑g-7 (conflictul din §8 al oracolului: drumul scurt peste ordinea amendată).
+
+## 2026-12-26 — Felia 28.9↑s-2: unde ajunge freza, cutia programului și cursa mașinii (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după reparațiile auditului: „S1–S5 (ADR 0297) pe o ramură nouă `wip/28.9s-masina` […] S2: cutia
+programului în Rezultat / fișă, cu cursa din $130–$132 și un avertisment […] fiecare cu ADR-ul întâi (0297) și oracol sau probă pe
+hârtie înaintea codului; fără valori noi, octet cu octet”.
+
+**Started:** 26.12, 23:20 UTC.
+
+**Completed:** 27.12, 06:40 UTC (pusă deoparte la 00:10 pentru 28.9↑g-6, reluată la 06:19 peste 28.9↑s-6 și 28.9↑g-7; pornirea
+neschimbată, cutia ținută în starea exportului fără ramuri). ADR 0297, „Implementarea 28.9↑s-2”: `src/post/cutie.ts` (cutia citită din octeții postului, în
+orice dialect, cu extremele arcelor), `cursaDin` în `src/ir/masina.ts`, cutia pe fiecare fișier exportat, pe foaie, pe fiecare foaie
+din arhivă și pe dop; grupul „Unde ajunge freza” în Rezultat, cu avertismentul cursei; rândul ei pe fișa de lucru. Programul,
+neschimbat. Proba întâi; otrăvurile `28.9s-2.py` 23 / 23.

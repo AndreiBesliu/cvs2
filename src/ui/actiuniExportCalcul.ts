@@ -14,6 +14,7 @@ import { t } from '../i18n/t.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
 import { CONTRACTE } from '../post/contracte/index.ts';
 import { sha256Hex, type FisierExportat } from '../post/export.ts';
+import { unesteCutii } from '../post/cutie.ts';
 import { faraComentariiOcteti, foiIdentice, numeInArhiva } from '../post/foi.ts';
 import { inceputDinOcteti } from '../post/inceput.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
@@ -121,8 +122,10 @@ export async function calculeazaExport(doc: Document, p: ParametriExport, semnal
   const numit = cuNumele(rest, p);
   // Un export ocolit (ADR 0395 §5): „Tăiat” din vederea 3D simulează chiar programul scris, nu pe cel al documentului.
   const ocolit = rest.ocolite && rest.ocolite.length > 0 && simulare.ok ? programOcolit(simulare, foaie, rest.ocolite) : undefined;
+  const cutie = unesteCutii(numit.fisiere.map((f) => f.cutie));
   return {
     ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente: await cuDesprinse(doc, rest.avertismente, desprinse), ...(undeTine.length > 0 ? { undeTine } : {}),
+    ...(cutie ? { cutie } : {}),
     simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),
   };
 }
@@ -235,12 +238,15 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     const dopuri = prim.r.dopuri.map((d) => {
       const ale = fisiere.slice(dupa, dupa + d.fisiere.length);
       dupa += d.fisiere.length;
-      return { semifabricat: d.semifabricat, rezumat: d.rezumat, fisiere: ale };
+      const cutieDop = unesteCutii(d.fisiere.map((x) => x.cutie));
+      return { semifabricat: d.semifabricat, rezumat: d.rezumat, fisiere: ale, ...(cutieDop ? { cutie: cutieDop } : {}) };
     });
+    // Unde ajunge freza pe foaie (ADR 0297, S2): fișierele ei, fără ale dopurilor.
+    const cutie = unesteCutii(prim.r.fisiere.map((x) => x.cutie));
     return [{
       nume: prim.nume, identice, fisiere, secunde: prim.r.rezumat.ok ? prim.r.rezumat.total.secunde : null, rezumat: prim.r.rezumat,
       id: doc.foi[prim.k]?.id ?? '', dopuri,
-      ...(activa ? { activa: true as const } : {}),
+      ...(activa ? { activa: true as const } : {}), ...(cutie ? { cutie } : {}),
     }];
   });
   const amprenta = new Map(await Promise.all(deAmprentat.map(async ([nume, octeti]) => [nume, await sha256Hex(octeti)] as const)));
@@ -252,7 +258,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   if (!z.ok) return { ok: false, motiv: z.motiv };
   const arhiva = contract.numeScurt ? 'CNCVS2.ZIP' : cuBaza(`${bazaFisier(p.origine)}-foile.zip`, p.origine, p.numeFisier);
   const zip: FisierExportat = {
-    octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
+    octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], cutie: null, scula: null, nume: arhiva,
   };
   const secunde = foi.every((f) => f.secunde !== null) ? foi.reduce((s, f) => s + (f.secunde ?? 0) * (1 + f.identice.length), 0) : null;
   const { simulare, foaie, rezumat } = afisata.r;

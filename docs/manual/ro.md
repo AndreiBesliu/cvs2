@@ -2592,9 +2592,14 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt), **Fișierele**
   (cu **Deschide în Mașina**, cu **Tipărește fișa de lucru** și cu **începutul fiecărui fișier**: primele lui linii, cum le
   citește controlerul, până la prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier,
-  primul desfăcut), **Rezumatul jobului** și **Simularea**. **Tipărește fișa de lucru** deschide tipărirea browserului (de
+  primul desfăcut), **Unde ajunge freza**, **Rezumatul jobului** și **Simularea**. **Unde ajunge freza** arată, pe X, Y și Z,
+  de unde până unde merge freza în programul scris (cu rapidele, Z-ul sigur și arcele), în coordonatele programului (față de
+  XY0 și Z0 ale exportului) și în unitățile fișierului, cu întinderea; cu fișiere separate pe freză, și pe fiecare fișier; cu
+  **Toate foile**, pe fiecare foaie; la o incrustație, și pe fiecare dop. Cu `$$` lipit (sau citit de la mașină), o întindere
+  mai mare decât cursa mașinii pe axa ei (`$130`, `$131`, `$132`) e un avertisment acolo: unde e XY0 pe masă fereastra nu
+  știe, deci judecă doar întinderea, iar exportul nu se oprește. **Tipărește fișa de lucru** deschide tipărirea browserului (de
   acolo, pe hârtie sau ca PDF) cu o pagină de ținut lângă mașină: foaia (mărimea, materialul) și desenul ei, XY0, Z0, Z-ul
-  sigur, postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
+  sigur, unde ajunge freza (ca să-ți verifici prinderea și clemele), postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
   frezele în ordinea montării și operațiile în ordinea tăierii, fiecare cu freza, adâncimea tăiată și timpul ei, din
   rezumatul jobului. Cu **Toate foile**, fișa are câte o pagină pe fiecare foaie (foile identice o dată, numite în titlu),
   fiecare cu foaia și desenul ei, cu frezele, operațiile și timpul ei și cu fișierele ei din arhivă, fiecare cu amprenta lui;

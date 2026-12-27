@@ -29,11 +29,13 @@ export {
   AVANS_IMPLICIT, PARCARE_MAXIMA, parcareBuna, PLONJARE_IMPLICITA, TURATIE_IMPLICITA, Z_SIGUR_IMPLICIT, Z_SIGUR_MAXIM, Z_SIGUR_MINIM, zSigurBun,
 } from '../cam/regimExport.ts';
 // Turația mică (felia 28.9↑f): `$30` din `$$`-ul lipit și pragul confirmării, aceeași regulă ca în „Frezele mele”.
-export { pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
+export { cursaDin, pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
+export { cursaDepasita, unesteCutii, type Cutie } from '../post/cutie.ts';
 // Numele fișierului ales de om (ADR 0291 §5): aceeași regulă ca a exportului, nu o copie în fereastră.
 export { bazaFisier, LUNGIME_NUME, motivNume, propunereNume, type MotivNume } from '../post/numeFisier.ts';
 import type { StrategieScula } from '../post/contract.ts';
 import { CONTRACTE, ID_CONTRACTE, type IdContract } from '../post/contracte/index.ts';
+import type { Cutie } from '../post/cutie.ts';
 import type { FisierExportat, ProgramExportat } from '../post/export.ts';
 import type { Inceput } from '../post/inceput.ts';
 export type { IdContract } from '../post/contracte/index.ts';
@@ -242,6 +244,8 @@ export type RezultatExport =
     readonly ocolite?: readonly LocOcolit[];
     /** Cu locuri ocolite, programul scris, pentru „Tăiat” din vederea 3D (ADR 0395 §5, felia 21.D↑c-2); lipsă altfel. */
     readonly ocolit?: ProgramOcolit;
+    /** Unde ajunge freza pe foaia exportată singură (ADR 0297, S2): cutia fișierelor ei, unite; cu „Toate foile”, în `foi`. */
+    readonly cutie?: Cutie;
   }
   | { readonly ok: false; readonly motiv: string }
   /** Freza iese din foaie și omul n-a confirmat încă exact ieșirea asta: nu se scrie nimic. */
@@ -272,12 +276,16 @@ export type FoaieExportata = {
   readonly rezumat?: RezumatJob;
   /** E foaia activă (sau una identică cu ea): a ei sunt simularea și programul dus în Mașina. */
   readonly activa?: true;
+  /** Unde ajunge freza pe foaie (ADR 0297, S2): cutia fișierelor foii, fără ale dopurilor (alt semifabricat). */
+  readonly cutie?: Cutie;
 };
 
 /** Un dop al unei foi din arhiva „Toate foile” (felia 28.8↑z): ce îi trebuie paginii lui din fișa de lucru. */
 export type DopFoaie = {
   readonly semifabricat: DopExportat['semifabricat']; readonly rezumat: RezumatJob;
   readonly fisiere: readonly string[]; readonly amprente: readonly string[];
+  /** Unde ajunge freza pe semifabricatul dopului (ADR 0297, S2). */
+  readonly cutie?: Cutie;
 };
 
 /** Arhiva „Toate foile”: numele ei, foile cu program, foile fără nimic de tăiat și timpul tuturor (fiecare foaie de N ori). */

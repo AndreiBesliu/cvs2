@@ -820,13 +820,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       exportCalcul.current = null;
       if (r.ok) {
         // Un fișier, sau câte unul pe freză (ADR 0084), cu numele dat de export (`numeFisier`, cu baza aleasă în fereastră).
-        const fisiere = r.fisiere.map((f) => ({ octeti: f.octeti, sha256: f.sha256, linii: f.linii, nume: f.nume }));
+        const fisiere = r.fisiere;
         for (const f of fisiere) descarca(f.octeti, f.nume);
         // Dopurile incrustațiilor (ADR 0170 §3): fișierele lor, descărcate după ale foii; nu intră în panoul mașinii (alt
         // semifabricat). Fiecare rând ține numărul dopului și rezumatul lui, pentru fișa de lucru (felia 28.8↑z).
         const dopuri = r.dopuri.flatMap((d, dop) => d.fisiere.map((f) => {
           descarca(f.octeti, f.nume);
-          return { ...d.semifabricat, nume: f.nume, linii: f.linii, sha256: f.sha256, dop, rezumat: d.rezumat };
+          return { ...d.semifabricat, nume: f.nume, linii: f.linii, sha256: f.sha256, dop, rezumat: d.rezumat, cutie: f.cutie };
         }));
         // În panoul mașinii ajunge doar un program pe care senderul îl vorbește (familia GRBL); restul se rulează de pe
         // controlerul lui (ADR 0125): un G4 P în ms ar deveni acolo o pauză de ore.
@@ -838,7 +838,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           ok: true, linii: r.program.linii, sha256: r.program.sha256, avertismente: r.avertismente, rezumat: r.rezumat, simulare: 'calcul',
           ...(r.undeTine ? { undeTine: r.undeTine } : {}), ...(r.inceput.length > 0 ? { inceput: r.inceput } : {}),
           ...(r.ocolite ? { ocolite: r.ocolite } : {}),
-          ...(fisiere.length > 1 ? { fisiere: fisiere.map(({ nume, linii, sha256 }) => ({ nume, linii, sha256 })) } : fisiere[0] ? { nume: fisiere[0].nume } : {}),
+          ...(fisiere.length > 1 ? { fisiere: fisiere.map(({ nume, linii, sha256, cutie }) => ({ nume, linii, sha256, cutie })) } : fisiere[0] ? { nume: fisiere[0].nume } : {}),
+          // Unde ajunge freza (ADR 0297, S2): fișierele foii, unite; cu „Toate foile”, cutia e a fiecărei foi (`foi`), nu a arhivei.
+          cutie: r.cutie,
           ...(dopuri.length > 0 ? { dopuri } : {}), ...(r.foi ? { foi: r.foi } : {}),
         });
         // „Trimite la mașină” (felia 28.1↑d): un program pe care senderul îl vorbește intră în Mașina, fără să pornească, și

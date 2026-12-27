@@ -48,6 +48,12 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
   const n = new Intl.NumberFormat(loc, { maximumFractionDigits: 2, useGrouping: false });
   const data = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
   const timp = (s: number): string => durata(s, limba);
+  const ni = new Intl.NumberFormat(loc, { maximumFractionDigits: 4, useGrouping: false });
+  /** Un interval al cutiei, în unitățile fișierului: „−10…250”. */
+  const interval = (c: NonNullable<PaginaFisa['cutie']>, k: 0 | 1 | 2): string => {
+    const f = (v: number): string => (c.inch ? ni.format(v / 25.4) : n.format(v));
+    return `${f(c.min[k])}…${f(c.max[k])}`;
+  };
   const foaiaTitlului = (p: PaginaTipar): string => !p.numeFoaie ? '' : ` · ${p.identice.length > 0
     ? t('export.foi.identice', { foaie: p.numeFoaie, n: p.identice.length + 1, alte: p.identice.join(', ') })
     : p.numeFoaie}`;
@@ -87,6 +93,12 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
               {/* Dopul se taie mereu cu Z0 pe fața semifabricatului lui (ADR 0170 §3), oricare ar fi Z0 al foii. */}
               <p data-fisa-lucru="z0">{p.dop ? t('export.fisa-lucru.dop.z0') : z0}</p>
               {zSigur !== null && <p data-fisa-lucru="z-sigur">{t('export.fisa-lucru.z-sigur', { mm: n.format(zSigur) })}</p>}
+              {/* Unde ajunge freza (ADR 0297, S2): ca operatorul să-și verifice prinderea și clemele față de cutia programului. */}
+              {p.cutie && (
+                <p data-fisa-lucru="cutie">{t('export.fisa-lucru.cutie', {
+                  x: interval(p.cutie, 0), y: interval(p.cutie, 1), z: interval(p.cutie, 2), u: p.cutie.inch ? 'in' : 'mm',
+                })}</p>
+              )}
               <p data-fisa-lucru="masina">{masina}</p>
               <h2>{t('export.fisa-lucru.fisiere')}</h2>
               <ul data-fisa-lucru="fisiere">

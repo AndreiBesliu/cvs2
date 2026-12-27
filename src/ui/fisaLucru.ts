@@ -6,7 +6,7 @@
  * (`paginiFisa`, ADR 0293 2b, felia 28.8↑y), fiecare cu rezumatul ei; după pagina unei foi, câte o pagină pe dopul unei
  * incrustații de pe ea (`paginiDopuri`, felia 28.8↑z), cu semifabricatul, fișierele și frezele lui.
  */
-import type { RezumatJob } from './actiuniExportTipuri.ts';
+import type { Cutie, RezumatJob } from './actiuniExportTipuri.ts';
 
 /** Câte caractere din amprenta SHA-256 a unui fișier scrie fișa: destule ca omul să-l recunoască în mașină. */
 export const AMPRENTA_FISA = 12;
@@ -70,6 +70,8 @@ export type PaginaFisa = {
    * rândului ei) și semifabricatul. Fără ea, pagina e a unei foi.
    */
   readonly dop?: { readonly numar: number; readonly pentru: string; readonly semifabricat: SemifabricatFisa };
+  /** Unde ajunge freza pe pagina asta (ADR 0297, S2): ca operatorul să-și verifice prinderea și clemele. */
+  readonly cutie?: Cutie;
 };
 
 /** Semifabricatul unui dop: lățimea, înălțimea și grosimea cea mai mică (exactă: placa decupată prin, cu punți). */
@@ -79,6 +81,7 @@ export type SemifabricatFisa = { readonly latime: number; readonly inaltime: num
 export type DopPentruFisa = {
   readonly semifabricat: SemifabricatFisa; readonly rezumat?: RezumatJob;
   readonly fisiere: readonly { readonly nume: string; readonly sha256: string }[];
+  readonly cutie?: Cutie;
 };
 
 /**
@@ -99,7 +102,7 @@ export function paginiDopuri(i: {
     return {
       ...(i.numeFoaie === undefined ? {} : { numeFoaie: i.numeFoaie }), identice: [],
       ...(i.arhiva === undefined ? {} : { arhiva: i.arhiva }), fisiere,
-      dop: { numar: k + 1, pentru, semifabricat: d.semifabricat },
+      dop: { numar: k + 1, pentru, semifabricat: d.semifabricat }, ...(d.cutie ? { cutie: d.cutie } : {}),
       ...(r?.ok ? { fisa: { ...fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }), operatii: [] } } : { fisa: null, ...(r ? { motiv: r.motiv } : {}) }),
     };
   });
@@ -112,7 +115,9 @@ export type FoaiePentruFisa = {
   /** Dopurile foii, cu fișierele lor din arhivă (și printre `fisiere`) și amprentele lor. */
   readonly dopuri?: readonly {
     readonly semifabricat: SemifabricatFisa; readonly rezumat?: RezumatJob; readonly fisiere: readonly string[]; readonly amprente?: readonly string[];
+    readonly cutie?: Cutie;
   }[];
+  readonly cutie?: Cutie;
 };
 
 /**
@@ -129,13 +134,13 @@ export function paginiFisa(i: {
     const r = f.rezumat;
     const foaia: PaginaFisa = {
       ...(f.id === undefined ? {} : { idFoaie: f.id }),
-      numeFoaie: f.nume, identice: f.identice, arhiva: i.foi.arhiva, fisiere,
+      numeFoaie: f.nume, identice: f.identice, arhiva: i.foi.arhiva, fisiere, ...(f.cutie ? { cutie: f.cutie } : {}),
       ...(r?.ok ? { fisa: fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }) } : { fisa: null, ...(r ? { motiv: r.motiv } : {}) }),
     };
     const dopuri = paginiDopuri({
       operatii: i.operatii, numeFoaie: f.nume, arhiva: i.foi.arhiva,
       dopuri: (f.dopuri ?? []).map((d) => ({
-        semifabricat: d.semifabricat, ...(d.rezumat ? { rezumat: d.rezumat } : {}),
+        semifabricat: d.semifabricat, ...(d.rezumat ? { rezumat: d.rezumat } : {}), ...(d.cutie ? { cutie: d.cutie } : {}),
         fisiere: d.fisiere.map((nume, k) => ({ nume, sha256: d.amprente?.[k] ?? '' })),
       })),
     });

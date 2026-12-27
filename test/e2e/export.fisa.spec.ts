@@ -136,17 +136,17 @@ test('Rezultatul pe grupuri: întâi ce e de văzut, apoi fișierele, timpul și
   await deschide(page);
   const rez = page.locator('[data-fisa="rezultatul"]');
   const grupuri = (): Promise<Array<string | null>> => rez.locator('[data-rezultat]').evaluateAll((x) => x.map((e) => e.getAttribute('data-rezultat')));
-  // Fără nimic de văzut: fișierele, timpul, simularea; fiecare cu titlul lui, sub titlul fișei.
+  // Fără nimic de văzut: fișierele, unde ajunge freza (28.9↑s-2), timpul, simularea; fiecare cu titlul lui, sub titlul fișei.
   let desc = page.waitForEvent('download');
   await page.locator('[data-buton="exporta"]').click();
   await desc;
   await expect(rez.locator('[data-simulare="volum"]')).toBeAttached();
-  expect(await grupuri()).toEqual(['fisiere', 'timp', 'simulare']);
+  expect(await grupuri()).toEqual(['fisiere', 'cutie', 'timp', 'simulare']);
   await expect(rez.locator('[data-rezultat="fisiere"] [data-testid="export-stare"]')).toContainText('Descărcat');
   await expect(rez.locator('[data-rezultat="timp"] [data-rezumat="timp"]')).toBeVisible();
   await expect(rez.locator('[data-rezultat="simulare"] [data-testid="export-simulare"]')).toBeVisible();
   await expect(rez.locator('h3')).toHaveCount(1);
-  await expect(rez.locator('[data-rezultat] > h4, [data-rezultat] > section > h4')).toHaveCount(3);
+  await expect(rez.locator('[data-rezultat] > h4, [data-rezultat] > section > h4')).toHaveCount(4);
   const timp = /: (.+)$/.exec(await rez.locator('[data-rezumat="timp"]').innerText())?.[1] ?? '?';
   const meta = page.locator('[data-nav="rezultatul"] [data-parte="meta"]');
   await expect(meta).toHaveText(timp);
@@ -157,7 +157,7 @@ test('Rezultatul pe grupuri: întâi ce e de văzut, apoi fișierele, timpul și
   await page.locator('[data-buton="exporta"]').click();
   await desc;
   await expect(rez.locator('[data-rezultat="avertismente"]')).toContainText('intrarea omisă');
-  expect(await grupuri()).toEqual(['avertismente', 'fisiere', 'timp', 'simulare']);
+  expect(await grupuri()).toEqual(['avertismente', 'fisiere', 'cutie', 'timp', 'simulare']);
   await expect(meta).toHaveText(`${(/: (.+)$/.exec(await rez.locator('[data-rezumat="timp"]').innerText())?.[1] ?? '?')} · 1 avertisment`);
   await expect(page.locator('[data-nav="rezultatul"]')).toHaveAttribute('data-avertisment', '');
   // Și pe dreptunghi (R200): două avertismente, numărate.

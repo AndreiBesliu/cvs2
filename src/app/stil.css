@@ -2883,6 +2883,34 @@ nav button[aria-pressed='true'] {
 }
 
 /*
+ * Unde ajunge freza (ADR 0297, S2, felia 28.9↑s-2): câte un tabel mic pe cutie (axa, de la, până la, întinderea), cu cifrele
+ * aliniate; strâns, ca să încapă și pe telefon, cu fontul lat.
+ */
+.dx-cutie {
+  margin-top: var(--sp-2);
+  border-collapse: collapse;
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.dx-cutie caption {
+  text-align: start;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.dx-cutie th,
+.dx-cutie td {
+  padding: 2px var(--sp-2) 2px 0;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.dx-cutie th:first-child {
+  text-align: start;
+}
+
+/*
  * Începutul fiecărui fișier scris (ADR 0292, felia 28.8↑r): câte un rând strâns pe fișier; liniile în monospațiat, întregi
  * (derulare pe orizontală) și cel mult ~16 rânduri la vedere, în locul lor: nimic nu iese din fereastră.
  */

@@ -42,7 +42,8 @@ o('Z06', FL, "    return [foaia, ...dopuri];", "    return [foaia];", 'dopuri', 
 o('E01', DE, "dopuri: dopuriFisa(stare.dopuri ?? [])", "dopuri: []", 'e2e', 'fără pagina dopului la exportul unei foi')
 o('E02', DE, "foaie: p.dop ? null : await foaiePagina(p.idFoaie)", "foaie: await foaiePagina(p.idFoaie)", 'e2e',
   'pagina dopului cu desenul foii')
-o('E03', AP, "dop, rezumat: d.rezumat };", "dop, rezumat: r.rezumat };", 'e2e', 'timpul dopului e al foii')
+# 28.9↑s-2 (27.12): mutată pe codul de azi (rândul dopului ține și cutia lui).
+o('E03', AP, "dop, rezumat: d.rezumat, cutie: f.cutie };", "dop, rezumat: r.rezumat, cutie: f.cutie };", 'e2e', 'timpul dopului e al foii')
 o('E04', FT, "<p data-fisa-lucru=\"z0\">{p.dop ? t('export.fisa-lucru.dop.z0') : z0}</p>", "<p data-fisa-lucru=\"z0\">{z0}</p>", 'e2e',
   'pagina dopului spune Z0 al foii, nu pe fața semifabricatului')
 o('E05', FT, "<span data-fisa-lucru=\"semifabricat\">", "<span>", 'e2e', 'pagina dopului fără semifabricat')

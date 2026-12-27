@@ -260,3 +260,31 @@ Recenzia dublă a lui 28.9↑s-1 a găsit că programul nu-și spunea ordinea: p
   un început știut, deci se scrie pe loc, înaintea celorlalte.
 - **Otrăvurile:** `28.9s-6.py`; în `28.9s-1.py`, U04–U07 pe setul `pur` (sub ele, probele pe program ieșeau din termen), C01 și
   E01 mutate pe codul de azi; în `16.A-b1.py`, C14.
+
+## Implementarea 28.9↑s-2 (26.12)
+
+- `src/post/cutie.ts` (pur): `cutiaProgramului(octeti, comentariu)` citește octeții postului direct, linie cu linie, fără textul
+  lor (un program de relief are milioane de linii; 2 M de linii, de câteva ori cât o simplă împărțire pe linii): G0–G3, G90 /
+  G91, G20 / G21 (și G70 / G71), I / J incremental (G91.1), comentariile după dialectul contractului (paranteze, apostroful,
+  niciunul; la paranteze și „;”); liniile cu G28, G30, G53, G92 nu intră (mută în coordonatele mașinii). Un arc adaugă centrul ±
+  raza pe fiecare axă pe care o trece, cu regula cercului întreg din GRBL (`ARC_ANGULAR_TRAVEL_EPSILON`). Cutia e în mm, cu
+  `inch` când fiecare mișcare e sub G20. `unesteCutii` și `cursaDepasita` (întinderea față de cursă, strict peste).
+- `src/ir/masina.ts`: `cursaDin` (`$130`–`$132`, ca `turatieMaximaDin`: lipsă, zero, de necitit sau scrisă de două ori = nu se
+  știe).
+- `ProgramExportat.cutie` (`src/post/export.ts`, `codifica`): fiecare fișier o are, socotită în workerul CAM; arhiva „Toate
+  foile”, null. Rezultatul exportului ține cutia foii (`RezultatExport.cutie`, fișierele unite, în bucata calculului, nu în
+  pornire), a fiecărei foi din arhivă (`FoaieExportata.cutie`, fără dopuri) și a fiecărui dop (`DopFoaie.cutie`).
+- Fereastra: în Rezultat, după „Fișierele”, grupul „Unde ajunge freza” (`src/ui/CutieProgram.tsx`): de la, până la, întinderea,
+  în unitățile fișierului; foaia (judecată), fiecare fișier când sunt mai multe (doar de văzut), fiecare dop (judecat); cu „Toate
+  foile”, fiecare foaie. **Abaterea de la „Ce face”:** avertismentul cursei stă acolo, nu lângă Exportă: cutia se știe abia după
+  ce programul e scris. Cu `$$` care nu are cursa, o notă spune ce lipsește. Fișa de lucru: rândul „Unde ajunge freza”, după
+  Z-ul sigur, pe pagina foii și pe a dopului.
+- Programul nu se schimbă: cutia doar se citește din octeți.
+- Pornirea: neschimbată. Starea exportului (`App.tsx`, în pachetul de pornire) ține fișierele foii fără copie și cutia ca
+  valoare (`Cutie | null`), fără ramuri: cu ramurile ei, cutia adăuga 32 de octeți în pornire (măsurat). Pusă deoparte pe 27.12,
+  00:10, pentru 28.9↑g-6, și reluată peste 28.9↑s-6 (S1-1b) și 28.9↑g-7.
+- Probele, întâi: `test/unit/cutie.test.ts` (pe hârtie: liniile, arcele care trec de cadrane în ambele sensuri, cercul întreg,
+  elicea, inch, G91, dialectele; cursa la limită și fără `$$`; corpusul CAM pe fiecare contract, fiecare origine, în mm și în
+  inch, față de cititorul independent cu arcele eșantionate la 0,25°; originea care mută cutia cu jumătate de foaie),
+  `test/e2e/export.cutie.spec.ts` (colțul și centrul, cursa: X peste, Y egală, avertismentul doar pe X; fișa de lucru).
+- Otrăvurile: `test/otravuri/28.9s-2.py`.

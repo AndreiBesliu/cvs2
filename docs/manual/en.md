@@ -2691,9 +2691,15 @@ has three parts:
   many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, only when
   there are some), **Files** (with **Open in Machine**, **Print the job sheet** and **the start of each file**: its first
   lines, as the controller reads them, up to the first cutting move, exactly as in the downloaded file, at most 40; one row
-  per file, the first one open), **Job summary** and **Simulation**. **Print the job sheet** opens the browser's print
+  per file, the first one open), **Where the tool goes**, **Job summary** and **Simulation**. **Where the tool goes** shows,
+  on X, Y and Z, from where to where the tool travels in the written program (with the rapids, the safe Z and the arcs), in
+  program coordinates (from the export's XY0 and Z0) and in the file's units, with the span; with separate files per bit,
+  also for each file; with **All sheets**, for each sheet; with an inlay, also for each plug. With `$$` pasted (or read
+  from the machine), a span larger than the machine's travel on that axis (`$130`, `$131`, `$132`) is a warning there: the
+  window does not know where XY0 sits on the table, so it judges only the span, and the export does not stop. **Print the
+  job sheet** opens the browser's print
   dialog (from there, on paper or as a PDF) with a page to keep by the machine: the sheet (size, material) and its drawing,
-  XY0, Z0, the safe Z, the post and the units, the file to load with the start of its fingerprint (12 characters, to compare
+  XY0, Z0, the safe Z, where the tool goes (to check your clamps), the post and the units, the file to load with the start of its fingerprint (12 characters, to compare
   with the one in the machine), the bits in mounting order and the operations in cutting order, each with its bit, cut depth
   and time, from the job summary. With **All sheets**, there is one page for each sheet (identical sheets once, named in the
   title), each with its sheet and drawing, its bits, operations and time, and its files from the archive, each with its own
