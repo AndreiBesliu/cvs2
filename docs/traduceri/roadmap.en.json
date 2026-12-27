@@ -1681,6 +1681,10 @@
       "ro": "Forma „cale”",
       "en": "The “path” shape"
     },
+    "27aa6b1bd144a03d": {
+      "ro": "Reparațiile recenziei duble a lui 28.9↑g-5",
+      "en": "The fixes from the double review of 28.9↑g-5"
+    },
     "27c76eeb4dea01f4": {
       "ro": "**Partea dintr-un fișier declarat** (ADR 0156): `trimite` primește doar părți ale fișierelor lipsă, cu mărimea de la `incepe`; proba (un fișier declarat de 1 octet; unul într-o parte trimis ca al unuia în două), roșie înainte; proba veche a lui `resource-exhausted` folosește acum o a treia trimitere.",
       "en": "**A part of a declared file** (ADR 0156): `trimite` accepts only parts of the missing files, with the size given at `incepe`; the test (a file declared as 1 byte; a one-part file sent as a two-part one) failed before; the old `resource-exhausted` test now uses a third send."
@@ -3192,6 +3196,10 @@
     "4bc07123aacb475f": {
       "ro": "Raised Round, perna ridicată cu înălțimea din distanță, lucrarea pură",
       "en": "Raised Round, the raised pillow with its height from the distance, the pure toolpath"
+    },
+    "4be25e61d8a04ff4": {
+      "ro": "**Reparațiile recenziei duble a lui 28.9↑g-5** (ADR 0291, „Implementarea 28.9↑g-6”; ADR 0133, „Limitele”; cerută de sesiunea principală). Ce stă în interiorul unui rând se judecă pe toate instanțele pieselor de pe foaie, și ale celor comune (`cuprinseFoaie`), nu doar pe prima; „A mea”, intrarea în „Toate foile” cu foaia activă nemutată și rangurile egale pornesc din listele automate puse în ordinea globală (`aliniatePeGlobal`), deci fără conflict fără nicio mutare (REC-1); ciclul se rupe înăuntrul lui, la rândul care strică cele mai puține foi (la egalitate, foile de sus își păstrează ordinea); pe o foaie cu conflict, riscul spune ordinea reală, `alte` stau pe locurile listei, crescător, iar „cu N” se socotește pe ordinea reală; urechile prea scurte, o dată, fără numele altei foi. Exteriorul din exteriorul altei piese rămâne nejudecat, cu motivul în ADR 0133. Probele întâi, roșii pe `97b37bca1` (unitare: ciclul, ordinea reală, cuprinderea adunată, urechile; e2e: instanțele, REC-1, rangurile egale, intrarea, „cu N” pe un conflict). Otrăvurile `28.9g-6.py` (M03 și M07, scăpate din recenzie, acum prinse); ancorele mutate în `5.9.py`, `28.9g.py`, `28.9g-5.py`. Completed",
+      "en": "**The fixes from the double review of 28.9↑g-5** (ADR 0291, “Implementation 28.9↑g-6”; ADR 0133, “Limits”; requested by the main session). What lies inside a row is judged on every instance of the pieces on the sheet, the shared ones too (`cuprinseFoaie`), not just on the first; “Mine”, entering “All sheets” with the active sheet unmoved, and equal ranks start from the automatic lists put in the global order (`aliniatePeGlobal`), so no conflict without any move (REC-1); a cycle is broken inside it, at the row that breaks the fewest sheets (on a tie, the sheets above keep their order); on a sheet with a conflict, the risk gives the real order, `alte` sit on the list's places, ascending, and “with N” is counted on the real order; tabs too short are said once, without another sheet's name. An outside cut before the outside of a piece inside it stays unjudged, with the reason in ADR 0133. Proofs first, red on `97b37bca1` (unit: the cycle, the real order, the merged containment, the tabs; e2e: the instances, REC-1, equal ranks, the entry, “with N” on a conflict). Poisons `28.9g-6.py` (M03 and M07, which escaped the review, now caught); anchors moved in `5.9.py`, `28.9g.py`, `28.9g-5.py`. Completed"
     },
     "4bedbd46f9309399": {
       "ro": "Partea ocolirii a plăcii 21",

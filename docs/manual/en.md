@@ -3059,9 +3059,12 @@ at 1 on each sheet, and in **Mine** a row moves only within its sheet (each shee
 exactly the order shown, with the shared parts in their place, and the sheet's risk (an outside before an operation inside it)
 is worked out on it, with its shapes: a shared rectangle moved before the circle drawn in it only on Sheet 2 is a risk of Sheet
 2. A part has a single order, on all its sheets: if you put two shared parts in one order on a sheet and the opposite on
-another, the sheet that cannot be cut that way says “It cannot be cut in the order shown”, and **Export** asks for the tick (it
-is cut in the first sheet's order); put them in the same order. The rows start from the order at opening: a bit changed in the
-window does not regroup them. The tabs of a shared part are checked on the thickness of each of its sheets: if they don't fit
+another, the sheet that cannot be cut that way says “It cannot be cut in the order shown”, and **Export** asks for the tick;
+the risk also gives the order it is really cut in (the sheet's rows, for example “2, 1, 3”). The app then cuts in the order that
+breaks the fewest sheets, and on a tie in the order of the sheet above (the first sheet); put them in the same order. **Mine**
+starts from the order all the sheets can be cut in: where the automatic order puts the shared parts differently on two sheets,
+one of them shows them moved, as they are cut, with no conflict as long as you move nothing. The rows start from the order at
+opening: a bit changed in the window does not regroup them. The tabs of a shared part are checked on the thickness of each of its sheets: if they don't fit
 on one, the mistake names the sheet. A mistake on another sheet stops only **All sheets**. The **Mine** order of the active
 sheet carries over to **All sheets** and back: what you moved on it is cut that way in the archive too, and a move on another
 sheet doesn't touch it (it stays on **Automatic**, if it was). With **The active sheet**, the window shows, as before, only the

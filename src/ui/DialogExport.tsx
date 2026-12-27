@@ -15,7 +15,7 @@ import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
-import { cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
+import { aliniatePeGlobal, cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, legaturiPeOrdine, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
 import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
@@ -681,6 +681,11 @@ export function DialogExport(
   const automataFoii = ordineAutomata(automataFoaie, [...operatiiFoaie.map((o) => o.cheie), ...finisariFoaie.map((f) => f.cheie)]);
   // Cu „Toate foile” (felia 28.9↑g-5), rândurile fiecărei foi, cu ale pieselor comune la locul lor (cheile lor afișate).
   const automata = dateToate ? dateToate.foi.flatMap((f) => f.randuri) : automataFoii;
+  /**
+   * De unde pornește „A mea” (felia 28.9↑g-6): cu „Toate foile”, listele automate puse în ordinea globală (rangul e al piesei, unul pe
+   * toate foile), deci fiecare foaie arată exact ce se taie, fără conflict; cu foaia activă, ordinea ei automată.
+   */
+  const pornireToate = (d: ToateFoileExport): string[] => aliniatePeGlobal(d.foi.map((f) => f.randuri)).flat();
   const ranguriIn = (randuri: readonly { readonly cheie: string; readonly rang?: number }[]): Map<string, number> =>
     new Map(randuri.flatMap((o) => (o.rang !== undefined ? [[o.cheie, o.rang] as const] : [])));
   const dinRanguri = (): string[] | null => ordineDinRanguri(automataFoii, ranguriIn([...operatiiFoaie, ...finisariFoaie]), new Set(finisariFoaie.map((f) => f.cheie)));
@@ -688,7 +693,9 @@ export function DialogExport(
   const dinRanguriToate = (d: ToateFoileExport): string[] | null => {
     const r = ranguriIn([...d.operatii, ...d.finisari]), fin = new Set(d.finisari.map((f) => f.cheie));
     const afisate = d.foi.flatMap((f) => f.randuri);
-    return ordineDinRanguriPeFoi(d.foi.map((f) => f.randuri), new Map(afisate.flatMap((c) => ((x) => (x === undefined ? [] : [[c, x] as const]))(r.get(cheieDeBaza(c))))),
+    // Rangurile egale (și rândurile fără rang) se iau în ordinea globală (felia 28.9↑g-6): ordinea automată a fiecărei foi le-ar putea
+    // pune altfel pe două foi, iar rangul e al piesei.
+    return ordineDinRanguriPeFoi(aliniatePeGlobal(d.foi.map((f) => f.randuri)), new Map(afisate.flatMap((c) => ((x) => (x === undefined ? [] : [[c, x] as const]))(r.get(cheieDeBaza(c))))),
       new Set(afisate.filter((c) => fin.has(cheieDeBaza(c)))));
   };
   const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(dinRanguri);
@@ -805,9 +812,13 @@ export function DialogExport(
     const date = toateFoile(), alte = date.operatii;
     setParam((v) => ({ ...dinDocument(alte.filter((o) => !(o.cheie in v))), ...v }));
     setParamRelief((v) => ({ ...dinFinisari(date.finisari.filter((f) => !(f.cheie in v))), ...v }));
-    // Ordinea „Toate foile” (R1): cea arătată ultima oară acolo (altfel din ranguri), cu foaia activă în ordinea ei de acum.
-    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.randuri),
-      ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));
+    // Ordinea „Toate foile” (R1): cea arătată ultima oară acolo (altfel din ranguri), cu foaia activă în ordinea ei de acum. O ordine
+    // a foii active pe care omul n-a schimbat-o de la deschidere (cea automată sau cea din ranguri) nu e a lui (felia 28.9↑g-6): ordinea
+    // „Toate foile” rămâne cum e (fără nicio pornire, cea globală, `pornireToate`), deci fără conflict adus de ea.
+    const baza = ordineToate !== undefined ? ordineToate : dinRanguriToate(date);
+    const proprie = ordineFoaie !== null && ordineFoaie.join('\n') !== (dinRanguri() ?? automataFoii).join('\n');
+    const intrare = ordineFoaie !== null && !proprie ? baza ?? pornireToate(date)
+      : intrareToate(baza, pornireToate(date), ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));
     intrareInToate.current = intrare;
     setOrdineToate(intrare);
   };
@@ -1495,7 +1506,6 @@ export function DialogExport(
   const inGrupa = new Map(grupe.flatMap((g) => g.map((c, i) => [c, { i, n: g.length }] as const)));
   /** Rândurile unei liste afișate, după cheie: un rând comun (felia 28.9↑g-5) e al operației lui. */
   const randAfisat = (g: readonly string[]): Map<string, RandOrdine> => new Map(g.flatMap((c) => ((r) => (r ? [[c, r] as const] : []))(randuriOrdine.get(cheieDeBaza(c)))));
-  const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randAfisat(g))]));
   /**
    * Cu „Toate foile” și „A mea” (felia 28.9↑g-5): riscul fiecărei foi pe ordinea ei reală de tăiere, cu piesele comune la locul lor
    * și cu ce stă în interior pe geometria ei; o foaie care nu-și poate urma lista spune conflictul; ordinea scrisă e cea globală.
@@ -1508,11 +1518,21 @@ export function DialogExport(
     ? toateOrdine.riscuri.map(({ foaie: k, ...r }) => ({ ...r, k, foaie: dateToate.foi[k]?.nume ?? '' }))
     : riscuri(ordine, randuriOrdine);
   const conflicte = new Set(riscuriOrdine.flatMap((r) => (r.fel === 'conflict' && r.k !== undefined ? [r.k] : [])));
+  /**
+   * Rândurile legate (ADR 0133 §2), pe ordinea în care se taie fiecare foaie: pe o foaie cu conflict (felia 28.9↑g-6), pe ordinea ei
+   * reală, cu locul primului rând spus în listă; altfel, pe listă.
+   */
+  const legate = new Map(grupe.flatMap((g, k) => {
+    const reala = toateOrdine && conflicte.has(k) ? toateOrdine.reale[k] : undefined;
+    if (!reala) return [...legaturi(g, randAfisat(g))];
+    const afisata = new Map(g.map((c) => [cheieDeBaza(c), c] as const));
+    return [...legaturiPeOrdine(g, reala.flatMap((c) => ((x) => (x === undefined ? [] : [x]))(afisata.get(c))), randAfisat(g))];
+  }));
   /** Locurile rândurilor puse în pericol, ca listă în limba de acum („2, 3 și 5”). */
   const locuri = (l: readonly number[]): string => new Intl.ListFormat(limba === 'ro' ? 'ro' : 'en', { type: 'conjunction' }).format(l.map(String));
-  const textRisc = (r: RiscArata): string => (r.fel === 'conflict' ? t('export.ordine.risc.conflict')
+  const textRisc = (r: RiscArata): string => (r.fel === 'conflict' ? t('export.ordine.risc.conflict', { reala: (r.reala ?? []).join(', ') })
     : t(r.fel === 'exterior' ? (r.alte ? 'export.ordine.risc.exterior.multe' : 'export.ordine.risc.exterior') : r.alte ? 'export.ordine.risc.despartire.multe' : 'export.ordine.risc.despartire',
-      { a: r.a, b: locuri([r.b, ...(r.alte ?? [])]) }));
+      { a: r.a, b: locuri([r.b, ...(r.alte ?? [])].sort((x, y) => x - y)) }));
   // Riscurile văzute, cu ordinea în care stau (R2): bifa e a lor; alte riscuri (sau altă ordine) o cer din nou.
   const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;
   const riscOprit = cheieRiscuri !== null && riscuriVazute !== cheieRiscuri;
@@ -1532,12 +1552,15 @@ export function DialogExport(
     setRiscuriVazute(null);
     setOrdineMea(muta(ordineMea, de, la));
   };
-  /** Comută ordinea: cea automată (null) sau a omului, pornită din cea automată. */
+  /**
+   * Comută ordinea: cea automată (null) sau a omului, pornită din cea automată; cu „Toate foile”, din cea globală (felia 28.9↑g-6),
+   * ca lista să arate chiar ce se taie, fără conflict.
+   */
   const alegeOrdine = (aMea: boolean): void => {
     if (aMea === (ordineMea !== null)) return;
     schimbat();
     setRiscuriVazute(null);
-    setOrdineMea(aMea ? [...automata] : null);
+    setOrdineMea(aMea ? (dateToate ? pornireToate(dateToate) : [...automata]) : null);
   };
   /**
    * Frezele de rest ale unui rând (ADR 0093): câte un rând cu T, Ø și pasul, scos cu ×; „Adaugă” pune una cu T-ul următor

@@ -1386,16 +1386,28 @@ export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, a
 
 /**
  * Urechile unui rând pe fiecare foaie pe care se taie (felia 28.9↑g-5): pe a lui și, la o piesă comună, pe celelalte (`alteFoi`),
- * cu numele lor; o grosime deja judecată nu se judecă din nou, iar lungimea față de freză (aceeași pe orice foaie) o singură dată.
+ * cu numele lor; o grosime deja judecată nu se judecă din nou. Lungimea față de freză e aceeași pe orice foaie, deci se spune o
+ * singură dată, fără numele vreunei foi (felia 28.9↑g-6), și când pe foaia rândului urechile nu încap (`incap` le oprește pe
+ * celelalte acolo).
  */
 export function urechiGresitePeFoi(p: RandUrechi, o: Pick<OperatieExport, 'grosime' | 'alteFoi' | 'valori'>): readonly { readonly foaie?: string; readonly g: GresealaUrechi }[] {
   const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]);
   const rez: { readonly foaie?: string; readonly g: GresealaUrechi }[] = urechiGresite(p, o.grosime, alese).map((g) => ({ g }));
+  let scurte = rez.find((x) => x.g.fel === 'scurte')?.g;
   for (const f of o.alteFoi ?? []) {
     if (vazute.has(f.grosime)) continue;
     vazute.add(f.grosime);
-    for (const g of urechiGresite(p, f.grosime, alese)) if (g.fel !== 'scurte' || !rez.some((x) => x.g.fel === 'scurte')) rez.push({ foaie: f.foaie, g });
+    for (const g of urechiGresite(p, f.grosime, alese)) {
+      if (g.fel !== 'scurte') rez.push({ foaie: f.foaie, g });
+      else scurte ??= g;
+    }
   }
+  // Prea scurte, judecate pe o foaie unde nu încap (pe foaia rândului): lungimea nu ține de foaie.
+  if (!scurte && rez.some((x) => x.g.fel === 'incap')) {
+    const g = urechiGresite(p, Number.POSITIVE_INFINITY, alese).find((x) => x.fel === 'scurte');
+    if (g) scurte = g;
+  }
+  if (scurte && !rez.some((x) => x.g.fel === 'scurte')) rez.push({ g: scurte });
   return rez;
 }
 
