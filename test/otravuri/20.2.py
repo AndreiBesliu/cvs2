@@ -92,9 +92,9 @@ o('D22', R, "['finisare', 'relief3d', 'relief3d-decupat'] : [];", "['finisare', 
   'rolul „Relief 3D decupat” nu se oferă')
 o('D23', R, '    adancime: veche?.adancime ?? foaie?.stoc.grosime ?? deg.adancime,', '    adancime: veche?.adancime ?? deg.adancime,', 'r',
   'decuparea cât degroșarea, nu prin toată foaia: piesa nu iese din placă')
-o('D24', R, ' : structuredClone(deg.scula);\n  const dec = cuNoduri({', ' : structuredClone(r3[1]!.scula);\n  const dec = cuNoduri({', 'r',
+o('D24', R, ' : structuredClone(deg.scula);\n  // Urechile decupării', ' : structuredClone(r3[1]!.scula);\n  // Urechile decupării', 'r',
   'decuparea cu bila finisării, nu cu plata degroșării: o schimbare de sculă în plus și peretele rotunjit')
-o('D25', R, '    urechi: veche ? veche.urechi : structuredClone(URECHI_DECUPARE),', '    urechi: veche ? veche.urechi : null,', 'r',
+o('D25', R, '    urechi: veche ? urechi : structuredClone(URECHI_DECUPARE),', '    urechi: veche ? urechi : null,', 'r',
   'decuparea fără urechi implicite: piesa cade la ultima trecere')
 o('D26', R, "  const veche = p.operatii.find((o) => o.tip === 'profil' && o.latura === 'exterior');", '  const veche = undefined as any;', 'r',
   'rolul dat din nou șterge valorile decupării de dinainte (adâncimea, urechile, rampa)')

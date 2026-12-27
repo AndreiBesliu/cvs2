@@ -64,8 +64,9 @@ o('J03', JB, " && !(lemnAici && lemn === 'fara')) {", ') {', 'lemn', 'prima trec
 o('J04', JB, '        if (r.cate < u.numar) putine.push(', '        if (false) putine.push(', 'lemn', 'mai puține urechi, pe tăcute')
 o('J05', JB, '      if (!rez.every((r) => r.egale)) centreAlese = rez.map((r) => [...r.centre]);', '      centreAlese = rez.map((r) => [...r.centre]);', 'lemn',
   'cu toate locurile egale, tot ca alese (alt program)')
-o('J06', JB, '      const rez = bucle.map((c) => urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, !t.intrari));',
-  '      const rez = bucle.map((c) => urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, true));', 'lemn',
+# 20.2↑a-3 (27.12): mutată pe codul de azi (decuparea 3D are ramura ei, `urechiDecupareBucla`).
+o('J06', JB, '        : urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, !t.intrari)));',
+  '        : urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, true)));', 'lemn',
   'locurile egale și cu intrări (le-ar număra de la pornirea intrării)')
 o('J07', JB, '          const q = punctLa(bucle[j] as Contur, s)?.p;\n          if (q) puncteLemn.push(q);', '          const q = punctLa(bucle[j] as Contur, s)?.p;\n          void q;', 'lemn',
   'traseul fără semnele urechilor')
@@ -108,7 +109,8 @@ o('V01', VO, "  if (dialog.mod !== 'alese') delete imbinate['locuri'];\n", '', '
 o('V02', VO, "o.mod !== undefined && o.mod !== 'egale') delete imbinate['mod'];", "o.mod === 'alese') delete imbinate['mod'];", 'ui', 'înapoi la distanțe egale, „lemn” rămâne')
 # Interfața (e2e).
 o('E01', DE, "...(p.modUrechi !== 'egale' ? { mod: p.modUrechi } : {}) } : null;", "...(p.modUrechi === 'alese' ? { mod: p.modUrechi } : {}) } : null;", 'e2e', 'fereastra nu scrie „unde ține”')
-o('E02', DE, "modUrechi: o.valori.urechi?.mod ?? 'egale',", "modUrechi: o.valori.urechi?.mod === 'alese' ? 'alese' : 'egale',", 'e2e', 'fereastra redeschisă arată „la distanțe egale”')
+# 20.2↑a-3 (27.12): mutată pe codul de azi (modul se scrie înapoi implicit pe decupare, printr-o funcție).
+o('E02', DE, "))(o.valori.urechi?.mod ?? 'egale'),", "))(o.valori.urechi?.mod === 'alese' ? 'alese' : 'egale'),", 'e2e', 'fereastra redeschisă arată „la distanțe egale”')
 # 3.Bs (23.12): mutată pe codul de azi (75daf491f: `undeTine` stă acum pe același rând cu `inceput`).
 o('E03', 'src/app/App.tsx', "...(r.undeTine ? { undeTine: r.undeTine } : {}), ", '', 'e2e', 'fără butonul „Pune urechile unde țin”')
 o('E04', 'src/app/App.tsx', 'lemn={traseu.urechiLemn}', 'lemn={undefined}', 'e2e', 'traseul fără semnele urechilor „unde ține”')

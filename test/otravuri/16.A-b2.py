@@ -64,7 +64,8 @@ o('E02', 'src/app/bibliotecaProiect.ts', '    if (!b.stare().incarcata) void b.i
 o('E03', P, '      {frezaAleasa && numarAles !== undefined && numarAles !== frezaAleasa.numar && (', '      {false && (', 'e2e', 'nota T-ului nu apare')
 # 3.Bs (23.12): mutată pe codul de azi (162958d23: frezele oferite poartă valorile setului materialului foii)
 # 20.2↑a-2 (27.12): ancora mutată pe codul de azi (decuparea 3D trece prin aceeași chemare, cu `decupare3d`).
-o('E04', P, '  const frezeOferite = frezePotrivite(peMaterial.map((x) => x.freza), piese.flatMap((p) => {', '  const frezeOferite = peMaterial.map((x) => x.freza); void (piese.flatMap((p) => {', 'e2e',
+# 20.2↑a-3 (27.12): mutată pe codul de azi (lista Tăierii, prin `frezePotrivitePiese`).
+o('E04', P, '  const frezeOferite = frezePotrivitePiese(peMaterial.map((x) => x.freza), piese);', '  const frezeOferite = peMaterial.map((x) => x.freza); void piese;', 'e2e',
   'toată biblioteca, și frezele care nu merg')
 
 SETURI = {
