@@ -158,7 +158,7 @@ export interface ContextFisa {
    * Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3), cu setul materialului foii lui
    * (`material`, felia 16.A↑g-4); lipsă = fără listă.
    */
-  readonly frezeOferite: ((r: Pick<Rand, 'tip' | 'latura'>, material: string | null) => readonly FrezaOferita[]) | undefined;
+  readonly frezeOferite: ((r: Pick<Rand, 'tip' | 'latura' | 'decupare3d'>, material: string | null) => readonly FrezaOferita[]) | undefined;
   /**
    * Freza aleasă din listă pe locul dat al rândului (lipsă: freza operației): T-ul, Ø-ul, pașii, originea și, la freza operației,
    * forma (ADR 0300 §4, felia 16.A↑b-5).

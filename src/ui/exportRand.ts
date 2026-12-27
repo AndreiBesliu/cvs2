@@ -299,15 +299,19 @@ export function inaltimeProfilRand(puncte: readonly (readonly [number, number])[
  * regulă ca `motivFormaPeOperatie` din model și ca refuzurile lucrării (o probă le compară); o adâncime de necitit nu se judecă
  * aici (își are greșeala pe câmp).
  */
-export function profilPermis(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'adancime' | 'urechi' | 'colturi' | 'intrari' | 'despartire'>): boolean {
+export function profilPermis(p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'adancime' | 'urechi' | 'colturi' | 'intrari' | 'despartire' | 'decupare3d'>): boolean {
   return motivProfilRand(p) === null;
 }
 
-/** De ce nu merge profilul pe rând: `profil` (nu e un profil), `fund`, `adancime` sau `optiuni`; null dacă merge (sau nu e profil). */
+/**
+ * De ce nu merge profilul pe rând: `profil` (nu e un profil), `fund`, `adancime`, `optiuni` sau `decupare3d` (pe o decupare 3D,
+ * ADR 0352: partea de sus a frezei ar intra în piesă); null dacă merge (sau nu e profil).
+ */
 export function motivProfilRand(
-  p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'adancime' | 'urechi' | 'colturi' | 'intrari' | 'despartire'>,
-): 'profil' | 'fund' | 'adancime' | 'optiuni' | null {
+  p: Pick<Rand, 'tip' | 'latura' | 'formaScula' | 'profil' | 'adancime' | 'urechi' | 'colturi' | 'intrari' | 'despartire' | 'decupare3d'>,
+): 'profil' | 'fund' | 'adancime' | 'optiuni' | 'decupare3d' | null {
   if (p.formaScula !== 'profil') return null;
+  if (p.decupare3d === true) return 'decupare3d';
   // Teșirea (ADR 0306 §3, felia 16.B↑d-4): orice profil, cât adâncimea e cel mult înălțimea lui (lucrarea, la fel).
   if (p.tip === 'tesire') {
     const d = citesteNumar(p.adancime);
@@ -1324,6 +1328,8 @@ export const spatiuFolosit = (p: RandSprijin): boolean => p.treaptaInc !== 'fara
 export type Rand = {
   /** Freza rândului (ADR 0084), ca text: numărul și diametrul. */
   readonly numarScula: string; readonly diametruScula: string;
+  /** Rândul e o decupare 3D (ADR 0352): freza profilată nu merge (lucrarea, la fel). Lipsă = nu e. */
+  readonly decupare3d?: boolean;
   /**
    * Freza din „Frezele mele” a rândului (ADR 0300 §4, felia 16.A↑b-3): originea ei (din document sau aleasă în listă); `null` =
    * scrisă de mână. Un diametru sau o formă schimbate de mână o scot.

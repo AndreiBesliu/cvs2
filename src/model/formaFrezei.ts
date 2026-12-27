@@ -21,7 +21,7 @@
  *   în centru (cercul cât el), deci n-are decalaj; mai ascuțită, o freză în V are tăișul doar pe con (tija ar freca în gaură).
  * - Freza plată merge în rest.
  */
-import type { FormaBila, FormaSculaDoc, FormaToroidala, FormaV, Latura, Operatie, Scula, TipOperatie } from './document.ts';
+import type { FormaBila, FormaSculaDoc, FormaToroidala, FormaV, Latura, Nod, Operatie, Scula, TipOperatie } from './document.ts';
 import { razaColtului } from './creasta.ts';
 import { fundProfil, inaltimeProfil } from './profilMargine.ts';
 
@@ -38,7 +38,7 @@ import { fundProfil, inaltimeProfil } from './profilMargine.ts';
 export const UNGHI_BURGHIU_MINIM = 100;
 
 export type MotivForma = 'vcarve' | 'v-pe-linie' | 'bila' | 'degrosare' | 'toroidala' | 'rotunda-rest' | 'rotunda-incrustatie' | 'rotunda-adancime'
-  | 'profil' | 'profil-adancime' | 'profil-fund';
+  | 'profil' | 'profil-adancime' | 'profil-fund' | 'profil-decupare';
 
 /**
  * Ce mai contează din operație pentru o freză rotundă: în buzunar, frezele de rest și incrustația (lipsă = fără ele); pe o
@@ -48,6 +48,11 @@ export type RestulOperatiei = {
   readonly rest?: readonly unknown[] | undefined;
   readonly incrustatie?: { readonly fel: string } | null | undefined;
   readonly adancime?: number | undefined;
+  /**
+   * Profilul e o decupare 3D (ADR 0352, recenzia lui 20.2↑a): pe un relief sau pe un model. Freza profilată se refuză: centrul ei
+   * stă la fundul plat al siluetei, iar partea ei de sus, mai lată, ar intra în piesă (conturul e silueta piesei, nu un desen).
+   */
+  readonly decupare3d?: boolean | undefined;
 };
 
 /**
@@ -69,6 +74,7 @@ export function motivFormaPeOperatie(
   // relieful îl refuză.
   if (forma?.tip === 'profil') {
     if (tip !== 'profil') return 'profil';
+    if (o?.decupare3d === true) return 'profil-decupare';
     if (latura === 'pe-linie') return null;
     if (!(fundProfil(forma.puncte) > 0)) return 'profil-fund';
     return o?.adancime !== undefined && o.adancime <= inaltimeProfil(forma.puncte) + 1e-9 ? null : 'profil-adancime';
@@ -98,6 +104,24 @@ export function motivFormaPeOperatie(
   if (v && tip === 'gaurire' && forma.unghi >= UNGHI_BURGHIU_MINIM) return null;
   if (v && !(tip === 'profil' && latura === 'pe-linie')) return 'v-pe-linie';
   return null;
+}
+
+/**
+ * Nodurile 3D ale piesei (ADR 0352): elementele de forma `relief` sau `model`, după id. O operație care referă unul e
+ * finisarea, degroșarea sau decuparea 3D (un profil pe dinafară).
+ */
+export function noduri3d(radacina: Nod): ReadonlySet<string> {
+  const rez = new Set<string>(), stiva: Nod[] = [radacina];
+  while (stiva.length > 0) {
+    const n = stiva.pop()!;
+    if (n.tip === 'element') { if (n.forma.tip === 'relief' || n.forma.tip === 'model') rez.add(n.id); } else stiva.push(...n.copii);
+  }
+  return rez;
+}
+
+/** Operația e o decupare 3D (ADR 0352): un profil pe un nod 3D al piesei (ușa primește doar profilul pe dinafară acolo). */
+export function eDecupare3d(o: Pick<Operatie, 'tip' | 'noduri'>, trei: ReadonlySet<string>): boolean {
+  return o.tip === 'profil' && o.noduri.some((n) => trei.has(n));
 }
 
 /** Felul frezei în cuvinte, pentru motivele lucrării: „plată”, „în V”, „bilă”, „toroidală” sau „profilată” (un motiv numește forma). */

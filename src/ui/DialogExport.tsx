@@ -158,7 +158,7 @@ type Props = {
    * Frezele din „Frezele mele” care merg pe tăietura unui rând (ADR 0300 §4, felia 16.A↑b-3), în ordinea bibliotecii, cu setul
    * materialului foii rândului (`material`, felia 16.A↑g-4); lipsă = fără listă (de exemplu, o bibliotecă goală).
    */
-  readonly frezeOferite?: (r: Pick<Rand, 'tip' | 'latura'>, material: string | null) => readonly FrezaOferita[];
+  readonly frezeOferite?: (r: Pick<Rand, 'tip' | 'latura' | 'decupare3d'>, material: string | null) => readonly FrezaOferita[];
   /**
    * Frezele din „Frezele mele” care merg pe o operație a reliefului (felia 18.1↑d-5, ADR 0316): pe finisare plata, V-ul și bila,
    * pe degroșare doar plata; lipsă = fără listă.
@@ -544,6 +544,8 @@ export function DialogExport(
     const diametruDop = dop0?.diametru ?? Math.round((o.valori.scula?.diametru ?? 6) * 500) / 1000;
     return [o.cheie, {
       numarScula: text(o.valori.scula?.numar ?? 1), diametruScula: text(o.valori.scula?.diametru ?? 6), origineScula: o.valori.scula?.origine ?? null,
+      // Decuparea 3D (ADR 0352): freza profilată se refuză pe rând (`motivProfilRand`) și nu se oferă din bibliotecă.
+      ...(o.decupare3d === true ? { decupare3d: true } : {}),
       // Valorile scrise de mână (felia 28.8↑p): doar pe o freză fără origine; pe una din bibliotecă, câmpurile pornesc goale.
       regimMana: ((r) => (r && !o.valori.scula?.origine ? { turatie: viteza(r.turatie), avans: viteza(r.avans), plonjare: viteza(r.plonjare) } : REGIM_GOL))(o.valori.scula?.regim),
       // Forma frezei (ADR 0303, felia 16.A↑e-4): și bila și toroidala; câmpurile celorlalte forme pornesc cu implicitele lor.
@@ -936,6 +938,7 @@ export function DialogExport(
     if (m === 'fund') return t('motiv.profil-fund');
     if (m === 'adancime') return t('motiv.profil-adancime', { inaltime: fmtFreza.format(inaltimeProfilRand(p.profil ?? [])) });
     if (m === 'optiuni') return t('motiv.profil-optiuni');
+    if (m === 'decupare3d') return t('motiv.profil-decupare3d');
     return t('motiv.profil');
   };
   // Marginile din greșelile pe câmp (felia 28.8↑j), fără gruparea miilor: „1.000 mm” s-ar citi un milimetru.

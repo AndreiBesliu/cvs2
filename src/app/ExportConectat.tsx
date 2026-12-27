@@ -539,14 +539,16 @@ export function ExportConectat({
   };
   const frezeOferite = useMemo(() => {
     const dupaFel = new Map<string, readonly FrezaOferita[]>();
-    return (r: Pick<Rand, 'tip' | 'latura'>, material: string | null): readonly FrezaOferita[] => {
+    return (r: Pick<Rand, 'tip' | 'latura' | 'decupare3d'>, material: string | null): readonly FrezaOferita[] => {
       // O etichetă nu e niciodată goală (`materialFoaie`), deci „” e foaia fără etichetă.
-      const k = `${material ?? ''}\u0000${r.tip}/${r.latura}`;
+      const dec = r.decupare3d === true;
+      const k = `${material ?? ''}\u0000${r.tip}/${r.latura}${dec ? '/decupare3d' : ''}`;
       const gata = dupaFel.get(k);
       if (gata) return gata;
       // Adâncimea rândului nu se cere aici: pe o parte, o freză rotundă sub raza colțului își are greșeala pe rând (16.A↑e-6),
       // ca frezele de rest ale buzunarului (16.A↑e-5); lista nu se schimbă la fiecare tastă a adâncimii.
-      const lista = oferitePe(material, (f) => frezePotrivite(f, [{ tip: r.tip, latura: r.latura, adancime: Number.POSITIVE_INFINITY }]));
+      // Pe o decupare 3D (ADR 0352), fără freza profilată: partea ei de sus ar intra în piesă.
+      const lista = oferitePe(material, (f) => frezePotrivite(f, [{ tip: r.tip, latura: r.latura, adancime: Number.POSITIVE_INFINITY, decupare3d: dec }]));
       dupaFel.set(k, lista);
       return lista;
     };

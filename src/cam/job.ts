@@ -4,7 +4,7 @@ import { conturDeTaiat } from './contur.ts';
 import { conturDecupare } from './decupare3d.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
-import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
+import { eDecupare3d, felFrezei, frezeleOperatiei, motivFormaPeOperatie, noduri3d, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
 import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMargine.ts';
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
@@ -103,12 +103,20 @@ function refuzFinisareSiBila(doc: Document): string | null {
   const pePlaca = new Set((doc.foi[0]?.instante ?? []).map((i) => i.piesa));
   for (const p of doc.piese) {
     if (!pePlaca.has(p.id)) continue;
+    const trei = noduri3d(p.radacina);
     for (const o of p.operatii) {
       const unde = `${p.id}/${o.id}`;
       // Bila și toroidala (ADR 0303 §4): ca freză a operației, pe linie (canelura, 16.A↑e-3), în buzunar (16.A↑e-5), pe o parte,
       // cu adâncimea cel puțin raza colțului (16.A↑e-6), și la finisarea reliefului (bila, ADR 0312; toroidala, 18.1↑e, ADR 0319).
       // Pe orice freză în plus și pe celelalte operații, refuzate.
-      const motivRotunda = motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, o, o.scula.diametru);
+      const dec3d = eDecupare3d(o, trei);
+      const motivRotunda = motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, { ...o, decupare3d: dec3d }, o.scula.diametru);
+      // Decuparea 3D (ADR 0352, recenzia lui 20.2↑a): freza profilată stă cu centrul la fundul plat al siluetei, iar partea ei de
+      // sus ar intra în piesă. Bila și toroidala stau în cilindrul lor (drumul frezei plate de același Ø), deci rămân.
+      if (motivRotunda === 'profil-decupare') {
+        return `${unde}: decuparea 3D se taie cu o freză plată, bilă sau toroidală (T${o.scula.numar} e profilată): partea ei de sus, `
+          + 'mai lată decât fundul, ar intra în piesă';
+      }
       // Marginea profilată (ADR 0304 §4, 16.A↑f-4): pe o parte, cu fund plat, cel mult cât înălțimea profilului și, deocamdată,
       // fără urechi, degajări, intrări și despărțire (le calculează lucrarea cu raza frezei, nu cu fundul siluetei).
       const pf = o.scula.forma;

@@ -802,6 +802,7 @@ export const enExport = {
   'motiv.profil': 'The profile cutter cuts only as a profile: on the line (a groove) or on one side (a profiled edge).',
   'motiv.profil-fund': 'On one side, the profile cutter needs a flat bottom in its silhouette: its centre sits that far from the drawing.',
   'motiv.profil-adancime': 'On one side, the profile cutter cuts at most the profile’s height ({inaltime} mm): deeper, its shank would cut a step into the part.',
+  'motiv.profil-decupare3d': 'The 3D cut-out is cut with a flat, ball or bull nose bit: the upper part of the profile bit, wider than its bottom, would cut into the piece.',
   'motiv.profil-optiuni': 'On one side, the profile cutter is cut for now without tabs, dog-bones, lead-ins or the sheet split.',
   'motiv.rotunda-adancime': 'On one side, a ball or bull nose cutter needs a depth of at least its corner radius ({raza} mm): any shallower and the wall would not reach the drawing. Cut deeper, pick "on the line" or another cutter.',
   'motiv.decalare-piesa': 'Towards the part, the offset stays under the flat bottom of the silhouette ({r0} mm): beyond it the bit centre would reach the drawing. Make the offset smaller.',

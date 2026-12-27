@@ -185,6 +185,11 @@ test('lucrarea refuză cu motiv: degajările, despărțirea, două bucăți, fel
   const ri = programDinDocument(ocolit, REGIM_IMPLICIT, 0, false, undefined, await resurseModele(ocolit, [CUTIE]));
   assert.ok(!ri.ok && /doar decuparea 3D/.test(ri.motiv), ri.ok ? 'trece' : ri.motiv);
   assert.match(await motiv(f, decupare({ canelura: { capete: 'amandoua', lungimeRampa: 5, forma: 'liniar' } }), [CUTIE]), /canelur/);
+  // Freza profilată (recenzia lui 20.2↑a): pe o parte, centrul ei stă la fundul plat al siluetei, iar la față partea ei de sus
+  // ar intra în piesă (rotunjirea Ø8 la 3 mm: axa la 1,5 mm de cutie, raza 4 la față). Refuzată, cu motivul decupării.
+  const RUND = [[0, 0], [1.5, 0], [2.2, 0.3], [3, 0.9], [3.6, 1.8], [4, 3]];
+  const prof = decupare({ scula: { numar: 3, nume: 'rotunjire', diametru: 8, forma: { tip: 'profil', puncte: RUND } }, adancime: 3, pas: 3, urechi: null });
+  assert.match(await motiv(f, prof, [CUTIE]), /decuparea 3D.*profilat|profilat.*decuparea 3D/);
   const doua = Float32Array.from([...cutieO(0, 0, 0, 10, 10, 8), ...cutieO(20, 0, 0, 30, 10, 8)]);
   assert.match(await motiv(await formaModel(doua), decupare(), [doua]), /2 bucăți/);
   assert.match(await motiv(await formaModel(CUTIE, { felie: { jos: 0, sus: 5 } }), decupare(), [CUTIE]), /felie/);

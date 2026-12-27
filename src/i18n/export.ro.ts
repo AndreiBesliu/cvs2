@@ -825,6 +825,7 @@ export const roExport = {
   'motiv.profil': 'Freza profilată taie doar ca profil: pe linie (canelura) sau pe o parte (marginea profilată).',
   'motiv.profil-fund': 'Pe o parte, freza profilată cere un fund plat al siluetei: centrul ei stă la el de desen.',
   'motiv.profil-adancime': 'Pe o parte, freza profilată taie cel mult cât înălțimea profilului ({inaltime} mm): mai adânc, cilindrul ei ar tăia o treaptă în piesă.',
+  'motiv.profil-decupare3d': 'Decuparea 3D se taie cu o freză plată, bilă sau toroidală: partea de sus a frezei profilate, mai lată decât fundul, ar intra în piesă.',
   'motiv.profil-optiuni': 'Pe o parte, freza profilată se taie deocamdată fără urechi, degajări, intrări și despărțirea foii.',
   'motiv.rotunda-adancime': 'Pe o parte, freza bilă sau toroidală cere o adâncime de cel puțin raza colțului ({raza} mm): mai puțin adânc, peretele n-ar ajunge la desen. Mărește adâncimea, alege „pe linie” sau altă freză.',
   'motiv.decalare-piesa': 'Spre piesă, decalarea rămâne sub fundul plat al siluetei ({r0} mm): altfel centrul frezei ar ajunge pe desen. Micșorează decalarea.',

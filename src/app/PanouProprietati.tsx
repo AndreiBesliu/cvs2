@@ -21,6 +21,7 @@ import type { CampEticheta } from '../model/jurnal.ts';
 import { dinParametri, LATURI_MAX, LATURI_MIN, parametri, type Parametri } from '../model/formeParametrice.ts';
 import { ROLURI, roluriOferite, rolPiesei, type Rol } from '../model/rol.ts';
 import { frezaBibliotecii, frezePotrivite, operatiiCuFreza } from '../model/alegereFreza.ts';
+import { eDecupare3d, noduri3d } from '../model/formaFrezei.ts';
 import { valoriPeMaterial } from '../model/freza.ts';
 import { rolPersonalPiesei, type RolPersonal } from '../model/rolPersonal.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
@@ -524,7 +525,11 @@ export function PanouProprietati({
   // Numărul T din proiect poate fi altul decât al bibliotecii (ocupat de altă freză): nota o spune.
   // Cu valorile setului potrivit materialului foii (ADR 0305 §3): freza aleasă le dă operațiilor, iar nota spune setul.
   const peMaterial = biblioteca.freze.map((f) => valoriPeMaterial(f, foaie ? materialFoaie(foaie) : null));
-  const frezeOferite = frezePotrivite(peMaterial.map((x) => x.freza), operatiiAlese);
+  // Decuparea 3D (ADR 0352): pe ea, freza profilată nu se oferă (partea ei de sus ar intra în piesă).
+  const frezeOferite = frezePotrivite(peMaterial.map((x) => x.freza), piese.flatMap((p) => {
+    const trei = noduri3d(p.radacina);
+    return p.operatii.map((o) => ({ ...o, decupare3d: eDecupare3d(o, trei) }));
+  }));
   const idBiblioteca = frezaBibliotecii(operatiiAlese);
   const frezaAleasa = frezeOferite.find((f) => f.id === idBiblioteca) ?? null;
   const setAles = frezaAleasa ? peMaterial.find((x) => x.freza.id === frezaAleasa.id)?.set ?? null : null;
