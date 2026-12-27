@@ -21,8 +21,8 @@ E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/editare.spec.ts', 'test/e2e
 o('R01', F, "  document.addEventListener('keydown', (e) => {", "  document.addEventListener('focusin', (e) => {", 'e2e',
   'orice focus ține elementul (și clicul), ca în 28.1↑v: după Exportă cu mausul, R nu mai merge')
 # 28.1↑v-6 (24.12): mutată (clicul spune acum gestul, `dinTastatura`, în loc să uite elementul).
-o('R02', F, "    if (in_(e.target, MODAL)) return;\n    dinTastatura = false;",
-  "    if (in_(e.target, MODAL)) return;", 'e2e',
+o('R02', F, "    asteapta = null;\n    dinTastatura = false;",
+  "    asteapta = null;", 'e2e',
   'clicul nu uită elementul ținut din tastatură: fereastra deschisă cu mausul îi întoarce focusul')
 # R03 și R04 (ramura care lua focusul ținut pe buton cât stătea fereastra deschisă) au plecat în 28.1↑v-4 odată cu ramura:
 # R03 a scăpat, fiindcă fiecare fereastră își ia focusul la deschidere, deci ramura nu se atingea din nicio fereastră de azi.

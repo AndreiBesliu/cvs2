@@ -1,6 +1,6 @@
 import type { CheieSimpla } from '../i18n/t.ts';
 import {
-  instantaPreaDeparte, noduriPiesa, numara, operatieImplicita, plafonDepasit, type Cota, type Document, type FormaDoc,
+  instantaPreaDeparte, numara, operatieImplicita, plafonDepasit, type Cota, type Document, type FormaDoc,
   type Ghidaj, type ImagineFoaie, type Instanta, type Nod, type Numaratoare, type Operatie, type Piesa, type TextePlacuta,
 } from '../model/document.ts';
 // Doar tipul: piesa importului o face modulul previzualizării, adus la cerere (`ImportPregatit.piesa`, felia 2.3c-3).
@@ -235,9 +235,6 @@ export type ContextDocument = {
   readonly legaCaile?: () => void;
 };
 
-/** Copia făcută cu Ctrl+D stă la 20 mm la dreapta și 20 mm mai jos (ADR 0024, ca în prototip). */
-export const DECALAJ_COPIE = { dx: 20, dy: -20 } as const;
-
 /** Modulul alegerii cu clicul (`actiuniAlegere.ts`): distanța la contur și regula de umplere, aduse la cerere. */
 export type Alegere = typeof import('./actiuniAlegere.ts');
 
@@ -382,28 +379,6 @@ export function incape(doc: Document, plus: Numaratoare): boolean {
     operatii: n.operatii + plus.operatii, taieturi: n.taieturi + plus.taieturi,
     varfuri: n.varfuri + plus.varfuri, varfuriLume: n.varfuriLume + plus.varfuriLume,
   }) === null;
-}
-
-/** Cât adaugă o copie separată a fiecărei instanțe alese: piesa ei întreagă, cu operațiile ei, și o instanță. */
-export function cresteCopia(doc: Document, selectie: readonly string[], idFoaie: string | undefined): Numaratoare {
-  const alese = new Set(selectie);
-  const piese = new Map(doc.piese.map((p) => [p.id, p]));
-  const plus = { noduri: 0, instante: 0, elementeLume: 0, operatii: 0, taieturi: 0, varfuri: 0, varfuriLume: 0 };
-  for (const i of foaieCurenta(doc, idFoaie).instante) {
-    const p = alese.has(i.id) ? piese.get(i.piesa) : undefined;
-    if (!p) continue;
-    const noduri = noduriPiesa(p.radacina);
-    plus.noduri += noduri.length;
-    plus.instante += 1;
-    plus.elementeLume += noduri.filter((x) => x.nod.tip === 'element').length;
-    plus.operatii += p.operatii.length;
-    plus.taieturi += p.operatii.reduce((s, o) => s + o.noduri.length, 0);
-    // Vârfurile căilor (ADR 0034): copia are piesa ei, deci le adaugă și în piese, și în lume.
-    const varfuri = noduri.reduce((s, x) => s + (x.nod.tip === 'element' && x.nod.forma.tip === 'cale' ? x.nod.forma.varfuri.length : 0), 0);
-    plus.varfuri += varfuri;
-    plus.varfuriLume += varfuri;
-  }
-  return plus;
 }
 
 const poateAdauga = (ctx: ContextDocument): true | 'motiv.doar-citire' | 'motiv.plafon' => {
@@ -642,7 +617,3 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
     ruleaza: (ctx) => { ctx.scrie(reface(ctx.istoric())); curataSelectia(ctx); },
   },
 ];
-
-export function istoricDin(doc: Document): Istoric {
-  return { doc, trecut: [], viitor: [] };
-}

@@ -3,12 +3,11 @@
  * `cncvs2-relief`, după amprenta SHA-256 (cheia), ca imaginile foilor (ADR 0272). Documentul ține doar amprenta hărții, pe
  * strat; versiunile proiectului și pașii de anulare împart aceleași dale.
  *
- * Curățarea (`curataLaPornire`) se face la pornire, în fila care scrie, ca la imagini: o hartă pe care n-o folosește nici
+ * Curățarea (`curatareResurse.ts`) se face la pornire, în fila care scrie, ca la imagini: o hartă pe care n-o folosește nici
  * documentul, nici vreo versiune păstrată, pusă de cel puțin o zi, se șterge; o dală pe care n-o mai cere nicio hartă
  * rămasă, pusă de cel puțin o zi, la fel. În timpul lucrului nu se șterge nimic (Ctrl+Z poate aduce un relief înapoi).
  */
 import type { Document, Nod } from '../model/document.ts';
-import { citesteVersiunile } from './proiectLocal.ts';
 import { PASTRATA_CEL_PUTIN_MS } from './imaginiFoaie.ts';
 
 const BAZA = 'cncvs2-relief';
@@ -154,6 +153,15 @@ export function hartiFolosite(documente: Iterable<Document>): Set<string> {
  */
 export function hartiDinTexte(texte: Iterable<unknown>): Set<string> {
   const s = new Set<string>();
+  for (const t of texte) {
+    if (typeof t !== 'string' || !t.includes('"relief"')) continue;
+    try { hartiDinObiect(JSON.parse(t), s); } catch { /* un text stricat nu are hărți */ }
+  }
+  return s;
+}
+
+/** Pură: amprentele hărților dintr-un document deja citit, adunate în `s`. */
+export function hartiDinObiect(x: unknown, s: Set<string>): void {
   const umbla = (x: unknown, adancime: number): void => {
     if (adancime > 256 || typeof x !== 'object' || x === null) return;
     if (Array.isArray(x)) { for (const e of x as unknown[]) umbla(e, adancime + 1); return; }
@@ -166,11 +174,7 @@ export function hartiDinTexte(texte: Iterable<unknown>): Set<string> {
     }
     for (const v of Object.values(o)) umbla(v, adancime + 1);
   };
-  for (const t of texte) {
-    if (typeof t !== 'string' || !t.includes('"relief"')) continue;
-    try { umbla(JSON.parse(t), 0); } catch { /* un text stricat nu are hărți */ }
-  }
-  return s;
+  umbla(x, 0);
 }
 
 /**
@@ -191,14 +195,11 @@ export function deSters(
 }
 
 /**
- * Curățarea la pornire (ADR 0310 §2), în fila care scrie: hărțile pe care nu le folosește nici documentul de acum, nici vreo
- * versiune păstrată a vreunui proiect din browser (ADR 0370 §7), apoi dalele rămase fără hartă, puse de cel puțin o zi. O
- * bază care nu există nu se creează.
+ * Curățarea reliefurilor (ADR 0310 §2): hărțile pe care nu le mai folosește nimeni (`folosite`), apoi dalele rămase fără
+ * hartă, puse de cel puțin o zi. O bază care nu există nu se creează. Cine strânge amprentele e `curatareResurse.ts`.
  */
-export async function curataLaPornire(doc: Document, idb: IDBFactory = indexedDB): Promise<number> {
+export async function curataReliefuri(folosite: ReadonlySet<string>, idb: IDBFactory = indexedDB): Promise<number> {
   if (typeof idb.databases === 'function' && !(await idb.databases()).some((d) => d.name === BAZA)) return 0;
-  const folosite = hartiFolosite([doc]);
-  await citesteVersiunile((text) => { for (const h of hartiDinTexte([text])) folosite.add(h); }, idb);
   const db = await deschide(idb);
   try {
     const tx = db.transaction([DALE, HARTI], 'readwrite');

@@ -1363,6 +1363,30 @@ contururile unul în celălalt sau separate. Un reper lăsat gol ia valoarea imp
 reliefului la cel din dreapta, sau din centrul lui până la jumătatea laturii mai mici. **Întoarce** schimbă reperele între ele.
 E un pas de anulare.
 
+**Îmbinări și deformări:** cu un relief ales, secțiunea **Îmbinări și deformări** schimbă un strat ales (implicit cel de sus).
+**Oglindirea la mijloc** copiază jumătatea aleasă, oglindită, peste cealaltă, față de mijlocul reliefului (**Ce jumătate**:
+**Stânga peste dreapta**, **Dreapta peste stânga**, **Jos peste sus** sau **Sus peste jos**, pe axele reliefului, deci și pe un
+relief rotit); jumătățile se întâlnesc la mijloc fără treaptă. **Aplică îmbinarea** face un pas de anulare; un strat cu rețetă își
+pierde rețeta, spus înainte.
+**Decuparea după contur** și **Îmbinarea spre contur** cer vectori închiși aleși alături de relief (regiunea lor, par-impar).
+Decuparea golește stratul în afara regiunii; **Marginea** e **Dreaptă (ca Zero Rest)** sau **Teșită**, cu **Unghiul teșiturii (°)**
+față de placă: lângă contur, relieful nu urcă mai sus decât un con care pleacă din planul zero, la contur. Îmbinarea spre contur
+apropie lin stratul, pe o bandă de **Lățimea benzii (mm)** dinăuntrul conturului, de **Înălțimea la contur (mm)** (0 e planul
+zero; mai sus ridică relieful spre contur), cu **Profilul** **Liniar**, **Lin** (fără muchie la capetele benzii) sau **Rotunjit**;
+în afara regiunii, stratul rămâne cum era.
+**Trecerea spre alt strat** îmbină lin stratul ales cu altul (**Spre stratul**; implicit cel de sub el): stratul ales rămâne
+întreg la primul reper, celălalt la al doilea, cu **Trecerea** **Liniară, de la stânga la dreapta**, **Radială, din centru** (până
+la jumătatea laturii mai mici) sau **Între două contururi** (stratul ales pe vectorii închiși aleși alături, celălalt pe ultimul
+ales, Shift + clic). **Profilul** **Lin** pornește și se oprește fără muchie; **Întoarce** schimbă reperele între ele. Unde un strat
+e gol, iar celălalt nu, golul se ia ca planul zero. Celălalt strat rămâne cum era.
+**Anvelopa între două ghiduri** întinde stratul între două căi deschise alese alături de relief (fiecare o singură cale; jos e
+cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
+lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,
+peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi deschise alese: lățimea lui pe
+lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga);
+**Păstrează proporțiile** mărește și banda cât lungimea. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+Ghidurile care se încrucișează sau o curbă mai strânsă decât jumătatea benzii se refuză, cu motivul.
+
 **Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
 **Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**
 (unghiul pantei față de orizontală, de la 0°, aproape alb, la 90°, albastru închis). La pante, **Pragul pantei**: **După freza
@@ -2219,7 +2243,7 @@ adresa de test față de cea live au lista lor.
 | Tăietura | **exterior** (piesa rămâne înăuntru), **interior** (o gaură), **pe linie** (freza pe contur), **buzunar** (golește conturul, vezi mai jos), **găurire** (doar pe o operație numai cu cercuri), **V-carve** (sapă forma cu freza în V, vezi mai jos), **incrustație în V** (locașul și dopul lui, vezi [Incrustația în V](#incrustatie)), **incrustație cu pereți drepți** (un buzunar cu dopul lui, vezi [Incrustația cu pereți drepți](#incrustatie-drept)); pe o cale deschisă: pe linie, **stânga** sau **dreapta** (partea pe care merge freza, privind în sensul săgeții de pe planșă) |
 | Sens | **urcare**: materialul care rămâne e în dreapta sensului de mers (ax M3); **opoziție**: invers. Pe linie nu contează; acolo, alături, **Direcția**: **ca desenul**, **invers** sau **cel mai scurt drum** (o cale deschisă pornește din capătul mai apropiat de locul în care a rămas freza; o buclă închisă rămâne cum e desenată) |
 | Adâncimea, Pasul | cât de adânc se taie și cât coboară o trecere (mm) |
-| Urechi | punți care țin piesa în foaie pe ultimele treceri: câte pe buclă, lungimea și grosimea punții (de la fața de jos); **Locurile**: la distanțe egale, alese pe desen, unde ține sau pe laturi (vezi [Urechile alese pe desen](#export)) |
+| Urechi | punți care țin piesa în foaie pe ultimele treceri: câte pe buclă, lungimea și grosimea punții (de la fața de jos); **Locurile**: la distanțe egale, alese pe desen, unde ține sau pe laturi (vezi [Urechile alese pe desen](#export)). Urechile care n-ar exista (tăietura nu ajunge la vârful lor, mai groase decât foaia, mai scurte decât freza) se spun în grupul lor, înainte de Exportă |
 | Rampă | freza coboară de-a lungul buclei, nu drept în material; lungimea rampei (cel puțin 1 mm) |
 | Intrări | freza intră pe contur și iese pe câte un sfert de cerc, prin deșeu, ca peretele piesei să nu păstreze urma |
 | Colțuri | degajarea colțurilor în care freza nu intră: **dog-bone** (pe diagonală) sau **T-bone** (în peretele mai lung). Un colț a cărui degajare ar lăsa sub 1 mm de material până la alt perete al piesei, sau până la degajarea altui colț (la baza unei limbi sau a unui deget subțire), rămâne fără ea, cu un avertisment. Și colțurile cu o latură curbă (un „D”, un umăr rotund, o lentilă, o curbă importată) primesc degajarea; unde freza nu ajunge deloc în colț, avertismentul o spune |
@@ -2476,7 +2500,9 @@ Valorile incrustației, în panou (sub Adâncime și Pas) și pe fișa ei din fe
 - **Cât iese peste placă** (la dopul decupat; tot H): placa dopului e groasă cât adâncimea plus H, iar partea care iese peste
   placă se rindeluiește după lipire.
 - **Marginea dopului** (implicit 5 mm): cât lemn rămâne în jurul desenului pe semifabricatul dopului; la cel decupat, cel puțin
-  cât freza lui.
+  cât cea mai mică freză a lui (în trepte, prima freză plus 0,5 mm). La alegerea dopului decupat, fereastra urcă o margine prea
+  mică la cea mai mică bună (cu Ø6, 6 mm); una scrisă apoi prea mică se spune în grupul Dopul, înainte de Exportă. În panoul de
+  proprietăți, sub **Marginea dopului**, o margine prea mică pentru frezele dopului decupat se spune cu aceeași regulă.
 - **Punți pe buclă**, **Lățimea punții**, **Grosimea punții** (doar în fereastra exportului, la dopul decupat; implicit 4, 4 mm
   și 1 mm): ca urechile; grosimea se măsoară de la fața de jos a plăcii dopului. Pe o buclă mică (punctul unui „i”) încap mai
   puține, cu avertisment. Valorile implicite nu se scriu în proiect până nu le schimbi.
@@ -2504,7 +2530,7 @@ decupat flanșa se taie prin placă, cu punți. Spre exterior, semifabricatul e 
 **Refuzurile**, cu motivul, la export: incrustația pe altceva decât un buzunar; o freză în V la dop; jocul lateral cel puțin cât
 raza celei mai mici freze a locașului; pe față, jocul de sub dop sub 0,1 mm sau cel puțin cât adâncimea; o parte a desenului
 mai îngustă decât freza; marginea dopului decupat mai mică decât freza lui; punți cel puțin cât placa dopului de groase; o buclă
-pe care nu încape nicio punte (lățimea plus freza); la o gaură, dopul ridicat sprijinit pe fund (n-are fund). Cu treaptă:
+pe care nu încape nicio punte (lățimea plus freza); la o gaură, dopul ridicat sprijinit pe fund (n-are fund). Marginea dopului decupat se judecă deja în fereastră, înainte de clic. Cu treaptă:
 dopul pe față, sau pe fund la o gaură; umărul la fund sau mai jos (la gaură, la fața de jos); umărul cel mult cât jocul
 lateral de lat; jocul g sub 0,1 mm, pe umăr cel puțin D − d, pe fund cel puțin d; o deschidere care dispare sub umăr (o parte
 mai îngustă decât freza, cu elementul ei); la dopul decupat, marginea mai mică decât prima lui freză plus 0,5 mm, sau flanșa
@@ -2553,7 +2579,8 @@ foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, l�
 pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS**, ori pentru **Laser** ([exportul vectorilor](#vectori)). Fereastra se
 deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
 deschid pe G-code. Din paletă, **Exportă vectori** o deschide pe vectori (pe DXF), **Ordinea tăierii** pe G-code, cu lista în ordinea tăierii, iar **Deschide programul în Mașina** duce ultimul export
-în fereastra Mașina, fără să-l pornească. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
+în fereastra Mașina, fără să-l pornească. „Exportă” se apasă cu forme pe foaie (pe foaia activă sau, pentru **Toate foile**, pe
+alta); vectorii sunt ai foii active, deci pe o foaie activă fără forme fereastra o spune și nu scrie un fișier gol. Un program G-code cere în plus o operație și un plan care îl
 include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg; când motivul e planul, **Abonamentul…** deschide
 panoul abonamentului. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
@@ -2815,13 +2842,19 @@ V-carve-urile aceleiași piese, cu aceleași valori (freza, adâncimea, pasul, s
 regiune: în listă, operația de după prima arată **cu N**, adică se sapă odată cu locul N. Buzunarele nu se unesc: fiecare se taie la
 locul lui. Dacă în ordinea ta exteriorul unei piese vine înaintea altei operații a ei sau a unei forme din interiorul ei (un
 cerc desenat în dreptunghi), sau o despărțire a foii înaintea altei operații, piesa se poate desprinde înainte să fie gata:
-fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea** (orice mutare o șterge).
+fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea**. Riscul numește fiecare operație pusă în pericol
+(„înaintea rândurilor 2 și 3”). Bifa e a riscurilor pe care le-ai văzut: orice mutare o șterge, la fel un risc nou (de pildă o
+latură trecută pe exterior după ce ai bifat) sau încă o operație pusă în pericol de același exterior (un cerc trecut de pe
+exterior pe interior); o schimbare care nu atinge riscurile (adâncimea) o lasă.
 
 Butonul **Exportă** descarcă fișierul și arată câte linii are și amprenta lui SHA-256 (cu ea verifici că pe mașină ajunge
-exact fișierul ăsta). Dacă freza ar ieși din foaie, fereastra spune cu cât și unde, iar exportul cere confirmarea ta că acolo
+exact fișierul ăsta). Cât se calculează programul, fereastra spune „Se calculează programul…”, **Exportă** e oprit, iar
+rezultatul exportului de dinainte nu mai stă la vedere; o valoare schimbată în timpul calculului îl oprește, iar fereastra spune
+„Exportul s-a oprit la schimbare; apasă din nou Exportă.”: până atunci nu se descarcă nimic. Dacă freza ar ieși din foaie, fereastra spune cu cât și unde, iar exportul cere confirmarea ta că acolo
 nu e nimic în cale (cleme, șuruburi); confirmarea se scrie în antetul programului. După un export pe care îl trimite
 senderul aplicației (familia GRBL), **Deschide în Mașina** închide fereastra și încarcă programul în [Mașina](#masina), fără
-să-l pornească.
+să-l pornească. Cu mai multe foi, butonul spune foaia al cărei program îl încarcă („Deschide în Mașina: Foaia 2”), la fel
+**Trimite la mașină** („Trimite la mașină: Foaia 2”).
 
 **Coada, mandrina sau motorul care ar atinge lemnul.** O freză care are în proiect lungimea liberă (cât iese din
 mandrină, din [Frezele mele](#freze)) e judecată la export cu mandrina și motorul din [Setări › Mandrina și motorul](#setari):
@@ -2883,20 +2916,33 @@ Pe un contur fără laturi drepte (un cerc), urechile rămân la distanțe egale
 urechile de la mijlocul laturilor cad față în față cu ale vecinelor: și când tăieturile vecine se unesc, plăcuțele se țin una
 de alta prin ele. Cu **Arată traseul**, urechile puse după regulă apar pe drumul frezei, ca inele mici.
 
-**Toate foile.** Cu mai multe [foi](#foile), fereastra întreabă **Ce exporți: Foaia activă / Toate foile (N)**. **Toate
+**Toate foile.** Cu mai multe [foi](#foile), fereastra întreabă **Ce exporți: Foaia activă / Toate foile (N)**. Dacă foaia
+activă n-are nimic de tăiat, iar alte foi au, **Exportă** din bară merge oricum și deschide fereastra pe **Toate foile**:
+fereastra spune că foaia activă e goală și că Mașina nu primește niciun program (nici **Trimite la mașină** nu trimite altă
+foaie); pe **Foaia activă**, **Exportă** e oprit, cu motivul. **Toate
 foile** face câte un program pe foaie, fiecare exact cel pe care l-ai exporta din foaia lui singură, și le descarcă într-o
 arhivă `.zip` (`cncvs2-stanga-jos-foile.zip`), cu foaia în numele fiecărui fișier (`cncvs2-stanga-jos-foaia-2.nc`); pe
 RichAuto, `CNCVS2.ZIP`, cu fiecare foaie în dosarul ei (`F2/CNCVS2.NC`). Foile identice (aceleași piese în aceleași locuri,
 cu aceleași operații, ca după „Duplică foaia cu aceleași piese”) ies o dată, cu ×N în nume (`…-foaia-1-x3.nc`: se taie de
 trei ori), iar o foaie fără nimic de tăiat nu intră. Cu **Toate foile**, lista și fișele arată operațiile fiecărei foi, sub
 numele ei, și le poți schimba de aici: **Exportă** le scrie pe toate. O piesă pusă pe mai multe foi (o copie legată, plăcuțele
-din CSV) are aceleași operații pe toate, deci rândurile ei stau o singură dată, la prima foaie pe care e pusă; celelalte foi
-spun „Și N operații ale pieselor de pe Foaia 1”. Numerele ordinii pornesc de la 1 pe fiecare foaie, iar în **A mea** un rând
-se mută doar în foaia lui (fiecare foaie e un program al ei); o greșeală pe altă foaie oprește doar **Toate foile**. Cu **Foaia
-activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,
+din CSV) are aceleași operații pe toate: fișa ei stă o singură dată, la prima foaie pe care e pusă, iar rândul ei stă pe fiecare
+foaie, la locul lui, cu „fișa pe Foaia 1” (un clic pe el duce la fișă); capul foii spune „Cu N operații ale pieselor de pe Foaia
+1, marcate în listă”. Numerele ordinii pornesc de la 1 pe fiecare foaie, iar în **A mea** un rând se mută doar în foaia lui
+(fiecare foaie e un program al ei). Pe fiecare foaie se taie chiar ordinea arătată, cu piesele comune la locul lor, iar riscul
+foii (un exterior înaintea unei operații din el) se socotește pe ea, cu formele ei: un dreptunghi comun mutat înaintea cercului
+desenat în el doar pe Foaia 2 e un risc al Foii 2. Ordinea unei piese e una singură, pe toate foile ei: dacă pui două piese
+comune într-o ordine pe o foaie și în cea opusă pe alta, foaia care nu se poate tăia așa spune „Nu se poate tăia în ordinea
+arătată”, iar **Exportă** cere bifa (se taie în ordinea primei foi); pune-le în aceeași ordine. Rândurile pornesc din ordinea
+de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
+a ei: dacă nu încap pe una, greșeala spune foaia. O greșeală pe altă foaie oprește doar **Toate foile**. Ordinea **A mea** a foii
+active trece în **Toate foile** și înapoi: ce ai mutat pe ea se taie și în arhivă, iar o mutare pe altă foaie n-o atinge (rămâne
+pe **Automată**, dacă era). Cu **Foaia activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,
 apoi timpul tuturor, iar sub **Timpul** rezumatul fiecărei foi (al foii active, deschis); simularea e a foii active. O foaie din care iese
 freza (alta decât cea activă, a cărei confirmare o dai aici) se exportă singură, cu confirmarea ei. **Deschide în Mașina**
-încarcă programul foii active. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
+(și **Trimite la mașină**) încarcă programul foii active, chiar fișierul din arhivă, cu numele lui de acolo
+(`cncvs2-stanga-jos-foaia-2.nc`; o foaie identică cu una de dinainte primește fișierul aceleia, `…-foaia-1-x2.nc`, cu aceeași
+amprentă ca pe fișa de lucru): butonul și Mașina spun foaia. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
 **Din CSV…**, **Exportă** așteaptă bifa.
 
 **Rezumatul jobului** arată timpul estimat, pe operații și pe scule. Pentru timpii mașinii tale, lipește la „Setările
@@ -3451,6 +3497,10 @@ rămasă cum ai rotit-o. `Esc`, butonul 3D sau o unealtă de desen întorc la p�
 - Proiectul se **salvează singur**, în browserul ăsta (memoria locală), la fiecare schimbare; nu e nevoie de cont.
 - Deschis în **două file**, proiectul se scrie doar dintr-una; cealaltă îl arată, doar de citit, și o spune jos.
 - Dacă altă filă a salvat între timp, fila de aici se oprește din salvat și îți cere să reîncarci pagina.
+- **Muncă nesalvată.** Dacă închizi sau reîncarci fila cu modificări care nu au ajuns în memoria browserului, browserul
+  întreabă înainte: cât o salvare e pe drum, după una căzută, într-o filă care nu scrie (conflict, fără memorie) sau când
+  proiectul vechi nu s-a putut deschide și ai primit unul nou („Am pornit unul nou”, care nu se salvează). La o versiune
+  nouă, „Reîncarcă” așteaptă salvarea și întreabă dacă rămâne ceva nesalvat.
 - Aplicația merge și **fără rețea**, după prima încărcare (și manualul). La prima vizită, jos apare „Pregătesc lucrul offline”,
   cu procentul; când dispare, aplicația merge și fără rețea. Când apare o versiune nouă, jos apare întâi „Se descarcă versiunea
   nouă”, cu procentul, apoi „Versiune nouă gata”; se încarcă la clicul tău, nu în mijlocul lucrului.
@@ -3469,7 +3519,9 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   cu mai multe foi, și câte are proiectul. Desenul e cel de la ultima salvare (al proiectului deschis aici, cel de
   acum); un desen foarte mare se arată pe cutiile formelor. Un proiect nedeschis de când există desenul are locul gol.
 - **Deschide** trece fila pe proiectul ales: pagina se reîncarcă pe el, cu istoricul de anulare gol. Nu pierzi nimic:
-  fiecare schimbare e deja salvată. „Înapoi la el”, pe proiectul deschis aici, doar închide fereastra.
+  fiecare schimbare e deja salvată. Dacă ceva nu s-a putut salva (o salvare căzută, o filă care nu scrie), fereastra
+  întreabă întâi: **Deschide oricum** pleacă fără acele modificări, **Renunță** rămâne. „Înapoi la el”, pe proiectul
+  deschis aici, doar închide fereastra.
 - **În filă nouă** deschide proiectul în altă filă a browserului; fila de acum rămâne pe al ei. Două file pot lucra la
   două proiecte în același timp; același proiect, deschis în două file, se scrie doar dintr-una.
 - **Redenumește** schimbă numele (cel mult 80 de caractere). Dacă alt proiect îl poartă deja, numele primește „(2)”.
@@ -3484,7 +3536,8 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   amprenta lor, imaginile de pe foi, reliefurile și modelele 3D. Panoul spune mărimea în ambele feluri; cu **Fără
   imagini, reliefuri și modele 3D**, fișierul iese mic, dar pe alt calculator acelea vor lipsi. Proiectul rămâne și în
   browser: fișierul e o copie, de pus la păstrare sau de dus pe alt calculator. Fonturile tale și „Frezele mele” nu
-  intră în el (literele și frezele folosite sunt deja în document).
+  intră în el (literele și frezele folosite sunt deja în document). Dacă arhiva cu resurse ar ieși prea mare ca să
+  se mai poată deschide, panoul o spune și se salvează fără ele.
 - **Deschide un fișier…** aduce un fișier `.cvs2` în listă, ca proiect nou, cu imaginile, reliefurile și modelele 3D
   ale lui puse în browser; nu acoperă nimic (un nume deja folosit primește „(2)”). Un fișier care nu e un proiect, unul stricat sau
   unul salvat de o versiune mai nouă a aplicației e refuzat, cu motivul. Un `.cvs2` **lăsat pe planșă** deschide
@@ -3505,6 +3558,10 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   - Dacă fișierul **s-a schimbat pe disc** de la ultima salvare făcută de aici (alt program, alt calculator), `Ctrl+S`
     nu-l acoperă: întreabă. **Scrie peste** îl înlocuiește; ca să vezi întâi ce e în el, adu-l cu „Deschide un
     fișier…”. Un fișier șters de pe disc se scrie din nou.
+  - Dacă o imagine, un relief sau un model 3D al proiectului **lipsește din browser**, `Ctrl+S` și „Salvează în…” îl iau
+    din fișierul legat. Dacă nu e nici acolo, întreabă înainte de a scrie: **Salvează fără ele** scrie copia fără ce
+    lipsește, **Renunță** lasă fișierul cum era. Aceeași lipsă nu se mai întreabă la `Ctrl+S`-ul următor. La fel la
+    „Salvează în cont”, care ia din cont ce contul are deja.
   - Pe un proiect nelegat, `Ctrl+S` deschide panoul „Salvează ca fișier…”. Copia unui proiect („Duplică”), o versiune
     veche deschisă alături și un document simplu (`.json`) nu sunt legate. În Firefox și Safari nu există legătura:
     fișierul se descarcă, ca înainte.

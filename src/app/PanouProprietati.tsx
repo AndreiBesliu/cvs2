@@ -9,7 +9,7 @@ import '../i18n/export.ts';
 import './grilaProprietati.css';
 import { limba as limbaDeAcum, t } from '../i18n/t.ts';
 import { inaltimeConV, PLAFON, type Document, type FormaDoc, type FormaModel, type FormaRelief, type ImagineFoaie, type Incrustatie, type Nod, type Operatie, type Piesa } from '../model/document.ts';
-import { esteGaura, PUNTI_DOP_DREPT, susLaMicron, valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
+import { esteGaura, margineDopPreaMica, margineMinimaDopDecupat, PUNTI_DOP_DREPT, susLaMicron, valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
 import { materialFoaie, numeFoaie } from '../model/foi.ts';
 import { folosiri, INCA_MAXIM, planCopii } from '../model/pieseLegate.ts';
@@ -48,6 +48,7 @@ import { StratFormaRelief } from './StratFormaRelief.tsx';
 import { ZeroRelief } from './ZeroRelief.tsx';
 import { OperatiiRelief } from './OperatiiRelief.tsx';
 import { EstompareRelief } from './EstompareRelief.tsx';
+import { ImbinariRelief } from './ImbinariRelief.tsx';
 import { AnalizaRelief } from './AnalizaRelief.tsx';
 import { reliefCuFinisareJudecata, scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 import { ConturReliefPanou } from './ConturReliefPanou.tsx';
@@ -432,6 +433,14 @@ export function PanouProprietati({
   });
   const hartieDreapta = primaDreapta && operatiiAlese.every((o) => cheieHartie(o) === cheieHartie(primaDreapta)) ? valoriIncrustatieDreapta(primaDreapta, foaie?.stoc.grosime) : null;
   const incDreapta = primaDreapta ? dreptOp(primaDreapta) : null;
+  // Marginea dopului decupat prea mică (felia 28.9↑g-5): regula lucrării și a ferestrei exportului (`margineDopPreaMica`), cu frezele
+  // dopului (ale lui, altfel ale locașului, prima întâi); prima operație aleasă care o încalcă.
+  const margineMica = operatiiAlese.flatMap((o) => {
+    const i = dreptOp(o);
+    if (!i || i.dop !== 'decupat') return [];
+    const d = (i.frezeDop && i.frezeDop.length > 0 ? i.frezeDop : [o, ...(o.rest ?? [])]).map((f) => f.scula.diametru), tr = i.treapta !== undefined;
+    return margineDopPreaMica(i.margine, d, tr) ? [{ margine: i.margine, minim: margineMinimaDopDecupat(d, tr), freza: tr ? d[0] ?? 0 : Math.min(...d), tr }] : [];
+  })[0];
   const primaInc = incrustatii ? operatiiAlese[0] : undefined;
   const hartie = primaInc && operatiiAlese.every((o) => o.adancime === primaInc.adancime && o.scula.diametru === primaInc.scula.diametru
     && o.scula.forma?.unghi === primaInc.scula.forma?.unghi && o.incrustatie?.joc === primaInc.incrustatie?.joc
@@ -651,6 +660,11 @@ export function PanouProprietati({
         {drepte && rand(t('prop.inc.margine'), camp(t('prop.inc.margine'), 'inc-margine', comunInc((i) => i.margine), 'mm', false,
           (x) => scrieIncrustatie({ margine: x })))}
       </dl>
+      {margineMica && (
+        <p className="camp-motiv" role="alert" data-motiv="inc-margine">
+          {t(margineMica.tr ? 'prop.inc.margine.mica-trepte' : 'prop.inc.margine.mica', { margine: mm(margineMica.margine), minim: mm(margineMica.minim), freza: mmFreza(margineMica.freza) })}
+        </p>
+      )}
       {hartie && primaInc?.incrustatie && (
         <div className="prop-hartie" data-testid="prop-incrustatie-hartie">
           <p className="prop-grup">{t('prop.inc.hartie')}</p>
@@ -996,6 +1010,13 @@ export function PanouProprietati({
         <EstompareRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/estompare`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
           idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Îmbinări și deformări (ADR 0382): pe un strat al reliefului ales, cu sau fără vectori alături. */}
+      {onStratForma && tinta.fel === 'relief' && (
+        <ImbinariRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/imbinari`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
+          idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise}
+          deschise={tinta.deschise} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current}
+          onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {par && (
         <section data-testid="prop-forma" data-forma={par.tip}>
