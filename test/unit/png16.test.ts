@@ -109,7 +109,7 @@ test('dus-întors: ce scrie scriitorul citește cititorul, exact', async () => {
   const v = Uint16Array.from({ length: 12 }, (_, k) => (k * 5471) % 65536);
   const r = await citestePng(await scriePngGri16(v, 4, 3, { text: { a: 'b' } }));
   if ('eroare' in r) assert.fail(r.eroare);
-  assert.deepEqual(r.text, { a: 'b' });
+  assert.deepEqual(r.text, {}); // alte chei decât `cncvs2-relief` se sar (felia 3.By-6)
   for (let k = 0; k < 12; k++) assert.equal(Math.round(r.rgba[4 * k]! * 65535 / 255), v[k]);
 });
 

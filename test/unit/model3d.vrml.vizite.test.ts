@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { citesteVrml } from '../../src/model3d/vrml.ts';
+import { citesteVrml, ELEMENTE_MAXIME } from '../../src/model3d/vrml.ts';
 import { cheieRefuzCitire } from '../../src/app/citireModel.ts';
 import { roImport } from '../../src/i18n/import.ro.ts';
 import { enImport } from '../../src/i18n/import.en.ts';
@@ -62,9 +62,11 @@ for (const [nume, fisier] of [
 ] as const) {
   test(`VRML: ${nume} e refuzat în cel mult ${TERMEN_MS / 1000} s`, () => {
     const o = fisier();
-    const t = performance.now();
+    // Timp de procesor, nu de ceas: pe o mașină încărcată, ceasul pătrunde și munca altor probe.
+    const a = process.cpuUsage();
     assert.deepEqual(citesteVrml(o), { ok: false, motiv: 'prea-repetat' });
-    assert.ok(performance.now() - t < TERMEN_MS, `${Math.round(performance.now() - t)} ms`);
+    const b = process.cpuUsage(a), ms = (b.user + b.system) / 1000;
+    assert.ok(ms < TERMEN_MS, `${Math.round(ms)} ms CPU`);
   });
 }
 
@@ -107,7 +109,13 @@ test('VRML: un grup cu Transform-uri înăuntru, refolosit cinstit (rânduri de 
   const r = citesteVrml(text(`${rand}\n${rest}`), { lucruMaxim: 400_000 });
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(r.T.length, 5600 * 2 * 9);
-  assert.deepEqual([...r.T.subarray(r.T.length - 18, r.T.length - 9)], [990, 550, 0, 991, 550, 0, 991, 551, 0]);
+  // Toate dalele, rând cu rând, în ordine: un factor ținut pentru alt nod ar muta o dală (recenzia lui 3.By-5).
+  const asteptat: number[] = [];
+  for (let j = 0; j < 56; j++) for (let k = 0; k < 100; k++) {
+    const x = k * 10, y = j * 10;
+    asteptat.push(x, y, 0, x + 1, y, 0, x + 1, y + 1, 0, x, y, 0, x + 1, y + 1, 0, x, y + 1, 0);
+  }
+  assert.deepEqual(r.T, Float32Array.from(asteptat));
 });
 
 /** Fără fețe destule, o piesă refolosită plătește în continuare: un triunghi pe patru `Transform`. */
@@ -151,7 +159,7 @@ test('VRML: un Transform refolosit dă, la bit, aceleași triunghiuri ca unul sc
 test('VRML: cel mai lung cuvânt, adânc în arbore, trece și pe o stivă de 500 kB', () => {
   const cod = `
     const { citesteVrml } = await import(${JSON.stringify(new URL('../../src/model3d/vrml.ts', import.meta.url).href)});
-    const s = '#VRML V2.0 utf8\\n' + 'Group { children [ '.repeat(199) + 'DEF ' + 'n'.repeat(65536) + ' Group { }' + ' ] }'.repeat(199);
+    const s = '#VRML V2.0 utf8\\n' + 'Group { children [ '.repeat(199) + 'DEF ' + 'n'.repeat(4096) + ' Group { }' + ' ] }'.repeat(199);
     process.stdout.write(JSON.stringify(citesteVrml(new TextEncoder().encode(s))));
   `;
   const r = spawnSync(process.execPath, ['--stack-size=500', '--input-type=module', '-e', cod], { encoding: 'utf8' });
@@ -159,10 +167,60 @@ test('VRML: cel mai lung cuvânt, adânc în arbore, trece și pe o stivă de 50
   assert.equal(r.stdout, JSON.stringify({ ok: false, motiv: 'fara-triunghiuri' }));
 });
 
-test('VRML: un cuvânt are cel mult 65 536 de caractere', () => {
+/**
+ * Peste 16 383 de caractere, V8 dă șirurilor un hash făcut doar din lungime, deci un `Map` cu nume de aceeași lungime devine o
+ * listă (recenzia lui 3.By-5: 4 700 de nume de 65 536 de caractere, 143 s).
+ */
+test('VRML: un cuvânt are cel mult 4 096 de caractere (sub pragul hash-ului V8)', () => {
   const cu = (n: number): Uint8Array => text(`DEF ${'n'.repeat(n)} Group { }`);
-  assert.deepEqual(citesteVrml(cu(65_536)), { ok: false, motiv: 'fara-triunghiuri' });
-  assert.deepEqual(citesteVrml(cu(65_537)), { ok: false, motiv: 'format' });
+  assert.deepEqual(citesteVrml(cu(4096)), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(cu(4097)), { ok: false, motiv: 'format' });
+  assert.deepEqual(citesteVrml(text(`Group { ${'a'.repeat(4097)} 1 }`)), { ok: false, motiv: 'format' });
+});
+
+test('VRML: cu cele mai lungi nume primite, timpul rămâne liniar în numărul lor', () => {
+  const ca = (k: number): string => 'n'.repeat(4090) + String(k).padStart(6, '0');
+  const fisier = (n: number): Uint8Array => text(Array.from({ length: n }, (_, k) => `DEF ${ca(k)} Group { ${ca(k)} 0 }`).join('\n'));
+  const timp = (n: number): number => {
+    const o = fisier(n), a = process.cpuUsage();
+    assert.deepEqual(citesteVrml(o), { ok: false, motiv: 'fara-triunghiuri' });
+    const b = process.cpuUsage(a);
+    return b.user + b.system;
+  };
+  timp(1000);
+  // Liniar: de 4 ori mai mult; cu nume într-o listă (pătratic) ar fi de ~16 ori.
+  assert.ok(timp(4000) < 10 * timp(1000));
+});
+
+/** O listă de numere nu are voie să crească fără capăt (60 de milioane luau 1,57 GB; 134 de milioane aruncau `RangeError`). */
+test('VRML: elementele listelor au un plafon, pe tot fișierul', () => {
+  const o = text('Group { a [ 1 2 3 ] b 4 5 children [ Group { } USE G ] }');
+  const cu = text('DEF G Group { a [ 1 2 3 ] b 4 5 children [ Group { } ] }\nGroup { children [ USE G USE G ] }');
+  // a: 3; b: 2; children: 1 nod; al doilea grup: 2 referințe.
+  assert.deepEqual(citesteVrml(cu, { elementeMaxime: 8 }), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(cu, { elementeMaxime: 7 }), { ok: false, motiv: 'prea-mare' });
+  assert.equal(ELEMENTE_MAXIME, 40_000_000);
+  assert.deepEqual(citesteVrml(o), { ok: false, motiv: 'format' });
+});
+
+/** Matricele cu intrări sub 1e-300 le au 0: cu denormale, fiecare înmulțire costa de zeci de ori mai mult. */
+test('VRML: intrările matricelor sub 1e-300 sunt 0, în factori și în produse; 1e-299 rămâne', () => {
+  const forma = `Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } }`;
+  const cu = (a: string, b: string, c = '1'): Uint8Array => text(`Transform { scale ${c} ${c} ${c} children [ Transform { scale ${a} ${a} ${a} children [ Transform { scale ${b} ${b} ${b} children [ ${forma} ] } ] } ] }`);
+  assert.deepEqual(citesteVrml(cu('1e-310', '1', '1e300')), { ok: false, motiv: 'fara-triunghiuri' }, 'un factor');
+  assert.deepEqual(citesteVrml(cu('1e-160', '1e160', '1e-160')), { ok: false, motiv: 'fara-triunghiuri' }, 'un produs');
+  const r = citesteVrml(cu('1e-299', '1', '1e299'));
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 36);
+});
+
+/** Coordonate care ies din Float32 (Inf): triunghiurile lor nu cumpără credit. */
+test('VRML: triunghiurile cu coordonate nefinite nu cumpără credit', () => {
+  const cerc = Array.from({ length: 1002 }, (_, k) => `${Math.cos(k / 200)} ${Math.sin(k / 200)} 0`).join(' ');
+  const ix = Array.from({ length: 1002 }, (_, k) => k).join(' ');
+  const s = `Switch { choice [ DEF F Shape { geometry IndexedFaceSet { coord Coordinate { point [ ${cerc} ] } coordIndex [ ${ix} -1 ] } } ] }\n` +
+    `Transform { scale 1e39 1e39 1e39 children [ ${'USE F '.repeat(50)}] }\nGroup { children [ DEF T Transform { rotation 1 1 1 0.7 } ${'USE T '.repeat(20_000)}] }`;
+  assert.deepEqual(citesteVrml(text(s), { lucruMaxim: 400_000 }), { ok: false, motiv: 'prea-repetat' });
 });
 
 /**

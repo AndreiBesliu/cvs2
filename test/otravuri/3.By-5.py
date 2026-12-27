@@ -27,8 +27,7 @@ o('D07', V, """    let r = '';
     for (let k = de; k < la; k++) r += String.fromCharCode(o[k]!);
     return r;""", "    return String.fromCharCode.apply(null, o.subarray(de, la) as unknown as number[]);", 'v', 'apply pe stivă')
 o('D08', P, "      if (++capete > 1) return { eroare: 'stricat' };\n", "", 'p', 'al doilea IHDR primit')
-o('D09', R, "    if (cap[28] !== 0) return { ok: false, cod: 'imagine-citire', detaliu: 'png: intretesut' };\n", "", 'p', 'antetul întrețesut citește fișierul întreg')
-o('D10', R, "detaliu: 'png: intretesut' };", "detaliu: 'png: stricat' };", 'p', 'alt motiv la întrețesut')
+# D09, D10 (antetul întrețesut) au trecut în 3.By-6 (E25, E26): are textul lui.
 
 SETURI = {
     'v': ['test/unit/model3d.vrml.vizite.test.ts', 'test/unit/model3d.vrml.test.ts'],

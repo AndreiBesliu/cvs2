@@ -15,10 +15,11 @@
  * (lucrul adevărat al unei piese refolosite se vede în triunghiuri; feliile 3.By-4 și 3.By-5: unul degenerat, pe care
  * `strange` îl scoate, nu scade nimic). Factorii matricei unui `Transform` refolosit se țin pe nod. Peste 8 × triunghiurile
  * maxime, `prea-repetat`.
- * La parsare, fiecare nod și fiecare câmp țin memorie, deci au plafonul lor (`prea-mare`). Punctele se transformă abia când
+ * La parsare, fiecare nod, câmp și element de listă țin memorie, deci au plafonul lor (`prea-mare`). Intrările matricelor sub
+ * 1e-300 sunt 0 (denormalele costă de zeci de ori mai mult). Punctele se transformă abia când
  * ajung într-un triunghi, deci o listă mare de puncte refolosită nu costă.
  */
-import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { CUVANT_MAXIM, numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 type Valoare = number[] | Nod | Nod[];
@@ -35,8 +36,11 @@ const LUCRU_PE_TRIUNGHI = 8;
 const LUCRU_TRANSFORM = 64;
 /** Cât scade fiecare triunghi cu arie din suprataxa vizitelor repetate: 2 triunghiuri pe `Transform` o anulează. */
 const CREDIT_TRIUNGHI = 32;
-/** Cel mai lung cuvânt (nume, număr, fel de nod) al unui VRML, în caractere. */
-const CUVANT_MAXIM = 65_536;
+/**
+ * Elementele listelor (numere, noduri, referințe `USE`) și numerele câmpurilor, pe tot fișierul: 60 de milioane de numere luau
+ * 1,57 GB, iar un tablou de peste ~112 milioane arunca `RangeError`. O rețea de 5 milioane de triunghiuri cere ~28 de milioane.
+ */
+export const ELEMENTE_MAXIME = 40_000_000;
 /** Nodurile parsate (~260 de octeți fiecare): cel mult ~1 GB; 560 000 de piese mici au ~2 milioane. */
 const NODURI_MAXIME = 4_000_000;
 /** Câte noduri `Transform` refolosite își țin factorii matricei (~0,6 kB fiecare, deci cel mult ~2,5 MB). */
@@ -48,11 +52,14 @@ const SARITE = new Set(['Box', 'Sphere', 'Cylinder', 'Cone', 'ElevationGrid', 'E
 
 class Stricat extends Error {}
 
+/** Sub 1e-300, o intrare de matrice e 0: un produs de denormale costă de zeci de ori mai mult, iar ieșirea e Float32. */
+const curat = (v: number): number => (v !== 0 && Math.abs(v) < 1e-300 ? 0 : v);
+
 /** Matricea `a·b`, ambele afine (3 × 4, pe rânduri). */
 function ori(a: M, b: M): M {
   const r: M = [];
   for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 4; j++) r.push(a[4 * i]! * b[j]! + a[4 * i + 1]! * b[4 + j]! + a[4 * i + 2]! * b[8 + j]! + (j === 3 ? a[4 * i + 3]! : 0));
+    for (let j = 0; j < 4; j++) r.push(curat(a[4 * i]! * b[j]! + a[4 * i + 1]! * b[4 + j]! + a[4 * i + 2]! * b[8 + j]! + (j === 3 ? a[4 * i + 3]! : 0)));
   }
   return r;
 }
@@ -82,7 +89,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
   const lucruMaxim = plafoane.lucruMaxim ?? LUCRU_PE_TRIUNGHI * maxim;
   const noduriMaxime = plafoane.noduriMaxime ?? NODURI_MAXIME, campuriMaxime = plafoane.campuriMaxime ?? CAMPURI_MAXIME;
-  let noduri = 0, campuri = 0, preaMare = false;
+  const elementeMaxime = plafoane.elementeMaxime ?? ELEMENTE_MAXIME;
+  let noduri = 0, campuri = 0, elemente = 0, preaMare = false;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
@@ -115,6 +123,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     for (let k = de; k < la; k++) r += String.fromCharCode(o[k]!);
     return r;
   };
+  const element = (): void => { if (++elemente > elementeMaxime) { preaMare = true; throw new Stricat(); } };
   const priveste = (): number => { const p = i, r = urmator(); i = p; return r; };
   const numit = new Map<string, Nod>();
 
@@ -167,8 +176,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
         if (q === 0x22) continue;
         if (q !== 1) throw new Stricat();
         const x = numarZecimal(cuvant());
-        if (!Number.isNaN(x)) nr.push(x);
-        else { const n = nod(adanc + 1); if (n) noduri.push(n); }
+        if (!Number.isNaN(x)) { element(); nr.push(x); }
+        else { const n = nod(adanc + 1); if (n) { element(); noduri.push(n); } }
       }
       return noduri.length > 0 ? noduri : nr;
     }
@@ -178,11 +187,13 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     if (w === 'TRUE' || w === 'FALSE') return [w === 'TRUE' ? 1 : 0];
     const x = numarZecimal(w);
     if (Number.isNaN(x)) return nod(adanc + 1) ?? [];
+    element();
     const nr = [x];
     while (priveste() === 1) {
       const p = i; urmator();
       const y = numarZecimal(cuvant());
       if (Number.isNaN(y)) { i = p; break; }
+      element();
       nr.push(y);
     }
     return nr;
@@ -231,7 +242,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     const so = numere(x, 'scaleOrientation');
     return [mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!), rotire(numere(x, 'rotation')), rotire(so),
       [s[0]!, 0, 0, 0, 0, s[1]!, 0, 0, 0, 0, s[2]!, 0], rotire([...(so ?? [0, 0, 1, 0]).slice(0, 3), -(so?.[3] ?? 0)]),
-      mutare(-c[0]!, -c[1]!, -c[2]!)];
+      mutare(-c[0]!, -c[1]!, -c[2]!)].map((a) => a.map(curat));
   };
   const umbla = (lista: Nod[], m: M, adanc: number): void => {
     if (adanc > ADANCIME) throw new Stricat();

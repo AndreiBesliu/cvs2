@@ -257,7 +257,7 @@ export type CerereRelief =
 export type HartaDesen = { readonly fel: 'inaltimi' } | { readonly fel: 'pante'; readonly prag: number | null };
 
 /** De ce nu se face relieful: imaginea nu se decodează, are prea mulți pixeli, celula iese din margini, totul e transparent. */
-export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'png-canale' | 'png-blocuri' | 'fisier-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
+export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'png-canale' | 'png-blocuri' | 'png-intretesut' | 'fisier-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
   /** Conturul (ADR 0328): `detaliu` e codul lui (`interval`, `toleranta`, `punct`, `gol`, `prea-multe`). */
   | 'contur'
   /** Plasa (ADR 0296): `detaliu` e codul ei (`mica`, `toleranta`, `baza`) sau `prea-mare:N` (N triunghiuri, peste plafon). */
@@ -360,8 +360,8 @@ async function decodeaza(b: Blob, sursa: SursaDin): Promise<PixeliRelief | Pixel
     // Mărimea din antet, înaintea citirii întregului fișier (felia 3.By); `citestePng` o mai verifică înaintea desfacerii.
     const antet = new DataView(cap.buffer), latime = antet.getUint32(16), inaltime = antet.getUint32(20);
     if (latime > LATURA_MAXIMA || inaltime > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${latime} × ${inaltime}` };
-    // Întrețesut (octetul 28): refuzat din antet, cu motivul cititorului, fără să se citească fișierul.
-    if (cap[28] !== 0) return { ok: false, cod: 'imagine-citire', detaliu: 'png: intretesut' };
+    // Întrețesut (octetul 28): refuzat din antet, fără să se citească fișierul.
+    if (cap[28] !== 0) return { ok: false, cod: 'png-intretesut' };
     // La fel canalele (octetul 25 al antetului): cât ar ține desfăcut.
     const canale = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Readonly<Record<number, number>>)[cap[25] ?? -1];
     if (canale && inaltime * (latime * canale * 2 + 1) > OCTETI_DESFACUTI_MAXIMI) return { ok: false, cod: 'png-canale', detaliu: `${latime} × ${inaltime}` };
@@ -370,6 +370,7 @@ async function decodeaza(b: Blob, sursa: SursaDin): Promise<PixeliRelief | Pixel
       if (p.eroare === 'prea-mare') return { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` };
       if (p.eroare === 'prea-multi-octeti') return { ok: false, cod: 'png-canale', detaliu: `${p.latime} × ${p.inaltime}` };
       if (p.eroare === 'prea-multe-blocuri') return { ok: false, cod: 'png-blocuri' };
+      if (p.eroare === 'intretesut') return { ok: false, cod: 'png-intretesut' };
       return { ok: false, cod: 'imagine-citire', detaliu: `png: ${p.eroare}` };
     }
     // Fără RGBA-ul întreg (felia 3.By-2): doar sursa, din octeții desfăcuți, care apoi se eliberează (nimeni nu-i mai ține).
