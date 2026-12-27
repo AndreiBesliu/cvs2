@@ -1275,6 +1275,14 @@ export const enEditare = {
   'editare.sculptura.strat.ascuns': '{nume} (hidden)',
   'editare.sculptura.lipsa': 'A layer of the relief is missing from this browser.',
   'editare.sculptura.schimbat': 'The relief changed in the meantime: the stroke was not applied.',
+  'editare.sculptura.schimbate': {
+    one: 'The relief changed in the meantime: {n} stroke was not applied.',
+    other: 'The relief changed in the meantime: {n} strokes were not applied.',
+  },
+  'editare.sculptura.oprite': {
+    one: '{n} more queued stroke was not applied.',
+    other: '{n} more queued strokes were not applied.',
+  },
   'editare.sculptura.plin': 'The relief already has {n} layers: pick one of them.',
   'editare.sculptura.refuz': 'The stroke was not applied: {motiv}',
   'editare.sculptura.camp': 'The “{camp}” field is not valid.',
@@ -1716,6 +1724,8 @@ export const enEditare = {
   'motiv.aliniere-trei': 'Distributing needs at least three selected shapes.',
   'motiv.strat-ascuns-alegere': 'The shape is on a hidden layer: show the layer to select it.',
   'motiv.strat-blocat-alegere': 'The shape is on a locked layer: unlock the layer to select it.',
+  'motiv.strat-ascuns-sculptura': 'The relief is on a hidden layer: show the layer to sculpt it.',
+  'motiv.strat-blocat-sculptura': 'The relief is on a locked layer: unlock the layer to sculpt it.',
   'motiv.boolean-doua': 'Choose at least two closed shapes.',
   'actiune.exporta-vectori': 'Export vectors…',
   'actiune.ordinea-taierii': 'Cut order…',

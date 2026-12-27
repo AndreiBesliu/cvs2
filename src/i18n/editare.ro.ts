@@ -1342,6 +1342,16 @@ export const roEditare = {
   'editare.sculptura.strat.ascuns': '{nume} (ascuns)',
   'editare.sculptura.lipsa': 'Un strat al reliefului lipsește din acest browser.',
   'editare.sculptura.schimbat': 'Relieful s-a schimbat între timp: tușa n-a fost pusă.',
+  'editare.sculptura.schimbate': {
+    one: 'Relieful s-a schimbat între timp: {n} tușă n-a fost pusă.',
+    few: 'Relieful s-a schimbat între timp: {n} tușe n-au fost puse.',
+    other: 'Relieful s-a schimbat între timp: {n} de tușe n-au fost puse.',
+  },
+  'editare.sculptura.oprite': {
+    one: 'Încă {n} tușă de la rând n-a fost pusă.',
+    few: 'Încă {n} tușe de la rând n-au fost puse.',
+    other: 'Încă {n} de tușe de la rând n-au fost puse.',
+  },
   'editare.sculptura.plin': 'Relieful are deja {n} de straturi: alege unul dintre ele.',
   'editare.sculptura.refuz': 'Tușa nu s-a pus: {motiv}',
   'editare.sculptura.camp': 'Câmpul „{camp}” nu e bun.',
@@ -1788,6 +1798,8 @@ export const roEditare = {
   'motiv.aliniere-trei': 'Distribuirea cere cel puțin trei forme alese.',
   'motiv.strat-ascuns-alegere': 'Forma e pe un strat ascuns: arată stratul ca s-o alegi.',
   'motiv.strat-blocat-alegere': 'Forma e pe un strat blocat: deblochează stratul ca s-o alegi.',
+  'motiv.strat-ascuns-sculptura': 'Relieful e pe un strat ascuns: arată stratul ca să-l sculptezi.',
+  'motiv.strat-blocat-sculptura': 'Relieful e pe un strat blocat: deblochează stratul ca să-l sculptezi.',
   'motiv.boolean-doua': 'Alege cel puțin două forme închise.',
   // Rândurile de meniu ale exportului și ale extensiilor (felia 28.2↑-7).
   'actiune.exporta-vectori': 'Exportă vectori…',
