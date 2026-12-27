@@ -47,7 +47,8 @@ o('H03', CN, '  const pana = perete + rho;', '  const pana = perete - 1;', 'n',
 # ── Locurile judecate înainte de unire ─────────────────────────────────────────────────────────────────────────────
 o('H04', CN, '  const netaiate = locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t));', '  const netaiate = locuri;', 'n',
   'niciun loc judecat: canalele scoase de rest sau de o legătură au și ele avertisment')
-o('H05', CN, 'grupe(netaiate, razaMaxima, (a, b) => Math.min(a.raza, b.raza))', 'grupe(netaiate, 10, () => 10)', 'n',
+# H05 mutată în 3.Bt-13: netăiatele se unesc doar pe maluri (`MALURI`).
+o('H05', CN, 'grupe(netaiate, MALURI, (a, b) => (a.raza === b.raza ? Math.min(MALURI, a.raza) : -1))', 'grupe(netaiate, 10, () => 10)', 'n',
   'netăiatele unite la 10 mm (grila și pragul): canalele celor două insule mici, la 8,5 mm, ies un singur avertisment')
 # ── Eșantioanele: doar câteva distanțe socotite ────────────────────────────────────────────────────────────────────
 o('H06', CN, 'dPrec - (k - kPrec) * h - MARJA_LIPSCHITZ > DEPARTE', 'dPrec - MARJA_LIPSCHITZ > DEPARTE', 'n',

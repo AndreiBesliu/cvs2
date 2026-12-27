@@ -23,8 +23,9 @@ import { capatBucata, lungimeBucla } from './parcurgere.ts';
  * bucată scurtă: abia sub 2,9°, una de peste 0,3 mm). Locul lui: punctul bucății cel mai depărtat de rădăcini (mijlocul
  * canalului, capătul fantei oarbe), găsit pe eșantioane (doar câteva distanțe socotite: marginile de jos și de sus 1-Lipschitz),
  * apoi prin secțiunea de aur între vecinii lui. Se caută la raza fiecărei freze a operației (și a celor de rest), fiecare loc se
- * judecă singur: se spune doar dacă frezele nu scot lemnul din jurul lui (`canaleNetaiate`), iar locurile netăiate la cel mult
- * raza frezei unul de altul (cele două maluri ale culoarului, la 2ε) sunt un singur avertisment, cu mijlocul lor (felia 3.Bt-12).
+ * judecă singur: se spune doar dacă frezele nu scot lemnul din jurul lui (`canaleNetaiate`), iar locurile netăiate ale
+ * aceleiași freze nedespărțite de nicio rădăcină (cele două maluri ale culoarului, la 2ε) sunt un singur avertisment, cu mijlocul
+ * lor (felia 3.Bt-13; pe 3.Bt-12, la raza frezei, pe lanț).
  * Programul nu se schimbă: doar se spune.
  */
 
@@ -119,8 +120,8 @@ function celMaiDeparte(b: readonly number[], dist: Float64Array, h: number, exac
 }
 
 /**
- * Locurile la cel mult `prag` (din `pragul(i, j)`) unul de altul, unite pe lanț (o grilă cu latura cât pragul cel mai mare: doar
- * celulele vecine), fiecare grupă cu primul ei loc.
+ * Locurile la cel mult `prag` (din `pragul(i, j)`; negativ, niciodată) unul de altul, unite pe lanț (o grilă cu latura cât
+ * pragul cel mai mare: doar celulele vecine), fiecare grupă cu primul ei loc.
  */
 function grupe<T extends { readonly q: Punct }>(locuri: readonly T[], pragMaxim: number, pragul: (a: T, b: T) => number): T[][] {
   const sef = locuri.map((_, i) => i);
@@ -347,11 +348,20 @@ function locTaiat(q: Punct, raza: number, pereti: Pereti, t: TaieriFrezelor): bo
 export type CanalNetaiat = { readonly q: Punct; readonly raza: number };
 
 /**
+ * Până la cât de departe sunt două locuri ale aceleiași freze malurile aceluiași canal (mm): 2·`DEPARTE`, cel mult raza. Un loc
+ * stă la peste `DEPARTE` de rădăcini, deci un segment între două locuri care trece printr-o rădăcină (o lărgire tăiată dintre
+ * două canale) e mai lung de 2·`DEPARTE`: locurile la cel mult atât nu sunt despărțite de nicio rădăcină. Și nici de un perete:
+ * un loc stă la R − ε de pereți, deci peste un perete sunt cel puțin 2(R − ε) > R. Malurile unui canal stau la 2ε.
+ */
+const MALURI = 2 * DEPARTE;
+
+/**
  * Locurile canalelor cât una dintre frezele operației (`taieturi`: a buzunarului, apoi cele de rest) pe care frezele nu le scot:
  * discul din jurul locului, până la `PERETE_LIBER` de perete, nu e tot scos (`locTaiat`). Un canal de 6,000 mm cu Ø6 nu-l scot
  * discurile de pe inelele de la capete (rămân colțuri la pereți); îl scoate o legătură pe axa lui sau o freză de rest mai mică.
- * Fiecare loc se judecă singur; abia cele netăiate se unesc, pentru avertismente: la cel mult raza frezei unul de altul (cele două
- * maluri ale culoarului, la 2ε, sau ale unui canal strâmb; pe 3.Bt-11, la 1 mm, oricare ar fi freza), cu mijlocul lor.
+ * Fiecare loc se judecă singur; abia cele netăiate se unesc, pentru avertismente: doar malurile aceluiași canal, ale aceleiași
+ * freze (`MALURI`), cu mijlocul lor, pe axa canalului. Pe 3.Bt-11 se unea pe lanț tot ce era la 1 mm, iar pe 3.Bt-12 la raza
+ * frezei: un lanț de canale scurte, despărțite de lărgiri tăiate, ieșea un singur avertisment, pe o lărgire (felia 3.Bt-13).
  */
 export function canaleNetaiate(contur: Contur, insule: readonly Contur[], taieturi: readonly TaieturaFrezei[]): CanalNetaiat[] {
   const locuri: CanalNetaiat[] = [];
@@ -360,8 +370,7 @@ export function canaleNetaiate(contur: Contur, insule: readonly Contur[], taietu
   const t = taieriFrezelor(taieturi);
   const pereti = peretii(contur, insule);
   const netaiate = locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t));
-  const razaMaxima = Math.max(...netaiate.map((l) => l.raza), 0);
-  return grupe(netaiate, razaMaxima, (a, b) => Math.min(a.raza, b.raza)).map((g) => ({ q: mijloc(g), raza: g[0]!.raza }));
+  return grupe(netaiate, MALURI, (a, b) => (a.raza === b.raza ? Math.min(MALURI, a.raza) : -1)).map((g) => ({ q: mijloc(g), raza: g[0]!.raza }));
 }
 
 const mm = (v: number): string => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);

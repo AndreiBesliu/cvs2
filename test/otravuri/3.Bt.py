@@ -219,8 +219,8 @@ o('M01', CN, 'const DEPARTE = 0.05;', 'const DEPARTE = 1e9;', 'n',
 # M02 mutată în 3.Bt-11: înjumătățirea pe diferența distanțelor a plecat, locul e punctul cel mai depărtat, prin secțiunea de aur.
 o('M02', CN, '      locuri.push(f(u) >= dMax ? la(u) : la((P * cel) / n));', '      locuri.push(la((P * cel) / n));', 'n',
   'fără secțiunea de aur: locul e eșantionul cel mai depărtat, până la 0,05 mm alături de mijlocul canalului')
-# M03 mutată în 3.Bt-12: locurile netăiate se unesc abia după judecată, la cel mult raza frezei.
-o('M03', CN, '(a, b) => Math.min(a.raza, b.raza)).map(', '() => 0).map(', 'n',
+# M03 mutată în 3.Bt-12: locurile netăiate se unesc abia după judecată, la cel mult raza frezei; din 3.Bt-13, doar malurile.
+o('M03', CN, '(a.raza === b.raza ? Math.min(MALURI, a.raza) : -1)', '(a.raza === b.raza ? 0 : -1)', 'n',
   'punctele aceluiași canal nu se adună: un avertisment pe fiecare mal al culoarului')
 # M04 mutată în 3.Bt-11: tăierile apropiate vin din index, cu raza lor.
 o('M04', CN, '  return puncte.every((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', '  return puncte.some((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', 'n',

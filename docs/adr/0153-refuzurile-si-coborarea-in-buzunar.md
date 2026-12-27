@@ -25,7 +25,8 @@ desenul unei incrustații drepte (§5, a zecea recenzie); oracolul buzunarului j
 rapidele pe pașii scurți ai frezelor de rest, restul din alt fișier și etichetele tăiate de linia postului (a unsprezecea
 recenzie). **Schimbat pe 27.12 (felia 3.Bt-12):** discul unui canal se judecă și în punctele lui cele mai apropiate de pereți,
 fiecare loc se judecă singur, înainte de unire, iar căutarea ia mai puține distanțe; oracolul buzunarului judecă din nou acoperirea
-locașului incrustației și pe cea a nivelurilor în trepte (§5, a douăsprezecea recenzie).
+locașului incrustației și pe cea a nivelurilor în trepte (§5, a douăsprezecea recenzie). **Schimbat pe 27.12 (felia
+3.Bt-13):** netăiatele se unesc doar pe malurile aceluiași canal, ale aceleiași freze, nu pe lanț (§5, a treisprezecea recenzie).
 
 **Problema.** Auditul a găsit trei locuri în care lucrarea trecea peste ce scria documentul fără să spună:
 
@@ -189,9 +190,12 @@ scoate (stă la cel mult ε de axă), discurile de pe inelele de la capete nu (r
 canal lung de l, deci chiar și pe unul scurt), o freză de rest mai mică, da. Strategia paralelă, la fel: se judecă mișcările ei.
 Discul se judecă pe centrul lui, pe 24 de puncte ale marginii, pe 12 la jumătatea razei și, din 3.Bt-12, pe margine, chiar
 punctul cel mai apropiat de fiecare perete din jur (conturul și insulele, dintr-un index): acolo rămâne fâșia, oricum ar fi rotit
-canalul. Fiecare loc se judecă singur (pe un canal între două camere, câte unul pe fiecare mal), iar abia locurile netăiate la
-cel mult raza frezei unul de altul sunt un singur avertisment, cu mijlocul lor (din 3.Bt-12; pe 3.Bt-11, toate locurile la cel
-mult 1 mm se uneau înainte, pe lanț, iar discul se judeca doar în media lor).
+canalul. Fiecare loc se judecă singur (pe un canal între două camere, câte unul pe fiecare mal), iar abia locurile netăiate ale
+aceleiași freze la cel mult 2·`DEPARTE` (0,1 mm; cel mult raza) unul de altul, malurile aceluiași canal, sunt un singur
+avertisment, cu mijlocul lor, pe axa canalului. Un loc stă la peste `DEPARTE` de rădăcini, deci două locuri despărțite de o
+rădăcină (o lărgire tăiată între două canale) stau la peste 2·`DEPARTE`; peste un perete, la cel puțin 2(R − ε). Din 3.Bt-13;
+pe 3.Bt-12 se uneau la raza frezei, pe lanț, deci un lanț de canale scurte ieșea un singur avertisment, pe o lărgire tăiată, iar
+pe 3.Bt-11, toate locurile la cel mult 1 mm, înainte de judecată, cu discul judecat doar în media lor.
 
 Pe o tăietură se spun cel mult cinci locuri, apoi câte mai sunt („încă 154 de canale cât freza sau mai înguste nu se taie…”: pe o
 grilă de insule la 6,000 mm, sute de canale aproape la fel). Pe nivelurile incrustației în trepte care nu urmează desenul
@@ -328,7 +332,13 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   (unghiurile, lanțul, punctele în plus). Pentru otrăvurile pragurilor căutării: canalul de 0,8 mm cu Ø1, cu avertismentul la
   mijloc (fâșia de 0,14 mm de pe perete), și două insule de 6 × 6 la 6,000 mm de perete și una de alta, cu trei avertismente la
   8,5 mm unul de altul (pragul unirii, H05), verzi și pe 695c757; discul de rază 1 sub crucea a două tăieri (|x| ≤ 0,6 sau
-  |y| ≤ 0,6): nescos, fiindcă marginea lui de la 45° rămâne (discul judecat și între axe, X03).
+  |y| ≤ 0,6): nescos, fiindcă marginea lui de la 45° rămâne (discul judecat și între axe, X03). Din 3.Bt-13: lanțurile de canale
+  netăiate (șase de 6,000 × 1,5 cu lărgiri de 6,004 × 0,5; cinci și două de 6,000 × 2 cu lărgiri de 6,5 × 0,5; trei de 0,4 × 0,65
+  cu Ø0,4), câte un avertisment pe canal, în mijlocul lui (cel mult cinci locuri și „încă un canal”), iar oracolul vede lemn;
+  căzute pe 1c079f6.
+- `test/unit/geom.offset.garzi.test.ts`, din 3.Bt-13: două pătrate la 2 mm, decalate cu 1 spre exterior, lipite pe latura x = 11;
+  două cercuri de rază 4 la 10 mm, decalate cu 1, tangente în (5, 0); două pătrate la 2,0000005 mm (sub toleranța atingerii):
+  „se ating”; martorii la 2,01 și 10,01 mm, nimic. Pentru marja cutiilor (A05, A06).
 - `test/unit/incrustatieDreapta.oracol.buzunar.test.ts`, din 3.Bt-12: șase tăieri ale ultimei treceri a locașului fără treaptă
   lăsate la −6 (în loc de −9); în trepte, la fel pe nivelul de sus spre interior (lăsate la față) și pe deschiderea spre
   exterior, apoi pe deschiderea spre interior (desenul micșorat cu s) și pe locașul prin foaie (la −15, în loc de −18): „acoperire”
@@ -386,6 +396,8 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   înainte de unire și pragul unirii, marginea Lipschitz, ramificarea și mărginirea, segmentele secțiunii de aur, eșantioanele
   știute, regiunea ținută fără distanță în cheie, verificarea ieșirii offsetului pe cutii și adâncimea de includere, acoperirea
   incrustației în oracol, deschiderea micșorată cu s, adâncimea la gaură, eticheta tăiată fără descriere).
+- `test/otravuri/3.Bt-13.py`: A01–A06 (pragul malurilor, unirea de pe 3.Bt-12, malurile neunite, locul pe un mal, marja cutiilor
+  la verificarea ieșirii offsetului).
 - Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile; din 3.Bt-10, canalul cât freza; din
   3.Bt-11, canalul între o insulă și perete, între insule, fanta oarbă, freza de rest, plafonul și lățimea în desen.
 
@@ -750,7 +762,9 @@ Timpul pe pieptenele cu 30 de camere (canale de 6,000 × 4): `programDinDocument
   schimbă comentariul, deci amprenta SHA-256, fiecărui program cu o incrustație în trepte (16 în corpusul CAM), cu aceleași
   mutări; (2) cheia regiunii din 3.Bt-11 (`valoriBuzunarDrept`) **mișcă mașina** când frezele de rest sau ale dopului diferă doar
   prin nume, regim sau origine (acum aceeași regiune, înainte două). Felia 3.Bt-12 însăși: corpusul CAM, cazurile oracolului și
-  ale probelor lui 3.Bt (841 de programe), același G-code ca 3.Bt-11, octet cu octet, și aceleași avertismente.
+  ale probelor lui 3.Bt (841 de programe), același G-code ca 3.Bt-11, octet cu octet, și aceleași avertismente; dar corpusul n-are
+  niciun canal cât freza, deci „aceleași avertismente” nu spunea nimic despre canale: pe lanțurile de canale scurte, 3.Bt-12 le
+  unea într-unul (a treisprezecea recenzie).
 - **Manualul** spunea „cu cel mult 0,01 mm mai îngust”: 5,990 mm nu dă avertisment, 5,9905 da (pragul e 2ε, strict). Acum
   scrie exact.
 - **Otrăvurile care scăpau**, fiecare acum prinsă sau scrisă ca echivalentă: toleranța discului 0,02 / 0,04 (E01, E02), pragul
@@ -765,6 +779,32 @@ Timpul pe pieptenele cu 30 de camere (canale de 6,000 × 4): `programDinDocument
   verde). H05 schimbă grila și pragul împreună: cu pragul singur, grila cu latura razei nu compară locurile depărtate. Din
   `3.Bt.py`, rulate din nou pe codul nou (M01–M08, P01–P10, X02–X05, X08): X03 (discul judecat doar pe axe) scăpa, fiindcă pe
   canale punctele cele mai apropiate de pereți decid singure; acum o prinde proba crucii (mai jos, „Probele”).
+
+**A treisprezecea recenzie (27.12, felia 3.Bt-13).** Cele două recenzii ale lui 3.Bt-12 au găsit același lucru important, doar
+în textul avertismentelor (G-code-ul, identic peste tot unde l-au măsurat):
+
+- **Unirea pe lanț înghițea canale netăiate reale** (o regresie față de 3.Bt-11): netăiatele se uneau tranzitiv la raza frezei,
+  cu locul în media grupului. Un lanț de șase canale de 6,000 × 1,5 mm, cu lărgiri de 6,004 × 0,5 (Ø6, strategia paralelă la 0°,
+  plonjarea), ieșea un singur avertisment, pe lărgirea dintre canalele 3 și 4, la 5 mm de cele de la capete (3.Bt-11: șase);
+  cinci canale de 6,000 × 2 cu lărgiri de 6,5 × 0,5: unul în loc de cinci; două: unul, pe lărgirea tăiată. Acum se unesc doar
+  malurile aceluiași canal (§5): locurile aceleiași freze la cel mult 2·`DEPARTE` (0,1 mm, cel mult raza), deci nedespărțite de
+  nicio rădăcină și de niciun perete; locul e mijlocul malurilor, pe axa canalului. O grupă are o singură freză, deci textul o
+  numește pe a ei.
+- **Mărunțișurile:** marja cutiilor la verificarea ieșirii offsetului are acum proba ei (două contururi lipite pe o latură, două
+  tangente într-un punct, două la 5·10⁻⁷ mm, adică sub toleranța atingerii, cu cutiile exacte despărțite); varianta fără „/” a
+  începutului de etichetă din oracol a plecat (id-ul instanței are cel mult 64 de caractere, deci „/” rămâne mereu în cele 68); în
+  „Ce rămâne”: bucata minimă fixă de 0,3 mm, canalele puțin mai înguste decât freza, pe care oracolul nu le judecă, canalul pe arc
+  refuzat și două note de rotunjire.
+- **Măsurat:** pe 300 de programe la întâmplare (camerele, lobul, insula, două insule, fanta oarbă și lanțuri de 1–6 canale cu
+  lărgiri, cu plonjarea, rampa, zigzagul și elicea, și cu strategia paralelă), avertismentele diferă de 3.Bt-12 doar pe două lanțuri
+  (unul în loc de cinci, unul în loc de două); corpusul CAM (841 de programe), același G-code și aceleași avertismente (n-are
+  canale cât freza); aurul plăcilor, neschimbat.
+- **Otrăvurile** (`test/otravuri/3.Bt-13.py`, A01–A06): pragul malurilor mare (2,5 mm) și unirea de pe 3.Bt-12, prinse de lanțuri;
+  pragul sub 2ε, prins de canalele obișnuite (două avertismente pe canal); locul pe primul mal, prins de axa canalului; marja
+  cutiilor 0 și −10⁻⁴, prinse de proba atingerii. Echivalente: unirea și între freze diferite (locurile a două freze stau la cel
+  puțin diferența razelor minus ε, peste 0,1 mm când razele diferă cu atât; frezele de rest sunt mai mici decât freza dinainte cu
+  mult mai mult) și un prag al malurilor până la ~0,6 mm (două canale diferite au bucățile de cel puțin 0,3 mm, deci locurile la
+  peste atât; cu Ø0,4, lanțul de canale de 0,65 mm le are la 0,75 mm). Mutate pe codul nou: M03 (`3.Bt.py`), H05 (`3.Bt-12.py`).
 
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
@@ -805,3 +845,13 @@ poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba 
   la R − ε și din cel al rădăcinilor la R − δ (3.Bt-6). Le-ar scurta un offset ținut și pentru ele, dacă un desen adevărat o cere.
 - Pragul de π mm e al documentului (raza minimă a elicei). Dacă o mașină are nevoie de altă lungime minimă de coborâre, devine
   un câmp al coborârii, cu document nou.
+- **Bucata minimă a canalului e fixă (0,3 mm)**, nu crește sau scade cu freza (a treisprezecea recenzie, mai vechi): cu freze mici,
+  un canal scurt lasă pe perete o fâșie peste `PERETE_LIBER` fără avertisment (Ø0,4, canal de 0,35–0,39 mm: 0,033–0,049 mm peste;
+  Ø0,2, canal de 0,30–0,39 mm: 0,06–0,10 mm peste). Pragul fix ține vârfurile colțurilor ascuțite: bucata lor depărtată de
+  rădăcini depinde de ε și de `DEPARTE`, nu de freză, deci un prag după freză ar face din colțuri canale cu frezele mici.
+- Canalele puțin mai înguste decât freza (5,9905…5,999 mm cu Ø6) au avertismentul, dar oracolul buzunarului tace: lemnul rămas e
+  în afara regiunii la care ajunge freza, pe care oracolul n-o judecă la acoperire.
+- Un canal pe arc lat exact cât freza între două camere (6,000 mm, raza exterioară 25,23, 47°) face exportul refuzat („inelul la
+  3.000 mm … se atinge singur”), și pe 7f2d8d7d5, deci înaintea feliilor 3.Bt (a treisprezecea recenzie): o felie a lui.
+- Două margini de rotunjire, fără efect văzut (a treisprezecea recenzie): marginea Lipschitz a eșantioanelor (10⁻⁹ mm) stă sub
+  ruptura din `capatBucata` (`EPS_RUPTURA`, 10⁻⁶ mm), iar cavalier are o toleranță a unghiului pe arce sub ~0,01 mm.

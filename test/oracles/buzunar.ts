@@ -684,8 +684,11 @@ const RE_SCULA = /^(?:scula|SCHIMBA SCULA:) T(\d+)\b/;
 const LINIA_POST = 70;
 /** `(<instanță>/<element>: …)`, sau `(<instanță>/<element> +N: …)` pe o tăietură cu mai multe contururi. */
 const RE_ETICHETA = /^([A-Za-z0-9_-]+\/[A-Za-z0-9_-]+)(?: \+\d+)?: (.*)$/;
-/** Începutul unei etichete tăiate de post înainte de descriere (pe un comentariu care umple linia): id-ul, poate și „ +N” și „:”. */
-const RE_ETICHETA_FARA_DESCRIERE = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]*(?: \+?\d*)?:?)?$/;
+/**
+ * Începutul unei etichete tăiate de post înainte de descriere (pe un comentariu care umple linia): id-ul instanței, „/”, poate și
+ * elementul, „ +N” și „:”. Id-ul instanței are cel mult 64 de caractere (`PLAFON.idLungime`), deci „/” rămâne mereu în cele 68.
+ */
+const RE_ETICHETA_FARA_DESCRIERE = /^[A-Za-z0-9_-]+\/[A-Za-z0-9_-]*(?: \+?\d*)?:?$/;
 
 function deplasare(doc: DocumentOracol, montaj: Montaj): P3 {
   const s = doc.foi[0]?.stoc ?? { latime: 0, inaltime: 0, grosime: 0 };

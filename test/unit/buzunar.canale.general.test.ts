@@ -373,3 +373,24 @@ test('canalul de 0,8 mm cu Ø1: fâșia de pe perete (0,14 mm) cere avertismentu
     assert.ok(aproape(locul(v.canale[0]!), E + 20.4, F + 10, 0.002), v.canale[0]!);
   }
 });
+
+test('lanțul de canale netăiate, cu lărgiri între ele: un avertisment pe fiecare canal, în mijlocul lui (nu unite pe lanț)', async () => {
+  // Recenziile lui 3.Bt-12: netăiatele se uneau pe lanț la cel mult raza frezei, deci canalele la 2 mm unul de altul ieșeau un
+  // singur avertisment, în media lor, pe o lărgire tăiată. Strategia paralelă la 0°, cu plonjarea: niciun canal nu se taie. Cu
+  // Ø0,4, canalele stau la 0,75 mm unul de altul (sub raza Ø6, peste pragul malurilor, 0,1 mm).
+  const cazuri: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [6, 1.5, 0.5, 6.004, 6], [5, 2, 0.5, 6.5, 6], [2, 2, 0.5, 6.5, 6], [3, 0.65, 0.1, 0.5, 0.4],
+  ];
+  for (const [N, a, b, wb, d] of cazuri) {
+    const v = await exporta(caz(`lanț de ${N} canale de ${d} × ${a}`, lant(N, a, b, wb, d), [], [200, 100]), PLONJARE, { paralel: 0, diametru: d });
+    assert.ok(v.acoperire, `${N} × ${a}: oracolul vede lemn`);
+    // Cel mult cinci locuri, apoi „încă un canal” (șase canale: cinci locuri și unul numărat).
+    assert.equal(v.canale.length, N, `${N} × ${a}: ${JSON.stringify(v.canale)}`);
+    const spuse = v.canale.filter((c) => /canalul de lângă/.test(c));
+    assert.equal(spuse.length, Math.min(N, 5), `${N} × ${a}: ${JSON.stringify(v.canale)}`);
+    if (N > 5) assert.match(v.canale[5]!, /^i\/e: încă un canal cât freza sau mai îngust nu se taie/);
+    const centre = Array.from({ length: N }, (_, i) => E + 20 + a / 2 + i * (a + b));
+    const gasite = new Set(spuse.map(locul).map((q) => centre.findIndex((x) => aproape(q, x, F + 10, 0.002))));
+    assert.ok(!gasite.has(-1) && gasite.size === spuse.length, `${N} × ${a}: fiecare loc în mijlocul altui canal: ${JSON.stringify(spuse.map(locul))}`);
+  }
+});

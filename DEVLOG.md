@@ -24532,6 +24532,25 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2026-12-27 — Felia 3.Bt-13: netăiatele unite doar pe malurile aceluiași canal (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-13, de la sesiunea principală, pe `wip/audit-4-cam`, peste 1c079f608, din cele două recenzii ale lui
+3.Bt-12: unirea în lanț (`grupe`, tranzitiv, la `min(raza)`, locul în media grupului) înghițea canale netăiate reale, o regresie
+față de 3.Bt-11 (lanțul de șase canale de 6,000 × 1,5 cu lărgiri de 6,004: unul în loc de șase; cinci canale de 6,000 × 2 cu
+lărgiri de 6,5: unul în loc de cinci): se unesc doar malurile aceluiași canal, fără lanț, cu locul pe lemnul rămas; probele întâi.
+Mărunțișurile: bucata minimă fixă, razele diferite unite, marja cutiilor fără probă, pragul neprobat între 2ε și 8,5 mm, varianta
+fără „/” a etichetei, canalele mai înguste decât freza, notele de rotunjire, canalul pe arc refuzat, „aceleași avertismente”.
+
+**Started:** 27.12, 07:50.
+
+**Completed:** 27.12, 08:14. ADR 0153 (§5, „A treisprezecea recenzie”, „Probele”, „Ce rămâne”). Netăiatele se unesc doar dacă sunt ale
+aceleiași freze și la cel mult 2·`DEPARTE` (0,1 mm, cel mult raza): un loc stă la peste `DEPARTE` de rădăcini, deci două locuri
+despărțite de o rădăcină stau la peste 0,1 mm, iar peste un perete la cel puțin 2(R − ε); locul, mijlocul malurilor. Probele întâi
+(`buzunar.canale.general.test.ts`: lanțurile, roșii pe 1c079f6; `geom.offset.garzi.test.ts`: contururile care se ating la marginea
+cutiilor). Oracolul: începutul de etichetă doar cu „/” (id-ul instanței, cel mult 64 de caractere). G-code-ul neschimbat (corpusul,
+841); pe 300 de programe la întâmplare, avertismentele diferă de 3.Bt-12 doar pe două lanțuri. Otrăvurile A01–A06; M03 și H05
+mutate.
+
 ## 2026-12-27 — Felia 3.Bt-12: canalele după cele două recenzii ale lui 3.Bt-10…11 (Model: Claude Opus 5.5)
 
 **Prompt:** felia 3.Bt-12, de la sesiunea principală, pe `wip/audit-4-cam`, peste 695c757, din cele două recenzii ale lui
