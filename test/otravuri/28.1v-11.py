@@ -40,5 +40,6 @@ o('G10', EX, "    lipsa: (id) => { setMeniu(null); gest.ceruta(); deschideBiblio
 o('G11', AP, "  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {\n    gest.ceruta();\n",
   "  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {\n", 'e2e',
   'fereastra exportului aleasă cu Enter din paletă nu întoarce focusul')
-o('G12', F, "    asteapta = g;\n  };", "  };", 'e2e',
+# 28.1↑v-14: mutată (cererea, `c`).
+o('G12', F, "    asteapta = c;\n  };", "  };", 'e2e',
   'nimeni nu aplică gestul cerut: ferestrele alese cu Enter din paletă nu întorc focusul')

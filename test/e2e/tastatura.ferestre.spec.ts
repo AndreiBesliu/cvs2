@@ -830,3 +830,44 @@ test('Enter pe „Salvează în fișier”, apoi Escape oprit de unealta Arc câ
   await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
+
+// Două cereri Ctrl+S în zbor (recenzia lui 28.1↑v-13, R12a / R12b): fiecare cerere își ține numărătoarea gesturilor,
+// deci a doua nu o reînarmează pe prima. Cu o singură numărătoare pe pagină, prima trecea uneori (3 din 4, 1 din 4).
+for (const ordinea of ['Enter, apoi clic', 'clic, apoi Enter'] as const) {
+  test(`două cereri „Salvează în fișier” în zbor (${ordinea}): „Proiectele” urmează a doua cerere (28.1↑v-14)`, async ({ page }) => {
+    // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+    const da = await tineCtrlS(page);
+    await pregateste(page, 'modern');
+    await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+    const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+    const paleta = page.locator('.paleta[role="dialog"]');
+    const rand = paleta.locator('[role="option"][data-icona="vedere.salveaza-fisier"]');
+    const cuTasta = async (): Promise<void> => { await enterPeCtrlS(page); };
+    const cuClic = async (): Promise<void> => {
+      await buton.click();
+      await expect(paleta).toBeVisible();
+      await page.keyboard.type('salveaza in fisier');
+      await rand.click();
+      await expect(paleta).toHaveCount(0);
+    };
+    if (ordinea === 'Enter, apoi clic') { await cuTasta(); await cuClic(); } else { await cuClic(); await cuTasta(); }
+    da();
+    await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+    if (ordinea === 'Enter, apoi clic') await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    else await expect(buton).toBeFocused();
+  });
+}
+
+test('o fereastră deschisă la pornire, înaintea modulului editării (biblioteca din adresă): la Escape, focusul rămâne pe pagină (28.1↑v-14)', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('cncvs2.aranjament', JSON.stringify({ v: 1, aranjament: 'modern', densitate: 'normala' }));
+  });
+  await page.goto('/#biblioteca=trenulet');
+  await expect(page.getByTestId('fereastra-biblioteca')).toBeVisible();
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fereastra-biblioteca')).toHaveCount(0);
+  await tastaturaPePagina(page);
+});

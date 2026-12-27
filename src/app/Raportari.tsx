@@ -262,7 +262,7 @@ export function RaportareNoua({ config, intrari = () => [], proiect = () => null
     );
   }
   return (
-    <Fereastra id="raport-titlu" titlu={t('raport.titlu')} testid="dialog-raportare" cutie={cutie} eroare={eroare}
+    <Fereastra id="raportare-titlu" titlu={t('raport.titlu')} testid="dialog-raportare" cutie={cutie} eroare={eroare}
       inchide={trimis || typeof legatura === 'string' ? t('cont.inchide') : t('raport.renunta')} onInchide={onInchide}>
       {corp}
     </Fereastra>
