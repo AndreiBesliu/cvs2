@@ -24804,4 +24804,7 @@ granițele închise (suprapunerea de 1e-9, distanța 0 pe cale, partea nedesluș
 domenii, cu margini de jos și oprirea în ordinea lor. Oracolul extrudării, scris din nou (punctul cel mai apropiat al fiecărei
 bucăți, arcele exacte, partea vârfului din sensul întoarcerii); pe codul de dinainte a făcut să cadă și 13 probe vechi din
 `relief.vectori.test.ts`. Probele noi (`relief.vectori.parte.test.ts`), roșii întâi: partea (cazurile recenziei), oracolul pe
-cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea completă, costul numărat. ADR 0380 §2 și §5 la zi.
+cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea completă, costul numărat. ADR 0380 §2 și §5 la zi. Otrăvurile, pe codul final:
+`21.E-3.py` 27 / 29 (G21, G22 practic echivalente, scrise), martorul scăpat; F01–F08 8 / 8, E09, E11–E14 5 / 5; poarta 0 VOID.
+Rapidul (52032399533) și completul (52032429080) verzi pe `154a8a493`. Totalul +1,1 kB (1 269,0 / 1 400 cu `main`), pornirea
+neschimbată.

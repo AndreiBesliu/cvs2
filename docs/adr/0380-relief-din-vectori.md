@@ -320,3 +320,11 @@ Recenzia (pe `7be934a10`) a găsit două lucruri importante, unul mediu și cât
   echivalente pe orice relief îngăduit (§5), iar proba „la coordonate mari” (care trecea și pe codul dinainte) a ieșit; faldurile
   șinelor, scrise ca limită (§5). Comparația cu oracolul iartă o nepotrivire doar pe o discontinuitate a lui (o mutare de 1e-6
   mm îi schimbă răspunsul), niciodată ca gol izolat, și doar câteva (cel mult 1 % din celulele pline).
+- **Otrăvurile** (`test/otravuri/21.E-3.py`, rulate într-o clonă pe codul final, după baza verde): 30 cu martorul; 27 / 29 prinse
+  (domeniile, partea vârfului, întoarcerea completă, granițele, arborele și oprirea, cinci în oracol: o greșeală a oracolului face
+  probele să cadă), martorul scăpat; G21 și G22 (semiplanul capetelor, în arbore, îngustat cu h) practic echivalente, cu dovada în
+  listă: unde semiplanul îngustat pierde un bloc, banda aceleiași laturi îl ține, cu aceeași margine și aceeași parte. Cele 13
+  rămase fără țintă în `21.E.py` și `21.E-2.py`, mutate pe codul nou cu același înțeles (și E13, E14, F01 după ultima schimbare):
+  F01–F08 8 / 8 și E09, E11–E14 5 / 5, martorii scăpați. Poarta: 0 VOID.
+- **Mărimea:** pornirea neschimbată (codul e în workerul reliefului); totalul +1,1 kB (extrudarea, minificată și gzip: 3,45 →
+  4,56 kB), 1 269,0 / 1 400 kB cu `main` adus.
