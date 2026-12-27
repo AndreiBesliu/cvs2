@@ -158,7 +158,7 @@ test('„Modelul”: cu placa, placa din jur; „Doar piesa”, doar prisma, cu 
 
 test('„Tăiat”: „Doar piesa” lasă lemnul prismei, fără blocul din jur, cu pereți până la fundul plăcii', async ({ page }) => {
   // Două simulări și un al doilea import, fiecare de zeci de secunde pe un runner încărcat (a căzut la 120 s sub încărcare).
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   await importaPrisma(page);
   await rolRelief3d(page);
   await deschide(page);
@@ -184,7 +184,8 @@ test('„Tăiat”: „Doar piesa” lasă lemnul prismei, fără blocul din jur
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
   await page.locator('[data-3d="din-nou"]').click();
-  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+  // Simularea din nou poate ține peste un minut pe un runner încărcat: se așteaptă starea, cu termen larg.
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 180_000 });
   await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
@@ -285,7 +286,7 @@ test('„Tăiat” cu rețeaua modelului lipsă din browser: piesa ei rămâne c
   await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
   await page.locator('[data-3d-placa="doar"]').click();
   await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
-  await expect(page.getByTestId('stare-3d-chenar')).toBeVisible();
+  await expect(page.getByTestId('stare-3d-chenar')).toBeVisible({ timeout: 60_000 });
   await nuEFundal(page, [8, 8, 0], 'chenarul modelului');
   await nuEFundal(page, [32, 32, 0], 'chenarul modelului, lângă piesa din el');
   await eFundal(page, [150, 120, 0], 'restul plăcii');
@@ -306,4 +307,86 @@ test('o foaie schimbată cu vederea deschisă nu lasă pe pânză ultimul cadru 
   await expect(page.getByTestId('stare-3d')).toContainText('nu se poate simula', { timeout: 30_000 });
   await eFundal(page, SUS, 'foaia goală, fără cadrul de dinainte');
   await expect(panza3d(page)).toHaveAttribute('data-doar', 'nu');
+});
+
+/** Numără cererile „imparte” către workerul modelului și le poate întârzia (un câmp lent). */
+async function cuModelLent(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __imparte: number; __intarziere: number };
+    w.__imparte = 0;
+    w.__intarziere = 0;
+    const orig = Worker.prototype.postMessage as (...a: unknown[]) => void;
+    Worker.prototype.postMessage = function (this: Worker, m: unknown, t?: unknown): void {
+      if ((m as { tip?: string } | null)?.tip === 'imparte') {
+        w.__imparte += 1;
+        if (w.__intarziere > 0) { setTimeout(() => { orig.call(this, m, t); }, w.__intarziere); return; }
+      }
+      orig.call(this, m, t);
+    } as typeof Worker.prototype.postMessage;
+  });
+}
+const imparte = (page: Page) => page.evaluate(() => (window as unknown as { __imparte: number }).__imparte);
+const intarzie = (page: Page, ms: number) => page.evaluate((ms) => { const w = window as unknown as { __imparte: number; __intarziere: number }; w.__imparte = 0; w.__intarziere = ms; }, ms);
+
+test('„Doar piesa” apăsat (și lăsat) cât se face câmpul modelului nu oprește calculul și nu-l reia', async ({ page }) => {
+  test.setTimeout(90_000);
+  await cuModelLent(page);
+  await importaPrisma(page);
+  await intarzie(page, 3000);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect.poll(() => imparte(page)).toBe(1);
+  await page.locator('[data-3d-placa="doar"]').click();
+  await page.locator('[data-3d-placa="cu"]').click();
+  await page.locator('[data-3d-placa="doar"]').click();
+  // Și pe „Tăiat”, lăsat acolo cât se face câmpul: calculul merge mai departe.
+  await page.locator('[data-3d-vedere="taiat"]').click();
+  await page.locator('[data-3d-placa="cu"]').click();
+  await page.locator('[data-3d-vedere="model"]').click();
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
+  await expect(panza3d(page)).toHaveAttribute('data-masti-piesa', '1');
+  expect(await imparte(page)).toBe(1);
+  await eFundal(page, PLACA, 'fața plăcii');
+  await nuEFundal(page, SUS, 'prisma');
+});
+
+test('cu „Doar piesa” ținut din browser, placa rămâne întreagă cât se face câmpul modelului', async ({ page }) => {
+  test.setTimeout(90_000);
+  await cuModelLent(page);
+  await importaPrisma(page);
+  await page.evaluate(() => { localStorage.setItem('cncvs2.vedere3d-doar-piesa', JSON.stringify({ v: 1, doar: true })); });
+  await page.reload();
+  await intarzie(page, 4000);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect.poll(() => imparte(page)).toBe(1);
+  const p = panza3d(page);
+  await expect(page.locator('[data-3d-placa="doar"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => departe(await culoareLa(page, PLACA), await fundal(page))).toBeGreaterThan(8);
+  await expect(p).toHaveAttribute('data-doar', 'nu');
+  await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
+  await eFundal(page, PLACA, 'fața plăcii, după încărcare');
+});
+
+test('eroarea unui relief nu strică modelul bun care aștepta: el rămâne încărcat', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'prisma.stl', mimeType: 'model/stl', buffer: prisma() });
+  await expect(page.getByTestId('model-grila')).toHaveText(/^Câmpul: \d+ × \d+ celule/);
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  // Baza reliefului cade (o citire care aruncă), a modelului nu.
+  await page.evaluate(() => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (this: IDBObjectStore, ...a: Parameters<typeof get>) {
+      if (this.transaction.db.name === 'cncvs2-relief') throw new Error('relief stricat, de probă');
+      return get.apply(this, a);
+    };
+  });
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await page.locator('[data-3d-placa="doar"]').click();
+  const p = panza3d(page);
+  await expect(page.getByTestId('stare-3d-text')).toContainText('relief stricat', { timeout: 30_000 });
+  await expect(p).toHaveAttribute('data-masti-piesa', '1');
+  await expect(page.getByTestId('stare-3d')).not.toContainText('prisma.stl');
 });

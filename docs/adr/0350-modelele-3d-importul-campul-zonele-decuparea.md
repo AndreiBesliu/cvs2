@@ -214,6 +214,10 @@ schimbă.
   - **Vederea 3D nu se deschide cât ține un mod al pânzei** (locurile urechilor, încrucișările, imaginea de pe foaie,
     bagheta), cu motivul spus, iar un mod pornit din panou cu vederea deschisă o închide.
   - **Pânza nu mai păstrează ultimul cadru** al unei vederi când placa nu se poate simula (o foaie fără tăieturi).
+- **Completare din 27.12.2026 (felia 20.1↑l-3), după a doua recenzie:** alegerea „Doar piesa” doar adaugă lucru: nu
+  anulează și nu reia un câmp în calcul (regula din 20.1↑d-4). Măștile alese după încărcare se fac separat, din câmpul
+  ținut; o încărcare în curs și le face la capăt. Cât un relief sau un model încă se încarcă, „Modelul” arată placa
+  întreagă. Eroarea unui element nu mai strică celelalte modele, iar refuzul dat cât ține un mod nu rămâne după el.
 - **Probele:** `test/unit/vedere3d.doarPiesa.test.ts` (masca, grila foii, pereții, pe hârtie),
   `test/e2e/model3d.doarPiesa.spec.ts` (o prismă cu baza triunghi: în afara ei fundal, pe ambele vederi; pereții; ținut
   după reîncărcare; chenarul unui relief; o plăcuță cu amprenta plină; un relief cu bază; rețeaua ștearsă din browser;

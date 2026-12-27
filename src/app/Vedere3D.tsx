@@ -25,7 +25,7 @@ import {
 import { judecaModel, judecaRelief } from './inaccesibileModel.ts';
 import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
-import { lipsesteMasca, mascaCamp, mascaGrila, peretiPiesa, type PiesaVazuta } from './doarPiesaCalcul.ts';
+import { deAratat, lipsesteMasca, mascaCamp, mascaGrila, peretiPiesa, type PiesaVazuta } from './doarPiesaCalcul.ts';
 import { scrieDoarPiesa, useDoarPiesa } from './doarPiesaTinut.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
 import { apropie, cuprinde, fereastraFina, incadreaza, matrici, panorameaza, rgb, roteste, subCursor, type Camera, type ZonaNdc } from './vedere3dCalcul.ts';
@@ -502,11 +502,12 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       const sm = modele.current.get(x.slot);
       if (!sm || sm.forma !== x.forma || sm.s !== x.s) return tine(null);
       // Fără rețea sau cu câmpul căzut, piesa e tot chenarul ei (felia 20.1↑l-2), cu o notă în stare.
-      if (sm.lipsa || sm.motiv !== undefined) {
+      const cum = deAratat(sm);
+      if (cum === 'chenar') {
         r.push({ matrice: x.matrice, latime: x.forma.marime[0], inaltime: x.forma.marime[1], masca: null });
         continue;
       }
-      if (!sm.masca) return tine(null);
+      if (cum === 'asteapta' || !sm.masca) return tine(null);
       r.push({
         matrice: x.matrice, latime: sm.nx * sm.celula, inaltime: sm.ny * sm.celula,
         masca: { w: sm.w, h: sm.h, pas: sm.k * sm.celula, m: sm.masca },
@@ -635,8 +636,11 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       });
       if (!plan) return;
       // „Doar piesa”: nici fața plăcii, nici pereții ei sau ai golurilor; doar reliefurile și modelele, tăiate la mască.
-      // Cât o mască de model încă se face, placa rămâne întreagă.
-      cuDoar = acum.current.doar && acum.current.reliefuri.length > 0 && lista.every((x) => x.r.fel === 'relief' || x.sm.masca !== null);
+      // Cât un relief sau un model încă se încarcă (ori își face masca), placa rămâne întreagă.
+      cuDoar = acum.current.doar && acum.current.reliefuri.length > 0 && acum.current.reliefuri.every((r) => {
+        const sm = modele.current.get(r.slot);
+        return !!sm && (r.fel === 'relief' || deAratat(sm) !== 'asteapta');
+      });
       if (!cuDoar) {
         gl.enable(gl.STENCIL_TEST);
         gl.stencilFunc(gl.ALWAYS, 1, 0xff);
@@ -915,6 +919,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       job.current?.abort();
       jobFin.current?.ctl.abort();
       jobPotrivire.current?.abort();
+      mastiAnulare.current.abort();
       tema.disconnect();
       sistem.removeEventListener('change', cere);
       c.removeEventListener('webglcontextlost', pierdut);
@@ -938,7 +943,19 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
    * cheie; unul plecat de pe foaie își lasă textura. O mutare sau o rotire nu încarcă nimic (aceeași formă): doar desenează.
    * „Doar piesa” le cere și pe „Tăiat” (masca modelelor vine din câmp).
    */
-  const seIncarca = vedere === 'model' || doar;
+  // Odată ales, „Doar piesa” nu mai scoate modelele din lucru: lăsat în timpul încărcării pe „Tăiat”, ar anula-o.
+  const aVrutDoar = useRef(doar);
+  if (doar) aVrutDoar.current = true;
+  const seIncarca = vedere === 'model' || aVrutDoar.current;
+  // Masca făcută după încărcare („Doar piesa” ales apoi): oprită doar la închiderea vederii, nu de o altă alegere.
+  const mastiInCurs = useRef(new Set<string>());
+  const mastiAnulare = useRef(new AbortController());
+
+  /** Starea modelelor, din sloturile de acum. */
+  const stareDin = (): StareModel => {
+    const toate = [...modele.current.values()], motiv = toate.find((m) => m.motiv !== undefined)?.motiv;
+    return motiv !== undefined ? { fel: 'eroare', motiv } : { fel: toate.some((m) => m.lipsa) ? 'lipsa' : 'gata' };
+  };
   useEffect(() => {
     if (!seIncarca) return undefined;
     const ms = modele.current, forme = new Map<string, ReliefModel>();
@@ -955,16 +972,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       ms.delete(k);
       versiune.current += 1;
     }
-    const alese = new Set(deIncarcat(forme, ms));
-    for (const [k, x] of forme) {
-      const m = x.fel === 'model' ? ms.get(k) : undefined;
-      if (m && lipsesteMasca(m, doar)) alese.add(k);
-    }
-    const deFacut = [...forme].filter(([k]) => alese.has(k));
-    const stareDin = (): StareModel => {
-      const motiv = [...ms.values()].find((m) => m.motiv !== undefined)?.motiv;
-      return motiv !== undefined ? { fel: 'eroare', motiv } : { fel: [...ms.values()].some((m) => m.lipsa) ? 'lipsa' : 'gata' };
-    };
+    const alese = new Set(deIncarcat(forme, ms)), deFacut = [...forme].filter(([k]) => alese.has(k));
     if (deFacut.length === 0) {
       setStareModel(stareDin());
       cere();
@@ -975,42 +983,71 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
     incarcInCurs.current = true;
     setStareModel({ fel: 'calcul' });
     void (async () => {
+      // Eroarea unui element îi rămâne lui (felia 20.1↑l-3): celelalte se încarcă mai departe.
+      let cazut: string | undefined;
       for (const [k, x] of deFacut) {
-        if (x.fel === 'model') {
-          const c = await campModelVedere(x.forma, ctl.signal);
+        try {
+          if (x.fel === 'model') {
+            const c = await campModelVedere(x.forma, ctl.signal);
+            if (ctl.signal.aborted) return;
+            aplicaCampModel(k, x.forma, x.s, c);
+            continue;
+          }
+          const f = x.forma, v = ms.get(k);
+          const vechi = v && !v.lipsa && v.forma.tip === 'relief' && v.nx === f.nx && v.ny === f.ny ? v : null;
+          const r = await incarcaModel(f, vechi, gpu.current?.maxim || 4096, STOCARE, ctl.signal);
           if (ctl.signal.aborted) return;
-          aplicaCampModel(k, x.forma, x.s, c);
-          continue;
+          aplicaModel(k, f, r, vechi);
+        } catch (e: unknown) {
+          if (ctl.signal.aborted || e instanceof ReliefAnulat || e instanceof ModelAnulat) return;
+          cazut = e instanceof Error ? e.message : String(e);
+          reportError(new Error(`vederea 3D, modelul: ${cazut}`));
+          // Un model căzut capătă un slot căzut: „Doar piesa” îi arată chenarul, nu-l mai așteaptă.
+          if (x.fel === 'model') aplicaCampModel(k, x.forma, x.s, { motivCamp: cazut });
         }
-        const f = x.forma, v = ms.get(k);
-        const vechi = v && !v.lipsa && v.forma.tip === 'relief' && v.nx === f.nx && v.ny === f.ny ? v : null;
-        const r = await incarcaModel(f, vechi, gpu.current?.maxim || 4096, STOCARE, ctl.signal);
-        if (ctl.signal.aborted) return;
-        aplicaModel(k, f, r, vechi);
       }
       incarcInCurs.current = false;
-      setStareModel(stareDin());
+      setStareModel(cazut !== undefined ? { fel: 'eroare', motiv: cazut } : stareDin());
       cere();
       // Documentul s-a schimbat cât s-a încărcat: un model căzut se încearcă acum, o dată (doar el; ceilalți sunt la zi).
       if (acum.current.doc !== incercatLa.current && areCazut()) {
         incercatLa.current = acum.current.doc;
         setReincercare((n) => n + 1);
       }
-    })().catch((e: unknown) => {
-      if (ctl.signal.aborted || e instanceof ReliefAnulat || e instanceof ModelAnulat) return;
-      incarcInCurs.current = false;
-      reportError(new Error(`vederea 3D, modelul: ${e instanceof Error ? e.message : String(e)}`));
-      // Modelele rămase neîncărcate capătă un slot căzut: „Doar piesa” le arată chenarul, nu le mai așteaptă.
-      for (const [k, x] of deFacut) {
-        const m = ms.get(k);
-        if (x.fel === 'model' && (!m || m.forma !== x.forma || m.s !== x.s || lipsesteMasca(m, doar))) {
-          aplicaCampModel(k, x.forma, x.s, { motivCamp: e instanceof Error ? e.message : String(e) });
-        }
-      }
-      setStareModel({ fel: 'eroare', motiv: e instanceof Error ? e.message : String(e) });
-    });
+    })();
     return () => { ctl.abort(); incarcInCurs.current = false; };
-  }, [seIncarca, doar, pentruIncarcare, reincercare]);
+  }, [seIncarca, pentruIncarcare, reincercare]);
+
+  // „Doar piesa” ales după încărcare (felia 20.1↑l-3): măștile lipsă se fac din câmpul ținut, fără să reia încărcarea; cât
+  // o încărcare e în curs, o face ea la capăt (`aplicaCampModel`). O schimbare a comutatorului nu anulează nimic.
+  useEffect(() => {
+    if (!doar || incarcInCurs.current) return;
+    const semnal = mastiAnulare.current.signal;
+    for (const [k, m] of modele.current) {
+      const f = m.forma;
+      if (f.tip !== 'model' || mastiInCurs.current.has(k) || !lipsesteMasca(m, true)) continue;
+      mastiInCurs.current.add(k);
+      void campModelVedere(f, semnal).then((c) => {
+        if (semnal.aborted || modele.current.get(k) !== m) return;
+        if (c === null || 'motivCamp' in c) aplicaCampModel(k, f, m.s, c);
+        else {
+          const g = gpu.current;
+          m.masca = mascaCamp(c.camp, f.felie, m.k).m;
+          m.texM = g ? texturaMasca(g, m.w, m.h, m.masca) : null;
+          versiune.current += 1;
+        }
+        setStareModel(stareDin());
+        cere();
+      }, (e: unknown) => {
+        if (semnal.aborted || e instanceof ModelAnulat || modele.current.get(k) !== m) return;
+        const motiv = e instanceof Error ? e.message : String(e);
+        reportError(new Error(`vederea 3D, masca: ${motiv}`));
+        aplicaCampModel(k, f, m.s, { motivCamp: motiv });
+        setStareModel(stareDin());
+        cere();
+      }).finally(() => { mastiInCurs.current.delete(k); });
+    }
+  }, [doar, stareModel]);
 
   // Un model căzut (rețeaua lipsă sau un motiv) se încearcă din nou o singură dată pe schimbare reală a documentului (o rețea
   // adusă între timp), ca în CAM: documentul încercat ultima dată e ținut minte, deci o încărcare căzută nu se reia singură.
@@ -1505,7 +1542,10 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
           </span>
         ) : null}
         {taiat && doar && alegere === 'foaie' && stare.fel === 'gata' && sim.current.doc !== null
-          && reliefuriModel(sim.current.doc).some((x) => { const m = modele.current.get(x.slot); return x.fel === 'model' && !!m && (m.lipsa || m.motiv !== undefined); }) ? (
+          && reliefuriModel(sim.current.doc).some((x) => {
+            const m = modele.current.get(x.slot);
+            return x.fel === 'model' && !!m && m.forma === x.forma && deAratat(m) === 'chenar';
+          }) ? (
           <span className="cip cip-atentie" data-testid="stare-3d-chenar">{t('editare.3d.doar.chenar')}</span>
         ) : null}
         {taiat && vechi ? (

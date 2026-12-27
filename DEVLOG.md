@@ -24876,3 +24876,14 @@ neșterși, textele engleze, proba de 120 s, ADR-ul, atributele de la ieșirile 
 **Completed:** 26.12, 21:49 (UTC). Toate punctele, cu probele întâi roșii. Otrăvurile 39 / 39, plus martorul (N08 era
 întâi echivalentă: `hidden` nu ascunde un `.cip`; refăcută). Masca pe un octet (R8), făcută doar cu „Doar piesa”.
 Calculul marginii (`peretiPiesa`, `mascaGrila`) rămâne pe firul principal (propunere: în worker).
+
+## 2026-12-27 — Felia 20.1↑l-3: a doua recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „20.1↑l-3: recenzia lui 20.1↑l-2 (97636118d) zice „încă nu”, pentru un singur lucru
+important. […] **„Doar piesa” apăsat pe „Modelul” cât se face câmpul modelului oprește calculul și îl reia de la zero.**”
+Plus mărunțișurile: placa la prima încărcare, refuzul rămas după baghetă, R02, eroarea altui element din `catch`, engleza,
+nota, `aria-label`, două probe instabile.
+
+**Started:** 27.12.
+
+**Completed:** 27.12, 01:25 (UTC). Toate, cu probele întâi roșii.

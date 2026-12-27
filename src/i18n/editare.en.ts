@@ -152,7 +152,7 @@ export const enEditare = {
   'editare.3d.taiat.titlu': 'The stock cut by the program of the sheet, simulated',
   'editare.3d.placa': 'Stock in the view',
   'editare.3d.cu-placa': 'With stock',
-  'editare.3d.cu-placa.titlu': 'The piece inside its block of board, as the cutter leaves it',
+  'editare.3d.cu-placa.titlu': 'The piece inside its block of stock, as the cutter leaves it',
   'editare.3d.doar-piesa': 'Piece only',
   'editare.3d.doar.chenar': 'A 3D model cannot be read: its whole frame of wood is shown, not just the piece.',
   'editare.3d.doar-piesa.titlu': 'Only the outline of the piece seen from above: without the stock around it',

@@ -19,12 +19,18 @@ export const IN = 255;
 /** O mască de `w` × `h` celule de latură `pas` (mm, ai piesei), rând cu rând de jos: `IN` în piesă, 0 în afară. */
 export type Masca = { readonly w: number; readonly h: number; readonly pas: number; readonly m: Uint8Array };
 
-/**
- * Masca se face doar cât „Doar piesa” e ales (felia 20.1↑l-2): un model încărcat fără ea (pe „Cu placa”) și-o face la alegere.
- * Unul fără rețea sau cu câmpul căzut n-are ce masca: e chenarul lui.
- */
-export function lipsesteMasca(m: { readonly lipsa: boolean; readonly motiv?: string; readonly masca: Uint8Array | null }, doar: boolean): boolean {
-  return doar && !m.lipsa && m.motiv === undefined && m.masca === null;
+/** Ce se știe despre un model încărcat: rețeaua lipsă, câmpul căzut (motivul) și masca lui, când e făcută. */
+export type SlotMasca = { readonly lipsa: boolean; readonly motiv?: string; readonly masca: Uint8Array | null };
+
+/** Cum se arată în „Doar piesa”: tot chenarul (fără rețea sau cu câmpul căzut), cu masca, ori se așteaptă masca. */
+export function deAratat(m: SlotMasca): 'chenar' | 'masca' | 'asteapta' {
+  if (m.lipsa || m.motiv !== undefined) return 'chenar';
+  return m.masca ? 'masca' : 'asteapta';
+}
+
+/** Masca se face doar cât „Doar piesa” e ales (felia 20.1↑l-2): un model încărcat fără ea și-o face la alegere. */
+export function lipsesteMasca(m: SlotMasca, doar: boolean): boolean {
+  return doar && deAratat(m) === 'asteapta';
 }
 
 /**

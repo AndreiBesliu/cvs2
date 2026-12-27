@@ -31,7 +31,7 @@ o('M10', C, "const x = (i: number): number => (i >= w ? g.x1 : Math.min(g.x0 + i
 o('V01', V, "  if (u_mod == 0 && u_doar == 1 && texelFetch(u_forma, clamp(ivec2(floor(v_t)), ivec2(0), textureSize(u_forma, 0) - 1), 0).r < 0.5) discard;\n", "", 'e2e',
   'desenul nu se taie la mască')
 o('V02', V, "      if (!cuDoar) {\n        gl.enable(gl.STENCIL_TEST);", "      if (true) {\n        gl.enable(gl.STENCIL_TEST);", 'e2e', 'pe „Modelul”, placa rămâne')
-o('V03', V, "      cuDoar = acum.current.doar && acum.current.reliefuri.length > 0 && lista.every(", "      cuDoar = false && lista.every(", 'e2e', 'comutatorul nu face nimic pe „Modelul”')
+o('V03', V, "      cuDoar = acum.current.doar && acum.current.reliefuri.length > 0 && acum.current.reliefuri.every(", "      cuDoar = false && acum.current.reliefuri.every(", 'e2e', 'comutatorul nu face nimic pe „Modelul”')
 o('V04', V, "      const piese = acum.current.doar && acum.current.alegere === 'foaie' && simulat ? pieseSimulate(simulat) : null;", "      const piese = null as PiesaVazuta[] | null;", 'e2e',
   'comutatorul nu face nimic pe „Tăiat”')
 o('V05', V, "pas, { pereti: pereti && !p, masca: p?.tex ?? null });", "pas, { pereti, masca: p?.tex ?? null });", 'e2e', 'pe „Tăiat”, pereții plăcii rămân')
@@ -39,7 +39,7 @@ o('V06', V, "        if (p) { margine(p, r.matrice); varfuriPereti += p.n; }", "
 o('V07', V, "        if (p) { margine(p, IDENTITATE); varfuriPereti += p.n; }", "        if (p) { varfuriPereti += p.n; }", 'e2e', 'pe „Tăiat”, piesa n-are pereți')
 o('V08', V, "  if (u_doar == 1 && texelFetch(u_forma, ivec2(i, j), 0).r < 0.5) {", "  if (u_doar == 7) {", 'e2e', 'marginea nu mai ridică vecinele din afară (shader)')
 o('V09', V, "    const masca = acum.current.doar ? mascaCamp(c.camp, f.felie, x.k).m : null;", "    const masca = acum.current.doar ? new Uint8Array(x.w * x.h).fill(255) : null;", 'e2e', 'masca modelului e tot chenarul')
-o('V10', V, "  const seIncarca = vedere === 'model' || doar;", "  const seIncarca = vedere === 'model';", 'e2e', 'pe „Tăiat”, măștile nu se încarcă')
+o('V10', V, "  const seIncarca = vedere === 'model' || aVrutDoar.current;", "  const seIncarca = vedere === 'model';", 'e2e', 'pe „Tăiat”, măștile nu se încarcă')
 o('V11', V, "        {reliefuri.length > 0 && (!taiat || alegere === 'foaie') ? (\n          <span className=\"alegere-3d\" role=\"group\" aria-label={t('editare.3d.placa')}",
   "        {(!taiat || alegere === 'foaie') ? (\n          <span className=\"alegere-3d\" role=\"group\" aria-label={t('editare.3d.placa')}", 'e2e',
   'comutatorul apare și fără relief sau model')
@@ -52,25 +52,35 @@ o('O02', CSS, ".panza-cutie:has(.vedere-3d) :is(.controale-foi, .urechi-desen) {
 
 # Felia 20.1↑l-2 (după recenzie).
 o('N01', V, "fund, baza: Math.max(fund, Math.min(jos, 0) + dz),", "fund, baza: Math.max(fund, jos + dz),", 'e2e', 'pereții pe „Modelul” pornesc de la cel mai jos vârf')
-o('N02', C, "  return doar && !m.lipsa && m.motiv === undefined && m.masca === null;", "  return !m.lipsa && m.motiv === undefined && m.masca === null;", 'unit',
-  'masca se cere și pe „Cu placa”')
-o('N03', C, "  return doar && !m.lipsa && m.motiv === undefined && m.masca === null;", "  return doar && !m.lipsa && m.masca === null;", 'unit',
-  'un câmp căzut cere masca la nesfârșit')
 o('N04', V, "    const masca = acum.current.doar ? mascaCamp(c.camp, f.felie, x.k).m : null;", "    const masca = mascaCamp(c.camp, f.felie, x.k).m;", 'e2e',
   'masca se face și pe „Cu placa”')
-o('N05', V, "      if (m && lipsesteMasca(m, doar)) alese.add(k);\n", "", 'e2e', 'la alegerea „Doar piesa”, măștile nu se mai cer')
-o('N06', V, "  }, [seIncarca, doar, pentruIncarcare, reincercare]);", "  }, [seIncarca, pentruIncarcare, reincercare]);", 'e2e',
-  'alegerea „Doar piesa” nu reia încărcarea')
-o('N07', V, "      if (sm.lipsa || sm.motiv !== undefined) {\n        r.push(", "      if (sm.lipsa || sm.motiv !== undefined) {\n        continue;\n        r.push(", 'e2e',
-  'un model fără rețea dispare de pe „Tăiat”')
 o('N08', V, "stare.fel === 'gata' && sim.current.doc !== null", "stare.fel === 'gata' && sim.current.doc === null", 'e2e', 'nota chenarului nu apare')
 o('N09', V, "      g.gl.clear(g.gl.COLOR_BUFFER_BIT);\n", "", 'e2e', 'o foaie fără tăieturi lasă ultimul cadru')
 o('N10', E, "{surori && unealta !== 'text' && !vedere3d ?", "{surori && unealta !== 'text' ?", 'e2e', 'banda pieselor legate peste vederea 3D')
 o('N11', E, "        activa: () => (!vedere3d && inModPanza ? 'motiv.vedere-3d-mod' : true),", "        activa: () => true,", 'e2e',
   'vederea 3D se deschide într-un mod al pânzei')
-o('N12', E, "  useEffect(() => { if (inModPanza) setVedere3d(false); }, [inModPanza]);\n", "", 'e2e', 'un mod pornit cu vederea deschisă o lasă peste el')
 o('N13', A, "inMod={modDinExport || modImagine !== null}", "inMod={modDinExport}", 'e2e', 'modul imaginii nu e socotit')
 o('N14', C, "export const IN = 255;", "export const IN = 1;", 'e2e', 'masca pe un octet citită ca 1/255')
+
+o('N02', C, "  return doar && deAratat(m) === 'asteapta';", "  return deAratat(m) === 'asteapta';", 'unit', 'masca se cere și pe „Cu placa”')
+o('N03', C, "  if (m.lipsa || m.motiv !== undefined) return 'chenar';", "  if (m.lipsa) return 'chenar';", 'unit', 'un câmp căzut se așteaptă la nesfârșit')
+o('N05', V, "    if (!doar || incarcInCurs.current) return;", "    return;", 'e2e', 'masca aleasă după încărcare nu se mai face')
+o('N06', V, "  }, [seIncarca, pentruIncarcare, reincercare]);", "  }, [seIncarca, doar, pentruIncarcare, reincercare]);", 'e2e',
+  'comutatorul reia încărcarea (și o anulează pe cea din mers)')
+o('N07', V, "      if (cum === 'chenar') {\n        r.push(", "      if (cum === 'chenar') {\n        continue;\n        r.push(", 'e2e',
+  'un model fără rețea dispare de pe „Tăiat”')
+o('N12', E, "    if (inModPanza) setVedere3d(false);\n    // Refuzul", "    if (false) setVedere3d(false);\n    // Refuzul", 'e2e',
+  'un mod pornit cu vederea deschisă o lasă peste el')
+# Felia 20.1↑l-3.
+o('N15', E, "    else setMesaj((m) => (m?.fel === 'refuz' && m.text === t('motiv.vedere-3d-mod') ? null : m));\n", "", 'e2e', 'refuzul rămâne după mod')
+o('N16', E, "aria-label={vedere3d ? t('editare.3d.ascunde') : inModPanza ? t('motiv.vedere-3d-mod') : t('editare.3d.arata')}",
+  "aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')}", 'e2e', 'cititorul de ecran nu află motivul')
+o('N17', V, "          reportError(new Error(`vederea 3D, modelul: ${cazut}`));\n", "          reportError(new Error(`vederea 3D, modelul: ${cazut}`));\n          return;\n", 'e2e',
+  'eroarea unui element oprește încărcarea celorlalte')
+o('N18', V, "        return !!sm && (r.fel === 'relief' || deAratat(sm) !== 'asteapta');", "        return !sm || r.fel === 'relief' || deAratat(sm) !== 'asteapta';", 'e2e',
+  'placa dispare cât se face câmpul')
+o('N19', V, "  const seIncarca = vedere === 'model' || aVrutDoar.current;", "  const seIncarca = vedere === 'model' || doar;", 'e2e',
+  '„Doar piesa” lăsat pe „Tăiat” anulează încărcarea')
 
 # ---- Seturile ----
 SETURI = {
@@ -78,4 +88,4 @@ SETURI = {
 }
 E2E = ['--project=edge', '--trace', 'off', 'test/e2e/model3d.doarPiesa.spec.ts', 'test/e2e/vedere3d.suprapuneri.spec.ts',
        'test/e2e/relief.contur.spec.ts', 'test/e2e/imagini-foaie.spec.ts', '--grep',
-       'Doar|Tăiat|marginea piesei|amprenta plină|relief cu bază|foaie schimbată|comenzile de sub foi|semnele urechilor|banda pieselor|nu se deschide cât']
+       'Doar|Tăiat|marginea piesei|amprenta plină|relief cu bază|foaie schimbată|comenzile de sub foi|semnele urechilor|banda pieselor|nu se deschide cât|cât se face câmpul|eroarea unui relief']

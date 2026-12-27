@@ -623,7 +623,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const activ = p.activ !== false && bagheta === null;
   // Vederea 3D acoperă pânza, deci nu stă cu un mod al ei: nu se deschide cât ține unul, iar unul pornit din panou o închide.
   const inModPanza = p.inMod === true || bagheta !== null;
-  useEffect(() => { if (inModPanza) setVedere3d(false); }, [inModPanza]);
   const activRef = useRef(activ);
   activRef.current = activ;
   const acoperitaRef = useRef(p.usaAcoperita ?? 'vedere.masina');
@@ -638,6 +637,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const spuneRefuz = useCallback((text: string | null): void => {
     setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
   }, []);
+  useEffect(() => {
+    if (inModPanza) setVedere3d(false);
+    // Refuzul vederii 3D, dat cât ținea modul, nu rămâne după el.
+    else setMesaj((m) => (m?.fel === 'refuz' && m.text === t('motiv.vedere-3d-mod') ? null : m));
+  }, [inModPanza]);
   const pastreazaRefuzul = useRef(false);
   useEffect(() => {
     if (pastreazaRefuzul.current) { pastreazaRefuzul.current = false; return; }
@@ -2645,7 +2649,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             {p.extensieCarcasa}
             <button type="button" className="aliniaza vedere-3d-buton" aria-pressed={vedere3d} aria-disabled={!vedere3d && inModPanza}
               title={vedere3d ? t('editare.3d.ascunde') : inModPanza ? t('motiv.vedere-3d-mod') : t('editare.3d.arata')}
-              aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { din('trasee.vedere-3d'); }}>
+              aria-label={vedere3d ? t('editare.3d.ascunde') : inModPanza ? t('motiv.vedere-3d-mod') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { din('trasee.vedere-3d'); }}>
               3D
             </button>
           </span>

@@ -168,10 +168,13 @@ test('vederea 3D nu se deschide cât ține bagheta: refuzul spune de ce; pornit�
   await expect(page.getByTestId('panza-3d')).toHaveCount(0);
   await expect(buton).toHaveAttribute('aria-disabled', 'true');
   await expect(buton).toHaveAttribute('title', /Întâi termină/);
+  await expect(buton).toHaveAttribute('aria-label', /Întâi termină/);
   await buton.click({ force: true });
   await expect(page.getByTestId('panza-3d')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('banda-bagheta')).toHaveCount(0);
+  // Refuzul spus în mod nu rămâne după el.
+  await expect(page.getByTestId('mesaj-text')).toHaveCount(0);
   await expect(buton).toHaveAttribute('aria-disabled', 'false');
   await buton.click();
   await expect(page.getByTestId('panza-3d')).toBeVisible();

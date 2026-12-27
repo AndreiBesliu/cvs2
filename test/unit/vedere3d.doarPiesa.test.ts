@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { afisat, IN, lipsesteMasca, mascaCamp, mascaGrila, peretiPiesa } from '../../src/app/doarPiesaCalcul.ts';
+import { afisat, deAratat, IN, lipsesteMasca, mascaCamp, mascaGrila, peretiPiesa } from '../../src/app/doarPiesaCalcul.ts';
 
 /**
  * „Cu placa / Doar piesa” în vederea 3D (ADR 0350 §8, completarea din 26.12.2026), partea pură: masca văzută de sus (celulele
@@ -100,4 +100,11 @@ test('masca se face doar cât „Doar piesa” e ales, și doar pentru un model 
   assert.equal(lipsesteMasca({ ...gata, masca: new Uint8Array(1) }, true), false, 'o dată făcută, rămâne');
   assert.equal(lipsesteMasca({ ...gata, lipsa: true }, true), false, 'fără rețea: chenar');
   assert.equal(lipsesteMasca({ ...gata, motiv: 'x' }, true), false, 'câmpul căzut: chenar');
+});
+
+test('pe „Tăiat”, un model fără rețea sau cu câmpul căzut e tot chenarul; unul fără mască încă, se așteaptă', () => {
+  assert.equal(deAratat({ lipsa: true, masca: null }), 'chenar');
+  assert.equal(deAratat({ lipsa: false, motiv: 'fișier: x', masca: null }), 'chenar');
+  assert.equal(deAratat({ lipsa: false, masca: null }), 'asteapta');
+  assert.equal(deAratat({ lipsa: false, masca: new Uint8Array(1) }), 'masca');
 });
