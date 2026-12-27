@@ -24777,3 +24777,17 @@ rotunjire […] 7. Costul […]”.
 **Completed:** 26.12. Cele șapte puncte (ADR 0382, „Recenzia lui 22.B↑-2 și 22.B↑-3”), cu probele întâi (roșii pe `79381f64f`:
 cercul închis 540 / 1 080 refuzate, inelul cu zgomot 60 / 360 cu pliu). Otrăvurile noi B72–B81, 10 / 10; M4 și M6, practic
 echivalente.
+
+## 2026-12-27 — Felia 22.B↑-4: capetele căii pe relief (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.B↑-4: recenzia lui 22.B↑-3 (bd14af61d) cere o felie mică înaintea unirii lui -2 și -3.
+[…] B, obligatoriu: o cale închisă cu ultimul vârf dublat până la zgomot iese pe jumătate goală, fără refuz. […] A, recomandat în
+aceeași felie: o cale aproape închisă e refuzată la întâmplare, după unde cade cusătura față de centrele celulelor. […]
+Mărunțișuri: 1. O probă la prag […] 2. Proba 8 (pe vector) are doar căi închise exact […] 3. O10 […] și O9 […] au scăpat […]
+4. Inelele concentrice cu tăieturile la ≥ 60° […]”.
+
+**Started:** 27.12, 00:30 UTC.
+
+**Completed:** 27.12. B și A (ADR 0382, „Recenzia lui 22.B↑-3 și 22.B↑-4”): tura până la jumătate de celulă, cu vârfurile de lângă
+început scoase, capetele fâșiei judecate pe geometrie, garda punctelor nefinite; ghidurile închise, jos din sensul desenat. Probele
+întâi, roșii pe `463ff13f2`. Otrăvurile noi B82–B92.
