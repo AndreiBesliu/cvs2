@@ -3805,6 +3805,10 @@
       "ro": "Treptele incrustației cu pereți drepți",
       "en": "The steps of the straight-walled inlay"
     },
+    "59352f3a2be113a4": {
+      "ro": "Mărunțișurile recenziei lui 28.1↑v-7…v-11",
+      "en": "The nits from the review of 28.1↑v-7…v-11"
+    },
     "593852a1906efc94": {
       "ro": "3D avansat; extrudare, sweep, spin, turn",
       "en": "Advanced 3D; extrude, sweep, spin, turn"
@@ -4820,6 +4824,10 @@
     "7483ef2c5370a04a": {
       "ro": "**Arcul în atelierul Easy 3Draw** (fără mașină; ADR 0284; a patra felie a construcțiilor; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.27.0). Tipul `arc`, în fila Cărămizi: o cărămidă 1 × n (3–16 știfturi), înaltă de 1–4 cărămizi, cu știfturi pe toată lungimea și cu o boltă dedesubt; picioarele (primul și ultimul știft) sunt cărămizi 1 × 1, goale pe dedesubt, deci stau pe știfturi. Bolta e un arc de cerc: urcă jumătate din deschidere, dar lasă deasupra cel puțin 1,6 mm (arcul 1 × 4: 8 mm; arcul 1 × 6 × 2: un semicerc de 16,1 mm); „joasă” urcă pe jumătate. Configuratorul: lungimea, înălțimea, bolta, șase mărimi uzuale („Repede”) și cotele bolții în cuvinte. Se printează în picioare; o boltă lată sau joasă cere suport. Balamaua și placa turnantă, care erau în aceeași felie, au trecut în 3.Ck: au jocuri de mișcare care se potrivesc pe piese tipărite. Probele: unitare 7, e2e 3; otrăvurile 58 / 58. Doar pachetul extensiei se schimbă (491,4 kB).",
       "en": "**The arch in the Easy 3Draw workshop** (no machine; ADR 0284; the fourth slice of the builds; in the line’s cloud session, on `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.27.0). Type `arc`, in the Bricks tab: a 1 × n brick (3–16 studs), 1–4 bricks tall, with studs along its whole length and an arch underneath; the legs (the first and the last stud) are 1 × 1 bricks, hollow underneath, so they sit on studs. The arch is a circular arc: it rises half the opening, but leaves at least 1.6 mm above it (the 1 × 4 arch: 8 mm; the 1 × 6 × 2 arch: a 16.1 mm semicircle); “low” rises half as much. The configurator: the length, the height, the arch shape, six common sizes (“Quick”) and the arch’s dimensions in words. It prints upright; a wide or low arch needs supports. The hinge and the turntable, which were in the same slice, moved to 3.Ck: they have moving clearances that are tuned on printed parts. Tests: 7 unit, 3 e2e; mutations 58 / 58. Only the extension package changes (491.4 kB)."
+    },
+    "74977e3daaa3a210": {
+      "ro": "**Rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12** (ADR 0250): o fereastră care își schimbă rădăcina, cu același titlu, moștenește gestul (clicul pe „Relief” nu mai oprește întoarcerea focusului); numărătoarea unei cereri întârziate se ia la citirea gestului; tasta ascultată pe fereastră; semnul lui Tab doar pentru un cadru; regula ordinii ferestrelor în JSX. Pornirea neschimbată. Otrăvurile 28.1v-13; mutate, 6.",
+      "en": "**The replaced root of the import window and the nits from the review of 28.1↑v-12** (ADR 0250): a window that replaces its root, with the same title, inherits the gesture (the click on “Relief” no longer stops focus from returning); the count of a delayed request is taken when the gesture is read; the key listened to on the window; the Tab flag only for a frame; the rule of window order in JSX. Startup unchanged. Poisons 28.1v-13; moved, 6."
     },
     "74a51029f7125771": {
       "ro": "Import 2D (fără DGK / PIC, scoase pe 07.10)",
@@ -10145,6 +10153,10 @@
       "ro": "Mișcările ținute compact: măsurătorile și ADR-ul",
       "en": "Moves kept compact: the measurements and the ADR"
     },
+    "fa93fb728a111060": {
+      "ro": "**Mărunțișurile recenziei lui 28.1↑v-7…v-11** (ADR 0250): gestul de dinainte al lui Ctrl+S nu trece peste alte gesturi sau peste o fereastră deschisă; o fereastră deschisă dinăuntrul alteia ia gestul care a deschis-o, fără să-l schimbe pe al celei de dedesubt; un clic cu `detail` 0 e tastatura; apăsarea ascultată înaintea uneltelor desenului; Tab, un semn șters la focusul următor; Escape ascultat din clipa în care fereastra se vede; manualul spune regula. Pornirea neschimbată. Otrăvurile 28.1v-12, 13 / 13, 28.1v-12b, H14–H16; mutate, 11 / 11.",
+      "en": "**Nits from the review of 28.1↑v-7…v-11** (ADR 0250): the earlier gesture of Ctrl+S does not pass over other gestures or over an open window; a window opened from inside another takes the gesture that opened it, without changing the one of the window below; a click with `detail` 0 is the keyboard; the press listened to before the drawing tools; Tab, a flag cleared at the next focus; Escape listened to from the moment the window shows; the manual states the rule. Startup unchanged. Poisons 28.1v-12, 13 / 13, 28.1v-12b, H14–H16; moved, 11 / 11."
+    },
     "fae22484fbb203f3": {
       "ro": "Personalul, fila Erori și Diagnoza minimă",
       "en": "Staff, the Errors tab and minimal Diagnostics"
@@ -10252,6 +10264,10 @@
     "fd24b6d3ddb56f60": {
       "ro": "Elipsa e un cerc sub o matrice neuniformă",
       "en": "The ellipse is a circle under a non-uniform matrix"
+    },
+    "fd26a7ee8bc377e4": {
+      "ro": "Rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12",
+      "en": "The replaced root of the import window and the nits from the review of 28.1↑v-12"
     },
     "fd39bd496b5712cb": {
       "ro": "Încrucișările împletite",

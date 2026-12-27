@@ -3825,6 +3825,10 @@ tu, iar interfața aplicației rămâne aceeași.
 ## Scurtăturile
 %% capitol: scurtaturi
 
+O fereastră deschisă din tastatură (o tastă, sau Enter pe un rând al paletei sau al unui meniu) întoarce, la închidere,
+focusul pe butonul de pe care ai deschis-o, ca Tab să continue de acolo. Deschisă cu mausul, lasă focusul pe pagină, deci
+tastele desenului (R, săgețile) merg imediat.
+
 | Tasta | Ce face |
 |---|---|
 | `Ctrl+Z` | Anulează |

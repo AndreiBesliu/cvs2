@@ -26,7 +26,7 @@ o('V05', F, "  window.addEventListener('blur', () => { inCadru(document.activeEl
 o('V06', F, "    if (!(a instanceof HTMLIFrameElement) || document.querySelector(DESCHISA) !== null) return;",
   "    if (document.querySelector(DESCHISA) !== null) return;", 'e2e',
   'W04 din 28.1↑v-9: orice pierdere a focusului ferestrei (și selectorul de fișiere) șterge alegerea lui „Importă”')
-o('V07', F, "    dinTastatura = cuTab;\n    ultim = cuTab ? a : null;", "    dinTastatura = false;\n    ultim = null;", 'e2e',
+o('V07', F, "    dinTastatura = t;\n    ultim = t ? a : null;", "    dinTastatura = false;\n    ultim = null;", 'e2e',
   'intrat cu Tab în extensie, fereastra de deasupra nu mai întoarce focusul în cadru')
 o('V10', EX, "              onModal(cerere !== null || intrebare);\n            }}",
   "              onModal(cerere !== null || intrebare);\n              setTimeout(() => { buton.current?.focus(); }, 0);\n            }}", 'e2e',

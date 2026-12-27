@@ -117,3 +117,31 @@ test('fereastra fonturilor, când modulul ei nu s-a putut aduce: Escape o închi
   // Doar fereastra se închide (ca fereastra fonturilor adusă): unealta Text rămâne, cu panoul ei.
   await expect(page.getByTestId('panou-text')).toBeVisible();
 });
+
+/**
+ * Felia 28.1↑v-12: o fereastră care se vede își ascultă deja Escape-ul. Ascultătorul pus după desen (un efect obișnuit)
+ * lăsa o clipă în care tasta, apăsată chiar după deschidere (sub încărcare), se pierdea. Un `MutationObserver` apasă Escape
+ * în clipa în care fereastra intră în pagină, înaintea efectelor obișnuite ale ei: fereastra trebuie să se închidă.
+ */
+for (const [nume, testid, deschide] of [
+  ['Setări', 'dialog-setari', async (page: Page) => { await (await deschideMeniulContului(page)).locator('[data-meniu-cont="setari"]').click(); }],
+  ['biblioteca extensiilor', 'fereastra-biblioteca', async (page: Page) => { await page.evaluate(() => { location.hash = '#biblioteca=trenulet'; }); }],
+] as const) {
+  test(`${nume}: Escape apăsat chiar în clipa deschiderii o închide (28.1↑v-12)`, async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+    await page.evaluate((id) => {
+      const w = window as unknown as { escapeTrimis?: boolean };
+      const o = new MutationObserver(() => {
+        if (w.escapeTrimis || document.querySelector(`[data-testid="${id}"]`) === null) return;
+        w.escapeTrimis = true;
+        o.disconnect();
+        (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      });
+      o.observe(document.body, { childList: true, subtree: true });
+    }, testid);
+    await deschide(page);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { escapeTrimis?: boolean }).escapeTrimis === true)).toBe(true);
+    await expect(page.getByTestId(testid)).toHaveCount(0);
+  });
+}
