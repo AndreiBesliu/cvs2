@@ -6,7 +6,9 @@
 # judecată de oracolul independent `test/oracles/decupare3d.ts`), „s” (silueta pe hârtie), „d” (ușa v48, cu oracolul
 # documentului), „r” (rolul), „e” (fișa exportului), „e2e” (proba din browser). Plus un martor. Se rulează cu
 # `scripts/otravuri.py`, după commit. Din 20.2↑a-2 (reparațiile recenziilor): freza profilată, garda offsetului, dilatarea și
-# conturul ținut, urechile afară din fante (`src/cam/urechiFante.ts`), freza păstrată de rol, urechile alese refuzate (D31–D48).
+# conturul ținut, urechile afară din fante (`src/cam/urechiFante.ts`, scos în 20.2↑a-3), freza păstrată de rol, urechile alese
+# refuzate (D31–D48). Din 20.2↑a-3: urechile decupării „unde ține”, judecate pe drumul frezei (`src/cam/urechiDecupare.ts`),
+# setul „u” (`decupare3d.urechi.test.ts`, judecat de oracol), plus rolul, lista Tăierii și fișa exportului (D49–D70).
 O = []
 
 
@@ -118,36 +120,69 @@ o('D37', C, '  if (gata) return gata;', '  if (false) return gata;', 'p',
   'conturul socotit din nou la fiecare cerere (lucrarea și proba urechilor): la 4000², de două ori ~8 s')
 o('D38', C, '${JSON.stringify(e.forma)}\\u0000${JSON.stringify(e.matrice)}\\u0000${e.idLume}', '${JSON.stringify(e.forma)}\\u0000${e.idLume}', 'p',
   'conturul ținut fără matrice: un element mutat primește conturul de la locul vechi')
-# 20.2↑a-2: urechile decupării afară din fante.
-o('D39', J, '        if (t.intrari || rez.some((r) => r.mutate > 0)) centreAlese = rez.map((r) => r.centre);', '        if (false) centreAlese = rez.map((r) => r.centre);', 'p',
-  'urechile din fanta U-ului rămân acolo: țin piesa de lemnul tăiat de celălalt perete (3 urechi care țin, din 4)')
-o('D40', 'src/cam/urechiFante.ts', 'afara: arieCuSemn(c) >= 0 ? 1 : -1', 'afara: arieCuSemn(c) >= 0 ? -1 : 1', 'ufp',
-  'lemnul urechii judecat spre piesă, nu spre deșeu')
-o('D41', 'src/cam/urechiFante.ts', 'd = R + LEMN_FANTA;', 'd = R;', 'uf',
-  'fără 1 mm de lemn între tăieturi: o fantă de 6,9 mm între axe trece drept bună')
-o('D42', 'src/cam/urechiFante.ts', 'return lemn.length > 0 && lemn.every(', 'return lemn.length > 0 && lemn.some(', 'uf',
-  'o punte cu lemn rămas pe o parte (lângă un colț concav) socotită în fantă: urechi mutate fără folos')
-o('D43', 'src/cam/urechiFante.ts', '    if (!urecheInFanta(c, c0, h, R)) continue;', '    continue;', 'ufp',
-  'nicio ureche mutată din fantă')
 # 20.2↑a-2: rolul dat din nou păstrează freza decupării.
-o('D45', R, '  const scula: Scula = veche ? {', '  const scula: Scula = false ? {', 'r',
+o('D45', R, '  const scula: Scula = veche && buna ? {', '  const scula: Scula = false ? {', 'r',
   'rolul dat din nou pune freza degroșării peste freza aleasă de om pe decupare')
 o('D46', R, 'numar: numarPrintre(luate, veche.scula) }', 'numar: veche.scula.numar }', 'r',
   'freza păstrată își ține numărul și când e al bilei finisării: două freze diferite pe același T')
 # 20.2↑a-2: urechile alese pe desen refuzate pe decupare.
 o('D47', J, "  if (t.urechi?.mod === 'alese') {", '  if (false) {', 'p',
   'urechile alese fără locuri pe decupare: nicio ureche, piesa cade la ultima trecere')
-o('D48', U, '{!o.decupare3d && <Card data-camp="urechi-alese"', '{<Card data-camp="urechi-alese"', 'e2e',
-  'cartonașul „Alese pe desen” pe rândul decupării, deși silueta nu e un contur desenat')
-
 # Fișa exportului.
 o('D27', G, "    if (f.decupare3d === true) return [...comune, 'rampa', 'intrari', 'urechi'];\n", '', 'e',
   'fișa decupării arată degajările, pe care lucrarea le refuză')
 o('D28', U, '  const dec3d = o.decupare3d === true;', '  const dec3d = false;', 'e2e',
   'fișa decupării arată cele patru laturi ale profilului, nu cartonașul „Decupare 3D”, fără nota ei')
-o('D29', X, "o.noduri.every((n) => ((f) => f?.tip === 'relief' || f?.tip === 'model')(dupaIdLume.get(`${inst}/${n}`)?.forma)) ? { decupare3d: true as const } : {}",
-  "o.noduri.every((n) => ((f) => f?.tip === 'relief')(dupaIdLume.get(`${inst}/${n}`)?.forma)) ? { decupare3d: true as const } : {}", 'e2e',
-  'fereastra nu recunoaște decuparea unui model: fișa ca a unui profil obișnuit')
+o('D29', X, '      ...(eDecupare3d(o, noduri3d(piesa.radacina)) ? { decupare3d: true as const } : {}),',
+  '      ...(false ? { decupare3d: true as const } : {}),', 'e2e',
+  'fereastra nu recunoaște decuparea: fișa ca a unui profil obișnuit, „Din frezele mele” oferă rotunjirea')
+
+# 20.2↑a-3: urechile decupării „unde ține”, cu puntea judecată pe drumul frezei.
+D = 'src/cam/urechiDecupare.ts'
+K = 'src/jobs/calculCam.ts'
+A = 'src/model/alegereFreza.ts'
+o('D49', J, "const lemnAici = t.urechi !== null && (mod === 'lemn' || faraContur(t.forma));", "const lemnAici = t.urechi !== null && mod === 'lemn';", 'u',
+  'decuparea cu urechile la distanțe egale: în fantă, unite peste gura ei, pe insula cavității')
+o('D50', J, '      const rez = bucle.map((c) => (faraContur(t.forma)\n', '      const rez = bucle.map((c) => (false\n', 'u',
+  'decuparea „unde ține” fără judecata punții: urechi unite peste gura fantei, punți mâncate')
+o('D51', J, "  if (t.urechi?.mod === 'lungi' || t.urechi?.mod === 'scurte' || t.urechi?.mod === 'mijloc') {", '  if (false) {', 'u',
+  'urechile pe laturile unei siluete în trepte, fără judecata „unde ține”')
+o('D52', K, '    return trei.size > 0 && p.operatii.some((o) => o.urechi && eDecupare3d(o, trei));', '    return false;', 'u',
+  'programul foii într-o singură trecere: decuparea cu urechi refuzată („se socotesc pe fundul foii”)')
+o('D53', D, '  const b = bucla(c, m, R), ariaMin = (2 * R * W - Math.PI * R * R) / 2;', '  const b = bucla(c, m, R), ariaMin = 0;', 'u',
+  'fără aria minimă a punții: o ureche cu puntea mâncată de alt perete trece')
+o('D54', D, '    if (st && dr && r.n * G * G >= ariaMin) return true;', '    if (r.n * G * G >= ariaMin) return true;', 'u',
+  'puntea care nu atinge ambii pereți (piesa și placa) socotită bună')
+o('D55', D, '    if (inunda(lemn, nx, ny, k0, vazut, coada, (k) => aAlta[k] === 1).oprit) return false;', '    if (false) return false;', 'u',
+  'două urechi cu lemnul unit peste gura unei fante sau într-un colț concav: una numărată, cerute două')
+o('D56', D, '    const l = Math.max(0, Math.min(h, 0.45 * (gol - W)));', '    const l = 0;', 'u',
+  'zonele urechilor fără flancuri: lemnul nestrăpuns de sub flancuri, care unește urechile, nu se vede')
+o('D57', D, '  const ales = plan.length >= peBune.length ? plan : peBune;', '  const ales = peBune;', 'u',
+  'fără ocolișul în plan: unde o ureche cade, una mai puțin, deși încăpea alt loc')
+o('D58', D, ' && judecaPeRand(b, egale, W, ariaMin).length === n) {', ') {', 'u',
+  'locurile la distanțe egale primite fără judecata punții: urechi unite peste gura fantei')
+o('D59', D, '      if (golBucla(m, i, best) < gol) { dMin[i] = -1; continue; }', '', 'u',
+  'ocolișul în plan fără golul pe buclă: urechi prea apropiate, refuzate de lucrare la locuri alese')
+o('D60', D, '            for (const [ta, tb] of afaraZ.get(i) ?? TOT) if (dist2(b, i, ta, tb, px, py) <= R2) { strapuns = true; break; }',
+  '            for (const [ta, tb] of afaraZ.get(i) ?? TOT) if (dist2(b, i, ta, tb, px, py) <= R2 / 4) { strapuns = true; break; }', 'u',
+  'străpuns doar sub jumătatea frezei: lemn nestrăpuns închipuit, unire falsă (mai puține urechi) sau punte mai mare')
+o('D61', D, '      if (!inE || subVarf) continue;', '      if (!inE) continue;', 'u',
+  'puntea numărată și sub flancuri (mai subțire decât urechea): aria și pereții, socotiți prea mari')
+o('D62', D, '    if (egale.every((s) => centre[Math.round(s / pas) % m] === 1) && judecaPeRand', '    if (judecaPeRand', 'u',
+  'locurile la distanțe egale fără lemnul legat: o ureche pe insula unei cavități (C-inelul)')
+o('D63', D, '      x[i] = u.arc.centru.x + u.arc.raza * Math.cos(w);', '      x[i] = u.arc.centru.x + u.arc.raza * Math.sin(w);', 'u',
+  'axa buclei pe arcele ei, greșită: puntea judecată pe alt drum decât al frezei')
+o('D64', R, "  const buna = veche !== undefined && motivFormaPeOperatie('profil', 'exterior', veche.scula.forma, { ...veche, decupare3d: true }, veche.scula.diametru) === null;",
+  '  const buna = veche !== undefined;', 'r',
+  'rolul dat din nou păstrează pe decupare o freză în V sau profilată (lucrarea o refuză)')
+o('D65', R, "(u.mod === undefined || u.mod === 'egale' || u.mod === 'lemn' ? u :", '(true ? u :', 'r',
+  'rolul dat din nou păstrează urechile pe laturi sau alese (lucrarea le refuză pe decupare)')
+o('D66', A, '    return p.operatii.map((o) => ({ ...o, decupare3d: eDecupare3d(o, trei) }));', '    return p.operatii.map((o) => ({ ...o, decupare3d: false }));', 'e',
+  'lista „Freza” din Tăierea oferă rotunjirea pe decupare')
+o('D67', U, '          {!o.decupare3d && (<>', '          {(<>', 'e2e',
+  'cartonașele locurilor urechilor pe rândul decupării (pe laturi, alese), refuzate de lucrare')
+o('D68', U, "          {o.decupare3d && <span className=\"nota\" data-nota=\"urechi-decupare3d\">", "          {false && <span className=\"nota\" data-nota=\"urechi-decupare3d\">", 'e2e',
+  'rândul decupării nu spune că urechile se pun singure unde țin')
 
 SETURI = {
     'p': ['test/unit/decupare3d.program.test.ts'],
@@ -159,8 +194,7 @@ SETURI = {
     'pe': ['test/unit/decupare3d.program.test.ts', 'test/unit/export.decupare3d.test.ts'],
     'pl': ['test/unit/decupare3d.plin.test.ts'],
     'ppl': ['test/unit/decupare3d.program.test.ts', 'test/unit/decupare3d.plin.test.ts'],
-    'uf': ['test/unit/urechiFante.test.ts'],
-    'ufp': ['test/unit/urechiFante.test.ts', 'test/unit/decupare3d.program.test.ts'],
+    'u': ['test/unit/decupare3d.urechi.test.ts'],
 }
 
 E2E = ['test/e2e/decupare3d.spec.ts']
