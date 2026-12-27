@@ -711,7 +711,7 @@ export const enExport = {
   'export.ordine.nota.a-mea.toate': 'Cut from top to bottom, on each sheet, with the pieces placed on several sheets in their place. A piece has one order, on all its sheets, so put the shared pieces in the same order on each. The rows start from the order at opening: a bit changed here does not regroup them. The order is written to the project on Export.',
   'export.ordine.risc.exterior.multe': 'The outside in row {a} is cut before rows {b}, on the same piece or inside it: the piece may come loose before it is done.',
   'export.ordine.risc.despartire.multe': 'The sheet separation in row {a} is cut before rows {b}: part of the sheet may come loose before it is done.',
-  'export.ordine.risc.conflict': 'The shared pieces are in another order on another sheet, and the order belongs to the piece, one on all sheets: here they cannot be cut in the order shown. Put them in the same order on all sheets.',
+  'export.ordine.risc.conflict': 'The shared pieces are in another order on another sheet, and the order belongs to the piece, one on all sheets: here they cannot be cut in the order shown, but in the order of rows {reala}. Put them in the same order on all sheets.',
   'export.ordine.inapoi': 'Back to the automatic order',
   'export.ordine.loc': '#',
   'export.ordine.loc.titlu': 'The place in the cutting order',

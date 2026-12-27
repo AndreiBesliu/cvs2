@@ -42,8 +42,9 @@ o('U10', CA, "if (activa) laMasina = prim.r.fisiere.map((x, i) => ({ ...x, nume:
   "if (activa) laMasina = (activ?.r ?? prim.r).fisiere.map((x, i) => ({ ...x, nume: fisiere[i] ?? x.nume }));", 'unit',
   'foaia activă identică cu una de dinainte: Mașina primește alți octeți decât cei din arhivă')
 o('U11', ER, "    if (vazute.has(f.grosime)) continue;", "    continue;", 'unit', 'urechile unei piese comune, judecate doar pe foaia ei de început')
-o('U12', ER, "    for (const g of urechiGresite(p, f.grosime, alese)) if (g.fel !== 'scurte' || !rez.some((x) => x.g.fel === 'scurte')) rez.push({ foaie: f.foaie, g });",
-  "    for (const g of urechiGresite(p, f.grosime, alese)) rez.push({ foaie: f.foaie, g });", 'unit', 'urechile prea scurte, spuse o dată pe fiecare foaie')
+# 28.9↑g-6 (27.12): U12, E07 și E13 mutate pe codul de azi (urechile prea scurte, o dată, fără foaie; rândurile puse în pericol, sortate;
+# intrarea în „Toate foile” cu `proprie`).
+o('U12', ER, "      else scurte ??= g;", "      else rez.push({ foaie: f.foaie, g });", 'unit', 'urechile prea scurte, spuse o dată pe fiecare foaie')
 o('U13', AE, "  const m = judecate.get(doc) ?? new Map<number, boolean>(), c = 2 * k + Number(taiere);", "  const m = judecate.get(doc) ?? new Map<number, boolean>(), c = k;", 'unit',
   'judecata foii „cu forme” și cea „cu tăieturi” ținute pe aceeași cheie')
 o('U14', AE, "(t ? t.foi.some((_, k) => areFoaia(t, k, taiere)) : areFoaia(ctx.document(), 0, taiere))", "areFoaia(ctx.document(), 0, taiere)", 'unit',
@@ -62,7 +63,7 @@ o('E05', DE, "iesireToate(o == null ? null : activaDin(o, d), automataFoii);", "
 o('E06', DE, "        if (acum === null ? intrare !== null : acum.join('\\n') !== (intrare ?? automataFoii).join('\\n')) setOrdineFoaie(acum);",
   "        if (ordineToate !== intrareInToate.current) setOrdineFoaie(acum);", 'e2e',
   'o mutare pe altă foaie trece foaia activă de pe Automată pe „A mea”')
-o('E07', DE, "      { a: r.a, b: locuri([r.b, ...(r.alte ?? [])]) }));", "      { a: r.a, b: locuri([r.b]) }));", 'e2e',
+o('E07', DE, "      { a: r.a, b: locuri([r.b, ...(r.alte ?? [])].sort((x, y) => x - y)) }));", "      { a: r.a, b: locuri([r.b]) }));", 'e2e',
   'riscul nu numește celelalte rânduri puse în pericol')
 o('E08', FV, "data-vectori=\"exporta\" disabled={goala}", "data-vectori=\"exporta\" disabled={false}", 'e2e',
   'pe o foaie activă goală, vectorii se scriu (un fișier gol, cu chenarul foii)')
@@ -73,8 +74,8 @@ o('E11', EC, "foi, operatii: operatii.map((o) => ((a) => (a ? { ...o, alteFoi: a
   "foi, operatii, finisari,", 'e2e', 'rândurile pieselor comune fără celelalte foi (urechile, nejudecate acolo)')
 o('E12', EC, "      activaGoala={!areFoaia(doc, 0, true)}", "      activaGoala={false}", 'e2e',
   'fereastra nu știe că foaia activă e goală: nu pornește pe „Toate foile”')
-o('E13', DE, "      ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));",
-  "      ordineFoaie, automataFoii, foaieDeIn(date));", 'e2e',
+o('E13', DE, "ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));",
+  "ordineFoaie, automataFoii, foaieDeIn(date));", 'e2e',
   'la intrare, piesa comună a foii active se mută pe foaia ei de început, nu pe foaia activă')
 
 SETURI = {'unit': ['test/unit/ordineExport.comune.test.ts', 'test/unit/ordineExport.test.ts', 'test/unit/ordineExport.foi.test.ts',
