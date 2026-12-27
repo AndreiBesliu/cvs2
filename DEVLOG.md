@@ -25043,3 +25043,16 @@ Mărunțișuri: 1. O probă la prag […] 2. Proba 8 (pe vector) are doar căi �
 **Completed:** 27.12. B și A (ADR 0382, „Recenzia lui 22.B↑-3 și 22.B↑-4”): tura până la jumătate de celulă, cu vârfurile de lângă
 început scoase, capetele fâșiei judecate pe geometrie, garda punctelor nefinite; ghidurile închise, jos din sensul desenat. Probele
 întâi, roșii pe `463ff13f2`. Otrăvurile noi B82–B92.
+
+## 2026-12-27 — Felia 22.B↑-5: tura fără regresie și punctele nefinite (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 22.B↑-4 (2dc16c114) spune „nu încă”. Vârful dublat (B) e reparat… Dar
+ștergerea vârfurilor de lângă început aduce o regresie nouă față de `main` și de -3. Fă **22.B↑-5** pe `wip/22.B-imbinari`, peste
+a859f6078 (adu întâi `main` `ab6f61d08`). […] 1. […] banda lată pe o tură, refuzată ca pliu […] 2. golurile din import, la celulele
+fine […] Spune-mi ce alegi și de ce. 3. NaN la capăt, aruncat pe tăcute […] Mărunțișuri: […]”.
+
+**Started:** 27.12, 07:10 UTC.
+
+**Completed:** 27.12. ADR 0382, „Recenzia lui 22.B↑-4 și 22.B↑-5”: la tură pleacă doar vârfurile lipite de început; pragul, jumătate
+de celulă cu podeaua `REZOLUTIE`; refuzul capetelor trimite la „Închide”; orice punct nefinit, refuzul pe loc; inelele opuse, pliul.
+Probele întâi, roșii pe `a859f6078`. Otrăvurile noi B93–B105.

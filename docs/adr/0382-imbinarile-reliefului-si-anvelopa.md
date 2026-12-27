@@ -92,19 +92,23 @@ pe unul rotit, axele lui.
   înăuntrul unuia dintre ele (vectorul care se încrucișează cu el însuși, două arce de peste o tură); pe muchia comună a două
   patrulatere nevecine (cusătura unei ture întregi, vârful comun al unui evantai), se primește. **Capetele fâșiei** se judecă pe
   geometrie (22.B↑-4): primul și ultimul patrulater nu au voie să se suprapună cu arie (testul axelor despărțitoare pe laturile
-  amândurora, peste 10⁻⁷ mm), afară de o tură întreagă; altfel refuzul suprapunerii, al cărui motiv spune și „capetele prea
-  aproape”. Așa, o cale aproape închisă e primită ori refuzată după geometrie, nu după cum cad centrele celulelor.
-- **O tură întreagă** (22.B↑-3, pragul din 22.B↑-4): un ghid deschis al cărui capăt stă la cel mult **jumătate de celulă** a
-  reliefului de început (ori toleranța ghidului, 0,001 mm, dacă e mai mare), iar calea se depărtează de început mai mult de o
-  celulă (un inel deschis cu foarfeca, un arc cu capetele din cos / sin la a₀ și a₀ + 2π, un cerc importat din SVG / PDF cu golul
-  lăsat de importul care închide doar până la 0,01 mm), e închis: vârfurile de la capăt și cele de după început aflate la cel
-  mult pragul de început pleacă (deci și un vârf final dublat până la zgomot), capătul e chiar începutul, iar sensul rămâne cel
-  desenat („capătul cu x mai mic” ar ieși din zgomotul de rotunjire, iar două ghiduri cu sensuri diferite ar da pliul). Două
+  amândurora, peste 10⁻⁷ mm), afară de o tură întreagă; altfel refuzul: cu capetele căii aproape (mijloacele laturilor de capăt
+  la cel mult jumătate din cea mai lungă dintre ele), motivul capetelor, care trimite la „Închide” din Verifică vectorii (22.B↑-5);
+  altfel, al suprapunerii. Așa, o cale aproape închisă e primită ori refuzată după geometrie, nu după cum cad centrele celulelor.
+- **O tură întreagă** (22.B↑-3, pragul din 22.B↑-4, lipirea din 22.B↑-5): un ghid deschis al cărui capăt stă la cel mult
+  **jumătate de celulă** a reliefului de început (dar nu sub golul pe care îl închide importul, `REZOLUTIE`, 0,01 mm), iar calea
+  se depărtează de început mai mult de o celulă (un inel deschis cu foarfeca, un arc cu capetele din cos / sin la a₀ și a₀ + 2π, un
+  cerc importat din SVG / PDF cu golul lăsat de importul care închide doar până la 0,01 mm), e închis: capătul devine chiar
+  începutul, iar vârfurile **lipite** de început (la cel mult toleranța ghidului, 0,001 mm), dinaintea capătului și de după
+  început, pleacă (deci și un vârf final dublat până la zgomot); un vârf mai departe, chiar sub prag, e geometrie și rămâne (pe un
+  cerc aplatizat, laturile de lângă tăietură au ~0,25 mm). Sensul rămâne cel („capătul cu x mai mic” ar ieși din zgomotul de rotunjire, iar două ghiduri cu sensuri diferite ar da pliul). Două
   inele desenate în același sens dau fâșia de pe toată tura, cu cusătura pe latura comună a primului și ultimului patrulater;
   **jos e inelul din dreapta sensului desenat** (ca pe vector: exteriorul la sensul trigonometric, interiorul la cel orar), nu cel
   cu media lui y mai mică, egală la inelele concentrice. Desenate în sensuri opuse, pliul; tăiate în locuri prea depărtate (harta
   pe lungime leagă tăietură de tăietură, deci segmentele J(u) S(u) se strâmbă și se încrucișează, pe la 60° și peste), refuzul
-  spune tăieturile, nu „ghidurile se încrucișează”.
+  spune tăieturile, nu „ghidurile se încrucișează” (doar în același sens; în sensuri opuse, pliul).
+- **Un punct nefinit** (NaN, infinit) al unei căi, al unui bulge ori al punctului de control al unei cubice dă refuzul pe loc,
+  înaintea aplatizării, cu motivul lui (22.B↑-5).
 - Doar + − × ÷ √: aceeași hartă în Node și în browser (harta vectorilor din `src/model/anvelopa.ts` folosește `Math.hypot` și
   `Math.cos`, deci nu se refolosește ca atare; se refolosește regula ei).
 
@@ -281,7 +285,8 @@ Recenzia lui 22.B↑-3 a cerut o felie mică înaintea unirii, făcută în 22.B
      cădea celulele.
 
   Alternativa recenziei, doar refuzul cu un motiv al lui („capetele căii aproape se ating”), ar fi adus în `main` un refuz pe
-  golurile mici care azi trec (un cerc importat cu golul de 0,05 mm); lipirea până la o fracțiune de celulă singură ar fi lăsat,
+  golurile mici care azi trec (un cerc importat cu golul de 0,05 mm, care face tura de la celula de 0,1 mm în sus; la celule mai
+  fine, vezi 22.B↑-5); lipirea până la o fracțiune de celulă singură ar fi lăsat,
   peste prag, o pană care prinde ori nu un centru (la banda de 30, golul de 0,7 mm: o pană de câteva sutimi). Motivul refuzului
   e cel al suprapunerii, cu „capetele prea aproape” adăugat: motivele nucleului rămân în română, ca celelalte (fraza din jur e
   tradusă), deci n-am pus unul nou doar pentru capete. Proba: golurile de 0,002 și 0,1 mm la benzile de 2, 10 și 20, la 360 de
@@ -304,6 +309,43 @@ Recenzia lui 22.B↑-3 a cerut o felie mică înaintea unirii, făcută în 22.B
   nefinite din `intinde`.
 - **Probele vârfului nefinit** s-au scris odată cu garda (nu înainte); fără garda din `intinde`, anvelopa cu un vârf NaN ieșea
   primită, cu 0 celule pline.
+
+## Recenzia lui 22.B↑-4 și 22.B↑-5 (27.12)
+
+Recenzia lui 22.B↑-4 a spus „nu încă”: vârful dublat (B) era reparat (1 728 de cazuri), dar lipirea aducea o regresie. Făcut în
+22.B↑-5, cu probele întâi (roșii pe `a859f6078`):
+- **Banda lată pe o tură, refuzată ca pliu, chiar cu golul 0** (regresie față de `main` și de -3): ștergerea vârfurilor până la
+  jumătate de celulă de început lovea geometria adevărată; pe un cerc R 20 aplatizat la ~0,245 mm, cele două laturi de lângă
+  tăietură deveneau o coardă de 0,49 mm (c 0,5), cu cotitura dublă, iar patrulaterul de lângă ea se răsucea de la jumătatea de
+  bandă de ~16 mm (R 20, banda 32–38; R 5, banda 7–8; R 40, c 1–2, banda 50–60). Acum pleacă doar vârfurile lipite de început, la
+  cel mult toleranța ghidului, iar un capăt până la prag se mută în început (varianta recenziei, ca în -3 pentru capăt). Proba:
+  benzile late pe cercuri de raze și celule diferite, cu banda plină (aria inelului, la 2 %). Aserțiunea `q2` din -4 (un vârf
+  coliniar la 0,1 mm după început, cerut să plece) nu cerea ceva necesar: vârful e geometrie (o latură de 0,1 mm are direcția ei),
+  deci rămâne; pleacă doar cei lipiți (`q3`, doi la 0,0003 și 0,0006 mm).
+- **Golurile din import, la celulele fine:** pragul turii e jumătate de celulă, cu podeaua golului pe care îl închide importul
+  (`REZOLUTIE`, 0,01 mm, `src/io/caleImport.ts`); alta, mai mare, n-are importul: „Leagă capetele la import” leagă tot până la
+  0,01, iar „Închide” din Verifică vectorii e un gest al omului (implicit până la 1 mm), nu o toleranță a importului. Deci un cerc
+  importat cu golul g face tura de la celula 2 · g în sus (golul de 0,05 mm, de la celula de 0,1 mm); la celule mai fine, dacă
+  banda e destul de lată ca să i se suprapună capetele (proba: R 5, golul de 0,05 mm, banda de 4 mm, celula de 0,05, la 24 de
+  unghiuri), se refuză, la toate unghiurile, cu motivul capetelor, care spune ce e de făcut (calea închisă cu „Închide”). Pe `main`
+  capetele benzii se suprapuneau într-o pană, iar primul patrulater o lua. Refuzul e o schimbare voită, după geometrie, nu după
+  celule.
+- **Un vârf NaN la capăt** se arunca pe tăcute (`NaN > prag` e fals), iar calea ieșea închisă și primită (pătratul cu (NaN, 40) la
+  capăt, cu 3 200 de celule). Acum orice punct nefinit (vârf, bulge, control al cubicei) dă refuzul pe loc, înaintea aplatizării:
+  un bulge nefinit nu mai devine linie dreaptă, iar o cubică cu un control NaN nu mai coboară la adâncimea 24 (13,9 s, 3,3 GB).
+- **Inelele în sensuri opuse:** pliul, nu motivul tăieturilor (acela doar pentru ariile de același semn).
+- **Fraza „la toate unghiurile ori la niciunul”** ține departe de praguri: golul chiar cât pragul turii (c 0,1 cu golul 0,05: 1 /
+  8 primite) ori capetele benzii care chiar se ating (c 0,5, golul 0,25 și banda 30: 6 / 8) le alege zgomotul de rotunjire.
+- **Otrăvurile scăpate ale recenziei:** R3 (axele doar din primul patrulater), R14 (laturile sub 0,001 mm sărite) și R1 / R2, prin
+  probele directe ale testului axelor (exportat: `seSuprapun`); R4 (de la patru patrulatere), prin o cale de trei laturi a cărei
+  ultimă latură trece cu 0,2 mm peste prima, între rândurile de centre (doar geometria o vede); R5 (tura doar după J), prin un inel
+  închis și unul deschis care trece de tăietură cu 0,3 mm, cu pana între coloanele de centre; R11, prin doi vârfuri lipite după
+  început; R13 (pragul o celulă la anvelopă), prin un inel pătrat deschis cu golul de 0,3 și 0,4 (pana goală dintre capete, cu un
+  centru în ea, față de 0,24, care face tura). R6 (un vârf mai departe de prag, nu de 2 · prag): practic echivalent (o cale aflată
+  toată la cel mult o celulă de început se pliază cu orice bandă). Tăierea de după început e una singură (`splice`), nu o buclă.
+- **Otrăvurile** noi (B93–B105): ștergerea până la prag (ca în -4), punctele nefinite fără motivul lor (pe vector, la anvelopă,
+  controlul cubicei, bulge-ul), pragul fără podeaua importului, capetele fără motivul lor, R3, R14, R4, R5, R13, R11. B72, B82,
+  B83, B86, B87, B92, mutate pe codul nou.
 
 ## Se redeschide dacă
 

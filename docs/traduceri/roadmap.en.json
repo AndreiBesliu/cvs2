@@ -4049,6 +4049,10 @@
       "ro": "Catalogul de freze și biblioteca ca listă",
       "en": "The bit catalogue and the library as a list"
     },
+    "5eba5c584db67480": {
+      "ro": "**Tura fără regresie și punctele nefinite** (ADR 0382, „Recenzia lui 22.B↑-4 și 22.B↑-5”): la tură pleacă doar vârfurile lipite de început (la cel mult 0,001 mm), nu cele până la jumătate de celulă, deci banda lată pe un cerc nu se mai pliază (regresia lui -4 față de `main`); pragul turii, jumătate de celulă cu podeaua golului închis de import (0,01 mm): un cerc importat cu golul g face tura de la celula 2 · g; la celule mai fine, cu capetele benzii suprapuse, refuzul capetelor, care trimite la „Închide” din Verifică vectorii; orice punct nefinit (vârf, bulge, control al cubicei) dă refuzul pe loc; inelele în sensuri opuse, pliul. Probele întâi, roșii pe `a859f6078` (benzile late pe cercuri R 5, 20, 40; celulele fine; NaN la capăt și pe al doilea; vârful lângă început; inelele opuse). Otrăvurile B93–B105 (și R3, R4, R5, R11, R13, R14 ale recenziei); R6, practic echivalentă. Documentul rămâne v47.",
+      "en": "**The full turn without the regression, and non-finite points** (ADR 0382, “The review of 22.B↑-4 and 22.B↑-5”): at a full turn only the vertices stuck to the start (within 0.001 mm) are removed, not those up to half a cell, so a wide band on a circle no longer folds (the regression of -4 against `main`); the turn threshold is half a cell, floored at the gap the import closes (0.01 mm): an imported circle with gap g makes a full turn from cell 2 · g up; at finer cells, with the band ends overlapping, the ends refusal, which points to “Close” in Check vectors; any non-finite point (vertex, bulge, cubic control) gives an immediate refusal; rings in opposite directions, the fold. Probes first, red on `a859f6078` (wide bands on circles R 5, 20, 40; fine cells; NaN at the end and at the second vertex; the vertex near the start; opposite rings). Poisons B93–B105 (and the review’s R3, R4, R5, R11, R13, R14); R6, practically equivalent. The document stays v47."
+    },
     "5eeb3f9c2208b108": {
       "ro": "Gravarea pe linie cu freza în V și gravarea inteligentă",
       "en": "Engraving on the line with a V bit, and smart engraving"
@@ -8704,6 +8708,10 @@
     "d78e2db8358494b0": {
       "ro": "Degajările aceleiași bucle",
       "en": "Same-loop corner relief"
+    },
+    "d7a3996b594b9fc5": {
+      "ro": "Tura fără regresie și punctele nefinite",
+      "en": "The full turn without the regression, and non-finite points"
     },
     "d7ad61611c9baa40": {
       "ro": "Pinioanele de 14 dinți la macaraua pe șenile",

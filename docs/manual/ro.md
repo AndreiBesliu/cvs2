@@ -1388,7 +1388,8 @@ lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus
 a reliefului (un cerc deschis cu foarfeca, un cerc importat cu un gol mic), e o tură întreagă: banda merge pe toată tura,
 oriunde ar fi tăietura, în sensul în care a fost desenată calea. La anvelopă, două ghiduri închise, desenate în același sens,
 dau fâșia pe toată tura, cu partea de jos a stratului pe ghidul din dreapta sensului desenat; tăiate în locuri prea depărtate,
-se refuză. O cale care aproape se închide, cu capetele benzii suprapuse, se refuză și ea. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+se refuză. O cale care aproape se închide, cu golul peste jumătate de celulă și capetele benzii suprapuse, se refuză și ea:
+închide-o din **Verifică vectorii** („Închide”), apoi încearcă din nou. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
 Ghidurile care se încrucișează, o curbă mai strânsă decât jumătatea benzii sau o fâșie care trece de două ori peste același loc
 (un vector care se încrucișează cu el însuși, ghiduri de peste o tură) se refuză, cu motivul.
 

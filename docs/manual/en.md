@@ -1426,8 +1426,8 @@ left end); **Keep the proportions** widens the band with the length too. A path 
 half a relief cell (a circle opened with the scissors, an imported circle with a small gap), is a full turn: the band goes all
 the way round, wherever the cut is, in the direction the path was drawn. In the envelope, two closed guides drawn in the same
 direction give the strip all the way round, with the bottom of the layer on the guide to the right of the drawing direction;
-cut at places too far apart, they are refused. A path that almost closes, with the ends of the band overlapping, is refused
-too. All of it happens on the relief’s own axes; outside the
+cut at places too far apart, they are refused. A path that almost closes, with a gap of more than half a cell and the ends of
+the band overlapping, is refused too: close it with **Check vectors** (“Close”), then try again. All of it happens on the relief’s own axes; outside the
 strip, the layer is left empty. Guides that cross, a curve tighter than half the band, or a strip that passes twice over the same place (a vector that
 crosses itself, guides of more than a full turn) are refused, with the reason.
 
