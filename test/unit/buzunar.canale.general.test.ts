@@ -222,6 +222,17 @@ test('discul e scos doar de tăierile care trec la cel mult raza frezei de fieca
   assert.equal(discTaiat(p, 0, taieriFrezelor([{ miscari: linie(-2), raza: 3 }]), [{ x: 1.004, y: 0 }]), false);
 });
 
+test('discul se judecă și între axe: crucea a două tăieri (|x| ≤ 0,6 sau |y| ≤ 0,6) lasă marginea de la 45° a discului de rază 1', () => {
+  // Fiecare punct al discului pe axe (pe margine, la jumătatea razei, centrul) e scos; (0,707, 0,707), nu: discul nu e scos. Pe
+  // 3.Bt-11, otrava X03 (discul judecat doar pe axe) scăpa de pe canale, după punctele cele mai apropiate de pereți din 3.Bt-12.
+  const rapida = (X: number, Y: number): Miscare => ({ tip: 'rapida', la: { X, Y, Z: 5 } });
+  const taie = (la: { X?: number; Y?: number; Z?: number }): Miscare => ({ tip: 'taiere', la, avans: 1000 });
+  const linie = (x0: number, y0: number, x1: number, y1: number): Miscare[] => [rapida(x0, y0), taie({ Z: -3 }), taie({ X: x1, Y: y1 }), rapida(x1, y1)];
+  const cruce = taieriFrezelor([{ miscari: [...linie(-1.2, 0, 1.2, 0), ...linie(0, -1.2, 0, 1.2)], raza: 0.6 }]);
+  assert.equal(discTaiat({ x: 0, y: 0 }, 1, cruce), false);
+  assert.equal(discTaiat({ x: 0, y: 0 }, 0.8, cruce), true);
+});
+
 test('inelul în jurul unei insule cu golul de 6,000 mm pe două părți: fiecare canal netăiat are avertismentul lui', async () => {
   // Dreptunghiul 60 × 40, insula [10; 50] × [6; 34]: canalele y ∈ [0; 6] și y ∈ [34; 40]. Cu rampa, niciunul nu se taie: două
   // avertismente. Cu plonjarea, o legătură dintre rădăcini străbate canalul de jos pe axa lui (îl scoate): doar cel de sus.

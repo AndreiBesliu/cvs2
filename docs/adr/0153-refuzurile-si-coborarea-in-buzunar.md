@@ -327,7 +327,8 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   `discTaiat` cu linia la 3, 3,005, 3,01 și 3,03 mm de un punct al discului, și cu punctele date în plus. Căzute pe 695c757
   (unghiurile, lanțul, punctele în plus). Pentru otrăvurile pragurilor căutării: canalul de 0,8 mm cu Ø1, cu avertismentul la
   mijloc (fâșia de 0,14 mm de pe perete), și două insule de 6 × 6 la 6,000 mm de perete și una de alta, cu trei avertismente la
-  8,5 mm unul de altul (pragul unirii, H05), verzi și pe 695c757.
+  8,5 mm unul de altul (pragul unirii, H05), verzi și pe 695c757; discul de rază 1 sub crucea a două tăieri (|x| ≤ 0,6 sau
+  |y| ≤ 0,6): nescos, fiindcă marginea lui de la 45° rămâne (discul judecat și între axe, X03).
 - `test/unit/incrustatieDreapta.oracol.buzunar.test.ts`, din 3.Bt-12: șase tăieri ale ultimei treceri a locașului fără treaptă
   lăsate la −6 (în loc de −9); în trepte, la fel pe nivelul de sus spre interior (lăsate la față) și pe deschiderea spre
   exterior, apoi pe deschiderea spre interior (desenul micșorat cu s) și pe locașul prin foaie (la −15, în loc de −18): „acoperire”
@@ -760,7 +761,9 @@ Timpul pe pieptenele cu 30 de camere (canale de 6,000 × 4): `programDinDocument
   depărtat) e practic echivalentă: ramificarea cu mărginire tot cercetează intervalele din jurul celui mai mare, deci doar taie mai
   târziu; pe 300 de canale la întâmplare (lungi de 0,4…12,4 mm, la orice unghi, cu un perete oblic sau nu, late de 5,991…6 mm),
   locurile diferă cu cel mult 1,3·10⁻⁸ mm (prima rulare, oprită de termen, era a containerului încărcat: cu termenul de 1500 s,
-  verde). H05 schimbă grila și pragul împreună: cu pragul singur, grila cu latura razei nu compară locurile depărtate.
+  verde). H05 schimbă grila și pragul împreună: cu pragul singur, grila cu latura razei nu compară locurile depărtate. Din
+  `3.Bt.py`, rulate din nou pe codul nou (M01–M08, P01–P10, X02–X05, X08): X03 (discul judecat doar pe axe) scăpa, fiindcă pe
+  canale punctele cele mai apropiate de pereți decid singure; acum o prinde proba crucii (mai jos, „Probele”).
 
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
