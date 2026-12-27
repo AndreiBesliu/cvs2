@@ -24868,3 +24868,17 @@ Mișcă mașina, deci proba întâi pentru fiecare punct.” (freza profilată, 
 
 **Completed:** 27.12. Toate punctele, cu probele roșii întâi; în plus, urechile decupării mutate din fantele siluetei
 (găsite de cazurile concave cerute). Documentul rămâne v48. Otrăvurile: `test/otravuri/20.2.py` D31–D48.
+
+## 2026-12-27 — Felia 20.2↑a-3: urechile decupării „unde ține” (linia „Decupare 3D”, `wip/20.2-decupare-3d`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, după ambele recenzii ale lui 20.2↑a-2: „Partea nouă, care mișcă mașina, adică mutarea
+urechilor din fante, nu face ce promite.” (fantele înguste nerecunoscute, urechile lipite de vecina de peste fantă, insulele,
+punțile slabe, modurile pe laturi care ocolesc mutarea, oracolul fără acoperire și cu insula socotită placă, mărunțișurile);
+recomandarea: „nu încă o cârpeală a regulii… Avem deja mecanismul… urechile „unde ține” din 11.3↑e”.
+
+**Started:** 27.12, ~03:40 UTC.
+
+**Completed:** 27.12. Urechile decupării mereu „unde ține”, judecate pe drumul frezei (`src/cam/urechiDecupare.ts`);
+modurile pe laturi și alese refuzate pe decupare; oracolul cu acoperirea, placa legată și aria; rolul, lista Tăierii și rândul
+exportului cu aceeași regulă a decupării. Probele întâi (43 din 50 cad pe `87e22cf10`). Documentul rămâne v48. Otrăvurile:
+`test/otravuri/20.2.py` D49–D68.
