@@ -24723,6 +24723,42 @@ ale corpusului 2.6, cu o singură freză, ar fi omis colțuri pe care `main` le 
 vecinele doar pe o foaie cu degajări. Marginile oracolului pentru locaș: desenul lărgit cu s, desenul lărgit cu ρ + s. ADR 0032,
 completarea a doua, cu limitele. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
 
+## 2026-12-26 — Felia 21.E↑: relieful din vectori (extrudarea, Spin, Turn) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, la „Vreau sa avansam mai repede pa partea de 3d in general” al owner-ului, cu linia aleasă
+de el („Extrudare, Spin, Turn (Recommended)”) și întrebările de proiectare hotărâte dinainte („Cu recomandările”): felia 21.E↑,
+rândurile 64 și 65 din prag, ADR 0380, pe `wip/21.E-extrudare`: ADR-ul întâi, oracolul pe hârtie, codul cu probele întâi.
+
+**Started:** 26.12, 14:47 UTC.
+
+**Completed:** 26.12. ADR 0380 (propus, implementat cu recomandările); 21.E↑a (partea pură și workerul), 21.E↑b (secțiunea
+„Relief din vectori”) și 21.E↑c (două șine, Two Rail Sweep). Otrăvurile: `test/otravuri/21.E.py`, 34 cu martorul, rulate
+într-o clonă: la prima rulare 26 prinse și 8 scăpate (cu martorul); șase au primit câte o probă țintită și sunt prinse la a
+doua rulare (E10 colțul mai ascuțit decât limita, E24 suprapunerea secțiunilor, E25 profilul nesimetric între șine, E26 a doua
+șină închisă, E27 workerul pe un relief mărit, E33 o piesă cu relief și o linie). E06 (paza `h > 0 ? h : 0` din
+`inaltimeProfil` scoasă) e practic echivalentă. Plus trei otrăvuri ale panoului (E34–E36: șinele trimise invers, înălțimea
+ignorată, șinele care nu ajung la calcul), prinse de proba nouă din browser a celor două șine. Pe scurt: 37, dintre care 35
+prinse, martorul scăpat și E06 echivalentă. Despre E06: baza profilului e minimul tuturor bucăților și al vârfurilor, deci înălțimea
+citită e cel puțin 0 până la rotunjirea dublelor (~1e-15 mm), sub cuantizarea dalelor (~4,6e-5 mm la 3 mm de relief). Mărimea, din rapidul pe `463cad3b2` față de `main` `7f2d8d7d5`: totalul
+1 250,3 → 1 257,5 / 1 400 kB (+7,2), pornirea neschimbată (117,3 kB; cu ușa și cu Atelierul 124,6 / 125).
+
+## 2026-12-26 — Felia 21.E↑-2: reparațiile recenziei lui 21.E↑ (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „21.E↑-2: recenzia lui 21.E↑ (pe 880fc1db3) a găsit două lucruri importante, reproduse;
+repară-le în worktree-ul tău, pe aceeași ramură, apoi raportează un commit cu rapidul și completul verzi.” (celulele goale izolate
+în „Două șine”; groapa în spatele unui capăt drept, cu decizia: capătul drept golește o celulă doar când nicio altă parte a căii
+n-o acoperă, la fel cu colțurile rotunjite, precizată în ADR 0380 §2; plus mărunțișurile: oracolul „în colț” cu limita, capetele
+la „în colț”, șinele care se ating).
+
+**Started:** 26.12, 18:45 UTC.
+
+**Completed:** 26.12. Două șine: marja relativă a intervalului de celule (fără găuri: 0 din 600 de perechi, și la 2 000 mm);
+extrudarea ca unire a părților căii, cu „cea mai apropiată dintre părțile care acoperă celula”; oracolul la aceeași regulă, cu
+limita colțului; ADR 0380 §2 și §5 precizate. Otrăvurile: `test/otravuri/21.E-2.py`, 12 cu martorul, rulate într-o clonă după
+baza verde: 11 / 11 prinse, din prima, martorul scăpat; E09–E15 din `21.E.py`, mutate pe codul nou: 7 / 7 prinse. Probele, roșii
+pe `880fc1db3` (fără reparații): cazul recenziei, cele 600 de perechi, șinele încrucișate și atinse, rândul de pe o șină, groapa,
+comparațiile cu oracolul; verzi după. Pornirea neschimbată (codul e în workerul reliefului).
+
 ## 2026-12-26 — Felia 3.Bx: plafoanele ușilor de import 2D (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „You implement slice **3.Bx** of the cncvs2 repo (CNC Vector Studio): **felia 8 din
@@ -25030,3 +25066,23 @@ Pornește 3.Bw-12 pe o ramură nouă, `wip/audit-7-cont-12`, din `origin/unire-3
 pot opri din cod, măsurat), editorul 320 s la `trimite`; cod pentru peste 5 000 de părți; atenția din Diagnoză în fiecare
 noapte; marcajul stricat. ADR 0156 și 0371, „Precizările”.
 
+## 2026-12-26 — Felia 21.E↑-3: reparațiile recenziei lui 21.E↑-2 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „21.E↑-3: recenzia lui 21.E↑-2 (7be934a10) spune „nu se poate uni așa”. Repară, pe
+aceeași ramură, după ce aduci `origin/main` (f3981096f sau mai nou).” (partea greșită la vârful și capetele rotunjite, pe o
+parte, cu oracolul independent; costul „în colț”, cel mult ~1,5 × față de codul de dinainte, probat pe numărători; crăpăturile
+de pe granițele părților; mărunțișurile: arcul cu profil nesimetric, marjele „Două șine”, proba la coordonate mari, întoarcerea
+completă, faldurile).
+
+**Started:** 26.12, 23:00 UTC.
+
+**Completed:** 27.12. `origin/main` (`f3981096f`) adus. Extrudarea: domeniile după punctul cel mai apropiat (vârful în unghiul
+din afară, la ambele feluri de colțuri, cu partea din afara întoarcerii; capătul rotunjit în semiplanul din spatele lui),
+granițele închise (suprapunerea de 1e-9, distanța 0 pe cale, partea nedeslușită a așezării, egalitatea în 1e-12), arborele după
+domenii, cu margini de jos și oprirea în ordinea lor. Oracolul extrudării, scris din nou (punctul cel mai apropiat al fiecărei
+bucăți, arcele exacte, partea vârfului din sensul întoarcerii); pe codul de dinainte a făcut să cadă și 13 probe vechi din
+`relief.vectori.test.ts`. Probele noi (`relief.vectori.parte.test.ts`), roșii întâi: partea (cazurile recenziei), oracolul pe
+cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea completă, costul numărat. ADR 0380 §2 și §5 la zi. Otrăvurile, pe codul final:
+`21.E-3.py` 27 / 29 (G21, G22 practic echivalente, scrise), martorul scăpat; F01–F08 8 / 8, E09, E11–E14 5 / 5; poarta 0 VOID.
+Rapidul (52032399533) și completul (52032429080) verzi pe `154a8a493`. Totalul +1,1 kB (1 269,0 / 1 400 cu `main`), pornirea
+neschimbată.
