@@ -18,7 +18,8 @@ E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/editare.spec.ts', 'test/e2e
        'test/e2e/relief.contur.spec.ts', 'test/e2e/incrucisari-desen.spec.ts',
        'test/e2e/setari.spec.ts', 'test/e2e/carcasa.spec.ts']
 
-o('R01', F, "  document.addEventListener('keydown', (e) => {", "  document.addEventListener('focusin', (e) => {", 'e2e',
+# 28.1↑v-13: mutată (tasta se ascultă pe fereastră).
+o('R01', F, "  window.addEventListener('keydown', (e) => {", "  window.addEventListener('focusin', (e) => {", 'e2e',
   'orice focus ține elementul (și clicul), ca în 28.1↑v: după Exportă cu mausul, R nu mai merge')
 # 28.1↑v-6 (24.12): mutată (clicul spune acum gestul, `dinTastatura`, în loc să uite elementul).
 o('R02', F, "    afara();\n    dinTastatura = false;",

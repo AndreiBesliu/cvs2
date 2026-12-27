@@ -21,7 +21,7 @@ o('G01', PL, "        actiune.acum = gest;\n", "", 'e2e',
   'gestul scos din `executa`: Enter pe „Salvează în fișier” (o fereastră după o promisiune) nu mai întoarce focusul')
 o('G02', PL, "        } finally {\n          actiune.acum = null;\n        }", "        } finally {\n        }", 'e2e',
   'gestul neuitat la capăt: după Enter pe „Grila”, „Setări…” ales cu mausul întoarce focusul pe Cont')
-o('G03', F, "    tab = true;\n    ultim.focus", "    ultim.focus", 'e2e',
+o('G03', F, "    tab = ultim instanceof HTMLIFrameElement;\n", "    tab = false;\n", 'e2e',
   'întoarcerea în cadru socotită gest: la a doua fereastră, focusul nu mai revine în cadru')
 o('G04', F, "  document.addEventListener('focusin', (e) => { if (!(e.target instanceof HTMLIFrameElement)) tab = false; }, true);\n", "", 'e2e',
   'Tab, apoi un clic în cadru: cadrul se ține ca intrat din tastatură')

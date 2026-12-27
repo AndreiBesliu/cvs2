@@ -19,5 +19,5 @@ o('H14', ESC, "import { useLayoutEffect, useRef } from 'react';", "import { useE
   'ascultătorul pus după desen: Escape-ul apăsat chiar în clipa deschiderii se pierde, fereastra rămâne')
 o('H15', F, "    if (ultima !== undefined && gestul.has(ultima)) dinTastatura = gestul.get(ultima) === true;\n", "", 'e2e',
   'fără gestul ținut cu fereastra: manualul deschis cu F1 din „Frezele mele” (deschise cu mausul) dă focusul pe Cont la închidere')
-o('H16', F, "      for (const n of noi) gestul.set(n, dinTastatura);\n", "", 'e2e',
+o('H16', F, "      gestul.set(n, dinTastatura);\n", "", 'e2e',
   'gestul nu se ține la deschidere: la închiderea ultimei ferestre rămâne gestul celei deschise ultima')

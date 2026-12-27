@@ -18,14 +18,15 @@ AP = 'src/app/App.tsx'
 EX = 'src/extensii/Extensii.tsx'
 E2E = ['test/e2e/tastatura.ferestre.spec.ts']
 
-o('H01', F, "(nrAcum !== nr || document.querySelector(DESCHISA) !== null)", "(document.querySelector(DESCHISA) !== null)", 'e2e',
+o('H01', F, "(nrCitit !== nr || document.querySelector(DESCHISA) !== null)", "(document.querySelector(DESCHISA) !== null)", 'e2e',
   'fără numărătoare: un clic pe pagină cât se așteaptă Ctrl+S nu oprește gestul de dinainte')
-o('H02', F, "(nrAcum !== nr || document.querySelector(DESCHISA) !== null)", "(nrAcum !== nr)", 'e2e',
+o('H02', F, "(nrCitit !== nr || document.querySelector(DESCHISA) !== null)", "(nrCitit !== nr)", 'e2e',
   'fără fereastra deschisă: „Proiectele” vin peste biblioteca din adresă cu gestul de dinainte')
 o('H03', F, "asteapta = inFereastra = null; nr++; };", "asteapta = inFereastra = null; };", 'e2e',
   'un gest în afara ferestrelor nu crește numărătoarea: clicul pe pagină nu oprește gestul de dinainte')
-o('H04', F, "set: (g: Gest | null) => { acum = g; nrAcum = nr; }", "set: (g: Gest | null) => { acum = g; }", 'e2e',
-  'numărătoarea nu se ține când paleta pune gestul: Ctrl+S ales cu Enter nu mai întoarce focusul')
+# 28.1↑v-13: mutată (numărătoarea se ia când se citește gestul, nu când paleta îl pune).
+o('H04', F, "get: () => { nrCitit = nr; return acum; }", "get: () => acum", 'e2e',
+  'numărătoarea nu se ia la citire: Ctrl+S ales cu Enter nu mai întoarce focusul')
 o('H05', F, "      inFereastra = 'maus';\n", "", 'e2e',
   'clicul dintr-o fereastră nu e ținut: raportul deschis din export ia gestul exportului (tastatura)')
 o('H06', F, "    const g = asteapta ?? inFereastra;", "    const g = asteapta;", 'e2e',

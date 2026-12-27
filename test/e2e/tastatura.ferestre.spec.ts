@@ -5,7 +5,7 @@
  * respectiv pe butonul paletei. Până acum, ferestrele întorceau singure focusul pe butonul ales și cu mausul.
  * Probat în Insule, Atelier și Clasic.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { adauga } from './ajutor-panza.ts';
 import { CAPABILITATI } from '../../shared/capabilitati.ts';
 
@@ -738,4 +738,95 @@ test('„Din desen…” al imprimantei urmează regula: cu mausul, focusul răm
   await page.keyboard.press('Enter');
   await expect(felie).toHaveCount(0);
   await expect(dinDesen).toBeFocused();
+});
+
+/** Un PNG mic, desenat de browser, ca octeți (pentru selectorul de fișiere). */
+async function pngNegru(page: Page): Promise<Buffer> {
+  const b64 = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(32, 16), g = c.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 32, 16);
+    const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let s = '';
+    for (const x of u) s += String.fromCharCode(x);
+    return btoa(s);
+  });
+  return Buffer.from(b64, 'base64');
+}
+
+/** „Importă” cu Enter, apoi un PNG ales în selector: fereastra importului, deschisă din tastatură. */
+async function importaPngDinTastatura(page: Page): Promise<Locator> {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const importa = page.locator('.insula.bara [data-actiune="import.svg"]');
+  const png = await pngNegru(page);
+  await importa.focus();
+  const alegere = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  const selector = await alegere;
+  await page.evaluate(() => { window.dispatchEvent(new FocusEvent('blur')); });
+  await selector.setFiles({ name: 'negru.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByTestId('import-rezultat')).toBeVisible();
+  return importa;
+}
+
+test('Importă din tastatură, un PNG, un clic pe „Relief” (fereastra își schimbă rădăcina): la Escape, focusul revine pe „Importă” (28.1↑v-13)', async ({ page }) => {
+  const importa = await importaPngDinTastatura(page);
+  await page.getByTestId('import-rezultat').locator('label').filter({ has: page.locator('[data-camp="import-rezultat-relief"]') }).click();
+  await expect(page.getByTestId('relief-fereastra')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+  await expect(importa).toBeFocused();
+});
+
+test('Importă din tastatură, un PNG, fără clic: la Escape, focusul revine pe „Importă” (martorul lui 28.1↑v-13)', async ({ page }) => {
+  const importa = await importaPngDinTastatura(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+  await expect(importa).toBeFocused();
+});
+
+test('Enter pe „Salvează în fișier”, apoi, cât se așteaptă, „Grila” din paleta redeschisă cu mausul: „Proiectele” nu iau gestul de dinainte (28.1↑v-13)', async ({ page }) => {
+  // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await enterPeCtrlS(page);
+  // A doua acțiune din paletă pune și ea gestul (cu mausul): nu reface numărătoarea cererii de dinainte.
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await page.locator('[data-actiune="vedere.paleta"]:visible').first().click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('grila');
+  await paleta.locator('[role="option"][aria-selected="true"]').click();
+  await expect(paleta).toHaveCount(0);
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test('Enter pe „Salvează în fișier”, apoi Escape oprit de unealta Arc cât se așteaptă: tasta e un gest, „Proiectele” nu iau gestul de dinainte (28.1↑v-13)', async ({ page }) => {
+  // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  // Un arc început: Escape e al lui (îl oprește la captură, pe fereastră).
+  await page.locator('[data-unealta="arc"]').click();
+  const r = await page.getByTestId('panza').boundingBox();
+  if (!r) throw new Error('pânza nu are cutie');
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  await expect(page.getByTestId('arc')).toHaveAttribute('data-puse', '1');
+  await enterPeCtrlS(page);
+  await expect(page.getByTestId('arc')).toHaveAttribute('data-puse', '1');
+  // Cu focusul pe pagină: un gest din tastatură fără element ținut, deci fereastra de după nu întoarce focusul nicăieri.
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('arc')).toHaveAttribute('data-puse', '0');
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });

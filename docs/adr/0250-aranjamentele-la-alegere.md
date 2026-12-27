@@ -1045,3 +1045,37 @@ biblioteca din adresă între timp, iar cu un clic sau cu o tastă pe un buton; 
 deci o întoarcere greșită nu se vedea, iar o tastă se deosebește doar după un clic pe rândul paletei; acum le prind probele cu
 Grila); mutate pe codul nou: G03, G04, G12 (28.1v-11), V07 (28.1v-10), R02 (28.1v-3), W01 (28.1v-5), Y03, Y08 (28.1v-7),
 Z03, Z05 (28.1v-8), 11 / 11.
+
+## Implementarea (28.1↑v-13): rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12
+
+Recenzia lui v-12 a găsit o regresie față de v-11, cu reparația mică, și cinci mărunțișuri; toate făcute:
+
+1. **O fereastră care își schimbă rădăcina nu mai ia gestul clicului dat în ea.** Importul înlocuiește rădăcina `aria-modal`
+   (DialogImport ↔ relieful ↔ modelul 3D sau vectorii lui, și la fiecare fișier din coadă), iar v-12 socotea rădăcina nouă o
+   fereastră deschisă dinăuntrul alteia: „Importă” cu Enter, un PNG, un clic pe „Relief”, Escape lăsa focusul pe pagină (pe
+   v-11 revenea pe „Importă”). Dintre cele două reparații propuse, am ales-o pe a doua: într-un lot de mutații, o fereastră
+   adăugată cu același `aria-labelledby` ca una scoasă îi moștenește gestul, iar clicul dat în ea nu mai e ținut pentru o
+   fereastră de după. Motivele: stă toată în `focusInapoi` (adus cu editarea, deci pornirea nu se atinge); React face
+   înlocuirea într-un singur commit, deci într-un singur lot; o rădăcină comună ar fi cerut refacerea a patru ferestre.
+   Exportul → raportul au titluri deosebite, deci raportul rămâne o fereastră nouă, cu gestul lui.
+2. **Numărătoarea unei cereri întârziate se ia când se citește gestul** (`gest.acum`, citit de Ctrl+S înaintea promisiunii),
+   nu când paleta îl pune: o a doua acțiune din paletă, venită cât se aștepta, o refăcea, iar cererea veche trecea (la fel și
+   pe v-11). Fără `gest.ia()` în pornire: getter-ul lui `gest.acum` e pus de `focusInapoi`, deci aplicația nu s-a schimbat,
+   iar invarianta („n-a fost alt gest între timp”) se ține de la citire.
+3. **Tasta se ascultă pe fereastră, la captură, ca apăsarea:** Escape, Backspace, Delete opriți de o unealtă (un arc început,
+   o cotă, meniul de clic dreapta) rămân gesturi.
+4. **Semnul lui Tab, la întoarcerea focusului, doar pentru un cadru:** un buton pe care `focus()` nu-l ia nu mai lasă semnul
+   agățat. Abatere de la recenzie, care cerea semnul doar după ce focusul a intrat: în cadrul izolat, focusul intră asincron,
+   deci după `focus()` elementul activ nu e încă cadrul (proba celor două cicluri cu Tab a căzut așa). Nicio cale a
+   aplicației nu duce azi focusul înapoi pe un buton care nu-l poate lua, deci partea aceasta n-are probă.
+5. **Ascultătorul Escape și Suspense:** `useEscapeFereastra` (cu `useLayoutEffect`, din v-12) își scoate ascultătorul cât o
+   soră se încarcă sub același Suspense și îl pune la loc în ordinea din JSX. Regula: o fereastră care se poate deschide peste
+   alta stă mai jos în JSX decât ea, deci revine tot deasupra. Azi e adevărată pentru toate ferestrele din `App.tsx`.
+6. **Otrava O8 a recenziei** (fără `tab = false` la apăsare) e practic echivalentă: o apăsare pe pagină mută focusul pe alt
+   element (`focusin`, care șterge semnul) sau pe `body`, iar în cadru nu ajunge (pagina nu vede apăsarea din cadrul izolat).
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,995 / 125, cât `main`). Proba întâi, roșie pe v-12:
+`tastatura.ferestre.spec.ts` (Importă din tastatură, un PNG, clic pe „Relief”, Escape; cu martorul fără clic; Ctrl+S cu
+„Grila” din paleta redeschisă cu mausul cât se așteaptă; Ctrl+S cu Escape oprit de unealta Arc).
+**Otrăvurile:** `test/otravuri/28.1v-13.py` (I01, I02, I04, I05); mutate pe codul nou: H01, H02, H04 (28.1v-12), H16
+(28.1v-12b), G03 (28.1v-11), R01 (28.1v-3).

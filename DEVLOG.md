@@ -24859,3 +24859,15 @@ producție, dar a găsit una latentă, adusă de felie, cu o stare finală grav�
 
 **Completed:** 26.12. Cauza e comportamentul voit din 3.Bv (scrierile cerute între timp se strâng într-una), nu unirea 369;
 proba își așteaptă acum versiunea fiecărei acțiuni, iar cea care căzuse rulează pe un disc încetinit anume. Doar probe.
+
+## 2026-12-27 — Felia 28.1↑v-13: rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-12 (`6fa672480..3bf129e0d`): „nu se poate uni încă”, o fereastră
+care își schimbă rădăcina `aria-modal` ia gestul clicului (importul, clic pe „Relief”); mărunțișurile: cererea veche a lui
+Ctrl+S după o a doua acțiune din paletă, tasta pe `document`, semnul lui Tab înaintea lui `focus()`, `useLayoutEffect` sub
+Suspense, otrava O8.
+
+**Started:** 27.12, 01:40.
+
+**Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
+pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.
