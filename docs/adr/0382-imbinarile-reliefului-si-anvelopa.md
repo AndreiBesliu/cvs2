@@ -333,6 +333,10 @@ Recenzia lui 22.B↑-4 a spus „nu încă”: vârful dublat (B) era reparat (1
 - **Un vârf NaN la capăt** se arunca pe tăcute (`NaN > prag` e fals), iar calea ieșea închisă și primită (pătratul cu (NaN, 40) la
   capăt, cu 3 200 de celule). Acum orice punct nefinit (vârf, bulge, control al cubicei) dă refuzul pe loc, înaintea aplatizării:
   un bulge nefinit nu mai devine linie dreaptă, iar o cubică cu un control NaN nu mai coboară la adâncimea 24 (13,9 s, 3,3 GB).
+  Garda punctelor nefinite ale fâșiei din `intinde` rămâne pentru depășiri: la coordonate finite, dar uriașe (±1,7·10³⁰⁸), fâșia
+  pe lungime are puncte nefinite, iar fără gardă ar ieși goală (otrava B84, prinsă de proba lor). Coordonatele acestea nu pot veni
+  dintr-un document (`PLAFON.translatie`, ±10⁷ mm); pe vector, o cale dusă până la 1,7·10³⁰⁸ și înapoi iese azi goală, fără refuz,
+  și nu e judecată mai departe.
 - **Inelele în sensuri opuse:** pliul, nu motivul tăieturilor (acela doar pentru ariile de același semn).
 - **Fraza „la toate unghiurile ori la niciunul”** ține departe de praguri: golul chiar cât pragul turii (c 0,1 cu golul 0,05: 1 /
   8 primite) ori capetele benzii care chiar se ating (c 0,5, golul 0,25 și banda 30: 6 / 8) le alege zgomotul de rotunjire.

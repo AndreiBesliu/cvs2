@@ -138,7 +138,7 @@ o('B81', A, "const MARJA = 1e-6;", "const MARJA = 0.2;", 'anvelopa', 'marja prea
 o('B82', A, "    while (lipit(p[p.length - 1]!)) p.length--;\n", "", 'anvelopa', 'la capăt pleacă doar ultimul vârf: un vârf final dublat lasă o latură fără lungime')
 o('B83', A, "    if (m > 1) p.splice(1, m - 1);\n", "", 'anvelopa', 'vârfurile de după început, lipite de el, rămân')
 o('B84', A, "    if (!(Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(b.x) && Number.isFinite(b.y))) return { ok: false, motiv: MOTIV_PLIU };\n", "", 'anvelopa',
-  'un punct nefinit al fâșiei: patrulaterele lui se sar, rezultatul iese gol ori pe jumătate')
+  'un punct nefinit al fâșiei (din depășire, la coordonatele uriașe; cele nefinite din cale le refuză întâi `finita`): patrulaterele lui se sar, rezultatul iese gol')
 o('B85', A, "  if (n >= 4 && !tura && seSuprapun(", "  if (false && seSuprapun(", 'anvelopa', 'capetele fâșiei doar pe celule: refuzul după locul centrelor')
 o('B86', A, "  const p = polilinie(cale, TOLERANTA_GHID, pragTura(g));", "  const p = polilinie(cale, TOLERANTA_GHID);", 'anvelopa',
   'pe vector, pragul turii înapoi la toleranța ghidului')
@@ -171,8 +171,9 @@ o('B105', A, "    while (lipit(p[m]!)) m++;", "    if (lipit(p[m]!)) m++;", 'anv
 # R6 al recenziei lui 22.B↑-4 (tura cere un vârf mai departe de prag, nu de 2 · prag) e practic echivalent: diferă doar pe o cale
 # aflată toată la cel mult o celulă de început, iar pe ea orice bandă, cel puțin cât o celulă (cutia stratului), se pliază și
 # deschisă, și închisă.
-# Garda colțului nefinit pe vector (`!(numitor >= COLT_MINIM)`, 22.B↑-4) e acoperită de garda punctelor nefinite din `intinde`
-# (B84): fără ea, același vârf nefinit se refuză acolo; n-are otrava ei. La fel condiția că tura se depărtează de început mai mult
+# Garda colțului nefinit pe vector (`!(numitor >= COLT_MINIM)`, 22.B↑-4) diferă de `numitor < COLT_MINIM` doar pe un numitor NaN,
+# care vine doar dintr-un punct nefinit (refuzat întâi de `finita`, 22.B↑-5) ori dintr-o depășire, prinsă de garda din `intinde`
+# (B84); n-are otrava ei. La fel condiția că tura se depărtează de început mai mult
 # de o celulă: o paza pentru căile mai mici decât o celulă, pe care nicio probă nu le folosește.
 # M4 (și patrulaterul vecin se judecă) și M6 (atingerea mută proprietarul celulei) ale recenziei lui 22.B↑-2 sunt practic
 # echivalente: două patrulatere vecine au aceeași latură (J[q + 1] S[q + 1]) și sunt convexe, de aceeași parte (altfel, pliul),

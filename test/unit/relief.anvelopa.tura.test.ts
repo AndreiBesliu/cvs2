@@ -224,6 +224,20 @@ test('un punct nefinit oriunde pe cale (la capăt, al doilea, la mijloc, un bulg
   assert.ok(performance.now() - t0 < 2000, `${(performance.now() - t0).toFixed(0)} ms`);
 });
 
+test('coordonatele uriașe, finite (1,7·10³⁰⁸, mult în afara documentului): o fâșie cu puncte nefinite din depășire se refuză, nu iese goală', () => {
+  // Punctele căii trec de verificarea lor, dar diferențele de ±1,7·10³⁰⁸ depășesc: fâșia pe lungime are puncte nefinite, iar
+  // patrulaterele lor s-ar sări pe tăcute (rezultatul, gol). Documentul ține coordonatele în ±10⁷ mm (PLAFON.translatie).
+  const M = 1.7e308;
+  for (const [ce, jos, sus] of [
+    ['jos dus-întors pe ±M', [[-M, 5], [M, 5]], [[5, 40], [60, 40]]],
+    ['sus pe ±M', [[5, 5], [60, 5]], [[-M, 40], [M, 40]]],
+    ['jos prin (M, M)', [[5, 5], [M, M], [60, 5]], [[5, 40], [60, 40]]],
+  ] as [string, [number, number][], [number, number][]][]) {
+    const a = anvelopaPeStrat(src10, g, linie(jos), linie(sus), 'lungime');
+    assert.ok(!a.ok, `${ce}: primită, cu ${a.ok ? pline(a.valori) : 0} celule pline`);
+  }
+});
+
 test('testul axelor despărțitoare: axele vin din laturile amândurora, și din cele scurte; atingerea nu e suprapunere', () => {
   const pat = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
   // Un romb lângă colț: proiecțiile pe x și pe y se suprapun, dar o latură a rombului îi desparte (deci și axele lui b contează).
