@@ -13,6 +13,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
 import { partiCuUrechi } from '../../src/cam/partiUrechi.ts';
+import { conturDecupare } from '../../src/cam/decupare3d.ts';
 import { cheieCampModel, decupariFoaie, hartiFinisare, modeleFinisare } from '../../src/model/finisare.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
@@ -210,6 +211,18 @@ test('proba urechilor de la export vede decuparea: partea e silueta, cu resursel
   const e = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' }, rs);
   if (!e.ok) assert.fail(e.motiv);
   assert.deepEqual(e.desprinse, []);
+});
+
+test('conturul se socotește o dată pe resurse (lucrarea și proba urechilor de la export), după element', async () => {
+  const f = await formaModel(CUTIE), d = doc(f, [decupare()]), rs = await resurseModele(d, [CUTIE]);
+  const t = decupariFoaie(d, 0)[0]!, e = { nod: t.nod, idLume: t.idLume, forma: t.forma, matrice: t.matrice };
+  const a = conturDecupare(e, rs);
+  assert.ok(a.ok);
+  assert.equal(conturDecupare(e, rs), a, 'același element, aceleași resurse: același contur, nesocotit din nou');
+  const mutat = conturDecupare({ ...e, matrice: { ...e.matrice, e: e.matrice.e + 5 } }, rs);
+  assert.ok(mutat.ok && mutat !== a && Math.abs(mutat.contur.varfuri[0]!.p.x - a.contur.varfuri[0]!.p.x - 5) < 1e-9, 'mutat: altul');
+  // Pe alte resurse (alt export), din nou.
+  assert.notEqual(conturDecupare(e, { ...rs }), a);
 });
 
 test('fără decupare, nimic nou printre resurse: profilele de azi n-au model sau relief', async () => {

@@ -96,6 +96,36 @@ test('discul: coardele stau afară și lângă trepte, cu mult mai puține vârf
   }
 });
 
+/**
+ * Cât iese conturul în afara celulelor pline `orig` (cele de dinainte de legarea colțurilor), în celule: cea mai mare distanță
+ * de la un punct al conturului (vârfurile și laturile, la 1/8 de celulă) la cea mai apropiată celulă plină.
+ */
+function afara(orig: Uint8Array, g: GrilaSilueta, c: Contur): number {
+  const { a, b, c: mc, d, e, f } = g.m, det = a * d - b * mc, P = puncte(c);
+  // Din lume în grilă (inversa matricei), în celule.
+  const inGrila = (x: number, y: number): [number, number] => {
+    const u = x - e, v = y - f;
+    return [(d * u - mc * v) / det / g.celula, (-b * u + a * v) / det / g.celula];
+  };
+  let max = 0;
+  for (const [k, [x0, y0]] of P.entries()) {
+    const [x1, y1] = P[(k + 1) % P.length]!, [ax, ay] = inGrila(x0, y0), [bx, by] = inGrila(x1, y1);
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 8));
+    for (let q = 0; q <= n; q++) {
+      const x = ax + ((bx - ax) * q) / n, y = ay + ((by - ay) * q) / n;
+      let dmin = Infinity;
+      for (let j = Math.max(0, Math.floor(y) - 4); j <= Math.min(g.ny - 1, Math.floor(y) + 4); j++) {
+        for (let i = Math.max(0, Math.floor(x) - 4); i <= Math.min(g.nx - 1, Math.floor(x) + 4); i++) {
+          if (!orig[j * g.nx + i]) continue;
+          dmin = Math.min(dmin, Math.hypot(Math.max(i - x, 0, x - i - 1), Math.max(j - y, 0, y - j - 1)));
+        }
+      }
+      max = Math.max(max, dmin);
+    }
+  }
+  return max;
+}
+
 test('colțurile lipite fac o bucată; două bucăți se refuză; golul rămâne; nimic plin se refuză', () => {
   const lipite = grila(4, 4, 1, (i, j) => (i === 1 && j === 1) || (i === 2 && j === 2));
   const r = conturSilueta(lipite);
@@ -106,6 +136,13 @@ test('colțurile lipite fac o bucată; două bucăți se refuză; golul rămâne
   assert.equal(r.trepte, 6);
   const vazute = new Set(puncte(r.contur).map(([x, y]) => `${x},${y}`));
   assert.equal(vazute.size, r.varfuri, 'niciun vârf de două ori');
+  // Și pe antidiagonală (stânga-sus cu dreapta-jos), legate la fel.
+  const anti = grila(4, 4, 1, (i, j) => (i === 1 && j === 2) || (i === 2 && j === 1));
+  const ra = conturSilueta(anti);
+  if (!ra.ok) assert.fail(ra.motiv);
+  assert.equal(ra.trepte, 6);
+  assert.equal(new Set(puncte(ra.contur).map(([x, y]) => `${x},${y}`)).size, ra.varfuri, 'niciun vârf de două ori (antidiagonala)');
+  assert.ok(cuprinde(anti, ra.contur) && simplu(puncte(ra.contur)));
   assert.deepEqual(conturSilueta(grila(10, 4, 1, (i) => i === 1 || i === 6)), { ok: false, motiv: 'bucati', bucati: 2 });
   const inel = grila(10, 10, 1, (i, j) => { const d = Math.hypot(i + 0.5 - 5, j + 0.5 - 5); return d <= 4 && d >= 2; });
   const ri = conturSilueta(inel);
@@ -130,12 +167,13 @@ test('în lume: rotit cu 30°, mutat și oglindit, conturul cuprinde celulele ș
 test('proprietatea, pe 300 de măști la întâmplare: inel simplu, cuprinde celulele, mai puține vârfuri', () => {
   let s = 12345;
   const rnd = (): number => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-  let incercate = 0, simplificate = 0;
+  let incercate = 0, simplificate = 0, maxAfara = 0;
   for (let k = 0; k < 300; k++) {
     const nx = 6 + Math.floor(rnd() * 30), ny = 6 + Math.floor(rnd() * 30), c = [0.05, 0.25, 1][k % 3]!;
     // Pete din câteva discuri și dreptunghiuri, unite; uneori o bucată singură.
     const forme = Array.from({ length: 1 + Math.floor(rnd() * 4) }, () => ({ x: rnd() * nx, y: rnd() * ny, r: 1 + rnd() * nx / 3, d: rnd() < 0.5 }));
     const g = grila(nx, ny, c, (i, j) => forme.some((f) => (f.d ? Math.hypot(i + 0.5 - f.x, j + 0.5 - f.y) <= f.r : Math.abs(i + 0.5 - f.x) <= f.r && Math.abs(j + 0.5 - f.y) <= f.r / 2)));
+    const orig = Uint8Array.from(g.plin);
     const r = conturSilueta(g);
     if (!r.ok) continue;
     incercate++;
@@ -146,7 +184,12 @@ test('proprietatea, pe 300 de măști la întâmplare: inel simplu, cuprinde cel
     assert.ok(curataIntrare(r.contur).ok, `masca ${k}: offsetul refuză conturul`);
     assert.ok(cuprinde(g, r.contur), `masca ${k}: o celulă plină iese din contur`);
     if (r.varfuri < r.trepte) simplificate++;
+    // Strâns (recenzia lui 20.2↑a: măsurat cel mult ~1,6 celule): niciun punct la mai mult de 2 celule de o celulă plină.
+    const dAfara = afara(orig, g, r.contur);
+    assert.ok(dAfara <= 2, `masca ${k}: conturul iese ${dAfara.toFixed(3)} celule în afară`);
+    maxAfara = Math.max(maxAfara, dAfara);
   }
+  assert.ok(maxAfara > 1, `cel mai mult în afară: ${maxAfara} celule (proba strângerii trebuie să aibă ce măsura)`);
   assert.ok(incercate > 150, `doar ${incercate} măști dintr-o bucată`);
   assert.ok(simplificate > incercate / 2, `doar ${simplificate} simplificate din ${incercate}`);
 });
