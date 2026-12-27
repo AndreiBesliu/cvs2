@@ -35,6 +35,7 @@
  * ceva nesalvat: „Rămân” oprește instalarea), apoi o redeschide la versiunea nouă; extensia deschisă se ține minte la
  * reîncărcarea paginii (`tinuta.ts`: scrisă când a pornit, ștearsă când omul o închide ori când n-a pornit).
  */
+import { gest } from '../ui/gestActiune.ts';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { aboneazaCont, contTinut } from '../app/dreptCont.ts';
@@ -520,8 +521,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       if (deschisa?.id !== x.id || stare.fel !== 'esuat') cerutaImprimanta.current = x.id;
       deschideExtensia(x);
     },
-    lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },
-  }, () => { setMeniu(null); fisier.current?.click(); });
+    // Cerute de o acțiune aleasă din paletă, fereastra bibliotecii și cea a instalării iau gestul ei (felia 28.1↑v-11).
+    lipsa: (id) => { setMeniu(null); gest.ceruta(); deschideBiblioteca(id, false); },
+  }, () => { setMeniu(null); gest.ceruta(); fisier.current?.click(); });
   useZipLasat((f) => { setMeniu(null); cereInstalare({ fel: 'fisier', fisier: f }); });
   /**
    * „Actualizează la …” dintr-un clic, în meniu (ADR 0230 §D): versiunea nouă nu cere nimic în plus, deci fără fereastră.
@@ -813,9 +815,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
               setBib(null);
               // „Deschide”, din pagina extensiei: extensia, în fereastra ei.
               if (deschide) { deschideInstalata(deschide); return; }
-              // Altfel focusul se întoarce la piesa de puzzle: aplicația nu mai e inertă în aceeași randare, apoi focusul.
+              // Aplicația nu mai e inertă în aceeași randare: focusul îl întoarce, doar din tastatură, `focusInapoi`
+              // (felia 28.1↑v-10; până atunci, fereastra îl ducea pe piesa de puzzle și deschisă cu mausul).
               onModal(cerere !== null || intrebare);
-              setTimeout(() => { buton.current?.focus(); }, 0);
             }}
             biblioteca={{
               catalog: biblioteca ?? { fel: 'incarca' },
@@ -832,6 +834,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
             onAltFisier={() => { fisier.current?.click(); }}
             onGata={(id, deschide) => {
               setCerere(null);
+              // Aplicația nu mai e inertă în aceeași randare cu plecarea ferestrei, ca focusul să se poată întoarce (felia
+              // 28.1↑v-10: cât rămânea inertă, `focusInapoi` n-avea unde să-l pună).
+              onModal(bib !== null || intrebare);
               reincarca();
               // „Deschide” după o instalare din bibliotecă (ADR 0230): extensia, în fereastra ei.
               if (deschide) { setBib(null); deschideInstalata(deschide); return; }

@@ -81,6 +81,12 @@ deci după Exportă arată ordinea omului.
   - V-carve-urile legate, cu „cu N”.
 - **Mutațiile țintite:** în jurnalul feliei (`docs/etape/etapa-03.md`, 5.9↑).
 
+## Precizarea din 26.12 (felia 28.9↑g)
+
+Bifa ordinii riscante se șterge, ca până acum, la orice mutare, și în plus când se schimbă lista riscurilor văzute (o latură
+schimbată după bifă aduce un risc nou): bifa ține riscurile, cu ordinea în care stau, ca bifele turației, plăcuțelor și ieșirii
+din foaie. Ordinea „A mea” a foii active trece în „Toate foile” și înapoi (ADR 0291, „Implementarea 28.9↑g”).
+
 ## Limitele
 
 - **Vectorii dintr-o operație** se taie în ordinea operației (ADR 0025). Ordinea lor de mână vine la cerere.

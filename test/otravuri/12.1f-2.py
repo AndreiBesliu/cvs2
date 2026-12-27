@@ -82,7 +82,7 @@ o('T26', DOP, "    id: 'tija', tip: 'buzunar', noduri: [...nodFata, ...nodTija].
 o('T27', DOP, "          { id: 'flansa', tip: 'buzunar', noduri: ['rama', ...flansa.map((n) => n.id)], latura: 'interior', adancime: k.h,",
   "          { id: 'flansa', tip: 'buzunar', noduri: ['rama', ...flansa.map((n) => n.id)], latura: 'interior', adancime: k.h - 0.3,", 'trepte',
   'fața coborâtă mai sus cu 0,3 (flanșa mai subțire)')
-o('T28', DOP, '  if (k.m < w - 1e-9) {', '  if (false) {', 'trepte', 'marginea dopului decupat în trepte, nejudecată')
+o('T28', DOP, '  if (margineDopPreaMica(k.m, freze.map((f) => f.scula.diametru), true)) {', '  if (false) {', 'trepte', 'marginea dopului decupat în trepte, nejudecată')
 o('T29', DOP, '  if (!(k.flansa > grosimePunti)) {', '  if (false) {', 'trepte', 'flanșa cât punțile, primită')
 o('T30', DOP, '    avertismente: [`dopul ${id}: e în trepte, oglindit, cu tija în sus: după decupare, întoarce-l în locaș`, ...d.avertismente],',
   '    avertismente: [...d.avertismente],', 'trepte', 'dopul decupat în trepte fără avertismentul întoarcerii')

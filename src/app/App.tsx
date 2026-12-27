@@ -21,6 +21,7 @@ import {
   type Aranjament, type Grup, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
+import { gest } from '../ui/gestActiune.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
 import { CipCursor, CipZoom, semnal, type PunctFoaie, type Semnal } from '../ui/CipuriVedere.tsx';
 import { straturiEcran } from '../ui/straturiEcran.ts';
@@ -61,7 +62,7 @@ import type { LucrarePrimita } from './primireLucrare.ts';
 import { lucrarePornita, usaPrimirii, type PoartaUi } from './lucrare.ts';
 // Doar tipul ferestrei Mașina: bucata ei rămâne la cerere (un import de valoare ar trage-o în pornire).
 import type { PanouMasina as TipPanouMasina } from './PanouMasina.tsx';
-import { ConflictDeScriere, eroareDeMediu, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
+import { ConflictDeScriere, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
 import { PROIECT_IMPLICIT } from './proiectFila.ts';
 
 type Props = {
@@ -356,6 +357,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const depozit = useRef<DepozitProiect | null>(proiect.mod === 'scriitor' ? proiect.depozit : null);
   /** Ultimul document venit din bază (la deschidere sau de la fila care scrie): nu se salvează înapoi. */
   const dinBaza = useRef<Document>(docPornire);
+  /** Ce e sigur în browser (scris de fila asta sau venit din bază): alt document pe planșă e muncă nesalvată (felia 3.Bv). */
+  const salvat = useRef<Document>(docPornire);
+  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. Cine pune acordul îl și ia înapoi, dacă pagina n-a plecat (felia 3.Bv-2). */
+  const plecare = useRef(false);
   // Acțiunile citesc și scriu starea sincron: referința ține mereu ultima valoare, starea React redesenează.
   const indexActiva = indexFoaieActiva(istoric.doc, foaieAleasa);
   const idActiva = istoric.doc.foi[indexActiva]?.id ?? '';
@@ -413,7 +418,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /** Un `.cvs2` lăsat pe planșă (ADR 0370 §4): fereastra „Proiectele” întreabă dacă îl aduce în listă. */
   const [fisierProiect, setFisierProiect] = useState<File | null>(null);
   /** Ce i se cere ferestrei la deschidere (ADR 0370 §4, felia 15.C↑d): panoul „Salvează ca fișier…” ori întrebarea fișierului schimbat pe disc. */
-  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | 'cont' | null>(null);
+  const [cerereProiecte, setCerereProiecte] = useState<'salveaza' | 'schimbat' | 'lipsa' | 'cont' | null>(null);
   /** Ce a făcut ultimul Ctrl+S cu fișierul legat al proiectului, spus în bara de jos până la schimbarea următoare a documentului. */
   const [fisierSalvat, setFisierSalvat] = useState<{ readonly fel: 'ok' | 'refuz'; readonly text: string } | null>(null);
   /** Ultima salvare pornită: fila nu pleacă pe alt proiect înaintea ei. */
@@ -667,6 +672,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    */
   const dinBazaNou = (d: Document): void => {
     dinBaza.current = d;
+    salvat.current = d;
     cerereExport.current++;
     opresteSimularea();
     opresteExportul();
@@ -767,17 +773,20 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       setPotrivire((n) => n + 1);
     },
     tema: () => { schimbaTema(TEME[(TEME.indexOf(tema) + 1) % TEME.length] ?? 'auto'); },
-    aspect: () => { setAspect(true); },
-    freze: () => { setFreze(true); },
-    setari: () => { setSetari(true); },
-    proiecte: () => { setProiecte(true); },
+    aspect: () => { gest.ceruta(); setAspect(true); },
+    freze: () => { gest.ceruta(); setFreze(true); },
+    setari: () => { gest.ceruta(); setSetari(true); },
+    proiecte: () => { gest.ceruta(); setProiecte(true); },
     // Ctrl+S (ADR 0370 §4): proiectul filei, scris în fișierul lui legat; nelegat sau cu fișierul schimbat pe disc, fereastra
     // „Proiectele” întreabă. Scrierea vine la cerere, cu bucata fișierului de proiect.
     'salveaza-fisier': () => {
+      // Fereastra vine după o promisiune: gestul acțiunii se ia acum (felia 28.1↑v-11).
+      const gestCerut = gest.acum;
       void import('./proiectLegat.ts').then((m) => m.laCtrlS(idProiect, t('proiecte.prefix'), () => salvare.current)).then((r) => {
         setFisierSalvat(r.cip);
         if (r.cerere === null) return;
         setCerereProiecte(r.cerere);
+        gest.ceruta(gestCerut);
         setProiecte(true);
       }, () => undefined);
     },
@@ -792,7 +801,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     extensieForme: () => (extensie?.forme ? { nume: extensie.nume } : null),
     selectie: () => curenta.current.selectie,
     // Modulul extensiilor (adus după prima randare) ascultă ancora: fereastra bibliotecii se deschide și ancora se șterge.
-    deschideBiblioteca: () => { location.hash = 'biblioteca'; },
+    deschideBiblioteca: () => { gest.ceruta(); location.hash = 'biblioteca'; },
     trimiteSelectia: () => {
       const trimite = extensie?.forme;
       if (!trimite) return;
@@ -962,6 +971,19 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return [elemente.map((e) => e.idLume), elemente.length > 0 ? cutie : null] as const;
   }, [selectieValida, harti]);
 
+  const nesalvat = (): boolean => curenta.current.istoric.doc !== salvat.current;
+  // Închiderea sau reîncărcarea filei, cu muncă nesalvată: browserul întreabă (felia 3.Bv), și când fila nu scrie deloc
+  // (proiectul nu se deschide, fără memorie, conflict) sau salvarea a căzut.
+  useEffect(() => {
+    const laPlecare = (e: BeforeUnloadEvent): void => {
+      if (plecare.current || !nesalvat()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', laPlecare);
+    return () => { window.removeEventListener('beforeunload', laPlecare); };
+  }, []);
+
   // Salvarea: fiecare document nou (după o comandă, o anulare sau o refacere) pleacă în IndexedDB, doar din fila care scrie.
   useEffect(() => {
     const dep = depozit.current;
@@ -972,11 +994,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     const actiune = actiuneScrisa.current;
     // Lista proiectelor ține minte când a fost salvat fiecare, ce acțiune a scris versiunea (ADR 0370 §5) și, puțin după,
     // desenul foii lui active (§1): la cerere, în afara pornirii. Cine așteaptă salvarea așteaptă și nota ei.
-    const cuNota = scrisa.then(() => import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)).catch(() => undefined));
-    cuNota.catch(() => undefined);
-    salvare.current = cuNota;
+    // Un document întrecut de altul mai nou n-are versiunea lui: nota o scrie cel care l-a întrecut.
+    const cuNota = scrisa.then((scris) => (scris === doc ? import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)).catch(() => undefined) : undefined));
+    // Cine așteaptă salvarea nu primește căderea ei: aceasta se spune mai jos.
+    salvare.current = cuNota.catch(() => undefined);
     scrisa.then(
-      () => { setEroareSalvare(null); },
+      (scris) => { salvat.current = scris; setEroareSalvare(null); },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
@@ -1011,24 +1034,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   }, []);
 
   // Imaginile foilor nefolosite (ADR 0272 §2): curățate o dată, în fila care scrie, după ce s-a liniștit pornirea.
-  const curatat = useRef(false);
   useEffect(() => {
-    if (mod !== 'scriitor' || curatat.current) return undefined;
-    const ceas = setTimeout(() => {
-      curatat.current = true;
-      const cadere = (e: unknown): void => {
-        if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
-        else jurnal.adauga('salvare', e);
-      };
-      // Întâi coșul proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe
-      // care nu le mai folosește nimeni pleacă apoi, la curățarea lor.
-      void import('./proiecteBaza.ts').then((m) => m.golesteCosul(Date.now(), t('proiecte.prefix'))).catch(cadere).then(() => {
-        import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-        // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
-        import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-        // Rețelele modelelor 3D nefolosite (ADR 0350 §2), la fel.
-        import('./modelStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-      });
+    const ceas = mod !== 'scriitor' ? undefined : setTimeout(() => {
+      // Coșul proiectelor, apoi resursele nefolosite (`curatareResurse.ts`), la cerere.
+      // O bucată care nu vine ajunge la jurnal prin ascultătorul promisiunilor.
+      void import('./curatareResurse.ts').then((m) => m.curata(() => curenta.current.istoric.doc, idProiect, jurnal));
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
@@ -1277,6 +1287,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    */
   /** Fereastra exportului: „Exportă”, programul sau „Trimite la mașină” (cu butonul ei, ADR 0250 §6). */
   const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {
+    gest.ceruta();
     trimiteLaMasina.current = id === 'export.trimite';
     setTrimiteExport(trimiteLaMasina.current);
     setStareExport(null);
@@ -1290,7 +1301,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     ...toate(registruImport, importFaraFisier()), ...toate(registruExport, contextExport()),
     ...toate(registru, context()), ...toate(registruVedere, contextVedere), ...toate(registruExtensii, contextExtensii),
   ];
-  /** Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). */
+  /**
+   * Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). Gestul care a
+   * ales-o în paletă (Enter sau clic) stă în `gest.acum` cât rulează, iar o fereastră cerută de ea îl ia de acolo
+   * (`gestActiune.ts`, felia 28.1↑v-11).
+   */
   const executa = (id: string): boolean => {
     if (dialogDeschis.current) return false;
     // Rândurile Mașinii își arată singure fereastra (`arata`, în panoul ei), deci nu trec întâi prin Proiectare (felia 28.2↑-9).
@@ -1304,10 +1319,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     }
     if (id === 'import.svg') {
       utilizarea.actiune(id, 'ok');
+      gest.ceruta();
       fisierImport.current?.click();
     }
     // Rândurile exportului din modulul editării (felia 28.2↑-7) au starea acolo; fereastra o deschide tot carcasa.
-    else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });
+    else if (id === 'export.raport') {
+      gest.ceruta();
+      setRaport({ origine: 'stanga-jos', z0: 'sus' });
+    }
     else if (id.startsWith('export.')) deschideExportul(id as Parameters<typeof deschideExportul>[0]);
     else if (registruVedere.actiuni.has(id)) ruleaza(registruVedere, id, contextVedere);
     else if (registruExtensii.actiuni.has(id)) ruleaza(registruExtensii, id, contextExtensii);
@@ -1754,7 +1773,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {t('actualizare.gata')}
             {lucrare
               ? <button type="button" disabled title={t('actualizare.dupa-lucrare.titlu')}>{t('actualizare.dupa-lucrare')}</button>
-              : <button type="button" onClick={aplicaActualizare}>{t('eroare.reincarca')}</button>}
+              : <button type="button" onClick={() => {
+                void import('./reincarca.ts').then((m) => { m.reincarca(salvare.current, nesalvat, plecare, aplicaActualizare); });
+              }}>{t('eroare.reincarca')}</button>}
           </span>
         );
       case 'foaia': {
@@ -1963,7 +1984,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={contextVedere.aspect} onFreze={contextVedere.freze} onAbonament={deschideAbonamentul} onSetari={contextVedere.setari} onProiecte={contextVedere.proiecte} toateFoile={toateFoile}
                   extensieCarcasa={inExtensie.map((u) => <Fragment key={u.actiune}>{unealta(u, 'sus')}</Fragment>)}
                   onRotire={setCuRotire}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
@@ -2064,11 +2085,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           <Paleta
             tasta={tastaActiunii}
             elemente={elementeRegistre()}
-            onAlege={(id) => {
-              setPaleta(false);
-              // După închidere: aplicația nu mai e inertă, iar fereastra de fișiere a importului se poate deschide.
-              setTimeout(() => { executa(id); }, 0);
-            }}
+            onAlege={executa}
             onInchide={() => { setPaleta(false); }}
           />
         </Suspense>
@@ -2172,7 +2189,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} plecare={plecare} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
           trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />

@@ -159,6 +159,7 @@ export const enAdmin = {
   'admin.diag.stripe.cheie.test-pe-live': 'test events on the live instance',
   'admin.diag.stripe.cheie.indiciu': 'The key and the webhook secret in Secret Manager must be of the instance’s mode (test on test, live on live).',
   'admin.diag.job.nevalid': 'the run marker is invalid (a time field is not a timestamp)',
+  'admin.diag.job.fara-lista': { one: '{n} account has a version list missing from Storage; its files are not removed', other: '{n} accounts have a version list missing from Storage; their files are not removed' },
   'admin.diag.job.necitit': 'the run markers could not be read: {motiv}',
   'admin.diag.job.indiciu': 'The error is in the Errors tab (type job:…), with the reason.',
   'admin.fila.roadmap': 'Roadmap',

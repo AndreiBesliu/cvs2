@@ -146,8 +146,8 @@ o('P02', PL, "  ['paleta.grup.extensii', ['extensii']],\n", "", 'e2e',
   'acțiunile extensiilor nu apar în paletă')
 o('P03', EX, "      if (location.hash === ANCORA_FEREASTRA) {\n        history.replaceState(history.state, '', `${location.pathname}${location.search}`);", "      if (location.hash === ANCORA_FEREASTRA) {", 'e2e',
   'ancora paletei rămâne în adresă')
-o('P04', EX, "              setTimeout(() => { buton.current?.focus(); }, 0);", "", 'e2e',
-  'după închiderea bibliotecii, focusul nu se întoarce la piesa de puzzle')
+# P04 retrasă în 28.1↑v-10: biblioteca nu mai întoarce singură focusul pe piesa de puzzle (îl întoarce `focusInapoi.ts`,
+# doar dacă a fost deschisă din tastatură); otrava regulii e V09 în `28.1v-10.py`.
 
 # Telefonul și țintele
 # 3.Bs (23.12): mutată pe codul de azi (b3f044590: regula ascunde acum și bara căutării, `.bib-filtre`)

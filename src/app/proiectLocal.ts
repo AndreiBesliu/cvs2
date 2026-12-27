@@ -21,7 +21,7 @@ import { PROIECT_IMPLICIT, numeBlocare, numeCanal } from './proiectFila.ts';
  */
 export const BAZA = 'cncvs2-proiecte';
 const VERSIUNE_BAZA = 1;
-const VERSIUNI = 'versiuni';
+export const VERSIUNI = 'versiuni';
 export const VERSIUNI_PASTRATE = 20;
 /** Peste atât, deschiderea bazei se consideră blocată: aplicația pornește în memorie, nu rămâne albă. */
 const TERMEN_MS = 4000;
@@ -29,7 +29,8 @@ const TERMEN_MS = 4000;
 /** Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea. */
 export class ConflictDeScriere extends Error {}
 
-export type DepozitProiect = { readonly scrie: (doc: Document) => Promise<void> };
+/** Scrierea dă documentul chiar scris: cât una e pe drum, cele cerute între timp se strâng într-una singură, a celui mai nou. */
+export type DepozitProiect = { readonly scrie: (doc: Document) => Promise<Document> };
 
 export type Urmarire = {
   /** Fila care scrie a salvat o versiune nouă. */
@@ -74,14 +75,15 @@ export function eroareDeMediu(e: unknown): boolean {
   return e instanceof Error && ERORI_DE_MEDIU.has(e.name);
 }
 
-function cerere<T>(r: IDBRequest<T>): Promise<T> {
+/** O cerere IndexedDB ca promisiune (comună și bazei imaginilor). */
+export function cerere<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((ok, eroare) => {
     r.onsuccess = () => { ok(r.result); };
     r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };
   });
 }
 
-function deschideBaza(idb: IDBFactory): Promise<IDBDatabase> {
+export function deschideBaza(idb: IDBFactory): Promise<IDBDatabase> {
   return new Promise((ok, eroare) => {
     const r = idb.open(BAZA, VERSIUNE_BAZA);
     r.onupgradeneeded = () => {
@@ -114,7 +116,7 @@ type Usa = (brut: unknown) => RezultatIncarcare | Promise<RezultatIncarcare>;
  * se aduc abia pentru un document mai vechi, o dată după o actualizare a aplicației. Workerul PWA (ADR 0017) le ține pe
  * amândouă în cache, cu celelalte bucăți încărcate la cerere: altfel, offline, proiectul salvat nu s-ar deschide.
  */
-const usaLaCerere = (): Promise<Usa> => import('../model/usaCurenta.ts').then((m) => (brut: unknown) => {
+export const usaLaCerere = (): Promise<Usa> => import('../model/usaCurenta.ts').then((m) => (brut: unknown) => {
   const deschide = (): RezultatIncarcare | Promise<RezultatIncarcare> => m.incarcaCurent(brut) ?? import('../model/incarcare.ts').then((x) => x.incarca(brut));
   // Un document cu plăcuțe (v23) sau cu cote (ADR 0330): întâi judecata lor, adusă la cerere ca migrările (ADR 0070).
   const judecati = [m.cuPlacute(brut) ? import('../model/judecataTexte.ts') : null, m.cuCote(brut) ? import('../model/judecataCote.ts') : null]
@@ -126,7 +128,7 @@ const usaLaCerere = (): Promise<Usa> => import('../model/usaCurenta.ts').then((m
  * Versiunea citită, prin singura ușă. Orice valoare care nu e text e un proiect care nu se deschide, nu „niciun proiect”.
  * O ușă care nu s-a putut aduce aruncă: deschiderea cade pe „fără memorie”, cu motivul, nu pe un proiect gol.
  */
-async function documentDin(
+export async function documentDin(
   v: Versiune | null, usa: () => Promise<Usa>,
 ): Promise<{ readonly ok: true; readonly doc: Document | null } | { readonly ok: false; readonly motiv: string }> {
   if (!v) return { ok: true, doc: null };
@@ -141,47 +143,12 @@ async function documentDin(
   return r.ok ? { ok: true, doc: r.doc } : r;
 }
 
-/** Documentul dintr-un text, prin aceeași ușă ca proiectul salvat (un fișier `.cvs2` deschis, ADR 0370 §3). */
-export async function documentDinText(text: string): Promise<{ readonly ok: true; readonly doc: Document } | { readonly ok: false; readonly motiv: string }> {
-  const r = await documentDin({ rev: 0, valoare: text }, usaLaCerere);
-  return r.ok ? (r.doc ? { ok: true, doc: r.doc } : { ok: false, motiv: 'documentul lipsește' }) : r;
-}
-
-/**
- * Textele versiunilor păstrate ale TUTUROR proiectelor din browser, fără ușă, date pe rând lui `laText` (ADR 0272, ADR 0310:
- * curățarea imaginilor și a reliefurilor le citește amprentele). **Toate proiectele, nu doar cel al filei** (ADR 0370 §7):
- * altfel fila unui proiect ar șterge resursele celorlalte. Pe rând, cu un cursor: cu multe proiecte, toate textele deodată
- * ar ține zeci de MB. `laText` e sincronă (tranzacția se închide dacă se așteaptă altceva între două texte). O bază fără
- * proiecte nu dă niciun text.
- */
-export async function citesteVersiunile(laText: (text: unknown) => void, idb: IDBFactory = indexedDB): Promise<void> {
-  const db = await deschideBaza(idb);
-  try {
-    await new Promise<void>((ok, eroare) => {
-      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor();
-      r.onsuccess = () => {
-        const c = r.result;
-        if (!c) { ok(); return; }
-        try {
-          laText(c.value);
-        } catch (e) {
-          eroare(e);
-          return;
-        }
-        c.continue();
-      };
-      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };
-    });
-  } finally {
-    db.close();
-  }
-}
-
 async function citeste(db: IDBDatabase, id: string): Promise<Versiune | null> {
   return ultimaVersiune(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI), id);
 }
 
-function terminata(tx: IDBTransaction): Promise<void> {
+/** Sfârșitul unei tranzacții ca promisiune. */
+export function terminata(tx: IDBTransaction): Promise<void> {
   return new Promise((ok, eroare) => {
     tx.oncomplete = () => { ok(); };
     tx.onerror = () => { eroare(tx.error ?? new Error('IndexedDB')); };
@@ -189,33 +156,59 @@ function terminata(tx: IDBTransaction): Promise<void> {
   });
 }
 
+/**
+ * Textele pieselor și ale foilor din ultima salvare, pe obiect (felia 3.Bv): documentul nu se schimbă pe loc (comenzile fac
+ * obiecte noi), deci ce n-a fost atins nu se serializează din nou (la 100 000 de noduri, ~180 ms pe salvare). Se țin doar
+ * cele de acum (felia 3.Bv-2): un text ținut cât obiectul ar fi crescut cu istoricul de anulare, ~1 GB după zeci de pași.
+ */
+let texte = new Map<object, string>();
+
+/** JSON-ul canonic al documentului (aceiași octeți ca `jsonCanonic`), cu piesele și foile neatinse luate din salvarea de dinainte. */
+export function textDocument(doc: Document): string {
+  // Peste 2⁵², ușa nu-l mai primește (ADR 0155): o versiune care nu se mai deschide nu se scrie.
+  if (doc.rev > 2 ** 52) throw Error('rev');
+  const vechi = texte;
+  texte = new Map();
+  const tinut = (x: object): string => texte.set(x, vechi.get(x) ?? jsonCanonic(x)).get(x)!;
+  const o = doc as unknown as Record<string, unknown>;
+  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>
+    `${JSON.stringify(k)}:${k === 'piese' || k === 'foi' ? `[${(o[k] as object[]).map(tinut)}]` : jsonCanonic(o[k])}`)}}`;
+}
+
 function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: BroadcastChannel | null): DepozitProiect {
-  // Scrierile pleacă în ordine: o salvare lentă nu e întrecută de una mai nouă.
-  let coada: Promise<void> = Promise.resolve();
+  // Scrierile pleacă în ordine: o salvare lentă nu e întrecută de una mai nouă. Cât o scriere e pe drum, cele cerute între
+  // timp nu se mai adună fiecare: rămâne una singură, cu documentul cel mai nou (felia 3.Bv), și toate o așteaptă pe ea.
+  let coada: Promise<unknown> = Promise.resolve();
+  let urmator: Promise<Document> | null = null;
+  let ultimul: Document;
   let asteptata = revCitita;
   return {
     scrie: (doc) => {
-      coada = coada.catch(() => undefined).then(async () => {
+      ultimul = doc;
+      urmator ??= coada.catch(() => undefined).then(async (): Promise<Document> => {
+        urmator = null;
+        const d = ultimul;
         // JSON-ul canonic aici, în coadă: o eroare a lui e o salvare eșuată, cu motiv, nu o cădere a aplicației.
-        const text = jsonCanonic(doc);
+        const text = textDocument(d);
         const tx = db.transaction(VERSIUNI, 'readwrite');
         const terminare = terminata(tx);
         const versiuni = tx.objectStore(VERSIUNI);
         const ultima = await ultimaVersiune(versiuni, id);
-        if ((ultima?.rev ?? null) !== asteptata || (ultima && doc.rev <= ultima.rev)) {
+        if ((ultima?.rev ?? null) !== asteptata || (ultima && d.rev <= ultima.rev)) {
           tx.abort();
           await terminare.catch(() => undefined);
           throw new ConflictDeScriere('altă filă a salvat proiectul între timp');
         }
-        versiuni.put(text, [id, doc.rev]);
+        versiuni.put(text, [id, d.rev]);
         // Versiunile mai vechi decât ultimele păstrate pleacă în aceeași tranzacție; cea scrisă acum e cea mai nouă.
         const chei = await cerere(versiuni.getAllKeys(INTERVAL(id)));
         for (const k of chei.slice(0, Math.max(0, chei.length - VERSIUNI_PASTRATE))) versiuni.delete(k);
         await terminare;
-        asteptata = doc.rev;
-        canal?.postMessage({ rev: doc.rev });
+        asteptata = d.rev;
+        canal?.postMessage({ rev: d.rev });
+        return d;
       });
-      return coada;
+      return coada = urmator;
     },
   };
 }
