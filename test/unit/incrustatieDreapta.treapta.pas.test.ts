@@ -34,13 +34,13 @@ function cheie(k: number): Array<Array<[number, number]>> {
   return [[...pol.slice(k), ...pol.slice(0, k)]];
 }
 
-async function program(k: number, coborare: Record<string, unknown>, sens: string): Promise<{ readonly text: string; readonly doc: unknown }> {
+async function program(k: number, coborare: Record<string, unknown>, sens: string): Promise<{ readonly text: string; readonly doc: unknown; readonly avertismente: readonly string[] }> {
   const caz = { id: 'cheie', desen: cheie(k), D: 9, pas: 3, c: 0.1, d: 3, s: 3, spre: 'exterior', dop: 'ridicat', sprijin: 'umar', H: 2, g: 0.5, margine: 5, locas: [F6] };
   const d = incarca(documentTrepte(caz as never, {}, { coborare, sens }));
   if (!d.ok) assert.fail(d.motiv);
   const r = await calculeazaExport(d.doc, { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`k ${k}, ${JSON.stringify(coborare)}, ${sens}: ${r.motiv}`);
-  return { text: textProgram(r.program), doc: d.doc };
+  return { text: textProgram(r.program), doc: d.doc, avertismente: r.avertismente };
 }
 
 /** Liniile deschiderii de sub umăr (de la eticheta ei până la următoarea etichetă sau schimbarea sculei). */
@@ -68,15 +68,20 @@ function prinCanal(linii: readonly string[]): Set<string> {
 for (const coborare of [{ fel: 'rampa', unghi: 3 }, { fel: 'zigzag', unghi: 10, lungime: 1 }]) {
   test(`gaura de cheie în trepte, ${coborare.fel}: nicio mutare a deschiderii nu taie peste pas, canalul pe ambele treceri sau pe niciuna, prima coborâre până la umăr`, async () => {
     for (const k of [0, 3, 30]) for (const sens of ['urcare', 'opozitie']) {
-      const { text, doc } = await program(k, coborare, sens);
+      const { text, doc, avertismente } = await program(k, coborare, sens);
       const unde = `k ${k}, ${sens}`;
       const o = judecaBuzunarele({ document: doc as never, program: text, montaj: { origine: 'stanga-jos', z0: 'sus' } });
       assert.deepEqual(o.refuz, [], unde);
-      // Din 3.Bt-10, oracolul judecă fiecare nivel față de pereții lui (și fundul), deci nicio problemă de niciun fel.
-      assert.deepEqual(o.probleme.map((p) => `${p.fel}: ${p.mesaj}`), [], `${unde}: pasul pe trecere, rapidele, pereții nivelurilor, fundul`);
+      // Din 3.Bt-10, oracolul judecă fiecare nivel față de pereții lui (și fundul), deci nicio altă problemă.
+      assert.deepEqual(o.probleme.filter((p) => p.fel !== 'acoperire').map((p) => `${p.fel}: ${p.mesaj}`), [], `${unde}: pasul pe trecere, rapidele, pereții nivelurilor, fundul`);
       const linii = liniiDeschidere(text);
       const prin = prinCanal(linii);
       assert.equal(prin.has('-6.000'), prin.has('-9.000'), `${unde}: canalul, tăiat pe ambele treceri ale deschiderii sau pe niciuna (${[...prin].join(', ')})`);
+      // Din 3.Bt-12, oracolul judecă și acoperirea deschiderii (spre exterior, chiar desenul, cu canalul cât freza): lemnul din canal
+      // rămâne exact când nicio legătură nu-l străbate, iar atunci exportul spune canalul.
+      const canal = avertismente.some((a) => /canalul de lângă/.test(a));
+      assert.equal(canal, !prin.has('-9.000'), `${unde}: avertismentul canalului, exact când canalul nu se taie`);
+      assert.equal(o.probleme.some((p) => p.fel === 'acoperire'), canal, `${unde}: lemnul din canal, văzut de oracol exact când exportul spune canalul`);
       const prima = linii.find((s) => /^G1 Z-?[\d.]+ F/.test(s));
       assert.match(prima ?? '', /^G1 Z-3\.000 F300\.0$/, `${unde}: prima coborâre a deschiderii, până la umăr, cu avansul de plonjare`);
     }

@@ -341,7 +341,8 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   ieșit 0,1 mm, restul deschiderii cu T2 dus 0,1 mm în umăr („perete”); coborârea la −15 pe deschidere, cu id-uri scurte, cu id-uri
   lungi și cu insula întâia („trecere” și „fund”); o secțiune necunoscută („eticheta”). Toate căzute pe 07564d5. În
   `incrustatieDreapta.treapta.pas.test.ts`, gaura de cheie în trepte nu mai are nicio problemă de niciun fel (nu doar pas și
-  rapide).
+  rapide); din 3.Bt-12, cu acoperirea deschiderii judecată din nou, lemnul din canalul ei (cât freza) apare exact când nicio
+  legătură nu-l străbate, iar atunci exportul spune canalul (rampa în opoziție și zigzagul: 8 din 12 programe).
 - `test/unit/buzunar.treceri.test.ts`, din 3.Bt-10: cu adâncimea de pornire 3 și trecerile [6, 9], drumul coborârii primei treceri
   (rampa și elicea, la 3° și 10°) e (6 − 3) / tan θ, la 10⁻⁶ mm; căzută cu otrava L16.
 - `test/unit/incrustatieDreapta.refuzuri.test.ts`: buzunarul incrustației, cu fiecare câmp al profilului și cu latura exterioară,
