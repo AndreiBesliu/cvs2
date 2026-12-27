@@ -11,7 +11,7 @@ import { arcEliptic, bucatiArcEliptic, valoareSingularaMaxima, type HartaElipsa 
 import { aplica, compune, determinantNormat, IDENTITATE, rotatie, scalare, translatie, type Matrice } from '../geom/matrice.ts';
 import { REZOLUTIE, TOLERANTA_IMPORT } from '../geom/toleranta.ts';
 import { PLAFON } from '../model/document.ts';
-import { grupeazaCapete } from './capete.ts';
+import { bugetCapete, grupeazaCapete, type BugetCapete } from './capete.ts';
 import { bucla, deschisa, peODreapta, praf, preaDeparte, similitudine, type CaleCitita } from './caleImport.ts';
 import { CODURI_AVERTISMENT_DXF, MM_PE_UNITATE, UNITATI_DXF, type AvertismenteDxf, type CodAvertismentDxf, type UnitateDxf } from './dxfCoduri.ts';
 import { PLAFON_IMPORT } from './svgCoduri.ts';
@@ -755,11 +755,13 @@ function leaga(bucati: readonly Bucata[], n: Numaratoare): Lant[] {
     if (lista) lista.push(b);
     else peStrat.set(k, [b]);
   }
-  for (const grup of peStrat.values()) rez.push(...lanturi(grup, n));
+  // Un singur buget pe fișier (felia 3.Bx-3): pe strat, multe straturi l-ar fi înmulțit.
+  const buget = bugetCapete(2 * [...peStrat.values()].reduce((t, g) => t + g.length, 0));
+  for (const grup of peStrat.values()) rez.push(...lanturi(grup, n, buget));
   return rez.sort((a, b) => a.ordine - b.ordine);
 }
 
-function lanturi(P: readonly Bucata[], n: Numaratoare): Lant[] {
+function lanturi(P: readonly Bucata[], n: Numaratoare, buget: BugetCapete): Lant[] {
   const k = P.length;
   // Capătul j: bucata j >> 1, începutul (j par) sau sfârșitul (j impar).
   const capat = (j: number): Punct => {
@@ -768,7 +770,7 @@ function lanturi(P: readonly Bucata[], n: Numaratoare): Lant[] {
   };
   // Stratul e același pentru tot grupul (`leaga`), deci cheia e una.
   // Peste bugetul capetelor, bucățile stratului rămân nelegate, spus în avertismente.
-  const grupuri = grupeazaCapete(2 * k, capat, REZOLUTIE, () => '') ?? (n['legare-sarita']++, []);
+  const grupuri = grupeazaCapete(2 * k, capat, REZOLUTIE, () => '', buget) ?? (n['legare-sarita']++, []);
   const partener = new Int32Array(2 * k).fill(-1);
   for (const m of grupuri) {
     if (m.length !== 2) continue;

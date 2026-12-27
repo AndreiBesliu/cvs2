@@ -49,6 +49,25 @@ export const PUNTI_DOP_DREPT: Urechi = { numar: 4, latime: 4, grosime: 1 };
 export const PUNTI_BANDA: Urechi = PUNTI_DOP_DREPT;
 
 /**
+ * Cât e mai lată decât freza cea mai lată fâșia dintre dop și marginea regiunii (mm): freza trece pe toată fața (`dopDrept.ts`,
+ * `TRECERE`). La dopul decupat în trepte, buzunarul din jurul tijei trece de flanșă cu prima freză plus atât.
+ */
+export const TRECERE_DOP = 0.5;
+/**
+ * Marginea cea mai mică a dopului decupat cu pereți drepți (ADR 0171 §3, ADR 0175 §3; felia 28.9↑g-3), ca lucrarea
+ * (`dopDrept.ts`): simplu, cât cea mai mică freză a dopului (altfel șanțul decupării iese din placă); în trepte, cât prima freză
+ * plus `TRECERE_DOP` (buzunarul din jurul tijei ocolește tija până acolo). `diametre`: frezele dopului, prima întâi.
+ */
+export function margineMinimaDopDecupat(diametre: readonly number[], inTrepte: boolean): number {
+  return inTrepte ? (diametre[0] ?? 0) + TRECERE_DOP : Math.min(...diametre);
+}
+/** Marginea e prea mică pentru frezele dopului decupat (cu aceeași comparație ca lucrarea: în trepte, cu 1e-9 îngăduință). */
+export function margineDopPreaMica(margine: number, diametre: readonly number[], inTrepte: boolean): boolean {
+  const minim = margineMinimaDopDecupat(diametre, inTrepte);
+  return inTrepte ? margine < minim - 1e-9 : margine < minim;
+}
+
+/**
  * Lățimea cea mai mică a benzii (ADR 0172, răspunsul 1): pereții (H·t de fiecare parte), fundul plat cu freza lui și tăietura
  * decupării cu a ei, cu rezerva c pe fiecare parte: 2·H·t + max(Ø fundului plat, Ø decupării) + 2c. Fără freză dreaptă
  * (ADR 0173), Ø fundului plat e 0: fundul îl fac inelele frezei V.

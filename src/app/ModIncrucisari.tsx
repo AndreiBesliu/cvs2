@@ -33,10 +33,6 @@ type Props = {
   readonly indexFoaie: number;
   readonly piesa: string;
   readonly operatie: string;
-  /** Valorile încrucișărilor din rândul ferestrei (jocul și rampa intră în refuzurile lucrării, ca „prea aproape”). */
-  readonly parametri: ParametriIncrucisariRand;
-  /** Operația, în cuvinte (ca în rândul ferestrei). */
-  readonly nume: string;
   readonly vedere: Vedere;
   readonly marime: { readonly latime: number; readonly inaltime: number };
   /** Zona liberă a pânzei: banda stă sus, pe mijlocul ei. */
@@ -44,7 +40,7 @@ type Props = {
   /** Operațiile piesei, cu punctele întoarse (`operatiiCuInversate`): aplicația le scrie ca o singură comandă. */
   readonly onGata: (operatii: readonly Operatie[]) => void;
   readonly onRenunta: () => void;
-};
+} & ParametriIncrucisariRand;
 
 /** Punctele întoarse ale operației, din document (în coordonatele piesei). */
 function dinDocument(doc: Document, piesa: string, operatie: string): Punct[] {
@@ -52,7 +48,10 @@ function dinDocument(doc: Document, piesa: string, operatie: string): Punct[] {
   return (o?.incrucisari?.inversate ?? []).map((q) => ({ x: q.x, y: q.y }));
 }
 
-export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, parametri, nume, vedere, marime, zona, onGata, onRenunta }: Props): ReactElement {
+export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, joc, lungimeRampa, forma, vedere, marime, zona, onGata, onRenunta }: Props): ReactElement {
+  // Valorile rândului ferestrei (jocul și rampa intră în refuzurile lucrării, ca „prea aproape”) și piesa, în cuvinte.
+  const parametri: ParametriIncrucisariRand = { joc, lungimeRampa, ...(forma !== undefined ? { forma } : {}) };
+  const nume = doc.piese.find((p) => p.id === piesa)?.nume ?? piesa;
   const [rez, setRez] = useState<RezultatIncrucisariPiesei | null>(null);
   const [inversate, setInversate] = useState<Punct[]>(() => dinDocument(doc, piesa, operatie));
   const radacina = useRef<HTMLDivElement>(null);

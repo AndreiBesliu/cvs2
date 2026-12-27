@@ -29,3 +29,10 @@ o('H09', 'src/jobs/calculCam.ts',
   'rezumatul foii citit iar ca GRBL')
 o('H10', R, "    pornire: prima ? k.scula.pornire.map((l) => l.replaceAll('{n}', String(prima.numar))) : [],", "    pornire: [],", 'dialect',
   'pornirea Syntec nu mai e scutită')
+
+# Recenzia lui 28.9↑h: rezumatul dopului pe dialectul postului și întoarcerea la scula de la pornire.
+SETURI['dop'] = ['test/unit/timp.dialecte.test.ts']
+o('H11', 'src/jobs/calculCam.ts', ": rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina, [], contract);",
+  ": rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina, []);", 'dop', 'rezumatul dopului citit ca GRBL')
+o('H12', 'src/sim/timp.ts', '(blocuri === 0 && pornire.has(text.trim()))', 'pornire.has(text.trim())', 'dop', 'întoarcerea la scula de la pornire nu mai oprește')
+

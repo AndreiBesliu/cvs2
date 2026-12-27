@@ -64,16 +64,70 @@ async function inBaze(page: Page): Promise<{ versiuni: Array<{ cheie: [string, n
 
 const reviziile = async (page: Page, id = 'proiect'): Promise<number[]> => (await inBaze(page)).versiuni.filter((v) => v.cheie[0] === id).map((v) => v.cheie[1]);
 const noteleLui = async (page: Page, id = 'proiect'): Promise<number[]> => (await inBaze(page)).note.filter((v) => v.cheie[0] === id).map((v) => v.cheie[1]);
+/**
+ * Ultima revizie păstrată în browser a proiectului de până acum (−∞ cât nu e niciuna). Citește doar baza versiunilor și n-o
+ * creează (`inBaze` deschide și lista proiectelor, care înaintea primei salvări poate lipsi: deschisă de probă, ar ieși goală).
+ */
+const ultimaRevizie = (page: Page): Promise<number> => page.evaluate(async () => {
+  const db = await new Promise<IDBDatabase | null>((ok, eroare) => {
+    const r = indexedDB.open('cncvs2-proiecte');
+    r.onupgradeneeded = () => { r.transaction?.abort(); };
+    r.onsuccess = () => { ok(r.result); };
+    r.onerror = () => { if (r.error?.name === 'AbortError') ok(null); else eroare(r.error); };
+  });
+  if (!db) return -Infinity;
+  try {
+    if (!db.objectStoreNames.contains('versiuni')) return -Infinity;
+    const chei = await new Promise<IDBValidKey[]>((ok, eroare) => {
+      const q = db.transaction('versiuni').objectStore('versiuni').getAllKeys();
+      q.onsuccess = () => { ok(q.result); };
+      q.onerror = () => { eroare(q.error); };
+    });
+    return Math.max(-Infinity, ...chei.filter((k): k is [string, number] => Array.isArray(k) && k[0] === 'proiect').map((k) => k[1]));
+  } finally {
+    db.close();
+  }
+});
+
+/**
+ * Disc lent, anume: sfârșitul fiecărei scrieri în baza versiunilor vine cu 400 ms mai târziu. Așa, o acțiune care nu și-ar
+ * aștepta versiunea s-ar strânge sigur cu cea de după ea (ordinea rea e forțată, nu așteptată de la ceas; felia 3.Bz).
+ */
+async function discLent(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const orig = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, 'oncomplete')!;
+    Object.defineProperty(IDBTransaction.prototype, 'oncomplete', {
+      configurable: true,
+      get() { return orig.get!.call(this) as unknown; },
+      set(f: ((this: IDBTransaction, e: Event) => unknown) | null) {
+        const tx = this as IDBTransaction;
+        const lent = f !== null && tx.mode === 'readwrite' && tx.db.name === 'cncvs2-proiecte';
+        orig.set!.call(this, lent ? function (this: IDBTransaction, e: Event) { setTimeout(() => { f.call(this, e); }, 400); } : f);
+      },
+    });
+  });
+}
+
+/**
+ * Face o acțiune și așteaptă versiunea ei. Cât o scriere e pe drum, cele cerute între timp se strâng într-una singură, cu
+ * documentul cel mai nou (felia 3.Bv), deci două acțiuni repezi pot lăsa o singură versiune: o probă care numără versiunile
+ * pe acțiuni așteaptă salvarea fiecăreia înaintea celei următoare (felia 3.Bz).
+ */
+async function cuVersiune(page: Page, fapta: () => Promise<unknown>): Promise<void> {
+  const inainte = await ultimaRevizie(page);
+  await fapta();
+  await expect.poll(() => ultimaRevizie(page)).toBeGreaterThan(inainte);
+}
 
 test('versiunile proiectului deschis: cea mai nouă întâi, cu „cea de acum”, clipa scrierii și acțiunea care a scris-o', async ({ page }) => {
   const inainte = Date.now();
   await page.goto('/');
   await pornita(page);
-  await adauga(page, 'dreptunghi');
-  await adauga(page, 'cerc');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
+  await cuVersiune(page, () => adauga(page, 'cerc'));
   await expect(randuri(page)).toHaveCount(2);
   await page.locator('[data-actiune="import.svg"]').focus();
-  await page.keyboard.press('Control+z');
+  await cuVersiune(page, () => page.keyboard.press('Control+z'));
   await expect(randuri(page)).toHaveCount(1);
 
   await deschideVersiunile(page);
@@ -128,8 +182,8 @@ test('versiunile proiectului deschis: cea mai nouă întâi, cu „cea de acum�
 test('o versiune veche se deschide alături, ca proiect nou: proiectul de acum rămâne neatins', async ({ page }) => {
   await page.goto('/');
   await pornita(page);
-  await adauga(page, 'dreptunghi');
-  await adauga(page, 'cerc');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
+  await cuVersiune(page, () => adauga(page, 'cerc'));
   await expect(randuri(page)).toHaveCount(2);
   await deschideVersiunile(page);
   await expect(versiuni(page)).toHaveCount(2);
@@ -186,8 +240,8 @@ test('o versiune fără notă (scrisă înaintea listei versiunilor) se vede doa
   await page.keyboard.press('Escape');
   await expect(fereastra(page)).toHaveCount(0);
 
-  await adauga(page, 'dreptunghi');
-  await adauga(page, 'cerc');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
+  await cuVersiune(page, () => adauga(page, 'cerc'));
   await deschideVersiunile(page);
   await expect(versiuni(page)).toHaveCount(2);
   await page.keyboard.press('Escape');
@@ -224,10 +278,10 @@ test('o versiune fără notă (scrisă înaintea listei versiunilor) se vede doa
 test('o versiune care nu mai e păstrată sau nu trece de ușa documentului își spune refuzul; nimic nu intră în listă', async ({ page }) => {
   await page.goto('/');
   await pornita(page);
-  await adauga(page, 'dreptunghi');
-  await adauga(page, 'cerc');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
+  await cuVersiune(page, () => adauga(page, 'cerc'));
   await page.locator('[data-actiune="import.svg"]').focus();
-  await page.keyboard.press('Control+z');
+  await cuVersiune(page, () => page.keyboard.press('Control+z'));
   await expect(randuri(page)).toHaveCount(1);
   await deschideVersiunile(page);
   await expect(versiuni(page)).toHaveCount(3);
@@ -264,15 +318,18 @@ test('o versiune care nu mai e păstrată sau nu trece de ușa documentului îș
 });
 
 test('notele se țin cât versiunile: după mai mult de 20 de salvări, 20 de versiuni și notele lor, pe aceleași revizii', async ({ page }) => {
+  // 24 de salvări, fiecare așteptată pe discul încetinit: ~25 s în CI.
+  test.setTimeout(90_000);
+  await discLent(page);
   await page.goto('/');
   await pornita(page);
-  await adauga(page, 'dreptunghi');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
   await page.locator('[data-actiune="import.svg"]').focus();
   // Anulează și refă, pe rând: fiecare scrie o versiune nouă.
   for (let i = 0; i < 12; i++) {
-    await page.keyboard.press('Control+z');
+    await cuVersiune(page, () => page.keyboard.press('Control+z'));
     await expect(randuri(page)).toHaveCount(0);
-    await page.keyboard.press('Control+Shift+z');
+    await cuVersiune(page, () => page.keyboard.press('Control+Shift+z'));
     await expect(randuri(page)).toHaveCount(1);
   }
   await expect.poll(async () => (await reviziile(page)).length).toBe(20);
@@ -290,7 +347,7 @@ test('notele se țin cât versiunile: după mai mult de 20 de salvări, 20 de ve
 test('un proiect șters de tot își ia și notele versiunilor', async ({ page }) => {
   await page.goto('/');
   await pornita(page);
-  await adauga(page, 'dreptunghi');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
   // Un al doilea proiect, cu o versiune și nota ei.
   await deschideFereastra(page);
   await fereastra(page).locator('#proiect-nou-nume').fill('De șters');
@@ -324,9 +381,9 @@ test('în engleză, acțiunile și panoul sunt în engleză', async ({ browser }
   const page = await context.newPage();
   await page.goto('/');
   await pornita(page);
-  await adauga(page, 'dreptunghi');
+  await cuVersiune(page, () => adauga(page, 'dreptunghi'));
   await page.locator('[data-actiune="import.svg"]').focus();
-  await page.keyboard.press('Control+z');
+  await cuVersiune(page, () => page.keyboard.press('Control+z'));
   await expect(randuri(page)).toHaveCount(0);
   await deschideFereastra(page);
   await fereastra(page).locator('[data-buton="versiuni"]').click();
@@ -346,8 +403,8 @@ for (const latime of [390, 360, 320]) {
     await page.addInitScript(() => { document.documentElement.style.setProperty('--font', 'Verdana, "DejaVu Sans", sans-serif'); });
     await page.goto('/');
     await pornita(page);
-    await adauga(page, 'dreptunghi');
-    await adauga(page, 'cerc');
+    await cuVersiune(page, () => adauga(page, 'dreptunghi'));
+    await cuVersiune(page, () => adauga(page, 'cerc'));
     await deschideFereastra(page);
     await carton(page, 'Proiect 1').locator('[data-buton="redenumeste"]').click();
     const camp = fereastra(page).locator('[data-proiect="proiect"] input[data-camp="nume"]');

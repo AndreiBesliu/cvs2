@@ -51,7 +51,8 @@ o('E01', FO, "              placeholder={viteza(TURATIE_IMPLICITA)} aria-invalid
 o('E02', FO, "      turatie: viteza(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: viteza(regimFolosit?.avans ?? AVANS_IMPLICIT),",
   "      turatie: fmtFreza.format(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: viteza(regimFolosit?.avans ?? AVANS_IMPLICIT),", 'e2e',
   'rezumatul scrie iar turația cu gruparea miilor')
-o('E04', DE, "placuteOprite || turatieOprita}\n            data-buton=\"exporta\"", "placuteOprite}\n            data-buton=\"exporta\"", 'e2e',
+# 28.9↑g-2 (26.12): mutată pe codul de azi (Exportă e oprit și cât se calculează, și pe o foaie activă goală).
+o('E04', DE, "placuteOprite || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton=\"exporta\"", "placuteOprite || seCalculeaza || foaieGoala}\n            data-buton=\"exporta\"", 'e2e',
   'Exportă nu mai așteaptă bifa turației mici')
 o('E05', DE, "  const cheieTuratii = turatiiMici.length > 0 ? JSON.stringify([pragTuratie, turatiiMici]) : null;",
   "  const cheieTuratii = turatiiMici.length > 0 ? 'mici' : null;", 'e2e',

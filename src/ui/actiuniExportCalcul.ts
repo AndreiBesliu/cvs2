@@ -200,8 +200,11 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     }
     facute.push({ k, nume, d, r });
   }
-  const activ = facute.find((x) => doc.foi[x.k]?.id === activa) ?? facute[0];
-  if (!activ) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };
+  // Foaia activă, dacă are ce tăia; altfel (felia 28.9↑g-2, M2) rezumatul și simularea sunt ale primei foi cu ceva de tăiat, dar
+  // nicio foaie nu e „activa”, iar Mașina nu primește nimic: altfel ar încărca programul altei foi decât cea arătată.
+  const activ = facute.find((x) => doc.foi[x.k]?.id === activa);
+  const afisata = activ ?? facute[0];
+  if (!afisata) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };
   // Semnătura unei foi: fișierele ei și ale dopurilor, cu numele și amprenta programului fără comentarii (ce face mașina).
   const fisiereFoii = (r: (typeof facute)[number]['r']): FisierExportat[] => [...r.fisiere, ...r.dopuri.flatMap((d) => d.fisiere)];
   const semnaturi = await Promise.all(facute.map(async ({ r }) => JSON.stringify(await Promise.all(
@@ -212,6 +215,12 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   const aleActivei: Array<{ readonly nume: string; readonly octeti: Uint8Array; readonly linii: number }> = [];
   /** Fișierele din arhivă, cu octeții lor: amprenta fiecăruia (fișa de lucru, ADR 0293 2b) e a celui pe care îl vede mașina. */
   const deAmprentat: Array<readonly [string, Uint8Array<ArrayBuffer>]> = [];
+  /**
+   * Programele foii active pentru Mașina (felia 28.9↑g-5): chiar intrările lor din arhivă, cu numele și octeții de acolo. O foaie
+   * activă identică cu una de dinainte (×N) are în arhivă programul primei, cu „-x<N>”; Mașina îl primește pe acela, ca amprenta de
+   * pe fișa de lucru să fie a fișierului încărcat.
+   */
+  let laMasina: FisierExportat[] = [];
   let linii = 0;
   const foiFaraAmprente = foiIdentice(semnaturi).flatMap((g) => {
     const prim = facute[g[0] ?? -1];
@@ -226,6 +235,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       if (activa) aleActivei.push({ nume: intrare.nume, octeti: x.octeti, linii: x.linii });
       return intrare.nume;
     });
+    if (activa) laMasina = prim.r.fisiere.map((x, i) => ({ ...x, nume: fisiere[i] ?? x.nume }));
     const identice = g.slice(1).flatMap((j) => facute[j]?.nume ?? []);
     // Dopurile foii (fișa de lucru, felia 28.8↑z): fișierele lor stau în `fisiere` după ale foii, în ordinea dopurilor.
     let dupa = prim.r.fisiere.length;
@@ -252,7 +262,8 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
   };
   const secunde = foi.every((f) => f.secunde !== null) ? foi.reduce((s, f) => s + (f.secunde ?? 0) * (1 + f.identice.length), 0) : null;
-  const { simulare, foaie, rezumat, sender, fisiere } = activ.r;
+  const { simulare, foaie, rezumat } = afisata.r;
+  const sender = activ ? activ.r.sender : false;
   const pe = await Promise.all(facute.map(async ({ nume, d, r }) => {
     const av = await cuDesprinse(d, r.avertismente, r.desprinse);
     return { toate: av.toate.map((a) => `${nume}: ${a}`), traduse: av.traduse.map((a) => `${nume}: ${a}`) };
@@ -261,7 +272,10 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   const traduse = pe.flatMap((x) => x.traduse);
   const undeTine = [...new Set(facute.flatMap(({ d, r }) => operatiiDesprinse(d, r.desprinse)))];
   return {
-    ok: true, program: zip, fisiere: [zip], dopuri: [], inceput: inceputuri(aleActivei, p), rezumat, sender, ...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(f.nume, p.origine, p.numeFisier) })) } : {}),
+    ok: true, program: zip, fisiere: [zip], dopuri: [], inceput: inceputuri(aleActivei, p), rezumat, sender,
+    // Programul foii active pentru Mașina (felia 28.9↑g, M1): cu numele ei din arhivă („…-foaia-2.nc”), ca operatorul să știe ce
+    // foaie a încărcat; din felia 28.9↑g-5, chiar intrarea din arhivă (și la o foaie identică cu alta, „…-foaia-1-x2.nc”).
+    ...(sender && activ ? { masina: laMasina } : {}),
     avertismente, ...(traduse.length > 0 ? { traduse } : {}), ...(undeTine.length > 0 ? { undeTine } : {}),
     foi: { arhiva, foi, goale, secunde },
     simulare: (s) => simuleazaExport(simulare, foaie, s),
@@ -592,4 +606,28 @@ export function cuSetariMasina(f: (setari: string, prima: boolean) => void): () 
     vazute = s;
     f(s, false);
   });
+}
+
+/**
+ * Timpul jobului de lângă traseu (ADR 0046 §8), ținut la zi: se reface la fiecare `$$` nou din „Mașina mea” (ADR 0295), iar
+ * cu alt `$$` timpul vechi pleacă până vine cel nou. Întoarce oprirea (un traseu schimbat, o altă foaie).
+ */
+export function urmaresteTimpTraseu(program: Program, foaie: Montaj['foaie'],
+  pune: (v: { readonly program: Program; readonly r: RezumatJob } | null) => void, eroare: (e: unknown) => void): () => void {
+  let calcul: AbortController | null = null;
+  const stop = cuSetariMasina((setari, prima) => {
+    calcul?.abort();
+    const c = new AbortController();
+    calcul = c;
+    if (!prima) pune(null);
+    timpTraseu(program, foaie, setari, c.signal).then((r) => {
+      if (!c.signal.aborted) pune({ program, r });
+    }, (e: unknown) => {
+      if (c.signal.aborted || e instanceof CalculAnulat) return;
+      eroare(e);
+      // Ca un refuz al estimării: cipul și fila Trasee spun că timpul lipsește, nu „se calculează” la nesfârșit.
+      void timpRespins().then((r) => { if (!c.signal.aborted) pune({ program, r }); });
+    });
+  });
+  return () => { stop(); calcul?.abort(); };
 }

@@ -5,6 +5,7 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { adauga } from './ajutor-panza.ts';
+import { alege } from './ajutor-export.ts';
 
 test.use({ locale: 'ro-RO' });
 
@@ -52,4 +53,37 @@ test('M10: greșeala numelui stratului laserului e scrisă normal, nu cu majuscu
   const eroare = page.locator('[data-laser-problema="nume-TAIERE"]');
   await expect(eroare).toBeVisible();
   expect(await eroare.evaluate((e) => getComputedStyle(e).textTransform)).toBe('none');
+});
+
+test('M7: rezultatul simulării (celulele, timpul) fără separator de mii', async ({ page }) => {
+  await deschide(page);
+  await page.locator('[data-buton="exporta"]').click();
+  const grila = page.locator('[data-simulare="grila"]');
+  await expect(grila).toBeVisible({ timeout: 30_000 });
+  // Grila foii de 300 × 200 are peste 999 de celule pe o latură.
+  await expect(grila).toContainText(/\d{4}/);
+  await expect(grila).not.toContainText(/\d\.\d{3}/);
+});
+
+test('„Toate foile”: numele foii rămâne cum l-a scris omul în avertismente, iar numerele lucrării primesc virgula', async ({ page }) => {
+  test.setTimeout(90_000); // Două foi și un dop.
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  const lista = page.getByTestId('lista-vectori');
+  await lista.locator('[data-foaie-meniu="f1"]').click();
+  await lista.locator('[data-meniu-foaie="f1"] [data-meniu-foaie-articol="proprietati"]').click();
+  const nume = page.locator('[data-camp="foaie-nume"]');
+  await nume.fill('Raft 1.2');
+  await nume.press('Enter');
+  await lista.locator('[data-actiune="foaie.adauga"]').click();
+  await expect(lista.locator('[data-foaie]')).toHaveCount(2);
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-foi="toate"]').click();
+  await alege(page.locator('[data-fisa="op"][data-operatie="e1/e1"]'), 'latura', 'incrustatie-drept');
+  await page.locator('[data-buton="exporta"]').click();
+  const avert = page.getByTestId('export-avertismente');
+  await expect(avert).toContainText('Raft 1.2: ', { timeout: 60_000 });
+  await expect(avert).toContainText('1,243 mm');
+  await expect(avert).not.toContainText('Raft 1,2');
 });

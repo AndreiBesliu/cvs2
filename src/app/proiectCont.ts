@@ -14,7 +14,7 @@ import { citeste as citesteImaginea } from './imaginiFoaie.ts';
 import { citesteRetea } from './modelStocare.ts';
 import { Asamblare, base64, parteDin, planTrimite } from './proiectContCalcul.ts';
 import { punResursele, resurseleProiectului, sha256 } from './proiectFisier.ts';
-import { documentDinText } from './proiectLocal.ts';
+import { documentDinText } from './proiectVersiuni.ts';
 import { citesteLista, leagaDeCont, proiectDinDocument, ultimaRevizie, ultimaVersiune } from './proiecteBaza.ts';
 import type { ProiectListat } from './proiecteLista.ts';
 import { citesteStrat, daleDinText } from './reliefStocare.ts';

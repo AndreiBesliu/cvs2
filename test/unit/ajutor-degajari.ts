@@ -24,6 +24,14 @@ export const COLTURI = ['stanga-jos', 'dreapta-jos', 'dreapta-sus', 'stanga-sus'
 export const mesaje = (v: readonly Incalcare[]): string => v.map((i) => `[${i.invarianta}] ${i.linia}: ${i.mesaj}`).join('\n');
 export const dist = (p: { x: number; y: number }, q: { x: number; y: number }): number => Math.hypot(p.x - q.x, p.y - q.y);
 export const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
+/**
+ * Felia 10.9↑g-12 (ADR 0032 §5 a): pragul cu intrările vecinei și cu aceeași freză schimbă, din corpusul degajărilor 2.6
+ * (`corpusDegajari(0x2600, 110)`), exact programele acestor cazuri (după indicele în corpus): colțuri care rămâneau pe g-11
+ * se omit acum. Lista lor, cu colțurile, e în `cam.degajari.g12.corpus.test.ts`; restul corpusului rămâne octet cu octet.
+ */
+export const PROGRAME_SCHIMBATE_G12: readonly number[] = [3, 53, 103, 106, 107];
+/** Același prag schimbă doar motivul avertismentului (programul, același): colțul era deja omis, cu alt motiv întâi. */
+export const AVERTISMENTE_SCHIMBATE_G12: readonly number[] = [72];
 
 /** Contextul porții pentru un document v8 și un montaj: foaia, freza și pasul (cel mai mare) din document. */
 export function ctxDoc(doc: DocV8O, m: { readonly origine: Montaj['origine']; readonly z0: Montaj['z0'] }): ContextPoarta {

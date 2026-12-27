@@ -53,12 +53,25 @@ test('riscurile: exteriorul unei piese înaintea altei operații a ei; despărț
   ]);
   // Ordinea automată: nimic.
   assert.deepEqual(riscuri(['A/gaura', 'A/linie', 'A/ext', 'B/ext', 'F/desp'], randuri), []);
-  // Exteriorul lui A întâi: un singur risc pentru A (rândul 1 înaintea rândului 2), chiar dacă îl urmează două operații.
-  assert.deepEqual(riscuri(['A/ext', 'A/gaura', 'A/linie', 'B/ext', 'F/desp'], randuri), [{ fel: 'exterior', a: 1, b: 2 }]);
+  // Exteriorul lui A întâi: un singur risc pentru A (rândul 1 înaintea rândului 2), cu celălalt rând pus în pericol (3) la `alte`
+  // (felia 28.9↑g-5: bifa e a tuturor rândurilor puse în pericol).
+  assert.deepEqual(riscuri(['A/ext', 'A/gaura', 'A/linie', 'B/ext', 'F/desp'], randuri), [{ fel: 'exterior', a: 1, b: 2, alte: [3] }]);
   // Exteriorul altei piese înainte nu e un risc pentru A.
   assert.deepEqual(riscuri(['B/ext', 'A/gaura', 'A/linie', 'A/ext', 'F/desp'], randuri), []);
   // Despărțirea întâi: un risc, cu primul rând de după ea.
-  assert.deepEqual(riscuri(['F/desp', 'A/gaura', 'A/linie', 'A/ext', 'B/ext'], randuri), [{ fel: 'despartire', a: 1, b: 2 }]);
+  assert.deepEqual(riscuri(['F/desp', 'A/gaura', 'A/linie', 'A/ext', 'B/ext'], randuri), [{ fel: 'despartire', a: 1, b: 2, alte: [3, 4, 5] }]);
+});
+
+test('un al doilea rând pus în pericol de același exterior schimbă riscul (felia 28.9↑g-5): bifa cere iar omul', () => {
+  // A cuprinde B și C. Cu C pe exterior, doar B e în pericol; cu C pe interior, și el: alt risc, deci altă cheie a bifei.
+  const randuri = (c: RandOrdine['latura']) => new Map<string, RandOrdine>([
+    ['A/ext', r('A', 'exterior', { inauntru: ['B/int', 'C/op'] })], ['B/int', r('B', 'interior')], ['C/op', r('C', c)],
+  ]);
+  assert.deepEqual(riscuri(['A/ext', 'B/int', 'C/op'], randuri('exterior')), [{ fel: 'exterior', a: 1, b: 2 }]);
+  assert.deepEqual(riscuri(['A/ext', 'B/int', 'C/op'], randuri('interior')), [{ fel: 'exterior', a: 1, b: 2, alte: [3] }]);
+  // Același rând pus în pericol de două ori (al piesei și din interiorul ei): o singură dată.
+  const doua = new Map<string, RandOrdine>([['A/ext', r('A', 'exterior', { inauntru: ['A/gaura'] })], ['A/gaura', r('A', 'interior')]]);
+  assert.deepEqual(riscuri(['A/ext', 'A/gaura'], doua), [{ fel: 'exterior', a: 1, b: 2 }]);
 });
 
 test('riscul pe alte piese: exteriorul tăiat înaintea unui rând din interiorul lui; câte unul pe exterior, cu rândul care îl cuprinde', () => {

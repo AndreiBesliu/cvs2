@@ -23,3 +23,13 @@ o('N05', D, "freza: `T${sau(p.numarScula)} Ø${diametru(p.diametruScula)}`", "fr
   'diametrul de pe fișă cum l-a tastat omul')
 o('N06', 'src/app/stil.css', ".dx-laser th .eroare {\n  letter-spacing: 0;\n  text-transform: none;\n}", ".dx-laser th .eroare {\n  letter-spacing: 0;\n}", 'e2e',
   'greșeala stratului cu majuscule')
+
+# Recenzia lui 28.9↑h: M7 întreg (laturile, simularea), numele foii și avertismentele deja traduse.
+SETURI['numere'] = ['test/unit/export.numere.test.ts']
+o('N07', 'src/ui/exportRand.ts', "minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false });\n  return LATURI_FOAIE",
+  "minimumFractionDigits: 3, maximumFractionDigits: 3 });\n  return LATURI_FOAIE", 'numere', 'laturile ieșirii cu miile grupate')
+o('N08', 'src/ui/exportRand.ts', "maximumFractionDigits: zecimale, useGrouping: false });", "maximumFractionDigits: zecimale });", 'numere',
+  'numerele simulării cu miile grupate')
+o('N09', 'src/ui/motivCalcul.ts', "  const rest = motiv.slice(prefix.length);", "  const rest = motiv;", 'numere', 'numele foii primește virgula')
+o('N10', D, "stare.foi?.foi.flatMap((f) => [f.nume, ...f.identice]) ?? []", "[]", 'e2e', 'fereastra nu spune numele foilor')
+o('N11', 'src/ui/motivCalcul.ts', "romana && !traduse.includes(avertisment), foi);", "romana, foi);", 'numere', 'avertismentele traduse trec iar prin virgulă')

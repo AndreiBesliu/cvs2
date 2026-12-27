@@ -17,6 +17,10 @@ import { CONTRACTE, ID_CONTRACTE, type IdContract } from '../../src/post/contrac
 import { textProgram } from '../../src/post/octeti.ts';
 import { estimeazaTimp } from '../../src/sim/timp.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { incarca } from '../../src/model/incarcare.ts';
+import type { Document } from '../../src/model/document.ts';
+import { CAZURI_INCRUSTATIE } from '../oracles/incrustatie.cazuri.ts';
+import { documentCaz } from './ajutor-incrustatie.ts';
 import { citesteProgram, type DialectCitit, type Eveniment } from './ajutor-dialecte.ts';
 
 /** Dialectele, scrise din s8 (Anexa A), nu din contractele aplicației. */
@@ -145,4 +149,42 @@ test('pe hârtie: RichAuto socotește cele 3 s ale axului o dată pe fișier, la
   // Pauza e la pornire: în „restul”, nu în vreo operație.
   assert.equal(rich.rezumat.restul.pauze, 3);
   assert.ok(rich.rezumat.peOperatie.every((o) => o.pauze === 0));
+});
+
+/** Incrustația din ADR (dreptunghiul 12 × 6): foaia și dopul ei, cu două freze. */
+function docIncrustatie(): Document {
+  const d = incarca(documentCaz(CAZURI_INCRUSTATIE[0]!));
+  assert.ok(d.ok);
+  return d.ok ? d.doc : (undefined as never);
+}
+
+test('dopurile: timpul fiecărui dop e cel al programului lui citit cu dialectul postului, pe toate posturile', async () => {
+  for (const id of ID_CONTRACTE) {
+    // Dopul are două freze, deci strategia se alege, ca în fereastră.
+    for (const strategie of CONTRACTE[id].scula.acceptate) {
+      const r = await calculeazaExportul(docIncrustatie(), { origine: 'stanga-jos', z0: 'sus', post: id, strategieScula: strategie });
+      // RichAuto n-are comentarii, deci dopul, care iese din semifabricat, nu se poate scrie pe el.
+      if (!r.ok && CONTRACTE[id].comentariu === null) { assert.match(r.motiv, /ieșirea din foaie/); continue; }
+      assert.ok(r.ok, r.ok ? '' : `${id}: ${r.motiv}`);
+      if (!r.ok) continue;
+      assert.ok(r.dopuri.length > 0, id);
+      for (const dop of r.dopuri) {
+        assert.ok(dop.rezumat.ok, dop.rezumat.ok ? '' : `${id} dop: ${dop.rezumat.motiv} (linia ${dop.rezumat.linie})`);
+        if (!dop.rezumat.ok) continue;
+        const o = sumaOraculului(dop.fisiere, id, undefined);
+        aproape(dop.rezumat.total.secunde, o.secunde, `${id} dop total`);
+        aproape(dop.rezumat.total.pauze, o.pauze, `${id} dop pauze`);
+        aproape(dop.rezumat.total.taiere, o.taiere, `${id} dop tăiere`);
+        aproape(dop.rezumat.total.rapide, o.rapide, `${id} dop rapide`);
+      }
+    }
+  }
+});
+
+test('pe hârtie: o întoarcere la scula de la pornire (T1 M6 din nou) e o oprire; doar linia de dinaintea primei mișcări nu', () => {
+  const program = ['G90 G17 G21', 'T1 M6', 'M3 S10000', 'G0 X10 Y10', 'G1 Z-1 F100', 'T2 M6', 'G0 X20', 'T1 M6', 'G0 X30', 'M30'].join('\n');
+  const e = estimeazaTimp(program, PROFIL_GRBL_11H, [], undefined, { opriri: true, dialect: { pornire: ['T1 M6'] } });
+  assert.ok(e.ok, e.ok ? '' : e.motiv);
+  if (!e.ok) return;
+  assert.equal(e.opriri, 2);
 });

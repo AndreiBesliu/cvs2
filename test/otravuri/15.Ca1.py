@@ -14,6 +14,8 @@ def o(id, fis, vechi, nou, set, ce):
 
 F = 'src/app/proiectFila.ts'
 L = 'src/app/proiectLocal.ts'
+# 28.9↑g-4 (26.12): `citesteVersiunile` și `documentDinText` s-au mutat aici, neschimbate (pornirea).
+V = 'src/app/proiectVersiuni.ts'
 
 o('F01', F, "x === PROIECT_IMPLICIT || (typeof x === 'string' && ID.test(x));", "x === PROIECT_IMPLICIT || typeof x === 'string';", 'unit',
   'orice text e un id de proiect')
@@ -61,10 +63,10 @@ o('L06', L, "          const v = await citeste(db, id);\n          const r = awa
   'fila care doar citește recitește proiectul de până acum, nu pe al ei')
 o('L07', L, "        u.laScriitor(depozit(db, id, r.v?.rev ?? null, canal), r.doc);", "        u.laScriitor(depozit(db, PROIECT_IMPLICIT, r.v?.rev ?? null, canal), r.doc);", 'e2e',
   'fila care preia scrierea scrie în proiectul de până acum')
-o('L08', L, "      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor();",
-  "      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor(INTERVAL(PROIECT_IMPLICIT));", 'e2e',
+o('L08', V, "      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor();",
+  "      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor(IDBKeyRange.bound(['proiect', 0], ['proiect', Number.MAX_SAFE_INTEGER]));", 'e2e',
   'curățarea citește doar proiectul de până acum (capcana din ADR 0370 §7)')
-o('L09', L, "        c.continue();\n      };\n      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };\n    });\n  } finally {",
+o('L09', V, "        c.continue();\n      };\n      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };\n    });\n  } finally {",
   "        ok();\n      };\n      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };\n    });\n  } finally {", 'e2e',
   'curățarea se oprește la primul text')
 # 3.Bs (23.12): mutată pe codul de azi (6c93f1c2d: id-ul filei, citit o dată în `idProiect`, merge și la aplicație)
