@@ -161,6 +161,7 @@ export const roAdmin = {
   'admin.diag.stripe.cheie.test-pe-live': 'evenimente de test pe instanța live',
   'admin.diag.stripe.cheie.indiciu': 'Cheia și secretul webhook-ului din Secret Manager trebuie să fie ale modului instanței (test pe test, live pe live).',
   'admin.diag.job.nevalid': 'marcajul de rulare e nevalid (un câmp de timp nu e un moment)',
+  'admin.diag.job.fara-lista': { one: 'un cont are o listă de versiune lipsă din Storage; fișierele lui nu se scot', few: '{n} conturi au o listă de versiune lipsă din Storage; fișierele lor nu se scot', other: '{n} de conturi au o listă de versiune lipsă din Storage; fișierele lor nu se scot' },
   'admin.diag.job.necitit': 'marcajele nu s-au putut citi: {motiv}',
   'admin.diag.job.indiciu': 'Eroarea e în fila Erori (tipul job:…), cu motivul.',
   'admin.fila.roadmap': 'Roadmap',
