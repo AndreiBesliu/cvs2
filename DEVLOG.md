@@ -25009,6 +25009,7 @@ perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (p�
 programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
 corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
 
+<<<<<<< HEAD
 
 ## 2026-12-27 — Felia 3.Bx-5: recenzia regulii bugetului PDF (Model: Claude Sonnet 5.6)
 
@@ -25021,3 +25022,12 @@ următoare: workerul cu termen.
 
 **Completed:** 27.12, 03:01. ADR 0157, „Recenzia lui 3.Bx-4”; `main` adus (unirile 368–372).
 Otrăvurile: 86 / 86 (B14, N06, N10 scăpau întâi; probele întărite). Pornirea 117,5 kB, totalul 1 267,7 (plafon 1 400).
+=======
+## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 21:05 UTC: „3.Bw-11: recenzia lui 3.Bw-8…10 (feb79be6b) n-a găsit nimic important; felia e în unirea
+370 […]. Fă mărunțișurile, pe o ramură nouă `wip/audit-7-cont-11` din feb79be6b […]”.
+
+**Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
+Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+>>>>>>> origin/main
