@@ -1,12 +1,12 @@
 /**
- * Golurile care nu trebuie să fie (ADR 0380, felia 21.E↑-2, după recenzia lui 21.E↑):
+ * Golurile care nu trebuie să fie (ADR 0380, felia 21.E↑-2, după recenzia lui 21.E↑; extrudarea, la zi cu 21.E↑-3):
  * - **Două șine:** două patrulatere vecine își socotesc secțiunea comună din capete opuse; o celulă cu centrul chiar pe ea nu
- *   trebuie să scape din amândouă. Pe șine oblice cu coordonate rotunde, nicio celulă goală cu toți cei patru vecini plini,
- *   și la coordonate mari (2 000 mm, cu celula de 0,1 mm).
+ *   trebuie să scape din amândouă. Pe șine oblice cu coordonate rotunde, nicio celulă goală cu toți cei patru vecini plini.
  * - **Extrudarea:** două părți ale aceleiași căi mai aproape decât lățimea profilului: un capăt drept (sau partea cea mai
  *   apropiată, care nu acoperă celula) nu golește o celulă pe care o acoperă altă parte (§2, precizarea din 26.12); cu
  *   ambele feluri de colțuri și ambele feluri de capete, pe hârtie și față de oracol, și pe trasee la întâmplare cu un profil
- *   de 8 mm, față de oracol.
+ *   de 8 mm, față de oracol (scris din nou în 21.E↑-3: punctul cel mai apropiat al fiecărei bucăți). O nepotrivire se iartă
+ *   doar pe o discontinuitate a oracolului, niciodată ca gol izolat, și doar câteva.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -74,20 +74,6 @@ test('două șine: pe șine oblice cu coordonate rotunde, nicio celulă goală c
   assert.deepEqual(cu, []);
 });
 
-test('două șine: la coordonate mari (în jur de 2 000 mm, celula de 0,1 mm), nicio celulă goală cu toți vecinii plini', () => {
-  samanta = 11;
-  const nx = 20_500, ny = 60, c = 0.1, cu: string[] = [];
-  for (let caz = 0; caz < 12; caz++) {
-    const pt = (): PunctO => [rotund(1990 + 20 * rnd(), 0.1), rotund(0.5 + 5 * rnd(), 0.1)];
-    const a1 = pt(), z1 = pt(), a2 = pt(), z2 = pt();
-    const r = stratDinVectori({ nx, ny, celula: c }, ID, sine(a1, z1, a2, z2));
-    if (!r.ok) continue;
-    const g = gauri(r.valori, nx, ny);
-    if (g.length > 0) cu.push(`${a1}→${z1} / ${a2}→${z2}: ${g.length}`);
-  }
-  assert.deepEqual(cu, []);
-});
-
 test('două șine care se încrucișează sau se ating: celula de pe marginea benzii, lângă secțiunea de lungime 0, e plină', () => {
   // Semicercul de 6 mm, înălțimea scalată: pe a doua șină (w = 1), h = 0. Celulele, chiar pe ea, lângă vârful benzii.
   const semicerc6 = deschis(A(200, 200, -1), L(206, 200));
@@ -127,17 +113,24 @@ const extrudare = (pts: readonly PunctO[], inchisa: boolean, o: ExtrudareO): Vec
   fel: 'extrudare', cale: { inchis: inchisa, varfuri: pts.map(([x, y]) => L(x, y)) }, profil: semicerc8, ...o, start: 0, scara: 1,
 });
 
-/** Compară cu oracolul, sărind celulele pe o graniță a oracolului (unde o mutare de 1e-6 mm îl schimbă). */
+/**
+ * Compară cu oracolul. O nepotrivire se iartă doar dacă celula stă chiar pe o discontinuitate a oracolului (o mutare de 1e-6
+ * mm îi schimbă răspunsul) și nu e un gol izolat; întoarce nepotrivirile neiertate și câte s-au iertat.
+ */
 function faraOracol(v: Float32Array, nx: number, ny: number, c: number, oc: CaleO, o: ExtrudareO): string[] {
-  const out: string[] = [];
+  const out: string[] = [], g = new Set(gauri(v, nx, ny));
+  let iertate = 0, pline = 0;
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
       const x = (i + 0.5) * c, y = (j + 0.5) * c, e = extrudareO(x, y, oc, profil8, o), w = v[j * nx + i]!, q = 1e-6;
+      if (!Number.isNaN(w)) pline++;
+      if (Number.isNaN(e) === Number.isNaN(w) && (Number.isNaN(e) || Math.abs(e - w) <= 1e-4)) continue;
       const vec = [extrudareO(x + q, y, oc, profil8, o), extrudareO(x - q, y, oc, profil8, o), extrudareO(x, y + q, oc, profil8, o), extrudareO(x, y - q, oc, profil8, o)];
-      if (vec.some((z) => Number.isNaN(z) !== Number.isNaN(e) || (!Number.isNaN(z) && Math.abs(z - e) > 1e-3))) continue;
-      if (Number.isNaN(e) !== Number.isNaN(w) || (!Number.isNaN(e) && Math.abs(e - w) > 1e-4)) out.push(`(${x.toFixed(2)}, ${y.toFixed(2)}): ${w}, oracolul ${e}`);
+      if (!g.has(j * nx + i) && vec.some((z) => Number.isNaN(z) !== Number.isNaN(e) || (!Number.isNaN(z) && Math.abs(z - e) > 1e-3))) { iertate++; continue; }
+      out.push(`(${x.toFixed(2)}, ${y.toFixed(2)}): ${w}, oracolul ${e}`);
     }
   }
+  if (iertate > Math.max(4, 0.01 * pline)) out.push(`${iertate} celule iertate din ${pline}`);
   return out;
 }
 

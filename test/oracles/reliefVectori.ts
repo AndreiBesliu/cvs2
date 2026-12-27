@@ -130,12 +130,15 @@ const EGAL_O = 1e-9;
 export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, o: ExtrudareO): number {
   const bs = bucatiO(c), n = bs.length, W = p.latime, inauntru = c.inchisa ? inauntruO(px, py, bs) : false;
   let best = Infinity, h = NaN;
-  const parte = (d: number, latura: number): void => {
+  // În rotunjirea coordonatelor, o distanță e 0 (punctul e pe cale) și o parte e nedeslușită (punctul e pe linia care desparte
+  // părțile): atunci, partea așezării. La egalitate (în 1e-12 relativ), rămâne partea dinainte.
+  const zero = 1e-12 * (1 + Math.abs(px) + Math.abs(py)), implicit = o.asezare === 'dreapta' ? -1 : 1;
+  const parte = (d0: number, cr: number): void => {
+    const d = d0 <= zero ? 0 : d0, latura = cr > zero ? 1 : cr < -zero ? -1 : implicit;
     const s = c.inchisa ? (inauntru ? d : -d) : latura * d;
     const u = o.asezare === 'mijloc' ? W / 2 - s : o.asezare === 'stanga' ? s : -s;
-    if (u >= 0 && u <= W && d < best) { best = d; h = p.h(u); }
+    if (u >= 0 && u <= W && d < best - 1e-12 * (1 + d)) { best = d; h = p.h(u); }
   };
-  const semn = (v: number): number => (v >= 0 ? 1 : -1);
   const apr = bs.map((b) => apropiatO(b, px, py));
   // Capătul bucății k e punctul ei cel mai apropiat?
   const laCapat = (k: number, sfarsit: boolean): boolean => {
@@ -145,24 +148,24 @@ export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, 
   bs.forEach((b, i) => {
     const P = apr[i]!, ex = px - P.x, ey = py - P.y;
     // Banda: punctul cel mai apropiat e în interiorul bucății (p − P perpendicular pe tangenta în P).
-    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= EGAL_O * (1 + P.d)) parte(P.d, semn(cross(P.t[0], P.t[1], ex, ey)));
+    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= EGAL_O * (1 + P.d)) parte(P.d, cross(P.t[0], P.t[1], ex, ey));
     if (c.inchisa || i < n - 1) {
       // Vârful de la capătul bucății: punctul cel mai apropiat al amândurora.
       const j = (i + 1) % n;
       if (laCapat(i, true) && laCapat(j, false)) {
         const V = capatO(b, true), [ix, iy] = V.t, [ox, oy] = capatO(bs[j]!, false).t, vx = px - V.x, vy = py - V.y;
         const ci = cross(ix, iy, vx, vy), co = cross(ox, oy, vx, vy), intoarcere = cross(ix, iy, ox, oy);
-        const latura = Math.abs(intoarcere) > 1e-12 ? (intoarcere > 0 ? -1 : 1) : semn(ci);
+        const latura = Math.abs(intoarcere) > 1e-12 ? (intoarcere > 0 ? -1 : 1) : ci;
         const inColt = o.colturi === 'ascutite' && ix * ox + iy * oy >= -COS_LIMITA_O;
         parte(inColt ? Math.max(Math.abs(ci), Math.abs(co)) : Math.hypot(vx, vy), latura);
       }
     } else if (o.capete === 'rotunjite' && laCapat(i, true)) {
       const E = capatO(b, true);
-      parte(Math.hypot(px - E.x, py - E.y), semn(cross(E.t[0], E.t[1], px - E.x, py - E.y)));
+      parte(Math.hypot(px - E.x, py - E.y), cross(E.t[0], E.t[1], px - E.x, py - E.y));
     }
     if (!c.inchisa && i === 0 && o.capete === 'rotunjite' && laCapat(0, false)) {
       const S = capatO(b, false);
-      parte(Math.hypot(px - S.x, py - S.y), semn(cross(S.t[0], S.t[1], px - S.x, py - S.y)));
+      parte(Math.hypot(px - S.x, py - S.y), cross(S.t[0], S.t[1], px - S.x, py - S.y));
     }
   });
   return h;

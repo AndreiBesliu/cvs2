@@ -15,27 +15,28 @@ def o(id, fis, vechi, nou, set, ce):
 V = 'src/relief/vectori.ts'
 S = 'src/relief/sine.ts'
 
-o('F00', V, "        // O parte la distanța d, de partea `latura` (+1 la stânga căii): o ia dacă acoperă celula și e mai aproape.",
-  "        // O parte la distanța d, de partea `latura` (+1 la stânga căii): o ia dacă acoperă celula și e mai aproape. ", 'pur',
-  'martorul: un spațiu într-un comentariu (trebuie să scape)')
+o('F00', V, "  // Ordinea bucăților unui bloc mic, de lucru (refolosită).",
+  "  // Ordinea bucăților unui bloc mic, de lucru (refolosită). ", 'pur',
+  'martorul: un spațiu într-un comentariu (trebuie să scape). Mutată în 21.E↑-3')
 
-# ---- Extrudarea: părțile ----
-o('F01', V, "          if (h === h) { dMin = d; hMin = h; }", "          dMin = d; hMin = h;", 'pur',
-  'câștigă cea mai apropiată parte, chiar dacă nu acoperă celula: groapa din spatele capătului drept, înapoi')
-o('F02', V, "              if (ex * ix + ey * iy >= 0 && ex * ox + ey * oy <= 0) {", "              if (true) {", 'pur',
-  'colțul ramei în tot planul, nu doar în unghiul din afară')
-o('F03', V, "            if (t >= 0 && t <= 1) { const cr = l.tx * (y - l.ay) - l.ty * (x - l.ax);", "            if (t >= 0) { const cr = l.tx * (y - l.ay) - l.ty * (x - l.ax);", 'pur',
-  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment)')
-o('F04', V, "            else if (peArc(l, vx, vy)) parte(", "            else parte(", 'pur',
-  'banda arcului pe tot cercul, nu doar pe arc')
-o('F05', V, "    const prag = raza + h + 1e-9 * (1 + raza + h);", "    const prag = raza;", 'pur',
-  'arborele scapă laturile care ajung doar la colțurile blocului')
-o('F06', V, "          if (inchisa || li < nl - 1) {", "          if (li < nl - 1) {", 'pur',
-  'vârful dintre ultima și prima latură a unei căi închise uitat')
-o('F07', V, "            parte(Math.sqrt(fx * fx + fy * fy), sx * fy - sy * fx >= 0 ? 1 : -1);", "            parte(Math.sqrt(fx * fx + fy * fy), sx * fy - sy * fx >= 0 ? -1 : 1);", 'pur',
-  'partea capătului de început rotunjit, întoarsă')
-o('F08', V, "    if (!inColt) return false;", "    if (false) return false;", 'pur',
-  '„rotunjite” se îmbină și ele în colț (sub limită)')
+# ---- Extrudarea: părțile (mutate în 21.E↑-3 pe codul nou, cu același înțeles) ----
+o('F01', V, "    if (h === h) { dMin = d; idMin = id; hMin = h; }", "    dMin = d; idMin = id; hMin = h;", 'pur',
+  'câștigă cea mai apropiată parte, chiar dacă nu acoperă celula: groapa din spatele capătului drept, înapoi. Mutată în 21.E↑-3')
+o('F02', V, "&& (dorita === 0 || pv !== -dorita) && laCapat(ls[(li + 1) % nl]!, false, x, y)) parte(dv, latura, 3 * li + 1);",
+  "&& (dorita === 0 || pv !== -dorita)) parte(dv, latura, 3 * li + 1);", 'pur',
+  'vârful dincolo de unghiul din afară (și înaintea începutului bucății care iese). Mutată în 21.E↑-3')
+o('F03', V, "            if (t >= -EPS_DOMENIU && t <= 1 + EPS_DOMENIU) parte(acr, cr, 3 * li);", "            if (t >= -EPS_DOMENIU) parte(acr, cr, 3 * li);", 'pur',
+  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment). Mutată în 21.E↑-3')
+o('F04', V, "            else if (peArc(l, vx, vy, EPS_DOMENIU)) parte(dc,", "            else parte(dc,", 'pur',
+  'banda arcului pe tot cercul, nu doar pe arc. Mutată în 21.E↑-3')
+o('F05', V, "    return m - h > pana + slack ? Infinity : m;", "    return m > pana + slack ? Infinity : m;", 'pur',
+  'arborele scapă bucățile care ajung doar la colțurile blocului. Mutată în 21.E↑-3')
+o('F06', V, "  const eVarf = ls.map((_, k) => inchisa || k < nl - 1);", "  const eVarf = ls.map((_, k) => k < nl - 1);", 'pur',
+  'vârful dintre ultima și prima bucată a unei căi închise uitat. Mutată în 21.E↑-3')
+o('F07', V, "            parte(Math.sqrt(fx * fx + fy * fy), TOX[0]! * fy - TOY[0]! * fx, 2);", "            parte(Math.sqrt(fx * fx + fy * fy), TOY[0]! * fx - TOX[0]! * fy, 2);", 'pur',
+  'partea capătului de început rotunjit, întoarsă. Mutată în 21.E↑-3')
+o('F08', V, "    if (!inColt || !eVarf[k]) return false;", "    if (!eVarf[k]) return false;", 'pur',
+  '„rotunjite” se îmbină și ele în colț (sub limită). Mutată în 21.E↑-3')
 
 # ---- Două șine: marja ----
 o('F09', S, "const deLa = (z: number): number => Math.ceil(z - MARJA * (1 + Math.abs(z)));", "const deLa = (z: number): number => Math.ceil(z);", 'pur',
@@ -48,5 +49,5 @@ o('F11', S, "      const ey = MARJA * (1 + Math.abs(y / c)) * c;", "      const 
 
 # ---- Seturile ----
 SETURI = {
-    'pur': ['test/unit/relief.vectori.goluri.test.ts', 'test/unit/relief.vectori.test.ts'],
+    'pur': ['test/unit/relief.vectori.goluri.test.ts', 'test/unit/relief.vectori.test.ts', 'test/unit/relief.vectori.parte.test.ts'],
 }

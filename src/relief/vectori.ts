@@ -139,12 +139,15 @@ function laturiCale(c: Contur): Latura[] {
   return out;
 }
 
-/** Direcția (vx, vy), dinspre centru, e pe arc? (arcul trecut în sens trigonometric, ca la stratul din formă) */
-function peArc(l: Extract<Latura, { arc: true }>, vx: number, vy: number): boolean {
+/**
+ * Direcția (vx, vy), dinspre centru, e pe arc? (arcul trecut în sens trigonometric, ca la stratul din formă) Cu `tol` > 0,
+ * arcul se lungește la capete cu ~tol radiani (granițele domeniilor se suprapun, 21.E↑-3).
+ */
+function peArc(l: Extract<Latura, { arc: true }>, vx: number, vy: number, tol = 0): boolean {
   const [px, py, qx, qy] = l.trig ? [l.ax, l.ay, l.bx, l.by] : [l.bx, l.by, l.ax, l.ay];
-  const ux = px - l.cx, uy = py - l.cy, wx = qx - l.cx, wy = qy - l.cy;
-  if (!l.mare) return ux * vy - uy * vx >= 0 && vx * wy - vy * wx >= 0;
-  return !(wx * vy - wy * vx > 0 && vx * uy - vy * ux > 0);
+  const ux = px - l.cx, uy = py - l.cy, wx = qx - l.cx, wy = qy - l.cy, e = tol * l.r * Math.sqrt(vx * vx + vy * vy);
+  if (!l.mare) return ux * vy - uy * vx >= -e && vx * wy - vy * wx >= -e;
+  return !(wx * vy - wy * vx > e && vx * uy - vy * ux > e);
 }
 
 /** Distanța de la (px, py) la latură. */
@@ -174,38 +177,44 @@ function tangenta(l: Latura, capat: boolean): readonly [number, number] {
 const BLOC_MIC = 8;
 
 /**
- * Pentru fiecare bloc mic de celule, laturile care pot ajunge la `raza` de vreo celulă a lui (`frunza(i0, i1, j0, j1, laturi)`),
- * cu un arbore de blocuri, ca la stratul din formă: dintr-un bloc cu centrul o și jumătatea diagonalei h, o latură cu
- * d(o) > raza + h e departe de toate celulele lui; un bloc fără nicio latură aproape e sărit.
+ * Pentru fiecare bloc mic de celule, laturile care pot acoperi vreo celulă a lui, fiecare cu o margine de jos a distanței
+ * oricărei părți a ei la orice celulă a blocului (`frunza(i0, i1, j0, j1, laturi, margini, n)`: primele n din tablouri), cu un
+ * arbore de blocuri, ca la stratul din formă. `margine(k, ox, oy, h)`: marginea de jos pentru blocul cu centrul o și jumătatea
+ * diagonalei h, sau Infinity dacă latura k nu poate acoperi nicio celulă a lui; un bloc fără nicio latură e sărit. Tablourile
+ * de lucru sunt câte unul pe adâncime, refolosite (arborele are milioane de blocuri pe un relief mare).
  */
 function peBlocuri(
-  g: GrilaForma, ls: readonly Latura[], raza: number, frunza: (i0: number, i1: number, j0: number, j1: number, laturi: Int32Array) => void,
+  g: GrilaForma, n: number, margine: (k: number, ox: number, oy: number, h: number) => number,
+  frunza: (i0: number, i1: number, j0: number, j1: number, laturi: Int32Array, margini: Float64Array, n: number) => void,
 ): void {
   const { nx, ny, celula: c } = g;
-  const toti = new Int32Array(ls.length);
-  for (let k = 0; k < ls.length; k++) toti[k] = k;
-  const bloc = (i0: number, i1: number, j0: number, j1: number, cand: Int32Array): void => {
+  const cand: Int32Array[] = [], marg: Float64Array[] = [];
+  const bloc = (i0: number, i1: number, j0: number, j1: number, adancime: number, sursa: Int32Array, ns: number): void => {
     const ox = ((i0 + i1) / 2) * c, oy = ((j0 + j1) / 2) * c, hx = ((i1 - i0 - 1) / 2) * c, hy = ((j1 - j0 - 1) / 2) * c;
     const h = Math.sqrt(hx * hx + hy * hy);
-    const dc = new Float64Array(cand.length);
-    for (let k = 0; k < cand.length; k++) dc[k] = distanta(ls[cand[k]!]!, ox, oy);
-    const prag = raza + h + 1e-9 * (1 + raza + h);
-    let n = 0;
-    for (let k = 0; k < cand.length; k++) if (dc[k]! <= prag) n++;
-    if (n === 0) return;
-    const rest = new Int32Array(n);
-    for (let k = 0, q = 0; k < cand.length; k++) if (dc[k]! <= prag) rest[q++] = cand[k]!;
-    if ((i1 - i0 <= BLOC_MIC && j1 - j0 <= BLOC_MIC) || rest.length <= 2) { frunza(i0, i1, j0, j1, rest); return; }
-    const im = (i0 + i1) >> 1, jm = (j0 + j1) >> 1;
+    if (!cand[adancime] || cand[adancime]!.length < ns) { cand[adancime] = new Int32Array(ns); marg[adancime] = new Float64Array(ns); }
+    const rest = cand[adancime]!, mr = marg[adancime]!;
+    let m = 0;
+    for (let q = 0; q < ns; q++) {
+      const k = sursa[q]!, v = margine(k, ox, oy, h);
+      if (v < Infinity) { rest[m] = k; mr[m++] = v; }
+    }
+    if (m === 0) return;
+    if ((i1 - i0 <= BLOC_MIC && j1 - j0 <= BLOC_MIC) || m <= 2) { frunza(i0, i1, j0, j1, rest, mr, m); return; }
+    const im = (i0 + i1) >> 1, jm = (j0 + j1) >> 1, d = adancime + 1;
     if (i1 - i0 > 1 && j1 - j0 > 1) {
-      bloc(i0, im, j0, jm, rest); bloc(im, i1, j0, jm, rest); bloc(i0, im, jm, j1, rest); bloc(im, i1, jm, j1, rest);
+      bloc(i0, im, j0, jm, d, rest, m); bloc(im, i1, j0, jm, d, rest, m); bloc(i0, im, jm, j1, d, rest, m); bloc(im, i1, jm, j1, d, rest, m);
     } else if (i1 - i0 > 1) {
-      bloc(i0, im, j0, j1, rest); bloc(im, i1, j0, j1, rest);
+      bloc(i0, im, j0, j1, d, rest, m); bloc(im, i1, j0, j1, d, rest, m);
     } else {
-      bloc(i0, i1, j0, jm, rest); bloc(i0, i1, jm, j1, rest);
+      bloc(i0, i1, j0, jm, d, rest, m); bloc(i0, i1, jm, j1, d, rest, m);
     }
   };
-  if (ls.length > 0) bloc(0, nx, 0, ny, toti);
+  if (n > 0) {
+    const toti = new Int32Array(n);
+    for (let k = 0; k < n; k++) toti[k] = k;
+    bloc(0, nx, 0, ny, 0, toti, n);
+  }
 }
 
 /** Câte laturi a judecat extrudarea, pe câte celule (pentru proba costului: numărate, nu cronometrate); se adună la fiecare apel. */
@@ -218,16 +227,28 @@ function inaltime(o: InaltimeVectori, h: number): number {
   return z < lim ? z : lim;
 }
 
+/** Cât se suprapun granițele domeniilor părților (relativ: la pozițiile pe latură, la unghiuri, la distanțe), 21.E↑-3. */
+const EPS_DOMENIU = 1e-9;
+/** Sub cât e întoarcerea dintr-un vârf nedeslușită (produsul vectorial al tangentelor unitare): drept înainte sau înapoi. */
+const INTOARCERE_NEDESLUSITA = 1e-12;
+
 /**
  * Extrudarea (§2): `cale` e deja în grilă (la scara foii); `oglinda`: G întoarce foaia, deci stânga căii pe foaie e dreapta ei
  * în grilă (doar la o cale deschisă: la una închisă, s urmează regiunea).
  *
- * Stratul e unirea benzilor părților căii (§2, precizarea din 26.12): fiecare latură (punctele al căror picior cade pe ea, cu
- * distanța la ea), fiecare vârf dintre două laturi (în colț: unghiul din afară dintre perpendicularele laturilor, cu distanța
- * cea mai mare dintre cele două tangente; rotunjit, ori peste limita colțului: tot planul, cu distanța la vârf) și fiecare
- * capăt al unei căi deschise (rotunjit: tot planul, cu distanța la capăt; drept: nimic). O parte acoperă celula când celula e
- * în domeniul ei și profilul ajunge acolo (u în [0, W]); dintre părțile care o acoperă, câștigă cea mai apropiată. Așa, un
- * capăt drept sau o parte apropiată de partea cealaltă nu golesc o celulă pe care o acoperă altă parte.
+ * Stratul e unirea benzilor părților căii (§2, precizările din 26.12), fiecare cu domeniul ei: punctele al căror punct cel mai
+ * apropiat de bucată (latură sau arc) e în interiorul ei (banda bucății: distanța la ea, partea după tangenta acolo); punctele
+ * al căror punct cel mai apropiat de amândouă bucățile unui vârf e vârful (unghiul din afară: în colț, distanța cea mai mare
+ * dintre cele două tangente; rotunjit sau peste limita colțului, distanța la vârf; partea, cea din afara întoarcerii); la o cale
+ * deschisă cu capete rotunjite, punctele al căror punct cel mai apropiat de bucata de la capăt e capătul (semiplanul din spatele
+ * lui: distanța la capăt, partea după tangenta capătului). O parte acoperă celula când celula e în domeniul ei și profilul
+ * ajunge acolo (u în [0, W]); dintre părțile care o acoperă câștigă cea mai apropiată (la egalitate, prima: bucățile în ordine,
+ * fiecare cu banda, vârful de la capătul ei, capătul de început). Domeniile vecine se suprapun cu `EPS_DOMENIU`, deci o celulă
+ * chiar pe granița dintre două nu scapă din amândouă.
+ *
+ * Arborele dă fiecărui bloc doar bucățile ale căror părți îl pot acoperi (o parte care acoperă e la cel mult W/2, centrat, ori
+ * W, pe o parte), cu o margine de jos a distanței; în bloc, bucățile se judecă în ordinea marginii, până când marginea trece de
+ * cea mai apropiată parte găsită.
  */
 function extrudare(
   g: GrilaForma, cale: Contur, p: ProfilGrafic, o: Extract<Vectori, { fel: 'extrudare' }>, oglinda: boolean,
@@ -236,61 +257,165 @@ function extrudare(
   const ls = laturiCale(cale);
   if (ls.length === 0) return valori;
   const W = p.latime, inchisa = cale.inchis, nl = ls.length, inColt = o.colturi === 'ascutite', capRotund = o.capete === 'rotunjite';
-  // Cât de departe de cale poate ajunge profilul (în colț, până la LIMITA_COLT ori, pe bisectoare).
-  const pana = o.asezare === 'mijloc' ? W / 2 : W, raza = inColt ? LIMITA_COLT * pana : pana;
+  // Cât de departe de cale poate fi o parte care acoperă.
+  const pana = o.asezare === 'mijloc' ? W / 2 : W, slack = 1e-7 * (1 + pana);
   const masca = inchisa ? mascaForma(g, [cale]) : null, semn = oglinda ? -1 : 1;
-  // Tangentele la capetele laturilor și, pentru fiecare vârf de la capătul laturii k, dacă se îmbină în colț (sub limită;
-  // la capătul unei căi deschise nu e vârf, deci nu se citește).
+  // Partea unei celule chiar pe linia care desparte părțile: a așezării (în grilă, întoarsă de oglindă).
+  const implicit = (o.asezare === 'dreapta' ? -1 : 1) * semn;
+  // Partea care acoperă (în grilă), la o cale deschisă cu profilul pe o parte; 0 centrat sau la o cale închisă.
+  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : implicit;
+  // Tangentele la capătul (`tIn`) și la începutul (`tOut`) fiecărei bucăți; pentru vârful de la capătul bucății k: dacă e un
+  // vârf (nu capătul unei căi deschise), dacă se îmbină în colț (sub limită) și partea din afara întoarcerii (0: nedeslușită).
   const tIn = ls.map((l) => tangenta(l, true)), tOut = ls.map((l) => tangenta(l, false));
+  const eVarf = ls.map((_, k) => inchisa || k < nl - 1);
   const colt = ls.map((_, k) => {
-    if (!inColt) return false;
+    if (!inColt || !eVarf[k]) return false;
     const [ix, iy] = tIn[k]!, [ox, oy] = tOut[(k + 1) % nl]!;
     return ix * ox + iy * oy >= -COS_LIMITA;
   });
-  peBlocuri(g, ls, raza, (i0, i1, j0, j1, rest) => {
-    statisticaExtrudare.celule += (i1 - i0) * (j1 - j0);
-    statisticaExtrudare.laturi += (i1 - i0) * (j1 - j0) * rest.length;
+  const parteVarf = ls.map((_, k) => {
+    const [ix, iy] = tIn[k]!, [ox, oy] = tOut[(k + 1) % nl]!, cr = ix * oy - iy * ox;
+    return cr > INTOARCERE_NEDESLUSITA ? -1 : cr < -INTOARCERE_NEDESLUSITA ? 1 : 0;
+  });
+  // Aceleași, în tablouri de numere (bucla pe celule le citește des): tangentele și, la laturi, (b − a), 1 / |b − a|² și |b − a|.
+  const TIX = Float64Array.from(tIn, (t) => t[0]), TIY = Float64Array.from(tIn, (t) => t[1]);
+  const TOX = Float64Array.from(tOut, (t) => t[0]), TOY = Float64Array.from(tOut, (t) => t[1]);
+  const DX = Float64Array.from(ls, (l) => l.bx - l.ax), DY = Float64Array.from(ls, (l) => l.by - l.ay);
+  const IL2 = Float64Array.from(ls, (l) => 1 / ((l.bx - l.ax) * (l.bx - l.ax) + (l.by - l.ay) * (l.by - l.ay)));
+  const LUNG = Float64Array.from(IL2, (v) => Math.sqrt(1 / v));
+  // Punctul cel mai apropiat de bucata k e capătul ei (`sfarsit`) sau începutul?
+  const laCapat = (l: Latura, sfarsit: boolean, x: number, y: number): boolean => {
+    if (!l.arc) {
+      const dx = l.bx - l.ax, dy = l.by - l.ay, t = ((x - l.ax) * dx + (y - l.ay) * dy) / (dx * dx + dy * dy);
+      return sfarsit ? t >= 1 - EPS_DOMENIU : t <= EPS_DOMENIU;
+    }
+    const ex = x - (sfarsit ? l.bx : l.ax), ey = y - (sfarsit ? l.by : l.ay), d = distanta(l, x, y);
+    return Math.sqrt(ex * ex + ey * ey) <= d + EPS_DOMENIU * (1 + d);
+  };
+  // Marginea de jos a distanței părților bucății k care pot acoperi un punct de lângă (ox, oy) (pentru un punct la r de
+  // (ox, oy), marginea scade cu r): banda, la cel puțin distanța la dreapta laturii (la cercul arcului), doar în fâșia ei;
+  // vârful, la cel puțin distanța la el (în colț, cea mai mare distanță la cele două tangente), doar în (jurul) unghiului din
+  // afară; capetele rotunjite, la cel puțin distanța la capăt, doar în semiplanul din spatele lui. Pe o parte, la o cale
+  // deschisă, o parte cu blocul întreg de partea cealaltă nu-l poate acoperi. Infinity: în blocul de jumătate de diagonală h,
+  // nicio parte a bucății nu poate acoperi vreo celulă.
+  const margine = (k: number, ox: number, oy: number, h: number): number => {
+    const l = ls[k]!, tol = h + slack, ix = TIX[k]!, iy = TIY[k]!;
+    let m = Infinity;
+    // Banda.
+    if (l.arc) {
+      const rho = Math.sqrt((ox - l.cx) * (ox - l.cx) + (oy - l.cy) * (oy - l.cy)), lat = (l.trig ? 1 : -1) * (l.r - rho);
+      if (!(dorita !== 0 && lat * dorita < -tol)) m = lat < 0 ? -lat : lat;
+    } else {
+      const px = ox - l.ax, py = oy - l.ay, t = (px * DX[k]! + py * DY[k]!) * IL2[k]!, cr = l.tx * py - l.ty * px;
+      const L = LUNG[k]!, pe = t * L;
+      if (pe >= -tol && pe <= L + tol && !(dorita !== 0 && cr * dorita < -tol)) m = cr < 0 ? -cr : cr;
+    }
+    // Vârful de la capătul bucății sau capătul căii deschise.
+    const ex = ox - l.bx, ey = oy - l.by;
+    if (eVarf[k]) {
+      const kn = (k + 1) % nl, qx = TOX[kn]!, qy = TOY[kn]!;
+      if (ex * ix + ey * iy >= -tol && ex * qx + ey * qy <= tol && (dorita === 0 || parteVarf[k] !== -dorita)) {
+        let mv: number;
+        if (colt[k]) { const ci = ix * ey - iy * ex, co = qx * ey - qy * ex, ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; mv = ai > ao ? ai : ao; } else mv = Math.sqrt(ex * ex + ey * ey);
+        if (mv < m) m = mv;
+      }
+    } else if (capRotund && ex * ix + ey * iy >= -tol && !(dorita !== 0 && (ix * ey - iy * ex) * dorita < -tol)) {
+      const mc = Math.sqrt(ex * ex + ey * ey);
+      if (mc < m) m = mc;
+    }
+    // Capătul de început al căii deschise.
+    if (k === 0 && !inchisa && capRotund) {
+      const fx = ox - l.ax, fy = oy - l.ay, sx = TOX[0]!, sy = TOY[0]!;
+      if (fx * sx + fy * sy <= tol && !(dorita !== 0 && (sx * fy - sy * fx) * dorita < -tol)) {
+        const ms = Math.sqrt(fx * fx + fy * fy);
+        if (ms < m) m = ms;
+      }
+    }
+    return m - h > pana + slack ? Infinity : m;
+  };
+  // Starea celulei judecate: cea mai apropiată parte care o acoperă (distanța, numărul de ordine, h), dacă e înăuntrul căii
+  // închise, rotunjirea coordonatelor ei.
+  let dMin = Infinity, idMin = -1, hMin = NaN, inauntru = false, zero = 0;
+  // O parte (cu numărul ei de ordine `id`) la distanța d, de partea dată de semnul lui `latura` (+ la stânga căii): o ia dacă
+  // acoperă celula și e mai aproape (la egalitate, în 1e-12 relativ, cea dinainte în ordine). În rotunjirea coordonatelor
+  // (`zero`), o distanță e 0 (celula e chiar pe cale: u = 0, pe o parte) și o parte e nedeslușită (celula e chiar pe linia care
+  // desparte părțile): atunci, partea așezării (granițele benzii sunt ale ei).
+  const parte = (d0: number, latura: number, id: number): void => {
+    const d = d0 <= zero ? 0 : d0, egal = 1e-12 * (1 + d);
+    if (!(d < dMin - egal || (d <= dMin + egal && id < idMin))) return;
+    const lat = latura > zero ? 1 : latura < -zero ? -1 : implicit;
+    const sd = masca ? (inauntru ? d : -d) : semn * lat * d;
+    const h = inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd);
+    if (h === h) { dMin = d; idMin = id; hMin = h; }
+  };
+  // Ordinea bucăților unui bloc mic, de lucru (refolosită).
+  let ord = new Int32Array(16);
+  peBlocuri(g, nl, margine, (i0, i1, j0, j1, rest, margini, nr) => {
+    // Bucățile în ordinea marginii (la egalitate, în ordinea căii), prin inserție (de obicei puține); centrul blocului, de la
+    // care se socotesc marginile.
+    if (ord.length < nr) ord = new Int32Array(nr);
+    for (let a = 0; a < nr; a++) {
+      let b = a;
+      while (b > 0) {
+        const pr = ord[b - 1]!, dm = margini[pr]! - margini[a]!;
+        if (dm < 0 || (dm === 0 && rest[pr]! < rest[a]!)) break;
+        ord[b] = pr; b--;
+      }
+      ord[b] = a;
+    }
+    const ox = ((i0 + i1) / 2) * c, oy = ((j0 + j1) / 2) * c;
+    let judecate = 0;
     for (let j = j0; j < j1; j++) {
       const y = (j + 0.5) * c;
       for (let i = i0; i < i1; i++) {
-        const x = (i + 0.5) * c, k = j * nx + i, inauntru = masca ? masca[k] === 1 : false;
-        let dMin = Infinity, hMin = NaN;
-        // O parte la distanța d, de partea `latura` (+1 la stânga căii): o ia dacă acoperă celula și e mai aproape.
-        const parte = (d: number, latura: number): void => {
-          if (!(d < dMin)) return;
-          const sd = masca ? (inauntru ? d : -d) : semn * latura * d;
-          const h = inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd);
-          if (h === h) { dMin = d; hMin = h; }
-        };
-        for (let q = 0; q < rest.length; q++) {
-          const li = rest[q]!, l = ls[li]!;
-          // Latura: piciorul pe ea.
+        const x = (i + 0.5) * c, k = j * nx + i, rx = x - ox, ry = y - oy, rc = Math.sqrt(rx * rx + ry * ry);
+        inauntru = masca ? masca[k] === 1 : false;
+        zero = 1e-12 * (1 + (x < 0 ? -x : x) + (y < 0 ? -y : y));
+        dMin = Infinity; idMin = -1; hMin = NaN;
+        for (let q = 0; q < nr; q++) {
+          const r = ord[q]!;
+          if (margini[r]! - rc - slack > dMin) break;
+          judecate++;
+          const li = rest[r]!, l = ls[li]!, ex = x - l.bx, ey = y - l.by, ix = TIX[li]!, iy = TIY[li]!, peste = dMin + 1e-12 * (1 + dMin);
+          // Banda bucății (punctul cel mai apropiat de ea în interiorul ei) și dacă punctul cel mai apropiat e capătul ei. Orice
+          // parte a unei laturi e la cel puțin distanța la dreapta ei (la un vârf în colț, la tangenta care intră), a unui arc la
+          // cel puțin distanța la cercul lui (la un vârf în colț, ori la tangenta din vârf): mai departe, bucata e sărită.
+          let laSfarsit: boolean;
           if (l.arc) {
-            const vx = x - l.cx, vy = y - l.cy, rho = Math.sqrt(vx * vx + vy * vy), sg = l.trig ? 1 : -1;
-            if (rho === 0) parte(l.r, sg);
-            else if (peArc(l, vx, vy)) parte(rho > l.r ? rho - l.r : l.r - rho, sg * (l.r - rho) >= 0 ? 1 : -1);
+            const vx = x - l.cx, vy = y - l.cy, rho = Math.sqrt(vx * vx + vy * vy), sg = l.trig ? 1 : -1, dc = rho > l.r ? rho - l.r : l.r - rho;
+            if (dc > peste && (!colt[li] || Math.abs(ix * ey - iy * ex) > peste)) continue;
+            if (rho === 0) parte(l.r, sg, 3 * li);
+            else if (peArc(l, vx, vy, EPS_DOMENIU)) parte(dc, sg * (l.r - rho), 3 * li);
+            laSfarsit = laCapat(l, true, x, y);
           } else {
-            const dx = l.bx - l.ax, dy = l.by - l.ay, t = ((x - l.ax) * dx + (y - l.ay) * dy) / (dx * dx + dy * dy);
-            if (t >= 0 && t <= 1) { const cr = l.tx * (y - l.ay) - l.ty * (x - l.ax); parte(cr < 0 ? -cr : cr, cr >= 0 ? 1 : -1); }
+            const px = x - l.ax, py = y - l.ay, t = (px * DX[li]! + py * DY[li]!) * IL2[li]!, cr = l.tx * py - l.ty * px, acr = cr < 0 ? -cr : cr;
+            if (acr > peste) continue;
+            if (t >= -EPS_DOMENIU && t <= 1 + EPS_DOMENIU) parte(acr, cr, 3 * li);
+            laSfarsit = t >= 1 - EPS_DOMENIU;
           }
-          // Vârful de la capătul laturii (cu latura următoare) sau capătul căii deschise.
-          const ex = x - l.bx, ey = y - l.by, [ix, iy] = tIn[li]!;
-          if (inchisa || li < nl - 1) {
-            const [ox, oy] = tOut[(li + 1) % nl]!, ci = ix * ey - iy * ex, co = ox * ey - oy * ex, latura = ci + co >= 0 ? 1 : -1;
-            if (colt[li]) {
-              // În colț: doar în unghiul din afară (dincolo de capătul laturii, înaintea începutului celei următoare).
-              if (ex * ix + ey * iy >= 0 && ex * ox + ey * oy <= 0) { const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; parte(ai > ao ? ai : ao, latura); }
-            } else parte(Math.sqrt(ex * ex + ey * ey), latura);
-          } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex >= 0 ? 1 : -1);
+          // Vârful de la capătul bucății (cu bucata următoare) sau capătul căii deschise.
+          if (laSfarsit) {
+            if (eVarf[li]) {
+              const ci = ix * ey - iy * ex, pv = parteVarf[li]!, latura = pv !== 0 ? pv : ci;
+              let dv: number;
+              if (colt[li]) {
+                const kn = (li + 1) % nl, co = TOX[kn]! * ey - TOY[kn]! * ex, ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co;
+                dv = ai > ao ? ai : ao;
+              } else dv = Math.sqrt(ex * ex + ey * ey);
+              if (!(dv > dMin + 1e-12 * (1 + dMin)) && (dorita === 0 || pv !== -dorita) && laCapat(ls[(li + 1) % nl]!, false, x, y)) parte(dv, latura, 3 * li + 1);
+            } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex, 3 * li + 1);
+          }
           // Capătul de început al căii deschise.
-          if (!inchisa && li === 0 && capRotund) {
-            const [sx, sy] = tOut[0]!, fx = x - l.ax, fy = y - l.ay;
-            parte(Math.sqrt(fx * fx + fy * fy), sx * fy - sy * fx >= 0 ? 1 : -1);
+          if (!inchisa && li === 0 && capRotund && laCapat(l, false, x, y)) {
+            const fx = x - l.ax, fy = y - l.ay;
+            parte(Math.sqrt(fx * fx + fy * fy), TOX[0]! * fy - TOY[0]! * fx, 2);
           }
         }
         if (hMin === hMin) valori[k] = inaltime(o, hMin);
       }
     }
+    statisticaExtrudare.celule += (i1 - i0) * (j1 - j0);
+    statisticaExtrudare.laturi += judecate;
   });
   return valori;
 }

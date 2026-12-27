@@ -21,11 +21,9 @@ R = 'src/model/vectoriRelief.ts'
 A = 'src/app/reliefVectori.ts'
 U = 'src/app/VectoriRelief.tsx'
 
-o('E00', V, "  // Cât de departe de cale poate ajunge profilul (în colț, până la LIMITA_COLT ori, pe bisectoare).",
-  "  // Cât de departe de cale poate ajunge profilul (în colț, până la LIMITA_COLT ori, pe bisectoare). ", 'pur',
-  'martorul: un spațiu într-un comentariu (trebuie să scape)')
-
-# ---- Profilul ca grafic ----
+o('E00', V, "  // Cât de departe de cale poate fi o parte care acoperă.",
+  "  // Cât de departe de cale poate fi o parte care acoperă. ", 'pur',
+  'martorul: un spațiu într-un comentariu (trebuie să scape). Mutată în 21.E↑-3')
 o('E01', P, "  for (const v of c.varfuri) if (v.p.y < ymin) ymin = v.p.y;", "", 'pur',
   'baza fără vârfuri: o latură verticală coborâtă pe axă nu mai face baza (cilindrul strunjit iese cu baza greșită)')
 o('E02', P, "  if (bs.some((b) => (b.xb > b.xa) !== sens)) return", "  if (false) return", 'pur',
@@ -48,16 +46,16 @@ o('E08', V, "  const semn = G.a * G.d - G.b * G.c < 0 ? -1 : 1;\n  return {", " 
   'oglinda nu întoarce bulge-ul: arcele căii pe un relief oglindit se întorc spre partea cealaltă')
 
 # ---- Extrudarea ----
-o('E09', V, "{ const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; parte(ai > ao ? ai : ao, latura); }",
-  "{ const ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co; parte(ai < ao ? ai : ao, latura); }", 'pur',
-  'colțul ramei cu distanța cea mai mică (greșeala din prima formă a ADR-ului: o fâșie iese din colț). Mutată în 21.E↑-2')
+o('E09', V, "co = TOX[kn]! * ey - TOY[kn]! * ex, ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co;\n                dv = ai > ao ? ai : ao;",
+  "co = TOX[kn]! * ey - TOY[kn]! * ex, ai = ci < 0 ? -ci : ci, ao = co < 0 ? -co : co;\n                dv = ai < ao ? ai : ao;", 'pur',
+  'colțul ramei cu distanța cea mai mică (greșeala din prima formă a ADR-ului: o fâșie iese din colț). Mutată în 21.E↑-2 și în 21.E↑-3')
 o('E10', V, "    return ix * ox + iy * oy >= -COS_LIMITA;", "    return true;", 'pur',
   'limita colțului uitată: un colț foarte ascuțit iese ca un vârf nesfârșit. Mutată în 21.E↑-2')
-o('E11', V, "          } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex >= 0 ? 1 : -1);",
-  "          } else parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex >= 0 ? 1 : -1);", 'pur',
-  'capătul drept doar la început: dincolo de capătul căii profilul se rotunjește. Mutată în 21.E↑-2')
-o('E12', V, "          const sd = masca ? (inauntru ? d : -d) : semn * latura * d;", "          const sd = semn * latura * d;", 'pur',
-  'la o cale închisă, semnul vine din sensul desenului, nu din regiune (pătratul orar își pune profilul pe dos). Mutată în 21.E↑-2')
+o('E11', V, "            } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex, 3 * li + 1);",
+  "            } else parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex, 3 * li + 1);", 'pur',
+  'capătul drept doar la început: dincolo de capătul căii profilul se rotunjește. Mutată în 21.E↑-2 și în 21.E↑-3')
+o('E12', V, "    const sd = masca ? (inauntru ? d : -d) : semn * lat * d;", "    const sd = semn * lat * d;", 'pur',
+  'la o cale închisă, semnul vine din sensul desenului, nu din regiune (pătratul orar își pune profilul pe dos). Mutată în 21.E↑-2 și în 21.E↑-3')
 o('E13', V, "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd)",
   "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 + sd : o.asezare === 'stanga' ? sd : -sd)", 'pur',
   'profilul centrat, oglindit (stânga și dreapta lui inversate față de cale). Mutată în 21.E↑-2')

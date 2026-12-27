@@ -315,11 +315,11 @@ test('extrudarea: întoarcerea completă pe o latură oblică (t_out = −t_in),
 
 // ---- Costul, numărat ----
 
-/** Laturile judecate pe celula atinsă de arbore, la o extrudare centrată de 10 mm pe grila 400 × 400 de 0,25 mm. */
-function cost(c0: Contur, colturi: 'ascutite' | 'rotunjite'): { pe: number; pline: number } {
+/** Laturile judecate pe celula atinsă de arbore, la o extrudare de 10 mm pe grila 400 × 400 de 0,25 mm. */
+function cost(c0: Contur, colturi: 'ascutite' | 'rotunjite', asezare: 'mijloc' | 'stanga'): { pe: number; pline: number } {
   const W = 10, p: Contur = { inchis: false, varfuri: [A(0, 0, -1), L(W, 0)] };
   statisticaExtrudare.laturi = 0; statisticaExtrudare.celule = 0;
-  const v = strat(400, 400, 0.25, { fel: 'extrudare', cale: c0, profil: p, asezare: 'mijloc', colturi, capete: 'drepte', start: 0, scara: 1 });
+  const v = strat(400, 400, 0.25, { fel: 'extrudare', cale: c0, profil: p, asezare, colturi, capete: 'drepte', start: 0, scara: 1 });
   let pline = 0;
   for (const z of v) if (z === z) pline++;
   return { pe: statisticaExtrudare.laturi / Math.max(1, statisticaExtrudare.celule), pline };
@@ -334,11 +334,15 @@ test('extrudarea: costul pe celulă (laturile judecate, numărate) pe un cerc de
   for (let k = 0; k < 8; k++) s.push(C(10 + 10 * k, 50, { x: 13 + 10 * k, y: k % 2 ? 20 : 80 }, { x: 17 + 10 * k, y: k % 2 ? 20 : 80 }));
   s.push(L(90, 50));
   const rau: string[] = [];
-  for (const [nume, c0, maxim] of [['cercul', { inchis: true, varfuri: cerc }, 12], ['zigzagul', { inchis: false, varfuri: zig }, 40], ['S-ul', { inchis: false, varfuri: s }, 12]] as const) {
+  // Măsurat la 21.E↑-3 (centrat / la stânga): cercul 14,4–15,7, zigzagul 37,7–125,8, S-ul 6,0–7,2; înainte (21.E↑-2, centrat),
+  // 75,6 și 961 pe cerc, 514,8 și 3 412 pe zigzag, 34,9 și 733 pe S (rotunjit și în colț).
+  for (const [nume, c0, maxim] of [['cercul', { inchis: true, varfuri: cerc }, 20], ['zigzagul', { inchis: false, varfuri: zig }, 160], ['S-ul', { inchis: false, varfuri: s }, 9]] as const) {
     for (const colturi of ['rotunjite', 'ascutite'] as const) {
-      const { pe, pline } = cost(c0, colturi);
-      assert.ok(pline > 10_000, `${nume}, ${colturi}: doar ${pline} celule pline`);
-      if (pe > maxim) rau.push(`${nume}, ${colturi}: ${pe.toFixed(1)} laturi pe celulă (cel mult ${maxim})`);
+      for (const asezare of ['mijloc', 'stanga'] as const) {
+        const { pe, pline } = cost(c0, colturi, asezare);
+        assert.ok(pline > 10_000, `${nume}, ${colturi}, ${asezare}: doar ${pline} celule pline`);
+        if (pe > maxim) rau.push(`${nume}, ${colturi}, ${asezare}: ${pe.toFixed(1)} laturi pe celulă (cel mult ${maxim})`);
+      }
     }
   }
   assert.deepEqual(rau, []);
