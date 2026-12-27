@@ -480,6 +480,13 @@ test('o listă de versiune lipsă oricum: curățarea spune în jurnal și merge
   assert.deepEqual(await fisiereCont('ana'), [comuna.f.sha256, schelet(1).f.sha256].sort());
   assert.ok((await descarca('ana', comuna.f)).equals(comuna.octeti));
   assert.ok((await db.collection('errorLogs').get()).docs.some((d) => JSON.stringify(d.data()).includes(lista)), 'în jurnal');
+  // Felia 3.Bw-12: atenția ține până se rezolvă, nu doar o noapte.
+  ceas += ZI_MS;
+  const a_doua = await curata();
+  assert.deepEqual([a_doua.conturi, a_doua.faraLista], [1, 1]);
+  await db.doc(`conturi/ana/proiecte/${id}`).delete();
+  ceas += ZI_MS;
+  assert.equal((await curata()).faraLista, 0);
 });
 
 // Felia 3.Bw-11.

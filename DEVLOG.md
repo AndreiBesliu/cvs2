@@ -25003,3 +25003,13 @@ corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat p
 
 **Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
 Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+
+## 2026-12-27 — 3.Bw-12: recenzia lui 3.Bw-11 (agent, pe `wip/audit-7-cont-12`) (Model: Claude Sonnet 5.6)
+
+**Started:** 27.12, 00:41 UTC: „3.Bw-12: recenzia lui 3.Bw-11 (5c2da8b24) zice că se poate uni. Îl pun în unirea 373 […].
+Pornește 3.Bw-12 pe o ramură nouă, `wip/audit-7-cont-12`, din `origin/unire-373` […]”.
+
+**Completed:** 27.12. Urcarea cu o scriere din ultimele 10 minute rămâne proaspătă (`scrisLa`); scrierile fără termen (nu se
+pot opri din cod, măsurat), editorul 320 s la `trimite`; cod pentru peste 5 000 de părți; atenția din Diagnoză în fiecare
+noapte; marcajul stricat. ADR 0156 și 0371, „Precizările”.
+
