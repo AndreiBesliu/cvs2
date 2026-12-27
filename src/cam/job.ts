@@ -68,8 +68,8 @@ import {
   type ParametriUrechi,
 } from './urechi.ts';
 import { centrePeLaturi } from './urechiLaturi.ts';
-import { urechiAfaraDinFante } from './urechiFante.ts';
 import { urechiLemnBucla, type FundLemn, type LaturaLemn } from './urechiLemn.ts';
+import { urechiDecupareBucla } from './urechiDecupare.ts';
 
 /**
  * Raza drumului unei tăieturi: raza frezei; pe o parte, cu profilul desenat, fundul plat al siluetei r(0) (marginea profilată,
@@ -571,9 +571,13 @@ function refuzDecupare(t: Taietura): string | null {
   if (t.tip !== 'profil' || t.latura !== 'exterior') return `${t.idLume}: pe ${ce} se taie doar decuparea 3D, un profil pe dinafară`;
   if (t.despartire) return `${t.idLume}: decuparea 3D nu e o despărțire a foii`;
   if (t.colturi) return `${t.idLume}: decuparea 3D se taie fără degajări: colțurile siluetei sunt treptele grilei, nu colțuri desenate`;
-  // Urechile alese (ADR 0211) se pun pe un contur desenat; fără locuri, n-ar fi nicio ureche, iar piesa ar cădea (felia 20.2↑a-2).
+  // Urechile decupării se pun mereu unde țin (felia 20.2↑a-3): alese (ADR 0211) și pe laturi cer un contur desenat, cu laturi
+  // drepte; pe siluetă, din treptele grilei, n-ar spune unde e lemnul legat de placă.
   if (t.urechi?.mod === 'alese') {
-    return `${t.idLume}: pe decuparea 3D, urechile nu se aleg pe desen (silueta nu e un contur desenat): pune-le la distanțe egale, pe laturi sau unde țin`;
+    return `${t.idLume}: pe decuparea 3D, urechile nu se aleg pe desen (silueta nu e un contur desenat): se pun singure unde țin, pe lemnul legat de placă`;
+  }
+  if (t.urechi?.mod === 'lungi' || t.urechi?.mod === 'scurte' || t.urechi?.mod === 'mijloc') {
+    return `${t.idLume}: pe decuparea 3D, urechile nu se pun pe laturi (silueta e din treptele grilei, n-are laturi desenate): se pun singure unde țin, pe lemnul legat de placă`;
   }
   if (t.decalare !== undefined || t.canelura !== undefined || t.incrucisari !== undefined) {
     return `${t.idLume}: decalarea, capetele canelurii și încrucișările nu sunt ale decupării 3D`;
@@ -1417,7 +1421,9 @@ export function programDinDocument(
     const regula = t.urechi !== null && (mod === 'lungi' || mod === 'scurte' || mod === 'mijloc') ? mod : undefined;
     // „Unde ține” (ADR 0211, b): urechea ține de o parte a tăieturii (pe dinafară, de foaie; pe dinăuntru, miezul de piesă), deci
     // cere un profil închis cu o parte de deșeu; locurile vin din fundul foii, iar în prima trecere tăietura n-are urechi.
-    const lemnAici = t.urechi !== null && mod === 'lemn';
+    // Pe decuparea 3D (ADR 0352 §3, felia 20.2↑a-3), urechile sunt mereu „unde ține”: silueta nu e un contur desenat, deci
+    // fantele, cavitățile și insulele ei se văd doar pe fundul foii tăiate fără urechi (pe laturi și alese, refuzate înainte).
+    const lemnAici = t.urechi !== null && (mod === 'lemn' || faraContur(t.forma));
     if (lemnAici) {
       if (latura !== 'exterior' && latura !== 'interior') {
         const dece = latura === 'pe-linie' ? 'pe linie, freza taie ambii pereți' : 'pe o cale deschisă, urechea n-are de ce să țină';
@@ -1467,7 +1473,11 @@ export function programDinDocument(
     if (urechi && lemnAici && lemn !== undefined && lemn !== 'fara' && (latura === 'exterior' || latura === 'interior')) {
       const u = urechi, fund = lemn, bucle = pr.treceri[0]?.contururi ?? [];
       const parte: LaturaLemn = latura;
-      const rez = bucle.map((c) => urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, !t.intrari));
+      // Pe decuparea 3D (ADR 0352 §3), fiecare ureche își judecă și puntea pe drumul frezei (`urechiDecupare.ts`): silueta are
+      // fante și colțuri concave, deci un loc cu lemn legat poate avea puntea mâncată de alt perete sau unită cu a vecinei.
+      const rez = bucle.map((c) => (faraContur(t.forma)
+        ? urechiDecupareBucla(c, t.sens, fund, D, R, u.latime, u.numar, fund.celula, !t.intrari)
+        : urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, !t.intrari)));
       rez.forEach((r, j) => {
         if (r.cate < u.numar) putine.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar });
         for (const s of r.centre) {
@@ -1490,23 +1500,6 @@ export function programDinDocument(
           if (q) puncteLemn.push(q);
         }
         centreAlese = r.centre;
-      }
-    }
-    // Decuparea 3D (ADR 0352 §4, felia 20.2↑a-2): urechile la distanțe egale care cad într-o fantă a siluetei (drumul coboară
-    // și urcă pe același culoar, deci trecerea de pe celălalt perete le taie lemnul) se mută pe cel mai apropiat loc bun, ca
-    // urechi alese. Cu intrări, mereu ca alese: la distanțe egale, s-ar număra de la pornirea intrării, nu de la vârful 0 pe
-    // care s-au judecat. Fără nicio ureche mutată și fără intrări, modul „egale”, ca înainte.
-    if (urechi && !centreAlese && faraContur(t.forma)) {
-      const u = urechi, bucle = pr.treceri[0]?.contururi ?? [];
-      const geo = bucle.map((c) => geometrieUrechi(lungimeBucla(c), u));
-      if (geo.every((g): g is GeometrieUrechi => typeof g !== 'string')) {
-        const rez = bucle.map((c, j) => urechiAfaraDinFante(c, (geo[j] as GeometrieUrechi).centre, u.latime, R));
-        rez.forEach((r, j) => {
-          if (r.ramase.length > 0) {
-            avertismente.push(`${t.idLume}: ${r.ramase.length === 1 ? 'o ureche cade' : `${r.ramase.length} urechi cad`} într-o fantă a siluetei, pe bucla ${j + 1}, fără loc mai bun alături: trecerea de pe celălalt perete îi taie lemnul, deci nu ține piesa (pune mai puține urechi)`);
-          }
-        });
-        if (t.intrari || rez.some((r) => r.mutate > 0)) centreAlese = rez.map((r) => r.centre);
       }
     }
     /** Urechile buclei j înainte de pornire: la locuri alese, centrele ei pe bucla din profil; altfel, ale tăieturii. */

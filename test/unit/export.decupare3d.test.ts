@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { grupuriOperatie } from '../../src/ui/exportGrupuri.ts';
 import { motivProfilRand } from '../../src/ui/exportRand.ts';
-import { frezePotrivite } from '../../src/model/alegereFreza.ts';
+import { frezePotrivite, frezePotrivitePiese } from '../../src/model/alegereFreza.ts';
+import type { Piesa } from '../../src/model/document.ts';
 import { motivFormaPeOperatie } from '../../src/model/formaFrezei.ts';
 import type { Freza, FrezaSalvata } from '../../src/model/freza.ts';
 
@@ -41,4 +42,22 @@ test('listele „Freza” (Tăierea, rândul) nu oferă freza profilată pe decu
   // Fără decupare, rotunjirea merge pe margine (2 mm, sub înălțimea ei), ca azi.
   assert.deepEqual(frezePotrivite([P6, ROT3], [{ tip: 'profil', latura: 'exterior', adancime: 2 }]).map((f) => f.id), ['p6', 'r3']);
   assert.equal(motivFormaPeOperatie('profil', 'exterior', { tip: 'profil', puncte: [[0, 0], [1.5, 0], [4, 3]] }, { adancime: 2, decupare3d: true }), 'profil-decupare');
+});
+
+// Recenzia lui 20.2↑a-2 (felia 20.2↑a-3): lista „Freza” din Tăierea judecă decuparea pe piese, ca lucrarea (`eDecupare3d`): un
+// profil pe dinafară pe un nod 3D al piesei e decupare, chiar lângă un contur desenat; unul doar pe contururi, nu.
+test('Tăierea: lista „Freza” știe decuparea din piese (un nod 3D ajunge), ca lucrarea', () => {
+  const PLATA6: Freza = { nume: 'Plată Ø6', fel: 'plata', diametru: 6, tais: 22, taisuri: 2, numar: 2, turatie: 18000, avans: 1000, plonjare: 300, pas: 3, pasLateral: 40 };
+  const salvata = (f: Freza, id: string): FrezaSalvata => ({ ...f, id, rev: 1, schimbatLa: 1_000 });
+  const P6 = salvata(PLATA6, 'p6'), ROT3 = salvata({ ...PLATA6, nume: 'Rotunjire R3', fel: 'rotunjire', diametru: 12, raza: 3, tais: undefined }, 'r3');
+  const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const model = { tip: 'element' as const, id: 'm', matrice: I, forma: { tip: 'model' as const } };
+  const drept = { tip: 'element' as const, id: 'd', matrice: I, forma: { tip: 'dreptunghi' as const, latime: 10, inaltime: 10, razaColt: 0 } };
+  const piesa = (noduri: string[]) => ({
+    radacina: { tip: 'grup' as const, id: 'g', matrice: I, copii: [model, drept] },
+    operatii: [{ id: 'c', tip: 'profil' as const, latura: 'exterior' as const, noduri, adancime: 2 }],
+  }) as unknown as Pick<Piesa, 'radacina' | 'operatii'>;
+  assert.deepEqual(frezePotrivitePiese([P6, ROT3], [piesa(['m'])]).map((f) => f.id), ['p6']);
+  assert.deepEqual(frezePotrivitePiese([P6, ROT3], [piesa(['m', 'd'])]).map((f) => f.id), ['p6']);
+  assert.deepEqual(frezePotrivitePiese([P6, ROT3], [piesa(['d'])]).map((f) => f.id), ['p6', 'r3']);
 });

@@ -1490,12 +1490,16 @@ urmează piesa mutată, rotită sau scalată; o depășește cu cel mult două c
 de milimetru peste ea, pe toată grila) are silueta cât tot dreptunghiul: curăță întâi baza cu **Zero și Zero Rest**. Freza e
 cea plată a degroșării (același T; o freză profilată se refuză, fiindcă partea ei de sus, mai lată, ar intra în piesă),
 adâncimea e grosimea foii (de la fața plăcii, nu de la relief), pe trecerile degroșării, cu **urechile** ferestrei exportului
-(4 × 8 × 2 mm), ca piesa să rămână prinsă de placă; o ureche care ar cădea într-o fantă îngustă a siluetei (un U, un C) se
-mută singură alături, unde ține; rampa și intrările merg ca la orice profil. Urechile nu se aleg pe desen pe o decupare
-(silueta nu e un contur desenat). Decuparea se taie după finisare. Exportul o refuză, cu motivul, pe o felie, pe o siluetă
+(4 × 8 × 2 mm), ca piesa să rămână prinsă de placă. Pe decupare, **urechile se pun singure unde țin**: la export, pe
+fiecare copie, câte cere numărul, cât mai departe una de alta, doar pe lemnul legat de placă (nu în fanta îngustă a unui U,
+unde celălalt perete scoate lemnul, nu pe insula dintr-o cavitate), fiecare cu puntea întreagă, care nu se unește cu a
+vecinei; unde nu încap toate, mai puține, cu avertismentul spus. Le vezi cu **Arată traseul**. Pe decupare, urechile nu se
+aleg pe desen și nu se pun pe laturi (silueta nu e un contur desenat); rampa și intrările merg ca la orice profil. Decuparea
+se taie după finisare. Exportul o refuză, cu motivul, pe o felie, pe o siluetă
 din mai multe bucăți separate (fiecare bucată, ca piesă a ei) și cu degajări. Golurile siluetei rămân netăiate. Urechile pot
 ieși mai subțiri acolo unde degroșarea (care lucrează în dreptunghiul modelului) trece peste ele mai jos decât vârful lor:
-ține podeaua degroșării deasupra urechilor. Dat din nou, rolul păstrează freza, sensul și celelalte valori ale decupării.
+ține podeaua degroșării deasupra urechilor. Dat din nou, rolul păstrează freza (dacă merge pe decupare: una în V sau profilată lasă locul celei plate a degroșării),
+sensul și celelalte valori ale decupării.
 
 **Zona** taie doar o parte din relief sau din model, pe degroșare și pe finisare deodată:
 - **Tot elementul** (implicit): ca până acum;

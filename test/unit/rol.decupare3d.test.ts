@@ -106,6 +106,29 @@ test('din nou rolul: sensul și freza decupării rămân (numărul, doar dacă e
   assert.deepEqual({ ...dec2.scula, numar: 0 }, { ...alta, numar: 0 });
 });
 
+// Recenzia lui 20.2↑a-2 (felia 20.2↑a-3): freza veche rămâne doar dacă lucrarea o primește pe decupare; în V sau profilată (un
+// profil pe dinafară 2D le primea), freza plată a degroșării. Urechile pe laturi sau alese (refuzate pe decupare) pierd modul.
+test('din nou rolul: freza în V sau profilată a decupării lasă locul plății degroșării; bila rămâne; modurile pe laturi și alese pleacă', () => {
+  const d = doc([model('m')]);
+  const ops = operatiiPentruRol(d, piesa(d), 'relief3d-decupat')!;
+  const deg = ops.find((o) => o.tip === 'degrosare')!;
+  const cuFreza = (scula: Operatie['scula'], urechi?: Operatie['urechi']): Operatie => {
+    const scrisa = ops.map((o) => (o.tip === 'profil' ? { ...o, scula, ...(urechi !== undefined ? { urechi } : {}) } : o));
+    return operatiiPentruRol(cu(d, scrisa), piesa(cu(d, scrisa)), 'relief3d-decupat')!.find((o) => o.tip === 'profil')!;
+  };
+  const v = { numar: 7, nume: 'V90', diametru: 12, forma: { tip: 'v' as const, unghi: 90 } };
+  assert.deepEqual(cuFreza(v).scula, deg.scula, 'V-ul pleacă');
+  const prof = { numar: 7, nume: 'rotunjire', diametru: 12, forma: { tip: 'profil' as const, puncte: [[0, 0], [3, 0], [6, 3]] as Array<[number, number]> } };
+  assert.deepEqual(cuFreza(prof).scula, deg.scula, 'freza profilată pleacă');
+  const bila = { numar: 7, nume: 'bila 6', diametru: 6, forma: { tip: 'bila' as const } };
+  assert.deepEqual(cuFreza(bila).scula, bila, 'bila rămâne (drumul plății de același Ø)');
+  for (const mod of ['lungi', 'scurte', 'mijloc'] as const) {
+    assert.deepEqual(cuFreza(deg.scula, { numar: 5, latime: 8, grosime: 3, mod }).urechi, { numar: 5, latime: 8, grosime: 3 }, mod);
+  }
+  assert.deepEqual(cuFreza(deg.scula, { numar: 5, latime: 8, grosime: 3, mod: 'alese', locuri: {} }).urechi, { numar: 5, latime: 8, grosime: 3 });
+  assert.deepEqual(cuFreza(deg.scula, { numar: 5, latime: 8, grosime: 3, mod: 'lemn' }).urechi, { numar: 5, latime: 8, grosime: 3, mod: 'lemn' });
+});
+
 test('un rol personalizat nu se salvează din „Relief 3D decupat” (trei operații cu valori diferite)', () => {
   const d = doc([model('m')]);
   const d2 = cu(d, operatiiPentruRol(d, piesa(d), 'relief3d-decupat')!);

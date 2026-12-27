@@ -23,7 +23,7 @@ import { t } from '../i18n/t.ts';
 import type {
   BibliotecaPeFoaie, CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, PlanBancaRand, Rand, RandBanca, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
 } from '../ui/exportRand.ts';
-import { frezeleOperatiei, operatieCuRand, operatieCuRandRelief } from '../model/formaFrezei.ts';
+import { eDecupare3d, frezeleOperatiei, noduri3d, operatieCuRand, operatieCuRandRelief } from '../model/formaFrezei.ts';
 import { frezePeRanduri, frezePotrivite, pasLateralDin, sculaDinBiblioteca } from '../model/alegereFreza.ts';
 import { bibliotecaPeMaterial, frezaDinCopie, type FrezaSalvata } from '../model/freza.ts';
 import { materialFoaie } from '../model/foi.ts';
@@ -233,8 +233,9 @@ function randuriFoii(
       ...(o.tip === 'profil' && (o.incrucisari?.inversate?.length ?? 0) > 0 ? { inversari: o.incrucisari?.inversate?.length ?? 0 } : {}),
       // Găurirea (ADR 0087): doar pe un rând numai cu cercuri.
       cercuri: o.noduri.length > 0 && o.noduri.every((n) => dupaIdLume.get(`${inst}/${n}`)?.forma.tip === 'cerc'),
-      // Decuparea 3D (ADR 0352): un profil pe modele sau pe reliefuri, doar pe dinafară.
-      ...(o.noduri.length > 0 && o.noduri.every((n) => ((f) => f?.tip === 'relief' || f?.tip === 'model')(dupaIdLume.get(`${inst}/${n}`)?.forma)) ? { decupare3d: true as const } : {}),
+      // Decuparea 3D (ADR 0352): un profil pe un model sau pe un relief al piesei, doar pe dinafară. Aceeași regulă ca lucrarea și
+      // Tăierea (`eDecupare3d`, felia 20.2↑a-3: un nod 3D ajunge, nu toate).
+      ...(eDecupare3d(o, noduri3d(piesa.radacina)) ? { decupare3d: true as const } : {}),
       // Diametrele cercurilor, ca le citește găurirea (ADR 0291, felia 28.8↑h): fișa spune felul și cercul care nu se găurește.
       ...((d) => (d.length > 0 ? { diametre: d } : {}))([...new Set(o.noduri.flatMap((n) => {
         const e = dupaIdLume.get(`${inst}/${n}`);

@@ -8,9 +8,9 @@
  * procentul frezei); adâncimea, frezele de rest, fundul plat, dopurile și restul rămân. Pur: secțiunea Tăierea dă rezultatul acțiunii
  * `document.aplica-operatii`, într-un pas de anulare.
  */
-import type { Document, Operatie, Scula } from './document.ts';
+import type { Document, Operatie, Piesa, Scula } from './document.ts';
 import { areCam, sculaDinFreza, type Freza, type FrezaSalvata } from './freza.ts';
-import { formaPeRand, motivFormaPeOperatie, type RestulOperatiei } from './formaFrezei.ts';
+import { eDecupare3d, formaPeRand, motivFormaPeOperatie, noduri3d, type RestulOperatiei } from './formaFrezei.ts';
 import { numarPrintre, sculeProiect } from './rol.ts';
 
 /** Copia frezei din bibliotecă, cu numărul dat: forma, originea (id, versiunea), valorile de lucru, tăișul, lungimea liberă și coada, dacă le are. */
@@ -64,6 +64,17 @@ export function frezePotrivite<F extends Freza>(lista: readonly F[], operatii: R
     if (f.fel === 'burghiu' && operatii.some((o) => o.tip !== 'gaurire')) return false;
     return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma, o, diametru) === null && (!cuRand(o) || formaPeRand(forma)));
   });
+}
+
+/**
+ * Frezele din `lista` potrivite pe toate operațiile pieselor (lista „Freza” din Tăierea), cu decuparea 3D știută pe fiecare
+ * operație (ADR 0352, felia 20.2↑a-3: pe ea, freza profilată nu se oferă), ca lucrarea (`eDecupare3d`).
+ */
+export function frezePotrivitePiese<F extends Freza>(lista: readonly F[], piese: ReadonlyArray<Pick<Piesa, 'radacina' | 'operatii'>>): F[] {
+  return frezePotrivite(lista, piese.flatMap((p) => {
+    const trei = noduri3d(p.radacina);
+    return p.operatii.map((o) => ({ ...o, decupare3d: eDecupare3d(o, trei) }));
+  }));
 }
 
 /** Freza din bibliotecă a operațiilor (id-ul originii), dacă toate au freza principală copiată din aceeași; altfel null. */

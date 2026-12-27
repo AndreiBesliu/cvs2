@@ -259,8 +259,11 @@ export type CazDecupareD = {
   readonly diametru: number;
   readonly pas: number;
   readonly grosime: number;
-  /** Urechile cerute: grosimea (mm, de la fundul plăcii) și, opțional, câte (pe tot traseul). Null = fără urechi. */
-  readonly urechi: { readonly grosime: number; readonly numar?: number } | null;
+  /**
+   * Urechile cerute: grosimea (mm, de la fundul plăcii), opțional câte (pe tot traseul) și aria minimă a fiecăreia la grosimea
+   * plină (mm²). O ureche e o punte între piesă și placa legată de marginea ferestrei. Null = fără urechi.
+   */
+  readonly urechi: { readonly grosime: number; readonly numar?: number; readonly ariaMin?: number } | null;
   /** Cât poate sta peretele decupării de amprentă, cel mult (mm). */
   readonly marja: number;
   /** Celelalte secțiuni ale programului (degroșarea, finisarea), cu frezele lor; una necunoscută e o greșeală a probei. */
@@ -282,8 +285,10 @@ export type MasuriD = {
   readonly pozitii: number;
   /** Cea mai mică distanță de la axa frezei la amprentă, pe acele poziții. */
   readonly minDistanta: number;
-  /** Cel mai mare (distanța − R) de la un punct al marginii amprentei la trecerea de jos. */
+  /** Cel mai mare (distanța − R) de la amprentă la axa trecerii de jos, pe pozițiile judecate. */
   readonly maxMargine: number;
+  /** Cel mai mare (distanța − R√2) de la un punct al marginii amprentei la trecerea de jos (acoperirea). */
+  readonly maxAcoperire: number;
   /** Cel mai adânc lemn luat de o tăiere (pe tot programul) și de o rapidă. */
   readonly adancimeMax: number;
   readonly rapidaMax: number;
@@ -292,6 +297,9 @@ export type MasuriD = {
   /** Componentele urechilor (coloane netăiate până la fund, sub drumul decupării) și cea mai mică dintre grosimile lor maxime. */
   readonly urechi: number;
   readonly grosimeUrechiMin: number;
+  /** Aria fiecărei urechi la grosimea plină (coloanele cu lemn până la vârful urechii), în mm², și cea mai mică. */
+  readonly ariiUrechi: readonly number[];
+  readonly ariaUrechiMin: number;
   /** Componentele sub drum care nu sunt punți (nu ating lemnul de ambele părți): așchii de pe fundul canalului, nu urechi. */
   readonly fragmente: number;
   /** Piesa e legată de marginea ferestrei prin lemnul de la fund. */
@@ -346,6 +354,18 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
       break;
     }
   }
+  // (c) Acoperirea (recenzia lui 20.2↑a-2: fără ea, o latură netăiată pe trecerea de jos trecea): fiecare punct al marginii
+  // piesei are o poziție a trecerii de jos la cel mult R√2 + marja (la un colț concav, axa nu ajunge mai aproape de R√2).
+  const ixJos = new PuncteD(deJos, 1), RC = R * Math.SQRT2;
+  let maxAcoperire = -Infinity, neacoperit: PctD | null = null;
+  for (const q of deJos.length > 0 ? caz.amprenta.margine(0.25) : []) {
+    const d = ixJos.distanta(q.x, q.y, RC + caz.marja + 5) - RC;
+    if (d > maxAcoperire) { maxAcoperire = d; if (d > caz.marja + tol) neacoperit = q; }
+  }
+  if (neacoperit) {
+    const d = maxAcoperire;
+    inc.push({ fel: 'stransa', mesaj: `marginea piesei de la X ${fmt(neacoperit.x)}, Y ${fmt(neacoperit.y)} nu e acoperită de trecerea de jos: ${Number.isFinite(d) ? fmt(d) : 'peste 5'} mm peste R√2 (marja ${caz.marja})` });
+  }
   if (deJos.length === 0) inc.push({ fel: 'stransa', mesaj: 'decuparea n-are nicio poziție sub vârful urechilor, deci nu înconjură piesa' });
   else {
     for (const P of caz.amprenta.poligoane) {
@@ -387,7 +407,7 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   if (rapidaMax > 0.001) inc.push({ fel: 'rapida', mesaj: `o rapidă trece prin ${fmt(rapidaMax)} mm de lemn` });
   // 4. Străpunsă doar de decupare, pe drumul ei; 5. urechile și piesa ținută.
   const { lemn } = sim, nx = lemn.nx, ny = lemn.ny, H = lemn.H, pg = lemn.pasGrila;
-  const ixFund = new PuncteD(fund, 1), ixJos = new PuncteD(deJos, 1);
+  const ixFund = new PuncteD(fund, 1);
   let strapunse = 0, departe = 0;
   const cx = (i: number): number => lemn.zona.x0 + (i + 0.5) * pg, cy = (j: number): number => lemn.zona.y0 + (j + 0.5) * pg;
   for (let j = 0; j < ny; j++) {
@@ -409,20 +429,41 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   // O ureche e o PUNTE: componenta atinge lemnul de la fund din afara benzii de ambele părți, spre piesă (o coloană la mai puțin
   // de R de amprentă) și spre placă. O așchie rămasă pe fundul canalului, la marginea frontului de lângă flancul unei urechi
   // (sub 0,2 mm, între coloane străpunse), nu leagă nimic: se numără deoparte (`fragmente`), nu ca ureche.
+  // Placa: lemnul de la fund legat de marginea ferestrei, fără urechi și fără partea piesei (o insulă rămasă într-o cavitate a
+  // piesei nu e placă: recenzia lui 20.2↑a-2).
+  const laPiesaK = (a: number, b: number): boolean => caz.amprenta.distanta(cx(a), cy(b), R) < R;
+  const placa = new Uint8Array(nx * ny), coadaP: number[] = [];
+  const puneP = (k: number): void => {
+    const a = k % nx, b = (k - a) / nx;
+    if (!placa[k] && !sub[k] && H[k]! > -G + EPS && !laPiesaK(a, b)) { placa[k] = 1; coadaP.push(k); }
+  };
+  for (let i = 0; i < nx; i++) { puneP(i); puneP((ny - 1) * nx + i); }
+  for (let j = 0; j < ny; j++) { puneP(j * nx); puneP(j * nx + nx - 1); }
+  while (coadaP.length > 0) {
+    const c = coadaP.pop()!, i = c % nx;
+    if (i > 0) puneP(c - 1);
+    if (i < nx - 1) puneP(c + 1);
+    if (c >= nx) puneP(c - nx);
+    if (c < (ny - 1) * nx) puneP(c + nx);
+  }
   const vazut = new Uint8Array(nx * ny);
-  let urechi = 0, fragmente = 0, grosimeUrechiMin = Infinity;
+  let urechi = 0, fragmente = 0, grosimeUrechiMin = Infinity, ariaUrechiMin = Infinity;
+  const ariiUrechi: number[] = [];
   const spre = (k: number, a: number, b: number): 0 | 1 | 2 => {
     if (sub[k] || !(H[k]! > -G + EPS)) return 0;
-    return caz.amprenta.distanta(cx(a), cy(b), R) < R ? 1 : 2;
+    if (laPiesaK(a, b)) return 1;
+    return placa[k] ? 2 : 0;
   };
+  const plina = -G + (caz.urechi?.grosime ?? 0) - 0.05;
   for (let s = 0; s < nx * ny; s++) {
     if (!sub[s] || vazut[s]) continue;
-    let max = 0, laPiesa = false, laPlaca = false;
+    let max = 0, laPiesa = false, laPlaca = false, plin = 0;
     const stiva = [s];
     vazut[s] = 1;
     while (stiva.length > 0) {
       const c = stiva.pop()!, i = c % nx, j = (c - i) / nx;
       max = Math.max(max, H[c]! + G);
+      if (H[c]! >= plina) plin++;
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         const a = i + di, b = j + dj, k = b * nx + a;
         if (a < 0 || b < 0 || a >= nx || b >= ny || vazut[k]) continue;
@@ -438,11 +479,16 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
     if (!(laPiesa && laPlaca)) { fragmente++; continue; }
     urechi++;
     grosimeUrechiMin = Math.min(grosimeUrechiMin, max);
+    ariiUrechi.push(plin * pg * pg);
+    ariaUrechiMin = Math.min(ariaUrechiMin, plin * pg * pg);
   }
   if (caz.urechi) {
     if (urechi === 0) inc.push({ fel: 'ureche', mesaj: 'decuparea n-a lăsat nicio ureche' });
     else if (grosimeUrechiMin < caz.urechi.grosime - 0.02) inc.push({ fel: 'ureche', mesaj: `o ureche are cel mult ${fmt(grosimeUrechiMin)} mm (cerută ${caz.urechi.grosime})` });
     if (caz.urechi.numar !== undefined && urechi !== caz.urechi.numar) inc.push({ fel: 'ureche', mesaj: `decuparea a lăsat ${urechi} urechi (cerute ${caz.urechi.numar})` });
+    if (caz.urechi.ariaMin !== undefined && urechi > 0 && ariaUrechiMin < caz.urechi.ariaMin) {
+      inc.push({ fel: 'ureche', mesaj: `o ureche are la grosimea plină doar ${fmt(ariaUrechiMin)} mm² (cel puțin ${caz.urechi.ariaMin})` });
+    }
   }
   // Piesa ținută: umplerea din marginea ferestrei, prin coloanele cu lemn la fund, ajunge la o coloană a amprentei.
   const legat = new Uint8Array(nx * ny), coada: number[] = [];
@@ -468,7 +514,7 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   if (caz.urechi && !tinuta) inc.push({ fel: 'desprinsa', mesaj: 'piesa nu mai e legată de placă: cade la decupare' });
   return {
     incalcari: inc,
-    masuri: { pozitii, minDistanta, maxMargine, adancimeMax, rapidaMax, strapunse, urechi, fragmente, grosimeUrechiMin, tinuta },
+    masuri: { pozitii, minDistanta, maxMargine, maxAcoperire, adancimeMax, rapidaMax, strapunse, urechi, fragmente, grosimeUrechiMin, ariiUrechi, ariaUrechiMin, tinuta },
   };
 }
 

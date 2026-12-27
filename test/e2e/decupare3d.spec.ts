@@ -5,13 +5,35 @@ import { test, expect, type Page } from '@playwright/test';
  * Decuparea 3D în aplicația construită (felia 20.2↑a, ADR 0352): un model pus pe planșă primește din Tăierea rolul „Relief 3D
  * decupat” (degroșarea, finisarea și decuparea); în fereastra exportului, rândul decupării are o singură tăietură, pe dinafară,
  * cu nota lui și fără degajări; G-code-ul exportat are decuparea după finisare, prin toată placa (18 mm, foaia implicită), pe
- * trecerile degroșării, cu urechile la 2 mm de fund, și nimic în silueta treptelor (40 × 40 mm, la colțul foii).
+ * trecerile degroșării, cu urechile la 2 mm de fund, și nimic în silueta treptelor (40 × 40 mm, la colțul foii). Din felia
+ * 20.2↑a-3, urechile decupării se pun singure unde țin (fără cartonașele locurilor), iar „Din frezele mele” nu oferă pe rândul
+ * ei freza profilată.
  */
 
 test.use({ locale: 'ro-RO' });
 
+/** „Frezele mele”: o plată Ø6 și o rotunjire R3 (profilată, ADR 0304), scrise în IndexedDB; pagina, reîncărcată. */
+const PLATA = { id: 'p6', rev: 1, schimbatLa: 1_000, nume: 'Plată Ø6', fel: 'plata', diametru: 6, numar: 2, turatie: 18000, avans: 1000, plonjare: 300, pas: 3, pasLateral: 40 };
+const ROTUNJIRE = { id: 'r3', rev: 1, schimbatLa: 1_000, nume: 'Rotunjire R3', fel: 'rotunjire', diametru: 12, raza: 3, numar: 7, turatie: 18000, avans: 1000, plonjare: 300, pas: 3, pasLateral: 40 };
+async function bibliotecaCuRotunjire(page: Page): Promise<void> {
+  await page.evaluate((freze) => new Promise<void>((rezolva, respinge) => {
+    const r = indexedDB.open('cncvs2-freze', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('biblioteci'); };
+    r.onerror = () => { respinge(r.error ?? new Error('IndexedDB')); };
+    r.onsuccess = () => {
+      const db = r.result;
+      const tx = db.transaction('biblioteci', 'readwrite');
+      tx.objectStore('biblioteci').put({ v: 1, freze, standard: true }, 'local');
+      tx.oncomplete = () => { db.close(); rezolva(); };
+      tx.onerror = () => { respinge(tx.error ?? new Error('IndexedDB')); };
+    };
+  }), [PLATA, ROTUNJIRE]);
+  await page.reload();
+}
+
 async function modelPus(page: Page): Promise<void> {
   await page.goto('/');
+  await bibliotecaCuRotunjire(page);
   await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/trepte.stl');
   await expect(page.getByTestId('model-fereastra')).toBeVisible();
   await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
@@ -39,9 +61,12 @@ test('„Relief 3D decupat” pe un model: rândul decupării în export și G-c
   await expect(fisa.locator('[data-alegere="latura"] [data-camp="latura"]')).toHaveCount(1);
   await expect(fisa.locator('[data-grup="colturi"]')).toHaveCount(0);
   await expect(fisa.locator('[data-grup="urechi"]')).toHaveCount(1);
-  // Urechile nu se aleg pe desen pe o decupare (silueta nu e un contur desenat): cartonașul „alese” lipsește, celelalte rămân.
-  await expect(fisa.locator('[data-camp="urechi-egale"]')).toHaveCount(1);
-  await expect(fisa.locator('[data-camp="urechi-alese"]')).toHaveCount(0);
+  // Pe decupare, urechile se pun singure unde țin (felia 20.2↑a-3): fără cartonașele locurilor, cu nota care o spune.
+  await expect(fisa.locator('[data-locuri-urechi]')).toHaveCount(0);
+  await expect(fisa.locator('[data-nota="urechi-decupare3d"]')).toContainText('unde țin');
+  // „Din frezele mele” pe rândul decupării: plata, nu rotunjirea (partea ei de sus ar intra în piesă). Pe un profil 2D pe
+  // dinafară, rotunjirea s-ar oferi (marginea profilată).
+  await expect(fisa.locator('[data-camp="freza-biblioteca"] option:not([value=""])')).toHaveText(['Plată Ø6']);
   // Modelul stă în colțul foii, deci freza (cu raza ei) iese din foaie: confirmarea, apoi Exportă.
   await page.locator('[data-buton="exporta"]').click();
   const iesire = page.getByTestId('iesire-foaie');

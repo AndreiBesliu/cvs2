@@ -451,6 +451,7 @@ export const enExport = {
   'export.urechi.locuri.lemn': 'where it holds',
   'export.urechi.locuri.lemn.titlu': 'On export, on every copy, the app looks for the wood the tabs can hold on to: outside, the sheet; inside, the part. Not on the line.',
   'export.urechi.lemn': 'On export, on every copy: as many as the number asks, as far apart as possible, where they hold on to wood. Show the toolpath to see them.',
+  'export.urechi.decupare3d': 'On a 3D cut-out, tabs are placed where they hold by themselves: on export, on every copy, as many as the number asks, on wood joined to the board, each with its bridge checked along the cutter path (no slots, islands or joined tabs). Show the toolpath to see them.',
   // Rules on the sides (ADR 0211, c; slice 11.3↑f).
   'export.urechi.locuri.lungi': 'on the long sides',
   'export.urechi.locuri.scurte': 'on the short sides',

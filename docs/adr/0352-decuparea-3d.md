@@ -63,19 +63,31 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
 ### §3 Lucrarea
 
 - **Profilul de azi** (`src/cam/job.ts`), pe conturul de la §2: drumul frezei pe dinafară, trecerile cel mult cât pasul,
-  urechile (ADR 0028; probate pe decupare la distanțe egale, modul implicit; „pe laturi” și „unde ține”, din ADR 0211, trec
-  prin același cod, neprobate încă aici), rampa (ADR 0029), intrările și ieșirile (ADR 0030, 0031). Eticheta în program:
-  „<element>: decupare 3D, <adâncime> mm”.
-- **Urechile în fante** (felia 20.2↑a-2, `src/cam/urechiFante.ts`): pe o siluetă cu o fantă mai îngustă de 2R + 1 mm (un U, un
-  C, un pieptene), drumul coboară pe un perete și urcă pe celălalt; o ureche la distanțe egale pusă acolo ține piesa de lemnul
-  pe care trecerea de pe celălalt perete îl taie, deci de nimic. Urechea e „în fantă” când lemnul de la 1 mm dincolo de
-  marginea tăieturii ei (pragul intrărilor, ADR 0030 §3 c), de-a lungul punții, e în discul frezei la o altă poziție a
-  buclei, în toate punctele punții; se mută pe cel mai apropiat loc bun din golul ei (pasul 0,25 mm, golurile cel puțin
-  W / 0,9), iar urechile devin „alese” pe acea buclă. Fără fante (și fără intrări), modul „egale”, ca în 20.2↑a. Cu intrări,
-  mereu ca alese: la distanțe egale s-ar număra de la pornirea intrării, nu de la vârful 0 pe care s-au judecat. O ureche fără
-  loc bun rămâne, cu un avertisment.
-- **Urechile alese pe desen** (ADR 0211) se refuză pe decupare, cu motivul: silueta nu e un contur desenat, iar fără locuri n-ar
-  fi nicio ureche; în fereastra exportului, cartonașul „Alese pe desen” lipsește pe rândul decupării.
+  urechile (ADR 0028), rampa (ADR 0029), intrările și ieșirile (ADR 0030, 0031). Eticheta în program: „<element>: decupare
+  3D, <adâncime> mm”.
+- **Urechile se pun mereu „unde ține”** (felia 20.2↑a-3, ADR 0211 b; schimbă ce spunea 20.2↑a-2): silueta nu e un contur
+  desenat, deci fantele, cavitățile, insulele și colțurile ei concave se văd doar pe drumul adevărat al frezei. Programul foii
+  se face în două treceri (`programFoii`, ca la 11.3↑e): decuparea întâi fără urechi; fundul foii la capătul ei
+  (`fundFoii`) spune lemnul legat de marginea plăcii; apoi urechile, câte cere numărul, pe locurile bune
+  (`src/cam/urechiDecupare.ts`). **Ce garantează fiecare ureche pusă:**
+  - palierul ei, dus cât freza spre deșeu, cade tot pe lemn legat de marginea plăcii (ca la 2D; o insulă rămasă într-o
+    cavitate sau lemnul dintr-o fantă scos de celălalt perete nu e lemn legat);
+  - **puntea la grosimea plină** (punctele la cel mult R de palier și la mai mult de R de orice poziție sub vârf, flancurile
+    și drumul de jos ale tuturor urechilor) are o bucată legată care atinge ambii pereți ai tăieturii, cu cel puțin jumătate
+    din aria de pe o latură dreaptă, (2RW − πR²) / 2 (la Ø6, W = 8: ~9,9 mm²);
+  - **nu se unește cu alta:** lemnul nestrăpuns din banda ei (la cel mult R de zona ei, palierul cu flancurile, fără niciun
+    punct la cel mult R de drumul de jos) nu ajunge, din vecin în vecin, în banda altei urechi. Pe o latură dreaptă, drumul
+    de jos dintre două zone vecine le desparte mereu; la gura unei fante, la un colț concav sau într-o cavitate, nu.
+  Locurile: întâi cele la distanțe egale (toate bune: modul „egale”, ca la 2D, octet cu octet); apoi `alegeIndici` (cât mai
+  multe, cât mai departe pe buclă); dacă vreuna nu trece, **cele mai depărtate în plan** dintre locurile bune (prima, cea mai
+  depărtată de mijlocul buclei; apoi, pe rând, cea mai depărtată de cele alese), cu golul pe buclă de cel puțin W / 0,9 și
+  fiecare judecată când se adaugă; rămâne setul cu mai multe urechi. Unde nu încap toate, mai puține, cu avertismentul „unde
+  ține” (nimic nu se micșorează pe tăcute). Cu intrări, la fel (fără locurile la distanțe egale, care s-ar număra de la
+  pornirea intrării).
+- **Modurile pe laturi și alese pe desen** (ADR 0211) se refuză pe decupare, cu motivul (silueta, din treptele grilei, n-are
+  laturi desenate și nu se alege pe desen); în fereastra exportului, rândul decupării n-are cartonașele locurilor, ci nota
+  „se pun singure unde țin”, iar un mod pe laturi sau ales venit din document se scrie înapoi ca cel implicit. Rolul dat din
+  nou scoate și el modul (§4).
 - **Freza:** plată, bilă sau toroidală (partea de jos e cea mai lată); una profilată se refuză (lucrarea, lista „Freza” a
   rândului și cea din Tăierea), fiindcă partea ei de sus, mai lată decât fundul, ar intra în piesă; în V, refuzată ca la orice
   profil pe o parte.
@@ -95,7 +107,9 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
   de degroșare și finisare singure, prețul ordinii „decuparea la urmă”), **adâncimea = grosimea foii** pe care stă piesa,
   **pasul degroșării**, urechile implicite **4 × 8 × 2 mm** (câte, lățimea, grosimea). O decupare pe care piesa o are deja își
   păstrează valorile, și freza aleasă de om (din 20.2↑a-2; numărul ei rămâne cât nu e al altei freze, altfel cel mai mic
-  liber). Ca „Relief 3D”, rolul nu se salvează ca rol personalizat.
+  liber), dacă lucrarea o primește pe decupare (din 20.2↑a-3; una în V sau profilată, primită de un profil 2D pe dinafară,
+  lasă locul plății degroșării); urechile ei pe laturi sau alese își pierd modul (se pun unde țin). Ca „Relief 3D”, rolul nu
+  se salvează ca rol personalizat.
 - **În fereastra exportului**, rândul decupării are fișa profilului (freza, trecerile, urechile, rampa, intrările), cu un
   singur cartonaș al laturii („Decupare 3D”, pe dinafară), nota care spune ce e, și fără grupul degajărilor.
 - **Manualul**, în ambele limbi, la relief și la modele.
@@ -147,12 +161,14 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
 
 1. **piesa:** nicio mutare de tăiere a decupării, sub fața plăcii, nu aduce discul frezei peste amprenta piesei (poligoane pe
    hârtie: dreptunghiul, poligonul înscris, triunghiurile reliefului care urcă peste bază);
-2. **strânsă:** fiecare punct al marginii amprentei are o poziție a trecerii de jos la cel mult R + marja;
+2. **strânsă:** pe trecerea de jos, axa stă lângă piesă și o înconjură (20.2↑a-2), iar fiecare punct al marginii amprentei
+   are o poziție a ei la cel mult R√2 + marja (acoperirea, 20.2↑a-3);
 3. **pasul:** simulatorul de material al reliefului (`relief3d.ts`), pe tot programul (degroșarea, finisarea, decuparea),
    nu ia la nicio tăiere mai mult decât pasul, iar o rapidă nu atinge lemnul;
 4. **străpunsă:** coloanele tăiate până la fund stau toate lângă drumul de jos al decupării, niciuna în amprentă;
-5. **urechile:** sub drumul decupării, punțile de lemn dintre piesă și placă au cel puțin grosimea cerută, iar piesa e
-   legată de marginea ferestrei prin lemnul de la fund (nu cade).
+5. **urechile:** sub drumul decupării, punțile de lemn dintre piesă și placa legată de marginea ferestrei (nu o insulă) au
+   cel puțin grosimea cerută și, cerută, aria la grosimea plină (20.2↑a-3), iar piesa e legată de marginea ferestrei prin
+   lemnul de la fund (nu cade).
 
 Pe un dreptunghi la 0° și la 30°, pe o semisferă (cu degroșare și finisare înainte) și pe un relief rotit cu 20°. Probele
 lucrării (`decupare3d.program.test.ts`), ale rolului, ale fișei exportului, ale ușii v48 și una în browser (un model STL pus
@@ -215,7 +231,44 @@ fiecare punct cu proba întâi, văzută căzând.
   deșeu, la capete) și drumul înconjură piesa (numărul de înfășurare); regula veche cădea la orice colț concav (la un L, 1,10
   față de marja 1). Cazuri concave (L, C, U, drepte și rotite) printre probele programului.
 - **Urechile în fante** (§3): găsite de cazurile U și C (3 urechi care țin, din 4); mutate pe cel mai apropiat loc bun.
+  Înlocuit în 20.2↑a-3 (recenziile au găsit fantele înguste nerecunoscute, urechile lipite de vecine și insulele).
 - **Probele noi:** conul lin (2 mm pe raza de 20), legarea colțurilor pe antidiagonală, proba urechilor de la export cu o a doua
   decupare care le taie (desprinsă cu resursele), `ADANC_SARIT` strâns la 2 celule (măsurat 1,58), sensul decupării, sensul și
   freza păstrate la rolul dat din nou, urechile alese refuzate.
 - **Textele:** refuzul „mai multe bucăți separate” trimite la „Zero și Zero Rest”; manualul, în ambele limbi.
+
+## Implementarea (20.2↑a-3): urechile „unde ține”
+
+Gata pe 27.12.2026, pe aceeași ramură, din cele două recenzii ale lui 20.2↑a-2 (`87e22cf10`), înaintea unirii. Mișcă mașina:
+probele întâi, văzute căzând pe `87e22cf10`.
+
+- **De ce nu încă o regulă a fantelor:** mutarea urechilor din 20.2↑a-2 judeca un singur fel de loc rău (lemnul tăiat de
+  celălalt perete, la 1 mm) și muta urechea „la limită”: fantele de 6,75–7,5 mm nu se recunoșteau, urechile mutate se lipeau
+  de vecina de peste fantă (un singur pod, două urechi numărate), ajungeau pe insula unei cavități (C-inelele cu gura sub 4R)
+  sau rămâneau cu puntea mâncată (5,3 mm² față de ~17). Mecanismul „unde ține” (11.3↑e) știe deja lemnul legat de placă din
+  fundul foii; lipsea judecata punții pe drumul frezei, pe care o face acum `urechiDecupare.ts` (§3). Pe 2D nu se schimbă
+  nimic: profilele desenate rămân pe `urechiLemn.ts`, octet cu octet.
+- **Modurile pe laturi** nu trec prin judecată (s-ar fi pus pe „laturile drepte” ale unei siluete în trepte), deci se refuză pe
+  decupare, cu motiv; „egale” și „unde ține” dau același lucru (unde ține).
+- **Fișierele:** `src/cam/urechiDecupare.ts` (pur: mostrele și centrele bune din `urechiLemn.ts`, segmentele buclei pe găleți,
+  intervalele zonelor și palierelor pe segmente, judecata pe grila de 0,25 mm, alegerea); `job.ts` (decuparea trece mereu pe
+  „unde ține”; refuzul modurilor pe laturi; `urechiFante.ts`, scos); `jobs/calculCam.ts` (`cuUrechiLemn` cuprinde decuparea
+  cu urechi); `model/rol.ts` (freza veche rămâne doar dacă trece de `motivFormaPeOperatie` pe decupare, iar modurile pe laturi
+  și alese pleacă); `model/alegereFreza.ts` (`frezePotrivitePiese`: lista „Freza” din Tăierea, cu decuparea judecată pe piese);
+  `app/ExportConectat.tsx` (rândul e decupare cu `eDecupare3d`, aceeași regulă ca lucrarea și Tăierea: un nod 3D ajunge, nu
+  toate); `ui/FisaOperatie.tsx` și `ui/DialogExport.tsx` (fără cartonașele locurilor pe decupare, nota, modul scris înapoi,
+  „Pune urechile unde țin” neoferit pe decupare).
+- **Oracolul decupării** (`test/oracles/decupare3d.ts`), mai strict: (c) **acoperirea**, fiecare punct al marginii piesei la cel
+  mult R√2 + marja de drumul de jos (un pătrat cu o latură netăiată pe trecerea de jos trecea); **placa e lemnul legat de
+  marginea ferestrei**, prin coloanele cu lemn, fără partea piesei (o insulă dintr-o cavitate nu mai ține o ureche); **aria
+  fiecărei urechi la grosimea plină**, cerută cu `ariaMin`.
+- **Probele** (`decupare3d.urechi.test.ts`, 50, pe programul exportat, judecate de oracol, cu aria cel puțin 9 mm²): U-urile cu
+  fanta de 8, 7,5, 7 și 6,75 mm și C-ul, cu 4 și 5 urechi, drepte, rotite cu 17° și oglindite rotite cu 33°; L-ul cu 2, 3 și 6
+  urechi; pieptenele cu trei fante, 6 urechi, drept și oglindit; furca rotită cu 80°, 3 urechi; C-inelele cu gura de 7, 10 și
+  11 mm, rotite cu 0°, 17° și 45°; intrările; mai puține urechi când nu încap (12 cerute pe un pătrat de 10 mm) și când lemnul
+  lipsește (două piese la 8 mm), cu avertismentul; refuzul modurilor pe laturi și alese. Pe `87e22cf10`: 43 din 50 cad.
+  Oracolul: acoperirea, insula, aria (cad pe oracolul de dinainte). Rolul (freza în V sau profilată înlocuită, bila păstrată,
+  modurile scoase), lista Tăierii (`frezePotrivitePiese`), proba din browser (fără cartonașele locurilor, cu nota; „Din frezele
+  mele” fără rotunjire pe rândul decupării).
+- **Viteza:** o buclă de 42 m (un pieptene de 300 de dinți) cu 60 de urechi: ~2,4–4,4 s cu toate judecățile și ocolișul în plan
+  (20.2↑a-2: 119 s pe 40 m). Pe piesele probelor, sub o secundă de piesă.

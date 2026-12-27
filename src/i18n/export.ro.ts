@@ -449,6 +449,7 @@ export const roExport = {
   'export.urechi.locuri.lemn': 'unde ține',
   'export.urechi.locuri.lemn.titlu': 'La export, pe fiecare copie, aplicația caută lemnul de care se țin urechile: pe dinafară, lemnul foii; pe dinăuntru, piesa. Nu merge pe linie.',
   'export.urechi.lemn': 'La export, pe fiecare copie: câte cere numărul, cât mai departe una de alta, acolo unde țin de lemn. Le vezi cu „Arată traseul”.',
+  'export.urechi.decupare3d': 'Pe decuparea 3D, urechile se pun singure unde țin: la export, pe fiecare copie, câte cere numărul, pe lemnul legat de placă, fiecare cu puntea judecată pe drumul frezei (fără fante, insule sau urechi unite). Le vezi cu „Arată traseul”.',
   // Regulile pe laturi (ADR 0211, c; felia 11.3↑f).
   'export.urechi.locuri.lungi': 'pe laturile lungi',
   'export.urechi.locuri.scurte': 'pe laturile scurte',

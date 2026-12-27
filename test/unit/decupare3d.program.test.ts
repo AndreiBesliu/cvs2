@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
-import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
+import { calculeazaExportul, programFoii } from '../../src/jobs/calculCam.ts';
 import { partiCuUrechi } from '../../src/cam/partiUrechi.ts';
 import { conturDecupare } from '../../src/cam/decupare3d.ts';
 import { cheieCampModel, decupariFoaie, hartiFinisare, modeleFinisare } from '../../src/model/finisare.ts';
@@ -148,7 +148,8 @@ for (const [nume, cutii] of Object.entries(FORME_CONCAVE)) {
 test('o semisferă Ø30 degroșată și finisată, apoi decupată: decuparea la urmă, cu aceeași freză plată ca degroșarea', async () => {
   const T = Float32Array.from(semisferaO(15, 15, 15, 24, 48)), f = await formaModel(T);
   const d = doc(f, [decupare(), finisare(), degrosare()]), rs = await resurseModele(d, [T]);
-  const r = programDinDocument(d, REGIM_IMPLICIT, 0, false, undefined, rs);
+  // Urechile decupării se pun unde țin (felia 20.2↑a-3): programul foii, în două treceri, ca la export.
+  const r = programFoii(d, REGIM_IMPLICIT, 0, false, rs);
   if (!r.ok) assert.fail(r.motiv);
   const e = etichete(r.program.miscari).map((t) => (/degro[sș]area/.test(t) ? 'D' : /finisarea/.test(t) ? 'F' : /decupare 3D/.test(t) ? 'C' : '?'));
   assert.deepEqual(e, ['D', 'F', 'C'], 'degroșarea, finisarea, apoi decuparea');

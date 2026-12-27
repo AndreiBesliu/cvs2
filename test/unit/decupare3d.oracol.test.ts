@@ -139,6 +139,43 @@ test('o trecere de jos care nu înconjură piesa (dus-întors pe latura de jos) 
   for (const z of [-6, -12, -18]) out.push(`G1 Z${f(z)} F300`, `G1 X70.000 Y${f(50 - o)} F1000`, `G1 X50.000 Y${f(50 - o)}`);
   out.push('G0 Z5.000', 'M5', 'M30');
   const j = judecaDecuparea(out.join('\n'), cazL());
-  assert.deepEqual(j.incalcari.map((i) => i.fel), ['stransa']);
-  assert.match(j.incalcari[0]!.mesaj, /nu înconjură/);
+  assert.deepEqual([...new Set(j.incalcari.map((i) => i.fel))], ['stransa']);
+  assert.ok(j.incalcari.some((i) => /nu înconjură/.test(i.mesaj)), JSON.stringify(j.incalcari));
+});
+
+// Recenzia lui 20.2↑a-2: acoperirea pierdută. O latură a pătratului netăiată pe trecerea de jos (freza urcă deasupra ei) trecea
+// fără nicio încălcare: axa rămânea lângă piesă și drumul o înconjura.
+test('acoperirea: o latură netăiată pe trecerea de jos cade („strânsă”), oricât ar sta restul drumului lângă piesă', () => {
+  const o = R + 0.1;
+  const t = program(0.1, [-6, -12, -18], null).split('\n');
+  // Pe trecerea de jos (ultima), latura stângă (de la (50 − o, 70) la (50 − o, 50)) la −10, deasupra fundului.
+  const k = t.lastIndexOf(`G1 X${f(50 - o)} Y50.000`);
+  t.splice(k, 1, 'G1 Z-10.000', `G1 X${f(50 - o)} Y50.000`, 'G1 Z-18.000');
+  const j = judecaDecuparea(t.join('\n'), caz({ urechi: null }));
+  assert.ok(j.incalcari.some((i) => i.fel === 'stransa' && /nu e acoperită/.test(i.mesaj)), JSON.stringify(j.incalcari));
+  assert.ok(j.masuri.maxAcoperire > 4, `${j.masuri.maxAcoperire}`);
+  // Bucla întreagă e acoperită: colțurile pătratului (convexe) stau la o de axă.
+  assert.ok(judecaDecuparea(program(0.1, [-6, -12, -18], null), caz({ urechi: null })).masuri.maxAcoperire <= 0.1 + 0.003 - (Math.SQRT2 - 1) * R);
+});
+
+// Recenzia lui 20.2↑a-2: o ureche care leagă piesa de o insulă (lemn desprins de marginea plăcii) nu e o ureche.
+test('placa e lemnul legat de marginea ferestrei: urechile care țin piesa doar de o insulă nu se numără', () => {
+  // Un inel tăiat prin placă în jurul decupării, la 12 mm de pătrat: lemnul dintre ele e o insulă.
+  const inel: string[] = ['(i/m: inel)', 'G0 Z5.000', 'G0 X38.000 Y38.000'];
+  for (const z of [-6, -12, -18]) inel.push(`G1 Z${f(z)} F300`, 'G1 X82.000 Y38.000 F1000', 'G1 X82.000 Y82.000', 'G1 X38.000 Y82.000', 'G1 X38.000 Y38.000');
+  const c = caz({ alte: [{ re: /inel/, freza: { fel: 'plata', R } }] });
+  const j = judecaDecuparea(program(0.1, [-6, -12, -18], g, inel), c);
+  assert.equal(j.masuri.urechi, 0, 'urechile țin doar insula');
+  assert.ok(j.incalcari.some((i) => i.fel === 'ureche'));
+  assert.ok(j.incalcari.some((i) => i.fel === 'desprinsa'));
+  // Fără inel, aceleași urechi țin piesa de placă.
+  assert.equal(judecaDecuparea(program(0.1, [-6, -12, -18], g), caz()).masuri.urechi, 2);
+});
+
+test('aria urechilor la grosimea plină: măsurată pe fiecare, cerută cu `ariaMin`', () => {
+  const j = judecaDecuparea(program(0.1, [-6, -12, -18], g), caz());
+  assert.equal(j.masuri.ariiUrechi.length, 2);
+  // Puntea ține grosimea pe W − D = 4 mm de-a lungul drumului, cât banda frezei (2R = 6) de-a curmezișul: cel puțin ~24 mm².
+  for (const a of j.masuri.ariiUrechi) assert.ok(a > 20 && a < 40, `${a}`);
+  assert.deepEqual(judecaDecuparea(program(0.1, [-6, -12, -18], g), caz({ urechi: { grosime: g, numar: 2, ariaMin: 50 } })).incalcari.map((i) => i.fel), ['ureche']);
 });

@@ -13,6 +13,7 @@ import { planuriRelief, programDinDocument, REGIM_IMPLICIT, type CoteRelief, typ
 import { cotePuncte, loturiCote, type CerereCote } from '../cam/reliefFinisare.ts';
 import { motivMiscariAer } from '../cam/regimExport.ts';
 import { PLAFON, type Document } from '../model/document.ts';
+import { eDecupare3d, noduri3d } from '../model/formaFrezei.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { repara, verificaPentruPanou, type RezultatReparare, type VerificarePanou } from '../model/reparare.ts';
 import { converteste, type RezultatConversie } from '../model/conversie.ts';
@@ -121,9 +122,17 @@ export function numeFisierDop(nume: string, k: number, scurt: boolean): string {
   return m ? `${m[1]}-dop-${k + 1}${m[2]}` : `dop-${k + 1}-${nume}`;
 }
 
-/** Are documentul urechi „unde ține” (ADR 0211, b)? Atunci programul foii se calculează în două treceri. */
+/**
+ * Are documentul urechi „unde ține” (ADR 0211, b)? Atunci programul foii se calculează în două treceri. Și o decupare 3D cu
+ * urechi (ADR 0352 §3, felia 20.2↑a-3): urechile ei sunt mereu „unde ține”.
+ */
 function cuUrechiLemn(doc: Document): boolean {
-  return doc.piese.some((p) => p.operatii.some((o) => o.urechi?.mod === 'lemn'));
+  return doc.piese.some((p) => {
+    if (p.operatii.some((o) => o.urechi?.mod === 'lemn')) return true;
+    if (!p.operatii.some((o) => o.urechi && o.tip === 'profil')) return false;
+    const trei = noduri3d(p.radacina);
+    return trei.size > 0 && p.operatii.some((o) => o.urechi && eDecupare3d(o, trei));
+  });
 }
 
 /**

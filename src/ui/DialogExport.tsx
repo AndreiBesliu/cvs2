@@ -567,7 +567,9 @@ export function DialogExport(
       directie: o.valori.directie ?? '',
       latura: o.valori.latura, sens: o.valori.sens, adancime: text(o.valori.adancime), pas: text(o.valori.pas),
       urechi: inchise && o.valori.urechi !== null, numarUrechi: text(u.numar), latimeUreche: text(u.latime), grosimeUreche: text(u.grosime),
-      modUrechi: o.valori.urechi?.mod ?? 'egale',
+      // Pe decuparea 3D (felia 20.2↑a-3), urechile se pun mereu unde țin: un mod pe laturi sau ales (refuzat de lucrare, fără
+      // cartonașe pe rând) se scrie înapoi ca cel implicit.
+      modUrechi: ((m: Rand['modUrechi']): Rand['modUrechi'] => (o.decupare3d === true && m !== 'egale' && m !== 'lemn' ? 'egale' : m))(o.valori.urechi?.mod ?? 'egale'),
       rampa: inchise && o.valori.rampa !== null, lungimeRampa: text((o.valori.rampa ?? RAMPA_IMPLICITA).lungime),
       intrari: inchise && o.valori.intrari !== null, razaIntrare: text((o.valori.intrari ?? INTRARI_IMPLICITE).raza),
       colturi: inchise ? o.valori.colturi?.tip ?? '' : '',
@@ -1342,7 +1344,8 @@ export function DialogExport(
   // ține”, într-o singură schimbare; nota spune câte, până la exportul următor.
   const [undeTinePuse, setUndeTinePuse] = useState<number | null>(null);
   useEffect(() => { if (stare) setUndeTinePuse(null); }, [stare]);
-  const undeTine = stare?.ok ? (stare.undeTine ?? []).filter((k) => param[k]?.urechi === true && param[k]?.modUrechi !== 'lemn') : [];
+  // Pe decuparea 3D, urechile sunt deja unde țin (felia 20.2↑a-3): nu se oferă.
+  const undeTine = stare?.ok ? (stare.undeTine ?? []).filter((k) => param[k]?.urechi === true && param[k]?.modUrechi !== 'lemn' && param[k]?.decupare3d !== true) : [];
   const puneUndeTine = (): void => {
     const chei = undeTine;
     if (chei.length === 0) return;

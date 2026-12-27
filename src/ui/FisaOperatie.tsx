@@ -661,6 +661,10 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
             <input type="text" inputMode="decimal" value={p.grosimeUreche} data-camp="urechi-grosime" disabled={doarCitire}
               aria-invalid={!b.grosime} onChange={(ev) => { schimba(o.cheie, { grosimeUreche: ev.target.value }); }} />
           </label>
+          {/* Pe decuparea 3D (ADR 0352 §3, felia 20.2↑a-3), urechile se pun mereu unde țin, cu puntea judecată pe drumul frezei:
+              silueta nu e un contur desenat, deci locurile nu se aleg (nici pe desen, nici pe laturi). */}
+          {o.decupare3d && <span className="nota" data-nota="urechi-decupare3d">{t('export.urechi.decupare3d')}</span>}
+          {!o.decupare3d && (<>
           {/* Locurile (ADR 0211): la distanțe egale, sau alese pe desen, în modul pânzei („Gata” te aduce înapoi aici). */}
           {/* Locurile (ADR 0211): la distanțe egale, alese pe desen (în modul pânzei; „Gata” te aduce înapoi aici), unde ține
               de lemn (cere o parte de deșeu, deci nu pe linie) sau după reguli, pe laturile drepte ale drumului frezei. */}
@@ -678,9 +682,8 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
               <Card data-camp="urechi-mijloc" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'mijloc'}
                 x={{ v: 'mijloc' as const, text: t('export.urechi.locuri.mijloc'), titlu: t('export.urechi.locuri.laturi.titlu') }}
                 onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />
-              {/* Pe decuparea 3D (ADR 0352), silueta nu e un contur desenat: urechile nu se aleg pe desen. */}
-              {!o.decupare3d && <Card data-camp="urechi-alese" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'alese'}
-                x={{ v: 'alese' as const, text: t('export.urechi.locuri.alese') }} onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />}
+              <Card data-camp="urechi-alese" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'alese'}
+                x={{ v: 'alese' as const, text: t('export.urechi.locuri.alese') }} onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />
               <Card data-camp="urechi-lemn" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'lemn'}
                 x={{ v: 'lemn' as const, text: t('export.urechi.locuri.lemn'), titlu: t('export.urechi.locuri.lemn.titlu'),
                   motiv: p.latura === 'pe-linie' ? t('export.card.urechi.linie') : undefined }}
@@ -700,6 +703,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
               {t('export.urechi.alege')}
             </button>
             <span className="nota" data-nota="urechi-alese">{t('export.urechi.alese', { n: o.valori.urechi?.alese ?? 0 })}</span>
+          </>)}
           </>)}
           </div>
           )}

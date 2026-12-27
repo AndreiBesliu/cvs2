@@ -12,6 +12,7 @@ import { inaltimeProfil } from './profilMargine.ts';
 import { elementeInstanta } from './lume.ts';
 import { ADANCIME_TEXTURA, pasLateralTextura, samantaDin, texturaImplicita } from './texturaDoc.ts';
 import { cuNoduri } from './urechiLocuri.ts';
+import { motivFormaPeOperatie } from './formaFrezei.ts';
 
 /**
  * Rolul de tăiere al unei piese (ADR 0112): ce face freza cu toate formele ei. Se alege din panoul de proprietăți și
@@ -480,11 +481,16 @@ function operatiiRelief3dDecupat(doc: Document, p: Piesa, g: readonly Grupa[]): 
   let id = veche?.id ?? 'decupare';
   while (ocupate.has(id)) id = `${id}-2`;
   const luate = [...sculeProiect(doc, new Set([p.id])), ...r3.map((o) => o.scula)];
-  const scula: Scula = veche ? { ...structuredClone(veche.scula), numar: numarPrintre(luate, veche.scula) } : structuredClone(deg.scula);
+  // Freza veche rămâne doar dacă lucrarea o primește pe decupare (felia 20.2↑a-3): un profil pe dinafară 2D primea și V-ul
+  // sau freza profilată, pe care decuparea le refuză; atunci freza plată a degroșării.
+  const buna = veche !== undefined && motivFormaPeOperatie('profil', 'exterior', veche.scula.forma, { ...veche, decupare3d: true }, veche.scula.diametru) === null;
+  const scula: Scula = veche && buna ? { ...structuredClone(veche.scula), numar: numarPrintre(luate, veche.scula) } : structuredClone(deg.scula);
+  // Urechile decupării se pun mereu unde țin: modurile pe laturi și alese (refuzate pe decupare) pleacă.
+  const urechi = veche?.urechi ? ((u) => (u.mod === undefined || u.mod === 'egale' || u.mod === 'lemn' ? u : { numar: u.numar, latime: u.latime, grosime: u.grosime }))(structuredClone(veche.urechi)) : null;
   const dec = cuNoduri({
     id, tip: 'profil', noduri: [], scula, latura: 'exterior', sens: veche?.sens ?? deg.sens,
     adancime: veche?.adancime ?? foaie?.stoc.grosime ?? deg.adancime, pas: veche?.pas ?? deg.pas,
-    urechi: veche ? veche.urechi : structuredClone(URECHI_DECUPARE), rampa: veche?.rampa ?? null, intrari: veche?.intrari ?? null, colturi: null,
+    urechi: veche ? urechi : structuredClone(URECHI_DECUPARE), rampa: veche?.rampa ?? null, intrari: veche?.intrari ?? null, colturi: null,
   }, [...noduri]);
   return [...r3, dec];
 }
