@@ -74,8 +74,11 @@ export async function material(dA: number, dC: number, rho: number, c: number, t
   if (!pastrata(dA, dC, rho, c, teta)) return null;
   const cu = await centre(document(dA, dC, rho, c, teta, true)), fara = await centre(document(dA, dC, rho, c, teta, false));
   const deg = inPlus(cu.get(TA) ?? [], fara.get(TA) ?? []);
+  const vecina = cu.get(TC) ?? [];
   assert.ok(deg.length > 0, `Ø${dA} / Ø${dC}, ρ = ${rho}, θ = ${teta}, c = ${c}: drumul degajării`);
-  return materialIntre(deg, dA, cu.get(TC) ?? [], dC).material;
+  // Fără centrele vecinei, măsura întoarce plafonul (5 mm) și ar trece în gol (felia 10.9↑g-14).
+  assert.ok(vecina.length > 0, `Ø${dA} / Ø${dC}, ρ = ${rho}, θ = ${teta}, c = ${c}: ce taie vecina`);
+  return materialIntre(deg, dA, vecina, dC).material;
 }
 
 /** O combinație a scanării: frezele gaurii și ale vecinei, raza intrărilor, rotirea vecinei. */

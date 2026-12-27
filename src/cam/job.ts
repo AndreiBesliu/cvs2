@@ -873,17 +873,45 @@ export function programDinDocument(
    * drum la o intrare taie bucla, iar distanța e cel puțin pragul fără ρ. Partea deșeului e cea fără elementul vecinei:
    * par-impar pe buclă, comparat cu un vârf al conturului ei (înăuntru la o gaură, afară la o piesă, înăuntru la buzunarul
    * închis al unei piese în C). Pe o buclă deschisă sau pe o tăietură fără parte (pe linie), ρ√2 rămâne mereu. Proba e
-   * măsura programului exportat (`cam.degajari.masura*.test.ts`, `cam.degajari.g13.test.ts`), nu formula.
+   * măsura programului exportat (`cam.degajari.masura*.test.ts`, `cam.degajari.g13.test.ts`, `cam.degajari.g14.test.ts`), nu
+   * formula. Limita (felia g-14): intrarea vecinei e verificată la R − `EPS_REGIUNE`, deci poate trece peste propria buclă cu
+   * cel mult ε = 0,005 mm; de partea păstrată garanția e 1 mm − ε (măsurat: 0,995), sub orice toleranță de prelucrare.
+   * `pragCuIntrariMaxim`: pragul cel mai mare (cu ρ√2), pentru filtrul pe cutii.
    */
+  const pragCuIntrariMaxim = (iu: number, ib: number): number => {
+    const u = taieturi[ib];
+    return ib !== iu && u?.tip === 'profil' && u.intrari ? pragIntre(iu, ib) + u.intrari.raza * Math.SQRT2 : pragIntre(iu, ib);
+  };
+  // De ce parte a buclei jb a tăieturii ib stă elementul ei (`inRegiune` al unui vârf al conturului): o dată pe buclă (felia
+  // 10.9↑g-14), nu pe fiecare candidat; null pe o buclă fără parte (deschisă, sau o tăietură pe linie): acolo, ρ√2 mereu.
+  const parteaBuclei: Array<Array<boolean | null | undefined>> = taieturi.map(() => []);
+  const parteaDe = (ib: number, jb: number): boolean | null => {
+    const tinut = parteaBuclei[ib]![jb];
+    if (tinut !== undefined) return tinut;
+    const u = taieturi[ib]!, bucla = bucleToate[ib]?.[jb];
+    const vecin = conturDe(u).varfuri[0]?.p;
+    const rez = !bucla?.inchis || !vecin || (u.latura !== 'interior' && u.latura !== 'exterior') ? null : inRegiune(vecin, [bucla]);
+    parteaBuclei[ib]![jb] = rez;
+    return rez;
+  };
   const pragCuIntrari = (iu: number, ib: number, jb: number, q: Punct, e: Punct): number => {
     const p = pragIntre(iu, ib), u = taieturi[ib];
     if (ib === iu || u?.tip !== 'profil' || !u.intrari) return p;
-    const bucla = bucleToate[ib]?.[jb];
-    const vecin = conturDe(u).varfuri[0]?.p;
-    if (!bucla?.inchis || !vecin || (u.latura !== 'interior' && u.latura !== 'exterior')) return p + u.intrari.raza * Math.SQRT2;
-    const partea = inRegiune(vecin, [bucla]);
+    const bucla = bucleToate[ib]![jb]!;
+    const partea = parteaDe(ib, jb);
+    if (partea === null) return p + u.intrari.raza * Math.SQRT2;
     const deseu = (x: Punct): boolean => inRegiune(x, [bucla]) !== partea;
     return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;
+  };
+  /**
+   * `departeDeBucla` cu pragul cu intrări (felia 10.9↑g-14): cutiile se judecă întâi cu pragul cel mai mare (cu ρ√2), deci o
+   * buclă departe se sare fără `inRegiune`; răspunsul e același ca cu pragul exact (cutia departe de cel mai mare e departe și
+   * de cel exact, iar altfel `departeDeBucla` îl primește întreg).
+   */
+  const departeDeBuclaCuIntrari = (x: Contur, cx: Cutie, iu: number, ib: number, jb: number, q: Punct, e: Punct): boolean => {
+    const cb = cutiiBucle[ib]?.[jb];
+    if (!cb || !bucleToate[ib]?.[jb] || distantaCutii(cx, cb) >= pragCuIntrariMaxim(iu, ib)) return true;
+    return departeDeBucla(x, cx, ib, jb, pragCuIntrari(iu, ib, jb, q, e));
   };
   // Incrustațiile cu pereți drepți (ADR 0171): o regiune pe piesă, instanță și valori, tăiată odată (mai jos, la program).
   const cheieDreapta = (u: Taietura): string => {
@@ -1007,7 +1035,7 @@ export function programDinDocument(
       // ea de fapt.
       const departe = bucleToate.every((bb, ib) => (neprofil[ib]
         ? departeDeNeprofil(drum, cutie, iu, ib)
-        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragCuIntrari(iu, ib, jb, d.q, d.e)))))
+        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBuclaCuIntrari(drum, cutie, iu, ib, jb, d.q, d.e))))
         && vecineRelief.every((n) => departeDe(drum, cutie, iu, n));
       segmente ??= segmenteCuCutii(element);
       rez.push({ d, j, drum, cutie, departe, pereti: departeDePereti(element, u.latura, R, d, MARJA_SCHELET, segmente) });

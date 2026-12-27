@@ -25017,3 +25017,19 @@ prima sculă după T, `T3M06`, G18 refuzat; ADR 0032 la zi (partea, „nu doar o
 
 **Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
 Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+
+## 2026-12-27 — Felia 10.9↑g-14: regula părții fixată și unde deșeul nu e afară; limita ε; viteza (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 10.9↑g-13 (regula corectă, dar probele o fixau doar pe bucla
+exterioară a unei piese convexe): probele care lipsesc (gaura în gaura vecinei, C-ul cu buzunarul închis, pragul de partea
+păstrată față de hârtie), limita ε scrisă și fixată, viteza (partea o dată pe buclă, după filtrul pe cutii), mărunțișurile.
+
+**Started:** 27.12, 02:25.
+
+**Completed:** 27.12, 02:55. Două fișiere de probă noi (`cam.degajari.g14.deseu.test.ts`, `cam.degajari.g14.pastrata.test.ts`), cu
+ajutorul lor (`ajutor-degajari-parte.ts`): pragul aplicației prin înjumătățire, față de cel de pe hârtie la 0,003 mm, și
+materialul măsurat pe G-code deasupra lui; oracolul condițiilor unde are traseul exact. Limita ε: 0,995 măsurat, scrisă în
+ADR 0032 și în comentariu, fixată de probă; programul nu se schimbă. Partea elementului, o dată pe buclă, iar filtrul pe
+cutii cu pragul cel mai mare (256 × 256: 9,4 s → 1,2 s), octet cu octet. Mărunțișurile: vecina fără centre cere
+`length > 0`, piesa plăcii 2 pe T2 în programul întreg, ADR la zi (5 e plafonul măsurii; trimiterea la proba ștearsă;
+limitele măsurii pe Mach și ale oracolului pe o cale), T04 echivalentă exact.

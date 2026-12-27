@@ -17,8 +17,8 @@ P = "    return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;"
 # Aplicația: regula părții.
 o('T01', J, P, "    return p + u.intrari.raza * Math.SQRT2;", 'g13', 'regula părții uitată (ρ√2 mereu, ca pe g-12)')
 o('T02', J, "    const deseu = (x: Punct): boolean => inRegiune(x, [bucla]) !== partea;", "    const deseu = (x: Punct): boolean => inRegiune(x, [bucla]) === partea;", 'app', 'partea întoarsă (ρ√2 de partea păstrată)')
-o('T03', J, "    const partea = inRegiune(vecin, [bucla]);", "    const partea = false;", 'app', 'partea elementului ghicită (mereu afară), greșit la o piesă pe exterior')
-o('T04', J, P, "    return deseu(q) && deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;", 'app', 'doar dacă amândouă capetele drumului sunt în deșeu (practic echivalentă: cu capetele de părți diferite, drumul taie bucla, deci distanța 0 îl omite oricum; scăpată, notată)')
+o('T03', J, "(u.latura !== 'interior' && u.latura !== 'exterior') ? null : inRegiune(vecin, [bucla]);", "(u.latura !== 'interior' && u.latura !== 'exterior') ? null : false;", 'app', 'partea elementului ghicită (mereu afară), greșit la o piesă pe exterior')
+o('T04', J, P, "    return deseu(q) && deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;", 'app', 'doar dacă amândouă capetele drumului sunt în deșeu (echivalentă exact: cu capetele de părți diferite, drumul taie bucla, deci distanța e 0 și degajarea e omisă oricum; scăpată, notată)')
 # Oracolul condițiilor.
 o('T05', D, "    const rho = rhoB > 0 && (inDeseu(x.c.Q) || inDeseu(x.c.E)) ? rhoB : 0;", "    const rho = rhoB;", 'g13', 'oracolul: regula părții uitată')
 o('T06', D, "      || (parteaElementului(ctB, b.latura, m) === 'deseu' && dPunctLista(m, conturCuratat(ctB)) > b.D / 2 - BANDA_CONDITII);", "      || parteaElementului(ctB, b.latura, m) === 'deseu';", 'g13', 'oracolul: banda dintre contur și buclă luată drept deșeu (practic echivalentă: un drum cu un capăt în bandă e la cel mult raza frezei vecinei de buclă, sub pragul fără ρ, deci „nu” oricum; scăpată, notată)')
