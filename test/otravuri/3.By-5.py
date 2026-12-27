@@ -23,9 +23,7 @@ o('D03', V, "return !(uy * wz - uz * wy === 0 && uz * wx - ux * wz === 0 && ux *
 o('D04', V, "          if (!f) { f = factori(x); if (tinute.size < FACTORI_MAXIMI) tinute.set(x, f); }", "          if (!f) { f = factori(x).slice().reverse(); if (tinute.size < FACTORI_MAXIMI) tinute.set(x, f); }", 'v', 'factorii ținuți în altă ordine')
 o('D05', V, "for (let k = 0; k < 5; k++) r = ori(r, f[k]!);", "for (let k = 0; k < 4; k++) r = ori(r, f[k]!);", 'v', 'scaleOrientation inversă pierdută')
 o('D06', V, "-(so?.[3] ?? 0)", "(so?.[3] ?? 0)", 'v', 'orientarea scării neinversată')
-o('D07', V, """    let r = '';
-    for (let k = de; k < la; k++) r += String.fromCharCode(o[k]!);
-    return r;""", "    return String.fromCharCode.apply(null, o.subarray(de, la) as unknown as number[]);", 'v', 'apply pe stivă')
+# D07 (`apply` în locul buclei): echivalentă de la plafonul de 4 096 al cuvintelor (3.By-6), sub care `apply` nu depășește stiva.
 o('D08', P, "      if (++capete > 1) return { eroare: 'stricat' };\n", "", 'p', 'al doilea IHDR primit')
 # D09, D10 (antetul întrețesut) au trecut în 3.By-6 (E25, E26): are textul lui.
 
