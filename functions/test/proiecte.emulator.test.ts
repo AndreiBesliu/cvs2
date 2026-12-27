@@ -490,6 +490,7 @@ test('o urcare scoasă care apucase să pună fișierele în cont își păstrea
   for (const c of cereriTrimite(r.urcare, [schelet(8), nou])) await fa('ana', c);
   await fa('ana', { actiune: 'sterge', proiect: id });
   assert.equal(await cod(incheie('ana', r.urcare)), 'failed-precondition', 'fișierele sunt puse, versiunea nu (proiectul e în coș)');
+  ceas += 11 * 60 * 1000;
   await incepe('ana', null, 0, schelet(2), [], 'b', DOUA);
   await incepe('ana', null, 0, schelet(3), [], 'c', DOUA);
   assert.equal(await cod(incheie('ana', r.urcare)), 'not-found', 'scoasă');
@@ -694,4 +695,65 @@ test('spațiul umplut între verificare și urcare: refuzat în tranzacția urc�
     assert.equal(await cod(trateazaProiectele(db, fI, 'ana', { actiune: 'incepe', proiect: null, nume: 'x', vazuta: 0, schelet: sch.f, resurse: [] }, new Date(ceas += 1000))), 'resource-exhausted', `liber ${liber}`);
   }
   assert.equal((await db.collection('conturi/ana/urcariProiecte').get()).size, 0);
+});
+
+// Felia 3.Bw-11: Cloud Run nu oprește codul la termenul cererii, deci `trimite` și `incheie` au bugetul lor, pe ceasul lor.
+const BUG = (x: Partial<LimiteProiecte>): LimiteProiecte => ({ proiecte: 200, versiuni: 10, urcariPeOra: 100, ...x });
+const marcajeScrieri = async (u: string): Promise<string[]> => Object.keys((await db.doc(`conturi/ana/urcariProiecte/${u}`).get()).get('scrieri') ?? {});
+
+test('trimite peste buget: refuzat, fără scriere peste termen, iar marcajul iese; scrierea primește cel mult timpul rămas', async () => {
+  const sch = schelet(1);
+  const x = fis(11, 900);
+  const r = await incepe('ana', null, 0, sch, [x]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const c = cereriTrimite(r.urcare, [sch, x])[0]!;
+  assert.deepEqual(await refuz(fa('ana', c, BUG({ bugetTrimiteMs: 0 }))), { refuz: 'intrerupta' });
+  assert.deepEqual(await parti(r.urcare), []);
+  assert.deepEqual(await marcajeScrieri(r.urcare), []);
+  let scrise = 0;
+  const termene: number[] = [];
+  const lent: typeof fisiere = { ...fisiere, scrie: async (cale, o, tip, t) => { termene.push(t!); scrise++; await new Promise((ok) => setTimeout(ok, 600)); await fisiere.scrie(cale, o, tip, t); } };
+  const multe = { ...c, parti: c.parti };
+  assert.equal(await cod(trateazaProiectele(db, lent, 'ana', multe, new Date(ceas += 1000), BUG({ bugetTrimiteMs: 400 }))), 'deadline-exceeded');
+  assert.equal(scrise, 1, 'a doua parte nu mai pornește');
+  assert.ok(termene[0]! <= 400, `${termene[0]}`);
+});
+
+test('incheie peste buget: refuzat fără versiune, iar o încheiere nouă o pune', async () => {
+  const sch = schelet(1);
+  const x = fis(3, PARTE_OCTETI + 10);
+  const r = await incepe('ana', null, 0, sch, [x]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch, x])) await fa('ana', c);
+  assert.deepEqual(await refuz(incheie('ana', r.urcare, BUG({ bugetIncheieMs: 0 }))), { refuz: 'intrerupta' });
+  const lent: typeof fisiere = { ...fisiere, citeste: async (cale) => { if (cale.includes(x.f.sha256)) await new Promise((ok) => setTimeout(ok, 200)); return fisiere.citeste(cale); } };
+  assert.equal(await cod(trateazaProiectele(db, lent, 'ana', { actiune: 'incheie', urcare: r.urcare }, new Date(ceas += 1000), BUG({ bugetIncheieMs: 150 }))), 'deadline-exceeded');
+  assert.equal(await versiuniInCont('ana'), 0);
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+});
+
+test('la plafon: moartă, apoi inactivă, apoi proaspătă (o încheiere căzută de curând nu pleacă prima)', async () => {
+  const lim = BUG({ deschise: 2 });
+  const id = await (async () => { const { inceput } = await urca('ana', null, 0, schelet(9), []); if (inceput.stare !== 'urca') throw new Error('c'); return inceput.proiect; })();
+  const proaspata = await incepe('ana', id, 1, schelet(2), [], 'Raft', lim);
+  const inactiva = await incepe('ana', null, 0, schelet(1), [], 'a', lim);
+  if (proaspata.stare !== 'urca' || inactiva.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(proaspata.urcare, [schelet(2)])) await fa('ana', c);
+  await fa('ana', { actiune: 'sterge', proiect: id });
+  assert.equal(await cod(incheie('ana', proaspata.urcare)), 'failed-precondition');
+  await incepe('ana', null, 0, schelet(3), [], 'c', lim);
+  const are = async (u: string): Promise<boolean> => (await db.doc(`conturi/ana/urcariProiecte/${u}`).get()).exists;
+  assert.deepEqual([await are(proaspata.urcare), await are(inactiva.urcare)], [true, false]);
+});
+
+test('o urcare scoasă cu o parte în drum rămâne în `scoase`, chiar dacă s-a șters tot ce era', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, [], 'a', BUG({ deschise: 1 }));
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const t = trimiteTinut(cereriTrimite(r.urcare, [sch])[0]!);
+  await t.incepe1;
+  await incepe('ana', null, 0, schelet(2), [], 'b', BUG({ deschise: 1 }));
+  assert.deepEqual(await scoaseDinMarcaj(), [r.urcare]);
+  t.elibereaza();
+  await t.gata;
 });
