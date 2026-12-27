@@ -15,7 +15,7 @@ import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
-import { aliniatePeGlobal, cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, legaturiPeOrdine, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
+import { aliniatePeGlobal, ceDifera, cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, legaturiPeOrdine, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
 import { useLimba } from './useLimba.ts';
 import { verdicteGresite, type GrupExport, type VerdictRand } from './exportGrupuri.ts';
@@ -56,6 +56,11 @@ type Props = {
   readonly operatii: readonly OperatieExport[];
   /** Cheile rândurilor în ordinea automată a lucrării (ADR 0133 §3: ordinea de la deschidere), ca prima lor tăietură. */
   readonly ordineAutomata: readonly string[];
+  /**
+   * Ce stă în interiorul rândurilor foii active n-a fost căutat peste tot (felia 28.9↑g-7: bugetul cuprinderilor, pe foi cu foarte
+   * multe forme): riscurile ordinii omului pot lipsi, iar fereastra o spune lângă ordine.
+   */
+  readonly cuprindereIncompleta?: boolean;
   /**
    * Crește cu fiecare document venit din bază (o versiune a altei file, preluarea scrierii). Valorile operațiilor îl
    * urmează; montajul ales (colțul, Z0) rămâne.
@@ -236,6 +241,8 @@ export type FoaieFereastra = {
   readonly inauntru: ReadonlyMap<string, readonly string[]>;
   readonly comune: readonly { readonly foaie: string; readonly operatii: number }[];
   readonly goala: boolean;
+  /** Bugetul cuprinderilor s-a terminat pe foaie (felia 28.9↑g-7): riscurile ordinii ei pot lipsi. */
+  readonly cuprindereIncompleta?: boolean;
 };
 /** Rândurile tuturor foilor (ADR 0291, 7a): ale fiecărei foi, cu descrierile și elementele tuturor (refuzurile, ieșirea). */
 export type ToateFoileExport = {
@@ -483,7 +490,7 @@ export function DialogExport(
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
-    format = 'gcode', onFormat, vectori, gcodeOprit, onAbonament, banca, planBanca, activaGoala,
+    format = 'gcode', onFormat, vectori, gcodeOprit, onAbonament, banca, planBanca, activaGoala, cuprindereIncompleta = false,
   }: Props,
 ) {
   const limba = useLimba();
@@ -817,8 +824,11 @@ export function DialogExport(
     // „Toate foile” rămâne cum e (fără nicio pornire, cea globală, `pornireToate`), deci fără conflict adus de ea.
     const baza = ordineToate !== undefined ? ordineToate : dinRanguriToate(date);
     const proprie = ordineFoaie !== null && ordineFoaie.join('\n') !== (dinRanguri() ?? automataFoii).join('\n');
-    const intrare = ordineFoaie !== null && !proprie ? baza ?? pornireToate(date)
-      : intrareToate(baza, pornireToate(date), ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));
+    // Foaia activă pe „Automată” (felia 28.9↑g-7): în „Toate foile”, ordinea ei automată e cea aliniată pe ordinea globală, ca la
+    // „A mea” nemutată, nu cea a foii singure: altfel piesele ei comune ar intra cu un conflict pe care omul nu l-a făcut.
+    const pornire = pornireToate(date);
+    const intrare = ordineFoaie !== null && !proprie ? baza ?? pornire
+      : intrareToate(baza, pornire, ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(activaDin(pornire, date), date), foaieDeIn(date));
     intrareInToate.current = intrare;
     setOrdineToate(intrare);
   };
@@ -1493,9 +1503,12 @@ export function DialogExport(
     ].join('|');
     // Buzunarul, găurirea și V-carve-ul se scriu pe interior (`operatieDinDialog`), oricare ar fi latura rămasă în rând.
     const profil = p.tip === 'profil';
+    // O gaură prin foaie (felia 28.9↑g-7): profilul pe interior, cel puțin cât foaia rândului; ce stă în ea se taie înaintea ei.
+    const g = o.grosime, adancime = citesteNumar(p.adancime);
+    const prin = profil && p.latura === 'interior' && g !== undefined && adancime !== null && adancime >= g - 1e-9;
     return [[o.cheie, {
       piesa: o.cheie.slice(0, o.cheie.indexOf('/')), latura: profil ? p.latura : 'interior', despartire: profil && p.despartire, vcarve: vcarve ?? dreapta,
-      ...(o.inauntru ? { inauntru: o.inauntru } : {}),
+      ...(o.inauntru ? { inauntru: o.inauntru } : {}), ...(prin ? { prin: true } : {}),
     }]];
   }));
   // Finisarea reliefului (ADR 0312 §7): un rând pe linie al piesei ei, deci exteriorul piesei (sau al plăcii care o cuprinde, prin
@@ -1530,8 +1543,11 @@ export function DialogExport(
   }));
   /** Locurile rândurilor puse în pericol, ca listă în limba de acum („2, 3 și 5”). */
   const locuri = (l: readonly number[]): string => new Intl.ListFormat(limba === 'ro' ? 'ro' : 'en', { type: 'conjunction' }).format(l.map(String));
-  const textRisc = (r: RiscArata): string => (r.fel === 'conflict' ? t('export.ordine.risc.conflict', { reala: (r.reala ?? []).join(', ') })
-    : t(r.fel === 'exterior' ? (r.alte ? 'export.ordine.risc.exterior.multe' : 'export.ordine.risc.exterior') : r.alte ? 'export.ordine.risc.despartire.multe' : 'export.ordine.risc.despartire',
+  const textRisc = (r: RiscArata): string => (r.fel === 'conflict'
+    ? ((x) => t('export.ordine.risc.conflict', { de: x.de, pana: x.pana, reala: x.ordine.join(', ') }))(ceDifera(r.reala ?? []))
+    : t(r.fel === 'exterior' ? (r.alte ? 'export.ordine.risc.exterior.multe' : 'export.ordine.risc.exterior')
+      : r.fel === 'gaura' ? (r.alte ? 'export.ordine.risc.gaura.multe' : 'export.ordine.risc.gaura')
+        : r.alte ? 'export.ordine.risc.despartire.multe' : 'export.ordine.risc.despartire',
       { a: r.a, b: locuri([r.b, ...(r.alte ?? [])].sort((x, y) => x - y)) }));
   // Riscurile văzute, cu ordinea în care stau (R2): bifa e a lor; alte riscuri (sau altă ordine) o cer din nou.
   const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;
@@ -2325,6 +2341,10 @@ export function DialogExport(
             </button>
           </div>
           <span className="nota"><TextScurt text={t(ordineMea === null ? 'export.ordine.nota.automata' : dateToate ? 'export.ordine.nota.a-mea.toate' : 'export.ordine.nota.a-mea')} /></span>
+          {/* Bugetul cuprinderilor (felia 28.9↑g-7): pe o foaie cu foarte multe forme, riscurile ordinii omului pot lipsi. */}
+          {ordineMea !== null && (dateToate ? dateToate.foi.some((f) => f.cuprindereIncompleta === true) : cuprindereIncompleta) && (
+            <span className="nota" data-nota="cuprindere-incompleta">{t('export.ordine.cuprindere')}</span>
+          )}
           {ordineMea !== null && (
             <button type="button" data-ordine="inapoi" disabled={doarCitire} onClick={() => { alegeOrdine(false); }}>{t('export.ordine.inapoi')}</button>
           )}

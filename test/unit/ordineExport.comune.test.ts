@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import './limbi.ts';
 import { documentNou, type Document } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
-import { ordineTaieturi } from '../../src/model/lume.ts';
+import { ordineTaieturi } from '../../src/model/ordineTaieturi.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { cheieComuna, cheieDeBaza, ordineGlobala, riscuri, riscuriToate, type RandOrdine } from '../../src/ui/ordineExport.ts';

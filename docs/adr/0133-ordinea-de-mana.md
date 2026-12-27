@@ -89,6 +89,28 @@ din foaie. Ordinea „A mea” a foii active trece în „Toate foile” și în
 foile”, „A mea” pornește din listele automate puse în ordinea globală (ADR 0291, „Implementarea 28.9↑g-6”), ca rangul piesei,
 unul pe toate foile, să nu aducă un conflict fără nicio mutare.
 
+## Precizarea din 27.12 (felia 28.9↑g-7)
+
+Dubla recenzie a lui 28.9↑g-6 a arătat că limita de mai jos („un exterior tăiat înaintea exteriorului unei piese din el”) numea
+greșit cazul care contează: o piesă așezată în golul alteia stă de fapt în **gaura prin foaie** a ramei (un profil pe interior,
+cel puțin cât foaia), iar ordinea automată tăia gaura (un interior, clasa 0) înaintea exteriorului piesei din ea (clasa 2). Gaura
+eliberează bucata, deci piesa se decupa dintr-o bucată desprinsă: o greșeală de siguranță, nu doar a riscului spus.
+
+- **Ordinea automată** (`taieturiAutomate`, `src/model/ordineTaieturi.ts`): tăieturile contractului, sortate stabil după câte
+  găuri prin foaie ale altor instanțe cuprind instanța lor, descrescător (`cuPieseleInainteaGaurilor`,
+  `src/model/pieseInGauri.ts`), apoi grupate pe freză în fiecare clasă; despărțirile foii rămân la urmă. Unde stă o instanță o
+  spune primul punct al conturului primei ei tăieturi cu contur, ca la cuprindere. Fără piese în găuri, lista e exact cea de
+  dinainte, deci programul, octet cu octet (corpusul CAM, aurul plăcilor, toate posturile). Pe corpusurile de lipire se schimbă 6
+  programe din 338 în fiecare din patru familii (intrările, intrările cu rampă, rampa, urechile): cele cu un cerc în gaura altui
+  cerc; al șaptelea document cu piesă în gaură e refuzat, ca înainte, de regiune.
+- **Riscul pe „A mea”** (`riscuri`, felul `gaura`): o gaură prin foaie pusă înaintea unei piese care stă în ea cere bifa.
+- **„Unește cu freza lui”** refuză (`unire-gaura`) o ordine care ar adăuga o piesă tăiată după gaura ei.
+- **Oracolul**: poarta are invarianta 15 (o etichetă a unei instanțe după eticheta unei găuri prin foaie care o cuprinde,
+  `test/oracles/gauri.ts`), iar ordinea §8 a căilor deschise e amendată la fel (`ordineCuGauriO`).
+- **Bugetul** cuprinderilor din fereastră (5 000 000 de vârfuri) nu se mai termină tăcut: fereastra spune lângă ordine că
+  riscurile pot lipsi. Bugetul ordinii automate e același; peste el, cuibăririle rămase nu se mai caută (practic de neatins: o
+  foaie cu sute de piese și sute de găuri, după filtrul cutiilor).
+
 ## Limitele
 
 - **Vectorii dintr-o operație** se taie în ordinea operației (ADR 0025). Ordinea lor de mână vine la cerere.
@@ -99,10 +121,12 @@ unul pe toate foile, să nu aducă un conflict fără nicio mutare.
   deci un cerc din a doua copie a unei plăci scăpa), și ale pieselor comune, după primul punct al operației: o formă care doar
   intersectează exteriorul poate scăpa. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și
   rămâne riscul pe aceeași piesă.
-- **Un exterior tăiat înaintea exteriorului unei piese din el** (o piesă mică așezată în golul alteia) nu e judecat, cu bună
-  știință (felia 28.9↑g-6): nici ordinea automată nu le ordonează (exterioarele stau împreună, după freză și după locul lor, nu
-  după cuprindere), deci „A mea” pornită din ea, fără nicio mutare, ar cere bifa pe ordinea pe care „Automată” o exportă fără.
-  Locul potrivit e ordinea automată a lucrării (piesele cuprinse întâi), o felie a ei, cu oracolul ordinii: mișcă mașina.
+- **Un exterior tăiat înaintea exteriorului unei piese din el** fără o gaură prin foaie între ele (o piesă așezată peste
+  lemnul altei piese, de exemplu o gravură pusă ca piesă separată) nu e judecat: exteriorul nu eliberează ce stă pe lemnul
+  piesei lui decât odată cu ea. Cazul care contează, piesa din gaura prin foaie a altei piese, e reparat în ordinea automată
+  (precizarea din 27.12): limita scrisă aici pe 26.12 îl numea greșit.
+- **O piesă care doar atinge sau intersectează marginea găurii** e judecată după primul ei punct, ca la cuprindere: dacă punctul
+  cade afară, piesa nu e mutată (regiunea refuză oricum contururile care se ating).
 
 ## Respinse
 

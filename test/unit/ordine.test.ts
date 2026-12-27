@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programDinDocument } from '../../src/cam/job.ts';
 import type { Document, Nod, Operatie, Piesa } from '../../src/model/document.ts';
-import { grupeazaPeScula, ordineTaieturi, taieturiFoaie } from '../../src/model/lume.ts';
+import { grupeazaPeScula, taieturiFoaie } from '../../src/model/lume.ts';
+import { ordineTaieturi } from '../../src/model/ordineTaieturi.ts';
 import { conturCerc, conturDreptunghi } from '../../src/geom/conturBaza.ts';
 import { cuprinse, cuRangulPiesei, type FormeRand } from '../../src/model/ordine.ts';
 import { istoricNou, type Istoric } from '../../src/model/jurnal.ts';
@@ -135,6 +136,10 @@ test('cuprinderea (riscul din fereastra exportului): primul punct al altei piese
   const c = cuprinse(randuri);
   assert.deepEqual([...c.keys()], ['P/ext']);
   assert.deepEqual([...(c.get('P/ext') ?? [])].sort(), ['C/gaura', 'L/linie']);
-  // Peste buget, cuprinderile rămase nu se mai caută (riscul rămâne doar pe aceeași piesă).
-  assert.equal(cuprinse(randuri, 0).size, 0);
+  // Peste buget, cuprinderile rămase nu se mai caută (riscul rămâne doar pe aceeași piesă), iar `laDepasire` o spune (felia 28.9↑g-7).
+  let depasit = 0;
+  assert.equal(cuprinse(randuri, 0, () => { depasit++; }).size, 0);
+  assert.equal(depasit, 1);
+  cuprinse(randuri, undefined, () => { depasit++; });
+  assert.equal(depasit, 1, 'în buget, nicio depășire spusă');
 });

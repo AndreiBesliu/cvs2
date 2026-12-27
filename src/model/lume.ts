@@ -155,7 +155,8 @@ export function valoriVcarve(o: {
 
 /** Clasele ordinii (ADR 0025, amendat de ADR 0037 §8); despărțirile marcate formează clasa 3, la urmă. */
 const ORDINE_LATURA: Readonly<Record<Operatie['latura'], number>> = { interior: 0, 'pe-linie': 1, stanga: 1, dreapta: 1, exterior: 2 };
-const CLASA_DESPARTIRE = 3;
+/** Clasa despărțirilor foii marcate de om (ADR 0037 §8), tăiate la urmă. */
+export const CLASA_DESPARTIRE = 3;
 
 /**
  * Clasa 3 ține doar tăieturile DESCHISE marcate (ADR 0037 §8): un nod închis dintr-o operație marcată rămâne în clasa
@@ -233,16 +234,4 @@ export function grupeazaPeScula(taieturi: readonly Taietura[]): Taietura[] {
     i = j;
   }
   return ordonate;
-}
-
-/**
- * Ordinea programului (ADR 0133 §2): cea automată (`grupeazaPeScula` peste `taieturiFoaie`), sau, când o operație a foii are
- * rang, aceeași listă sortată stabil după rang. O operație fără rang vine după toate cele cu rang; pe ranguri egale și între
- * cele fără rang rămâne ordinea automată.
- */
-export function ordineTaieturi(doc: Document, indexFoaie = 0): Taietura[] {
-  const automata = grupeazaPeScula(taieturiFoaie(doc, indexFoaie));
-  if (!automata.some((t) => t.rang !== undefined)) return automata;
-  const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;
-  return automata.map((t, i) => ({ t, i })).sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i : loc(a.t) < loc(b.t) ? -1 : 1)).map((x) => x.t);
 }

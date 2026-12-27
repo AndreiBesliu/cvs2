@@ -1656,6 +1656,7 @@ export const roEditare = {
   'editare.traseu.motiv.unire-fara-taieturi': 'Piesa n-are trasee pe foaia asta.',
   'editare.traseu.motiv.unire-singura': 'Nicio altă tăietură a foii nu folosește freza ei.',
   'editare.traseu.motiv.unire-deja': 'Traseele ei sunt deja lângă cele cu aceeași freză.',
+  'editare.traseu.motiv.unire-gaura': 'Unirea ar tăia o piesă după gaura prin foaie în care stă: s-ar decupa dintr-o bucată deja eliberată.',
   'clasic.context': 'Transformarea',
   'clasic.context.latime': 'Lățimea (mm)',
   'clasic.context.inaltime': 'Înălțimea (mm)',

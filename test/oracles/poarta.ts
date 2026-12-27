@@ -121,6 +121,12 @@
  * - 11 pe căile deschise (`deschise.ts`) AMENDATĂ pe stânga / dreapta: o trecere are o bucată sau mai multe, iar
  *   fiecare bucată plonjează la fiecare trecere în același punct.
  * Documentele fără tăieturi pe o parte au EXACT aceleași verdicte (nicio etichetă pe o parte, niciun perete).
+ *
+ * Felia 28.9↑g-7 (ADR 0133, precizarea din 27.12), tot doar cu `regiune` (`gauri.ts`):
+ * - 15 NOUĂ: o piesă care stă într-o gaură tăiată prin foaie a altei piese se taie toată înaintea găurii; o etichetă a ei după
+ *   eticheta găurii e o încălcare (piesa s-ar decupa dintr-o bucată deja eliberată);
+ * - 14 (iii) AMENDATĂ: în ordinea de la §8, instanțele cele mai adânc cuibărite în găuri vin întâi, despărțirile tot la urmă.
+ * Documentele fără piese în găuri au EXACT aceleași verdicte.
  */
 import { citeste, esantioane, marginiSubSuprafata, regulaArcGrbl, type Comentariu, type Mutare, type Punct3 } from './gcode.ts';
 import {
@@ -135,6 +141,7 @@ import { pasCuIntrare, verificaIntrariCuRampa } from './intrari-rampa.ts';
 import { analizeazaDegajarile, verificaDrumulExact, type AnalizaDegajari } from './degajari.ts';
 import { invarianta14 } from './pe-linie.ts';
 import { etichetaDeschisa, verificaDeschise } from './deschise.ts';
+import { verificaPieseInGauriO } from './gauri.ts';
 import { verificaPeOParte, verificaPeretii } from './parte.ts';
 
 /** Colțul foii în care stă XY0, sau centrul ei (ADR 0291 §6). */
@@ -163,7 +170,7 @@ export type ContextPoarta = {
   readonly avansPlonjare?: number;
 };
 
-export type Incalcare = { readonly invarianta: 1 | 2 | 3 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14; readonly linia: number; readonly mesaj: string };
+export type Incalcare = { readonly invarianta: 1 | 2 | 3 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15; readonly linia: number; readonly mesaj: string };
 
 /** Comutatoarele porților de dinainte (doar pentru probele de echivalență). */
 export type ModPoarta = {
@@ -505,6 +512,8 @@ export function poarta(text: string, ctx: ContextPoarta, o: ModPoarta = {}): Inc
       // 2, 9 și 14 (ii) pe stânga / dreapta (felia 2.3c-5, `parte.ts`), pe toate mișcările.
       for (const x of verificaPeOParte(evenimente, etichete, reg, (m) => parteaDeTaiere(m, ctx), (p) => laDocument(p, ctx), R)) rez.push(x);
     }
+    // 15 (felia 28.9↑g-7, ADR 0133, precizarea din 27.12): o piesă dintr-o gaură prin foaie a altei piese, după gaură (`gauri.ts`).
+    for (const x of verificaPieseInGauriO(etichete, reg, reg.grosimeFoaie ?? T)) rez.push(x);
   }
   // 10, avansul (ADR 0028 §4, precizarea din 09.10): viteza pe verticală a mișcărilor care coboară în material.
   if (ctx.avansPlonjare !== undefined) {

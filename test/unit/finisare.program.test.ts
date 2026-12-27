@@ -11,7 +11,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { calculeazaExportul, programFoii } from '../../src/jobs/calculCam.ts';
 import { cheiePas, creastaPePlan, ordinePasi } from '../../src/model/finisare.ts';
-import { ordineTaieturi } from '../../src/model/lume.ts';
+import { ordineTaieturi } from '../../src/model/ordineTaieturi.ts';
 import { compusDinResurse, type ResurseRelief } from '../../src/relief/resurse.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { Document } from '../../src/model/document.ts';

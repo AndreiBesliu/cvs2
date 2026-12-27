@@ -2651,7 +2651,8 @@ relief cuts). **Mirroring keeps the cutting direction**: climb stays climb, so t
 image of the old one (the order around the loop and the lead-ins are placed again). **Join with its tool** moves the part's
 toolpaths, in the [cut order](#export), right after the others cut with the same tool, with no tool change between them; the
 order becomes “Mine”. An operation only moves among those of its kind (inside cuts, on-line, outside cuts), so an outside cut
-never goes before a hole inside it; in the automatic order, toolpaths with the same tool are already together. What was joined, or why not, shows at
+never goes before a hole inside it; nor does it cut a part after the through hole it sits in, if the current order did not
+(then the join is refused, with the reason). In the automatic order, toolpaths with the same tool are already together. What was joined, or why not, shows at
 the bottom middle of the canvas (a join, with **Undo** next to it). Copies that
 touch and copies that leave the sheet are reported as before: the toolpath note at the bottom and the off-sheet warning.
 
@@ -2949,8 +2950,10 @@ anything in the project.
 
 The **Cutting order** sits in the list, above the operations. The operations appear in the order they are cut, with their place
 on the left (the card says “N of M in cutting order”):
-- **Automatic** (the default): insides first, then lines, outsides and sheet separations last; in each, grouped by bit. A side
-  or a bit changed in the window redoes the order on export;
+- **Automatic** (the default): insides first, then lines, outsides and sheet separations last; in each, grouped by bit. A part
+  placed in another part's through hole (a small plate in the opening of a frame) is cut whole before the hole, on any number
+  of levels: cut after it, it would be cut out of a piece already set free. A side or a bit changed in the window redoes the
+  order on export;
 - **Mine**: cut from top to bottom. You move an operation by dragging its handle (the six dots) or with the **↑** / **↓** arrows. The
   list starts from the automatic order, and **Back to the automatic order** brings it back. The order is written in the project
   on **Export**: the window shows it when reopened, and the toolpath, the time, the animation and the 3D view follow it. A new
@@ -2961,8 +2964,10 @@ The V-carves of the same piece, with the same values (the bit, the depth, the st
 carved as a single region: in the list, the operations after the first show **with N**, meaning they are carved together with
 place N. Pockets are
 not merged: each one is cut at its own place. If in your order the outside of a piece comes before another operation of the
-same piece or of a shape inside it (a circle drawn in a rectangle), or a sheet separation before another operation, the piece
-may come loose before it is done: the window names the operations, and **Export** asks for the **Cut in my order** tick. The
+same piece or of a shape inside it (a circle drawn in a rectangle), a through hole before a part that sits in it, or a sheet
+separation before another operation, the piece may come loose before it is done: the window names the operations, and
+**Export** asks for the **Cut in my order** tick. On a sheet with a great many shapes, the search for what sits inside what
+stops at a limit, and the window says next to the order that risks may be missing. The
 risk names every operation at risk (“before rows 2 and 3”). The tick belongs to the risks you have seen: any move clears it, and
 so does a new risk (say, a side switched to outside after you ticked) or one more operation put at risk by the same outside (a
 circle switched from outside to inside); a change that doesn't touch the risks (the depth) leaves it.
@@ -3060,8 +3065,10 @@ exactly the order shown, with the shared parts in their place, and the sheet's r
 is worked out on it, with its shapes: a shared rectangle moved before the circle drawn in it only on Sheet 2 is a risk of Sheet
 2. A part has a single order, on all its sheets: if you put two shared parts in one order on a sheet and the opposite on
 another, the sheet that cannot be cut that way says “It cannot be cut in the order shown”, and **Export** asks for the tick;
-the risk also gives the order it is really cut in (the sheet's rows, for example “2, 1, 3”). The app then cuts in the order that
-breaks the fewest sheets, and on a tie in the order of the sheet above (the first sheet); put them in the same order. **Mine**
+the risk names only the rows that are not cut in the order shown and the order they are really cut in (for example “rows 1–2
+are cut in the order 2, 1”). The app then cuts in the order that breaks the fewest sheets, searched over every choice as long as
+the conflicts touch at most eight sheets; beyond that, it breaks the conflicts one at a time, which may break one sheet more.
+On a tie the lower sheets are broken, so the upper ones (the first sheet) keep their order; put them in the same order. **Mine**
 starts from the order all the sheets can be cut in: where the automatic order puts the shared parts differently on two sheets,
 one of them shows them moved, as they are cut, with no conflict as long as you move nothing. The rows start from the order at
 opening: a bit changed in the window does not regroup them. The tabs of a shared part are checked on the thickness of each of its sheets: if they don't fit

@@ -74,8 +74,9 @@ o('E11', EC, "foi, operatii: operatii.map((o) => ((a) => (a ? { ...o, alteFoi: a
   "foi, operatii, finisari,", 'e2e', 'rândurile pieselor comune fără celelalte foi (urechile, nejudecate acolo)')
 o('E12', EC, "      activaGoala={!areFoaia(doc, 0, true)}", "      activaGoala={false}", 'e2e',
   'fereastra nu știe că foaia activă e goală: nu pornește pe „Toate foile”')
-o('E13', DE, "ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));",
-  "ordineFoaie, automataFoii, foaieDeIn(date));", 'e2e',
+# 28.9↑g-7 (27.12): mutată pe codul de azi (foaia activă automată intră aliniată pe ordinea globală, `activaDin(pornire, date)`).
+o('E13', DE, "ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(activaDin(pornire, date), date), foaieDeIn(date));",
+  "ordineFoaie, activaDin(pornire, date), foaieDeIn(date));", 'e2e',
   'la intrare, piesa comună a foii active se mută pe foaia ei de început, nu pe foaia activă')
 
 SETURI = {'unit': ['test/unit/ordineExport.comune.test.ts', 'test/unit/ordineExport.test.ts', 'test/unit/ordineExport.foi.test.ts',

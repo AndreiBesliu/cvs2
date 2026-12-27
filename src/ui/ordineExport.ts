@@ -14,6 +14,11 @@ export type RandOrdine = {
   readonly despartire: boolean;
   readonly vcarve: string | null;
   readonly inauntru?: readonly string[];
+  /**
+   * O gaură prin foaie (ADR 0133, precizarea din 27.12; felia 28.9↑g-7): o tăietură de profil pe interior, cel puțin cât foaia.
+   * Tăiată, eliberează ce stă în ea (`inauntru`), deci un rând de acolo, tăiat după ea, e un risc.
+   */
+  readonly prin?: boolean;
 };
 
 /** Ordinea automată, completă: cea a lucrării (`automata`), apoi rândurile care n-au tăieturi pe foaie, în ordinea listei. */
@@ -103,7 +108,7 @@ export function legaturiPeOrdine(lista: readonly string[], reala: readonly strin
  * pe altă foaie în altă ordine, iar rangul e al piesei.
  */
 export type RiscOrdine = {
-  readonly fel: 'exterior' | 'despartire' | 'conflict'; readonly a: number; readonly b: number;
+  readonly fel: 'exterior' | 'gaura' | 'despartire' | 'conflict'; readonly a: number; readonly b: number;
   /**
    * Celelalte rânduri puse în pericol de același exterior (sau de aceeași despărțire), după `b`, crescător (felia 28.9↑g-5): bifa
    * riscurilor e a lor, deci un al doilea rând pus în pericol cere iar omul; lipsă, doar `b`.
@@ -117,15 +122,20 @@ export type RiscOrdine = {
  * Riscurile ordinii omului (ADR 0133 §3), câte unul pe piesa exteriorului și unul pe foaie:
  * - `exterior`: exteriorul unei piese vine înaintea altei operații (interior, linie, buzunar, V-carve, găurire) a aceleiași
  *   piese sau din interiorul ei (`inauntru`); piesa se poate desprinde înainte să fie gata;
+ * - `gaura` (felia 28.9↑g-7): o gaură prin foaie a unei piese (`prin`) vine înaintea unei operații, oricare, a altei piese care
+ *   stă în ea (`inauntru`); acea piesă se decupează dintr-o bucată deja eliberată;
  * - `despartire`: o despărțire a foii vine înaintea unei operații care nu e despărțire.
  */
 export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, RandOrdine>): RiscOrdine[] {
-  const rez: Array<{ readonly fel: 'exterior' | 'despartire'; readonly a: number; readonly b: number; readonly alte: number[] }> = [];
+  const rez: Array<{ readonly fel: 'exterior' | 'gaura' | 'despartire'; readonly a: number; readonly b: number; readonly alte: number[] }> = [];
   // Locul primului exterior tăiat al fiecărei piese și, pentru fiecare rând din interiorul unui exterior tăiat, piesa și locul lui.
   const exterior = new Map<string, number>();
   const cuprinsDe = new Map<string, Array<{ readonly piesa: string; readonly loc: number }>>();
+  // Rândurile din găurile prin foaie tăiate până acum: piesa găurii și locul primei ei găuri care le cuprinde.
+  const inGaura = new Map<string, Array<{ readonly piesa: string; readonly loc: number }>>();
   // Riscul spus al fiecărei piese (indicele lui): un alt rând pus în pericol de ea intră la `alte`, nu într-un risc nou.
   const spuse = new Map<string, number>();
+  const gauriSpuse = new Map<string, number>();
   let despartire: number | null = null;
   let despartireSpusa: number | null = null;
   const inca = (j: number, loc: number): void => {
@@ -146,6 +156,18 @@ export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, 
       despartire ??= loc;
       return;
     }
+    for (const s of inGaura.get(c) ?? []) {
+      const g = gauriSpuse.get(s.piesa);
+      if (g !== undefined) { inca(g, loc); continue; }
+      gauriSpuse.set(s.piesa, rez.length);
+      rez.push({ fel: 'gaura', a: s.loc, b: loc, alte: [] });
+    }
+    if (r.prin) {
+      for (const k of r.inauntru ?? []) {
+        const l = inGaura.get(k) ?? [];
+        if (!l.some((x) => x.piesa === r.piesa)) inGaura.set(k, [...l, { piesa: r.piesa, loc }]);
+      }
+    }
     if (r.latura === 'exterior') {
       if (!exterior.has(r.piesa)) exterior.set(r.piesa, loc);
       for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: r.piesa, loc }]);
@@ -160,6 +182,19 @@ export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, 
     }
   });
   return rez.map(({ alte, ...r }) => (alte.length > 0 ? { ...r, alte } : r));
+}
+
+/**
+ * Ce diferă într-o ordine reală (`reala`: locurile din listă ale rândurilor, în ordinea în care se taie) față de listă (felia
+ * 28.9↑g-7): cea mai scurtă bucată de la `de` la `pana` (locurile de la 1) în afara căreia fiecare rând e la locul lui, cu ordinea
+ * ei. Textul conflictului spune doar bucata, nu toate rândurile foii.
+ */
+export function ceDifera(reala: readonly number[]): { readonly de: number; readonly pana: number; readonly ordine: readonly number[] } {
+  let i = 0;
+  while (i < reala.length && reala[i] === i + 1) i++;
+  let j = reala.length - 1;
+  while (j > i && reala[j] === j + 1) j--;
+  return { de: i + 1, pana: j + 1, ordine: reala.slice(i, j + 1) };
 }
 
 /**
@@ -221,15 +256,10 @@ export function cheieDeBaza(c: string): string {
 }
 
 /**
- * Rândul la care se rupe un ciclu al ordinii globale (felia 28.9↑g-6), dintre cele nepuse (`pus`), toate cu cel puțin un rând
- * nepus înaintea lor: componentele tare conexe ale rândurilor nepuse (Tarjan, fără recursie), apoi, din cele fără alt rând nepus
- * înainte (sursele), rândul care strică cele mai puține foi noi (`foiMuchie` față de `stricate`); la egalitate, cel ale cărui foi
- * stricate sunt mai jos (foile de sus își păstrează ordinea), apoi cel apărut primul (indicele cel mai mic).
+ * Componentele tare conexe ale rândurilor nepuse (`pus`), după muchiile `dupa` (Tarjan, fără recursie): indicele componentei
+ * fiecărui rând (−1 pentru cele puse) și câte componente sunt.
  */
-function rupeCiclul(
-  n: number, pus: readonly boolean[], dupa: readonly (readonly number[])[], inainte: readonly (readonly number[])[],
-  foiMuchie: (p: number, x: number) => readonly number[], stricate: ReadonlySet<number>,
-): number {
+function componente(n: number, pus: readonly boolean[], dupa: readonly (readonly number[])[]): { readonly comp: number[]; readonly comps: number } {
   const index = new Array<number>(n).fill(-1), jos = new Array<number>(n).fill(0), comp = new Array<number>(n).fill(-1);
   const pePila = new Array<boolean>(n).fill(false);
   const pila: number[] = [];
@@ -269,27 +299,91 @@ function rupeCiclul(
       }
     }
   }
+  return { comp, comps };
+}
+
+/**
+ * Care dintre două mulțimi de foi stricate e mai bună (felia 28.9↑g-6): cea mai mică; la egalitate, cea ale cărei foi sunt mai jos
+ * (foile de sus își păstrează ordinea), comparate crescător. Mulțimile vin sortate crescător.
+ */
+function maiBun(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return a.length < b.length;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) > (b[i] as number);
+  return false;
+}
+
+/**
+ * Rândul la care se rupe un ciclu al ordinii globale (felia 28.9↑g-6), dintre cele nepuse (`pus`), toate cu cel puțin un rând
+ * nepus înaintea lor, cu componenta lui (pe ea o termină ordinea, felia 28.9↑g-7): dintre componentele tare conexe fără alt rând
+ * nepus înainte (sursele), rândul care strică cele mai puține foi noi (`foiMuchie` față de `stricate`) din afara celor `permise`
+ * (mulțimea minimă găsită exact: toate foile ei se strică oricum, deci între ele câștigă cel apărut primul); fără ea, cel care
+ * strică cele mai puține foi noi, la egalitate cel ale cărui foi stricate sunt mai jos, apoi cel apărut primul (indicele cel mai
+ * mic).
+ */
+function rupeCiclul(
+  n: number, pus: readonly boolean[], dupa: readonly (readonly number[])[], inainte: readonly (readonly number[])[],
+  foiMuchie: (p: number, x: number) => readonly number[], stricate: ReadonlySet<number>, permise: ReadonlySet<number> | null,
+): { readonly x: number; readonly comp: ReadonlySet<number> } {
+  const { comp, comps } = componente(n, pus, dupa);
   // O componentă e sursă dacă niciun rând nepus din altă componentă nu stă înaintea ei.
   const sursa = new Array<boolean>(comps).fill(true);
   for (let x = 0; x < n; x++) {
     if (pus[x]) continue;
     for (const p of inainte[x] as readonly number[]) if (!pus[p] && comp[p] !== comp[x]) sursa[comp[x] as number] = false;
   }
-  let ales = -1, costAles: number[] = [];
-  const maiBun = (a: readonly number[], b: readonly number[]): boolean => {
-    if (a.length !== b.length) return a.length < b.length;
-    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) > (b[i] as number);
-    return false;
-  };
+  let ales = -1, afaraAles = 0, costAles: number[] = [];
   for (let x = 0; x < n; x++) {
     if (pus[x] || !sursa[comp[x] as number]) continue;
     const noi = new Set<number>();
     for (const p of inainte[x] as readonly number[]) if (!pus[p]) for (const k of foiMuchie(p, x)) if (!stricate.has(k)) noi.add(k);
     const cost = [...noi].sort((a, b) => a - b);
-    if (ales === -1 || maiBun(cost, costAles)) { ales = x; costAles = cost; }
+    // Cu mulțimea minimă știută, toate foile ei se strică oricum: între rupturile din ea, cel apărut primul.
+    const afara = permise === null ? 0 : cost.filter((k) => !permise.has(k)).length;
+    if (ales === -1 || afara < afaraAles || (afara === afaraAles && permise === null && maiBun(cost, costAles))) { ales = x; afaraAles = afara; costAles = cost; }
   }
-  return ales;
+  const c = comp[ales] as number;
+  const rest = new Set<number>();
+  for (let x = 0; x < n; x++) if (!pus[x] && comp[x] === c) rest.add(x);
+  return { x: ales, comp: rest };
 }
+
+/** Câte foi implicate în cicluri caută `ordineGlobala` exact (toate submulțimile); peste, regula lacomă (felia 28.9↑g-7). */
+export const FOI_CAUTARE_EXACTA = 8;
+
+/**
+ * Mulțimea minimă de foi a căror ordine trebuie stricată ca listele să încapă într-o ordine globală (felia 28.9↑g-7), dintre
+ * foile `implicate` (cele cu o muchie într-un ciclu): toate submulțimile, crescător după mărime, prima fără ciclu în muchiile
+ * rămase (o muchie rămâne cât o cere o foaie păstrată); la egalitate, cea cu foile mai jos (`maiBun`). Null dacă nu există.
+ */
+function foiMinime(
+  n: number, implicate: readonly number[], muchii: ReadonlyMap<string, readonly number[]>,
+): ReadonlySet<number> | null {
+  const lista = [...muchii].map(([m, foi]) => { const [a, b] = m.split('>').map(Number) as [number, number]; return { a, b, foi }; });
+  const faraCiclu = (stricate: ReadonlySet<number>): boolean => {
+    const dupa = Array.from({ length: n }, (): number[] => []);
+    const intrari = new Array<number>(n).fill(0);
+    for (const e of lista) if (e.foi.some((k) => !stricate.has(k))) { (dupa[e.a] as number[]).push(e.b); intrari[e.b] = (intrari[e.b] as number) + 1; }
+    const coada = intrari.flatMap((x, i) => (x === 0 ? [i] : []));
+    let puse = 0;
+    while (coada.length > 0) {
+      const x = coada.pop() as number;
+      puse++;
+      for (const y of dupa[x] as number[]) { intrari[y] = (intrari[y] as number) - 1; if (intrari[y] === 0) coada.push(y); }
+    }
+    return puse === n;
+  };
+  let celMai: number[] | null = null;
+  for (let masca = 1; masca < 1 << implicate.length; masca++) {
+    const sub = implicate.filter((_, i) => (masca >> i) & 1).sort((a, b) => a - b);
+    if (celMai !== null && sub.length > celMai.length) continue;
+    if (celMai !== null && !maiBun(sub, celMai)) continue;
+    if (faraCiclu(new Set(sub))) celMai = sub;
+  }
+  return celMai === null ? null : new Set(celMai);
+}
+
+/** Ultima ordine globală socotită (felia 28.9↑g-7): fereastra o cere la fiecare randare, pe aceleași liste. */
+let ultima: { readonly cheie: string; readonly ordine: readonly string[]; readonly conflicte: ReadonlySet<number> } | null = null;
 
 /**
  * Ordinea programelor cu „Toate foile” (felia 28.9↑g-5): rangurile sunt ale operației, deci ale piesei, iar o piesă comună are
@@ -297,11 +391,17 @@ function rupeCiclul(
  * comune), o ordine globală în care fiecare foaie își păstrează ordinea listei: o sortare topologică peste toate foile, care,
  * între rândurile libere, îl ia întâi pe cel apărut primul în liste (foaie după foaie); fără piese comune, chiar listele puse cap
  * la cap, ca înainte. Când listele se bat cap în cap (o pereche de piese comune în ordini opuse pe două foi), ciclul se rupe
- * înăuntrul lui (felia 28.9↑g-6), la rândul care strică cele mai puține foi; la egalitate, cel care lasă foile de mai sus în
- * ordinea lor (deci se taie în ordinea primei foi), apoi cel apărut primul. Un rând care doar urmează după ciclu nu e tras
+ * înăuntrul lui (felia 28.9↑g-6). Cu cel mult `FOI_CAUTARE_EXACTA` foi implicate în cicluri, se strică exact cele mai puține
+ * foi (felia 28.9↑g-7: toate submulțimile; la egalitate, cele de mai jos); peste, rândul care strică cele mai puține foi noi, pe
+ * rând (regula lacomă). După o ruptură, rândurile componentei rupte se termină înaintea altor rânduri libere (felia 28.9↑g-7),
+ * ca o ordine nemutată să nu aducă un risc pe care ordinea automată nu-l are. Un rând care doar urmează după ciclu nu e tras
  * înainte. Foile care nu-și mai urmează lista ies în `conflicte`.
  */
-export function ordineGlobala(foi: readonly (readonly string[])[]): { readonly ordine: string[]; readonly conflicte: ReadonlySet<number> } {
+export function ordineGlobala(
+  foi: readonly (readonly string[])[], limitaExacta = FOI_CAUTARE_EXACTA,
+): { readonly ordine: string[]; readonly conflicte: ReadonlySet<number> } {
+  const cheie = `${String(limitaExacta)}\u0002${foi.map((f) => f.join('\u0001')).join('\u0002')}`;
+  if (ultima?.cheie === cheie) return { ordine: [...ultima.ordine], conflicte: new Set(ultima.conflicte) };
   const prim = new Map<string, number>();
   for (const f of foi) for (const c of f) if (!prim.has(c)) prim.set(c, prim.size);
   const chei = [...prim.keys()];
@@ -323,6 +423,15 @@ export function ordineGlobala(foi: readonly (readonly string[])[]): { readonly o
       intrari[b] = (intrari[b] as number) + 1;
     }
   });
+  // Foile implicate în cicluri: cu o muchie între două rânduri ale aceleiași componente tare conexe.
+  const { comp } = componente(chei.length, chei.map(() => false), dupa);
+  const implicate = new Set<number>();
+  for (const [m, pe] of muchii) {
+    const [a, b] = m.split('>').map(Number) as [number, number];
+    if (comp[a] === comp[b]) for (const k of pe) implicate.add(k);
+  }
+  const permise = implicate.size > 0 && implicate.size <= limitaExacta
+    ? foiMinime(chei.length, [...implicate].sort((x, y) => x - y), muchii) : null;
   // Rândurile libere (fără niciun rând înainte), într-o grămadă după locul primei apariții.
   const gramada: number[] = [];
   const urca = (x: number): void => {
@@ -355,15 +464,34 @@ export function ordineGlobala(foi: readonly (readonly string[])[]): { readonly o
   const ordine: string[] = [];
   // Foile stricate de rupturile de până acum: o ruptură nouă care le strică iar nu costă nimic în plus.
   const stricate = new Set<number>();
+  const foiMuchie = (p: number, y: number): readonly number[] => muchii.get(`${String(p)}>${String(y)}`) ?? [];
+  const rupe = (pusAici: readonly boolean[]): { readonly x: number; readonly comp: ReadonlySet<number> } => {
+    const r = rupeCiclul(chei.length, pusAici, dupa, inainte, foiMuchie, stricate, permise);
+    for (const p of inainte[r.x] as number[]) if (!pus[p]) for (const k of foiMuchie(p, r.x)) stricate.add(k);
+    return r;
+  };
+  // Componenta ruptă ultima oară: rândurile ei se termină înaintea altor rânduri libere.
+  let activa: ReadonlySet<number> | null = null;
   while (ordine.length < chei.length) {
     while (gramada.length > 0 && pus[gramada[0] as number]) scoate();
-    let x: number;
-    if (gramada.length > 0) x = scoate();
-    else {
-      // Un ciclu: se rupe la un rând al unui ciclu fără alt rând nepus înaintea lui (o componentă tare conexă sursă), cel care strică
-      // cele mai puține foi noi; la egalitate, cel care strică foile de mai jos, apoi cel apărut primul.
-      x = rupeCiclul(chei.length, pus, dupa, inainte, (p, y) => muchii.get(`${String(p)}>${String(y)}`) ?? [], stricate);
-      for (const p of inainte[x] as number[]) if (!pus[p]) for (const k of muchii.get(`${String(p)}>${String(x)}`) ?? []) stricate.add(k);
+    let x = -1;
+    if (activa !== null) {
+      for (const y of activa) if (!pus[y] && intrari[y] === 0 && (x === -1 || y < x)) x = y;
+      if (x === -1 && [...activa].some((y) => !pus[y])) {
+        const a: ReadonlySet<number> = activa;
+        const r = rupe(pus.map((v, y) => v || !a.has(y)));
+        x = r.x;
+      }
+      if (x === -1) activa = null;
+    }
+    if (x === -1) {
+      if (gramada.length > 0) x = scoate();
+      else {
+        // Un ciclu: se rupe la un rând al unui ciclu fără alt rând nepus înaintea lui (o componentă tare conexă sursă).
+        const r = rupe(pus);
+        x = r.x;
+        activa = r.comp;
+      }
     }
     pus[x] = true;
     ordine.push(chei[x] as string);
@@ -375,6 +503,7 @@ export function ordineGlobala(foi: readonly (readonly string[])[]): { readonly o
   const loc = new Map(ordine.map((c, i) => [c, i] as const));
   const conflicte = new Set<number>();
   foi.forEach((f, k) => { if (f.some((c, i) => i > 0 && (loc.get(c) as number) < (loc.get(f[i - 1] as string) as number))) conflicte.add(k); });
+  ultima = { cheie, ordine: [...ordine], conflicte: new Set(conflicte) };
   return { ordine, conflicte };
 }
 

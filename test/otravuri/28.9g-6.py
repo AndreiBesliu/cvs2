@@ -27,17 +27,18 @@ o('U03', CF, "        forme.push({ cheie, piesa: p.id, contururi: [], punct: cen
   'finisarea reliefului fără punct: nu stă în placa care o cuprinde')
 o('U04', CF, "    return { x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) / 2 };", "    return { x: k.minX, y: k.minY };", 'unit',
   'punctul reliefului în colțul chenarului, nu în centru (în afara plăcii)')
-o('U05', OE, "      x = rupeCiclul(chei.length, pus, dupa, inainte, (p, y) => muchii.get(`${String(p)}>${String(y)}`) ?? [], stricate);",
-  "      x = pus.indexOf(false);", 'unit', 'ciclul rupt la primul rând nepus, chiar unul care doar urmează după ciclu')
+# 28.9↑g-7 (27.12): U05, U07, U08, U09, E03, E05 și E06 mutate pe codul de azi (ordinea globală rescrisă, căutarea exactă, bugetul spus).
+o('U05', OE, "    const r = rupeCiclul(chei.length, pusAici, dupa, inainte, foiMuchie, stricate, permise);",
+  "    const r = { x: pusAici.indexOf(false), comp: new Set<number>() };", 'unit', 'ciclul rupt la primul rând nepus, chiar unul care doar urmează după ciclu')
 o('U06', OE, "    if (pus[x] || !sursa[comp[x] as number]) continue;", "    if (pus[x]) continue;", 'unit',
   'ruptura la orice rând nepus, și în afara unei componente sursă')
-o('U07', OE, "    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) > (b[i] as number);",
-  "    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) < (b[i] as number);", 'unit',
+o('U07', OE, "  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) > (b[i] as number);",
+  "  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) < (b[i] as number);", 'unit',
   'la egalitate, ruptura strică foile de sus (nu se mai taie în ordinea primei foi)')
-o('U08', OE, "    if (a.length !== b.length) return a.length < b.length;", "    if (a.length !== b.length) return a.length > b.length;", 'unit',
+o('U08', OE, "  if (a.length !== b.length) return a.length < b.length;", "  if (a.length !== b.length) return a.length > b.length;", 'unit',
   'ruptura care strică mai multe foi câștigă')
-o('U09', OE, "      for (const p of inainte[x] as number[]) if (!pus[p]) for (const k of muchii.get(`${String(p)}>${String(x)}`) ?? []) stricate.add(k);",
-  "      void stricate;", 'unit', 'foile stricate de o ruptură se socotesc din nou la ruptura următoare')
+o('U09', OE, "    for (const p of inainte[r.x] as number[]) if (!pus[p]) for (const k of foiMuchie(p, r.x)) stricate.add(k);",
+  "    void stricate;", 'unit', 'foile stricate de o ruptură se socotesc din nou la ruptura următoare')
 o('U10', OE, "        } else if (pePila[w]) jos[top.v] = Math.min(jos[top.v] as number, index[w] as number);", "        }", 'unit',
   'componentele tare conexe greșite: un ciclu nu e văzut ca o componentă')
 o('U11', OE, "    if (conflicte.has(k)) rez.push({ fel: 'conflict', a: 0, b: 0, reala: reala.map((c) => inLista.get(c) as number), foaie: k });",
@@ -63,14 +64,14 @@ o('E01', DE, "    setOrdineMea(aMea ? (dateToate ? pornireToate(dateToate) : [..
   '„A mea” pornește din listele automate cap la cap: conflict fără nicio mutare (REC-1)')
 o('E02', DE, "    return ordineDinRanguriPeFoi(aliniatePeGlobal(d.foi.map((f) => f.randuri)), ", "    return ordineDinRanguriPeFoi(d.foi.map((f) => f.randuri), ", 'e2e',
   'rangurile egale, în ordinea automată a fiecărei foi: conflict la deschidere')
-o('E03', DE, "    const intrare = ordineFoaie !== null && !proprie ? baza ?? pornireToate(date)", "    const intrare = ordineFoaie !== null && proprie === null ? baza ?? pornireToate(date)", 'e2e',
+o('E03', DE, "    const intrare = ordineFoaie !== null && !proprie ? baza ?? pornire", "    const intrare = ordineFoaie !== null && proprie === null ? baza ?? pornire", 'e2e',
   'foaia activă nemutată intră în „Toate foile” ca o ordine a omului: conflict adus de ea')
 o('E04', DE, "    const reala = toateOrdine && conflicte.has(k) ? toateOrdine.reale[k] : undefined;", "    const reala = toateOrdine && conflicte.has(k) && k < 0 ? toateOrdine.reale[k] : undefined;", 'e2e',
   'rândurile legate ale unei foi cu conflict, socotite pe listă, nu pe ordinea reală')
-o('E05', DE, "t('export.ordine.risc.conflict', { reala: (r.reala ?? []).join(', ') })", "t('export.ordine.risc.conflict', { reala: '' })", 'e2e',
+o('E05', DE, "t('export.ordine.risc.conflict', { de: x.de, pana: x.pana, reala: x.ordine.join(', ') })", "t('export.ordine.risc.conflict', { de: x.de, pana: x.pana, reala: '' })", 'e2e',
   'conflictul nu spune ordinea în care se taie')
-o('E06', EC, "  const inauntru = cuprinseFoaie(doc, new Set(lista.map((x) => x.piesa.id)), dupaIdLume);",
-  "  const inauntru = cuprinseFoaie({ ...doc, foi: doc.foi.map((f) => ({ ...f, instante: f.instante.filter((i, j, l) => l.findIndex((x) => x.piesa === i.piesa) === j) })) }, new Set(lista.map((x) => x.piesa.id)), dupaIdLume);",
+o('E06', EC, "  const inauntru = cuprinseFoaie(doc, new Set(lista.map((x) => x.piesa.id)), dupaIdLume, undefined,",
+  "  const inauntru = cuprinseFoaie({ ...doc, foi: doc.foi.map((f) => ({ ...f, instante: f.instante.filter((i, j, l) => l.findIndex((x) => x.piesa === i.piesa) === j) })) }, new Set(lista.map((x) => x.piesa.id)), dupaIdLume, undefined,",
   'e2e', 'fereastra judecă cuprinderea doar pe prima instanță a fiecărei piese')
 
 SETURI = {'unit': ['test/unit/ordineExport.ciclu.test.ts', 'test/unit/ordineExport.aliniere.test.ts', 'test/unit/cuprinseFoaie.test.ts',

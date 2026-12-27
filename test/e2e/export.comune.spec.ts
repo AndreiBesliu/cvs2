@@ -133,7 +133,7 @@ test('două piese comune în ordini opuse pe două foi: conflictul e spus pe cap
   await expect(page.locator('[data-foaie-lista="f1"]')).not.toHaveAttribute('data-conflict');
   await expect(page.getByTestId('risc-ordine')).toContainText('Foaia 2: Piesele comune stau pe altă foaie în altă ordine');
   // Și cum se taie de fapt foaia 2 (felia 28.9↑g-6): în ordinea foii 1, deci rândul 2, apoi rândul 1.
-  await expect(page.getByTestId('risc-ordine')).toContainText('ci în ordinea rândurilor 2, 1.');
+  await expect(page.getByTestId('risc-ordine')).toContainText('rândurile 1–2 se taie în ordinea 2, 1.');
   await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
   // Înapoi în aceeași ordine: fără conflict.
   await page.locator(`[data-jos="${b}@1"]`).click();
@@ -254,9 +254,28 @@ test('pe o foaie cu conflict, rândurile legate („cu N”) se socotesc pe ordi
   await page.locator('[data-jos="v/va@1"]').click();
   expect((await ceArataLista(page)).slice(4)).toEqual(['foaie:f2', 'op:v/vb@1', 'op:s/o@1', 'op:v/va@1']);
   await expect(page.locator('[data-foaie-lista="f2"]')).toHaveAttribute('data-conflict', '');
-  await expect(page.getByTestId('risc-ordine')).toContainText('ci în ordinea rândurilor 3, 1, 2.');
+  await expect(page.getByTestId('risc-ordine')).toContainText('rândurile 1–3 se taie în ordinea 3, 1, 2.');
   await expect(page.locator('[data-nav-op="v/vb@1"] [data-legat]')).toHaveText('cu 3');
   await expect(page.locator('[data-nav-op="v/va@1"] [data-legat]')).toHaveCount(0);
   // Pe foaia 1, fără conflict, ca înainte.
   await expect(page.locator('[data-nav-op="v/vb"] [data-legat]')).toHaveText('cu 1');
+});
+
+test('„Automată” pe foaia activă după „A mea” în „Toate foile”, apoi intrare din nou: fără conflict adus de ordinea automată (felia 28.9↑g-7)', async ({ page }) => {
+  // Foaia 2 activă (ordinea ei automată: gaura, S, R; pe foaia 1, R, S). „Toate foile” cu „A mea” (aliniată, fără conflict).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await scrieVersiune(page, docRS());
+  await page.reload();
+  await page.getByTestId('lista-vectori').locator('[data-foaie="f2"]').click();
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-foi="toate"]').click();
+  await page.locator('[data-ordine="a-mea"]').click();
+  await expect(page.getByTestId('risc-ordine')).toHaveCount(0);
+  // Înapoi pe foaia activă, „Automată” acolo, apoi „Toate foile” din nou: foaia 2 ia ordinea automată aliniată, deci fără conflict.
+  await page.locator('[data-foi="activa"]').click();
+  await page.locator('[data-ordine="automata"]').click();
+  await page.locator('[data-foi="toate"]').click();
+  await expect(page.locator('[data-foaie-lista="f2"]')).not.toHaveAttribute('data-conflict');
+  await expect(page.getByTestId('risc-ordine')).toHaveCount(0);
 });

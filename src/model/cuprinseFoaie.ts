@@ -18,7 +18,7 @@ import { cuprinse, type FormeRand } from './ordine.ts';
  * interiorul plăcii decupate: punctul ei e centrul chenarului primului element.
  */
 export function cuprinseFoaie(
-  doc: Document, piese: ReadonlySet<string>, dupaIdLume: ReadonlyMap<string, ElementLume>, buget?: number,
+  doc: Document, piese: ReadonlySet<string>, dupaIdLume: ReadonlyMap<string, ElementLume>, buget?: number, laDepasire?: () => void,
 ): Map<string, string[]> {
   const dupaId = new Map(doc.piese.map((p) => [p.id, p] as const));
   const centru = (inst: string, o: Operatie): { readonly x: number; readonly y: number } | null => {
@@ -45,5 +45,5 @@ export function cuprinseFoaie(
       forme.push({ cheie, piesa: p.id, contururi, punct: contururi[0]?.varfuri[0]?.p ?? null });
     }
   }
-  return cuprinse(forme, buget);
+  return cuprinse(forme, buget, laDepasire);
 }

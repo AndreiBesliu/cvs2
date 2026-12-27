@@ -4,7 +4,8 @@
  * vizibile, pe care firul principal le aduce workerului CAM. Pur.
  */
 import type { Document, FormaDoc, FormaModel, FormaRelief, Matrice, Operatie, Scula } from './document.ts';
-import { elementeFoaie, grupeazaPeScula, matriceInstanta, taieturiFoaie, type Taietura } from './lume.ts';
+import { elementeFoaie, matriceInstanta, type Taietura } from './lume.ts';
+import { taieturiAutomate } from './ordineTaieturi.ts';
 import { compune } from '../geom/matrice.ts';
 import { inaltimeFreza } from './creasta.ts';
 
@@ -75,7 +76,7 @@ const rangPas = (p: PasProgram): number | undefined => (p.fel === 'taietura' ? p
  * Ordinea programului foii, cu operațiile reliefului (ADR 0312 §7, ADR 0313). În ordinea automată, degroșările vin întâi,
  * apoi finisările (aceeași freză pe toate degroșările, apoi pe toate finisările: puține schimbări), cât placa e încă
  * întreagă: nicio tăietură, nici exteriorul prin foaie al piesei, nu desprinde relieful înaintea lui. Urmează tăieturile în
- * ordinea lucrării (`grupeazaPeScula`). Cu ranguri (ADR 0133), toți pașii se sortează stabil după rang. O tăietură fără rang
+ * ordinea lucrării (`taieturiAutomate`: piesele din găuri întâi, grupate pe sculă). Cu ranguri (ADR 0133), toți pașii se sortează stabil după rang. O tăietură fără rang
  * vine la capăt, ca până acum. O operație a reliefului fără rang rămâne în față, la locul ei automat: nu ajunge pe tăcute
  * după tăierea de contur. Tăieturile rămân în ordinea lui `ordineTaieturi`.
  */
@@ -83,7 +84,7 @@ export function ordinePasi(doc: Document, indexFoaie = 0): PasProgram[] {
   const automata: PasProgram[] = [
     ...degrosariFoaie(doc, indexFoaie).map((f): PasProgram => ({ fel: 'degrosare', f })),
     ...finisariFoaie(doc, indexFoaie).map((f): PasProgram => ({ fel: 'finisare', f })),
-    ...grupeazaPeScula(taieturiFoaie(doc, indexFoaie)).map((t): PasProgram => ({ fel: 'taietura', t })),
+    ...taieturiAutomate(doc, indexFoaie).map((t): PasProgram => ({ fel: 'taietura', t })),
   ];
   if (!automata.some((p) => rangPas(p) !== undefined)) return automata;
   const loc = (p: PasProgram): number => rangPas(p) ?? (p.fel === 'taietura' ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);

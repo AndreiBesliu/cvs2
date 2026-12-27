@@ -902,3 +902,38 @@ foile” și în greșelile urechilor:
   în ordinea automată a fiecărei foi; acum, în ordinea globală.
 - **Otrăvurile:** `28.9g-6.py`, cu cele două scăpate din recenzie (M03, `alte` pe locurile ordinii reale; M07, urechile judecate
   de două ori pe aceeași grosime), acum prinse.
+
+## Implementarea 28.9↑g-7 (27.12): piesa din gaură, „A mea” nemutată, foile stricate, conflictul pe scurt
+
+Dubla recenzie a lui 28.9↑g-6 (Opus 5.5 și Opus 5.6) a găsit o greșeală de siguranță în ordinea automată a lucrării și câteva
+în ordinea „Toate foile”:
+
+- **Piesa din gaura altei piese, întâi** (siguranță, mișcă mașina): ordinea automată tăia gaura prin foaie a unei rame înaintea
+  piesei așezate în ea, deci piesa se decupa dintr-o bucată deja eliberată. Acum fiecare piesă se taie toată înaintea găurilor
+  care o cuprind, pe oricâte niveluri (ADR 0133, precizarea din 27.12). Pe „A mea”, gaura pusă înaintea piesei din ea e un risc
+  (felul `gaura`, cu bifa); „Unește cu freza lui” refuză o unire care ar aduce un asemenea risc (`unire-gaura`). Fără piese în
+  găuri, toate programele ies octet cu octet ca înainte; pe corpusurile de lipire se schimbă 6 programe din 338 în patru
+  familii, toate cu un cerc în gaura altui cerc, iar poarta (invarianta 15, `test/oracles/gauri.ts`) le judecă pe toate.
+- **„A mea” nemutată nu mai aduce un risc pe care „Automată” nu-l are:** după ruptura unui ciclu, alt rând liber (de pildă o
+  operație a altei piese) putea intra înaintea restului componentei rupte, deci un exterior trecea înaintea unei operații din el
+  (reproduceri ale recenziei: `repro1`, `probaA`, `probaD`). Acum, după o ruptură, rândurile componentei se termină întâi
+  (pe proba recenziei, 0 din 1 500 de documente, față de 11 din 1 500 cu regula de dinainte).
+- **Cele mai puține foi stricate, exact:** manualul promitea „ordinea care strică cele mai puține foi”, iar regula era lacomă
+  (pe `[[a, c], [c, b, a], [c, a]]` strica foile 2 și 3 în loc de foaia 1). Acum, cu cel mult 8 foi implicate în cicluri
+  (`FOI_CAUTARE_EXACTA`), se caută toate submulțimile, crescător după mărime, prima fără ciclu în muchiile rămase; la egalitate,
+  cele de mai jos (foile de sus își păstrează ordinea). Peste 8, regula lacomă rămâne, iar manualul o spune. Proba pe
+  proprietate, față de căutarea prin forță brută, pe 2 000 de liste la întâmplare; proba legăturii la egalitate cu cel puțin două
+  foi stricate (regula lacomă, cu `limitaExacta = 0`), ca otrava scăpată Q08 a recenziei să fie prinsă.
+- **Ordinea globală, ținută minte** cât listele nu se schimbă (fereastra o cere la fiecare randare): o singură intrare, care dă
+  copii (cine le primește le poate schimba).
+- **Conflictul spune doar ce diferă:** „rândurile 1–2 se taie în ordinea 2, 1” (`ceDifera`), nu toate rândurile foii.
+- **Bugetul cuprinderilor** (5 000 000 de vârfuri) nu se mai termină tăcut: lângă ordine, fereastra spune că riscurile pot lipsi.
+- **„Automată” după „A mea” în „Toate foile”, apoi intrare din nou** (bănuit de recenzie, confirmat de o probă în browser, roșie
+  pe codul de dinainte): foaia activă pe „Automată” intra cu ordinea ei singure, deci o piesă comună putea aduce un conflict fără
+  nicio mutare. Acum intră aliniată pe ordinea globală, ca „A mea” nemutată.
+- **Pornirea:** ordinea tăieturilor s-a mutat din `lume.ts` (în pachetul de pornire) în `src/model/ordineTaieturi.ts`, adus doar
+  de lucrare, export și unire: lăsată acolo, cuprinderea (`inRegiune`) aducea în pornire ~1,7 kB. Pornirea scade cu 112 octeți.
+- **C6** (otrava recenziei) e practic echivalentă: schimbă doar ordinea în care se încearcă rupturile cu același cost, pe care
+  legătura la egalitate o hotărăște oricum.
+- **Otrăvurile:** `28.9g-7.py`; ancorele rămase fără țintă în `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py` și `28.9g-6.py`,
+  mutate pe codul de azi.

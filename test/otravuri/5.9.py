@@ -13,6 +13,8 @@ def o(id, fis, vechi, nou, set, ce):
 
 
 LU = 'src/model/lume.ts'
+# 28.9↑g-7 (27.12): ordinea tăieturilor s-a mutat din `lume.ts` în modulul ei (pornirea nu aduce cuprinderea găurilor).
+OT = 'src/model/ordineTaieturi.ts'
 OR = 'src/model/ordine.ts'
 RP = 'src/model/rolPersonal.ts'
 MG = 'src/model/migrari.ts'
@@ -22,11 +24,11 @@ EC = 'src/app/ExportConectat.tsx'
 DE = 'src/ui/DialogExport.tsx'
 
 # Ordinea lucrării (ADR 0133 §2).
-o('R01', LU, '  if (!automata.some((t) => t.rang !== undefined)) return automata;', '  if (true) return automata;', 'ordine',
+o('R01', OT, '  if (!automata.some((t) => t.rang !== undefined)) return automata;', '  if (true) return automata;', 'ordine',
   'rangurile ignorate: mereu ordinea automată')
-o('R02', LU, 'const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;', 'const loc = (t: Taietura): number => t.rang ?? -1;',
+o('R02', OT, 'const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;', 'const loc = (t: Taietura): number => t.rang ?? -1;',
   'ordine', 'operațiile fără rang vin întâi, nu la capăt')
-o('R03', LU, '.sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i :', '.sort((a, b) => (loc(a.t) === loc(b.t) ? b.i - a.i :', 'ordine',
+o('R03', OT, '.sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i :', '.sort((a, b) => (loc(a.t) === loc(b.t) ? b.i - a.i :', 'ordine',
   'pe ranguri egale, ordinea automată inversată')
 # 3.Bs (23.12): mutată pe codul de azi (d40ad48d8: decalarea a intrat pe același rând, după rang).
 o('R04', LU, '...(o.rang !== undefined ? { rang: o.rang } : {}), ', '', 'ordine', 'tăietura nu primește rangul operației')
@@ -64,7 +66,8 @@ o('X10', OR, 'if (x.piesa === r.piesa || gasite.has(x.cheie)', 'if (gasite.has(x
 o('X11', OR, '        if (inRegiune(x.p, [c])) gasite.add(x.cheie);', '        if (inRegiune(x.p, r.contururi)) gasite.add(x.cheie);', 'ordine',
   'cuprinderea par-impar: ce stă într-o gaură nu e cuprins')
 o('X12', OR, '        if (!x || x.p.x > k.maxX) break;', '        if (!x || x.p.x > k.minX) break;', 'ordine', 'fâșia cutiei tăiată la stânga')
-o('X13', OR, '        if (ramas < 0) return rez;\n', '', 'ordine', 'bugetul cuprinderii ignorat')
+# 28.9↑g-7 (27.12): mutată pe codul de azi (depășirea bugetului se spune, `laDepasire`).
+o('X13', OR, '        if (ramas < 0) { laDepasire?.(); return rez; }\n', '', 'ordine', 'bugetul cuprinderii ignorat')
 # Legătura ferestrei cu documentul, prin e2e.
 o('E01', EC, '        return r !== undefined ? { ...faraRang, rang: r } : faraRang;', '        return faraRang;', 'e2e', 'Exportă nu scrie rangurile')
 o('E02', EC, 'const loc = c.ordine ? new Map(c.ordine.map((k, i) => [k, i])) : null;',

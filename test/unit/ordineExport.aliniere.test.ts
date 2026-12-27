@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { documentNou } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
-import { ordineTaieturi } from '../../src/model/lume.ts';
+import { ordineTaieturi } from '../../src/model/ordineTaieturi.ts';
 import { aliniatePeGlobal, cheieDeBaza, legaturiPeOrdine, ordineDinRanguriPeFoi, ordineGlobala, type RandOrdine } from '../../src/ui/ordineExport.ts';
 import { cuOperatie, docDin, ID } from './ajutor-document.ts';
 

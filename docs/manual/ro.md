@@ -2556,7 +2556,8 @@ lui**. Fiecare schimbă piesa, iar traseul se calculează din nou, exact, cu toa
 (ordinea pe buclă și intrările se pun din nou). **Unește cu freza lui** trece traseele piesei, în [ordinea tăierii](#export),
 imediat după celelalte tăiate cu aceeași freză, fără o schimbare a sculei între ele; ordinea devine „A mea”. O operație se
 mută doar printre cele de felul ei (interioarele, pe linie, exterioarele), deci un exterior nu trece înaintea unei găuri din
-el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
+el; nici nu taie o piesă după gaura prin foaie în care stă, dacă ordinea de acum n-o tăia așa (atunci unirea se refuză, cu
+motivul). În ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
 mijlocul pânzei (o unire, cu **Anulează** alături). Copiile care se ating și cele care ies din foaie se spun
 ca până acum: semnul traseului, de jos, și avertismentul ieșirii din foaie.
 
@@ -2832,7 +2833,9 @@ de mână (ca „…”)**, fără să schimbe nimic în proiect.
 **Ordinea tăierii** stă în listă, deasupra operațiilor. Operațiile apar în ordinea în care se taie, cu locul lor în stânga (fișa
 spune „locul N din M”):
 - **Automată** (implicit): interioarele întâi, apoi liniile, la urmă exterioarele și despărțirile foii; în fiecare, grupate pe
-  freză. O latură sau o freză schimbată în fereastră reface ordinea la export;
+  freză. O piesă pusă în gaura prin foaie a altei piese (o placă mică în golul unei rame) se taie toată înaintea găurii, pe
+  oricâte niveluri: tăiată după, s-ar decupa dintr-o bucată deja eliberată. O latură sau o freză schimbată în fereastră reface
+  ordinea la export;
 - **A mea**: se taie de sus în jos. Muți o operație trăgând de mânerul ei (cele șase puncte) sau cu săgețile **↑** / **↓**. Lista
   pornește din ordinea automată, iar **Înapoi la ordinea automată** o readuce. Ordinea se scrie în proiect la **Exportă**:
   fereastra redeschisă o arată, iar traseul, timpul, animația și vederea 3D o urmează. O operație nouă (o formă desenată, un
@@ -2841,8 +2844,10 @@ spune „locul N din M”):
 V-carve-urile aceleiași piese, cu aceleași valori (freza, adâncimea, pasul, sensul, fundul plat), se sapă ca o singură
 regiune: în listă, operația de după prima arată **cu N**, adică se sapă odată cu locul N. Buzunarele nu se unesc: fiecare se taie la
 locul lui. Dacă în ordinea ta exteriorul unei piese vine înaintea altei operații a ei sau a unei forme din interiorul ei (un
-cerc desenat în dreptunghi), sau o despărțire a foii înaintea altei operații, piesa se poate desprinde înainte să fie gata:
-fereastra numește operațiile, iar **Exportă** cere bifa **Taie în ordinea mea**. Riscul numește fiecare operație pusă în pericol
+cerc desenat în dreptunghi), o gaură prin foaie înaintea unei piese care stă în ea, sau o despărțire a foii înaintea altei
+operații, piesa se poate desprinde înainte să fie gata: fereastra numește operațiile, iar **Exportă** cere bifa **Taie în
+ordinea mea**. Pe o foaie cu foarte multe forme, căutarea a ceea ce stă în ce se oprește la un prag, iar fereastra spune lângă
+ordine că riscurile pot lipsi. Riscul numește fiecare operație pusă în pericol
 („înaintea rândurilor 2 și 3”). Bifa e a riscurilor pe care le-ai văzut: orice mutare o șterge, la fel un risc nou (de pildă o
 latură trecută pe exterior după ce ai bifat) sau încă o operație pusă în pericol de același exterior (un cerc trecut de pe
 exterior pe interior); o schimbare care nu atinge riscurile (adâncimea) o lasă.
@@ -2933,9 +2938,10 @@ foaie, la locul lui, cu „fișa pe Foaia 1” (un clic pe el duce la fișă); c
 foii (un exterior înaintea unei operații din el) se socotește pe ea, cu formele ei: un dreptunghi comun mutat înaintea cercului
 desenat în el doar pe Foaia 2 e un risc al Foii 2. Ordinea unei piese e una singură, pe toate foile ei: dacă pui două piese
 comune într-o ordine pe o foaie și în cea opusă pe alta, foaia care nu se poate tăia așa spune „Nu se poate tăia în ordinea
-arătată”, iar **Exportă** cere bifa; riscul spune și ordinea în care se taie de fapt (rândurile foii, de exemplu „2, 1, 3”).
-Aplicația taie atunci în ordinea care strică cele mai puține foi, iar la egalitate în ordinea foii de mai sus (prima foaie);
-pune-le în aceeași ordine. **A mea** pornește din ordinea în care se pot tăia toate foile: unde ordinea automată pune piesele
+arătată”, iar **Exportă** cere bifa; riscul spune doar rândurile care nu se taie în ordinea arătată și ordinea lor reală (de
+exemplu „rândurile 1–2 se taie în ordinea 2, 1”). Aplicația taie atunci în ordinea care strică cele mai puține foi, căutată pe
+toate alegerile cât conflictele ating cel mult opt foi; peste, rupe conflictele pe rând, ceea ce poate strica o foaie în plus.
+La egalitate se strică foile de mai jos, deci cele de sus (prima foaie) își păstrează ordinea; pune-le în aceeași ordine. **A mea** pornește din ordinea în care se pot tăia toate foile: unde ordinea automată pune piesele
 comune altfel pe două foi, una dintre ele le arată mutate, cum se taie, fără niciun conflict cât timp nu muți nimic. Rândurile
 pornesc din ordinea de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
 a ei: dacă nu încap pe una, greșeala spune foaia. O greșeală pe altă foaie oprește doar **Toate foile**. Ordinea **A mea** a foii
