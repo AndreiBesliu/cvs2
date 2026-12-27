@@ -24776,3 +24776,22 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+## 2026-12-27 — Felia 3.Bu-13: cursa citirii, regula axului, raportul vechi, scrierea oprită, piesele după ușă (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bu-13: prima recenzie a lui 3.Bu-12 (ade4f2ed5) spune „nu se poate uni încă”, pentru o regresie a invariantei principale
+din ADR 0154. …” (cursa dintre judecata senderului și scriere, proba senderului prin extensie fără reîncercare, mărunțișurile), apoi a
+doua recenzie, cu Opus („pune totul (prima recenzie + aceasta) într-un singur commit raportat, cu rapidul și completul verzi”: cursa
+între două extensii, un controler fără `Ov:`, `in-miscare` după orice `ok`, actualizarea judecată din nou, câte o probă pe condiție,
+navigarea filei care a deschis aplicația); scrise de sesiunea principală.
+
+**Started:** 27.12, 01:35.
+
+**Completed:** 27.12, 03:05. `masina.incarca` judecă din nou după citire (`schimbat`, și între două extensii) și așteaptă cel mult
+1 s raportul următor când singura piedică e un raport vechi; regula axului, una singură (`$G` la conectare, axul nespus după
+deconectare, Deconectează cerut de om cu mașina oprită fără semn), cu motivul în fereastra Mașina și legată; actualizarea din meniu
+judecată înaintea scrierii; Renunță oprește tranzacția IndexedDB; instalarea dintr-un clic din bibliotecă, cu semnalul ferestrei;
+piesele imprimantei citite după ușă; `in-miscare` în API și în Easy 3Draw 18.91.0; o singură listă de caractere oprite; navigarea
+filei care a deschis aplicația, intrare neacoperită. ADR 0154 („A douăsprezecea recenzie”), manualul în ambele limbi, fișa,
+otrăvurile V127–V148 (și cele vechi mutate; poarta: 0 VOID). Proba generală, rulată pe `c3d9b77ae`, cade; pe vârful nou trece.
+Pornirea neschimbată (117,5 kB), totalul 1 255,9 / 1 400 kB.

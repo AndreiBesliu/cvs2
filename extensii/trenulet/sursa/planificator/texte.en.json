@@ -1329,6 +1329,7 @@
  "Mașina mea": "My machine",
  "Mașina nu e conectată: conecteaz-o în fereastra Mașina a lui cvs2.": "The machine is not connected: connect it in the cvs2 Machine window.",
  "Mașina nu poate face asta acum.": "The machine can’t do that now.",
+ "Mașina se mișcă: trimite fișierul după ce se oprește.": "The machine is moving: send the file once it has stopped.",
  "Mașina: {0}.{1}": "Machine: {0}.{1}",
  "mașinii noi": "new machine",
  "Mărește": "Zoom in",

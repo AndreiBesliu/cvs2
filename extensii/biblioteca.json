@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.91.0",
+          "data": "2026-12-27",
+          "ro": "Un fișier trimis la mașină cât ea se mișcă primește acum un mesaj limpede: îl trimiți din nou după ce se oprește.",
+          "en": "A file sent to the machine while it is moving now gets a clear message: send it again once the machine has stopped."
+        },
+        {
           "versiune": "18.90.0",
           "data": "2026-12-22",
           "ro": "Verificarea din „Modelul” rămâne repede și pe un turn înalt în care piesele cad una după alta: fiecare rundă a căderilor se judecă o singură dată.",
@@ -490,8 +496,8 @@
           }
         }
       ],
-      "versiune": "18.90.0",
-      "continut": "d3517fc027ec91020308da19e390c7f24599632c81a3a4d418146ea8ca4df484"
+      "versiune": "18.91.0",
+      "continut": "1ad0a32bd1d8c8461482962af14bbc7439ee4cd051e61c4dbe482007fdbd14ba"
     }
   ]
 }

@@ -43,7 +43,7 @@ export type GazdePazite = {
    * oricând, și fără permisiunea `imprimanta`; recenzia lui 3.Bu-8); altfel piesele trec prin ușa imprimantei, iar fără ele
    * extensia se arată. O extensie oprită între timp nu mai deschide nimic (felia 3.Bu-6).
    */
-  readonly raspunsPiese: (piese: unknown, permisiuni: readonly string[], numeExtensie: string, oprita: () => boolean) => Promise<'aruncat' | 'piese' | 'gol'>;
+  readonly raspunsPiese: (piese: unknown, permisiuni: readonly string[], numeExtensie: string, oprita: () => boolean, id?: string) => Promise<'aruncat' | 'piese' | 'gol'>;
 };
 
 /** Gazdele extensiei `deLa`, legate de poartă. */
@@ -62,9 +62,9 @@ export function gazdePrinPoarta(p: Poarta, deLa: ExtensieCerere, c: CarcasaExten
       asteptate.cere();
       return true;
     },
-    raspunsPiese: async (piese, permisiuni, numeExtensie, oprita) => {
+    raspunsPiese: async (piese, permisiuni, numeExtensie, oprita, id) => {
       if (!asteptate.primeste()) return 'aruncat';
-      const r = await servesteImprimanta(permisiuni, numeExtensie, 'trimite', [piese], trimitePiese, oprita)
+      const r = await servesteImprimanta(permisiuni, numeExtensie, 'trimite', [piese], trimitePiese, oprita, id)
         .catch((): RaspunsServiciu => ({ ok: false, eroare: 'imprimanta:indisponibila' }));
       if (r.ok) return 'piese';
       if (!oprita()) arataExtensia();

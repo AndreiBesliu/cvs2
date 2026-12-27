@@ -86,7 +86,7 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
   assert.deepEqual(cereri, [
     ['incarca', 'placa_1_T1.nc', [71, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
     ['incarca', 'b.GCODE', [71, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
-    ['incarca', 'cgnp.ngc', [0, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'c_gnp.ngc', [0, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
     ['incarca', 'd.tap', [77, 51, 10], 'Planificator Trenuleț', 'trenulet'],
   ]);
   assert.equal(s.asteptate, 4);
@@ -170,4 +170,16 @@ test('lucrarea trimisă de o extensie oprită între timp: dialogul primirii nu 
   });
   assert.deepEqual(await cere('trimite', [l], b), { ok: false, eroare: 'masina:renuntat' });
   assert.deepEqual(intrebari, [true]);
+});
+
+test('refuzurile noi ale senderului au textul lor în Easy 3Draw, în ambele limbi: „in-miscare” (felia 3.Bu-13)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync(new URL('../../extensii/trenulet/sursa/planificator/app.ts', import.meta.url), 'utf8');
+  const harta = /const REFUZ_MASINA[^{]*\{([\s\S]*?)\n\};/.exec(app)?.[1] ?? '';
+  const ro = /"in-miscare": "([^"]+)"/.exec(harta)?.[1];
+  assert.ok(ro, 'REFUZ_MASINA are „in-miscare”');
+  const en = JSON.parse(readFileSync(new URL('../../extensii/trenulet/sursa/planificator/texte.en.json', import.meta.url), 'utf8')) as Record<string, string>;
+  assert.ok(en[ro], 'textul are traducerea engleză');
+  const api = readFileSync(new URL('../../extensii/api.ts', import.meta.url), 'utf8');
+  assert.match(api, /`:in-miscare`/, 'contractul extensiilor numește refuzul');
 });

@@ -430,6 +430,58 @@ mașina se mișcă și renunțarea în orice pas (`extensii.stari.spec.ts`), dia
 ușă (`extensii.poarta.test.ts`), numele (`primireLucrare.test.ts`, `extensii.pachet.test.ts`, `extensii.descarcari.test.ts`).
 Probele care instalau o extensie după pornirea lucrării o instalează acum înaintea ei.
 
+**A douăsprezecea recenzie (27.12, felia 3.Bu-13).** Cele două recenzii ale lui 3.Bu-12 (`ade4f2ed5`), una de rezervă și una
+cu Opus, au găsit un lucru important adus de felie (o cursă între judecată și scriere) și câteva găuri ale regulii opririi
+confirmate. Reparate:
+
+- **Programul se putea schimba cât se citeau datele (TOCTOU).** `masina.incarca` judeca „sender gol” sau „programul ei” înaintea
+  citirii (`await citeste()`) și scria după, fără să se uite din nou: între timp omul putea încărca alt program, ori altă
+  extensie își putea pune programul, iar prima îl înlocuia pe tăcute. Acum judecata `ocupat` / `in-lucru` vine înaintea citirii
+  și se reia după ea: dacă programul din fereastră nu mai e cel de la începutul citirii (sau nu mai e al aceleiași extensii),
+  cererea primește `masina:schimbat`, nu întrebarea. **Alegerea: `schimbat`, nu confirmarea.** O cerere nouă a extensiei trece
+  pe drumul obișnuit, deci peste un program al omului (sau al altei extensii) ajunge la confirmare; o extensie nu poate ține
+  fereastra deschisă cerând mereu peste propriul program, fiindcă are cel mult o citire în curs (`citesc`, `ocupat`), iar o
+  cerere care întâlnește un program schimbat se închide fără dialog. Proba prinde și cazul a două extensii (A citește, B citește,
+  B își pune programul, A primește `schimbat`).
+- **`in-miscare` imediat după orice `ok`.** Fiecare `ok` face raportul vechi (`proaspat = false`), deci o cerere venită chiar
+  după o comandă era refuzată, deși mașina stătea. Când singurul obstacol e raportul vechi (`doarRaportVechi`), `incarca`
+  așteaptă raportul următor, cel mult `ASTEAPTA_RAPORT_MS` (1 s; raportul vine la 200 ms), apoi judecă din nou; fără raport,
+  refuză. Proba senderului prin extensie nu mai reîncearcă: poarta se deschide la ~400 ms după Oprește (primul Idle vine la
+  ~200 ms după reset, dar `ok`-ul lui `$G` îl face vechi; „pierdut” e faza fluxului, nu a legăturii).
+- **Regula axului, una singură.** Un controler fără `Ov:` lăsa axul nespus, deci un Deconectează al omului punea semnul opririi
+  neconfirmate, iar semnul nu se mai ridica la reconectare. Acum: la conectare, răspunsul lui `$G` (`[GC:… M3/M4/M5 …]`) spune
+  axul (`axDinGc`); la deconectare, axul redevine nespus (`ax = null`, ca să nu treacă o stare veche dincolo de legătură); un
+  `Idle` proaspăt cu axul știut oprit ridică semnul; un Deconectează al omului cu mașina oprită și raportul proaspăt nu-l pune,
+  nici cu axul nespus (omul a oprit-o cu mâna lui); o legătură pierdută cere axul știut oprit. Fereastra Mașina spune motivul și
+  cât e legată, cu semnul încă pus (starea și axul), iar „Mașina s-a oprit” rămâne doar fără legătură. Probele fiecărei
+  condiții, una câte una: procedura, comenzile în drum, coada, raportul proaspăt, `Idle` / `Alarm`, axul, legătura pierdută într-un
+  jog, într-o palpare și cu o comandă în drum.
+- **`actualizeazaDinMeniu` judeca „după lucrare” doar la început.** Acum se judecă din nou chiar înaintea scrierii, iar o
+  lucrare pornită cât se descarcă pachetul oprește actualizarea cu același text; redeschiderea extensiei după înlocuire se sare
+  cât mașina se mișcă.
+- **`imprimanta.trimite` citea piesele înaintea ușii.** Acum se judecă întâi doar antetul fiecărei piese (8 octeți: „CVD1” și
+  numărul triunghiurilor, față de mărime și de `TRIUNGHIURI_MAXIME`), iar piesele se citesc abia după ce ușa se deschide, câte o
+  citire pe extensie (`ocupat`); o piesă cu numere care nu sunt finite e refuzată la citire.
+- **Renunță în timpul scrierii în IndexedDB.** Alegerea: scrierea se oprește (tranzacția primește `abort()`), deci extensia nu se
+  instalează și nu se actualizează. Rămâne o fereastră de câteva milisecunde după `commit`, în care Renunță nu mai poate întoarce
+  scrierea (în „Ce nu s-a făcut”). Instalarea dintr-un clic din pagina bibliotecii are acum același semnal ca fereastra.
+- **Navigarea filei care a deschis aplicația** (`window.opener.location`) poate cere `beforeunload` peste Oprește. Nu se poate
+  opri din aplicație: e o intrare cunoscută a paginii, neacoperită (`INTRARI_NEACOPERITE`, în inventar, cu `[]`), iar proba
+  generală o socotește separat.
+- Mărunțișurile: `in-miscare` în `extensii/api.ts` și în Easy 3Draw (18.91.0, în ambele limbi); o singură listă de caractere
+  oprite (`CARACTERE_OPRITE`), comună lui `NUME_OPRIT` și lui `numeCurat` (semnele de direcție devin acum `_` în numele
+  fișierelor), cu umplutorii Hangul (U+115F, U+1160, U+3164, U+FFA0); `confirma-oprirea` are `data-sub-mana`; proba generală
+  judecă și colțurile lui Oprește, nu doar centrul; comentariul despre citire spune că o citire din bandă ține firul principal
+  (~3 s la 32 MB).
+
+Probele, scrise întâi: cursa (`masina.toctou.test.ts`: pe codul de dinainte, patru din cinci au căzut: senderul gol, peste
+programul ei, două extensii, drumul `Blob`), gărzile opririi (`masina.oprire.garzi.test.ts`), piesele imprimantei după ușă
+(`extensii.imprimanta.test.ts`), numele (`extensii.descarcari.test.ts`), renunțarea în timpul scrierii, instalarea dintr-un clic
+și actualizarea oprită de lucrare (`extensii.stari.spec.ts`). Proba generală a porții (`extensii.invariante.spec.ts`), rulată pe
+`c3d9b77ae` (dinaintea lui 3.Bu-12, cu inventarul paginii adăugat), cade: la 1280 px, „Instalează” din ancoră lasă aplicația
+inertă; la 390 px și la 360 px cu fontul lat, lista benzii acoperă Oprește (în colțuri). Pe vârful nou trece, în toate trei
+aranjamentele.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -467,8 +519,16 @@ Probele care instalau o extensie după pornirea lucrării o instalează acum în
   extensie; citirea într-un worker, ca la import, rămâne o felie a ei.
 - „Biblioteca extensiilor” cerută din paleta de comenzi trece prin aceeași ancoră (`#biblioteca`), deci cât mașina se mișcă
   așteaptă și ea în bandă, ca un link (felia 3.Bu-12).
-- O scriere a extensiei deja începută în IndexedDB nu se oprește la Renunță: se termină (câteva milisecunde), iar lista se
-  vede la deschiderea următoare a meniului.
+- O scriere a extensiei în IndexedDB se oprește la Renunță (felia 3.Bu-13), dar nu și după `commit`: în cele câteva
+  milisecunde dintre `commit` și răspunsul tranzacției, extensia rămâne scrisă, iar lista se vede la deschiderea următoare a
+  meniului.
+- Navigarea filei care a deschis aplicația (`window.opener.location`, felia 3.Bu-13) poate aduce întrebarea browserului
+  „Părăsiți pagina?” peste Oprește, cât rulează o lucrare: aplicația nu poate opri o navigare cerută de altă filă. E în
+  inventarul paginii ca intrare neacoperită (`INTRARI_NEACOPERITE`).
+- Codurile de refuz ale senderului fără text în Easy 3Draw (de pildă `fara-idle`, `gol`, `se-incarca`, `date`) arată codul
+  brut; textele lor vin cu o versiune a pachetului, pe linia atelierului.
+- Fereastra Mașina legată cu semnul opririi neconfirmate pus (felia 3.Bu-13) n-are încă o probă în browser: regula e probată
+  unitar, pe sesiune.
 
 ## Se redeschide dacă
 

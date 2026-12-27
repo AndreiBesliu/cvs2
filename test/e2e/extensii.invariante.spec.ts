@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { impacheteaza } from '../../scripts/impacheteaza-extensie.ts';
-import { INTRARI_EXTENSIE, INTRARI_PAGINA } from '../../src/extensii/poarta.ts';
+import { INTRARI_EXTENSIE, INTRARI_NEACOPERITE, INTRARI_PAGINA } from '../../src/extensii/poarta.ts';
 
 /**
  * Proba generală a porții extensiilor (ADR 0154, „Invariantele”, felia 3.Bu-12), condusă de inventarul intrărilor: fiecare
@@ -121,6 +121,8 @@ const PROVOCARI: { readonly [K in keyof typeof INTRARI_EXTENSIE | keyof typeof I
     await planificator.evaluate((l) => { (window as unknown as { trimite(x: unknown): void }).trimite(l); }, lucrare(`l${++nrLucrare}`));
     await planificator.waitForTimeout(500);
   },
+  // Știută, neacoperită (ADR 0154, „Limitele”): navigarea filei de către aplicația care a deschis-o nu trece prin poartă.
+  'opener:navigare': () => { throw new Error('opener:navigare e o limită știută: nu se provoacă'); },
 };
 /** Intrările provocate doar într-o fază anume (și de ce). */
 const DOAR: Partial<Record<keyof typeof PROVOCARI, readonly Faza[]>> = {
@@ -130,21 +132,33 @@ const DOAR: Partial<Record<keyof typeof PROVOCARI, readonly Faza[]>> = {
   'serviciu:masina.opreste': ['pierdut'],
 };
 const LA_CAPAT: readonly (keyof typeof PROVOCARI)[] = ['mesaj:esuat', 'mesaj:inchide', 'serviciu:masina.opreste', 'serviciu:masina.pauza'];
+const NEACOPERITE: readonly string[] = INTRARI_NEACOPERITE;
 const ORDINE: readonly (keyof typeof PROVOCARI)[] = [
-  ...(Object.keys(PROVOCARI) as (keyof typeof PROVOCARI)[]).filter((k) => !LA_CAPAT.includes(k)),
+  ...(Object.keys(PROVOCARI) as (keyof typeof PROVOCARI)[]).filter((k) => !LA_CAPAT.includes(k) && !NEACOPERITE.includes(k)),
   ...LA_CAPAT,
 ];
 
-/** Ce e sub centrul unui element (cine ar primi un clic acolo): el însuși, un element al benzii, sau altceva. */
+/**
+ * Ce e sub butonul protejat (cine ar primi un clic acolo), în centrul lui și în cele patru colțuri, puțin înăuntru (felia
+ * 3.Bu-13: o listă care acoperă doar o margine scăpa de centru): el însuși, un element al benzii, sau altceva. Un singur
+ * răspuns dacă toate cinci puncte dau același lucru, altfel lista lor.
+ */
 async function subCentru(p: Page, selector: string): Promise<string | null> {
   return p.locator(selector).evaluate((e) => {
     const r = e.getBoundingClientRect();
-    const sub = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-    if (sub === null) return null;
-    const b = sub.closest('[data-banda]');
-    if (b) return `banda:${b.getAttribute('data-banda') ?? ''}`;
-    if (sub.closest('[data-testid="extensii-banda-lista"]')) return 'lista benzii';
-    return sub.closest('[data-masina]')?.getAttribute('data-masina') ?? sub.tagName;
+    // Colțurile rotunjite nu primesc clicul (Chromium ține seama de `border-radius`): punctul stă înăuntrul arcului.
+    const raza = Number.parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+    const d = Math.min(Math.ceil(raza * 0.3) + 2, r.width / 2, r.height / 2);
+    const puncte = [[r.x + r.width / 2, r.y + r.height / 2], [r.left + d, r.top + d], [r.right - d, r.top + d], [r.left + d, r.bottom - d], [r.right - d, r.bottom - d]] as const;
+    const cine = puncte.map(([x, y]) => {
+      const sub = document.elementFromPoint(x, y);
+      if (sub === null) return 'nimic';
+      const b = sub.closest('[data-banda]');
+      if (b) return `banda:${b.getAttribute('data-banda') ?? ''}`;
+      if (sub.closest('[data-testid="extensii-banda-lista"]')) return 'lista benzii';
+      return sub.closest('[data-masina]')?.getAttribute('data-masina') ?? sub.tagName;
+    });
+    return cine.every((c) => c === cine[0]) ? cine[0] ?? null : cine.join(' | ');
   });
 }
 /** Cele trei invariante, după o intrare: fără modal, aceeași fereastră, butonul protejat sub mână (și cu lista desfăcută). */
@@ -153,12 +167,12 @@ async function verifica(p: Page, intrare: string, protejat: string, nume: string
   await expect(p.locator('[aria-modal="true"]'), `${intrare}: o fereastră modală`).toHaveCount(0);
   await expect(p.locator('.aplicatie'), `${intrare}: fereastra s-a schimbat`).toHaveAttribute('data-fereastra', 'masina');
   await expect(p.locator(protejat), `${intrare}: ${nume} a ieșit din ecran`).toBeInViewport({ ratio: 1 });
-  expect(await subCentru(p, protejat), `${intrare}: sub centrul lui ${nume}, cu banda strânsă`).toBe(nume);
+  expect(await subCentru(p, protejat), `${intrare}: sub ${nume} (centrul și colțurile), cu banda strânsă`).toBe(nume);
   const arata = p.getByTestId('extensii-banda').locator('[data-extensii="banda-arata"]');
   if (await arata.count() === 0) return;
   await arata.click();
   await expect(p.getByTestId('extensii-banda-lista')).toBeVisible();
-  expect(await subCentru(p, protejat), `${intrare}: sub centrul lui ${nume}, cu lista benzii desfăcută`).toBe(nume);
+  expect(await subCentru(p, protejat), `${intrare}: sub ${nume} (centrul și colțurile), cu lista benzii desfăcută`).toBe(nume);
   await p.keyboard.press('Escape');
   await expect(p.getByTestId('extensii-banda-lista')).toBeHidden();
 }
@@ -179,7 +193,10 @@ window.trimite = (l) => { fila.postMessage(l, tinta); };
 
 test('fiecare intrare a inventarului (extensie → interfață și pagina) are provocarea ei în proba generală', () => {
   expect(Object.keys(PROVOCARI).sort()).toEqual([...Object.keys(INTRARI_EXTENSIE), ...Object.keys(INTRARI_PAGINA)].sort());
-  expect([...ORDINE].sort()).toEqual(Object.keys(PROVOCARI).sort());
+  // Toate se provoacă, afară de limitele știute (ADR 0154), care n-au niciun fel de bandă: poarta nu le vede.
+  expect([...ORDINE, ...NEACOPERITE].sort()).toEqual(Object.keys(PROVOCARI).sort());
+  for (const k of INTRARI_NEACOPERITE) expect(INTRARI_PAGINA[k]).toEqual([]);
+  expect(Object.entries(INTRARI_PAGINA).filter(([, v]) => v.length === 0).map(([k]) => k).sort()).toEqual([...INTRARI_NEACOPERITE].sort());
 });
 
 const ASEZARI = [

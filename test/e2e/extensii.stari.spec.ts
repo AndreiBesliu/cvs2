@@ -582,3 +582,77 @@ test('„Deschide” după o versiune nouă instalată din Mașina, peste extens
   await expect(cadru(page).locator('[data-salut="deschideri"]')).toHaveText('Deschideri: 2');
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'extensie');
 });
+
+test('pagina bibliotecii, instalarea dintr-un clic: Escape cât se descarcă închide fereastra, iar nimic nu se scrie după (felia 3.Bu-13)', async ({ page }) => {
+  let elibereaza = (): void => {};
+  const tinut = new Promise<void>((r) => { elibereaza = r; });
+  const cum = await bibliotecaDeProba(page, { id: 'salut', nume: 'Salut', versiune: '1.0.1', permisiuni: ['stocare'], octeti: await salut('1.0.1', ['stocare']) });
+  cum(tinut);
+  await page.goto('/');
+  await (await deschideMeniul(page)).locator('[data-extensii="biblioteca"]').click();
+  await expect(biblioteca(page)).toBeVisible();
+  await page.getByTestId('biblioteca-lista').locator('[data-extensii="rand-biblioteca"][data-id="salut"]').click();
+  await pagina(page).locator('[data-extensii="pagina-instaleaza"]').click();
+  await expect(pagina(page).locator('[data-extensii="pagina-instaleaza"]')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(biblioteca(page)).toHaveCount(0);
+  elibereaza();
+  await page.waitForTimeout(800);
+  // Lista din meniu e a filei: după reîncărcare se citește din bază.
+  await page.reload();
+  const m = await deschideMeniul(page);
+  await expect(m.locator('[data-extensii="deschide"]')).toHaveCount(0);
+});
+
+test('Renunță cât se scrie extensia: scrierea se oprește înaintea încheierii, iar nimic nu rămâne instalat (felia 3.Bu-13)', async ({ page }) => {
+  // Scrierea ținută: cât `__tineScrierea` e pus, tranzacția rămâne deschisă (cereri mărunte una după alta), deci Renunță vine
+  // cât se scrie.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __tineScrierea?: boolean; __scrie?: boolean };
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...a: Parameters<IDBObjectStore['put']>) {
+      const r = put.apply(this, a);
+      if (this.name === 'extensii' && w.__tineScrierea === true) {
+        w.__scrie = true;
+        const store = this;
+        const tine = (): void => { if (w.__tineScrierea === true) store.count().onsuccess = tine; };
+        tine();
+      }
+      return r;
+    };
+  });
+  await page.goto('/');
+  await page.evaluate(() => { (window as unknown as { __tineScrierea: boolean }).__tineScrierea = true; });
+  await alegeFisier(page, 'salut-1.0.0.zip', Buffer.from(SALUT));
+  await confirmare(page).locator('[data-extensii="instaleaza"]').click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __scrie?: boolean }).__scrie === true)).toBe(true);
+  await confirmare(page).locator('[data-extensii="renunta"]').click();
+  await expect(confirmare(page)).toHaveCount(0);
+  await page.evaluate(() => { (window as unknown as { __tineScrierea: boolean }).__tineScrierea = false; });
+  await page.waitForTimeout(500);
+  await page.reload();
+  const m = await deschideMeniul(page);
+  await expect(m.locator('[data-extensii="deschide"]')).toHaveCount(0);
+});
+
+test('„Actualizează” din meniu, pornit cu mașina oprită: o lucrare pornită cât se descarcă oprește scrierea (felia 3.Bu-13)', async ({ page }) => {
+  test.setTimeout(90_000);
+  let elibereaza = (): void => {};
+  const tinut = new Promise<void>((r) => { elibereaza = r; });
+  const cum = await bibliotecaDeProba(page, { id: 'salut', nume: 'Salut', versiune: '1.0.1', permisiuni: ['stocare'], octeti: await salut('1.0.1', ['stocare']) });
+  await page.goto('/');
+  await instaleaza(page, 'salut-1.0.0.zip', Buffer.from(SALUT));
+  cum(tinut);
+  const m = await deschideMeniul(page);
+  await m.locator('[data-extensii="biblioteca-actualizeaza"]').click();
+  await page.keyboard.press('Escape');
+  await lucrareLunga(page);
+  elibereaza();
+  const m2 = await deschideMeniul(page);
+  await expect(m2).toContainText('Cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-masina="opreste"]').click();
+  expect(await instalate(page)).toEqual(['Salut1.0.0 → 1.0.1']);
+  await page.reload();
+  await expect.poll(() => instalate(page), { timeout: 10_000 }).toEqual(['Salut1.0.0 → 1.0.1']);
+});

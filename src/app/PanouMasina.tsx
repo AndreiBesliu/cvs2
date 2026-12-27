@@ -480,7 +480,15 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
             // mașina oprită, ori până confirmă omul, care vede mașina.
             <div className="masina-nota masina-avertisment" data-testid="masina-oprire-neconfirmata">
               <p>{t('masina.oprire-neconfirmata')}</p>
-              <button type="button" data-masina="confirma-oprirea" onClick={() => { s.confirmaOprirea(); }}>{t('masina.confirma-oprirea')}</button>
+              <button type="button" data-masina="confirma-oprirea" data-sub-mana="" onClick={() => { s.confirmaOprirea(); }}>{t('masina.confirma-oprirea')}</button>
+            </div>
+          )}
+          {conectat && st.oprireNeconfirmata === true && (
+            // Legată din nou, dar fără o oprire confirmată încă (felia 3.Bu-13): mașina în Hold, la ușă, cu axul nespus (fără `A:` și
+            // fără `[GC:…]`) ori pornit. Spune de ce și ce poate face omul; butonul rămâne al mașinii deconectate (legată, oprirea o
+            // spune mașina).
+            <div className="masina-nota masina-avertisment" data-testid="masina-oprire-neconfirmata-legata">
+              <p>{t('masina.oprire-neconfirmata.legata', { stare: st.flux.raport?.stare ?? '—', ax: t(st.flux.ax === true ? 'masina.ax.pornit' : st.flux.ax === false ? 'masina.ax.oprit' : 'masina.ax.nespus') })}</p>
             </div>
           )}
           <div className="masina-butoane">

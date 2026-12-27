@@ -3205,7 +3205,11 @@ column, most urgent first.
   controller, to try the panel without a CNC, with **Speed** 1×, 10× or 100×. **Disconnect** closes the port. A connection
   lost while the machine could still be moving (a job, a command on its way, the spindle on) keeps the extension requests in
   the band until you reconnect with the machine stopped, or until you press **The machine has stopped**, once you see it
-  stopped.
+  stopped. Reconnected, the machine says by itself that it has stopped through an Idle report with the spindle off (the report
+  gives the spindle or, for controllers that don't send it, the state read on connecting); until then, the panel says why it
+  waits (the report and the spindle) and what you can do: release it from Hold or from the door, and if the machine doesn't
+  report its spindle, **Stop** (the reset) turns it off and makes it report. **Disconnect** pressed by you, with the machine
+  stopped, keeps nothing in the band.
 - **Connect (WiFi)** links the panel to a controller on the local network, through a WebSocket (Chrome and Edge, from version
   147: the first time, the browser asks to allow devices on your local network, and a refusal is changed in the site
   settings). The window shows the connections saved in the browser, each with its network: **through the workshop network**
@@ -3907,10 +3911,14 @@ it, and the app’s interface stays the same.
   is open wait in the band too, so they aren't lost. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
   gets “busy”), and **No** and Escape always close it, also while the files are being checked. A program an extension sends
   over another one is read only when you click **See the request**; while the machine is moving, one put into an empty sender
-  isn't read at all (the extension gets “in-miscare”). While the machine is moving, no extension is installed or updated: from
-  the menu, the library, a file or a link you get the refusal, “after the job”, with **Close** and Escape. An install window
-  closes with **Cancel** and Escape at any step, also while the package downloads or while the open extension saves its work:
-  nothing is installed afterwards. With
+  isn't read at all (the extension gets “in-miscare”; right after a command, the request waits up to a second for the
+  machine's next status). A program you load with **File…** while the extension is reading its program stays yours: the
+  extension's request is refused (“schimbat”), and if it sends it again, it asks you first. Likewise, the meshes sent to the
+  printer are read only when the request opens. While the machine is moving, no extension is installed or updated: from
+  the menu, the library, a file or a link you get the refusal, “after the job”, with **Close** and Escape; an update started
+  with the machine stopped stops if you start a job meanwhile, and the open extension moves to the new version only the next
+  time you open it. An install window (and the library page) closes with **Cancel** and Escape at any step, also while the
+  package downloads, while the open extension saves its work or while it is being written: nothing is installed afterwards. With
   the machine stopped, a request goes straight through, as before, and one of the same kind in the band goes away. An
   extension that closes itself while the machine is moving, with its window in front, leaves you in the Machine window.
 - An extension that asked for it receives shapes from the drawing and proposes shapes for the drawing. Choose shapes on

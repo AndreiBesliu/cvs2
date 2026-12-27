@@ -32,10 +32,11 @@ o('D01', DES, "  if (!permisiuni.includes('descarcari')) return refuz('permisiun
 o('D02', DES, "  if (metoda !== 'salveaza') return refuz('necunoscut');\n", '', 'descarcari', 'o metodă necunoscută salvează')
 o('D03', DES, r"(x.split(/[\\/]/).pop() ?? '')", '(x)', 'descarcari', 'calea rămâne în nume')
 o('D04', DES, r"x.split(/[\\/]/)", r"x.split(/[/]/)", 'descarcari', 'calea cu \\ rămâne în nume')
-o('D05', DES, "    .replace(/[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]/g, '')\n", '', 'descarcari', 'caracterele de direcție rămân')
-o('D06', 'src/extensii/descarcari.ts', '[\\u0000-\\u001f\\u007f<>:"|?*\\u00ab', '[\\u0000-\\u001f\\u007f\\u00ab', 'descarcari',
+# D05, D06 și D07, mutate în 3.Bu-13: numele fișierelor folosesc lista comună cu numele extensiilor (`CARACTERE_OPRITE`).
+o('D05', 'src/extensii/numeOprit.ts', '\\\\u2028-\\\\u202e', '\\\\u2028-\\\\u2029', 'descarcari', 'caracterele de direcție rămân')
+o('D06', 'src/extensii/descarcari.ts', '[${CARACTERE_OPRITE}<>:|?*]', '[${CARACTERE_OPRITE}]', 'descarcari',
   'caracterele oprite de sistemele de fișiere rămân')
-o('D07', 'src/extensii/descarcari.ts', '[\\u0000-\\u001f\\u007f<>:"|?*\\u00ab', '[<>:"|?*\\u00ab', 'descarcari',
+o('D07', 'src/extensii/numeOprit.ts', "= '\\\\u0000-\\\\u001f\\\\u007f", "= '\\\\u007f", 'descarcari',
   'caracterele de control rămân')
 o('D08', DES, r"/^[\s.]+|[\s.]+$/g", r"/^$/g", 'descarcari', 'punctele și spațiile de la capete rămân')
 o('D09', DES, 'n.length > LIMITE_DESCARCARE.nume', 'n.length > LIMITE_DESCARCARE.nume + 1', 'descarcari', 'numele cu un caracter peste plafon trece')

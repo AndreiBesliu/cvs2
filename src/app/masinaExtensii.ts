@@ -70,6 +70,18 @@ export function masinaSeMisca(st: StareSesiune): boolean {
   return r === 'Run' || r === 'Jog' || r === 'Home' || r === 'Hold' || r === 'Door';
 }
 
+/**
+ * Singura piedică a porții e un raport vechi (felia 3.Bu-13): după orice `ok` (și după `$G`-ul sesiunii de după banner),
+ * raportul de dinainte nu mai e proaspăt până la următorul, deci ~200–400 ms. Proaspăt, același raport n-ar mai ține poarta
+ * închisă: mașina stă.
+ */
+export function doarRaportVechi(st: StareSesiune): boolean {
+  return masinaSeMisca(st) && !st.flux.proaspat && !masinaSeMisca({ ...st, flux: { ...st.flux, proaspat: true } });
+}
+
+/** Cât așteaptă `incarca` raportul următor, când singura piedică e unul vechi: rapoartele vin la 200 ms. */
+export const ASTEAPTA_RAPORT_MS = 1000;
+
 /** Confirmarea arătată pe loc: fără poartă (probele, fereastra Mașina). */
 const ACUM: PoartaUi = (fa) => { fa(); };
 
@@ -257,6 +269,20 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
   const ocupat = (): RezultatMasina | null => (cerere
     ? { ok: false, cod: 'ocupat' }
     : lucrareInceputa(s.stare().flux.faza) ? { ok: false, cod: 'in-lucru' } : null);
+  /** Până la un raport proaspăt, cel mult `ms`, cât singura piedică a porții e un raport vechi (felia 3.Bu-13). */
+  const asteaptaRaport = (ms: number): Promise<void> => new Promise((gata) => {
+    if (!doarRaportVechi(s.stare())) { gata(); return; }
+    let gataDeja = false;
+    const termina = (): void => {
+      if (gataDeja) return;
+      gataDeja = true;
+      clearTimeout(t);
+      opreste();
+      gata();
+    };
+    const t = setTimeout(termina, ms);
+    const opreste = s.aboneaza(() => { if (!doarRaportVechi(s.stare())) termina(); });
+  });
   return {
     stare: () => stareMasina(s.stare(), f.nume()),
     aboneaza: (g) => s.aboneaza(g),
@@ -269,6 +295,15 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
       if (citesc.has(id)) return { ok: false, cod: 'ocupat' };
       const anulare = anulari.get(id) ?? 0;
       const anulata = (): boolean => (anulari.get(id) ?? 0) !== anulare;
+      // Un raport vechi (după un `ok`) nu e o mașină în mișcare: cererea așteaptă raportul următor, cel mult o secundă, apoi
+      // judecă (felia 3.Bu-13). Locul extensiei e ținut cât așteaptă, ca a doua cerere să primească „ocupat”.
+      if (doarRaportVechi(s.stare())) {
+        citesc.add(id);
+        try { await asteaptaRaport(ASTEAPTA_RAPORT_MS); } finally { citesc.delete(id); }
+        if (anulata()) return { ok: false, cod: 'renuntat' };
+        const dupa = ocupat();
+        if (dupa) return dupa;
+      }
       /** Citirea și judecata programului, abia când e nevoie de el; `null`: cererea s-a anulat între timp. */
       const citeste = async (): Promise<ProgramIncarcatSauRefuz | null> => {
         citesc.add(id);
@@ -296,15 +331,22 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
       const curent = s.stare().flux.program;
       const al = deLaAcum();
       if (curent === null || al?.id === id) {
-        // Judecata porții înaintea citirii (felia 3.Bu-12): cât mașina se mișcă, programul nu se citește pe firul principal.
+        // Judecata porții înaintea citirii (felia 3.Bu-12): cât mașina se mișcă, programul nu se citește. Citirea pornește doar cu
+        // mașina oprită; și atunci ține firul principal (SHA-256 și verificarea, ~3 s la 32 MB), dar nu mai e o mișcare de oprit.
         if (masinaSeMisca(s.stare())) return { ok: false, cod: 'in-miscare' };
         const rez = await citeste();
         if (rez === null) return { ok: false, cod: 'renuntat' };
         if (!rez.ok) return refuzProgram(rez);
+        // Hotărârea „sender gol / programul e al ei” s-a luat înaintea citirii (felia 3.Bu-13): omul (cu „Fișier…”) sau altă
+        // extensie putea încărca între timp. Programul altcuiva nu se înlocuiește fără confirmare: cererea primește „schimbat”,
+        // iar extensia, dacă cere din nou, trece pe calea confirmării.
+        if (s.stare().flux.program !== curent || deLaAcum()?.id !== al?.id) return { ok: false, cod: 'schimbat' };
         return ocupat() ?? pune(rez.program);
       }
       // Confirmarea ajunge la om prin `poarta`: cât mașina se mișcă, așteaptă în banda extensiilor (felia 3.Bu-9); programul se
-      // citește abia când ușa se deschide (clicul omului, ori pe loc cu mașina oprită; felia 3.Bu-12), apoi judecă din nou.
+      // citește abia când ușa se deschide (pe loc cu mașina oprită, ori la clicul omului în bandă; felia 3.Bu-12), apoi judecă din
+      // nou. Deschisă din bandă, citirea vine cu mașina în mișcare și ține firul principal cât se verifică programul (~3 s la
+      // 32 MB): omul a cerut-o; un worker ar scoate-o de pe fir (ADR 0154, „Ce nu s-a făcut”).
       return new Promise((rezolva) => {
         poarta(() => {
           if (anulata()) { rezolva({ ok: false, cod: 'renuntat' }); return; }

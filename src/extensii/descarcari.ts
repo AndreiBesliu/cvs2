@@ -4,6 +4,7 @@
  * sau de direcție) și trebuie să aibă un tip din lista albă: date și desene, nu programe sau pagini. Datele (text, octeți sau
  * `Blob`), cel mult 64 MB, ajung la `salveaza` (în browser, o descărcare din pagina lui cvs2, `cadru.ts`).
  */
+import { CARACTERE_OPRITE } from './numeOprit.ts';
 import type { RaspunsServiciu } from './stocare.ts';
 
 export const LIMITE_DESCARCARE = { nume: 120, octeti: 64 * 1024 * 1024 } as const;
@@ -20,16 +21,18 @@ export function numeDescarcare(x: unknown): string | null {
 }
 
 /**
- * Numele curățat (ultima parte a căii, fără caracterele de control, de direcție și cele oprite de Windows, fără punctele și
- * spațiile de la capete; ghilimelele, ca un nume să nu poată închide ghilimelele textului care îl citează, felia 3.Bu-12), cel
+ * Numele curățat (ultima parte a căii; caracterele oprite în numele extensiilor, `CARACTERE_OPRITE`: de control, de direcție,
+ * invizibile, ghilimelele, felia 3.Bu-13; și cele oprite de Windows, puse `_`; fără punctele și spațiile de la capete), cel
  * mult `LIMITE_DESCARCARE.nume`; fără lista tipurilor (o are cine îl cere: descărcările,
  * formele propuse, ADR 0342).
  */
+/** Caracterele puse `_` într-un nume de fișier: lista comună cu numele extensiilor, plus cele oprite de Windows. */
+const OPRITE_IN_FISIER = new RegExp(`[${CARACTERE_OPRITE}<>:|?*]`, 'gu');
+
 export function numeCurat(x: unknown): string | null {
   if (typeof x !== 'string') return null;
   const n = (x.split(/[\\/]/).pop() ?? '')
-    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
-    .replace(/[\u0000-\u001f\u007f<>:"|?*\u00ab\u00bb\u2039\u203a\u201c-\u201f\u2033\u2036]/g, '_')
+    .replace(OPRITE_IN_FISIER, '_')
     .replace(/^[\s.]+|[\s.]+$/g, '');
   return n.length === 0 || n.length > LIMITE_DESCARCARE.nume ? null : n;
 }

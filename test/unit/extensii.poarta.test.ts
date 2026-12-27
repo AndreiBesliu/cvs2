@@ -312,7 +312,8 @@ function banc(st0: StareSesiune) {
   const p: Poarta = creeazaPoarta(() => m.seMisca());
   const carcasa: CarcasaExtensii = {
     propune: (f, _de, usa) => { usa(() => { ui.push(`import:${f.name}`); }); return null; },
-    imprimanta: (piese, _de, usa) => { usa(() => { ui.push(`imprimanta:${piese.length}`); }); return null; },
+    // Plasele se citesc după ușă (felia 3.Bu-13): ce se vede e după citire.
+    imprimanta: (piese, _de, usa) => { usa(() => { void piese().then((c) => { ui.push(`imprimanta:${c?.length ?? 0}`); }); }); return null; },
     arataExtensia: () => { ui.push('extensie'); },
     descarca: (nume) => { ui.push(`descarcare:${nume}`); },
   };
@@ -398,6 +399,8 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
     assert.deepEqual(await servesteImprimanta(EXT.permisiuni, EXT.nume, 'trimite', [[PIESA]], b.g.trimitePiese), { ok: true, rezultat: 'deschis' });
     assert.deepEqual([b.ui, banda(b.p)], [[], ['imprimanta']]);
     b.p.deschide('imprimanta');
+    // Plasele se citesc abia după ușă (felia 3.Bu-13).
+    await panaCand(() => b.ui.length > 0, 'citite');
     assert.deepEqual(b.ui, ['imprimanta:1']);
   },
   'serviciu:descarcari.salveaza': async () => {
@@ -448,6 +451,7 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
     assert.deepEqual([b.ui, banda(b.p)], [[], ['imprimanta', 'extensie']]);
     b.p.deschide('extensie');
     b.p.deschide('imprimanta');
+    await panaCand(() => b.ui.length > 1, 'citite');
     assert.deepEqual(b.ui, ['extensie', 'imprimanta:1']);
     // Fără permisiunea `imprimanta`, cererea arată extensia, tot prin poartă.
     assert.equal(b.g.cerePiese(false), false);

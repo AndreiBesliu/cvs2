@@ -28,7 +28,7 @@ import { instaleazaDinBiblioteca, noutatiDupa, stareRand, type StareRand } from 
 import { CapturaMarita } from './CapturaMarita.tsx';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { categoriiPrezente, cauta, cuvinteCautate } from './cautare.ts';
-import { FaraStocare, octetiDate, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
+import { FaraStocare, octetiDate, Renuntata, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { textMarime } from './marimeText.ts';
 import { adresaCatalog, IntrebareScoatere, motivText, Noutati, Poate, textSursa } from './parti.tsx';
 import { Semn, useSemnInstalat } from './Semn.tsx';
@@ -88,6 +88,10 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
   readonly inainte: Inainte | undefined;
 }): ReactNode {
   const [fila, setFila] = useState<Fila>(cerere.fila ?? 'toate');
+  // Fereastra închisă (×, Escape, oricând) oprește instalarea dintr-un clic în curs: întrebarea gazdei nu mai urmează, iar
+  // scrierea nu mai pleacă sau, pornită, se oprește înaintea încheierii (felia 3.Bu-13, ca la ferestrele instalării).
+  const [anulare] = useState(() => new AbortController());
+  useEffect(() => () => { anulare.abort(); }, [anulare]);
   // Fără catalog (fără internet ori stricat), cu extensii instalate: fereastra trece singură pe „Instalate” (ADR 0232 §B.8),
   // cât omul n-a ales el o filă; când catalogul vine (după „Reîncearcă”), se întoarce la bibliotecă.
   const aAles = useRef(cerere.fila !== undefined || cerere.id !== null);
@@ -226,7 +230,8 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
   /** Instalarea sau actualizarea dintr-un clic, în pagină: descărcarea verificată, scrierea, apoi lista celor instalate. */
   const instaleaza = async (rand: RandBiblioteca, cum: 'instalata' | 'actualizata'): Promise<void> => {
     setProgres((p) => ({ ...p, [rand.id]: { fel: 'lucreaza' } }));
-    const da = inainte ? await inainte(rand.id) : 'da';
+    const da = inainte ? await inainte(rand.id, anulare.signal) : 'da';
+    if (anulare.signal.aborted) return;
     // Cât mașina se mișcă (felia 3.Bu-12): nicio instalare și nicio actualizare, cu motivul lângă rând.
     if (da === 'dupa-lucrare') { setProgres((p) => ({ ...p, [rand.id]: { fel: 'eroare', text: t('extensii.dupa-lucrare.text'), motiv: 'dupa-lucrare' } })); return; }
     if (da === 'nu') {
@@ -235,12 +240,14 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
     }
     let r: Awaited<ReturnType<typeof instaleazaDinBiblioteca>>;
     try {
-      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: scrieExtensia });
+      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: (x) => scrieExtensia(x, anulare.signal) });
     } catch (e) {
+      if (e instanceof Renuntata || anulare.signal.aborted) return;
       const text = e instanceof FaraStocare ? t('extensii.instalare.fara-stocare') : String(e);
       setProgres((p) => ({ ...p, [rand.id]: { fel: 'eroare', text } }));
       return;
     }
+    if (anulare.signal.aborted) return;
     if (!r.ok) {
       if (r.defect) onDefect(new Error(`biblioteca: ${rand.id} ${rand.versiune}: ${r.motiv}${r.detaliu ? ` (${r.detaliu})` : ''}`));
       const text = motivText(r.motiv, r.detaliu);

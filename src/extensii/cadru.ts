@@ -163,7 +163,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
           : serviciu === 'forme'
           ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.propune))
           : serviciu === 'imprimanta'
-          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita)
+          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita, ext.manifest.id)
             .catch(() => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
           : Promise.resolve(serviciu === 'descarcari'
             ? servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, g.descarca)
@@ -192,7 +192,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
         // ce vrea, oricând, și fără permisiunea `imprimanta`) se aruncă (recenzia lui 3.Bu-8). Piesele trec prin aceeași ușă ca
         // `imprimanta.trimite`; fără ele, extensia se arată, tot prin poartă. O extensie oprită între timp nu mai deschide nimic:
         // nici fereastra Imprimanta, nici pe ea însăși (felia 3.Bu-6).
-        void g.raspunsPiese(m.piese, ext.manifest.permisiuni, ext.manifest.nume, () => oprita);
+        void g.raspunsPiese(m.piese, ext.manifest.permisiuni, ext.manifest.nume, () => oprita, ext.manifest.id);
         return;
       case 'inchidere-gata': {
         const gata = typeof m.id === 'number' ? laInchidereGata.get(m.id) : undefined;

@@ -19,9 +19,10 @@ function cvd(numere: readonly number[]): Uint8Array<ArrayBuffer> {
 }
 const PLASA = cutie(0, 0, 0, 20, 10, 5).map((x) => x + 1e-9);
 
-function cu(raspuns: ReturnType<TrimiteImprimanta> = null): { trimite: TrimiteImprimanta; primite: { piese: readonly PiesaTrimisa[]; de: string }[] } {
-  const primite: { piese: readonly PiesaTrimisa[]; de: string }[] = [];
-  return { primite, trimite: (piese, de) => { primite.push({ piese, de }); return raspuns; } };
+/** Aplicația de probă: ușa se deschide pe loc, deci plasele se citesc imediat (`piese` e citirea lor). */
+function cu(raspuns: ReturnType<TrimiteImprimanta> = null): { trimite: TrimiteImprimanta; primite: { piese: Promise<readonly PiesaTrimisa[] | null>; de: string }[] } {
+  const primite: { piese: Promise<readonly PiesaTrimisa[] | null>; de: string }[] = [];
+  return { primite, trimite: (citeste, de) => { if (raspuns === null) primite.push({ piese: citeste(), de }); return raspuns; } };
 }
 
 test('trimite: piesele ajung la aplicație cu numele curățat, bucățile și plasa dublă, la bit; răspunsul e „deschis”', async () => {
@@ -33,7 +34,9 @@ test('trimite: piesele ajung la aplicație cu numele curățat, bucățile și p
   assert.deepEqual(r, { ok: true, rezultat: 'deschis' });
   assert.equal(a.primite.length, 1);
   assert.equal(a.primite[0]!.de, 'Easy 3Draw');
-  const [p, q] = a.primite[0]!.piese;
+  const citite = await a.primite[0]!.piese;
+  assert.ok(citite);
+  const [p, q] = citite;
   assert.ok(p && q);
   assert.equal(p.nume, 'Rotiță');
   assert.equal(p.bucati, 3);
@@ -79,31 +82,88 @@ test('trimite: peste plafonul octeților, „prea-mare”; refuzul aplicației a
 
 test('trimite de la o extensie oprită între timp: aplicația nu mai primește piesele (fereastra Imprimanta nu se deschide), iar răspunsul e „renunțat” (felia 3.Bu-6)', async () => {
   const bun = { nume: 'Rotiță', bucati: 1, date: cvd(PLASA) };
-  // Oprită înaintea cererii: nicio plasă citită, nimic dat aplicației.
+  // Oprită înaintea cererii: nicio plasă citită (nici antetul), nimic dat aplicației.
   const a = cu();
   let citite = 0;
   class BlobNumarat extends Blob {
     override async arrayBuffer(): Promise<ArrayBuffer> { citite += 1; return super.arrayBuffer(); }
+    override slice(...a: Parameters<Blob['slice']>): Blob { citite += 1; return super.slice(...a); }
   }
   assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: new BlobNumarat([cvd(PLASA)]) }]], a.trimite, () => true),
     { ok: false, eroare: 'imprimanta:renuntat' });
   assert.deepEqual([citite, a.primite.length], [0, 0]);
-  // Oprită cât se citesc plasele (fiecare citire așteaptă): după citire, aplicația nu le mai primește.
+  // Oprită cât se citesc antetele, înaintea ușii (felia 3.Bu-13): „renunțat”, iar aplicația nu primește nimic.
+  const a2 = cu();
+  let opritaLaAntet = false;
+  class BlobAntet extends Blob {
+    override slice(...a: Parameters<Blob['slice']>): Blob { opritaLaAntet = true; return super.slice(...a); }
+  }
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: new BlobAntet([cvd(PLASA)]) }]], a2.trimite,
+    () => opritaLaAntet), { ok: false, eroare: 'imprimanta:renuntat' });
+  assert.equal(a2.primite.length, 0);
+  // Oprită cât se citesc plasele, după ușă (felia 3.Bu-13): citirea se încheie fără piese, deci fereastra Imprimanta nu se deschide.
   const b = cu();
   let oprita = false;
   class BlobOprit extends Blob {
     override async arrayBuffer(): Promise<ArrayBuffer> { oprita = true; return super.arrayBuffer(); }
   }
   assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[bun, { ...bun, date: new BlobOprit([cvd(PLASA)]) }]], b.trimite, () => oprita),
-    { ok: false, eroare: 'imprimanta:renuntat' });
-  assert.equal(b.primite.length, 0);
+    { ok: true, rezultat: 'deschis' });
+  assert.equal(await b.primite[0]?.piese, null);
   // Pornită tot timpul: piesele ajung, ca înainte.
   const c = cu();
   assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[bun]], c.trimite, () => false), { ok: true, rezultat: 'deschis' });
-  assert.equal(c.primite.length, 1);
+  assert.equal((await c.primite[0]?.piese)?.length, 1);
+});
+
+test('poarta întâi (felia 3.Bu-13): înaintea ușii se citesc doar antetele; plasele întregi, abia după ea; câte o citire pe extensie', async () => {
+  const bun = { nume: 'Rotiță', bucati: 1, date: cvd(PLASA) };
+  let intregi = 0;
+  class BlobNumarat extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { intregi += 1; return super.arrayBuffer(); }
+  }
+  // Ușa ținută (mașina în mișcare: cererea în bandă): nicio plasă citită întreagă.
+  let usa: (() => void) | null = null;
+  const citite: { p: Promise<readonly PiesaTrimisa[] | null> | null } = { p: null };
+  const tinuta: TrimiteImprimanta = (citeste) => { usa = () => { citite.p = citeste(); }; return null; };
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: new BlobNumarat([cvd(PLASA)]) }]], tinuta, () => false, 'salut'),
+    { ok: true, rezultat: 'deschis' });
+  assert.equal(intregi, 0, 'înaintea ușii, doar antetul (slice)');
+  assert.ok(usa);
+  (usa as () => void)();
+  assert.equal((await citite.p)?.length, 1);
+  assert.equal(intregi, 1);
+  // Antetul greșit se spune extensiei înaintea ușii: un număr de triunghiuri care nu se potrivește cu mărimea.
+  const stricat = cvd(PLASA);
+  new DataView(stricat.buffer).setUint32(4, 99, true);
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: stricat }]], cu().trimite), { ok: false, eroare: 'imprimanta:date' });
+  // Cât se citește o cerere a extensiei, a doua primește „ocupat”.
+  let elibereaza!: () => void;
+  const tinut = new Promise<void>((r) => { elibereaza = r; });
+  class BlobTinut extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { await tinut; return super.arrayBuffer(); }
+  }
+  const a = cu();
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: new BlobTinut([cvd(PLASA)]) }]], a.trimite, () => false, 'salut'),
+    { ok: true, rezultat: 'deschis' });
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[bun]], cu().trimite, () => false, 'salut'), { ok: false, eroare: 'imprimanta:ocupat' });
+  // Altă extensie nu e oprită de citirea primei.
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Alta', 'trimite', [[bun]], cu().trimite, () => false, 'alta'), { ok: true, rezultat: 'deschis' });
+  elibereaza();
+  assert.equal((await a.primite[0]?.piese)?.length, 1);
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[bun]], cu().trimite, () => false, 'salut'), { ok: true, rezultat: 'deschis' });
 });
 
 test('permisiunea `imprimanta` e în catalog, după `forme` (trimite piese, nu vede imprimanta)', () => {
   assert.ok(CATALOG_PERMISIUNI.includes('imprimanta'));
   assert.deepEqual(dupaSensibilitate(['stocare', 'imprimanta', 'forme', 'masina']), ['masina', 'forme', 'imprimanta', 'stocare']);
+});
+
+test('o plasă cu un număr nefinit (văzut abia la citirea întreagă, după ușă): citirea se încheie fără piese, deci fereastra nu se deschide (felia 3.Bu-13)', async () => {
+  const rea = cvd(PLASA);
+  new DataView(rea.buffer).setFloat64(8 + 8 * 4, Number.NaN, true);
+  const a = cu();
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ nume: 'Bună', bucati: 1, date: cvd(PLASA) }, { nume: 'Rea', bucati: 1, date: rea }]], a.trimite),
+    { ok: true, rezultat: 'deschis' });
+  assert.equal(await a.primite[0]?.piese, null, 'o plasă stricată nu se sare: nicio piesă');
 });

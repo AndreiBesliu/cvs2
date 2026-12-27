@@ -15,7 +15,7 @@
 import { cuPunctDeReluare, fluxNou, inFlux, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
 import { linieCurata } from './program.ts';
 import {
-  comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
+  axDinGc, comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
   type AxaJog, type FelMiscare, type MotivMiscare, type ParametriPalpare, type RaspunsProcedura, type StarePalpare, type Wcs,
 } from './proceduri.ts';
 import { citesteRaspuns, familieDinLinie, unitatiDinSetari, type FamilieControler, type Raspuns, type UnitatiRaport } from './raspunsuri.ts';
@@ -107,11 +107,15 @@ export type StareSesiune = {
 /**
  * Mașina e oprită de sigur, cât se poate ști din ce a spus controlerul: legată, fără lucrare pornită sau în drum, fără procedură,
  * fără comenzi în drum sau în coadă, cu ultimul raport `Idle` (sau `Alarm`: GRBL a oprit tot) proaspăt și axul oprit (felia 3.Bu-12).
+ * Axul oprit e spus de un raport (`A:`) sau de `$G` (`M5`; felia 3.Bu-13). Cu `omul` (un Deconectează cerut de om), un ax nespus
+ * se ia oprit, ca pentru poarta mașinii legate (`masinaSeMisca` îl socotește oprit cât nimic nu spune că merge): un controler
+ * fără `A:` / `Ov:` nu rămâne cu poarta închisă după ce omul l-a deconectat oprit.
  */
-export function oprireConfirmata(st: StareSesiune): boolean {
+export function oprireConfirmata(st: StareSesiune, omul = false): boolean {
   const f = st.flux;
   return st.conexiune === 'conectat' && !cuPunctDeReluare(f.faza) && !inFlux(f.faza) && !inCurs(st.procedura)
-    && f.inZbor.length === 0 && f.coada.length === 0 && (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat && f.ax === false;
+    && f.inZbor.length === 0 && f.coada.length === 0 && (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat
+    && (f.ax === false || (omul && f.ax === null));
 }
 
 export const PERIOADA_RAPORT_MS = 200;
@@ -192,7 +196,7 @@ export class SesiuneMasina {
   async deconecteaza(): Promise<void> {
     const t = this.transport;
     if (!t) return;
-    this.inchis(null);
+    this.inchis(null, true);
     await t.inchide().catch(() => undefined);
   }
 
@@ -382,9 +386,10 @@ export class SesiuneMasina {
     return text === undefined ? { tip: 'controler' } : { tip: 'comanda', text };
   }
 
-  private inchis(motiv: string | null): void {
+  /** Legătura s-a închis; `omul`: la Deconectează (sau la o legătură nouă cerută de om), nu căzută. */
+  private inchis(motiv: string | null, omul = false): void {
     // Fără o oprire confirmată, poarta extensiilor rămâne închisă și după închidere (felia 3.Bu-12): mașina poate merge mai departe.
-    const neconfirmata = this.s.oprireNeconfirmata === true || (this.s.conexiune === 'conectat' && !oprireConfirmata(this.s));
+    const neconfirmata = this.s.oprireNeconfirmata === true || (this.s.conexiune === 'conectat' && !oprireConfirmata(this.s, omul));
     if (this.ticker !== null) { this.ceas.clearInterval(this.ticker); this.ticker = null; }
     this.transport = null;
     this.aplica(pas(this.s.flux, { tip: 'deconectat' }));
@@ -406,8 +411,6 @@ export class SesiuneMasina {
   private aplica(r: { readonly stare: StareFlux; readonly actiuni: readonly Actiune[] }): void {
     const inainte = this.s.flux.faza;
     this.s = { ...this.s, flux: r.stare };
-    // Reconectată, mașina spune singură că s-a oprit: poarta extensiilor se deschide din nou (felia 3.Bu-12).
-    if (this.s.oprireNeconfirmata === true && oprireConfirmata(this.s)) this.s = { ...this.s, oprireNeconfirmata: false };
     // După un program (terminat sau întrerupt), WCS-ul poate fi altul (`M2` / `M30` îl readuc la G54).
     if ((IN_LUCRARE.has(inainte) || inainte === 'bariera') && (r.stare.faza === 'terminat' || r.stare.faza === 'pierdut')) this.citesteWcs = true;
     for (const a of r.actiuni) {
@@ -422,6 +425,9 @@ export class SesiuneMasina {
         case 'mesaj': break;
       }
     }
+    // Reconectată, mașina spune singură că s-a oprit: poarta extensiilor se deschide din nou (felia 3.Bu-12). Judecat după
+    // răspunsuri, ca axul spus de `$G` să conteze (felia 3.Bu-13).
+    if (this.s.oprireNeconfirmata === true && oprireConfirmata(this.s)) this.s = { ...this.s, oprireNeconfirmata: false };
     this.trimiteInterne();
     this.publica();
   }
@@ -430,6 +436,10 @@ export class SesiuneMasina {
     if (a.id.startsWith('#G')) {
       const m = a.rezultat === 'ok' ? modalDinGc(a.date) : null;
       if (m) this.s = { ...this.s, wcsActiv: m.wcs };
+      // Axul din `$G`-ul sesiunii (trimis doar în afara unei lucrări, deci cu parserul la zi): un controler fără `A:` / `Ov:` în
+      // rapoarte își spune axul măcar la legare și după fiecare lucrare (felia 3.Bu-13).
+      const ax = a.rezultat === 'ok' ? axDinGc(a.date) : null;
+      if (ax !== null) this.s = { ...this.s, flux: { ...this.s.flux, ax } };
       return;
     }
     this.texteManuale.delete(a.id);

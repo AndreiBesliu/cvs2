@@ -2508,6 +2508,7 @@ const REFUZ_MASINA: Record<string, string | undefined> = {
   renuntat: "Ai ales să nu pornești.",
   ocupat: "cvs2 așteaptă deja un răspuns de la tine.",
   "in-lucru": "O lucrare e pornită: fișierul nou se încarcă după ea.",
+  "in-miscare": "Mașina se mișcă: trimite fișierul după ce se oprește.",
   "fara-program": "Încarcă întâi un fișier pe mașină.",
   "fara-capabilitate": "Contul tău din cvs2 nu permite pornirea programelor.",
   faza: "Mașina nu poate face asta acum.",

@@ -1549,10 +1549,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     trimite: ((piese, de, usa) => {
       // Ca la desenul propus (felia 3.Bu-11): nu peste un dialog deschis, nici când ușa se deschide mai târziu, din bandă. Cu un
       // dialog deschis, piesele așteaptă în bandă (felia 3.Bu-12), ca să nu se piardă: „Din Easy 3Draw…” nu mai cere a doua oară.
+      // Plasele se citesc abia după ușă (felia 3.Bu-13): cât mașina se mișcă, nimic nu se citește până la clicul omului din bandă.
       usa(() => {
         if (ocupataPentruExtensii.current()) return;
-        deschideFereastra('imprimanta');
-        setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));
+        void piese().then((citite) => {
+          if (citite === null || ocupataPentruExtensii.current()) return;
+          deschideFereastra('imprimanta');
+          setDeImprimat((x) => ({ piese: citite, de, k: (x?.k ?? 0) + 1 }));
+        });
       }, undefined, ocupataPentruExtensii.current());
       return null;
     }) as TrimiteImprimantaCarcasa,

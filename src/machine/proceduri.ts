@@ -38,6 +38,21 @@ export function modalDinGc(date: readonly string[]): Modal | null {
 }
 
 /**
+ * Axul din starea modală a unui `$G` (`M3` / `M4` pornit, `M5` oprit), sau null (fără `[GC:…]`, ori fără niciunul). Cu mașina
+ * oprită (Idle, planificatorul gol), starea parserului e chiar cea a axului: GRBL execută `M3` / `M5` în ordinea mișcărilor.
+ */
+export function axDinGc(date: readonly string[]): boolean | null {
+  for (const d of date) {
+    const m = /^\[GC:(.*)\]$/.exec(d);
+    if (!m) continue;
+    const c = (m[1] ?? '').split(' ');
+    if (c.includes('M3') || c.includes('M4')) return true;
+    if (c.includes('M5')) return false;
+  }
+  return null;
+}
+
+/**
  * Jog-ul (`$J=G91 G21 X… Y… F…`): o singură linie pentru toate axele cerute (diagonala e o dreaptă), incremental, în mm, fără
  * să schimbe starea modală a controlerului. Null: nimic de mișcat, un număr nefinit, un avans nepozitiv, o linie prea lungă.
  */

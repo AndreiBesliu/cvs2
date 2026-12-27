@@ -173,7 +173,14 @@ export const INTRARI_PAGINA = {
   'ancora:biblioteca': ['link'],
   'ancora:biblioteca-fereastra': ['link'],
   'opener:lucrare': ['lucrare'],
+  // Știută, neacoperită (felia 3.Bu-13; ADR 0154, „Limitele”): aplicația care a deschis fila o poate naviga la altă adresă
+  // (fără COOP, `window.opener` rămâne). Cu o lucrare pornită, plecarea cere `beforeunload`, iar browserul arată dialogul lui,
+  // modal, peste Oprește; aplicația îl poate cere iar. Poarta nu are ce opri: navigarea nu trece prin cod de-al nostru.
+  'opener:navigare': [],
 } as const satisfies Readonly<Record<string, readonly FelBanda[]>>;
+
+/** Intrările paginii pe care poarta nu le poate acoperi, știute: proba generală le numește, fără să le provoace. */
+export const INTRARI_NEACOPERITE: readonly (keyof typeof INTRARI_PAGINA)[] = ['opener:navigare'];
 
 export type IntrareExtensie = keyof typeof INTRARI_EXTENSIE;
 /** Mesajele pe care cadrul le primește de la extensie: doar acestea, toate tratate (`cadru.ts`). */

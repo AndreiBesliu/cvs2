@@ -88,6 +88,8 @@ type ProgresActualizare = { readonly fel: 'lucreaza' } | { readonly fel: 'gata';
 
 /** Mașina se mișcă acum (poarta extensiilor, ADR 0154): fără fereastra Mașina, nu. */
 const masinaInMiscare = (): boolean => masinaPentruExtensii.citeste()?.seMisca() ?? false;
+/** O scriere oprită fiindcă între timp a pornit o lucrare (felia 3.Bu-13). */
+class DupaLucrare extends Error {}
 
 /** Gazda adresei unui link de instalare, curată (pentru textul benzii), sau „?”. */
 function gazdaLinkului(a: string): string {
@@ -473,6 +475,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       const a = aprobata.current;
       aprobata.current = null;
       if (!noua || acum?.id !== id || acum.instalat === noua.instalat) return;
+      // Repornirea la versiunea nouă se judecă și ea din nou (felia 3.Bu-13): cu o lucrare pornită între timp, extensia rămâne pe
+      // versiunea veche (salvările și întrebarea ei ar veni peste lucrare) și se deschide pe cea nouă data viitoare.
+      if (masinaInMiscare()) return;
       // După „Închide oricum”, omul a hotărât deja; altfel, ce s-a mai schimbat cât a durat instalarea se salvează întâi.
       if (a?.id === id && a.oricum) setDeschisa(noua);
       else inchideCuGrija(() => { setDeschisa(noua); });
@@ -532,10 +537,12 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       return;
     }
     let r: Awaited<ReturnType<typeof instaleazaDinBiblioteca>>;
+    // „După lucrare” se judecă din nou înaintea scrierii (felia 3.Bu-13): cât se descărca, omul a putut porni o lucrare.
+    const scrie = (x: ExtensieInstalata): Promise<void> => (masinaInMiscare() ? Promise.reject(new DupaLucrare()) : scrieExtensia(x));
     try {
-      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: scrieExtensia });
+      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie });
     } catch (e) {
-      const text = e instanceof FaraStocare ? t('extensii.instalare.fara-stocare') : String(e);
+      const text = e instanceof DupaLucrare ? t('extensii.dupa-lucrare.text') : e instanceof FaraStocare ? t('extensii.instalare.fara-stocare') : String(e);
       setProgres((p) => ({ ...p, [rand.id]: { fel: 'eroare', text } }));
       return;
     }

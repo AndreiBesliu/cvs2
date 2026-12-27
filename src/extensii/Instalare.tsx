@@ -20,7 +20,7 @@ import { useLimba } from '../ui/useLimba.ts';
 import type { RandBiblioteca } from '../../shared/biblioteca.ts';
 import { FereastraBiblioteca, type CatalogVazut } from './Biblioteca.tsx';
 import { instaleazaDinBiblioteca, noutatiDupa, stareRand, type RefuzBiblioteca } from './biblioteca.ts';
-import { FaraStocare, scrieExtensia, type ExtensieInstalata, type SursaExtensie } from './depozit.ts';
+import { FaraStocare, Renuntata, scrieExtensia, type ExtensieInstalata, type SursaExtensie } from './depozit.ts';
 import type { CerereInstalare, Inainte } from './tipuri.ts';
 import { textMarime } from './marimeText.ts';
 import { citestePachet, LIMITE_PACHET, type MotivPachet, type Pachet } from './pachet.ts';
@@ -65,12 +65,11 @@ function DupaLucrare({ onInchide }: { readonly onInchide: () => void }): ReactNo
   );
 }
 
-/** Scrierea, oprită dacă fereastra s-a închis între timp (Renunță, Escape): o instalare renunțată nu mai scrie nimic. */
-class Renuntata extends Error {}
-const scrieDacaVie = (semnal: AbortSignal) => (e: Parameters<typeof scrieExtensia>[0]): ReturnType<typeof scrieExtensia> => {
-  if (semnal.aborted) return Promise.reject(new Renuntata());
-  return scrieExtensia(e);
-};
+/**
+ * Scrierea, oprită dacă fereastra s-a închis între timp (Renunță, Escape): o instalare renunțată nu mai scrie nimic, nici
+ * înaintea scrierii, nici cât se scrie (tranzacția se oprește; felia 3.Bu-13).
+ */
+const scrieDacaVie = (semnal: AbortSignal) => (e: Parameters<typeof scrieExtensia>[0]): ReturnType<typeof scrieExtensia> => scrieExtensia(e, semnal);
 
 
 type Descarcare =

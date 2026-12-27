@@ -206,13 +206,12 @@ test('senderul: încărcarea verificată; pornirea și reluarea confirmate de om
   await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
 
   // O extensie care cere pornirea și se închide: confirmarea ei pleacă odată cu ea, iar nimic nu pornește.
-  // După Oprește, poarta socotește mașina „în mișcare” până la un raport proaspăt (felia 3.Bu-12): un program cerut între
-  // timp primește „in-miscare” și nu se citește; extensia îl cere din nou. „Idle” de mai sus poate fi raportul de dinaintea
-  // resetului, deci proba cere până trece.
-  await expect(async () => {
-    await apasa(page, 'incarca');
-    await expect(rezultat(page, 'incarca')).toHaveText('incarca: ["proba.nc",48]', { timeout: 1500 });
-  }).toPass({ timeout: 15_000 });
+  // „pierdut” e faza fluxului după Oprește (motivul `oprit`), nu legătura. Primul Idle vine la ~200 ms și e deja de după reset,
+  // dar nu e proaspăt: după banner sesiunea trimite `$G`, iar `ok`-ul lui face raportul vechi până la următorul, deci poarta se
+  // deschide abia la ~400 ms. Cererea extensiei așteaptă raportul următor (cel mult o secundă; felia 3.Bu-13), deci trece din
+  // prima, fără reluare.
+  await apasa(page, 'incarca');
+  await expect(rezultat(page, 'incarca')).toHaveText('incarca: ["proba.nc",48]', { timeout: 2000 });
   await expect(stare(page)).toHaveAttribute('data-faza', 'pregatit');
   // După Oprește, pornirea așteaptă bannerul resetului și un Idle proaspăt (ADR 0151, regula 12): butonul Pornește al
   // ferestrei Mașina (montată, ascunsă) spune când se poate; altfel extensia primește „fara-idle”, fără nicio întrebare.

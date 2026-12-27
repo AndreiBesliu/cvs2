@@ -91,10 +91,29 @@ export async function listaExtensii(): Promise<readonly ExtensieInstalata[]> {
   return toate.sort((a, b) => a.manifest.nume.localeCompare(b.manifest.nume) || a.id.localeCompare(b.id));
 }
 
-export async function scrieExtensia(e: ExtensieInstalata): Promise<void> {
-  const { s, gata } = await magazin('readwrite');
-  s.put(e);
-  await gata;
+/** O scriere oprită de Renunță (sau de fereastra închisă) înaintea încheierii ei: nimic scris. */
+export class Renuntata extends Error {}
+
+/**
+ * Scrie extensia. Cu `semnal`, o anulare venită înaintea încheierii tranzacției o oprește (`abort`): nimic nu rămâne scris, iar
+ * scrierea se respinge cu `Renuntata` (felia 3.Bu-13). O anulare venită după încheiere nu mai desface nimic: extensia e scrisă.
+ */
+export async function scrieExtensia(e: ExtensieInstalata, semnal?: AbortSignal): Promise<void> {
+  const anulata = (): boolean => semnal?.aborted === true;
+  if (anulata()) throw new Renuntata();
+  const { t, gata } = await tranzactie([EXTENSII], 'readwrite');
+  const opreste = (): void => { try { t.abort(); } catch { /* tranzacția s-a încheiat deja */ } };
+  if (anulata()) { opreste(); await gata.catch(() => undefined); throw new Renuntata(); }
+  t.objectStore(EXTENSII).put(e);
+  semnal?.addEventListener('abort', opreste, { once: true });
+  try {
+    await gata;
+  } catch (err) {
+    if (anulata()) throw new Renuntata();
+    throw err;
+  } finally {
+    semnal?.removeEventListener('abort', opreste);
+  }
 }
 
 /** Scoate extensia și datele ei, într-o singură tranzacție. */

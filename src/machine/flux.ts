@@ -301,6 +301,9 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
       for (const c of s.coada) actiuni.push({ tip: 'raspuns', id: c.id, date: [], rezultat: 'pierdut' });
       s.coada = [];
       s.raport = null;
+      // Axul spus pe legătura închisă nu mai e al mașinii de acum (felia 3.Bu-13): cât e deconectată, ea poate porni axul din
+      // buffer. Reconectată, îl spune din nou un raport (`A:`) sau `$G`-ul sesiunii (`M3` / `M4` / `M5`).
+      s.ax = null;
       break;
     case 'hold': realtime(TIMP_REAL.hold); break;
     case 'eliberare': realtime(TIMP_REAL.reluare); break;

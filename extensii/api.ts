@@ -116,13 +116,15 @@ export interface HostApi {
    * - `incarca(nume, date)`: un program G-code (`.nc`, `.gcode`, `.ngc`, `.tap`, `.txt`; text sau octeți, cel mult 32 MB),
    *   verificat ca unul adus cu „Fișier…” (`M6` refuzat), cât nicio lucrare nu e pornită; răspunsul: numele, amprenta, liniile.
    *   Peste programul omului sau al altei extensii, așteaptă întâi confirmarea omului: `masina:renuntat` dacă refuză
-   *   înlocuirea, `masina:schimbat` dacă programul s-a schimbat între timp (ADR 0154);
+   *   înlocuirea, `masina:schimbat` dacă programul s-a schimbat între timp, și cât se citea programul cerut (ADR 0154).
+   *   Cât mașina se mișcă, programul nu se citește: `masina:in-miscare` (după cel mult o secundă de așteptare, când singura
+   *   piedică e un raport vechi); o singură cerere pe extensie odată (`masina:ocupat`);
    * - `porneste()`, `reia()`: după confirmarea omului, într-o fereastră a lui cvs2; reia din pauză sau după o eroare;
    * - `pauza()`, `opreste()`: direct (oprirea repornește controlerul: poziția se poate pierde);
    * - `trimite(lucrare)`: o lucrare în forma protocolului „cvs2-lucrare” v1, spre „Lucrarea primită”, după dialogul primirii;
    *   răspunsul e mesajul `primit`; cât dialogul primirii e deschis cu altă lucrare, `masina:ocupat`.
    * Refuzurile: `masina:permisiune`, `:live`, `:fara-capabilitate`, `:neconectat`, `:fara-program`, `:faza`, `:in-lucru`,
-   * `:nume`, `:date`, `:prea-mare`, `:program:<cod>[:<linia>]`, `:renuntat`, `:schimbat`, `:ocupat`, `:alarma`, `:bariera`,
+   * `:nume`, `:date`, `:prea-mare`, `:program:<cod>[:<linia>]`, `:renuntat`, `:schimbat`, `:ocupat`, `:in-miscare`, `:alarma`, `:bariera`,
    * `:nimic`, `:lucrare`, `:indisponibila`, `:fara-idle` (mașina încă se mișcă sau frânează: lipsește un raport Idle, la
    * reluare și Hold:0, venit după ultimul răspuns, sau o comandă e încă în drum; se încearcă din nou peste o clipă).
    */

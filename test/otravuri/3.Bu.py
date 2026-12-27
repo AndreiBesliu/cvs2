@@ -178,12 +178,13 @@ o('V18', PM, 'pornita: (avertizat) => { if (avertizat) avertizatWifi = true; set
   'o pornire cerută de extensie lasă sub butoane motivul vechi (cum era)')
 o('V19', PM, "  useEffect(() => { if (!inceputa) setRefuz((x) => (x?.fel === 'lucrare' ? null : x)); }, [inceputa]);\n", '', 'e2e',
   'motivul „o lucrare e pornită” rămâne după capătul lucrării (cum era)')
-o('V20', IMP, "  if (oprita()) return refuz('renuntat');\n  const r = trimite(piese, numeExtensie);", '  const r = trimite(piese, numeExtensie);', 'imp',
+# V20, V21 și V22, mutate în 3.Bu-13: plasele se citesc după ușă (`citeste`), iar cadrul dă și id-ul extensiei.
+o('V20', IMP, '      return oprita() ? null : piese;', '      return piese;', 'imp',
   'piesele unei extensii oprite cât se citeau plasele ajung la aplicație: fereastra Imprimanta se deschide după închidere (cum era)')
-o('V21', IMP, "  if (oprita()) return refuz('renuntat');\n  const piese: PiesaTrimisa[] = [];", '  const piese: PiesaTrimisa[] = [];', 'imp',
+o('V21', IMP, "  if (oprita()) return refuz('renuntat');\n  if (citesc.has(id)) return refuz('ocupat');\n  for (const x of intrari) {", "  if (citesc.has(id)) return refuz('ocupat');\n  for (const x of intrari) {", 'imp',
   'plasele unei extensii oprite înaintea cererii se mai citesc')
-o('V22', 'src/extensii/cadru.ts', 'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita)',
-  'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese)', 'e2e',
+o('V22', 'src/extensii/cadru.ts', 'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita, ext.manifest.id)',
+  'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => false, ext.manifest.id)', 'e2e',
   'cadrul nu-și spune oprirea serviciului imprimantei: piesele pe drum deschid fereastra după închidere')
 
 # ── 3.Bu-7: a șasea recenzie (pornirea primită și cu o oprire pe prima linie, motivul lui „Deschide în Mașina”, cererea „Din Easy 3Draw…”) ──
@@ -362,7 +363,7 @@ o('V97', EX, "t(e.extensie.aplicatie ? 'extensii.banda.nume-aplicatie' : 'extens
   'aplicația care a deschis fila apare în bandă ca „(extensie)”')
 o('V98', PC, ' || NUME_OPRIT.test(nume)', '', 'pac', 'numele cu caractere de direcție sau ghilimele trece la instalare (cum era)')
 o('V99', PC, ' || nume.trim() !== nume', '', 'pac', 'numele cu spații la margini trece')
-o('V100', 'src/extensii/numeOprit.ts', '\\ufeff"\\u00ab', '\\ufeff\\u00ab', 'pac',
+o('V100', 'src/extensii/numeOprit.ts', '\\\\uffa0"\\\\u00ab', '\\\\uffa0\\\\u00ab', 'pac',
   'ghilimelele drepte rămân în nume și pot închide citatul aplicației')
 # V101, mutată în 3.Bu-12: cu un dialog deschis, piesele nu mai primesc „ocupat”, ci așteaptă în bandă.
 o('V101', AP, '      }, undefined, ocupataPentruExtensii.current());', '      });', 'e2e',
@@ -396,12 +397,12 @@ o('V108', INS, "  useEffect(() => () => { anulare.abort(); }, [anulare]);\n  con
 o('V109', INS, '      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: scrieDacaVie(anulare.signal) });',
   '      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: scrieExtensia });', 'e2e',
   'Escape cât se descarcă pachetul: versiunea nouă se scrie totuși, după')
-o('V110', SES, "    const neconfirmata = this.s.oprireNeconfirmata === true || (this.s.conexiune === 'conectat' && !oprireConfirmata(this.s));",
+o('V110', SES, "    const neconfirmata = this.s.oprireNeconfirmata === true || (this.s.conexiune === 'conectat' && !oprireConfirmata(this.s, omul));",
   '    const neconfirmata = false;', 'opr', 'legătura pierdută în mers lasă poarta deschisă (cum era)')
 o('V111', MX, '  if (st.oprireNeconfirmata === true) return true;\n', '', 'poa', 'poarta nu vede oprirea neconfirmată')
 o('V112', SES, "    if (this.s.oprireNeconfirmata === true && oprireConfirmata(this.s)) this.s = { ...this.s, oprireNeconfirmata: false };\n", '', 'opr',
   'reconectată și oprită, mașina rămâne „în mișcare” pentru poartă')
-o('V113', SES, "&& (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat && f.ax === false;", "&& (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat;", 'opr',
+o('V113', SES, '    && (f.ax === false || (omul && f.ax === null));', '    && true;', 'opr',
   'axul pornit nu mai împiedică oprirea confirmată')
 o('V114', MX, '      return new Promise((rezolva) => {\n        poarta(() => {\n          if (anulata())', '      void citeste();\n      return new Promise((rezolva) => {\n        poarta(() => {\n          if (anulata())', 'poa',
   'programul peste altul se citește înaintea ușii, pe firul principal')
@@ -415,16 +416,53 @@ o('V119', EXT, "    if (deschisa?.id === x.id && deschisa.instalat !== x.instala
   '„Deschide” cerut de om după o instalare nu aduce extensia în față')
 o('V120', 'src/app/primireLucrare.ts', "  if (NUME_OPRIT.test(aplicatie) || aplicatie.trim() !== aplicatie) return { ok: false, motiv: 'numele aplicației' };\n", '', 'prim',
   'numele aplicației care a deschis fila poate vorbi în numele lui cvs2')
-o('V121', 'src/extensii/numeOprit.ts', '\\u007f-\\u009f\\u00ad\\u061c', '\\u007f-\\u009f\\u061c', 'pac', 'cratima moale (invizibilă) trece în nume')
-o('V122', 'src/extensii/numeOprit.ts', '\\u2036\\u{e0000}-\\u{e007f}]/u', '\\u2036]/u', 'pac', 'caracterele-etichetă (invizibile) trec în nume')
-o('V123', 'src/extensii/descarcari.ts', '<>:"|?*\\u00ab\\u00bb\\u2039\\u203a\\u201c-\\u201f\\u2033\\u2036]', '<>:"|?*]', 'desc',
-  'ghilimelele rămân în numele fișierelor din bandă și din confirmare')
+o('V121', 'src/extensii/numeOprit.ts', '\\\\u007f-\\\\u009f\\\\u00ad\\\\u061c', '\\\\u007f-\\\\u009f\\\\u061c', 'pac', 'cratima moale (invizibilă) trece în nume')
+o('V122', 'src/extensii/numeOprit.ts', '\\\\u2036\\\\u{e0000}-\\\\u{e007f}\';', '\\\\u2036\';', 'pac', 'caracterele-etichetă (invizibile) trec în nume')
+o('V123', 'src/extensii/descarcari.ts', "    .replace(OPRITE_IN_FISIER, '_')", "    .replace(/[\\u0000-\\u001f<>:|?*]/g, '_')", 'desc',
+  'numele fișierelor au lista lor, fără ghilimele și fără invizibile (cum era)')
 o('V124', DL, '  useEscapeFereastra(nu, true);', '  useEscapeFereastra(nu, !verific);', 'e2e', 'Escape nu închide dialogul lucrării cât se verifică fișierele')
 o('V125', DL, '          <button type="button" data-masina="lucrare-renunta" onClick={nu}>', '          <button type="button" data-masina="lucrare-renunta" disabled={verific} onClick={nu}>', 'e2e',
   'Renunță oprit cât se verifică fișierele')
 o('V126', INS, '        <div className="butoane">\n          <button type="button" data-extensii="renunta" onClick={renunta}>{t(\'extensii.instalare.renunta\')}</button>\n        </div>\n      </Fereastra>\n    );\n  }\n  if (pas.fel === \'eroare\') {\n    return (\n      <Fereastra titlu={titluInstalare}',
   '      </Fereastra>\n    );\n  }\n  if (pas.fel === \'eroare\') {\n    return (\n      <Fereastra titlu={titluInstalare}', 'e2e',
   'fereastra unui rând din bibliotecă, cât se descarcă, fără buton de ieșire')
+
+# ── 3.Bu-13: cele două recenzii ale lui 3.Bu-12 ─────────────────────────────────────────────────────────────────────
+o('V127', MX, "        if (s.stare().flux.program !== curent || deLaAcum()?.id !== al?.id) return { ok: false, cod: 'schimbat' };\n", '', 'toc',
+  'programul omului, încărcat cât extensia își citește programul, e înlocuit fără confirmare (cum era)')
+o('V128', MX, '      if (doarRaportVechi(s.stare())) {\n        citesc.add(id);', '      if (false) {\n        citesc.add(id);', 'toc',
+  'un Idle vechi după un `ok` refuză „in-miscare” pe loc')
+o('V129', MX, '    const t = setTimeout(termina, ms);', '    const t = setTimeout(termina, ms * 10);', 'toc', 'fără raport proaspăt, cererea așteaptă mult peste o secundă')
+o('V130', 'src/machine/flux.ts', '      s.ax = null;\n      break;', '      break;', 'gar', 'axul legăturii vechi rămâne după deconectare')
+o('V131', SES, '      if (ax !== null) this.s = { ...this.s, flux: { ...this.s.flux, ax } };\n', '', 'gar', '`$G` nu mai spune axul')
+o('V132', SES, '    this.inchis(null, true);', '    this.inchis(null);', 'gar', 'Deconectează cerut de om, cu mașina oprită, pune steagul (axul nespus)')
+o('V133', SES, '    && (f.ax === false || (omul && f.ax === null));', '    && f.ax !== true;', 'gar', 'un ax nespus confirmă oprirea și la o legătură căzută')
+o('V134', SES, "&& (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat\n", "&& (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm')\n", 'gar',
+  'un Idle vechi confirmă oprirea')
+o('V135', SES, "&& (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat\n", "&& f.proaspat\n", 'gar',
+  'un raport Jog / Run proaspăt confirmă oprirea')
+o('V136', SES, '!inFlux(f.faza) && !inCurs(st.procedura)\n', '!inFlux(f.faza)\n', 'gar', 'o palpare în curs nu mai împiedică oprirea confirmată')
+o('V137', SES, '    && f.inZbor.length === 0 && f.coada.length === 0 && (f.raport', '    && f.coada.length === 0 && (f.raport', 'gar',
+  'o comandă în drum nu mai împiedică oprirea confirmată')
+o('V138', SES, '    && f.inZbor.length === 0 && f.coada.length === 0 && (f.raport', '    && f.inZbor.length === 0 && (f.raport', 'gar',
+  'o comandă în coadă nu mai împiedică oprirea confirmată')
+o('V139', SES, "    if (this.s.oprireNeconfirmata !== true || this.s.conexiune === 'conectat') return;", '    if (this.s.oprireNeconfirmata !== true) return;', 'gar',
+  '„Mașina s-a oprit” ridică poarta și cu mașina legată')
+o('V140', SES, "    if (this.s.oprireNeconfirmata === true && oprireConfirmata(this.s)) this.s = { ...this.s, oprireNeconfirmata: false };\n    this.trimiteInterne();",
+  '    this.trimiteInterne();', 'gar', 'reconectată și oprită, mașina rămâne „în mișcare” pentru poartă')
+o('V141', 'src/extensii/numeOprit.ts', '\\\\u2060-\\\\u2069\\\\u3164', '\\\\u2060-\\\\u2069', 'desc', 'umplutura Hangul (invizibilă) trece în nume și în fișiere')
+o('V142', 'src/extensii/imprimanta.ts', '  const r = trimite(citeste, numeExtensie);', '  const citite = await citeste();\n  const r = trimite(async () => citite, numeExtensie);', 'imp',
+  'plasele se citesc întregi înaintea ușii, pe firul principal')
+o('V143', 'src/extensii/imprimanta.ts', '    citesc.add(id);\n    try {\n      const piese', '    try {\n      const piese', 'imp', 'mai multe citiri de plase deodată ale aceleiași extensii')
+o('V148', 'src/extensii/imprimanta.ts', "  // Extensia oprită cât se citeau antetele: aplicația nu mai primește nimic.\n  if (oprita()) return refuz('renuntat');\n", "  // Extensia oprită cât se citeau antetele: aplicația nu mai primește nimic.\n", 'imp',
+  'oprită cât se citesc antetele, extensia primește tot „deschis”')
+o('V144', 'src/extensii/Biblioteca.tsx', '    const da = inainte ? await inainte(rand.id, anulare.signal) : \'da\';\n    if (anulare.signal.aborted) return;\n',
+  '    const da = inainte ? await inainte(rand.id, anulare.signal) : \'da\';\n', 'e2e', 'pagina bibliotecii închisă: instalarea dintr-un clic merge mai departe')
+o('V145', 'src/extensii/Biblioteca.tsx', 'scrie: (x) => scrieExtensia(x, anulare.signal) });', 'scrie: (x) => scrieExtensia(x) });', 'e2e',
+  'pagina bibliotecii închisă cât se descarcă: scrierea pleacă după')
+o('V146', 'src/extensii/depozit.ts', "  semnal?.addEventListener('abort', opreste, { once: true });\n", '', 'e2e', 'Renunță cât se scrie nu mai oprește scrierea')
+o('V147', 'src/extensii/Extensii.tsx', '(masinaInMiscare() ? Promise.reject(new DupaLucrare()) : scrieExtensia(x))', 'scrieExtensia(x)', 'e2e',
+  'actualizarea din meniu se scrie și după ce omul a pornit o lucrare')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],
@@ -438,6 +476,8 @@ SETURI = {
     'opr': ['test/unit/masina.oprire.test.ts'],
     'prim': ['test/unit/primireLucrare.test.ts'],
     'desc': ['test/unit/extensii.descarcari.test.ts'],
+    'toc': ['test/unit/masina.toctou.test.ts'],
+    'gar': ['test/unit/masina.oprire.garzi.test.ts'],
 }
 E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/imprimanta.easy3draw.spec.ts', 'test/e2e/imprimanta.cerere.spec.ts',
        'test/e2e/extensii.poarta.spec.ts', 'test/e2e/extensii.stari.spec.ts', 'test/e2e/primire.spec.ts', 'test/e2e/extensii.invariante.spec.ts']
