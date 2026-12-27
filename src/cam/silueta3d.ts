@@ -221,10 +221,17 @@ export function conturSilueta(g: GrilaSilueta): ConturSilueta {
     });
     return { inchis: true, varfuri };
   };
-  // Conturul simplificat, doar dacă cuprinde treptele și trece de ușa offsetului (recenzia lui 20.2↑a: o coardă care se întoarce
-  // pe ea însăși face o țepușă de lățime zero, fără tăieri propriu-zise, pe care offsetul o refuză ca autointersecție). Altfel,
-  // treptele, mereu un inel simplu.
-  const C0 = cuprindeTreptele(P0, S, g.celula) ? inLume(P0) : null;
-  const ales = C0 !== null && curataIntrare(C0).ok ? C0 : inLume(S);
+  const ales = alegeConturul(P0, S, g.celula, inLume);
   return { ok: true, contur: ales, trepte: S.length / 2, varfuri: ales.varfuri.length, goluri: inele.length - 1 };
+}
+
+/**
+ * Conturul ales dintre cel simplificat `P0` și treptele `S` (amândouă trigonometrice, în sistemul grilei; `inLume` le duce în
+ * lume): `P0` doar dacă cuprinde treptele și trece de ușa offsetului (recenzia lui 20.2↑a: o coardă care se întoarce pe ea
+ * însăși face o țepușă de lățime zero, fără tăieri propriu-zise, pe care offsetul o refuză ca autointersecție). Altfel,
+ * treptele, mereu un inel simplu.
+ */
+export function alegeConturul(P0: ArrayLike<number>, S: ArrayLike<number>, celula: number, inLume: (P: ArrayLike<number>) => Contur): Contur {
+  const C0 = cuprindeTreptele(P0, S, celula) ? inLume(P0) : null;
+  return C0 !== null && curataIntrare(C0).ok ? C0 : inLume(S);
 }

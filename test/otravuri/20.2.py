@@ -36,7 +36,7 @@ o('D01', S, "        if (a && d && !b && !c) { plin[j * nx + i + 1] = 1; schimba
 o('D02', S, "  if (exterioare.length > 1) return { ok: false, motiv: 'bucati', bucati: exterioare.length };\n", '', 's',
   'mai multe bucăți nerefuzate: se decupează doar prima, iar celelalte rămân sub freză')
 # 20.2↑a-2 (27.12): D03, D09 și D24, mutate pe codul de azi (garda offsetului, dilatarea, freza păstrată de rol).
-o('D03', S, '  const C0 = cuprindeTreptele(P0, S, g.celula) ? inLume(P0) : null;', '  const C0 = inLume(P0);', 's',
+o('D03', S, '  const C0 = cuprindeTreptele(P0, S, celula) ? inLume(P0) : null;', '  const C0 = inLume(P0);', 's',
   'conturul simplificat neverificat: o coardă care taie treptele intră în piesă')
 o('D04', S, '      if (d < -1e-9 || d > sarit) return false;', '      if (d > sarit) return false;', 's',
   'coarda poate lăsa vârfurile treptelor în dreapta (afară): taie în piesă (verificarea o prinde, dar rămân treptele)')
@@ -109,7 +109,7 @@ o('D32', J, '      const dec3d = eDecupare3d(o, trei);', '      const dec3d = fa
 o('D33', 'src/ui/exportRand.ts', "  if (p.decupare3d === true) return 'decupare3d';\n", '', 'e',
   'rândul decupării primește freza profilată')
 # 20.2↑a-2: silueta cu țepușă, cu garda offsetului.
-o('D35', S, '  const ales = C0 !== null && curataIntrare(C0).ok ? C0 : inLume(S);', '  const ales = C0 !== null ? C0 : inLume(S);', 's',
+o('D35', S, '  return C0 !== null && curataIntrare(C0).ok ? C0 : inLume(S);', '  return C0 !== null ? C0 : inLume(S);', 's',
   'conturul simplificat cu o țepușă pe care se atinge singur: offsetul cade')
 # 20.2↑a-2: celulele pline ca dilatare, conturul ținut pe resurse.
 o('D36', C, '\n        | (i + 1 < nx && j > 0 ? sus[k - nx + 1]! : 0) | (i > 0 && j + 1 < ny ? sus[k + nx - 1]! : 0);', ';', 'pl',

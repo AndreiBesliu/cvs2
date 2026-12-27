@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conturSilueta, cuprindeTreptele, simplificaSpreAfara, type GrilaSilueta } from '../../src/cam/silueta3d.ts';
+import { alegeConturul, conturSilueta, cuprindeTreptele, simplificaSpreAfara, type GrilaSilueta } from '../../src/cam/silueta3d.ts';
 import type { Contur } from '../../src/geom/conturBaza.ts';
 import { curataIntrare } from '../../src/geom/offset.ts';
 
@@ -235,3 +235,15 @@ test('țepușa (recenzia lui 20.2↑a): coarda care se întoarce peste ea însă
     }
   }
 });
+
+test('alegerea: un contur simplificat curat pentru offset, dar care taie treptele, nu e luat; unul bun, da (20.2↑a-2)', () => {
+  const L = Float64Array.from([0, 0, 3, 0, 3, 1, 1, 1, 1, 3, 0, 3]);
+  const inLume = (P: ArrayLike<number>) => ({ inchis: true, varfuri: Array.from({ length: P.length / 2 }, (_, k) => ({ p: { x: P[2 * k]!, y: P[2 * k + 1]! }, s: { tip: 'L' as const } })) });
+  // Un patrulater simplu (deci curat pentru offset) care taie colțul concav al L-ului: treptele.
+  const taie = Float64Array.from([0, 0, 3, 0, 1, 3, 0, 3]);
+  assert.equal(alegeConturul(taie, L, 1, inLume).varfuri.length, 6, 'treptele');
+  // Pătratul care cuprinde L-ul: luat.
+  const bun = Float64Array.from([0, 0, 3, 0, 3, 3, 0, 3]);
+  assert.equal(alegeConturul(bun, L, 1, inLume).varfuri.length, 4, 'conturul simplificat');
+});
+
