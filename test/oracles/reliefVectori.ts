@@ -17,10 +17,14 @@
  *     drept înainte sau întoarcere completă), partea față de bucata care intră;
  *   - **capătul unei căi deschise**, rotunjit: capătul e punctul cel mai apropiat al bucății lui (semiplanul din spate);
  *     distanța |p − E|, partea după tangenta capătului; drept, nimic.
- *   La o cale închisă, partea e + înăuntru (par-impar, cu arcele exacte), oricare parte. s = ± distanța; u = W/2 − s
- *   (centrat), s (la stânga), −s (la dreapta). O parte acoperă punctul când punctul e în domeniul ei și u e în [0, W]; dintre
- *   ele câștigă cea mai apropiată (la egalitate, prima, în ordinea: bucățile în ordine, fiecare cu banda, vârful de la
- *   capătul ei, apoi capătul de început). Niciuna: gol.
+ *   La o cale închisă, partea e + înăuntru (par-impar, cu arcele exacte; semideschis, ca la laturi, și la capetele arcelor),
+ *   oricare parte. s = ± distanța; u = W/2 − s (centrat), s (la stânga), −s (la dreapta). O parte acoperă punctul când punctul
+ *   e în domeniul ei și u e în [0, W]; dintre ele câștigă cea mai apropiată (la egalitate, prima, în ordinea: bucățile în
+ *   ordine, fiecare cu banda, vârful de la capătul ei, apoi capătul de început). Niciuna: gol.
+ * - **Granițele** (21.E↑-4): domeniile se suprapun cel mult 4 · zero (zero = 1e-12 · (1 + |x| + |y|), rotunjirea
+ *   coordonatelor), ca distanță; o distanță sub zero e 0, iar o parte nedeslușită e a așezării. Pe o parte, la o cale deschisă,
+ *   banda unei bucăți nu acoperă un punct de dincolo de capătul ei (în suprapunere) strict de partea greșită a bucății vecine
+ *   (dreapta laturii, cercul arcului).
  * - **Spin:** z = h(|p − O|) pentru |p − O| ≤ W, în sectorul [de, la] (grade, trigonometric, de la X), ori pe 360°.
  * - **Turn:** u = (p − O) · e, v = e × (p − O), r = h(u); z = √(r² − v²) pentru |v| ≤ r.
  */
@@ -71,12 +75,15 @@ function capatO(b: BucataO, sfarsit: boolean): { x: number; y: number; t: PunctO
   return { x, y, t: tangentaArcO(b.arc.sw, b.arc.a0 + (sfarsit ? b.arc.sw : 0)) };
 }
 
-/** Punctul cel mai apropiat de (px, py) pe bucată, cu tangenta acolo și distanța. */
-function apropiatO(b: BucataO, px: number, py: number): { x: number; y: number; t: PunctO; d: number } {
+/**
+ * Punctul cel mai apropiat de (px, py) pe bucată, cu tangenta acolo și distanța; `capat`: 0 dacă punctul se proiectează pe
+ * bucată (sau pe normala unui capăt), 1 dacă e dincolo de capătul ei, −1 dacă e înaintea începutului ei.
+ */
+function apropiatO(b: BucataO, px: number, py: number): { x: number; y: number; t: PunctO; d: number; capat: -1 | 0 | 1 } {
   if (!b.arc) {
-    const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy);
-    const t = Math.min(1, Math.max(0, ((px - b.ax) * dx + (py - b.ay) * dy) / (L * L))), x = b.ax + t * dx, y = b.ay + t * dy;
-    return { x, y, t: [dx / L, dy / L], d: Math.hypot(px - x, py - y) };
+    const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy), t0 = ((px - b.ax) * dx + (py - b.ay) * dy) / (L * L);
+    const t = Math.min(1, Math.max(0, t0)), x = b.ax + t * dx, y = b.ay + t * dy;
+    return { x, y, t: [dx / L, dy / L], d: Math.hypot(px - x, py - y), capat: t0 > 1 ? 1 : t0 < 0 ? -1 : 0 };
   }
   const { cx, cy, r, a0, sw } = b.arc, phi = Math.atan2(py - cy, px - cx);
   // Cât s-a mers pe arc, în sensul lui, de la start până la direcția punctului (în [0, 2π)).
@@ -84,10 +91,16 @@ function apropiatO(b: BucataO, px: number, py: number): { x: number; y: number; 
   if (s < 0) s += 2 * Math.PI;
   if (s <= Math.abs(sw)) {
     const x = cx + r * Math.cos(phi), y = cy + r * Math.sin(phi);
-    return { x, y, t: tangentaArcO(sw, phi), d: Math.hypot(px - x, py - y) };
+    return { x, y, t: tangentaArcO(sw, phi), d: Math.hypot(px - x, py - y), capat: 0 };
   }
   const A = capatO(b, false), B = capatO(b, true), da = Math.hypot(px - A.x, py - A.y), db = Math.hypot(px - B.x, py - B.y);
-  return da <= db ? { ...A, d: da } : { ...B, d: db };
+  return da <= db ? { ...A, d: da, capat: -1 } : { ...B, d: db, capat: 1 };
+}
+
+/** De ce parte a bucății e punctul, ca distanță cu semn (+ la stânga): față de dreapta laturii, ori de cercul arcului. */
+function laturaO(b: BucataO, px: number, py: number): number {
+  if (!b.arc) { const L = Math.hypot(b.bx - b.ax, b.by - b.ay); return cross((b.bx - b.ax) / L, (b.by - b.ay) / L, px - b.ax, py - b.ay); }
+  return Math.sign(b.arc.sw) * (b.arc.r - Math.hypot(px - b.arc.cx, py - b.arc.cy));
 }
 
 /** Punctul e înăuntrul poligonului (par-impar, cu raza spre +x)? */
@@ -100,22 +113,39 @@ export function inPoligonO(px: number, py: number, p: readonly PunctO[]): boolea
   return in_;
 }
 
-/** Înăuntrul căii închise (par-impar, raza spre +x), cu arcele exacte. */
+/**
+ * Înăuntrul căii închise (par-impar, raza spre +x), cu arcele exacte. Semideschis, ca la laturi (21.E↑-4): o bucată se
+ * numără când are un capăt deasupra rândului (y > py) și celălalt nu; arcul, despărțit întâi în bucăți monotone pe Y (la
+ * punctele lui cel mai de sus și cel mai de jos, dacă sunt înăuntrul lui), cu capetele lui chiar vârfurile căii: un rând care
+ * trece printr-un capăt de arc se numără o dată, ca la două laturi.
+ */
 function inauntruO(px: number, py: number, bs: readonly BucataO[]): boolean {
   let in_ = false;
+  const numara = (ax: number, ay: number, bx: number, by: number, x: () => number): void => {
+    if ((ay > py) === (by > py)) return;
+    const xt = ay === py ? ax : by === py ? bx : x();
+    if (px < xt) in_ = !in_;
+  };
   for (const b of bs) {
-    if (!b.arc) {
-      if ((b.ay > py) !== (b.by > py) && px < ((b.bx - b.ax) * (py - b.ay)) / (b.by - b.ay) + b.ax) in_ = !in_;
-      continue;
-    }
-    const { cx, cy, r, a0, sw } = b.arc, dy = py - cy;
-    if (!(Math.abs(dy) < r)) continue;
-    const dx = Math.sqrt(r * r - dy * dy);
-    for (const x of [cx - dx, cx + dx]) {
-      if (!(x > px)) continue;
-      let s = (sw > 0 ? Math.atan2(dy, x - cx) - a0 : a0 - Math.atan2(dy, x - cx)) % (2 * Math.PI);
+    if (!b.arc) { numara(b.ax, b.ay, b.bx, b.by, () => ((b.bx - b.ax) * (py - b.ay)) / (b.by - b.ay) + b.ax); continue; }
+    const { cx, cy, r, a0, sw } = b.arc, aw = Math.abs(sw);
+    // Unghiurile (de la start, în sensul arcului) ale punctelor cel mai de sus și cel mai de jos, dacă sunt înăuntru.
+    const rupturi: number[] = [];
+    for (const e of [Math.PI / 2, -Math.PI / 2]) {
+      let s = (sw > 0 ? e - a0 : a0 - e) % (2 * Math.PI);
       if (s < 0) s += 2 * Math.PI;
-      if (s <= Math.abs(sw)) in_ = !in_;
+      if (s > 1e-12 && s < aw - 1e-12) rupturi.push(s);
+    }
+    rupturi.sort((p, q) => p - q);
+    const punct = (s: number): PunctO => { const f = a0 + Math.sign(sw) * s; return [cx + r * Math.cos(f), cy + r * Math.sin(f)]; };
+    const praguri = [0, ...rupturi, aw];
+    for (let k = 0; k + 1 < praguri.length; k++) {
+      const s0 = praguri[k]!, s1 = praguri[k + 1]!;
+      // Capetele bucății monotone: ale arcului (vârfurile căii, exact) sau punctul de sus / de jos.
+      const [ax, ay] = k === 0 ? [b.ax, b.ay] : punct(s0), [bx, by] = k + 2 === praguri.length ? [b.bx, b.by] : punct(s1);
+      // Bucata monotonă stă de o parte a centrului: x = cx ± √(r² − (py − cy)²), după mijlocul ei.
+      const xm = Math.cos(a0 + Math.sign(sw) * ((s0 + s1) / 2));
+      numara(ax, ay, bx, by, () => cx + Math.sign(xm) * Math.sqrt(Math.max(0, r * r - (py - cy) * (py - cy))));
     }
   }
   return in_;
@@ -126,8 +156,8 @@ export const inauntruCaleO = (px: number, py: number, c: CaleO): boolean => inau
 
 /** Limita colțului din ADR (§2): t_in · t_out ≥ −(1 − 2 / 10²), adică lungimea colțului cel mult 10 lățimi. */
 const COS_LIMITA_O = 1 - 2 / (10 * 10);
-/** Cât de aproape de 0 e o egalitate (o normală, un punct cel mai apropiat), relativ la distanță. */
-const EGAL_O = 1e-9;
+/** De câte ori rotunjirea coordonatelor se suprapun domeniile părților (o normală, un punct cel mai apropiat), ca distanță. */
+const SUPRAPUNERE_O = 4;
 
 /** h al extrudării în punct (înaintea startului, scării și limitei); NaN = gol. Forța brută peste toate părțile căii. */
 export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, o: ExtrudareO): number {
@@ -135,7 +165,9 @@ export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, 
   let best = Infinity, h = NaN;
   // În rotunjirea coordonatelor, o distanță e 0 (punctul e pe cale) și o parte e nedeslușită (punctul e pe linia care desparte
   // părțile): atunci, partea așezării. La egalitate (în 1e-12 relativ), rămâne partea dinainte.
-  const zero = 1e-12 * (1 + Math.abs(px) + Math.abs(py)), implicit = o.asezare === 'dreapta' ? -1 : 1;
+  const zero = 1e-12 * (1 + Math.abs(px) + Math.abs(py)), implicit = o.asezare === 'dreapta' ? -1 : 1, tol = SUPRAPUNERE_O * zero;
+  // Pe o parte, la o cale deschisă: partea dorită (+ la stânga).
+  const dorita = c.inchisa || o.asezare === 'mijloc' ? 0 : implicit;
   const parte = (d0: number, cr: number): void => {
     const d = d0 <= zero ? 0 : d0, latura = cr > zero ? 1 : cr < -zero ? -1 : implicit;
     const s = c.inchisa ? (inauntru ? d : -d) : latura * d;
@@ -146,12 +178,15 @@ export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, 
   // Capătul bucății k e punctul ei cel mai apropiat?
   const laCapat = (k: number, sfarsit: boolean): boolean => {
     const E = capatO(bs[k]!, sfarsit), d = Math.hypot(px - E.x, py - E.y);
-    return d <= apr[k]!.d + EGAL_O * (1 + apr[k]!.d);
+    return d <= apr[k]!.d + tol;
   };
   bs.forEach((b, i) => {
     const P = apr[i]!, ex = px - P.x, ey = py - P.y;
-    // Banda: punctul cel mai apropiat e în interiorul bucății (p − P perpendicular pe tangenta în P).
-    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= EGAL_O * (1 + P.d)) parte(P.d, cross(P.t[0], P.t[1], ex, ey));
+    // Banda: punctul cel mai apropiat e în interiorul bucății (p − P perpendicular pe tangenta în P). Dincolo de un capăt (în
+    // suprapunere), pe o parte, nu de partea greșită a bucății vecine (§2, 21.E↑-4).
+    const vecin = P.capat === 1 ? i + 1 : P.capat === -1 ? i - 1 : -1;
+    const gresit = dorita !== 0 && vecin >= 0 && vecin < n && laturaO(bs[vecin]!, px, py) * dorita < -zero;
+    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= tol && !gresit) parte(P.d, cross(P.t[0], P.t[1], ex, ey));
     if (c.inchisa || i < n - 1) {
       // Vârful de la capătul bucății: punctul cel mai apropiat al amândurora.
       const j = (i + 1) % n;
