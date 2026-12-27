@@ -210,8 +210,10 @@ test('Clasicul: stratul de pe ecran al reliefului blocat cât modul e deschis op
   await lacat.click();
   await expect(lacat).toHaveAttribute('aria-pressed', 'true');
   const r0 = rev(await documentSalvat(page, 0));
+  // Refuzată pe loc, la apăsare (cu workerul ținut 3 s, un refuz la pasul de anulare ar veni abia după el).
+  await intarzie(page, 3000);
   await tusa(page, 90, 80, 110, 80);
-  await expect(stare).toHaveAttribute('data-stare', 'refuz');
+  await expect(stare).toHaveAttribute('data-stare', 'refuz', { timeout: 1000 });
   await expect(stare).toContainText('strat blocat');
   await page.waitForTimeout(2000);
   const t = await documentSalvat(page, 0);
@@ -271,4 +273,39 @@ test('același relief cerut din nou cât modul lui pleacă: modul se redeschide,
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   expect(straturi(await documentSalvat(page, r0 + 1))).toHaveLength(2);
   await expect(page.getByTestId('banda-sculptura')).toBeVisible();
+});
+
+test('Clasicul: stratul blocat cât două tușe sunt la rând: prima se refuză la pasul de anulare, a doua se numără', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => { localStorage.setItem('cncvs2.aranjament', '{"v":1,"aranjament":"clasic","densitate":"normala"}'); });
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await cuSculptura(page);
+  const stare = page.getByTestId('sculptura-stare');
+  await pensula(page, 'nou');
+  await page.locator('.doc-stanga [data-panou="lista"]').getByRole('tab', { name: 'Vectori', exact: true }).click();
+  const r0 = rev(await documentSalvat(page, 0));
+  await intarzie(page, 2500);
+  await tusa(page, 90, 80, 110, 80);
+  await tusa(page, 90, 60, 110, 60);
+  await expect(stare).toHaveAttribute('data-stare', 'lucru');
+  const lacat = page.locator('[data-strat-lacat]').first();
+  await lacat.click();
+  await expect(lacat).toHaveAttribute('aria-pressed', 'true');
+  await expect(stare).toHaveText('Tușa nu s-a pus: Relieful e pe un strat blocat: deblochează stratul ca să-l sculptezi. Încă 1 tușă de la rând n-a fost pusă.', { timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  const t = await documentSalvat(page, 0);
+  expect(rev(t)).toBe(r0);
+  expect(straturi(t)).toHaveLength(1);
+});
+
+test('o tușă trasă de departe din afara reliefului intră pe el: se taie la margine și se pune', async ({ page }) => {
+  test.setTimeout(120_000);
+  await cuSculptura(page);
+  const stare = page.getByTestId('sculptura-stare');
+  await pensula(page, 'nou');
+  const r0 = rev(await documentSalvat(page, 0));
+  // Relieful e la (50, 40), 160 × 80; raza 8: pornește la x = 5, dincolo de 50 − 2R.
+  await tusa(page, 5, 80, 110, 80);
+  await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  expect(straturi(await documentSalvat(page, r0 + 1))).toHaveLength(2);
 });

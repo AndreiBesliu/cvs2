@@ -178,16 +178,16 @@ o('S37', S, "            if (!(dist < RL)) continue;", "            if (!(dist <
 o('S38', S, "  if (grila) {\n    const [x0, y0, x1, y1] = margine(grila, celula, p.raza), T = TOLERANTA_PUNCT;",
   "  if (false) {\n    const [x0, y0, x1, y1] = margine(grila, celula, p.raza), T = TOLERANTA_PUNCT;", 's',
   'un punct oricât de departe de grilă trece (rotunjirea distanțelor hotărăște din nou)')
-o('S39', S, "  return [-raza, -raza, g.nx * celula + raza, g.ny * celula + raza];", "  return [0, 0, g.nx * celula, g.ny * celula];", 's',
-  'marginea punctelor fără rază: o tușă trasă puțin dincolo de relief e refuzată')
+o('S39', S, "  const m = MARGINE_RAZE * raza;", "  const m = raza;", 's',
+  'marginea punctelor R, nu 2R (22.A↑-4): Întinde intrată pieziș de dincolo de margine ia altă σ')
 o('S40', W, "  const motiv = motivTusa(c.tusa, c.celula, c);", "  const motiv = motivTusa(c.tusa, c.celula);", 's',
   'workerul nu judecă punctele față de grilă')
-o('S41', S, "  return { x: punctTusa(x < x0 ? x0 : x > x1 ? x1 : x), y: punctTusa(y < y0 ? y0 : y > y1 ? y1 : y) };",
-  "  return { x: punctTusa(x), y: punctTusa(y < y0 ? y0 : y > y1 ? y1 : y) };", 's', 'punctul mausului nu e adus pe margine pe X')
+o('S41', S, "          if (ex === ex) ocoleste(px, py);\n", "", 's',
+  'o intrare după o ieșire se leagă în linie dreaptă, nu pe margine (taie colțul dreptunghiului)')
 o('E16', M, "    if (pleaca) { if (l.inZbor === 0) termina(); else l.iese = true; }", "    if (pleaca) { termina(); }", 'e2e',
   'modul care pleacă (vederea 3D, alt relief) iese pe loc, fără tușele de la rând')
-o('E17', M, "      while (acum.current.inert) {", "      while (false) {", 'e2e',
-  'cât Proiectarea e acoperită, pasul de anulare nu așteaptă întoarcerea')
+o('E17', M, "      while (acum.current.inert || dialogPeste()) {", "      while (false) {", 'e2e',
+  'cât Proiectarea e acoperită (sau e deschis un dialog), pasul de anulare nu așteaptă')
 o('E18', E, "      {sculpturi.length > 0 && (", "      {sculpturi.length > 0 && p.activ !== false && (", 'e2e',
   'fereastra Mașina demontează modul: tușa trimisă se pierde')
 o('E19', M, "    if (n > 0) acum.current.onMesaj(t(`editare.sculptura.nepuse.${motiv}`, { n }));", "", 'e2e',
@@ -205,15 +205,47 @@ o('E24', M, "    if (l.inZbor === 0) { l.puse = 0; l.nimicuri = 0; l.problema = 
   'șirul nou păstrează oprirea celui de dinainte (rezultatul lui nu se mai spune)')
 o('E25', M, "        {iese && <button type=\"button\" data-buton=\"sculptura-renunta\"", "        {false && <button type=\"button\" data-buton=\"sculptura-renunta\"", 'e2e',
   'fără „Renunță la tușele de la rând”: Gata oprit până se termină coada')
-o('E26', E, ", instantaEditata: () => x.cerere.instanta, selectie: () => [x.cerere.instanta] })}",
-  ", instantaEditata: () => x.cerere.instanta })}", 'e2e',
+o('E26', E, ", instantaEditata: () => x.cerere.instanta, selectie: () => [x.cerere.instanta] });",
+  ", instantaEditata: () => x.cerere.instanta });", 'e2e',
   'tușa unui mod care pleacă e refuzată de selecția nouă (relieful lui nu mai e ales)')
-o('E27', M, "      const g = punctPeMargine(rel.forma, l.date.pensula.raza, gl.x, gl.y);", "      const g = gl;", 'e2e',
-  'mausul tras dincolo de relief: tușa refuzată de worker')
+o('E27', M, "      const noi = l.taietor.adauga(g.x, g.y);", "      const noi = [g.x, g.y];", 'e2e',
+  'mausul tras dincolo de relief, netăiat: tușa refuzată de worker')
+
+# 22.A↑-4, recenzia lui 22.A↑-3: tăietorul tușei, dialogurile, mesajele de după ieșire, tragerea pierdută, numărarea, lacătul,
+# bagheta, cursorul, „revine”.
+o('S42', S, "        if (pk < 0) { if (r > t1) afara = true; else if (r > t0) t0 = r; } else", "        if (pk < 0) { if (r > t1) afara = true; } else", 's',
+  'un segment care intră nu se taie la intrare: punctul de dinafară trece (refuzat de worker)')
+o('S43', S, " else if (r < t0) afara = true; else if (r < t1) t1 = r;", " else if (r < t0) afara = true;", 's',
+  'un segment care iese nu se taie la ieșire: punctul de dinafară trece')
+o('S44', S, "        if (inauntru(x, y)) pune(x, y);\n", "        pune(x, y);\n", 's',
+  'primul punct al tușei, dinafară, trece netăiat')
+o('E28', M, "      while (acum.current.inert || dialogPeste()) {", "      while (acum.current.inert) {", 'e2e',
+  'un dialog deschis cât tușa e la rând: ușa o refuză (tușa pierdută, motivul înșelător)')
+o('E29', M, "      if (opritAcum() || dialogPeste()) return;", "      if (opritAcum()) return;", 'e2e',
+  'Escape cu un dialog deschis peste mod închide modul, nu dialogul')
+o('E30', E, "    if (text === null || !seVedeMesajul) return;", "    if (text === null) return;", 'e2e',
+  'mesajul de după ieșire (3D, alt mod deschis) se pune nevăzut și se strânge la clicul care te întoarce')
+o('E31', M, "    if (l.tusa) { l.tusaPierduta = true; dupa = dupa.fel === 'gata' ? { fel: 'schimbat', n: 1 } : cuIncaUna(dupa); }\n", "", 'e2e',
+  'tușa trasă cât relieful se reîncarcă se pierde pe tăcute')
+o('E32', M, "    const oprita: Stare = { fel: 'schimbat', n: l.inZbor };", "    const oprita: Stare = { fel: 'schimbat', n: 1 };", 'e2e',
+  'tușele aruncate de o schimbare a reliefului nu se numără (banda vorbește la singular)')
+o('E33', M, "      const alte = l.inZbor - 1;", "      const alte = 0;", 'e2e',
+  'tușele de după cea refuzată nu se numără')
+o('E34', M, "      if (blocat) { setStare({ fel: 'refuz', motiv: t(blocat) }); return; }\n", "", 'e2e',
+  'tragerea pe un relief de pe un strat blocat nu se refuză pe loc')
+o('E35', E, "                return b ? { ok: false, motiv: b } : ruleaza('document.forma',", "                return ruleaza('document.forma',", 'e2e',
+  'tușa trimisă înainte de blocarea stratului ocolește lacătul (selecția dată acțiunii)')
+o('E36', E, "        setSculpturi(plecaToate);\n        setBagheta({ instanta, nod, toleranta });", "        setBagheta({ instanta, nod, toleranta });", 'e2e',
+  'bagheta pornită nu oprește modul Sculptează')
+o('E37', M, "    if (!x || --x.n > 0) return;", "    if (!x) return;", 'e2e',
+  'două moduri suprapuse: primul care pleacă pune la loc cursorul de dinainte cât al doilea e deschis')
+o('E38', E, "  return revine ? t : [...t, { id: id(), cerere: c, pleaca: false }];", "  return [...t, { id: id(), cerere: c, pleaca: false }];", 'e2e',
+  'același relief cerut din nou cât modul lui pleacă face un mod nou (cel vechi pleacă mai departe)')
 
 SETURI = {
     's': ['test/unit/relief.sculptura.test.ts', 'test/unit/relief.sculptura.intinde.test.ts',
-          'test/unit/relief.sculptura.egalitate.test.ts', 'test/unit/relief.sculptura.margini.test.ts'],
+          'test/unit/relief.sculptura.egalitate.test.ts', 'test/unit/relief.sculptura.margini.test.ts',
+          'test/unit/relief.sculptura.taiere.test.ts'],
     'm': ['test/unit/relief.sculptura.mod.test.ts'],
 }
-E2E = ['test/e2e/relief.sculptura.spec.ts', 'test/e2e/relief.sculptura.iesiri.spec.ts']
+E2E = ['test/e2e/relief.sculptura.spec.ts', 'test/e2e/relief.sculptura.iesiri.spec.ts', 'test/e2e/relief.sculptura.pierderi.spec.ts']
