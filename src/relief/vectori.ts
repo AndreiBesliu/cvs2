@@ -191,6 +191,26 @@ function tangenta(l: Latura, capat: boolean): readonly [number, number] {
 const BLOC_MIC = 8;
 /** Indicele cuvântului de 32 de biți de jos al unui Float64 (ordinea octeților a mașinii). */
 const JOS = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1 ? 0 : 1;
+let ORD = new Int32Array(16), CHEI = new Float64Array(16), BITI = new Uint32Array(CHEI.buffer);
+
+/**
+ * Ordinea primelor n margini, crescătoare (21.E↑-4), în tabloul de lucru întors (primele n; refolosit la apelul următor). Cheile
+ * sortate sunt marginile, cu numărul fiecăreia scris în cei 16 biți de jos ai mantisei (marginea se schimbă cu cel mult 2⁻³⁶
+ * relativ, mult sub marja opririi, care citește marginile adevărate); sortarea numerică e a motorului. (Înainte, prin inserție:
+ * cât pătratul candidaților pe bloc, 150 la zigzag.) Peste 65 536, cu o comparație.
+ */
+export function ordineDupaMargine(margini: Float64Array, n: number): Int32Array {
+  if (ORD.length < n) { ORD = new Int32Array(n); CHEI = new Float64Array(n); BITI = new Uint32Array(CHEI.buffer); }
+  if (n <= 0x10000) {
+    for (let a = 0; a < n; a++) { CHEI[a] = margini[a]!; const w = 2 * a + JOS; BITI[w] = (BITI[w]! & 0xffff0000) | a; }
+    CHEI.subarray(0, n).sort();
+    for (let a = 0; a < n; a++) ORD[a] = BITI[2 * a + JOS]! & 0xffff;
+  } else {
+    for (let a = 0; a < n; a++) ORD[a] = a;
+    ORD.subarray(0, n).sort((p, q) => margini[p]! - margini[q]!);
+  }
+  return ORD;
+}
 
 /**
  * Pentru fiecare bloc mic de celule, laturile care pot acoperi vreo celulă a lui, fiecare cu o margine de jos a distanței
@@ -385,22 +405,9 @@ function extrudare(
     const u = o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd;
     if (u >= 0 && u <= W) { dMin = d; idMin = id; uMin = u; }
   };
-  // Ordinea bucăților unui bloc mic, de lucru (refolosită): cheile sortate sunt marginile, cu numărul bucății în blocul ei
-  // scris în cei 16 biți de jos ai mantisei (marginea se schimbă cu cel mult 2⁻³⁶ relativ, mult sub `slack`, iar oprirea
-  // citește marginile adevărate). Sortarea numerică a tabloului e a motorului (cele de dinainte, prin inserție, costau cât
-  // pătratul candidaților pe bloc: 150 de laturi pe bloc la zigzag).
-  let ord = new Int32Array(16), chei = new Float64Array(16), biti = new Uint32Array(chei.buffer);
   peBlocuri(g, nl, margine, (i0, i1, j0, j1, rest, margini, nr) => {
-    if (ord.length < nr) { ord = new Int32Array(nr); chei = new Float64Array(nr); biti = new Uint32Array(chei.buffer); }
-    if (nr <= 0x10000) {
-      for (let a = 0; a < nr; a++) { chei[a] = margini[a]!; const w = 2 * a + JOS; biti[w] = (biti[w]! & 0xffff0000) | a; }
-      chei.subarray(0, nr).sort();
-      for (let a = 0; a < nr; a++) ord[a] = biti[2 * a + JOS]! & 0xffff;
-    } else {
-      for (let a = 0; a < nr; a++) ord[a] = a;
-      ord.subarray(0, nr).sort((p, q) => margini[p]! - margini[q]!);
-    }
-    // Centrul blocului, de la care se socotesc marginile.
+    // Bucățile blocului în ordinea marginii; centrul blocului, de la care se socotesc marginile.
+    const ord = ordineDupaMargine(margini, nr);
     const ox = ((i0 + i1) / 2) * c, oy = ((j0 + j1) / 2) * c;
     let judecate = 0;
     for (let j = j0; j < j1; j++) {

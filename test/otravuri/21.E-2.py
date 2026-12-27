@@ -15,8 +15,8 @@ def o(id, fis, vechi, nou, set, ce):
 V = 'src/relief/vectori.ts'
 S = 'src/relief/sine.ts'
 
-o('F00', V, "    // Centrul blocului, de la care se socotesc marginile.",
-  "    // Centrul blocului,  de la care se socotesc marginile.", 'pur',
+o('F00', V, "    // Bucățile blocului în ordinea marginii; centrul blocului, de la care se socotesc marginile.",
+  "    // Bucățile blocului în ordinea marginii;  centrul blocului, de la care se socotesc marginile.", 'pur',
   'martorul: un spațiu într-un comentariu (trebuie să scape). Mutată în 21.E↑-3 și în 21.E↑-4')
 
 # ---- Extrudarea: părțile (mutate în 21.E↑-3 pe codul nou, cu același înțeles) ----

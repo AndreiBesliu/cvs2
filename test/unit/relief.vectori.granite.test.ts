@@ -16,7 +16,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Contur, Varf } from '../../src/geom/conturBaza.ts';
-import { statisticaExtrudare, stratDinVectori } from '../../src/relief/vectori.ts';
+import { ordineDupaMargine, statisticaExtrudare, stratDinVectori } from '../../src/relief/vectori.ts';
 import { arcO, extrudareO, inauntruCaleO, inPoligonO, type CaleO, type ExtrudareO, type PunctO } from '../oracles/reliefVectori.ts';
 import { A, cale, extrudare, fataDeOracol, ID, L, PROFIL_RAMPA, PROFIL_SEMICERC, rampa, samanta, strat } from './ajutor-relief-vectori.ts';
 
@@ -239,7 +239,21 @@ test('extrudarea pe o parte, cu capete rotunjite și arce la capetele căii, W m
   assert.deepEqual(rau.slice(0, 4), [], `${rau.length} extrudări altfel`);
 });
 
-// ---- Costul pe arce dese ----
+// ---- Costul pe arce dese și ordinea candidaților ----
+
+test('ordinea candidaților unui bloc: o permutare, crescătoare după margine (și margini egale, 0, mici, mari, peste 65 536)', () => {
+  const rnd = samanta(77), rau: string[] = [];
+  for (const n of [1, 2, 7, 150, 4000, 70_000]) {
+    const m = new Float64Array(n);
+    for (let a = 0; a < n; a++) m[a] = rnd() < 0.1 ? 0 : rnd() < 0.2 ? 1.5 : rnd() * 10 ** (6 * rnd() - 3);
+    const ord = Array.from(ordineDupaMargine(m, n).subarray(0, n));
+    if (ord.slice().sort((p, q) => p - q).some((v, i) => v !== i)) rau.push(`n = ${n}: nu e o permutare`);
+    // Cheile au numărul în cei 16 biți de jos ai mantisei: două margini la sub 2⁻³⁶ relativ pot ieși inversate, nu mai mult.
+    for (let a = 0; a + 1 < n; a++) if (m[ord[a]!]! > m[ord[a + 1]!]! * (1 + 2 ** -35)) { rau.push(`n = ${n}, locul ${a}: ${m[ord[a]!]} înaintea lui ${m[ord[a + 1]!]}`); break; }
+  }
+  assert.deepEqual(rau, []);
+});
+
 
 test('extrudarea: costul pe celulă (laturile judecate, numărate) pe o spirală de 4 000 de arce dese', () => {
   // Arcele de bulge 0,3 (66,8° fiecare), cu pasul crescând de la 0,5 la 8,5 mm: ~740 de spire în jurul lui (50, 50).

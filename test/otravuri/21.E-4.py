@@ -48,13 +48,14 @@ o('H08', V, "      if (!(dorita !== 0 && lat * dorita < -tol) && peArc(l, vx, vy
 o('H09', V, "      if (!(dorita !== 0 && lat * dorita < -tol) && peArc(l, vx, vy, tol)) m = lat < 0 ? -lat : lat;",
   "      if (!(dorita !== 0 && lat * dorita < -tol) && peArc(l, vx, vy, 0)) m = lat < 0 ? -lat : lat;", 'toate',
   'domeniul arcului, în arbore, fără blocul: blocurile de lângă razele capetelor pierd banda')
-o('H10', V, "      chei.subarray(0, nr).sort();", "      chei.subarray(0, nr);", 'toate',
+o('H10', V, "    CHEI.subarray(0, n).sort();", "    CHEI.subarray(0, n);", 'toate',
   'candidații nesortați: oprirea pe celulă sare o parte mai apropiată')
-o('H11', V, "biti[w] = (biti[w]! & 0xffff0000) | a;", "biti[w] = biti[w]! & 0xffff0000;", 'toate',
+o('H11', V, "BITI[w] = (BITI[w]! & 0xffff0000) | a;", "BITI[w] = BITI[w]! & 0xffff0000;", 'toate',
   'numărul candidatului pierdut din cheie: toate celulele judecă doar primul candidat')
 o('H12', V, "const JOS = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1 ? 0 : 1;",
   "const JOS = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1 ? 1 : 0;", 'toate',
-  'cuvântul de jos al cheii luat greșit: numărul scris peste exponent, ordinea și candidații greșiți')
+  'cuvântul de jos al cheii luat greșit: numărul scris în biții de sus ai mantisei, ordinea doar aproape crescătoare (cu pana la '
+  '6 % relativ). Scăpase la prima rulare (oprirea are marjă, iar probele pe hărți n-o simt); prinsă de proba ordinii, adăugată')
 o('H13', V, "const ARC = Uint8Array.from(ls, (l) => (l.arc ? 1 : 0))", "const ARC = Uint8Array.from(ls, (l) => (l.arc ? 0 : 0))", 'toate',
   'arcele judecate ca laturi în bucla pe celule')
 o('H14', V, "COLT = Uint8Array.from(colt, (v) => (v ? 1 : 0));", "COLT = Uint8Array.from(colt, (v) => (v ? 0 : 0));", 'toate',
