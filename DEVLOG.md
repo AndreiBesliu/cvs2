@@ -25196,3 +25196,14 @@ adus.
 **Completed:** 27.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 950 → 127 963 octeți (margine
 37; pe `main`, înainte, 50). Otrăvurile: `test/otravuri/3.Bv-4.py`, iar 3 vechi din 3.Bv, mutate (D01, D02 din 3.Bv-3, înlocuite).
 
+
+## 2026-12-27 — Felia 3.Bv-5: recenzia lui 3.Bv-4 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: recenzia lui 3.Bv-4 spune că se poate uni; nouă mărunțișuri (probele rezervei,
+bucata textului care nu răspunde, motivul plafonului, fereastra închisă în așteptare, ascultătorul sub ErrorBoundary,
+întrebarea de la 3 s, dalele din cont, gestul cu tasta, un comentariu); pe `wip/audit-6-salvare-5`, din `unire-379`.
+
+**Started:** 27.12, 05:00.
+
+**Completed:** 27.12. Probele întâi (3 roșii pe codul de dinainte; celelalte sunt de pază, prinse de otrăvuri); pornirea cu
+ușa și cu Atelierul 127 949 → 127 679 octeți. Otrăvurile: `test/otravuri/3.Bv-5.py`.

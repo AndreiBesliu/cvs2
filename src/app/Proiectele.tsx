@@ -114,6 +114,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   const [intrebare, setIntrebare] = useState<string | null>(null);
   /** Proiectul pe care fila vrea să treacă, cât se întreabă ce se face cu munca nesalvată (felia 3.Bv). */
   const [pleaca, setPleaca] = useState<(() => void) | null>(null);
+  const intrebataAcum = useRef(pleaca);
+  intrebataAcum.current = pleaca;
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
@@ -272,9 +274,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
         mergi();
         return;
       }
-      setPleaca(() => mergi);
-      // Salvarea se poate termina după întrebare: atunci n-are ce întreba (felia 3.Bv-4).
-      void asteaptaSalvarea().then(() => { if (!nesalvat()) setPleaca(null); }, () => undefined);
+      const intrebarea = (): void => { mergi(); };
+      setPleaca(() => intrebarea);
+      // Salvarea se poate termina după întrebare: atunci n-are ce întreba și pleacă (felia 3.Bv-5). Doar dacă întrebarea e
+      // tot a ei: după „Renunță”, o altă întrebare sau fereastra închisă, nu mai mută nimic.
+      void asteaptaSalvarea().then(() => {
+        if (inchisa.current || intrebataAcum.current !== intrebarea || nesalvat()) return;
+        setPleaca(null);
+        intrebarea();
+      }, () => undefined);
     });
   };
   const pleacaPe = (id: string): void => { cerePlecarea(() => { treciPeProiect(id); }); };

@@ -126,6 +126,8 @@ export async function aduLipsurile(
   adu: (r: ResursaManifest[]) => Promise<ResursaCvs2[]>, dale: (text: string) => readonly string[],
 ): Promise<ResursaCvs2[]> {
   const prime = await adu(randuriDeAdus(randuri, lipsesc));
+  // A doua trecere cere toate dalele hărților aduse, și pe cele comune pe care browserul le are: costă doar octeți, iar
+  // fereastra nu știe aici care sunt. De nu „optimizat” fără lista lor: o hartă adusă fără dale ar fi goală.
   const ale = prime.flatMap((r) => (r.fel === 'harta' ? dale(new TextDecoder().decode(r.octeti)) : []));
   return ale.length === 0 ? prime : [...prime, ...await adu(randuriDeAdus(randuri, ale.join()))];
 }

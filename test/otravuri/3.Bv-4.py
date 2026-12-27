@@ -17,9 +17,7 @@ PB = 'src/app/proiecteBaza.ts'
 RE = 'src/app/reincarca.ts'
 CC = 'src/app/proiectContCalcul.ts'
 
-o('L01', PL, "() => { if (d.rev > 2 ** 52) throw Error('rev'); return jsonCanonic(d); }", "(e: unknown) => Promise.reject(e)", 'e2e',
-  'fără bucata textului, salvarea cade cu totul')
-o('L02', PL, "if (d.rev > 2 ** 52) throw Error('rev'); ", '', 'e2e', 'fără bucată, se scrie o versiune pe care ușa n-o mai primește')
+# L01 și L02 (rezerva fără bucata textului) au fost rescrise de felia 3.Bv-5: le poartă `3.Bv-5.py` (V01, V03).
 o('I01', PR, '    return () => { inchisa.current = true; plecare.current = false; };\n', '    return () => { inchisa.current = true; };\n', 'e2e',
   'fereastra închisă lasă acordul de plecare dat')
 o('I02', PR, '        if (inchisa.current) return;\n        treciPeProiect(p.id);\n', '        treciPeProiect(p.id);\n', 'e2e',
@@ -28,7 +26,7 @@ o('I03', PR, 'addEventListener(tip, () => { gest.abort(); plecare.current = fals
   'un gest după „Deschide oricum” nu ia acordul înapoi')
 o('G03', PR, '        treciPeProiect(p.id);\n        // O reîncărcare oprită de alt ascultător lasă butoanele folosibile (felia 3.Bv-4).\n        setOcupat(false);\n',
   '        treciPeProiect(p.id);\n', 'e2e', 'după o reîncărcare oprită, „Creează” lasă butoanele oprite')
-o('Q05', PR, '      void asteaptaSalvarea().then(() => { if (!nesalvat()) setPleaca(null); }, () => undefined);\n', '', 'e2e',
+o('Q05', PR, '        setPleaca(null);\n        intrebarea();\n', '', 'e2e',
   'întrebarea rămâne și după ce salvarea s-a terminat')
 o('C04', PR, '          cip(r.cip);\n', '', 'e2e', 'bara de jos nu spune „Salvat în …” după Ctrl+S din fereastră')
 o('P04', PB, "  for (const tip of ['pointerdown', 'keydown']) addEventListener(tip, laLocAcum,", "  for (const tip of ['pointerdown']) addEventListener(tip, laLocAcum,", 'e2e',

@@ -22,7 +22,7 @@ OR = 'test/oracles/document.ts'
 TD = 'src/app/textDocument.ts'
 
 o('M01', TD, '  texte = new Map();\n', '', 't', 'textele se adună de la o salvare la alta: cresc cu istoricul de anulare')
-o('R01', TD, '  if (doc.rev > 2 ** 52) {', '  if (false) {', 't', 'depozitul scrie o versiune pe care ușa n-o mai primește')
+# R01 (plafonul reviziilor) s-a mutat în depozit cu felia 3.Bv-5: o poartă `3.Bv-5.py` (V01).
 o('F01', CU, '    cadere(e);\n    return;\n', '    throw e;\n', 'f', 'eroarea de mediu iese din curățare și ajunge la raportor')
 o('F02', CU, '    cadere(e);\n    return;\n', '    cadere(e);\n', 'f', 'cu versiunile necitite, curățarea șterge mai departe')
 o('P01', RE, '  if (inCurs) return;\n', '', 'e2e', 'fiecare clic pe „Reîncarcă” pune la coadă încă o întrebare')

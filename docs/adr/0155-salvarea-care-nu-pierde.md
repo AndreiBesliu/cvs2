@@ -45,7 +45,7 @@ lucruri (mai jos). **Mișcă mașina:** nu.
   `beforeunload`, deci ține pentru o singură plecare. Adresa și proiectul ținut al filei se pun la loc la primul gest al
   omului pe pagina rămasă (cât e deschis dialogul browserului, pagina nu primește niciunul). La fel, acordul „Reîncarcă”,
   dacă reîncărcarea nu pornește.
-- **Textul salvat** (`textDocument.ts`) vine la cerere, cerut odată cu depozitul, ca pornirea să nu-l plătească. Refuzul
+- **Textul salvat** (`textDocument.ts`) vine la cerere, ca pornirea să nu-l plătească. Refuzul
   peste 2⁵² spune ce să facă omul, nu „rev”.
 - O scriere strânsă din mai multe schimbări care cade intră o dată în jurnal. „Deschide” nu așteaptă o salvare blocată
   peste 3 s. Ctrl+S cu „Proiectele” deschisă răspunde în fereastră.
@@ -58,7 +58,8 @@ lucruri (mai jos). **Mișcă mașina:** nu.
   primul gest al omului pe pagina încă aici. Altfel pagina pleca fără întrebare, cu ce s-a desenat după acord.
 - **Salvarea nu depinde de bucata textului.** O publicare nouă poate șterge din cache bucata `textDocument` a unei file
   deschise, iar fila care prelua scrierea nu mai salva nimic, ținând blocarea. Fără bucată, textul e cel din pornire
-  (`jsonCanonic`, aceiași octeți), cu același plafon de revizii; bucata doar îl face mai repede.
+  (`jsonCanonic`, aceiași octeți), cu același plafon de revizii; bucata doar îl face mai repede (din felia 3.Bv-5,
+  și când bucata nu răspunde).
 - O hartă lipsă aduce din cont doar dalele ei. „Creează și deschide” oprit de alt `beforeunload` lasă butoanele
   folosibile; întrebarea de la 3 s se închide când salvarea se termină; Ctrl+S din fereastră se spune și în bara de jos.
 - Ascultătorul `beforeunload` e o proprietate (`window.onbeforeunload`), care rămâne și sub ErrorBoundary.
@@ -67,6 +68,14 @@ lucruri (mai jos). **Mișcă mașina:** nu.
 pagina rămasă (clic sau tastă, deci și F5 sau Ctrl+R de la tastatură). Fără niciun gest (butonul de reîncărcare al
 browserului, sau fila închisă din X după „Rămân”), rămân pe proiectul cerut. Un gest dat cât o reîncărcare lentă e pe drum
 poate cere o a doua întrebare.
+
+## Completări (felia 3.Bv-5, recenzia lui 3.Bv-4)
+
+- **Bucata textului are un termen de 2 s.** O cerere care nu răspunde deloc (nici eroare) oprea salvarea fără niciun semn;
+  acum, după 2 s, se scrie cu `jsonCanonic`. Fiecare salvare încearcă din nou bucata (importul e același cât stă).
+- **Plafonul de revizii stă într-un singur loc** (depozitul), înaintea ambelor căi: motivul e cel pe înțeles și fără bucată.
+- **Întrebarea de la 3 s, închisă de salvare, duce plecarea mai departe**, dacă e tot întrebarea de atunci: „Renunță”, o
+  întrebare nouă sau fereastra închisă o opresc.
 
 ## Limite știute (existente dinainte, fără cod)
 
