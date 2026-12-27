@@ -24857,3 +24857,14 @@ probele întâi; fără decupare, programul de azi, octet cu octet; documentul v
 
 **Completed:** 26.12. Decuparea 3D pe silueta reliefului sau a modelului (ADR 0352, propus, cu recomandările implementate),
 documentul v48, rolul „Relief 3D decupat”, rândul exportului, manualul. Otrăvurile: `test/otravuri/20.2.py`. Rămân 20.2↑b–d.
+
+## 2026-12-27 — Felia 20.2↑a-2: reparațiile recenziilor lui 20.2↑a (linia „Decupare 3D”, `wip/20.2-decupare-3d`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „20.2↑a-2: recenziile lui 20.2↑a (56b6848f7) cer o felie de reparații înaintea unirii.
+Mișcă mașina, deci proba întâi pentru fiecare punct.” (freza profilată, silueta cu țepușă, viteza la 4000², marginea discului
+în oracolul reliefului, regula „strânsă” la colțurile concave, probele lipsă, freza păstrată de rol, urechile alese, ADR-ul).
+
+**Started:** 26.12, 23:50 UTC.
+
+**Completed:** 27.12. Toate punctele, cu probele roșii întâi; în plus, urechile decupării mutate din fantele siluetei
+(găsite de cazurile concave cerute). Documentul rămâne v48. Otrăvurile: `test/otravuri/20.2.py` D31–D48.
