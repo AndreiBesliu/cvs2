@@ -24532,6 +24532,36 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2026-12-27 — Felia 3.Bt-12: canalele după cele două recenzii ale lui 3.Bt-10…11 (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-12, de la sesiunea principală, pe `wip/audit-4-cam`, peste 695c757, din cele două recenzii ale lui
+3.Bt-10…11: (1) canalele scurte și oblice fără avertisment (discul din 15 în 15°), cu punctul exact cel mai apropiat de fiecare
+perete; (2) lanțul `ACELASI` judecat doar în media grupului, fiecare loc judecat înainte de unire; (3) acoperirea locașului
+incrustației, nejudecată de oracol (regresie față de `main`), pe locaș și pe nivelurile în trepte, cu probă otrăvită; (4) timpul,
+grila de 30 × 30 sub +20 % față de `main`; (5) otrăvurile care scăpau, prinse sau echivalente cu motivul; (6) marja care ascunde
+coborârile pe un singur pas scurt; (7) etichetele de peste ~62–65 de caractere care lăsau deschisă secțiunea de dinainte; (8)
+„octet cu octet” scris exact (eticheta deschiderii din 3.Bt-10, `valoriBuzunarDrept` din 3.Bt-11); (9) manualul exact
+(5,990 / 5,9905 mm); (10–11) colțul convex al lemnului din locaș și fundul deschiderii la gaură, ca limite. „Oracolul întâi,
+otrăvurile (`test/otravuri/3.Bt-12.py`), poarta 0 VOID, aurul plăcilor neschimbat, un commit raportat cu rapidul și completul
+verzi; apoi dubla recenzie.”
+
+**Started:** 26.12, 23:30.
+
+**Completed:** 27.12, 03:30. ADR 0153 (§5, „A douăsprezecea recenzie”, „Probele”, „Ce rămâne”; limitele etichetei și a marjei,
+scrise exact la a unsprezecea). Lucrarea: discul se judecă și în punctele lui cele mai apropiate de fiecare perete (punctul exact
+al peretelui, din indexul pereților); fiecare loc se judecă singur, iar netăiatele la cel mult raza frezei se spun o dată
+(`ACELASI` a plecat); distanțele eșantioanelor doar unde marginea Lipschitz nu le ține departe, cel mai depărtat cu ramificare și
+mărginire; regiunea de la −R ținută (`offsetTinut.ts`) pentru inele și frezele de rest; verificarea ieșirii offsetului judecă doar
+contururile cu cutiile atinse, cu aceleași verdicte. Oracolul: acoperirea și pasul lateral pe locaș, pe nivelul de sus spre
+interior și pe deschideri (desenul micșorat cu s, exact); la gaură, cea mai joasă tăiere a frezei locașului; eticheta tăiată fără
+descriere închide secțiunea. Timpul (`programDinDocument`, ms, cel mai bun din trei): grila 30 × 30, `main` 8 731, 3.Bt-11 35 165,
+acum 7 596 (dar `main` cu verificarea pe cutii, 5 483); pieptenele cu 60 de dinți 388 / 2 052 / 763. **Octet cu octet, exact:**
+eticheta deschiderii din 3.Bt-10 schimbă comentariul și amprenta fiecărui program cu o incrustație în trepte (16 în corpus), cu
+aceleași mutări; cheia regiunii din 3.Bt-11 mișcă mașina când frezele de rest sau ale dopului diferă doar prin nume, regim sau
+origine. Felia aceasta: corpusul (841), același G-code ca 3.Bt-11 și aceleași avertismente. Manualul, exact în ambele limbi.
+Probele întâi (`buzunar.canale.general.test.ts`, `incrustatieDreapta.oracol.buzunar.test.ts`: roșii pe 695c757); otrăvurile
+E01–E09, H01–H16; M03, M08, X05 din `3.Bt.py` mutate.
+
 ## 2026-12-26 — Felia 3.Bt-11, a doua parte: oracolul buzunarului după recenzia Opus a lui 3.Bt-10 (Model: Claude Opus 5.5)
 
 **Prompt:** completarea lui 3.Bt-11, de la sesiunea principală, din recenzia cu Opus a lui 3.Bt-10, „în același commit 3.Bt-11”:

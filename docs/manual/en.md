@@ -2370,7 +2370,7 @@ stay inside the pocket: on the ring, or on the helix's circle, in its piece. On 
 have the same length (the one for the deepest step down between passes), so every pass follows the same path, only deeper: no
 move cuts more than the step down. The opening under the shoulder of a stepped inlay first goes down to the shoulder.
 
-A channel as wide as the cutter (6.000 mm with a Ø6, or up to 0.01 mm narrower) is not cut by any ring: between two
+A channel as wide as the cutter (6.000 mm with a Ø6, or narrower by less than 0.01 mm: 5.9905 mm, yes; 5.990 mm, no) is not cut by any ring: between two
 chambers, between an island and the wall, between two islands or as a blind slot, the cutter goes through it only if a link
 crosses it. The same goes for a channel as wide as a rest cutter. When no cutter of the operation clears it, the program stays
 the same and the export says where the channel is (X and Y on the sheet) among the pocket's warnings, at most five places per

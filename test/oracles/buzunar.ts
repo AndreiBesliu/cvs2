@@ -675,13 +675,17 @@ function subFata(m: Mutare, eps: number): readonly [number, number] | null {
 const RE_SCULA = /^(?:scula|SCHIMBA SCULA:) T(\d+)\b/;
 /**
  * Linia postului (contractele familiei GRBL și ale atelierelor: plafonul comun e 70 de caractere; ADR 0327): un comentariu mai lung
- * îl taie, deci un comentariu care umple linia poate avea doar începutul descrierii („deschiderea de”, „buzunar, restu”). Cu id-ul
- * instanței și al elementului de peste ~65 de caractere, nu mai rămâne nimic din descriere: tăietura nu se poate citi, iar
- * mutările ei ies „în afara oricărei tăieturi” (ADR 0153 §5, limita).
+ * îl taie (68 de caractere între paranteze, fără spațiile de la capăt), deci un comentariu care umple linia poate avea doar începutul
+ * descrierii („deschiderea de”, „buzunar, restu”). Eticheta se citește cât rămâne o literă din descriere: id-ul (instanța și
+ * elementul, cu „ +N”) de cel mult 65 de caractere. De la 66, comentariul e doar începutul unei etichete, fără descriere
+ * (`RE_ETICHETA_FARA_DESCRIERE`): nu se știe a ce tăietură e, deci secțiunea de dinainte se închide, iar mutările ies „în afara
+ * oricărei tăieturi” (ADR 0153 §5, limita; felia 3.Bt-12: până atunci rămânea deschisă secțiunea de dinainte).
  */
 const LINIA_POST = 70;
 /** `(<instanță>/<element>: …)`, sau `(<instanță>/<element> +N: …)` pe o tăietură cu mai multe contururi. */
 const RE_ETICHETA = /^([A-Za-z0-9_-]+\/[A-Za-z0-9_-]+)(?: \+\d+)?: (.*)$/;
+/** Începutul unei etichete tăiate de post înainte de descriere (pe un comentariu care umple linia): id-ul, poate și „ +N” și „:”. */
+const RE_ETICHETA_FARA_DESCRIERE = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]*(?: \+?\d*)?:?)?$/;
 
 function deplasare(doc: DocumentOracol, montaj: Montaj): P3 {
   const s = doc.foi[0]?.stoc ?? { latime: 0, inaltime: 0, grosime: 0 };
@@ -713,6 +717,8 @@ function citesteProgramul(texte: readonly string[], depl: P3): { readonly mutari
         if (e) {
           sectiune = { fisier, linie: idx + 1, id: e[1] ?? '', descriere: e[2] ?? '', scula, taiata: m[0].length >= LINIA_POST };
           sectiuni.push(sectiune);
+        } else if (m[0].length >= LINIA_POST && RE_ETICHETA_FARA_DESCRIERE.test(c)) {
+          sectiune = null;
         }
       }
       const cod = brut.replace(/\([^)]*\)/g, ' ').replace(/;.*$/, '').toUpperCase();
@@ -1116,8 +1122,30 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   }
 
   for (const b of bucati) {
-    // Bucățile incrustației cu pereți drepți le judecă nivelurile ei (mai sus): desenul nu e peretele niciunei tăieturi a ei.
-    if (b.op.incrustatie?.fel === 'drept') continue;
+    // Bucățile incrustației cu pereți drepți le judecă nivelurile ei (mai sus): desenul nu e peretele niciunei tăieturi a ei. Doar
+    // acoperirea și pasul lateral se judecă pe bucată, pe nivelurile care sunt desenul sau desenul micșorat (`judecaAcoperirea`):
+    // locașul; în trepte, spre interior, nivelul de sus (S) și deschiderea (S micșorat cu s), iar spre exterior, deschiderea (S).
+    // Nivelul de sus spre exterior (S lărgit cu s) rămâne neacoperit de judecată (recenzia lui 3.Bt-11, felia 3.Bt-12).
+    if (b.op.incrustatie?.fel === 'drept') {
+      const inc = incDupaId.get(b.id);
+      if (!inc) continue;
+      const niveluri: ReadonlyArray<readonly [NivelIncrustatie, number, number | null]> = !inc.treapta ? [['locas', 0, inc.D]]
+        : inc.spre === 'interior' ? [['sus', 0, inc.d], ['jos', inc.s, inc.D]] : [['jos', 0, inc.D]];
+      for (const [nivel, micsorare, fund] of niveluri) {
+        const ale = sectiuniInc.filter((si) => si.inc === inc && si.nivel === nivel);
+        if (!ale.some((si) => si.mutari.some((m) => subFata(m, TOL.rotunjire)))) continue;
+        const freza = new Map<Mutare, FrezaB>();
+        for (const si of ale) for (const m of si.mutari) if (m.scula === si.freza.numar) freza.set(m, si.freza);
+        const principala = inc.freze[0]!;
+        // Prin foaie (fundul nu se judecă), adâncimea e a celei mai adânci treceri a frezei incrustației.
+        let D = fund ?? 0;
+        if (fund === null) for (const [m, f] of freza) if (f === principala && !m.rapida) D = Math.max(D, -Math.min(m.a[2], m.b[2]));
+        const laFund = [...freza.keys()].filter((m) => !m.rapida && m.lungime > 0 && Math.abs(m.a[2] + D) <= TOL.fund && Math.abs(m.b[2] + D) <= TOL.fund);
+        const nume = nivel === 'jos' ? 'deschiderea de sub umăr' : nivel === 'sus' ? 'nivelul de sus' : 'locașul';
+        judecaAcoperirea(b, laFund, freza, principala, inc.freze, D, micsorare, x.celulaAcoperire ?? 0.1, (fel, mesaj) => raporteaza(fel, b.id, `${nume}: ${mesaj}`));
+      }
+      continue;
+    }
     masuri.push(judecaBucata(b, aleBucatii.get(b.id) ?? [], material, x.celulaAcoperire ?? 0.1, raporteaza));
   }
   return { refuz, probleme, buzunare: masuri };
@@ -1141,7 +1169,8 @@ const PUNCTE_CERC_INC = [72, 36] as const;
  * interior, cel puțin max(0, δ(q) + s), cu δ distanța cu semn la S (minus înăuntru). Pe un perete drept, exactă; la deschiderea
  * spre interior, o margine de jos (nu dă probleme false). Punctele: pe drumul centrului, din `PAS_PERETE_INC` în
  * `PAS_PERETE_INC`, iar unde marginea de sus δ(c) + k + r ≤ ρ (discul departe de perete) se sare cât arată ea; în fiecare, centrul,
- * cercul de rază r + ρ și cel de jumătate (`PUNCTE_CERC_INC`). Acoperirea și pasul lateral ale nivelurilor nu se judecă.
+ * cercul de rază r + ρ și cel de jumătate (`PUNCTE_CERC_INC`). Acoperirea și pasul lateral nu se judecă aici, ci pe bucata
+ * desenului (`judecaAcoperirea`, pe nivelurile care sunt desenul sau desenul micșorat).
  */
 function judecaNivelIncrustatie(
   si: SectiuneIncrustatie, material: ReadonlyMap<number, number>, raporteaza: (fel: FelProblema, buzunar: string, mesaj: string) => void,
@@ -1217,6 +1246,119 @@ function buclaDin(ms: readonly Mutare[], d: number): Bucla {
     cutie = unesteCutii(cutie, cutieDrum(m.prim));
   }
   return { d: rot3(d), lungime: rot3(lungime), aria: rot3(aria), cutie: rotCutie(cutie) };
+}
+
+/**
+ * Acoperirea și pasul lateral ale unei bucăți, pe grilă (pasul 3 din `judecaBucata`): fiecare celulă a deschiderii e scoasă la
+ * adâncimea D de o freză (mutările `laFundToate`, la fund, cu frezele lor), iar fiecare celulă a zonei centrului e la cel mult
+ * pasul lateral de drumul frezei principale; cu bila sau cu toroidala, și creasta fundului. Nivelul judecat e bucata micșorată cu
+ * `k` ≥ 0 (în trepte, deschiderea de sub umăr spre interior, ADR 0175 §3; felia 3.Bt-12): distanța la marginea lui e δ − k
+ * (exactă la o micșorare), deci deschiderea are centrele la cel puțin r + k de bucată, iar zona centrului δ ≥ R + k. Pereții
+ * adevărați ai unui nivel al incrustației (închiderea cu ρ) cuprind nivelul, deci judecata nu dă probleme false acolo.
+ */
+function judecaAcoperirea(
+  b: Bucata, laFundToate: readonly Mutare[], freza: ReadonlyMap<Mutare, FrezaB>, principala: FrezaB, frezele: readonly FrezaB[], D: number, micsorare: number, cc: number,
+  raport: (fel: FelProblema, mesaj: string) => void,
+): { readonly celule: MasuriBuzunar['celule']; readonly creasta?: number } {
+  const op = b.op;
+  const R = principala.raza, s = principala.pasLateral;
+  const laFundPrincipala = laFundToate.filter((m) => freza.get(m) === principala);
+  const rMin = Math.min(...frezele.map((f) => f.raza));
+  const G = grilaBucatii(b, cc);
+  const cutieG: Cutie = [G.x0, G.y0, G.x0 + G.nx * G.c, G.y0 + G.ny * G.c];
+  const GA = galeti(cutieG, laFundToate.map((m) => ({ prim: m.prim, raza: freza.get(m)!.raza + TOL.acoperire })));
+  const GS = galeti(cutieG, laFundPrincipala.map((m) => ({ prim: m.prim, raza: s + TOL.linie })));
+  // Martorii din grilă: centrele celulelor zonei centrului lui R_min de pe frontiera ei, în găleți de 1 mm.
+  const frontiera: Pt[] = [];
+  const idx = (i: number, j: number): number => j * G.nx + i;
+  for (let j = 0; j < G.ny; j++) {
+    for (let i = 0; i < G.nx; i++) {
+      const r0 = rMin + micsorare;
+      if (!(G.delta[idx(i, j)]! >= r0)) continue;
+      const margine = i === 0 || j === 0 || i === G.nx - 1 || j === G.ny - 1
+        || !(G.delta[idx(i - 1, j)]! >= r0) || !(G.delta[idx(i + 1, j)]! >= r0) || !(G.delta[idx(i, j - 1)]! >= r0) || !(G.delta[idx(i, j + 1)]! >= r0);
+      if (margine) frontiera.push(pt(G.x0 + (i + 0.5) * G.c, G.y0 + (j + 0.5) * G.c));
+    }
+  }
+  const GF = galeti(cutieG, frontiera.map((p) => ({ prim: { tip: 'L', a: p, b: p } as Prim, raza: 0 })));
+  const martorGrila = (q: Pt): boolean => {
+    const rho = rMin - TOL.martor;
+    const k = Math.ceil(rho / GF.g);
+    const i0 = Math.floor((q.x - GF.x0) / GF.g), j0 = Math.floor((q.y - GF.y0) / GF.g);
+    for (let j = j0 - k; j <= j0 + k; j++) {
+      for (let i = i0 - k; i <= i0 + k; i++) {
+        if (i < 0 || j < 0 || i >= GF.nx || j >= GF.ny) continue;
+        for (const id of GF.l[j * GF.nx + i] ?? []) if (dist(q, frontiera[id]!) <= rho) return true;
+      }
+    }
+    return false;
+  };
+  const razeA = laFundToate.map((m) => freza.get(m)!.raza + TOL.acoperire);
+  const acoperita = (q: Pt, k: number): boolean => k >= 0 && aproape(q, laFundToate[k]!.prim).d <= razeA[k]!;
+  const aproapeS = (q: Pt, k: number): boolean => k >= 0 && aproape(q, laFundPrincipala[k]!.prim).d <= s + TOL.linie;
+  const cauta = (Gx: Galeti, q: Pt, ok: (q: Pt, k: number) => boolean): number => {
+    for (const k of inGaleata(Gx, q)) if (ok(q, k)) return k;
+    return -1;
+  };
+  let deschidere = 0, neacoperite = 0, zona = 0, pesteS = 0;
+  let ultimA = -1, ultimS = -1;
+  // 7. Fundul cu bila sau cu toroidala (ADR 0303, felia 16.A↑e-5): în zona centrului, înălțimea lăsată deasupra fundului e
+  // h(d), cu d distanța la cel mai apropiat drum al frezei operației la adâncimea finală (silueta e crescătoare în r).
+  const ps = profilScula(op.scula);
+  const rotunda = op.scula.forma?.tip === 'bila' || op.scula.forma?.tip === 'toroidala';
+  let creasta = 0;
+  // Distanța se caută până la R (nu doar până la s): așa, un pas lateral mai mare decât cel din document se vede și aici.
+  const GR = rotunda ? galeti(cutieG, laFundPrincipala.map((m) => ({ prim: m.prim, raza: R }))) : GS;
+  const celMaiAproapeR = (q: Pt): number => {
+    let m = Infinity;
+    for (const k of inGaleata(GR, q)) m = Math.min(m, aproape(q, laFundPrincipala[k]!.prim).d);
+    return m;
+  };
+  for (let j = 0; j < G.ny; j++) {
+    for (let i = 0; i < G.nx; i++) {
+      const dB = G.delta[idx(i, j)]!, d = dB - micsorare;
+      if (!(d >= TOL.martor)) continue;
+      const q = pt(G.x0 + (i + 0.5) * G.c, G.y0 + (j + 0.5) * G.c);
+      let inDeschidere = d >= rMin;
+      if (!inDeschidere) {
+        const { b: bm } = celMaiAproape(q, b.prim);
+        const r0 = rMin + micsorare;
+        const p = pt(bm.x + ((q.x - bm.x) * r0) / dB, bm.y + ((q.y - bm.y) * r0) / dB);
+        inDeschidere = (delta(p, b.prim) >= r0 - 1e-9 && inBucata(p, b)) || martorGrila(q);
+      }
+      if (inDeschidere) {
+        deschidere++;
+        if (!acoperita(q, ultimA)) {
+          ultimA = cauta(GA, q, acoperita);
+          if (ultimA < 0) {
+            neacoperite++;
+            if (neacoperite <= 3) raport('acoperire', `punctul (${rot3(q.x)}, ${rot3(q.y)}), la ${rot3(d)} mm de margine, nu e scos la ${D} mm de nicio freză`);
+          }
+        }
+      }
+      if (d >= R) {
+        zona++;
+        if (!aproapeS(q, ultimS)) {
+          ultimS = cauta(GS, q, aproapeS);
+          if (ultimS < 0) {
+            pesteS++;
+            if (pesteS <= 3) raport('pas-lateral', `punctul (${rot3(q.x)}, ${rot3(q.y)}) al zonei centrului e la peste ${s} mm de drumul frezei T${principala.numar}`);
+          }
+        }
+        if (rotunda) {
+          const dq = celMaiAproapeR(q);
+          if (dq <= R) creasta = Math.max(creasta, ps.h(dq));
+        }
+      }
+    }
+  }
+  if (neacoperite > 3) raport('acoperire', `în total ${neacoperite} din ${deschidere} celule ale deschiderii neacoperite`);
+  if (pesteS > 3) raport('pas-lateral', `în total ${pesteS} din ${zona} celule ale zonei centrului la peste ${s} mm de drum`);
+  // Pe hârtie (ADR 0303 §4, e-5): orice punct al zonei centrului e la cel mult s de drum, deci fundul nu stă mai sus de h(s).
+  const creastaLimita = ps.h(Math.min(R, s + TOL.linie));
+  if (rotunda && creasta > creastaLimita + TOL.rotunjire) raport('creasta', `fundul lasă ${rot3(creasta)} mm, peste creasta de ${rot3(creastaLimita)} mm a pasului lateral de ${s} mm`);
+  return { celule: { deschidere, neacoperite, zona, pesteS }, ...(rotunda ? { creasta: rot3(creasta) } : {}) };
+
 }
 
 function judecaBucata(
@@ -1299,99 +1441,7 @@ function judecaBucata(
 
   // 3. Acoperirea și pasul lateral, pe grilă.
   const laFundToate = mutari.filter((m) => freza.has(m) && laFund(m) && m.lungime > 0);
-  const laFundPrincipala = laFundToate.filter((m) => freza.get(m) === principala);
-  const rMin = Math.min(...b.freze.map((f) => f.raza));
-  const G = grilaBucatii(b, cc);
-  const cutieG: Cutie = [G.x0, G.y0, G.x0 + G.nx * G.c, G.y0 + G.ny * G.c];
-  const GA = galeti(cutieG, laFundToate.map((m) => ({ prim: m.prim, raza: freza.get(m)!.raza + TOL.acoperire })));
-  const GS = galeti(cutieG, laFundPrincipala.map((m) => ({ prim: m.prim, raza: s + TOL.linie })));
-  // Martorii din grilă: centrele celulelor zonei centrului lui R_min de pe frontiera ei, în găleți de 1 mm.
-  const frontiera: Pt[] = [];
-  const idx = (i: number, j: number): number => j * G.nx + i;
-  for (let j = 0; j < G.ny; j++) {
-    for (let i = 0; i < G.nx; i++) {
-      if (!(G.delta[idx(i, j)]! >= rMin)) continue;
-      const margine = i === 0 || j === 0 || i === G.nx - 1 || j === G.ny - 1
-        || !(G.delta[idx(i - 1, j)]! >= rMin) || !(G.delta[idx(i + 1, j)]! >= rMin) || !(G.delta[idx(i, j - 1)]! >= rMin) || !(G.delta[idx(i, j + 1)]! >= rMin);
-      if (margine) frontiera.push(pt(G.x0 + (i + 0.5) * G.c, G.y0 + (j + 0.5) * G.c));
-    }
-  }
-  const GF = galeti(cutieG, frontiera.map((p) => ({ prim: { tip: 'L', a: p, b: p } as Prim, raza: 0 })));
-  const martorGrila = (q: Pt): boolean => {
-    const rho = rMin - TOL.martor;
-    const k = Math.ceil(rho / GF.g);
-    const i0 = Math.floor((q.x - GF.x0) / GF.g), j0 = Math.floor((q.y - GF.y0) / GF.g);
-    for (let j = j0 - k; j <= j0 + k; j++) {
-      for (let i = i0 - k; i <= i0 + k; i++) {
-        if (i < 0 || j < 0 || i >= GF.nx || j >= GF.ny) continue;
-        for (const id of GF.l[j * GF.nx + i] ?? []) if (dist(q, frontiera[id]!) <= rho) return true;
-      }
-    }
-    return false;
-  };
-  const razeA = laFundToate.map((m) => freza.get(m)!.raza + TOL.acoperire);
-  const acoperita = (q: Pt, k: number): boolean => k >= 0 && aproape(q, laFundToate[k]!.prim).d <= razeA[k]!;
-  const aproapeS = (q: Pt, k: number): boolean => k >= 0 && aproape(q, laFundPrincipala[k]!.prim).d <= s + TOL.linie;
-  const cauta = (Gx: Galeti, q: Pt, ok: (q: Pt, k: number) => boolean): number => {
-    for (const k of inGaleata(Gx, q)) if (ok(q, k)) return k;
-    return -1;
-  };
-  let deschidere = 0, neacoperite = 0, zona = 0, pesteS = 0;
-  let ultimA = -1, ultimS = -1;
-  // 7. Fundul cu bila sau cu toroidala (ADR 0303, felia 16.A↑e-5): în zona centrului, înălțimea lăsată deasupra fundului e
-  // h(d), cu d distanța la cel mai apropiat drum al frezei operației la adâncimea finală (silueta e crescătoare în r).
-  const ps = profilScula(op.scula);
-  const rotunda = op.scula.forma?.tip === 'bila' || op.scula.forma?.tip === 'toroidala';
-  let creasta = 0;
-  // Distanța se caută până la R (nu doar până la s): așa, un pas lateral mai mare decât cel din document se vede și aici.
-  const GR = rotunda ? galeti(cutieG, laFundPrincipala.map((m) => ({ prim: m.prim, raza: R }))) : GS;
-  const celMaiAproapeR = (q: Pt): number => {
-    let m = Infinity;
-    for (const k of inGaleata(GR, q)) m = Math.min(m, aproape(q, laFundPrincipala[k]!.prim).d);
-    return m;
-  };
-  for (let j = 0; j < G.ny; j++) {
-    for (let i = 0; i < G.nx; i++) {
-      const d = G.delta[idx(i, j)]!;
-      if (!(d >= TOL.martor)) continue;
-      const q = pt(G.x0 + (i + 0.5) * G.c, G.y0 + (j + 0.5) * G.c);
-      let inDeschidere = d >= rMin;
-      if (!inDeschidere) {
-        const { b: bm } = celMaiAproape(q, b.prim);
-        const p = pt(bm.x + ((q.x - bm.x) * rMin) / d, bm.y + ((q.y - bm.y) * rMin) / d);
-        inDeschidere = (delta(p, b.prim) >= rMin - 1e-9 && inBucata(p, b)) || martorGrila(q);
-      }
-      if (inDeschidere) {
-        deschidere++;
-        if (!acoperita(q, ultimA)) {
-          ultimA = cauta(GA, q, acoperita);
-          if (ultimA < 0) {
-            neacoperite++;
-            if (neacoperite <= 3) raport('acoperire', `punctul (${rot3(q.x)}, ${rot3(q.y)}), la ${rot3(d)} mm de margine, nu e scos la ${D} mm de nicio freză`);
-          }
-        }
-      }
-      if (d >= R) {
-        zona++;
-        if (!aproapeS(q, ultimS)) {
-          ultimS = cauta(GS, q, aproapeS);
-          if (ultimS < 0) {
-            pesteS++;
-            if (pesteS <= 3) raport('pas-lateral', `punctul (${rot3(q.x)}, ${rot3(q.y)}) al zonei centrului e la peste ${s} mm de drumul frezei T${principala.numar}`);
-          }
-        }
-        if (rotunda) {
-          const dq = celMaiAproapeR(q);
-          if (dq <= R) creasta = Math.max(creasta, ps.h(dq));
-        }
-      }
-    }
-  }
-  if (neacoperite > 3) raport('acoperire', `în total ${neacoperite} din ${deschidere} celule ale deschiderii neacoperite`);
-  if (pesteS > 3) raport('pas-lateral', `în total ${pesteS} din ${zona} celule ale zonei centrului la peste ${s} mm de drum`);
-  // Pe hârtie (ADR 0303 §4, e-5): orice punct al zonei centrului e la cel mult s de drum, deci fundul nu stă mai sus de h(s).
-  const creastaLimita = ps.h(Math.min(R, s + TOL.linie));
-  if (rotunda && creasta > creastaLimita + TOL.rotunjire) raport('creasta', `fundul lasă ${rot3(creasta)} mm, peste creasta de ${rot3(creastaLimita)} mm a pasului lateral de ${s} mm`);
+  const acoperirea = judecaAcoperirea(b, laFundToate, freza, principala, b.freze, D, 0, cc, raport);
 
   // 3'. Inelele pe niveluri, sau liniile. 4. Sensul.
   const pePerete = (m: Mutare): boolean => [0, 0.25, 0.5, 0.75, 1].every((t) => Math.abs(delta(xy(punctMutare(m, t)), b.prim) - R) <= TOL.perete);
@@ -1550,8 +1600,7 @@ function judecaBucata(
     id: b.id, adancime: D, insule: b.insule.length, scule: b.freze.map((f) => f.numar),
     treceri: [...treceri].sort((u, v) => v - u),
     niveluri, inele, linii: liniiUnice.map(rot3), perete, bucleDePerete,
-    celule: { deschidere, neacoperite, zona, pesteS },
-    ...(rotunda ? { creasta: rot3(creasta) } : {}),
+    ...acoperirea,
     pantaMaxima, plonjariInMaterial, rest,
   };
 }

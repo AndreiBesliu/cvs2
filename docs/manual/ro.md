@@ -2280,7 +2280,7 @@ pe inel sau pe cercul elicei, în bucata lui. Pe fiecare trecere, rampa, zigzagu
 mai mare coborâre dintre treceri), deci fiecare trecere merge pe același drum, doar mai adânc: nicio mutare nu taie mai mult
 decât pasul. Deschiderea de sub umărul unei incrustații în trepte coboară întâi până la umăr.
 
-Un canal lat cât freza (6,000 mm cu Ø6, sau cu cel mult 0,01 mm mai îngust) nu-l taie niciun inel: între două camere, între o
+Un canal lat cât freza (6,000 mm cu Ø6, sau mai îngust cu mai puțin de 0,01 mm: 5,9905 mm, da; 5,990 mm, nu) nu-l taie niciun inel: între două camere, între o
 insulă și perete, între două insule sau ca fantă oarbă, freza trece prin el doar dacă o legătură îl străbate. La fel un canal lat
 cât o freză de rest. Când nicio freză a operației nu-l scoate, programul rămâne același, iar exportul spune unde e canalul (X și
 Y pe foaie) printre avertismentele buzunarului, cel mult cinci locuri pe tăietură, apoi câte mai sunt: lărgește-l în desen peste

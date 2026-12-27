@@ -347,3 +347,89 @@ test('o mutare lungă care iese din locaș doar la mijloc (pe lângă colțul in
   const p = pereti(judeca(l.join('\n')));
   assert.ok(p.some((x) => /locașul: centrul frezei T1 în \(88\.\d+, 69\.\d+, -9\) duce freza cu 0\.\d+ mm dincolo de peretele nivelului/.test(x.mesaj)), JSON.stringify(p));
 });
+
+/**
+ * Programul cu tăierile 3…8 ale trecerii de la `z` din secțiunea etichetei lăsate la `sus` (freza ridicată acolo, apoi coborâtă la
+ * loc): pe trecerea aceea rămâne lemn, deși fiecare mutare e pe drumul ei.
+ */
+function ridica(text: string, eticheta: RegExp, z: string, sus: string): string {
+  const l = text.split('\n');
+  const { i, j } = sectiune(l, eticheta);
+  const idx: number[] = [];
+  let zc = '';
+  for (let k = i + 1; k < j; k++) {
+    const m = /Z(-?\d+\.\d+)/.exec(l[k]!);
+    if (m) zc = m[1]!;
+    if (zc === z && /^G1 X-?[\d.]+ Y-?[\d.]+$/.test(l[k]!)) idx.push(k);
+  }
+  const alese = idx.slice(2, 8);
+  assert.equal(alese.length, 6, `tăierile trecerii de la ${z} (${eticheta})`);
+  assert.ok(alese.every((k, n) => n === 0 || k === alese[n - 1]! + 1), 'la rând');
+  l[alese[0]!] = `${l[alese[0]!]} Z${sus}`;
+  l[alese[5]! + 1] = `${l[alese[5]! + 1]} Z${z}`;
+  return l.join('\n');
+}
+
+test('locașul fără treaptă: șase tăieri ale ultimei treceri lăsate cu o trecere mai sus sunt prinse (acoperirea și pasul lateral)', async () => {
+  // Recenzia lui 3.Bt-11 (Opus): din 3.Bt-10, bucata incrustației nu se mai judeca (nivelurile ei au alți pereți), iar nivelurile
+  // nu-și judecau acoperirea: lemnul lăsat în locaș trecea; oracolul de pe main spunea „pas-lateral”.
+  const { text, judeca } = await exporta(documentOperatii([DREPTUNGHI], [{ noduri: [0] }], false));
+  const p = judeca(ridica(text, /incrustatie cu pereti drepti, buzunar/, '-9.000', '-6.000'));
+  assert.ok(p.some((x) => x.fel === 'pas-lateral' || x.fel === 'acoperire'), JSON.stringify(p));
+});
+
+test('în trepte, pe nivelurile care sunt chiar desenul (sus, spre interior; deschiderea, spre exterior): lemnul lăsat pe ultima trecere e prins', async () => {
+  const interior = await exporta(document([DREPTUNGHI], 'interior', false));
+  const p = interior.judeca(ridica(interior.text, /umarul, 3 mm/, '-3.000', '0.000'));
+  assert.ok(p.some((x) => x.fel === 'pas-lateral' || x.fel === 'acoperire'), `sus, spre interior: ${JSON.stringify(p)}`);
+  const exterior = await exporta(document([DREPTUNGHI], 'exterior', false));
+  const q = exterior.judeca(ridica(exterior.text, /deschiderea de sub umar/, '-9.000', '-6.000'));
+  assert.ok(q.some((x) => x.fel === 'pas-lateral' || x.fel === 'acoperire'), `deschiderea, spre exterior: ${JSON.stringify(q)}`);
+});
+
+test('deschiderea spre interior (desenul micșorat cu s) și locașul prin foaie (cea mai adâncă trecere): lemnul lăsat e prins', async () => {
+  const interior = await exporta(document([DREPTUNGHI], 'interior', false));
+  const p = interior.judeca(ridica(interior.text, /deschiderea de sub umar/, '-9.000', '-6.000'));
+  assert.ok(p.some((x) => (x.fel === 'pas-lateral' || x.fel === 'acoperire') && /^deschiderea de sub umăr: /.test(x.mesaj)), `deschiderea, spre interior: ${JSON.stringify(p)}`);
+  const gaura = { fel: 'drept', jocLateral: 0.1, dop: 'ridicat', sprijin: 'fata', joc: 0.5, fierastrau: 2, margine: 5, locas: 'gaura' };
+  const g = await exporta(documentOperatii([DREPTUNGHI], [{ noduri: [0], extra: { adancime: 3, incrustatie: gaura } }], false));
+  const q = g.judeca(ridica(g.text, /incrustatie cu pereti drepti, buzunar/, '-18.000', '-15.000'));
+  assert.ok(q.some((x) => (x.fel === 'pas-lateral' || x.fel === 'acoperire') && /^locașul: /.test(x.mesaj)), `prin foaie: ${JSON.stringify(q)}`);
+});
+
+test('locașul prin foaie fără treaptă: programul adevărat e curat (fundul nu se judecă); fără gaură, o trecere cu 0,5 mm sub fund e prinsă', async () => {
+  const gaura = { fel: 'drept', jocLateral: 0.1, dop: 'ridicat', sprijin: 'fata', joc: 0.5, fierastrau: 2, margine: 5, locas: 'gaura' };
+  const g = await exporta(documentOperatii([DREPTUNGHI], [{ noduri: [0], extra: { adancime: 3, incrustatie: gaura } }], false));
+  assert.ok(/Z-18\.000/.test(g.text), 'locașul merge prin foaie');
+  assert.deepEqual(g.judeca(g.text).map((p) => `${p.fel}: ${p.mesaj}`), [], 'prin foaie');
+  const f = await exporta(documentOperatii([DREPTUNGHI], [{ noduri: [0] }], false));
+  assert.ok(/Z-9\.000(?!\d)/.test(f.text));
+  const p = f.judeca(f.text.replace(/Z-9\.000(?!\d)/g, 'Z-9.500'));
+  assert.ok(p.some((x) => x.fel === 'fund' && /locașul: coboară la -9\.5, sub fundul de 9 mm/.test(x.mesaj)), JSON.stringify(p));
+});
+
+test('după o etichetă tăiată înainte de descriere, mutările nu mai sunt ale secțiunii de dinainte: „în afara oricărei tăieturi”', async () => {
+  // Recenzia lui 3.Bt-11: o etichetă nerecunoscută lăsa activă secțiunea de dinainte, deci deschiderea era judecată ca nivelul de sus.
+  const { text, judeca } = await exporta(document([DREPTUNGHI], 'interior', false));
+  const l = text.split('\n');
+  const { i } = sectiune(l, /deschiderea de sub umar/);
+  l[i] = `(${'i'.repeat(64)}/a0:)`;
+  assert.equal(l[i]!.length, 70);
+  const p = judeca(l.join('\n'));
+  assert.ok(p.some((x) => x.fel === 'program' && /în afara oricărei tăieturi/.test(x.mesaj)), JSON.stringify(p));
+  assert.ok(!p.some((x) => /nivelul de sus: coboară/.test(x.mesaj)), JSON.stringify(p));
+  // Granița, pe programul adevărat: cu id-ul de 65 de caractere rămâne o literă din descriere („: i)”, „: d)”), deci etichetele se
+  // citesc și nimic nu e greșit; de la 66 („: )”), fiecare etichetă închide secțiunea, iar mutările ies în afara tăieturilor.
+  for (const [li, citite] of [[38, true], [39, false]] as const) {
+    const t = await exporta(document([DREPTUNGHI], 'interior', true, 'i'.repeat(li), 'e'.repeat(25)));
+    const et = t.text.split('\n').filter((x) => x.startsWith(`(${'i'.repeat(li)}/`));
+    assert.equal(et.length, 4, `${li + 27}: patru etichete`);
+    assert.ok(et.every((x) => x.length === 70 && (citite ? /: [a-z]\)$/.test(x) : /: \)$/.test(x))), `${li + 27}: ${JSON.stringify(et)}`);
+    const q = t.judeca(t.text);
+    if (citite) assert.deepEqual(q.map((x) => `${x.fel}: ${x.mesaj}`), [], `${li + 27}: programul adevărat`);
+    else {
+      assert.ok(q.some((x) => x.fel === 'program' && /în afara oricărei tăieturi/.test(x.mesaj)), JSON.stringify(q));
+      assert.ok(q.every((x) => x.fel === 'program'), `${li + 27}: doar mutările în afara tăieturilor: ${JSON.stringify(q)}`);
+    }
+  }
+});

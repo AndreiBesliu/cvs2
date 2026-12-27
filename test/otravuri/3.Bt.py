@@ -219,7 +219,8 @@ o('M01', CN, 'const DEPARTE = 0.05;', 'const DEPARTE = 1e9;', 'n',
 # M02 mutată în 3.Bt-11: înjumătățirea pe diferența distanțelor a plecat, locul e punctul cel mai depărtat, prin secțiunea de aur.
 o('M02', CN, '      locuri.push(f(u) >= dMax ? la(u) : la((P * cel) / n));', '      locuri.push(la((P * cel) / n));', 'n',
   'fără secțiunea de aur: locul e eșantionul cel mai depărtat, până la 0,05 mm alături de mijlocul canalului')
-o('M03', CN, 'const ACELASI = 1;', 'const ACELASI = 0;', 'n',
+# M03 mutată în 3.Bt-12: locurile netăiate se unesc abia după judecată, la cel mult raza frezei.
+o('M03', CN, '(a, b) => Math.min(a.raza, b.raza)).map(', '() => 0).map(', 'n',
   'punctele aceluiași canal nu se adună: un avertisment pe fiecare mal al culoarului')
 # M04 mutată în 3.Bt-11: tăierile apropiate vin din index, cu raza lor.
 o('M04', CN, '  return puncte.every((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', '  return puncte.some((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', 'n',
@@ -231,8 +232,9 @@ o('M06', CN, "  return `canalul de lângă (${mm(q.x)}, ${mm(q.y)}) e cât freza
   'locul din avertisment cu x în loc de y')
 o('M07', CN, '    + `lărgește-l în desen la cel puțin ${mm(latime)} mm sau alege o freză mai mică`;', '    + `lărgește-l cu 0.001 mm sau alege o freză mai mică`;', 'n',
   'sfatul „lărgește-l cu 0,001 mm”: fals pentru un canal de 5,995 mm')
-# M08 mutată în 3.Bt-11: rădăcinile nu mai vin din `job.ts`; canalele se caută la raza fiecărei freze a operației.
-o('M08', CN, '  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) {', '  for (const raza of [taieturi[0]!.raza]) {', 'n',
+# M08 mutată în 3.Bt-11: rădăcinile nu mai vin din `job.ts`; canalele se caută la raza fiecărei freze a operației. Mutată din nou
+# în 3.Bt-12: locurile tuturor razelor, pe un singur rând, se judecă abia după.
+o('M08', CN, '  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) for', '  for (const raza of [taieturi[0]!.raza]) for', 'n',
   'canalele se caută doar la raza frezei buzunarului: canalul lat exact cât freza de rest (3,000 mm cu Ø3) tace')
 o('M09', JB, "          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });\n", '', 'n',
   'frezele de rest nu se socotesc: canalul scos de restul Ø3 e spus netăiat')
@@ -354,8 +356,9 @@ o('X03', CN, "const PUNCTE_DISC = [24, 12] as const;", "const PUNCTE_DISC = [4, 
   'discul judecat doar pe axe: fâșia de pe peretele canalului scurt oblic (la 120°) nu se vede')
 o('X04', CN, "const PERETE_LIBER = 0.05;", "const PERETE_LIBER = 0.2;", 'n',
   'fâșia de 0,09 mm de pe peretele canalului scurt (1,5 mm) nu se mai judecă: canalul tace')
-o('X05', CN, "    const perete = Math.min(distantaLaContur(q, contur), ...insule.map((c) => distantaLaContur(q, c)));",
-  "    const perete = distantaLaContur(q, contur);", 'n',
+# X05 mutată în 3.Bt-12: pereții (conturul și insulele) într-un singur index.
+o('X05', CN, "  const toate = [contur, ...insule].flatMap((c) => segmenteCuCutii(c).map((x, i) => ({ ...x, c, i })));",
+  "  const toate = [contur].flatMap((c) => segmenteCuCutii(c).map((x, i) => ({ ...x, c, i })));", 'n',
   'insulele nu se socotesc la perete: discul dintre două insule ajunge în ele, deci canalul scos de rest e spus netăiat')
 o('X06', OB, "        raporteaza('program', id, `freza incrustației cu pereți drepți nu taie nimic ${",
   "        if (false) raporteaza('program', id, `freza incrustației cu pereți drepți nu taie nimic ${", 'o',
