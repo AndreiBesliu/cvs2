@@ -5,7 +5,8 @@
 # exportului (`src/ui/exportGrupuri.ts`, `src/ui/FisaOperatie.tsx`, `src/app/ExportConectat.tsx`). Seturile: „p” (lucrarea,
 # judecată de oracolul independent `test/oracles/decupare3d.ts`), „s” (silueta pe hârtie), „d” (ușa v48, cu oracolul
 # documentului), „r” (rolul), „e” (fișa exportului), „e2e” (proba din browser). Plus un martor. Se rulează cu
-# `scripts/otravuri.py`, după commit.
+# `scripts/otravuri.py`, după commit. Din 20.2↑a-2 (reparațiile recenziilor): freza profilată, garda offsetului, dilatarea și
+# conturul ținut, urechile afară din fante (`src/cam/urechiFante.ts`), freza păstrată de rol, urechile alese refuzate (D31–D48).
 O = []
 
 
@@ -34,7 +35,8 @@ o('D01', S, "        if (a && d && !b && !c) { plin[j * nx + i + 1] = 1; schimba
   'colțurile lipite nelegate: inelul se strânge într-un vârf comun, pe care drumul frezei nu-l ocolește corect')
 o('D02', S, "  if (exterioare.length > 1) return { ok: false, motiv: 'bucati', bucati: exterioare.length };\n", '', 's',
   'mai multe bucăți nerefuzate: se decupează doar prima, iar celelalte rămân sub freză')
-o('D03', S, '  const P = cuprindeTreptele(P0, S, g.celula) ? P0 : S;', '  const P = P0;', 's',
+# 20.2↑a-2 (27.12): D03, D09 și D24, mutate pe codul de azi (garda offsetului, dilatarea, freza păstrată de rol).
+o('D03', S, '  const C0 = cuprindeTreptele(P0, S, g.celula) ? inLume(P0) : null;', '  const C0 = inLume(P0);', 's',
   'conturul simplificat neverificat: o coardă care taie treptele intră în piesă')
 o('D04', S, '      if (d < -1e-9 || d > sarit) return false;', '      if (d > sarit) return false;', 's',
   'coarda poate lăsa vârfurile treptelor în dreapta (afară): taie în piesă (verificarea o prinde, dar rămân treptele)')
@@ -49,7 +51,8 @@ o('D08', S, '  if (m < 3 || arie(P) <= 0) return false;', '  if (m < 3) return f
   'verificarea primește și un inel răsucit (orar)')
 
 # Celulele pline.
-o('D09', C, '    for (let k = 0; k < n; k++) plin[k] = F[k]! > min ? 1 : 0;', '    for (let k = 0; k < n; k++) plin[k] = g.r.z[k]! > min ? 1 : 0;', 'p',
+o('D09', C, 'sus[k]! | (i > 0 ? sus[k - 1]! : 0) | (i + 1 < nx ? sus[k + 1]! : 0) | (j > 0 ? sus[k - nx]! : 0) | (j + 1 < ny ? sus[k + nx]! : 0)',
+  'sus[k]!', 'ppl',
   'relieful judecat pe valorile din centre, nu pe câmpul conservativ: marginea calotei cade afară, iar freza intră în ea')
 o('D10', C, '    for (let k = 0; k < n; k++) plin[k] = g.gol[k] ? 0 : 1;', '    for (let k = 0; k < n; k++) plin[k] = 1;', 'p',
   'modelul: toată grila plină, conturul e dreptunghiul grilei: decuparea nu mai e lângă piesă')
@@ -87,7 +90,7 @@ o('D22', R, "['finisare', 'relief3d', 'relief3d-decupat'] : [];", "['finisare', 
   'rolul „Relief 3D decupat” nu se oferă')
 o('D23', R, '    adancime: veche?.adancime ?? foaie?.stoc.grosime ?? deg.adancime,', '    adancime: veche?.adancime ?? deg.adancime,', 'r',
   'decuparea cât degroșarea, nu prin toată foaia: piesa nu iese din placă')
-o('D24', R, '    id, tip: \'profil\', noduri: [], scula: structuredClone(deg.scula),', '    id, tip: \'profil\', noduri: [], scula: structuredClone(r3[1]!.scula),', 'r',
+o('D24', R, ' : structuredClone(deg.scula);\n  const dec = cuNoduri({', ' : structuredClone(r3[1]!.scula);\n  const dec = cuNoduri({', 'r',
   'decuparea cu bila finisării, nu cu plata degroșării: o schimbare de sculă în plus și peretele rotunjit')
 o('D25', R, '    urechi: veche ? veche.urechi : structuredClone(URECHI_DECUPARE),', '    urechi: veche ? veche.urechi : null,', 'r',
   'decuparea fără urechi implicite: piesa cade la ultima trecere')
@@ -97,6 +100,45 @@ o('D26', R, "  const veche = p.operatii.find((o) => o.tip === 'profil' && o.latu
 o('D30', 'src/model/rolPersonal.ts', "    if (baza === 'relief3d' || baza === 'relief3d-decupat') return { ok: false, motiv: 'invalid' };",
   "    if (baza === 'relief3d') return { ok: false, motiv: 'invalid' };", 'r',
   '„Relief 3D decupat” salvat ca rol personalizat: trei operații cu freze și valori diferite strânse într-una')
+
+# 20.2↑a-2: freza profilată refuzată pe decupare.
+o('D31', 'src/model/formaFrezei.ts', "    if (o?.decupare3d === true) return 'profil-decupare';\n", '', 'pe',
+  'freza profilată primită pe decupare: partea ei de sus, mai lată, intră în piesă')
+o('D32', J, '      const dec3d = eDecupare3d(o, trei);', '      const dec3d = false;', 'p',
+  'lucrarea nu știe că profilul e o decupare: freza profilată trece')
+o('D33', 'src/ui/exportRand.ts', "  if (p.decupare3d === true) return 'decupare3d';\n", '', 'e',
+  'rândul decupării primește freza profilată')
+# 20.2↑a-2: silueta cu țepușă, cu garda offsetului.
+o('D35', S, '  const ales = C0 !== null && curataIntrare(C0).ok ? C0 : inLume(S);', '  const ales = C0 !== null ? C0 : inLume(S);', 's',
+  'conturul simplificat cu o țepușă pe care se atinge singur: offsetul cade')
+# 20.2↑a-2: celulele pline ca dilatare, conturul ținut pe resurse.
+o('D36', C, '\n        | (i + 1 < nx && j > 0 ? sus[k - nx + 1]! : 0) | (i > 0 && j + 1 < ny ? sus[k + nx - 1]! : 0);', ';', 'pl',
+  'dilatarea fără antidiagonală: colțurile celulei (medii pe diagonala fixă) urcă, dar celula rămâne goală')
+o('D37', C, '  if (gata) return gata;', '  if (false) return gata;', 'p',
+  'conturul socotit din nou la fiecare cerere (lucrarea și proba urechilor): la 4000², de două ori ~8 s')
+o('D38', C, '${JSON.stringify(e.forma)}\\u0000${JSON.stringify(e.matrice)}\\u0000${e.idLume}', '${JSON.stringify(e.forma)}\\u0000${e.idLume}', 'p',
+  'conturul ținut fără matrice: un element mutat primește conturul de la locul vechi')
+# 20.2↑a-2: urechile decupării afară din fante.
+o('D39', J, '        if (t.intrari || rez.some((r) => r.mutate > 0)) centreAlese = rez.map((r) => r.centre);', '        if (false) centreAlese = rez.map((r) => r.centre);', 'p',
+  'urechile din fanta U-ului rămân acolo: țin piesa de lemnul tăiat de celălalt perete (3 urechi care țin, din 4)')
+o('D40', 'src/cam/urechiFante.ts', 'afara: arieCuSemn(c) >= 0 ? 1 : -1', 'afara: arieCuSemn(c) >= 0 ? -1 : 1', 'ufp',
+  'lemnul urechii judecat spre piesă, nu spre deșeu')
+o('D41', 'src/cam/urechiFante.ts', 'd = R + LEMN_FANTA;', 'd = R;', 'uf',
+  'fără 1 mm de lemn între tăieturi: o fantă de 6,9 mm între axe trece drept bună')
+o('D42', 'src/cam/urechiFante.ts', 'return lemn.length > 0 && lemn.every(', 'return lemn.length > 0 && lemn.some(', 'uf',
+  'o punte cu lemn rămas pe o parte (lângă un colț concav) socotită în fantă: urechi mutate fără folos')
+o('D43', 'src/cam/urechiFante.ts', '    if (!urecheInFanta(c, c0, h, R)) continue;', '    continue;', 'ufp',
+  'nicio ureche mutată din fantă')
+# 20.2↑a-2: rolul dat din nou păstrează freza decupării.
+o('D45', R, '  const scula: Scula = veche ? {', '  const scula: Scula = false ? {', 'r',
+  'rolul dat din nou pune freza degroșării peste freza aleasă de om pe decupare')
+o('D46', R, 'numar: numarPrintre(luate, veche.scula) }', 'numar: veche.scula.numar }', 'r',
+  'freza păstrată își ține numărul și când e al bilei finisării: două freze diferite pe același T')
+# 20.2↑a-2: urechile alese pe desen refuzate pe decupare.
+o('D47', J, "  if (t.urechi?.mod === 'alese') {", '  if (false) {', 'p',
+  'urechile alese fără locuri pe decupare: nicio ureche, piesa cade la ultima trecere')
+o('D48', U, '{!o.decupare3d && <Card data-camp="urechi-alese"', '{<Card data-camp="urechi-alese"', 'e2e',
+  'cartonașul „Alese pe desen” pe rândul decupării, deși silueta nu e un contur desenat')
 
 # Fișa exportului.
 o('D27', G, "    if (f.decupare3d === true) return [...comune, 'rampa', 'intrari', 'urechi'];\n", '', 'e',
@@ -114,6 +156,11 @@ SETURI = {
     'r': ['test/unit/rol.decupare3d.test.ts'],
     'e': ['test/unit/export.decupare3d.test.ts'],
     's2': ['test/unit/silueta3d.test.ts', 'test/unit/decupare3d.program.test.ts'],
+    'pe': ['test/unit/decupare3d.program.test.ts', 'test/unit/export.decupare3d.test.ts'],
+    'pl': ['test/unit/decupare3d.plin.test.ts'],
+    'ppl': ['test/unit/decupare3d.program.test.ts', 'test/unit/decupare3d.plin.test.ts'],
+    'uf': ['test/unit/urechiFante.test.ts'],
+    'ufp': ['test/unit/urechiFante.test.ts', 'test/unit/decupare3d.program.test.ts'],
 }
 
 E2E = ['test/e2e/decupare3d.spec.ts']

@@ -37,7 +37,8 @@ o('M08', EL, "cuValorileNoiRelief(r, biblioteca(k)?.find((x) => x.id === f.id) ?
   'valorile noi pe relief: ale rândului apăsat pe toate')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
 o('E01', EC, "      ...cuMaterial,\n      // Câte căi deschise", "      // Câte căi deschise", 'e2e', 'rândurile fără materialul foii (fără set)')
-o('E02', EC, "const k = `${material ?? ''}\\u0000${r.tip}/${r.latura}`;", "const k = `${r.tip}/${r.latura}`;", 'e2e',
+# 20.2↑a-2 (27.12): ancora mutată pe codul de azi (decuparea 3D trece prin aceeași chemare, cu `decupare3d`).
+o('E02', EC, "const k = `${material ?? ''}\\u0000${r.tip}/${r.latura}${dec ? '/decupare3d' : ''}`;", "const k = `${r.tip}/${r.latura}${dec ? '/decupare3d' : ''}`;", 'e2e',
   'listele ținute după tăietură, nu și după material: primul rând cerut le dă tuturor')
 o('E03', EC, "      const gata = peFoaie.get(material);", "      const gata = peFoaie.values().next().value;", 'e2e',
   'biblioteca notei: prima foaie cerută ține loc tuturor')

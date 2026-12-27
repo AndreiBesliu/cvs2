@@ -42,8 +42,9 @@ o('W05', D, '      origine: p.origineScula,\n', '', 'e2e', 'Exportă nu primeșt
 o('W06', D, 'origineScula: o.valori.scula?.origine ?? null,', 'origineScula: null,', 'e2e', 'rândul nu citește originea din document')
 o('A01', A, '          origine: origineDin(o.scula),', '          origine: null,', 'e2e', 'aplicația nu dă rândului originea din document')
 # 3.Bs (23.12): mutată pe codul de azi (ce407b13f: frezele oferite se aleg pe material, cu adâncimea fără margine)
-o('A02', A, 'frezePotrivite(f, [{ tip: r.tip, latura: r.latura, adancime: Number.POSITIVE_INFINITY }])',
-  "frezePotrivite(f, [{ tip: 'profil', latura: 'exterior', adancime: Number.POSITIVE_INFINITY }])", 'e2e', 'frezele oferite nu urmează tăietura rândului')
+# 20.2↑a-2 (27.12): ancora mutată pe codul de azi (decuparea 3D trece prin aceeași chemare, cu `decupare3d`).
+o('A02', A, 'frezePotrivite(f, [{ tip: r.tip, latura: r.latura, adancime: Number.POSITIVE_INFINITY, decupare3d: dec }])',
+  "frezePotrivite(f, [{ tip: 'profil', latura: 'exterior', adancime: Number.POSITIVE_INFINITY, decupare3d: dec }])", 'e2e', 'frezele oferite nu urmează tăietura rândului')
 
 SETURI = {'model': ['test/unit/exportFreze.test.ts']}
 E2E = ['test/e2e/exportFreze.spec.ts']

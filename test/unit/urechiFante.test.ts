@@ -58,11 +58,12 @@ test('un dreptunghi și un L: nicio ureche mutată (fără fante, nicio alarmă 
     assert.deepEqual(r.centre, [...g.centre]);
     assert.equal(r.mutate, 0);
     assert.deepEqual(r.ramase, []);
-    // Nicio poziție a buclei nu e în fantă (proba densă, pe toată bucla), afară de cele lipite de colțul concav al L-ului
-    // (palierul lor cuprinde colțul), unde celălalt braț taie tot lemnul punții ([c − 1; c + 1], la mai puțin de R de el).
+    // Nicio poziție a buclei nu e în fantă (proba densă, pe toată bucla), afară de cele lipite de colțul concav al L-ului,
+    // unde celălalt braț taie TOT lemnul punții ([c − 1; c + 1], cu lemnul la 4 de axă: la sub 2 mm de colț pe buclă). Una
+    // căreia îi rămâne lemn pe o parte (2–4 mm de colț) ține.
     const P = lungimeBucla(c), concav = c === L ? sLa(L, 9, 9) : NaN;
     for (let s = 0; s < P; s += 0.5) {
-      const langaColt = Math.abs(s - concav) < W / 2;
+      const langaColt = Math.abs(s - concav) < 2.25;
       if (!langaColt) assert.equal(urecheInFanta(c, s, W / 2, R), false, `s = ${s}`);
     }
     if (c === L) assert.equal(urecheInFanta(L, concav, W / 2, R), true, 'puntea chiar în colțul concav nu ține');

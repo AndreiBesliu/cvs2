@@ -30,8 +30,9 @@ o('G04', FF, "    if (latura === 'pe-linie') return null;\n    if (!(fundProfil(
   "    if (latura === 'pe-linie') return null;", 'm', 'o siluetă fără fund plat lăsată pe o parte')
 o('G05', FF, "o.adancime <= inaltimeProfil(forma.puncte) + 1e-9 ? null : 'profil-adancime';",
   "o.adancime <= 2 * inaltimeProfil(forma.puncte) ? null : 'profil-adancime';", 'm', 'adâncimea peste înălțimea profilului lăsată (treapta în piesă)')
-o('G06', FF, "    if (tip !== 'profil') return 'profil';\n    if (latura === 'pe-linie') return null;",
-  "    if (tip !== 'profil') return 'profil';\n    if (latura !== 'pe-linie') return 'profil';", 'm', 'marginea profilată refuzată, ca înainte de felie')
+# 20.2↑a-2 (27.12): ancora mutată pe codul de azi (decuparea 3D trece prin aceeași chemare, cu `decupare3d`).
+o('G06', FF, "    if (o?.decupare3d === true) return 'profil-decupare';\n    if (latura === 'pe-linie') return null;",
+  "    if (o?.decupare3d === true) return 'profil-decupare';\n    if (latura !== 'pe-linie') return 'profil';", 'm', 'marginea profilată refuzată, ca înainte de felie')
 # ── Lucrarea ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 # 3.Bs (23.12): mutată pe codul de azi (d40ad48d8: raza drumului primește și decalarea, `+ (t.decalare ?? 0)`)
 o('G07', JB, "t.latura !== 'pe-linie' ? fundProfil(t.scula.forma.puncte) + (t.decalare ?? 0)", "t.latura !== 'pe-linie' ? t.scula.diametru / 2 + (t.decalare ?? 0)", 'm',

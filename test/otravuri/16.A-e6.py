@@ -35,8 +35,9 @@ o('E06', CR, "adancime >= grosime && vertical < grosime ? grosime - vertical : 0
   'marginea de jos a piesei, prin foaie, nespusă')
 o('E07', JB, "      if (rotunda(o.scula) && motivRotunda === 'rotunda-adancime') {", "      if (false) {", 'm',
   'refuzul sub ρ fără raza colțului și adâncimea (motivul de „nu se taie aici”)')
-o('E08', JB, "      const motivRotunda = motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, o, o.scula.diametru);",
-  "      const motivRotunda = motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, o);", 'm',
+# 20.2↑a-2 (27.12): ancora mutată pe codul de azi (decuparea 3D trece prin aceeași chemare, cu `decupare3d`).
+o('E08', JB, "      const motivRotunda = motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, { ...o, decupare3d: dec3d }, o.scula.diametru);",
+  "      const motivRotunda = motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, { ...o, decupare3d: dec3d });", 'm',
   'lucrarea nu dă diametrul: bila refuzată pe o parte oricât de adânc')
 # ── Listele și fereastra ─────────────────────────────────────────────────────────────────────────────────────────────
 o('E09', AF, "    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma, o, diametru) === null && (!cuRand(o) || formaPeRand(forma)));",

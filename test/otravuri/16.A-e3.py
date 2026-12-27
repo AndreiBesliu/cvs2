@@ -26,8 +26,9 @@ o('C02', FF, "  if (rotunda && tip === 'profil' && latura === 'pe-linie') return
 # 3.Bs (23.12): mutată pe codul de azi (cf67e8580: lucrarea nu mai are `canelura` a ei, ia motivul formei din
 # motivFormaPeOperatie; greșeala o vede pe orice profil ca pe linie). Refuzul sub ρ îl probează profil.rotunda.test.ts, pus în
 # setul `can`.
-o('C03', JB, "motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, o, o.scula.diametru)",
-  "motivFormaPeOperatie(o.tip, 'pe-linie', o.scula.forma, o, o.scula.diametru)", 'can',
+# 20.2↑a-2 (27.12): ancora mutată pe codul de azi (decuparea 3D trece prin aceeași chemare, cu `decupare3d`).
+o('C03', JB, "motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, { ...o, decupare3d: dec3d }, o.scula.diametru)",
+  "motivFormaPeOperatie(o.tip, 'pe-linie', o.scula.forma, { ...o, decupare3d: dec3d }, o.scula.diametru)", 'can',
   'lucrarea taie toroidala și bila pe un profil exterior sau interior (și sub raza colțului)')
 # 3.Bs (23.12): mutată pe codul de azi (cf67e8580: bila e refuzată doar ca freză în plus sau cu un motiv al formei)
 o('C04', JB, "          if (scula.forma?.tip === 'bila' && !(cale === 'scula' && motivRotunda === null)) {", "          if (scula.forma?.tip === 'bila') {", 'can',
