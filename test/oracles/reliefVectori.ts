@@ -121,6 +121,9 @@ function inauntruO(px: number, py: number, bs: readonly BucataO[]): boolean {
   return in_;
 }
 
+/** Punctul e înăuntrul căii închise (par-impar, raza spre +x, cu arcele exacte)? */
+export const inauntruCaleO = (px: number, py: number, c: CaleO): boolean => inauntruO(px, py, bucatiO(c));
+
 /** Limita colțului din ADR (§2): t_in · t_out ≥ −(1 − 2 / 10²), adică lungimea colțului cel mult 10 lățimi. */
 const COS_LIMITA_O = 1 - 2 / (10 * 10);
 /** Cât de aproape de 0 e o egalitate (o normală, un punct cel mai apropiat), relativ la distanță. */

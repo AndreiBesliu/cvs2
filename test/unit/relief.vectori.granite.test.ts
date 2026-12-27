@@ -1,0 +1,209 @@
+/**
+ * Granițele domeniilor extrudării, oracolul par-impar și costul pe arce dese (ADR 0380 §2, §5, felia 21.E↑-4, după recenzia
+ * lui 21.E↑-3):
+ * - **Suprapunerea:** domeniile vecine se suprapun cel mult cât 4 rotunjiri ale coordonatelor (`zero`), ca distanță, nu cu
+ *   1e-9 · L; în suprapunerea de dincolo de un capăt, pe o parte, banda nu umple o celulă strict de partea greșită a bucății
+ *   vecine. Pe reproducerile recenziei (vârful la 4e-6 … 1e-8 mm de centrul coloanei 8 000, cu latura de 7 990 mm; la 100 mm,
+ *   coloana de lângă a doua latură și rândul de sub prima) și pe o întoarcere ascuțită (150°), celulele de dincolo de graniță
+ *   sunt goale, în cod și în oracol; cele de dinainte, cu h pe hârtie.
+ * - **Oracolul, par-impar:** un rând care trece printr-un capăt de arc al unei căi închise se numără semideschis, ca la
+ *   laturi: înăuntrul oracolului e cel al poligonului eșantionat, departe de cale; codul și oracolul, celulă cu celulă, pe căi
+ *   închise cu arce și vârfuri pe rânduri (exemplul recenziei, cazurile 40 și 66 ale corpusului ei).
+ * - **Capetele rotunjite lângă arce mici, pe o parte, cu W mult mai mare decât calea:** ca oracolul (prinde G21 și G22 din
+ *   21.E↑-3, care nu sunt echivalente).
+ * - **Costul** pe o spirală de 4 000 de arce dese, numărat (laturile judecate pe celulă).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Contur, Varf } from '../../src/geom/conturBaza.ts';
+import { statisticaExtrudare, stratDinVectori } from '../../src/relief/vectori.ts';
+import { arcO, extrudareO, inauntruCaleO, inPoligonO, type CaleO, type ExtrudareO, type PunctO } from '../oracles/reliefVectori.ts';
+import { A, cale, extrudare, fataDeOracol, ID, L, PROFIL_RAMPA, PROFIL_SEMICERC, rampa, samanta, strat } from './ajutor-relief-vectori.ts';
+
+// ---- Suprapunerea domeniilor ----
+
+test('extrudarea la stânga, latura de 7 990 mm: celulele de dincolo de vârf (la 4e-6 … 1e-8 mm de el) sunt goale, cele de dinainte au h pe hârtie', () => {
+  const W = 8, nx = 8192, ny = 24, c = 1, p = rampa(W), rau: string[] = [];
+  for (const colturi of ['ascutite', 'rotunjite'] as const) {
+    for (const off of [4e-6, 2e-6, 5e-7, 1e-8]) {
+      // Vârful la off mm la stânga centrului coloanei 8000 (x = 8000,5): coloana 8000 e la dreapta laturii a doua (partea
+      // greșită, cu off peste rotunjirea coordonatelor, ~8e-9); coloana 7999, la stânga ei, la 1 mm.
+      const XV = 8000.5 - off, pts: PunctO[] = [[10, 5.5], [XV, 5.5], [XV, 20.5]], o: ExtrudareO = { asezare: 'stanga', colturi, capete: 'drepte' };
+      const v = strat(nx, ny, c, extrudare(cale(pts, false).c, p, o));
+      for (let j = 6; j <= 13; j++) {
+        const y = j + 0.5, oc: CaleO = { puncte: pts, inchisa: false };
+        const a = v[j * nx + 8000]!, ea = extrudareO(8000.5, y, oc, p.o, o);
+        if (!Number.isNaN(a) || !Number.isNaN(ea)) rau.push(`${colturi}, off ${off}, coloana 8000, rândul ${j}: ${a}, oracolul ${ea}`);
+        // La stânga laturii a doua: cea mai apropiată parte e ea (la XV − 7999,5 mm) sau prima latură (la y − 5,5).
+        const b = v[j * nx + 7999]!, hb = Math.min(y - 5.5, XV - 7999.5) / 4, eb = extrudareO(7999.5, y, oc, p.o, o);
+        if (Math.abs(b - hb) > 1e-5 || Math.abs(eb - hb) > 1e-9) rau.push(`${colturi}, off ${off}, coloana 7999, rândul ${j}: ${b}, oracolul ${eb}, pe hârtie ${hb}`);
+      }
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+test('extrudarea la stânga, la 100 mm: coloana de lângă a doua latură (5e-8 mm la dreapta ei) și rândul de sub prima latură sunt goale', () => {
+  const W = 2, c = 0.1, nx = 1100, ny = 300, p = rampa(W), rau: string[] = [];
+  const cazuri: { nume: string; pts: PunctO[]; celule: [number, number][] }[] = [
+    // Coloana 1000 (x = 100,05), vârful la 100,05 − 5e-8; latura a doua în sus.
+    { nume: 'coloana', pts: [[0.05, 5.05], [100.05 - 5e-8, 5.05], [100.05 - 5e-8, 25]], celule: [[1000, 52], [1000, 55], [1000, 60], [1000, 69]] },
+    // Rândul 50 (y = 5,05), prima latură la 5e-8 mm deasupra lui; banda celei de-a doua, lungită înapoi, nu-l umple.
+    { nume: 'rândul', pts: [[0.05, 5.05 + 5e-8], [100.05, 5.05 + 5e-8], [100.05, 105]], celule: [[999, 50], [995, 50], [990, 50], [982, 50]] },
+  ];
+  for (const cz of cazuri) {
+    for (const colturi of ['ascutite', 'rotunjite'] as const) {
+      const o: ExtrudareO = { asezare: 'stanga', colturi, capete: 'drepte' }, v = strat(nx, ny, c, extrudare(cale(cz.pts, false).c, p, o));
+      for (const [i, j] of cz.celule) {
+        const w = v[j * nx + i]!, e = extrudareO((i + 0.5) * c, (j + 0.5) * c, { puncte: cz.pts, inchisa: false }, p.o, o);
+        if (!Number.isNaN(w) || !Number.isNaN(e)) rau.push(`${cz.nume}, ${colturi}, (${i}, ${j}): ${w}, oracolul ${e}`);
+      }
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+test('extrudarea la stânga, întoarcerea ascuțită (150°), vârful la 5e-8 mm de centrul unei coloane: dincolo, gol; dinainte, h pe hârtie', () => {
+  const W = 2, c = 0.1, nx = 1100, ny = 200, p = rampa(W), XV = 100.05 - 5e-8, rau: string[] = [];
+  const pts: PunctO[] = [[0.05, 5.05], [XV, 5.05], [XV - 20 * Math.cos(Math.PI / 6), 5.05 + 10]];
+  for (const colturi of ['ascutite', 'rotunjite'] as const) {
+    const o: ExtrudareO = { asezare: 'stanga', colturi, capete: 'drepte' }, v = strat(nx, ny, c, extrudare(cale(pts, false).c, p, o));
+    for (let j = 51; j <= 68; j++) {
+      const y = (j + 0.5) * c, oc: CaleO = { puncte: pts, inchisa: false };
+      // Coloana 1000: dincolo de capătul primei laturi, la dreapta celei de-a doua (partea greșită): gol.
+      const a = v[j * nx + 1000]!, ea = extrudareO(100.05, y, oc, p.o, o);
+      if (!Number.isNaN(a) || !Number.isNaN(ea)) rau.push(`${colturi}, coloana 1000, rândul ${j}: ${a}, oracolul ${ea}`);
+      // Coloana 999: banda primei laturi, h = (y − 5,05) / 4 (a doua latură e mai departe și de partea greșită).
+      const b = v[j * nx + 999]!, hb = (y - 5.05) / 4, eb = extrudareO(99.95, y, oc, p.o, o);
+      if (Math.abs(b - hb) > 1e-5 || Math.abs(eb - hb) > 1e-9) rau.push(`${colturi}, coloana 999, rândul ${j}: ${b}, oracolul ${eb}, pe hârtie ${hb}`);
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+// ---- Oracolul, par-impar ----
+
+/** Poligonul eșantionat al căii închise (arcele din câte 96 de puncte). */
+function poligon(pts: readonly PunctO[], bulge: readonly number[]): PunctO[] {
+  const out: PunctO[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    out.push(pts[i]!);
+    if (bulge[i]) out.push(...arcO(pts[i]!, pts[(i + 1) % pts.length]!, bulge[i]!, 96).slice(0, -1));
+  }
+  return out;
+}
+
+/** Distanța de la (x, y) la poligon (la laturile lui). */
+function laPoligon(x: number, y: number, p: readonly PunctO[]): number {
+  let d = Infinity;
+  for (let i = 0; i < p.length; i++) {
+    const [ax, ay] = p[i]!, [bx, by] = p[(i + 1) % p.length]!, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
+    d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return d;
+}
+
+test('oracolul: înăuntrul unei căi închise cu arce, pe rândurile care trec prin capete de arc, e cel al poligonului eșantionat', () => {
+  const rnd = samanta(31), c = 0.5, n = 100, rau: string[] = [];
+  let judecate = 0;
+  for (let caz = 0; caz < 60; caz++) {
+    // Vârfurile în centrele celulelor, deci rândurile celulelor trec prin ele; arcele de ±0,5, ±1, ±0,3.
+    const m = 3 + Math.floor(rnd() * 5), pts: PunctO[] = [], bulge: number[] = [];
+    for (let k = 0; k < m; k++) pts.push([(Math.floor(8 + rnd() * 84) + 0.5) * c, (Math.floor(8 + rnd() * 84) + 0.5) * c]);
+    for (let k = 0; k < m; k++) bulge.push(rnd() < 0.5 ? [0.5, -0.5, 1, -1, 0.3, -0.3][Math.floor(rnd() * 6)]! : 0);
+    const pol = poligon(pts, bulge), oc: CaleO = { puncte: pts, inchisa: true, bulge };
+    let n0 = 0, ex = '';
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = (i + 0.5) * c, y = (j + 0.5) * c;
+        if (laPoligon(x, y, pol) < 0.05) continue;
+        judecate++;
+        if (inauntruCaleO(x, y, oc) !== inPoligonO(x, y, pol)) { n0++; if (!ex) ex = ` (${x}, ${y})`; }
+      }
+    }
+    if (n0 > 0) rau.push(`${caz}: ${n0}${ex} ${JSON.stringify(pts)} ${JSON.stringify(bulge)}`);
+  }
+  assert.ok(judecate > 500_000, `doar ${judecate} celule judecate`);
+  assert.deepEqual(rau.slice(0, 4), [], `${rau.length} căi cu diferențe`);
+});
+
+const INCHISE_CU_ARCE: readonly { readonly nume: string; readonly pts: readonly PunctO[]; readonly bulge: readonly number[]; readonly c: number; readonly n: number }[] = [
+  { nume: 'exemplul recenziei', pts: [[39.5, 37.5], [27.5, 37.5], [45.5, 37.5], [81.5, 28.5], [87.5, 32.5], [66.5, 32.5]], bulge: [0, -0.5, 0, 0, 0, -1], c: 1, n: 100 },
+  { nume: 'cazul 40 (c = 1)', pts: [[63.5, 64.5], [75.5, 76.5], [61.5, 69.5], [65.5, 65.5]], bulge: [0, -0.5, 0, 0], c: 1, n: 100 },
+  { nume: 'cazul 66 (c = 0,25)', pts: [[10.375, 14.625], [12.375, 20.625], [12.875, 20.125], [17.375, 26.125], [21.375, 30.125], [14.375, 24.875]], bulge: [0, 0, 1, 0, 0, -0.5], c: 0.25, n: 160 },
+];
+
+for (const cz of INCHISE_CU_ARCE) {
+  test(`extrudarea închisă cu arce, ${cz.nume}: fiecare celulă ca oracolul (rândurile prin capetele arcelor)`, () => {
+    const cl = cale(cz.pts, true, cz.bulge), rau: string[] = [];
+    for (const [asezare, p] of [['dreapta', PROFIL_SEMICERC], ['stanga', PROFIL_SEMICERC], ['mijloc', PROFIL_RAMPA]] as const) {
+      const o: ExtrudareO = { asezare, colturi: 'rotunjite', capete: 'drepte' }, v = strat(cz.n, cz.n, cz.c, extrudare(cl.c, p, o));
+      const { dif, iertate, pline } = fataDeOracol(v, cz.n, cz.n, cz.c, cl.o, p.o, o);
+      if (dif.length > 0) rau.push(`${asezare}: ${dif.length}, ${dif[0]}`);
+      assert.ok(iertate <= Math.max(4, 0.01 * pline), `${asezare}: ${iertate} celule iertate din ${pline}`);
+    }
+    assert.deepEqual(rau, []);
+  });
+}
+
+test('extrudarea: exemplul recenziei, celula (23,5; 37,5), vădit în afară, la dreapta (în afară) e plină, h pe hârtie', () => {
+  const cz = INCHISE_CU_ARCE[0]!, o: ExtrudareO = { asezare: 'dreapta', colturi: 'rotunjite', capete: 'drepte' };
+  const v = strat(cz.n, cz.n, cz.c, extrudare(cale(cz.pts, true, cz.bulge).c, PROFIL_SEMICERC, o));
+  // Cel mai apropiat punct al căii e vârful (27,5; 37,5), la 4 mm: în afară, u = 4, h = √(16 − 0) = 4.
+  assert.equal(v[37 * cz.n + 23], 4);
+  assert.equal(extrudareO(23.5, 37.5, { puncte: cz.pts, inchisa: true, bulge: cz.bulge }, PROFIL_SEMICERC.o, o), 4);
+});
+
+// ---- Capetele rotunjite lângă arce mici, pe o parte ----
+
+test('extrudarea pe o parte, cu capete rotunjite și arce la capetele căii, W mult mai mare decât calea: ca oracolul', () => {
+  const rnd = samanta(5), n = 60, rau: string[] = [];
+  let cazuri = 0;
+  for (let caz = 0; caz < 260; caz++) {
+    // Calea de 1–3 bucăți, arce la capete (bulge până la ±3), mică față de profil (W până la 15 mm).
+    const c = [0.1, 0.25, 0.5, 1][Math.floor(rnd() * 4)]!, lat = n * c, k = 1 + Math.floor(rnd() * 3), pts: PunctO[] = [], bulge: number[] = [];
+    let x = lat * (0.3 + 0.4 * rnd()), y = lat * (0.3 + 0.4 * rnd());
+    for (let q = 0; q <= k; q++) {
+      const b = (rnd() - 0.5) * (rnd() < 0.5 ? 1 : 6), esteArc = q === 0 || q === k - 1 || rnd() < 0.5;
+      pts.push([x, y]); bulge.push(q < k && esteArc ? b : 0);
+      x += (rnd() - 0.5) * lat * (rnd() < 0.5 ? 0.1 : 0.5); y += (rnd() - 0.5) * lat * (rnd() < 0.5 ? 0.1 : 0.5);
+    }
+    const W = [0.5, 2, 6, 15][Math.floor(rnd() * 4)]!, p = rampa(W), cl = cale(pts, false, bulge);
+    for (const asezare of ['stanga', 'dreapta'] as const) {
+      for (const colturi of ['rotunjite', 'ascutite'] as const) {
+        const o: ExtrudareO = { asezare, colturi, capete: 'rotunjite' }, r = stratDinVectori({ nx: n, ny: n, celula: c }, ID, extrudare(cl.c, p, o));
+        if (!r.ok) continue;
+        cazuri++;
+        const { dif, iertate, pline } = fataDeOracol(r.valori, n, n, c, cl.o, p.o, o);
+        if (dif.length > 0 || iertate > Math.max(4, 0.01 * pline)) rau.push(`${caz} c=${c} W=${W} ${asezare} ${colturi}: ${dif.length} altfel, ${iertate} iertate; ${dif[0] ?? ''} ${JSON.stringify(pts)} ${JSON.stringify(bulge)}`);
+      }
+    }
+  }
+  assert.ok(cazuri >= 1000, `doar ${cazuri} extrudări`);
+  assert.deepEqual(rau.slice(0, 4), [], `${rau.length} extrudări altfel`);
+});
+
+// ---- Costul pe arce dese ----
+
+test('extrudarea: costul pe celulă (laturile judecate, numărate) pe o spirală de 4 000 de arce dese', () => {
+  // Arcele de bulge 0,3 (66,8° fiecare), cu pasul crescând de la 0,5 la 8,5 mm: ~740 de spire în jurul lui (50, 50).
+  const v: Varf[] = [];
+  let x = 50, y = 50, a = 0;
+  for (let k = 0; k <= 4000; k++) { v.push(A(x, y, 0.3)); a += 4 * Math.atan(0.3); const l = 0.5 + k * 0.002; x += l * Math.cos(a); y += l * Math.sin(a); }
+  v.push(L(x, y));
+  const W = 10, profil: Contur = { inchis: false, varfuri: [A(0, 0, -1), L(W, 0)] }, rau: string[] = [];
+  // Măsurat la 21.E↑-3: 416 (centrat) și 162–173 (la stânga) de laturi pe celulă.
+  for (const asezare of ['mijloc', 'stanga'] as const) {
+    for (const colturi of ['rotunjite', 'ascutite'] as const) {
+      statisticaExtrudare.laturi = 0; statisticaExtrudare.celule = 0;
+      const z = strat(400, 400, 0.25, { fel: 'extrudare', cale: { inchis: false, varfuri: v }, profil, asezare, colturi, capete: 'drepte', start: 0, scara: 1 });
+      let pline = 0;
+      for (const q of z) if (q === q) pline++;
+      const pe = statisticaExtrudare.laturi / Math.max(1, statisticaExtrudare.celule);
+      assert.ok(pline > 2000, `${asezare}, ${colturi}: doar ${pline} celule pline`);
+      if (pe > 60) rau.push(`${asezare}, ${colturi}: ${pe.toFixed(1)} laturi pe celulă (cel mult 60)`);
+    }
+  }
+  assert.deepEqual(rau, []);
+});
