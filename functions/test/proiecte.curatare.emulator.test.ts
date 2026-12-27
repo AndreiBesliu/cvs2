@@ -429,7 +429,7 @@ test('partea întârziată a unei urcări încheiate, trecută în `scoase`: lis
   const incepe1 = new Promise<void>((ok) => { inceput = ok; });
   let elibereaza = (): void => undefined;
   const liber = new Promise<void>((ok) => { elibereaza = ok; });
-  const fI: typeof fisiere = { ...fisiere, scrie: async (cale, o, tip, t) => { inceput(); await liber; await fisiere.scrie(cale, o, tip, t); } };
+  const fI: typeof fisiere = { ...fisiere, scrie: async (cale, o, tip) => { inceput(); await liber; await fisiere.scrie(cale, o, tip); } };
   const dbRau = new Proxy(db, {
     get: (t, k) => k === 'getAll'
       ? async () => { throw Object.assign(new Error('UNAVAILABLE'), { code: 14 }); }
