@@ -41,7 +41,7 @@ o('N06', A, "    if (u.get('incheiere') === true) throw", "    if (false) throw"
 o('N07', A, "    tx.update(ru, { incheiere: true, incheiereLa: Timestamp.fromMillis(acum) });", "    void ru;", 'server', 'încheierea nu mai marchează urcarea')
 o('N08', A, "    if (Object.values(marcaje).some((t) => acum - intreg(t) < (l.scriereMaxMs ?? SCRIERE_MAX_MS))) throw", "    if (false) throw", 'server',
   'încheierea pornește cât o parte încă se scrie')
-o('N09', A, "tx.update(ref, { trimis: trimis + octeti, [`scrieri.${scriere}`]: acum + (Date.now() - pornit) });", "tx.update(ref, { trimis: trimis + octeti });", 'server',
+o('N09', A, "tx.update(ref, { trimis: trimis + octeti, scrisLa: clipa, [`scrieri.${scriere}`]: clipa });", "tx.update(ref, { trimis: trimis + octeti, scrisLa: clipa });", 'server',
   'scrierile în curs nu se mai marchează')
 o('N10', A, "    await colUrcari(db, uid).doc(c.urcare).update({ [`scrieri.${scriere}`]: FieldValue.delete() })", "    await Promise.resolve()", 'server',
   'marcajul nu se scoate: urcarea nu se mai poate încheia')
@@ -61,7 +61,7 @@ o('N18', A, "const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum
   'urcările expirate nu pleacă la începere')
 o('N19', 'functions/src/proiecte/curatare.ts', "    if (await stergePartileUrcarii(db, f, uid, id, pana, false)) await", "    if (true) await", 'curatare',
   'curățarea lasă părțile urcării scoase, iar oprirea pasului 4 le ține pentru totdeauna')
-o('T09', 'src/cloud/contEditor.ts', "cerere.actiune === 'incheie' ? 320_000 : 120_000", "cerere.actiune === 'incheie' ? 120_000 : 120_000", 'ui',
+o('T09', 'src/cloud/contEditor.ts', "cerere.actiune === 'trimite' ? 320_000 : 120_000", "cerere.actiune === 'trimite' ? 120_000 : 120_000", 'ui',
   'clientul renunță la încheiere înaintea serverului')
 o('T10', 'src/app/PanouAbonament.tsx', "if (config === null) return Promise.reject(new Error(t('abonament.refuz.instanta')));", "if (config === null) return Promise.reject(new Error(t('abonament.offline')));", 'ui',
   'instanța fără conturi se spune „fără internet”')
@@ -104,7 +104,7 @@ o('B01', A, "const pana = Date.now() + (l.bugetStergereMs ?? BUGET_STERGERE_MS);
 o('B02', A, "scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS, scoase.map((x) => x.id));", "scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS);", 'server',
   'urcările scoase nu trec în marcaj: ce nu încape în buget rămâne pentru totdeauna')
 o('B03', C3, "  for (const id of scoase) {\n", "  for (const id of scoase.slice(scoase.length)) {\n", 'server', 'curățarea nu termină ștergerea lăsată de incepe')
-o('B04', C3, "    if (rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", "    if (intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", 'curatare', 'marcajul cu urcări noi în `scoase` se șterge')
+o('B04', C3, "    if (faraLista || rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", "    if (faraLista || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", 'curatare', 'marcajul cu urcări noi în `scoase` se șterge')
 o('B05', A, "      await stergeScrise(db, f, uid, c.urcare, c.parti)", "      await Promise.resolve()", 'server', 'părțile în drum ale unei urcări scoase rămân orfane')
 o('B06', A, "    if (puse.get(p.sha256)?.get('prefix') !== prefix) await", "    await", 'server', 'se șterg și părțile unui fișier pus în cont')
 o('L01', A, "      folosit: s.folosit + listeSchimbare,\n", '', 'server', 'listele versiunilor nu intră în spațiu')
@@ -115,8 +115,8 @@ o('L04', C3, "deMaturat: true, folosit: FieldValue.increment(-liste) }", "deMatu
 o('L05', A, "const adaug = nevoie(deVerificat) + octetiListaUrcarii;", "const adaug = nevoie(deVerificat);", 'server', 'încheierea nu judecă lista în spațiu')
 o('L06', A, "if (s.folosit + deUrcat + octeti.length > spatiu)", "if (s.folosit + deUrcat > spatiu)", 'server', 'urcarea nu judecă lista în spațiu')
 o('M01', A, "rang(a) - rang(b) || ", "", 'server', 'urcarea moartă nu pleacă întâi')
-o('M02', A, "[`scrieri.${scriere}`]: acum + (Date.now() - pornit) });", "[`scrieri.${scriere}`]: acum });", 'server', 'marcajul ține clipa cererii, nu a tranzacției')
-o('M03', A, "'application/octet-stream', Math.min(TERMEN_SCRIERE_MS, ramas));", "'application/octet-stream');", 'server', 'scrierea în Storage n-are termen')
+o('M02', A, "const clipa = acum + (Date.now() - pornit);", "const clipa = acum;", 'server', 'marcajul ține clipa cererii, nu a tranzacției')
+# M03 (termenul scrierii în Storage) a ieșit cu 3.Bw-12: `timeout`-ul lui `save` nu ajungea la cerere, deci nu există termen.
 o('M04', A, "      const vechi = (await tx.get(colUrcari(db, uid))).docs.filter((d) => d.id !== urcare.id);", "      const vechi = (await tx.get(colUrcari(db, uid))).docs;", 'server',
   'o reîncercare a lui incepe își scoate propria urcare')
 o('M05', A, "      tx.set(urcare, {", "      tx.create(urcare, {", 'server', 'o reîncercare după un commit ambiguu cade cu ALREADY_EXISTS')

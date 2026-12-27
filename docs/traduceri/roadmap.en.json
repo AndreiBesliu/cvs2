@@ -2085,6 +2085,10 @@
       "ro": "când ai imprimanta la îndemână",
       "en": "when you have the printer at hand"
     },
+    "31a81bea56393a4f": {
+      "ro": "**Recenzia lui 3.Bw-11** (ADR 0371, precizările): o urcare care a trimis de curând rămâne proaspătă la plafon; scrierea în Storage nu mai promite un termen pe care nu-l poate ține, iar editorul așteaptă 320 s și la `trimite`; peste plafonul părților, un cod al lui; atenția din Diagnoză ține până se rezolvă; marcaj de curățare stricat tratat ca inexistent. Otrăvurile: `test/otravuri/3.Bw-12.py`.",
+      "en": "**Review of 3.Bw-11** (ADR 0371, clarifications): an upload that sent something recently stays fresh at the cap; a Storage write no longer promises a deadline it cannot keep, and the editor waits 320 s for `trimite` too; past the part cap, its own code; the Diagnostics warning stays until fixed; a broken cleanup marker is treated as missing. Mutations: `test/otravuri/3.Bw-12.py`."
+    },
     "31b38616a119cb37": {
       "ro": "Oracolul zonelor 3D",
       "en": "The 3D zones oracle"
@@ -9384,6 +9388,10 @@
     "e762f960907ff12e": {
       "ro": "Numerele rămase cu punct și densitatea cu separator de mii",
       "en": "The numbers left with a dot and the density with a thousands separator"
+    },
+    "e7738fd908da4db2": {
+      "ro": "Recenzia lui 3.Bw-11",
+      "en": "Review of 3.Bw-11"
     },
     "e77c4a75ee6695a3": {
       "ro": "Raza din Automată, care rămâne la rotirea cercului",
