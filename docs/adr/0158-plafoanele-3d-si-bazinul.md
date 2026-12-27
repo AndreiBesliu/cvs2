@@ -18,7 +18,8 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
    cere cel mult ~4 pe triunghi (intrările `coordIndex` ale triunghiurilor, cu `-1`), deci 20 000 000 la 5 milioane; marja
    e de două ori. Punctele se transformă abia când ajung într-un triunghi (aceeași expresie, aceeași rotunjire în
    Float32), deci o listă mare de puncte refolosită nu mai costă de fiecare dată. Cititoarele OBJ, 3DS, STL și DXF 3D nu
-   refolosesc noduri (DXF sare `INSERT`), iar 3MF are deja plafonul instanțelor.
+   refolosesc noduri (DXF sare `INSERT`), iar 3MF are deja plafonul instanțelor (cuvintele și vârfurile lor au plafoanele din
+   „A cincea recenzie”).
 2. **PNG pe 16 biți:** mărimea din antet se verifică înaintea citirii întregului fișier și înaintea desfacerii (latura cel
    mult 8 192, plafonul reliefului; a doua verificare în `citestePng`, pe ultimul IHDR). Desfacerea e plafonată la
    mărimea cerută de antet plus 1 MiB (surplusul mic se ignoră, ca până acum); peste, „stricat”.
@@ -43,7 +44,7 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 1. **Ponderea 64 refuza fișiere cinstite** (350 000 de cuburi cu `USE`; 560 000 de dale fără niciun `DEF`). Se plătește acum
    doar la a doua vizită a aceluiași `Transform`. **Granița de refuz:** 8 × 5 000 000 = 40 000 000 de pași; un fișier cinstit
    cere pe triunghi ~4 (intrările `coordIndex`) plus nodurile pieselor mici (cel mai scump măsurat, dalele de 2 triunghiuri,
-   ~7). Lanțurile și frunzele `Transform` refolosite rămân refuzate în ~2 s.
+   ~7). Lanțurile și frunzele `Transform` refolosite rămân refuzate (marginea de timp: „A patra recenzie”).
 2. **Memoria parsării:** cel mult 4 000 000 de noduri și 12 000 000 de câmpuri distincte, altfel `prea-mare` (30 MB de
    `a{}`: ~1,1 GB în loc de 2,7 GB și mai mult). Un `Transform` distinct se plătește o singură dată, deci plafonul
    nodurilor mărginește și timpul unei scene fără refolosiri.
@@ -52,10 +53,61 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 4. **PNG-ul pe 16 biți:** canalele se judecă din antet, înaintea citirii; octeții desfăcuți se eliberează după ce sursa e
    scoasă (RGB16 8192²: 3,3 GB → 1,1 GB); peste 200 000 de blocuri, refuz cu motivul lui.
 
+## A treia recenzie (felia 3.By-4, 26.12.2026)
+
+1. **Un grup cu `Transform`-uri, refolosit cinstit** (rânduri de 100 de dale, 560 000 în 0,3 MB) era refuzat. Fiecare triunghi
+   dat scade acum **32** din suprataxa vizitelor repetate: două triunghiuri pe `Transform` o anulează, iar o scenă refolosită
+   e mărginită de lucrul ei adevărat (triunghiurile, cel mult 5 000 000). Scenele fără fețe destule rămân refuzate. Mesajul
+   sfătuiește iar exportul fără refolosiri.
+2. **Cuvintele:** un cuvânt (nume, număr, fel de nod) are cel mult **65 536** de caractere și se face dintr-o bucată; mai
+   lung, fișierul se refuză ca `format`. Făcut caracter cu caracter, un cuvânt cerea ~40 de octeți pe caracter.
+3. **Banda Deflate a unui TIFF** se oprește deja la mărimea ei (felia 3.Bx, ADR 0157, intrată în `main` între timp).
+4. **Nodurile VRML:** o piesă cu aspect are 6 noduri (`Transform`, `Shape`, `IndexedFaceSet`, `Coordinate`, `Appearance`,
+   `Material`) și ~9 câmpuri, deci 560 000 de piese fac ~3,4 milioane de noduri și ~5 milioane de câmpuri, sub plafoane.
+5. Un PNG întrețesut peste plafonul desfăcut spune întâi că e întrețesut, ca înainte.
+
+## A patra recenzie (felia 3.By-5, 26.12.2026)
+
+1. **Creditul se cumpăra cu triunghiuri degenerate** (un punct, `coordIndex [0 0 … -1]`: 4,99 milioane din ~20 kB, deci
+   ~3 milioane de vizite repetate). Credit dau acum doar triunghiurile cu arie, cele pe care `strange` le păstrează (numere
+   finite, arie nenulă). N-am pus cost pe cele degenerate: plafonul triunghiurilor le mărginește deja.
+2. **Factorii matricei** unui `Transform` refolosit se țin pe nod (cel mult 4 096 de noduri), în aceeași ordine a înmulțirilor,
+   deci ieșirea e aceeași la bit. Unghiuri uriașe sau denormale nu mai costă de fiecare dată.
+3. **Marginea de timp:** vezi „A cincea recenzie”, punctul 6 (cifrele de aici au fost îndreptate).
+4. **Cuvintele** se fac caracter cu caracter: `String.fromCharCode.apply` cu 65 536 de argumente depășea stiva unui worker
+   (~500 kB în Chromium) și dădea „altă greșeală”, nu „format”. Plafonul lungimii ține memoria.
+5. **Textele:** `prea-repetat` pomenește și rețeaua foarte mare (un singur `IndexedFaceSet` de peste ~10 milioane de
+   triunghiuri ajunge la plafonul pașilor înaintea celui al triunghiurilor).
+6. **PNG-ul pe 16 biți:** un al doilea `IHDR` se refuză („stricat”), iar un antet întrețesut se refuză din primii octeți;
+   verificarea din antet și cititorul judecă același `IHDR`.
+
+## A cincea recenzie (felia 3.By-6, 27.12.2026)
+
+1. **Numele lungi blocau VRML.** Peste 16 383 de caractere, V8 dă unui șir un hash făcut doar din lungime, deci un `Map` cu
+   nume de aceeași lungime devine o listă (4 700 de nume de 65 536: 143 s). **Un cuvânt are cel mult 4 096** (constanta comună
+   `CUVANT_MAXIM`, în `retea.ts`). La 3MF, id-urile obiectelor au cel mult 256, căile și numele atributelor cel mult 4 096, iar
+   o intrare de arhivă cu un nume mai lung nu intră în părți.
+2. **PNG pe 16 biți:** se citește doar blocul `tEXt` al aplicației (`cncvs2-relief`, cel mult 4 096 de octeți); restul se sar
+   fără să fie decodate (50 MB de text țineau un heap de 1,6 GB).
+3. **VRML, elementele listelor:** cel mult **40 000 000** pe tot fișierul (numere, noduri, referințe `USE`), refuz `prea-mare`
+   (60 de milioane de numere luau 1,57 GB; peste ~112 milioane, `RangeError`). O rețea de 5 milioane de triunghiuri cu vârfuri
+   comune cere ~28 de milioane; una fără vârfuri comune ar cere ~65, deci un VRML scris așa la plafonul triunghiurilor e refuzat.
+4. **OBJ, STL text, DXF 3D:** un număr, respectiv un rând, are cel mult 4 096 de caractere (un număr de 30 MB dădea 1,2 GB).
+   OBJ are cel mult **15 000 000 de vârfuri** (cât 5 milioane de triunghiuri fără vârfuri comune), iar o față cu mai mulți indici
+   decât plafonul triunghiurilor permite se refuză.
+5. **Denormalele:** intrările matricelor VRML sub 1e-300 sunt 0, în factori și în produse. Fișierele cinstite ies la bit la fel.
+6. **Marginea de timp, adevărată** (timp CPU, mașina încărcată, load ~40–50): un VRML cinstit fără refolosiri, cu 5 milioane de
+   triunghiuri (200 MB), se citește în **13–15 s**; o scenă refolosită cinstit la plafon, în ~5 s; cel mai rău fișier ostil
+   măsurat (un părinte denormal, respectiv 5 000 de `Transform`-uri cu unghiuri uriașe, peste cele ținute) se termină în
+   **5–8 s**. Deci niciun fișier ostil măsurat nu costă mai mult decât o rețea cinstită mare, iar toate sunt de câteva ori sub
+   termenul bazinului (60 s).
+7. **Creditul** se dă doar triunghiurilor cu coordonate finite și arie; **PNG întrețesut pe 16 biți** are textul lui
+   (`png-intretesut`: „salvează-l neîntrețesut”).
+
 **Ce rămâne.**
 
+- DXF 3D: perechile de rânduri n-au plafon separat (mărginite de 300 MB).
 - PNG-ul pe 8 biți, JPEG-ul, WebP-ul, GIF-ul și BMP-ul le decodează browserul întregi înaintea verificării mărimii (1 MB
   care anunță 16 384² devine ~1 GiB), în relief, în trasare și în imaginile de pe foaie, fiecare cu plafonul ei. Citirea
-  mărimii din antet, într-un singur loc, e propusă ca felia 3.By-3.
-- O singură bandă Deflate a unui TIFF se desface oricât, apoi se taie la mărimea cerută (bomba zlib de la PNG, în TIFF).
+  mărimii din antet, într-un singur loc, rămâne o felie nouă, la cuvântul owner-ului.
 - Calculul reliefului la 8192² ține oricum câteva tablouri de 64 de milioane de valori (sursa, netezirea, stratul).
