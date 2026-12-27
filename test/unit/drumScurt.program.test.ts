@@ -8,8 +8,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { documentNou, operatieImplicita, type Document, type FormaDoc, type Nod, type Operatie } from '../../src/model/document.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
-import { posteaza } from '../../src/post/post.ts';
+import { DECLARATIE_DRUM_SCURT, posteaza } from '../../src/post/post.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
+import { RICHAUTO } from '../../src/post/contracte/richauto.ts';
+import { CONTRACTE, ID_CONTRACTE } from '../../src/post/contracte/index.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { textProgram } from '../../src/post/octeti.ts';
@@ -117,6 +119,13 @@ test('pe proprietăți (300 de documente): aceleași bucăți, reordonate doar �
     assert.deepEqual(c.program, a.program, `cazul ${caz}: oprit nu e programul de azi`);
     const ba = bucati(a.program.miscari), bb = bucati(b.program.miscari);
     assert.deepEqual(randuri(bb), randuri(ba), `cazul ${caz}: ordinea rândurilor`);
+    // Fără bifă, în fiecare rând care nu e fix, piesele vin în ordinea desenului (numărul elementului crește).
+    for (let k = 1; k < ba.length; k++) {
+      const x = ba[k - 1] as { rand: string; text: string }, y = ba[k] as { rand: string; text: string };
+      if (x.rand !== y.rand || fixe.has(y.rand) || x.rand.startsWith('scula|')) continue;
+      const nr = (t: string): number => Number(/"element":"[^"]*-(\d+)"/.exec(t)?.[1] ?? NaN);
+      assert.ok(nr(x.text) <= nr(y.text), `cazul ${caz}: fără bifă, rândul ${y.rand} nu e în ordinea desenului`);
+    }
     // În fiecare rând, aceleași bucăți (aceleași mișcări, octet cu octet), doar în altă ordine.
     let i = 0;
     while (i < ba.length) {
@@ -181,18 +190,140 @@ test('poarta (cu regiunea) pe programele cu drumul cel mai scurt: aceleași verd
     assert.ok(a.ok && b.ok, `cazul ${caz}: ${a.ok ? '' : a.motiv} ${b.ok ? '' : b.motiv}`);
     assert.equal(b.fisiere.length, 1);
     const ta = textProgram(a.fisiere[0]!), tb = textProgram(b.fisiere[0]!);
-    // Cu S1, ordinea nodurilor unei operații nu mai e cea de la §8 (ADR 0297): poarta o primește cu `drumScurt`, iar fără el
-    // spune ordinea (martorul: poarta vede reordonarea).
-    assert.deepEqual(verdict(tb, { ...ctx, drumScurt: true }), verdict(ta), `cazul ${caz}`);
-    assert.deepEqual(verdict(ta, { ...ctx, drumScurt: true }), verdict(ta), `cazul ${caz}: drumScurt schimbă verdictul ordinii desenului`);
+    // Cu S1, ordinea nodurilor unei operații nu mai e cea de la §8 (ADR 0297): programul o spune în antet (felia 28.9↑s-1b), iar
+    // poarta o citește de acolo, fără context; fără declarație, spune ordinea (martorul: poarta vede reordonarea).
+    // Declarația stă în antet doar când programul chiar e reordonat; altfel, aceiași octeți ca în ordinea desenului.
+    assert.equal(tb.includes('\n(drum scurt: piesele fiecarei operatii)\n'), ta !== tb, `cazul ${caz}: declarația nu urmează reordonarea`);
+    assert.ok(!ta.includes('drum scurt'), `cazul ${caz}: fără drumul scurt, antetul de dinainte`);
+    assert.deepEqual(verdict(tb), verdict(ta), `cazul ${caz}`);
     if (ta !== tb) {
       reordonate++;
-      if (verdict(tb).some((v) => v.startsWith('[14] ordinea (§8)'))) martori++;
+      if (verdict(tb.replace('(drum scurt: piesele fiecarei operatii)\n', '')).some((v) => v.startsWith('[14] ordinea (§8)'))) martori++;
     }
     judecate++;
   }
   assert.equal(judecate, 40);
   assert.ok(reordonate >= 20, `doar ${reordonate} programe reordonate`);
-  // Poarta vede ordinea doar pe foile cu căi deschise (ADR 0037 §8); acolo, programul reordonat fără `drumScurt` e prins.
-  assert.ok(martori >= 6, `doar ${martori} reordonări văzute de poarta fără drumScurt`);
+  // Poarta vede ordinea doar pe foile cu căi deschise (ADR 0037 §8); acolo, programul reordonat fără declarație e prins.
+  assert.ok(martori >= 6, `doar ${martori} reordonări văzute de poarta fără declarația din antet`);
+});
+
+/** Linia declarației în dialectul postului (ADR 0297, felia 28.9↑s-1b): ce caută probele de mai jos, scrisă aici după ADR. */
+const DECLARATIE_HARTIE = 'drum scurt: piesele fiecarei operatii';
+
+test('antetul spune drumul scurt pe fiecare post cu comentarii (o dată, înaintea primei mișcări), doar când programul e reordonat; altfel, aceiași octeți; pe RichAuto, nici linia, nici altă ordine', async () => {
+  assert.equal(DECLARATIE_DRUM_SCURT, DECLARATIE_HARTIE);
+  let reordonate = 0;
+  for (const id of ID_CONTRACTE) {
+    const k = CONTRACTE[id];
+    for (let caz = 0; caz < 3; caz++) {
+      const { doc } = document(9100 + caz, true);
+      const a = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', post: id });
+      const b = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', post: id, drumScurt: true });
+      assert.equal(a.ok, b.ok, `${id}, cazul ${caz}: ${a.ok ? '' : a.motiv} / ${b.ok ? '' : b.motiv}`);
+      if (!a.ok || !b.ok) { assert.equal(a.ok ? '' : a.motiv, b.ok ? '' : b.motiv); continue; }
+      const ta = textProgram(a.fisiere[0]!), tb = textProgram(b.fisiere[0]!);
+      if (k.comentariu === null) {
+        // Fără comentarii, programul n-ar putea spune drumul scurt: nu se aplică, deci aceiași octeți.
+        assert.equal(tb, ta, `${id}, cazul ${caz}: pe un post fără comentarii, drumul scurt schimbă programul`);
+        continue;
+      }
+      const linie = `${k.comentariu.deschidere}${DECLARATIE_HARTIE}${k.comentariu.inchidere}`;
+      if (tb === ta) continue;
+      const lb = tb.split('\n'), la = ta.split('\n');
+      assert.equal(lb.filter((l) => l === linie).length, 1, `${id}, cazul ${caz}: declarația nu e o dată în program`);
+      assert.ok(!ta.includes(DECLARATIE_HARTIE), `${id}, cazul ${caz}: fără drumul scurt, declarația în program`);
+      const prima = lb.findIndex((l) => /^G[0-3]\b/.test(l) || /\bG[0-3] /.test(l));
+      assert.ok(lb.indexOf(linie) < prima, `${id}, cazul ${caz}: declarația după prima mișcare`);
+      // Fără linia ei, antetul e cel de dinainte: aceleași linii până la prima mișcare.
+      const fara = lb.filter((l) => l !== linie);
+      const pa = la.findIndex((l) => /^G[0-3]\b/.test(l) || /\bG[0-3] /.test(l));
+      assert.deepEqual(fara.slice(0, pa), la.slice(0, pa), `${id}, cazul ${caz}: antetul s-a schimbat în afara declarației`);
+      assert.notEqual(fara.join('\n'), ta, `${id}, cazul ${caz}: declarația fără reordonare`);
+      reordonate++;
+    }
+  }
+  assert.ok(reordonate >= 6, `doar ${reordonate} programe reordonate`);
+});
+
+test('postul fără comentarii refuză declarația drumului scurt (RichAuto): nu scrie un program reordonat care nu se spune', () => {
+  const { doc } = document(9200, true);
+  const pr = programDinDocument(doc, { ...REGIM_IMPLICIT, drumScurt: true });
+  assert.ok(pr.ok);
+  const st = doc.foi[0]!.stoc;
+  const montaj = { foaie: { latime: st.latime, inaltime: st.inaltime, grosime: st.grosime }, origine: 'stanga-jos' as const, z0: 'sus' as const };
+  const r = posteaza(pr.program, montaj, RICHAUTO, { asteptareAx: 3, drumScurt: true });
+  assert.ok(!r.ok);
+  assert.match(r.motiv, /drumul cel mai scurt/);
+  assert.ok(posteaza(pr.program, montaj, RICHAUTO, { asteptareAx: 3 }).ok);
+});
+
+test('cu fișiere separate pe sculă, fiecare fișier își spune drumul scurt', async () => {
+  let vazute = 0;
+  for (let caz = 0; caz < 30 && vazute < 3; caz++) {
+    const { doc } = document(9300 + caz);
+    const b = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', drumScurt: true, strategieScula: 'fisiere-separate' });
+    assert.ok(b.ok, b.ok ? '' : b.motiv);
+    if (b.fisiere.length < 2) continue;
+    vazute++;
+    for (const f of b.fisiere) assert.ok(textProgram(f).split('\n').includes(`(${DECLARATIE_HARTIE})`), `cazul ${caz}: un fișier fără declarație`);
+    const a = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', strategieScula: 'fisiere-separate' });
+    assert.ok(a.ok);
+    for (const f of a.fisiere) assert.ok(!textProgram(f).includes(DECLARATIE_HARTIE));
+  }
+  assert.equal(vazute, 3);
+});
+
+test('poarta citește declarația doar singură pe linie, în antet: mutată după prima etichetă, lipită de altceva sau scrisă altfel, ordinea se judecă', async () => {
+  let martori = 0;
+  for (let caz = 0; caz < 40 && martori < 3; caz++) {
+    const { doc } = document(9000 + caz, true);
+    const st = doc.foi[0]!.stoc;
+    const ops = doc.piese.flatMap((x) => x.operatii);
+    const ctx: ContextPoarta = {
+      foaie: { latime: st.latime, inaltime: st.inaltime, grosime: st.grosime }, origine: 'stanga-jos', z0: 'sus', diametruScula: 6,
+      pas: Math.max(...ops.map((o) => o.pas)), supracursa: 0, asteptareAx: 3, regiune: regiuneDinDocument(doc as unknown as DocV47O), avansPlonjare: 300,
+    };
+    const ordine = (t: string): boolean => poarta(t, ctx).some((i) => i.invarianta === 14 && i.mesaj.startsWith('ordinea (§8)'));
+    const b = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', drumScurt: true });
+    assert.ok(b.ok);
+    const tb = textProgram(b.fisiere[0]!);
+    const linie = `(${DECLARATIE_HARTIE})`;
+    const fara = tb.replace(`${linie}\n`, '');
+    if (!ordine(fara)) continue;
+    martori++;
+    assert.ok(!ordine(tb), `cazul ${caz}: declarația din antet nu e citită`);
+    // Mutată după prima etichetă: nu mai e în antet.
+    const lf = fara.split('\n');
+    const et = lf.findIndex((l) => /^\([A-Za-z0-9_-]+\/[A-Za-z0-9_-]+(?: \+\d+)?: /.test(l));
+    assert.ok(et > 0, `cazul ${caz}: fără etichete`);
+    const mutata = [...lf.slice(0, et + 1), linie, ...lf.slice(et + 1)].join('\n');
+    assert.ok(ordine(mutata), `cazul ${caz}: declarația de după prima etichetă e citită`);
+    // Lipită de altceva pe linie sau scrisă altfel: nu e declarația.
+    assert.ok(ordine(tb.replace(`${linie}\n`, `G90 ${linie}\n`)), `cazul ${caz}: declarația nesingură e citită`);
+    assert.ok(ordine(tb.replace(`${linie}\n`, `;${DECLARATIE_HARTIE}\n`)), `cazul ${caz}: declarația cu ; e citită`);
+    assert.ok(ordine(tb.replace(`${linie}\n`, '(drum scurt)\n')), `cazul ${caz}: o declarație scurtată e citită`);
+  }
+  assert.equal(martori, 3);
+});
+
+test('pornită, pe un program pe care drumul scurt nu-l schimbă (o piesă pe rând), aceiași octeți ca oprită: fără declarație', async () => {
+  const p = piesa('u', 'dreptunghiuri', [[2, 2]], aleator(7), { numar: 1, nume: 'freza plata', diametru: 6 });
+  const q = piesa('v', 'cercuri-interior', [[5, 1]], aleator(8), { numar: 1, nume: 'freza plata', diametru: 6 });
+  const d = documentNou({ latime: 300, inaltime: 250, grosime: 18 });
+  const foaie = d.foi[0]!;
+  const doc: Document = { ...d, piese: [p, q], foi: [{ ...foaie, instante: [{ id: 'u', piesa: 'u', x: 0, y: 0, rotire: 0 }, { id: 'v', piesa: 'v', x: 0, y: 0, rotire: 0 }] }] };
+  const a = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus' });
+  const b = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', drumScurt: true });
+  assert.ok(a.ok && b.ok);
+  assert.equal(textProgram(b.fisiere[0]!), textProgram(a.fisiere[0]!));
+  const j = programDinDocument(doc, { ...REGIM_IMPLICIT, drumScurt: true });
+  assert.ok(j.ok);
+  assert.equal(j.reordonat, undefined);
+  // Martorul: grila auditului e reordonată, iar lucrarea o spune.
+  const g = document(9000, true).doc;
+  const jg = programDinDocument(g, { ...REGIM_IMPLICIT, drumScurt: true }), ja = programDinDocument(g, REGIM_IMPLICIT);
+  assert.ok(jg.ok && ja.ok);
+  assert.equal(jg.reordonat, true);
+  assert.equal(ja.reordonat, undefined);
 });

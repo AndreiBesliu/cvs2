@@ -94,13 +94,15 @@ export const POSTURI_EXPORT: readonly {
   readonly numeScurt: boolean;
   /** Controlerul are ieșiri pentru banca de burghie (ADR 0309 §5: grblHAL, FluidNC). */
   readonly banca: boolean;
+  /** Programul poate avea comentarii (RichAuto: nu); fără ele, drumul cel mai scurt nu se aplică (ADR 0297, felia 28.9↑s-1b). */
+  readonly comentarii: boolean;
 }[] = ID_CONTRACTE.map((id) => {
   const k = CONTRACTE[id];
   return {
     id, nume: k.nume, probat: Object.values(k.surse).every((s) => s.stare === 'probat'),
     strategii: [k.scula.implicita, ...k.scula.acceptate.filter((x) => x !== k.scula.implicita)],
     inch: k.unitati.inch !== null, sender: k.senderAplicatie, setari: k.setari, extensie: k.extensie, numeScurt: k.numeScurt === true,
-    banca: k.banca,
+    banca: k.banca, comentarii: k.comentariu !== null,
   };
 });
 

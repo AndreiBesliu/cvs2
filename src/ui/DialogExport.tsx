@@ -785,7 +785,7 @@ export function DialogExport(
     // Z-ul sigur și parcarea (felia 28.8↑p): doar cele schimbate; cele implicite, cererea de dinainte.
     ...(parametriAer(aer) ?? {}),
     // Drumul cel mai scurt (ADR 0297, S1): doar pornit; oprit, cererea de dinainte.
-    ...(drumScurt ? { drumScurt: true } : {}),
+    ...(drumScurt && postAles?.comentarii !== false ? { drumScurt: true } : {}),
   });
   // Plăcuțele cu textul ieșit (răspunsul 5): bifa ține lista văzută; cu confirmarea aleasă, fără ea nu se exportă.
   const pl = toate ? placuteToate : placute;
@@ -2487,10 +2487,16 @@ export function DialogExport(
               {/* Ordinea pieselor (ADR 0297, S1; felia 28.9↑s-1): o setare a mașinii, ca Z-ul sigur; deschisă și când fila doar citește. */}
               {grup('drum', 'masina', <div className="dx-coloana">
           <label title={t('export.drum-scurt.titlu')}>
-            <input type="checkbox" checked={drumScurt} data-camp="drum-scurt" disabled={!onDrumScurt}
+            <input type="checkbox" checked={drumScurt && postAles?.comentarii !== false} data-camp="drum-scurt"
+              disabled={!onDrumScurt || postAles?.comentarii === false}
               onChange={(e) => { schimbat(); onDrumScurt?.(e.target.checked); }} />
             {t('export.drum-scurt')}
           </label>
+          {/* Felia 28.9↑s-1b: programul își spune drumul scurt în antet; pe un controler fără comentarii nu se aplică, iar alegerea
+              ținută rămâne pentru celelalte posturi. */}
+          {postAles?.comentarii === false && (
+            <p className="nota" data-nota="drum-fara-comentarii">{t('export.drum-scurt.fara-comentarii', { post: postAles.nume })}</p>
+          )}
               </div>)}
               {grup('setari', 'masina', <div className="dx-coloana">
         <p className="nota">{t('export.regim')}</p>

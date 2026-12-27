@@ -572,6 +572,11 @@ export type RezultatJob =
      * semnele de lângă traseu.
      */
     readonly urechiLemn?: readonly Punct[];
+    /**
+     * Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1b): programul păstrat are cel puțin un rând în altă ordine decât a
+     * desenului. Postul o spune atunci în antet; fără ea, programul e cel în ordinea desenului, octet cu octet.
+     */
+    readonly reordonat?: true;
   }
   | { readonly ok: false; readonly motiv: string };
 
@@ -1305,8 +1310,8 @@ export function programDinDocument(
   };
   /** Mută mișcările piesei abia făcute (de la eticheta ei încolo) printre cele ținute; fără pornire știută, le scrie pe loc. */
   const incheie = (): void => {
-    if (regim.drumScurt !== true) return;
-    contaDesen();
+    // Fără bifă, `randDrum` nu pune niciun rând în lucru, deci aici nu se ține nimic deoparte: el e singura poartă a bifei.
+    if (regim.drumScurt === true) contaDesen();
     if (inLucru === null) return;
     let e = inLucru.k;
     while (e < miscari.length && miscari[e]?.tip === 'schimba-scula') e++;
@@ -1896,10 +1901,12 @@ export function programDinDocument(
   incheie();
   scrieTinute();
   // Programul în ordinea desenului, din rândurile reordonate puse la loc: rămâne el dacă drumul scurt nu scurtează rapidele.
+  let reordonat = false;
   if (randuriScrise.length > 0) {
     const desen = miscari.slice();
     for (const r of randuriScrise) { let i = r.k; for (const b of r.piese) for (const m of b.miscari) desen[i++] = m; }
     if (!(rapideInPlan(miscari) < rapideInPlan(desen) - 1e-9)) { miscari.length = 0; for (const m of desen) miscari.push(m); }
+    else reordonat = true;
   }
   // Finisările de după ultima tăietură (o ordine de mână care le pune la capăt; fără tăieturi, toate).
   const refuzFinisare = faFinisari(taieturi.length);
@@ -1926,7 +1933,10 @@ export function programDinDocument(
   // relief și pe model, cu lungimea liberă și tăișul știute, coada se judecă exact la export (ADR 0392 §5), nu aici.
   const peste = refuzTais(program, freze, operatiiTaisExact(doc));
   if (peste) return { ok: false, motiv: peste };
-  return { ok: true, program, avertismente, ...(puncteLemn.length > 0 ? { urechiLemn: puncteLemn } : {}) };
+  return {
+    ok: true, program, avertismente, ...(puncteLemn.length > 0 ? { urechiLemn: puncteLemn } : {}),
+    ...(reordonat ? { reordonat: true as const } : {}),
+  };
 }
 
 /** Intervalele oprite ale căii inversate (Direcție): s devine P − s; pe o cale închisă, a rămâne în [0, P). */

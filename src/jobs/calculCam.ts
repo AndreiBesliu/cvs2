@@ -188,12 +188,14 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
   // Z-ul sigur și parcarea (ADR 0291 §3, felia 28.8↑p): setările aplicației; fără ele, regimul și finalul de dinainte.
   const aer = motivMiscariAer(p.zSigur, p.parcare);
   if (aer) return { ok: false, motiv: aer };
+  const contract = CONTRACTE[p.post ?? 'grbl-11'];
   const regim: Regim = {
     ...REGIM_IMPLICIT, ...(p.zSigur !== undefined ? { zSigur: p.zSigur } : {}),
     // Banca de burghie (ADR 0309 §5): doar pe programul foii; dopurile își au fișierele lor, fără ea.
     ...(p.banca?.pornita ? { banca: p.banca } : {}),
-    // Drumul cel mai scurt (ADR 0297, S1): doar pe programul foii; dopurile rămân în ordinea desenului.
-    ...(p.drumScurt === true ? { drumScurt: true } : {}),
+    // Drumul cel mai scurt (ADR 0297, S1): doar pe programul foii; dopurile rămân în ordinea desenului. Programul îl spune în antet
+    // (felia 28.9↑s-1b), deci pe un controler fără comentarii (RichAuto) nu se aplică: piesele rămân în ordinea desenului.
+    ...(p.drumScurt === true && contract.comentariu !== null ? { drumScurt: true } : {}),
   };
   const parcare = p.parcare ? { parcare: { x: p.parcare.x, y: p.parcare.y } } : {};
   const job = programFoii(doc, regim, p.supracursa ?? 0, p.prinFoaie === true, reliefuri, cote);
@@ -238,12 +240,13 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
       };
     }
   }
-  const contract = CONTRACTE[p.post ?? 'grbl-11'];
   const maximOcolit = ocolite.reduce((m, l) => Math.max(m, l.ridicare), 0);
   const e = await exporta(program, { foaie: foaie.stoc, origine: p.origine, z0: p.z0 }, contract, {
     asteptareAx: ASTEPTARE_AX, unitati: p.unitati ?? 'mm', ...(p.strategieScula ? { strategieScula: p.strategieScula } : {}),
     ...(iesire ? { iesireConfirmata: iesire.depasire } : {}), ...parcare,
     ...(ocolite.length > 0 ? { ocolire: { locuri: ocolite.length, maxim: maximOcolit } } : {}),
+    // Doar când programul chiar e reordonat (felia 28.9↑s-1b): altfel e cel în ordinea desenului, cu antetul de dinainte.
+    ...(job.reordonat === true ? { drumScurt: true as const } : {}),
   });
   if (!e.ok) return e;
   // Dopurile incrustațiilor (ADR 0170 §3): câte un program pe semifabricatul lui, cu originea în colțul ales și Z0 mereu pe fața

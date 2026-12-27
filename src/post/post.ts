@@ -57,6 +57,13 @@ export type OptiuniPost = {
    * Fără ea, antetul de dinainte, octet cu octet.
    */
   readonly ocolire?: { readonly locuri: number; readonly maxim: number };
+  /**
+   * Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1b): piesele fiecărei operații au fost reordonate. Se scrie în antet,
+   * `(drum scurt: piesele fiecarei operatii)`, după ocolire: programul își spune singur cum a fost scris, iar poarta citește de
+   * aici ordinea pe care o judecă (`test/oracles/poarta.ts`), și pe un fișier adus din afară. Fără ea, antetul de dinainte,
+   * octet cu octet.
+   */
+  readonly drumScurt?: true;
   /** Unitățile programului (ADR 0083): mm (implicit, 3 zecimale) sau inch (G20, 5 zecimale; avansul în inch/min). */
   readonly unitati?: Unitati;
   /** Cum se schimbă scula; implicit, cea a contractului. `fisiere-separate` se scrie cu `posteazaPeScule`. */
@@ -68,6 +75,9 @@ export type OptiuniPost = {
    */
   readonly parcare?: { readonly x: number; readonly y: number };
 };
+
+/** Declarația drumului cel mai scurt din antet (ADR 0297, S1; felia 28.9↑s-1b), fără semnele comentariului: ASCII, scurtă. */
+export const DECLARATIE_DRUM_SCURT = 'drum scurt: piesele fiecarei operatii';
 
 /** Plafonul programului pe artefact (T23): al IR-ului (`src/ir/ir.ts`), reexportat pentru cine îl citea de aici. */
 export { PLAFON_LINII };
@@ -380,6 +390,12 @@ function scrie(
     const r100 = locuri % 100;
     const cate = locuri === 1 ? '1 loc' : r100 >= 1 && r100 <= 19 ? `${locuri} locuri` : `${locuri} de locuri`;
     adauga(`${deschidere}ocolire: ${cate}, cel mult ${numar(maxim, 3)} mm${inchidere}`);
+  }
+  if (optiuni.drumScurt) {
+    // Prin `adauga`, ca declarația ieșirii: poarta o citește întreagă, deci nu se taie; fără comentarii, nu se poate scrie (exportul
+    // nu aplică drumul scurt pe un asemenea controler, `calculCam.ts`).
+    if (k.comentariu === null) throw new EroarePost(`${k.nume} n-are comentarii: drumul cel mai scurt nu se poate scrie în program`);
+    adauga(`${k.comentariu.deschidere}${DECLARATIE_DRUM_SCURT}${k.comentariu.inchidere}`);
   }
   for (const l of antet) adauga(l);
   for (const l of cuScula(k.scula.pornire, program.scula.numar)) adauga(l);

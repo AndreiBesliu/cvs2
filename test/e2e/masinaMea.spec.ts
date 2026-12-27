@@ -73,7 +73,7 @@ test('alegerile mașinii rămân la închiderea ferestrei și la reîncărcare; 
   expect(await tinuta(page)).toEqual({
     v: 1, post: 'grblhal', unitati: 'inch', strategie: null, origine: 'centru', z0: 'jos',
     aer: { zSigur: '12,5', parcare: 'punct', x: '-10', y: '250,5' }, supracursa: '0,3', prinFoaie: false,
-    setari: '$110=3000.000\n$112=600.000',
+    setari: '$110=3000.000\n$112=600.000', drumScurt: true,
   });
 
   // Închisă și deschisă din nou.

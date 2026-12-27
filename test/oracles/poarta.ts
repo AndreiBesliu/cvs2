@@ -161,11 +161,6 @@ export type ContextPoarta = {
    * și se termină sub fața de sus nu are viteza pe verticală F·|ΔZ| / L₃ peste el (încălcare a invariantei 10).
    */
   readonly avansPlonjare?: number;
-  /**
-   * Drumul cel mai scurt prin piesele unui rând (ADR 0297, S1; felia 28.9↑s-1): în clasă, nodurile unei operații dintr-o instanță
-   * pot veni în orice ordine (invarianta 14, ordinea de la ADR 0037 §8). Lipsă: ordinea de azi, nod cu nod.
-   */
-  readonly drumScurt?: boolean;
 };
 
 export type Incalcare = { readonly invarianta: 1 | 2 | 3 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14; readonly linia: number; readonly mesaj: string };
@@ -188,6 +183,14 @@ const TOL_ROTUNJIRE = 0.002;
  * (o trecere mai adâncă decât pasul) ține pe tot discul, deci se vede și pe discul mic.
  */
 const TOL_DISC = 2 * TOL_ROTUNJIRE;
+
+/**
+ * Declarația drumului cel mai scurt prin piesele unui rând (ADR 0297, S1; felia 28.9↑s-1b), scrisă aici după ADR, independent de
+ * aplicație: un comentariu singur pe linie, în antet (înaintea primei etichete). Cu ea, în clasă, nodurile unei operații dintr-o
+ * instanță pot veni în orice ordine (invarianta 14, ordinea de la ADR 0037 §8); fără ea, ordinea de azi, nod cu nod. Programul își
+ * spune singur cum a fost scris, deci poarta judecă la fel și un fișier adus din afară, fără context.
+ */
+const DECLARATIE_DRUM = '(drum scurt: piesele fiecarei operatii)';
 
 /** Declarația de ieșire din foaie, scrisă aici după contract, independent de aplicație. */
 const DECLARATIE_A = '(CONFIRMAT: freza iese din foaie)';
@@ -506,7 +509,10 @@ export function poarta(text: string, ctx: ContextPoarta, o: ModPoarta = {}): Inc
     if (amendat37) {
       for (const x of invarianta14(evenimente, etichete, reg, (m) => parteaDeTaiere(m, ctx))) rez.push({ invarianta: 14, linia: x.linia, mesaj: x.mesaj });
       // 11 pe căile deschise, refuzurile de la §9 și 14 (iii), ordinea de la §8 (ADR 0037 §13, `deschise.ts`).
-      for (const x of verificaDeschise(judecate, etichete, reg, (p) => laDocument(p, ctx), ctx.drumScurt === true)) rez.push(x);
+      // Declarația contează doar în antet, înaintea primei etichete: una scrisă mai jos nu schimbă ordinea deja tăiată.
+      const antet = etichete.reduce((m, e) => Math.min(m, e.linia), Infinity);
+      const drumScurt = comentarii.some((c) => c.singur && c.text === DECLARATIE_DRUM && c.linia < antet);
+      for (const x of verificaDeschise(judecate, etichete, reg, (p) => laDocument(p, ctx), drumScurt)) rez.push(x);
       // 2, 9 și 14 (ii) pe stânga / dreapta (felia 2.3c-5, `parte.ts`), pe toate mișcările.
       for (const x of verificaPeOParte(evenimente, etichete, reg, (m) => parteaDeTaiere(m, ctx), (p) => laDocument(p, ctx), R)) rez.push(x);
     }
