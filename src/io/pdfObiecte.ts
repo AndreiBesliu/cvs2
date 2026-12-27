@@ -57,10 +57,12 @@ export const PLAFON_DECODARE = { flux: 128 * 1024 * 1024, total: 512 * 1024 * 10
 /**
  * Regula (ADR 0157, felia 3.Bx-4): orice lucru pe care parserul îl face sau îl ține costă în același buget, în octeți ai
  * totalului. `jeton` se plătește la fiecare jeton citit (plus câte unul pentru fiecare octet parcurs până la capătul lui),
- * `element` la fiecare element pus într-un tablou sau dicționar ținut, `obiect` la fiecare obiect parsat, `treapta` la
- * fiecare filtru aplicat (și fiecare flux decodat, chiar gol), `subcale` la fiecare subcale a unei pagini, `do` la fiecare Do.
+ * `element` la fiecare element pus într-un tablou sau dicționar ținut (plus `alocare` pentru un șir nevid, un tablou sau un
+ * dicționar, care sunt obiecte de sine stătătoare în memorie), `obiect` la fiecare obiect parsat, `treapta` la fiecare filtru
+ * aplicat (și fiecare flux decodat, chiar gol; plus octeții intrați, chiar dacă decodarea cade, și cei ieșiți), `subcale` la
+ * fiecare subcale a unei pagini, `do` la fiecare Do.
  */
-export const COST_PDF = { jeton: 16, element: 64, obiect: 256, treapta: 4096, subcale: 64, do: 1500 } as const;
+export const COST_PDF = { jeton: 16, element: 64, alocare: 256, obiect: 256, treapta: 4096, subcale: 64, do: 1500 } as const;
 
 /** Ce un fișier real nu face: un jeton, operanzii unui operator, elementele unui tablou / dicționar, lanțul de filtre. */
 export const PLAFON_STRUCTURA = { jeton: 1 << 20, operanzi: 10_000, elemente: 100_000, filtre: 8 } as const;
@@ -115,8 +117,9 @@ export class Lexer {
   }
 
   private citeste(): Jeton {
-    this.sareAlb();
     const b = this.b;
+    // Un „)” fără pereche se sare (în buclă: zeci de mii la rând nu umplu stiva).
+    for (this.sareAlb(); b[this.pos] === 0x29; this.sareAlb()) this.pos++;
     if (this.pos >= b.length) return null;
     const c = b[this.pos] as number;
     if (c === 0x5b) { this.pos++; return '['; }
@@ -134,7 +137,6 @@ export class Lexer {
     }
     if (c === 0x28) return this.sirLiteral();
     if (c === 0x2f) return this.nume();
-    if (c === 0x29) { this.pos++; return this.citeste(); }
     if ((c >= 48 && c <= 57) || c === 0x2b || c === 0x2d || c === 0x2e) return this.numar();
     const start = this.pos;
     while (this.pos < b.length && !ALB[b[this.pos] as number] && !DELIM[b[this.pos] as number]) this.pos++;
@@ -325,9 +327,10 @@ export class Cititor {
   }
 
   /** Încă un element într-un tablou sau dicționar care are deja `cate`: plătit, sub plafon. */
-  private tine(cate: number): void {
+  private tine(cate: number, v: Val): void {
     if (cate >= PLAFON_STRUCTURA.elemente) throw new PdfPestePlafon('un tablou sau un dicționar prea mare', 'structura');
-    this.lex.buget?.consuma(COST_PDF.element);
+    const alocat = v instanceof Uint8Array ? v.length > 0 : Array.isArray(v) || v instanceof Map;
+    this.lex.buget?.consuma(COST_PDF.element + (alocat ? COST_PDF.alocare : 0));
   }
 
   private priveste(k: number): Jeton {
@@ -355,7 +358,7 @@ export class Cititor {
         if (u === ']' || u === null) break;
         const v = this.valoare(u, adancime + 1);
         if (v instanceof Cuvant || typeof v === 'string') continue;
-        this.tine(a.length);
+        this.tine(a.length, v);
         a.push(v);
       }
       return a;
@@ -370,7 +373,7 @@ export class Cititor {
         if (u === '>>' || u === null) break;
         const v = this.valoare(u, adancime + 1);
         if (v instanceof Cuvant || typeof v === 'string') continue;
-        this.tine(d.size);
+        this.tine(d.size, v);
         d.set(k.v, v);
       }
       return d;
@@ -392,6 +395,17 @@ export const numar = (v: Val | undefined, implicit: number): number => (typeof v
 export const numeDin = (v: Val | undefined): string | null => (v instanceof Nume ? v.v : null);
 
 /* ── Documentul ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/** Un flux de obiecte deschis: offsetul fiecărui număr și valorile citite până acum (după offset). */
+type FluxObiecte = {
+  readonly date: Uint8Array;
+  readonly prim: number;
+  readonly offseturi: Map<number, number>;
+  readonly citite: Map<number, Val>;
+};
+
+/** O greșeală a unui obiect pe care nu-l cere nimeni încă: stricat, sau peste un plafon de structură. */
+const necerut = (e: unknown): boolean => e instanceof PdfStricat || (e instanceof PdfPestePlafon && e.detaliu === 'structura');
 
 type Intrare = { readonly tip: 0 } | { readonly tip: 1; readonly pos: number; readonly g: number } | { readonly tip: 2; readonly flux: number; readonly index: number };
 
@@ -421,10 +435,8 @@ function cauta(b: Uint8Array, ac: Uint8Array, de: number, invers = false): numbe
 export class DocumentPdf {
   private intrari = new Map<number, Intrare>();
   private cache = new Map<number, Val>();
-  private fluxuriObiecte = new Map<number, Promise<Map<number, Val>>>();
+  private fluxuriObiecte = new Map<number, Promise<FluxObiecte>>();
   private decodati = 0;
-  /** După reconstruire, pozițiile „N G obj”, în ordine: o valoare nu se citește peste următorul obiect (felia 3.Bx-4). */
-  private limite: number[] = [];
   /** Pozițiile „endstream” din tot fișierul, căutate o singură dată (la prima nevoie). */
   private sfarsituri: number[] | null = null;
   /** Trailerul (cel mai nou; cheile lipsă, din cele vechi). */
@@ -438,6 +450,11 @@ export class DocumentPdf {
   private readonly stricate = new Set<Flux>();
   get fluxuriStricate(): number {
     return this.stricate.size;
+  }
+
+  /** Cât s-a plătit din buget (pentru probe). */
+  get folosit(): number {
+    return this.decodati;
   }
 
   marcheazaStricat(f: Flux): void {
@@ -568,34 +585,36 @@ export class DocumentPdf {
     // Cifrele și albul au margini: fără ele, un șir lung de cifre ar face căutarea pătratică.
     const re = /(\d{1,20})[\0\t\n\f\r ]{1,32}(\d{1,10})[\0\t\n\f\r ]{1,32}obj\b/g;
     const pozitii = new Map<number, { pos: number; g: number }>();
-    const limite: number[] = [];
     for (let m = re.exec(text); m; m = re.exec(text)) {
       const pre = m.index > 0 ? (b[m.index - 1] as number) : 32;
       if (!ALB[pre] && !DELIM[pre]) continue;
       this.consuma(COST_PDF.obiect);
-      limite.push(m.index);
       pozitii.set(Number(m[1]), { pos: m.index, g: Number(m[2]) });
     }
-    this.limite = limite;
     for (const [n, x] of pozitii) this.intrari.set(n, { tip: 1, pos: x.pos, g: x.g });
     this.trailer = new Map();
-    const trailere = [...text.matchAll(/trailer[\0\t\n\f\r ]{0,32}<</g)].map((m) => m.index);
+    const tr = /trailer[\0\t\n\f\r ]{0,32}<</g;
     let ultim: Dict | null = null;
-    for (let k = 0; k < trailere.length; k++) {
+    for (let m = tr.exec(text); m; m = tr.exec(text)) {
       try {
-        // Un trailer se citește doar până la următorul.
-        const c = new Cititor(new Lexer(b.subarray(0, trailere[k + 1] ?? b.length), (trailere[k] as number) + 7, this));
-        const v = c.valoare();
+        const v = new Cititor(new Lexer(b, m.index + 7, this)).valoare();
         if (esteDict(v as Val) && (v as Dict).has('Root')) ultim = v as Dict;
       } catch (e) {
-        // Un trailer stricat: următorul.
-        if (e instanceof PdfPestePlafon) throw e;
+        // Un trailer stricat sau uriaș: următorul.
+        if (!necerut(e)) throw e;
       }
     }
     const fluxuriObiecte: number[] = [];
     let catalog: Ref | null = null;
     for (const [n, x] of pozitii) {
-      const o = this.obiectLa(x.pos);
+      let o: ReturnType<DocumentPdf['obiectLa']>;
+      try {
+        o = this.obiectLa(x.pos);
+      } catch (e) {
+        // Un obiect stricat sau prea mare, necerut de nimeni încă, nu oprește reconstruirea (felia 3.Bx-5).
+        if (!necerut(e)) throw e;
+        continue;
+      }
       if (!o) continue;
       const d = o.val instanceof Flux ? o.val.dict : esteDict(o.val) ? o.val : null;
       if (!d) continue;
@@ -608,7 +627,7 @@ export class DocumentPdf {
       try {
         const obiecte = await this.fluxObiecte(n);
         let k = 0;
-        for (const nr of obiecte.keys()) this.pune(nr, { tip: 2, flux: n, index: k++ });
+        for (const nr of obiecte.offseturi.keys()) this.pune(nr, { tip: 2, flux: n, index: k++ });
       } catch (e) {
         if (e instanceof PdfPestePlafon) throw e;
       }
@@ -623,8 +642,7 @@ export class DocumentPdf {
   /** Obiectul indirect de la `pos`: „N G obj valoare [stream … endstream] endobj”, sau null dacă nu e acolo. */
   obiectLa(pos: number): { readonly n: number; readonly g: number; readonly val: Val } | null {
     this.consuma(COST_PDF.obiect);
-    const limita = this.reconstruit ? this.limite[primulPeste(this.limite, pos)] : undefined;
-    const c = new Cititor(new Lexer(limita === undefined ? this.b : this.b.subarray(0, limita), pos, this));
+    const c = new Cititor(new Lexer(this.b, pos, this));
     const n = c.jeton(), g = c.jeton(), o = c.jeton();
     if (typeof n !== 'number' || typeof g !== 'number' || !(o instanceof Cuvant) || o.v !== 'obj') return null;
     const v = c.valoare();
@@ -693,7 +711,7 @@ export class DocumentPdf {
       }
       v = o.val;
     } else if (e && e.tip === 2) {
-      v = (await this.fluxObiecte(e.flux)).get(n) ?? null;
+      v = this.dinFlux(await this.fluxObiecte(e.flux), n);
     }
     this.cache.set(n, v);
     return v;
@@ -709,8 +727,30 @@ export class DocumentPdf {
     return x;
   }
 
-  /** Obiectele unui flux de obiecte (/ObjStm), după numărul lor. */
-  private fluxObiecte(n: number): Promise<Map<number, Val>> {
+  /**
+   * Un obiect din fluxul de obiecte, citit abia când e cerut (un obiect necerut, oricât de mare, nu refuză fișierul); un
+   * offset se citește o singură dată, oricâte intrări îl arată.
+   */
+  private dinFlux(f: FluxObiecte, n: number): Val {
+    const off = f.offseturi.get(n);
+    if (off === undefined) return null;
+    let x = f.citite.get(off);
+    if (x === undefined) {
+      this.consuma(COST_PDF.obiect);
+      x = null;
+      try {
+        const v = new Cititor(new Lexer(f.date, f.prim + off, this)).valoare();
+        if (!(v instanceof Cuvant) && typeof v !== 'string') x = v;
+      } catch (e) {
+        if (!(e instanceof PdfStricat)) throw e;
+      }
+      f.citite.set(off, x);
+    }
+    return x;
+  }
+
+  /** Antetul unui flux de obiecte (/ObjStm): offsetul fiecărui număr. */
+  private fluxObiecte(n: number): Promise<FluxObiecte> {
     let p = this.fluxuriObiecte.get(n);
     if (!p) {
       p = (async () => {
@@ -721,32 +761,14 @@ export class DocumentPdf {
         const date = await this.decodeaza(o.val);
         const cate = numar(o.val.dict.get('N'), 0), prim = numar(o.val.dict.get('First'), 0);
         const c = new Cititor(new Lexer(date, 0, this), false);
-        const antet: Array<[number, number]> = [];
+        const offseturi = new Map<number, number>();
         for (let k = 0; k < cate; k++) {
           const nr = c.jeton(), off = c.jeton();
           if (typeof nr !== 'number' || typeof off !== 'number') break;
-          antet.push([nr, off]);
-        }
-        const rez = new Map<number, Val>();
-        // Fiecare offset se citește o singură dată, oricâte intrări îl arată (null: nimic de citit acolo).
-        const citite = new Map<number, { readonly v: Val } | null>();
-        for (const [nr, off] of antet) {
           this.consuma(COST_PDF.element);
-          let x = citite.get(off);
-          if (x === undefined) {
-            this.consuma(COST_PDF.obiect);
-            x = null;
-            try {
-              const v = new Cititor(new Lexer(date, prim + off, this)).valoare();
-              if (!(v instanceof Cuvant) && typeof v !== 'string') x = { v };
-            } catch (err) {
-              if (!(err instanceof PdfStricat)) throw err;
-            }
-            citite.set(off, x);
-          }
-          if (x) rez.set(nr, x.v);
+          offseturi.set(nr, off);
         }
-        return rez;
+        return { date, prim, offseturi, citite: new Map<number, Val>() };
       })();
       this.fluxuriObiecte.set(n, p);
     }
@@ -792,6 +814,8 @@ export class DocumentPdf {
         dpCodec = dp;
         break;
       }
+      // Treapta și ce intră în ea se plătesc înainte: și o decodare care cade costă.
+      this.consuma(COST_PDF.treapta + date.length);
       switch (nume) {
         case 'FlateDecode': case 'Fl': {
           const r = await inflate(date);
@@ -809,9 +833,8 @@ export class DocumentPdf {
         default: throw new PdfStricat(`filtru necunoscut: ${nume ?? '?'}`);
       }
       if (date.length > PLAFON_DECODARE.flux) throw new PdfPestePlafon('un flux decodat trece de plafon');
-      // Fiecare treaptă costă, și cele de dinaintea ultimei (un filtru de după poate arunca tot ce a primit).
       trepte++;
-      this.consuma(COST_PDF.treapta + date.length);
+      this.consuma(date.length);
     }
     if (trepte === 0) this.consuma(COST_PDF.treapta + date.length);
     return { date: pentruPastrat(date, f.date), codec, parametri: dpCodec };
@@ -899,6 +922,7 @@ export function predictor(date: Uint8Array, dp: Dict): Uint8Array {
   const culori = Math.max(1, numar(dp.get('Colors'), 1)), bpc = numar(dp.get('BitsPerComponent'), 8), coloane = Math.max(1, numar(dp.get('Columns'), 1));
   const bpp = Math.max(1, Math.ceil((culori * bpc) / 8));
   const rand = Math.ceil((culori * bpc * coloane) / 8);
+  if (!(rand >= 1)) throw new PdfStricat('parametrii predictorului');
   if (p === 2) {
     if (bpc !== 8) return date;
     const out = Uint8Array.from(date);

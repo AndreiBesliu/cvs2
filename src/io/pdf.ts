@@ -533,9 +533,17 @@ function sareImagineaInline(c: Cititor): void {
     }
     if (typeof v !== 'string') d.set(k.v, v);
   }
-  const lex = c.lex, b = lex.b;
-  // Un singur alb după ID, apoi datele.
+  const lex = c.lex;
+  // Un singur alb după ID, apoi datele. Octeții căutați și săriți se plătesc: o formă reluată i-ar căuta de fiecare dată.
   lex.pos++;
+  const date = lex.pos;
+  sareDatele(lex, d);
+  lex.buget?.consuma(lex.pos - date);
+}
+
+/** Lasă lexerul după „EI”-ul imaginii cu dicționarul `d` (la sfârșit, dacă nu e). */
+function sareDatele(lex: Lexer, d: ReadonlyMap<string, Val>): void {
+  const b = lex.b;
   const filtru = d.get('F') ?? d.get('Filter');
   const latime = numar(d.get('W') ?? d.get('Width'), 0), inaltime = numar(d.get('H') ?? d.get('Height'), 0);
   const masca = d.get('IM') === true || d.get('ImageMask') === true;
@@ -548,8 +556,6 @@ function sareImagineaInline(c: Cititor): void {
     const lungime = inaltime * Math.ceil((latime * bpc * culori) / 8);
     let p = lex.pos + lungime;
     while (p < b.length && alb(b[p])) p++;
-    // Albul sărit de la capătul datelor se plătește: altfel multe imagini l-ar parcurge fiecare.
-    if (p > lex.pos + lungime) lex.buget?.consuma(p - lex.pos - lungime);
     if (b[p] === 0x45 && b[p + 1] === 0x49 && alb(b[p + 2])) {
       lex.pos = p + 2;
       return;
@@ -569,27 +575,38 @@ function sareImagineaInline(c: Cititor): void {
 const numaratoareGoala = (): Numaratoare => Object.fromEntries(CODURI_AVERTISMENT_PDF.map((k) => [k, 0])) as Numaratoare;
 
 /** Conținutul paginii: fluxul sau tablourile de fluxuri, decodate și lipite cu un alb între ele (§7.8.2). */
-async function continutPagina(doc: DocumentPdf, p: Pagina, n: Numaratoare): Promise<Uint8Array> {
+async function continutPagina(doc: DocumentPdf, p: Pagina): Promise<Uint8Array> {
   const c = await doc.rezolva(p.dict.get('Contents'));
   const lista = Array.isArray(c) ? c : [c];
   const bucati: Uint8Array[] = [];
+  // Un flux pus de mai multe ori se decodează o singură dată (null: nu se poate).
+  const decodate = new Map<Flux, Uint8Array | null>();
+  let total = 0;
   for (const x of lista) {
     const f = await doc.rezolva(x);
     if (!(f instanceof Flux)) continue;
-    try {
-      bucati.push(await doc.decodeaza(f));
-    } catch (e) {
-      if (e instanceof PdfPestePlafon) throw e;
-      doc.marcheazaStricat(f);
+    let date = decodate.get(f);
+    if (date === undefined) {
+      try {
+        date = await doc.decodeaza(f);
+      } catch (e) {
+        if (e instanceof PdfPestePlafon) throw e;
+        date = null;
+        doc.marcheazaStricat(f);
+      }
+      decodate.set(f, date);
     }
+    if (date === null) continue;
+    // Lipit, conținutul paginii e un singur flux: cu același plafon.
+    total += date.length + 1;
+    if (total > PLAFON_DECODARE.flux) throw new PdfPestePlafon('conținutul paginii trece de plafon');
+    bucati.push(date);
   }
-  // Un singur flux: chiar el. Mai multe: lipite, cu fiecare bucată lăsată din mână după copiere.
+  // Un singur flux: chiar el. Mai multe: lipite într-unul.
   if (bucati.length === 1) return bucati[0] as Uint8Array;
-  const out = new Uint8Array(bucati.reduce((s, x) => s + x.length + 1, 0));
+  const out = new Uint8Array(total);
   let pos = 0;
-  for (let k = 0; k < bucati.length; k++) {
-    const x = bucati[k] as Uint8Array;
-    bucati[k] = GOL;
+  for (const x of bucati) {
     out.set(x, pos);
     pos += x.length;
     out[pos++] = 10;
@@ -597,7 +614,7 @@ async function continutPagina(doc: DocumentPdf, p: Pagina, n: Numaratoare): Prom
   return out;
 }
 
-const GOL = new Uint8Array(0);
+
 
 /** Pagina interpretată: documentul, formele și imaginile ei, harta și numerele paginii. */
 type PaginaCitita = {
@@ -636,7 +653,7 @@ async function paginaInterpretata(octeti: Uint8Array, optiuni: OptiuniPdf, n: Nu
     if (!p || !Number.isInteger(nr)) return { ok: false, cod: 'pagina', ...pag };
     const harta = hartaPaginii(p);
     const w: Lucru = { doc, straturi: await straturi(doc, catalog), n, forme: [], imagini: [], varfuri: 0, formeDecodate: new Map(), octetiTinuti: 0, marcat: [] };
-    const continut = await continutPagina(doc, p, n);
+    const continut = await continutPagina(doc, p);
     try {
       await interpreteaza(w, continut, p.resurse, harta.m, IDENTITATE, new Set());
     } catch (e) {

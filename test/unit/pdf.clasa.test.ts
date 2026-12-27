@@ -90,7 +90,7 @@ test('un jeton (nume, șir, șir hex, cuvânt, număr) are cel mult 1 MB', async
   const M = PLAFON_STRUCTURA.jeton;
   const jetoane: ReadonlyArray<(n: number) => string> = [
     (n) => `/${'a'.repeat(n)}`, (n) => `/${'a'.repeat(n - 1)}#41`, (n) => `(${'a'.repeat(n)})`, (n) => `<${'41'.repeat(n)}>`,
-    (n) => 'a'.repeat(n), (n) => '1'.repeat(n),
+    (n) => 'a'.repeat(n), (n) => '1'.repeat(n), (n) => `(\\(${'a'.repeat(n - 1)})`,
   ];
   for (const [k, j] of jetoane.entries()) {
     const peste = k === 1 ? M + 8 : M + 1;
@@ -153,7 +153,7 @@ test('un flux de obiecte cu multe intrări la același offset îl citește o sin
   assert.equal(await doc.obiect(2099), unu);
 });
 
-test('reconstruirea e liniară în fluxuri fără endstream și în valori neînchise', async () => {
+test('reconstruirea e liniară în fluxuri fără endstream, iar valorile neînchise intră în buget', async () => {
   const fisier = (n: number, obiect: string): Buffer => B('%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\n'
     + Array.from({ length: n }, (_, i) => `${10 + i} 0 obj ${obiect}\n`).join(''));
   const timp = async (n: number, obiect: string): Promise<number> => {
@@ -169,9 +169,9 @@ test('reconstruirea e liniară în fluxuri fără endstream și în valori neîn
   const flux8 = '<< >> stream\nxxxxxxxx';
   const mic = await timp(3000, flux8), mare = await timp(12_000, flux8);
   assert.ok(mare < 9 * mic + 500, `${mic.toFixed(0)} → ${mare.toFixed(0)} ms`);
-  // Valori neînchise: citite doar până la obiectul următor, deci nu trec de buget, oricâte ar fi.
+  // Valori neînchise: fiecare se citește până unde se poate, dar în buget (un refuz sau pagina lipsă, nu minute).
   for (const obiect of ['(aaaaaaaaaaaaaaaaaaaa', '<< /A [ ( <<', 'trailer << /x ']) {
-    assert.equal(await verdict(fisier(12_000, obiect)), await verdict(fisier(1, '()')), obiect);
+    assert.match(await verdict(fisier(12_000, obiect)), /^(plafon (decodare|structura)|pdf nicio pagină)$/, obiect);
   }
 });
 
@@ -234,4 +234,182 @@ test('o formă goală: Do-urile costă la prag', async () => {
 test('ASCII85: un „z” în mijlocul unui grup nu e grup de zerouri', () => {
   assert.deepEqual(ascii85(B('!!z!!!~>')), ascii85(B('!!!!!~>')));
   assert.equal(ascii85(B('!!z!!!~>')).length, 4);
+});
+
+/* ── Reconstruirea nu strică desenul (felia 3.Bx-5) ────────────────────────────────────────────────────────────────── */
+
+/** Cu `startxref` greșit: cititorul reconstruiește tabelul. */
+const stricat = (b: Buffer): Buffer => Buffer.from(b.toString('latin1').replace(/startxref\n\d+/, 'startxref\n7'), 'latin1');
+const reconstruit = async (pagina: string, obiecte: ReadonlyArray<string | Buffer>): Promise<number> => {
+  const r = await citestePdf(stricat(pdf(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 720 720] ${pagina} >>`, ...obiecte])));
+  assert.ok(r.ok, r.ok ? '' : `${r.cod} ${r.detaliu}`);
+  assert.equal(r.avertismente['xref-reconstruit'], 1);
+  return r.cai.length;
+};
+const DREPT = '10 10 100 100 re f';
+const ALT = '300 300 100 100 re f';
+
+test('un „N G obj” dintr-un șir nu taie obiectul care îl conține', async () => {
+  // În dicționarul unei forme, al unei pagini, al unui al doilea flux de conținut și în /Info.
+  assert.equal(await reconstruit('/Resources << /XObject << /F0 5 0 R >> >> /Contents 4 0 R',
+    [flux('', `${DREPT}\n/F0 Do`), flux('/Type /XObject /Subtype /Form /BBox [0 0 720 720] /Name (desenul 9 0 obj vechi)', ALT)]), 2);
+  assert.equal(await reconstruit('/PZ (vezi 7 0 obj) /Contents 4 0 R', [flux('', DREPT)]), 1);
+  assert.equal(await reconstruit('/Contents [4 0 R 5 0 R]', [flux('', DREPT), flux('/Comentariu (copiat din 8 0 obj)', ALT)]), 2);
+  assert.equal(await reconstruit('/Contents 4 0 R', [flux('', DREPT), '<< /Title (exemplu: 8 0 obj 9 0 obj) >>']), 1);
+});
+
+test('un obiect necerut, peste un plafon de structură, nu refuză fișierul', async () => {
+  const mare = `<< /Nums [0 [${'1 '.repeat(120_000)}]] >>`;
+  // Ca obiect de sine stătător, citit la reconstruire.
+  assert.equal(await reconstruit('/Contents 4 0 R', [flux('', DREPT), mare]), 1);
+  // Într-un flux de obiecte, lângă un obiect de care e nevoie (resursele paginii).
+  const resurse = '<< /X 1 >>';
+  const antet = `20 0 21 ${mare.length + 1} `;
+  const b = pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 720 720] /Resources 21 0 R /Contents 4 0 R >>',
+    flux('', DREPT),
+    flux(`/Type /ObjStm /N 2 /First ${antet.length} /Filter /FlateDecode`, deflateSync(`${antet}${mare} ${resurse}`)),
+  ]);
+  assert.equal(await verdict(stricat(b)), 'ok');
+  // Cerut, același obiect refuză.
+  const doc = await DocumentPdf.deschide(stricat(b));
+  assert.deepEqual(await doc.obiect(21), new Map([['X', 1]]));
+  await assert.rejects(doc.obiect(20), PdfPestePlafon);
+});
+
+/* ── Ce se plătește (felia 3.Bx-5) ─────────────────────────────────────────────────────────────────────────────────── */
+
+test('căutarea „EI” a unei imagini inline se plătește, și la o formă reluată', async () => {
+  const forma = `0 0 m 100 100 l S\nBI /F /AHx ID ${'0'.repeat(1 << 20)}`;
+  const cu = (n: number): Buffer => pagina(`${'/F Do '.repeat(n)}`, '/Resources << /XObject << /F 5 0 R >> >>',
+    [flux('/Type /XObject /Subtype /Form /BBox [0 0 72 72] /Filter /FlateDecode', deflateSync(forma))]);
+  assert.equal(await verdict(cu(100)), 'ok');
+  assert.equal(await verdict(cu(600)), 'plafon decodare');
+});
+
+test('o treaptă plătește ce intră, și când decodarea cade', async () => {
+  const doc = await DocumentPdf.deschide(pdf([
+    '<< /Type /Catalog >>',
+    flux('/Filter /AHx', `${' '.repeat(1 << 20)}>`),
+    flux('/Filter /FlateDecode', Buffer.concat([Buffer.from([0x78, 0x9c, 0x07]), Buffer.alloc(1 << 20)])),
+  ]));
+  for (const n of [2, 3]) {
+    const f = await doc.obiect(n);
+    assert.ok(f instanceof Flux);
+    const inainte = doc.folosit;
+    try {
+      await doc.decodeaza(f);
+    } catch (e) {
+      assert.ok(e instanceof Error);
+    }
+    assert.ok(doc.folosit - inainte >= COST_PDF.treapta + (1 << 20), `${n}: ${doc.folosit - inainte}`);
+  }
+});
+
+test('un flux pus de mai multe ori în /Contents se decodează o dată, iar lipitura are plafonul unui flux', async (ctx) => {
+  const cu = (refs: string, date: string): Buffer => pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R ${refs}] >>`,
+    flux('', LINIE),
+    flux('/Filter /FlateDecode', deflateSync(date)),
+  ]);
+  const spion = ctx.mock.method(DocumentPdf.prototype, 'decodeaza');
+  assert.equal(await verdict(cu('5 0 R '.repeat(100), ' '.repeat(1 << 20))), 'ok');
+  assert.equal(spion.mock.callCount(), 2);
+  assert.equal(await verdict(cu('5 0 R '.repeat(200), ' '.repeat(1 << 20))), 'plafon decodare');
+});
+
+test('un șir nevid, un tablou și un dicționar ținute plătesc și alocarea', () => {
+  let u = 0;
+  const text = '[(a) () <<>> [] 1 <41>]';
+  new Cititor(new Lexer(B(text), 0, { consuma: (x) => { u += x; } }), false).valoare();
+  assert.equal(u, COST_PDF.jeton * 10 + text.length + COST_PDF.element * 6 + COST_PDF.alocare * 4);
+});
+
+test('mii de „)” fără pereche se sar, fără să umple stiva', async () => {
+  assert.equal(await verdict(comprimata(`${LINIE}\n${')'.repeat(200_000)}`)), 'ok');
+});
+
+test('predictorul cu biți negativi e un flux stricat, nu o cădere', async () => {
+  const b = pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R 5 0 R] >>',
+    flux('/Filter /FlateDecode /DecodeParms << /Predictor 12 /BitsPerComponent -8 >>', deflateSync(LINIE)),
+    flux('', LINIE),
+  ]);
+  const r = await citestePdf(b);
+  assert.ok(r.ok);
+  assert.equal(r.avertismente['fluxuri-stricate'], 1);
+});
+
+/* ── Pazele pe care otrăvurile recenziei le-au găsit neprobate (felia 3.Bx-5) ──────────────────────────────────────── */
+
+test('căutarea „N G obj” are margini pe cifre', async () => {
+  // Fără margini, expresia ar fi pătratică pe un șir lung de cifre.
+  const timp = async (n: number): Promise<number> => {
+    const t = performance.now();
+    await verdict(B(`%PDF-1.7\n${'1'.repeat(n)}\n`));
+    return performance.now() - t;
+  };
+  const mic = await timp(50_000), mare = await timp(400_000);
+  assert.ok(mare < 16 * mic + 1000, `${mic.toFixed(0)} → ${mare.toFixed(0)} ms`);
+});
+
+test('un „endstream” chiar la începutul datelor (flux gol cu lungimea greșită) e găsit', async () => {
+  const doc = await DocumentPdf.deschide(pdf(['<< /Type /Catalog >>', '<< /Length 999999 >>\nstream\nendstream',
+    '<< /Length 3 >>\nstream\nabc\nendstream']));
+  const f = await doc.obiect(2);
+  assert.ok(f instanceof Flux);
+  assert.equal(f.date.length, 0);
+});
+
+test('intrările unui flux de obiecte se plătesc', async () => {
+  const cu = async (n: number): Promise<number> => {
+    const antet = Array.from({ length: n }, (_, i) => `${100 + i} 0`).join(' ') + ' ';
+    const doc = await DocumentPdf.deschide(stricat(pdf(['<< /Type /Catalog >>',
+      flux(`/Type /ObjStm /N ${n} /First ${antet.length}`, `${antet}1`)])));
+    return doc.folosit - antet.length;
+  };
+  const d = (await cu(2000)) - (await cu(1000));
+  // Pe intrare: două jetoane, elementul antetului și elementul din tabel.
+  assert.ok(d >= 1000 * (2 * COST_PDF.jeton + 2 * COST_PDF.element), String(d));
+});
+
+test('/W cu toate lățimile 0 e refuzat, oricât de mare e /Size', async () => {
+  const b = B('%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] >> endobj\n');
+  const x = `3 0 obj << /Type /XRef /W [0 0 0] /Size 20000000 /Root 1 0 R /Length 0 >> stream\n\nendstream endobj\n`;
+  const tot = Buffer.concat([b, B(x), B(`startxref\n${b.length}\n%%EOF\n`)]);
+  assert.equal(await verdict(tot), 'pdf nicio pagină');
+});
+
+test('nodurile paginilor și copiii lor se plătesc', async () => {
+  // O sută de noduri cu aceeași listă de 90 000 de copii: fără cost, ar pune pe stivă 9 milioane de noduri.
+  const noduri = 100;
+  const b = pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Kids [${Array.from({ length: noduri }, (_, i) => `${5 + i} 0 R`).join(' ')}] >>`,
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] >>',
+    `[${'3 0 R '.repeat(90_000)}]`,
+    ...Array.from({ length: noduri }, () => '<< /Type /Pages /Kids 4 0 R >>'),
+  ]);
+  assert.equal(await verdict(b), 'plafon decodare');
+});
+
+test('grupurile unui OCMD se plătesc, la fiecare OCMD care le are', async () => {
+  const cate = 100;
+  const b = pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents 4 0 R /Resources << /Properties << ${Array.from({ length: cate }, (_, i) => `/p${i} ${7 + i} 0 R`).join(' ')} >> >> >>`,
+    flux('', `${Array.from({ length: cate }, (_, i) => `/OC /p${i} BDC EMC`).join(' ')} ${LINIE}`),
+    `[${'6 0 R '.repeat(90_000)}]`,
+    '<< /Type /OCG /Name (S) >>',
+    ...Array.from({ length: cate }, () => '<< /Type /OCMD /OCGs 5 0 R >>'),
+  ]);
+  assert.equal(await verdict(b), 'plafon decodare');
 });

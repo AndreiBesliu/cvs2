@@ -62,7 +62,6 @@ o('T10', TF, 'ty * peRand + tx, randuri));', 'ty * peRand + tx, placi ? th : ran
 o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k} declară ${lungime} octeți: fontul despachetat e prea mare`);\n    declarat += Math.ceil(lungime / 4) * 4;",
   '    declarat += (lungime + 3) & ~3;', 'woff', 'lungimea uriașă trece de rotunjirea pe 32 de biți și alocă')
 # 3.Bx-2: PDF.
-o('P05', PD, '      trepte++;\n      this.consuma(COST_PDF.treapta + date.length);\n    }\n    if (trepte === 0) this.consuma(COST_PDF.treapta + date.length);', '    }\n    this.consuma(COST_PDF.treapta + date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
 o('P06', PD, '    if (this.decodati > PLAFON_DECODARE.total) throw', '    if (this.decodati > 8 * PLAFON_DECODARE.total) throw', 'pdf', 'totalul fișierului de 8 ori mai mare')
 PF = 'src/io/pdf.ts'
 o('P08', PF, '    w.formeDecodate.set(f, date);\n', '', 'pdf', 'fiecare Do decodează din nou')
@@ -132,7 +131,6 @@ L = 'src/io/psLexic.ts'
 o('G01', PD, "export const COST_PDF = { jeton: 16,", "export const COST_PDF = { jeton: 14,", 'clasa', 'jetonul cu 14')
 o('G02', PD, "export const COST_PDF = { jeton: 16,", "export const COST_PDF = { jeton: 12,", 'clasa', 'jetonul cu 12')
 o('G03', PD, "element: 64,", "element: 8,", 'clasa', 'elementele aproape gratis')
-o('G04', PD, "    this.lex.buget?.consuma(COST_PDF.element);\n", '', 'clasa', 'elementele ținute nu costă')
 o('G05', PD, "treapta: 4096,", "treapta: 0,", 'clasa', 'treptele goale nu costă')
 o('G06', PD, "if (filtre.length > PLAFON_STRUCTURA.filtre)", "if (filtre.length > 1000)", 'clasa', 'lanț de filtre fără plafon')
 o('G07', PF, "        if (operanzi.length >= PLAFON_STRUCTURA.operanzi) throw new PdfPestePlafon('prea mulți operanzi', 'structura');\n", '', 'clasa', 'operanzii fără plafon')
@@ -145,15 +143,34 @@ o('G13', L, "      if (this.n >= JETON_MAXIM) throw new EroarePs('limitcheck: je
 o('G14', PF, "if (curenta && curenta.desenate === 0) curenta = subcai[subcai.length - 1] = goala(p);\n    else curenta", "curenta", 'clasa', 'un m după m adună subcăi')
 o('G15', PF, "    if (!curenta || curenta.desenate === 0) return;\n    curenta.autor", "    if (!curenta) return;\n    curenta.autor", 'clasa', 'h pe o subcale goală adaugă una')
 o('G16', PF, "    doc.consuma(COST_PDF.subcale);\n", '', 'clasa', 'subcăile gratis')
-o('G17', PD, "          let x = citite.get(off);", "          let x: { readonly v: Val } | null | undefined = undefined;", 'clasa', 'offsetul repetat se citește de fiecare dată')
-o('G18', PD, "const limita = this.reconstruit ? this.limite[primulPeste(this.limite, pos)] : undefined;", "const limita: number | undefined = undefined;", 'clasa', 'reconstruirea citește până la capătul fișierului')
 o('G19', PD, "    return this.sfarsituri[primulPeste(this.sfarsituri, de - 1)] ?? -1;", "    return cauta(this.b, ENDSTREAM, de);", 'clasa', 'endstream căutat de fiecare dată')
 o('G20', PF, "    s.judecate.set(d, x);\n", '', 'clasa', 'OCMD judecat la fiecare BDC')
-o('G21', PF, "doc.marcheazaStricat(f);\n    }\n  }\n  // Un singur flux", "}\n  }\n  // Un singur flux", 'clasa', 'fluxul de conținut stricat nu se numără')
 o('G22', PF, "        doc.consuma(COST_PDF.do);\n        if (nume instanceof Nume)", "        if (nume instanceof Nume) doc.consuma(COST_PDF.do);\n        if (nume instanceof Nume)", 'clasa', 'Do fără nume nu costă')
 o('G23', PD, "do: 1500 } as const;", "do: 1300 } as const;", 'clasa', 'Do cu 1300')
 o('G24', PD, "    if (c === 0x7a && cifre === 0) {", "    if (c === 0x7a) {", 'clasa', 'ASCII85: z și în mijlocul unui grup')
 o('G25', EP, "    this.numara(GREUTATE_SUBCALE * c.subcai.length + varfuri);", "    this.numara(GREUTATE_SUBCALE * c.subcai.length);", 'eps', 'vârfurile copiate la gsave nu cântăresc')
+
+# ── 3.Bx-5: recenzia lui 3.Bx-4 ──────────────────────────────────────────────────────────────────────────────────────
+o('P05', PD, '      trepte++;\n      this.consuma(date.length);\n    }', '    }', 'clasa', 'ieșirile treptelor nu mai intră în total')
+o('G04', PD, "    this.lex.buget?.consuma(COST_PDF.element + (alocat ? COST_PDF.alocare : 0));\n", '', 'clasa', 'elementele ținute nu costă')
+o('G17', PD, "    let x = f.citite.get(off);", "    let x: Val | undefined = undefined;", 'clasa', 'offsetul repetat se citește de fiecare dată')
+o('G21', PF, "        doc.marcheazaStricat(f);\n      }\n      decodate.set", "      }\n      decodate.set", 'clasa', 'fluxul de conținut stricat nu se numără')
+o('N01', PF, "  lex.buget?.consuma(lex.pos - date);\n", '', 'clasa', 'căutarea lui EI nu costă')
+o('N02', PD, "        if (!necerut(e)) throw e;\n        continue;", "        throw e;", 'clasa', 'un obiect necerut stricat oprește reconstruirea')
+o('N03', PD, " || (e instanceof PdfPestePlafon && e.detaliu === 'structura')", '', 'clasa', 'plafonul de structură al unui obiect necerut refuză fișierul')
+o('N05', PD, "      this.consuma(COST_PDF.treapta + date.length);\n      switch", "      this.consuma(COST_PDF.treapta);\n      switch", 'clasa', 'intrarea treptei nu se plătește')
+o('N06', PD, "alocare: 256,", "alocare: 0,", 'clasa', 'alocările gratis')
+o('N07', PF, "    let date = decodate.get(f);", "    let date = undefined as Uint8Array | null | undefined;", 'clasa', 'fluxul repetat din /Contents se decodează de fiecare dată')
+o('N08', PF, "    if (total > PLAFON_DECODARE.flux) throw new PdfPestePlafon('conținutul paginii trece de plafon');\n", '', 'clasa', 'lipitura fără plafon')
+o('N09', PD, "    for (this.sareAlb(); b[this.pos] === 0x29; this.sareAlb()) this.pos++;", "    this.sareAlb();\n    if (b[this.pos] === 0x29) { this.pos++; return this.citeste(); }", 'clasa', '„)” sărit recursiv')
+o('N10', PD, "  if (!(rand >= 1)) throw new PdfStricat('parametrii predictorului');\n", '', 'clasa', 'predictorul cu biți negativi')
+o('H1', PD, "const out = new Iesire(PLAFON_STRUCTURA.jeton, 'structura');\n    let adancime = 1;", "const out = new Iesire(PLAFON_DECODARE.flux, 'structura');\n    let adancime = 1;", 'clasa', 'șirul cu paranteze fără plafonul jetonului')
+o('H4', PD, "const re = /(\\d{1,20})[\\0\\t\\n\\f\\r ]{1,32}(\\d{1,10})[\\0\\t\\n\\f\\r ]{1,32}obj\\b/g;", "const re = /(\\d+)[\\0\\t\\n\\f\\r ]+(\\d+)[\\0\\t\\n\\f\\r ]+obj\\b/g;", 'clasa', '„N G obj” fără margini')
+o('H5', PD, "primulPeste(this.sfarsituri, de - 1)", "primulPeste(this.sfarsituri, de)", 'clasa', 'endstream exact la început sărit')
+o('H6', PF, "    doc.consuma(COST_PDF.obiect + (Array.isArray(kids) ? COST_PDF.element * kids.length : 0));\n", '', 'clasa', 'nodurile paginilor gratis')
+o('H7', PD, "          this.consuma(COST_PDF.element);\n          offseturi.set", "          offseturi.set", 'clasa', 'intrările fluxului de obiecte gratis')
+o('H8', PD, "    if (lat === 0) throw new PdfStricat('/W invalid');\n", '', 'clasa', '/W [0 0 0] acceptat')
+o('H9', PF, "  doc.consuma(COST_PDF.element * grupuri.length);\n", '', 'clasa', 'grupurile OCMD gratis')
 
 SETURI = {
     'leg': ['test/unit/capete.test.ts', 'test/unit/legare.rozeta.test.ts', 'test/unit/legare.import.test.ts', 'test/unit/dxf.test.ts'],

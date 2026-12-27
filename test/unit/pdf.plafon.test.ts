@@ -96,10 +96,17 @@ const cuContinuturi = (refs: string, forma: Uint8Array, extra = ''): Uint8Array 
   flux(`/Type /XObject /Subtype /Form /BBox [0 0 100 100] ${LANT}`, forma),
 ]);
 
-test('fiecare treaptă a filtrelor intră în total: un conținut repetat printr-un lanț care nu lasă nimic e refuzat', async () => {
+test('fiecare treaptă a filtrelor intră în total: un conținut din multe fluxuri printr-un lanț care nu lasă nimic e refuzat', async () => {
   const z = lzwZerouri(30_000);
   assert.ok(lzw(z).subarray(0, 1000).every((x) => x === 0));
-  const b = cuContinuturi('[5 0 R 5 0 R 5 0 R 5 0 R 5 0 R 5 0 R 4 0 R]', z);
+  // Șase fluxuri la fel, fiecare obiectul lui (același flux, pus de mai multe ori, se decodează o singură dată).
+  const b = pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 4 0 R] >>',
+    flux('', '0 0 m 10 10 l S'),
+    ...Array.from({ length: 6 }, () => flux(LANT, z)),
+  ]);
   const r = await citestePdf(b);
   assert.ok(!r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', JSON.stringify(r.ok ? 'citit' : r));
 });
