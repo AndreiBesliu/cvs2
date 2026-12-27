@@ -148,6 +148,8 @@ test('„Modelul”: cu placa, placa din jur; „Doar piesa”, doar prisma, cu 
   await expect(doar).toHaveAttribute('aria-pressed', 'true');
   await expect(p).toHaveAttribute('data-doar', 'da');
   await eFundal(page, PLACA, 'fața plăcii, după reîncărcare');
+  // Masca făcută la încărcare (alegerea ținută), nu doar cea de după clic: tot silueta.
+  await eFundal(page, LANGA, 'lângă prismă, după reîncărcare');
   await nuEFundal(page, SUS, 'prisma, după reîncărcare');
 
   await cu.click();

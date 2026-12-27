@@ -72,6 +72,8 @@ o('N07', V, "      if (cum === 'chenar') {\n        r.push(", "      if (cum ===
 o('N12', E, "    if (inModPanza) setVedere3d(false);\n    // Refuzul", "    if (false) setVedere3d(false);\n    // Refuzul", 'e2e',
   'un mod pornit cu vederea deschisă o lasă peste el')
 # Felia 20.1↑l-3.
+o('V12', V, "          m.masca = mascaCamp(c.camp, f.felie, m.k).m;", "          m.masca = new Uint8Array(m.w * m.h).fill(255);", 'e2e',
+  'masca făcută după alegere e tot chenarul')
 o('N15', E, "    else setMesaj((m) => (m?.fel === 'refuz' && m.text === t('motiv.vedere-3d-mod') ? null : m));\n", "", 'e2e', 'refuzul rămâne după mod')
 o('N16', E, "aria-label={vedere3d ? t('editare.3d.ascunde') : inModPanza ? t('motiv.vedere-3d-mod') : t('editare.3d.arata')}",
   "aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')}", 'e2e', 'cititorul de ecran nu află motivul')
