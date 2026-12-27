@@ -90,7 +90,7 @@ test('o tușă la rând, apoi vederea 3D: tușa se pune (un pas), modul iese dup
   await expect(banda).toHaveCount(0);
 });
 
-test('fereastra Mașina cu o tușă la rând: tușa se pune la întoarcere, iar modul rămâne, cu stratul ales', async ({ page }) => {
+test('fereastra Mașina cu o tușă la rând: tușa așteaptă și se pune la întoarcere, iar modul rămâne, cu stratul ales', async ({ page }) => {
   test.setTimeout(120_000);
   await cuSculptura(page);
   const banda = page.getByTestId('banda-sculptura'), stare = page.getByTestId('sculptura-stare');
@@ -101,7 +101,9 @@ test('fereastra Mașina cu o tușă la rând: tușa se pune la întoarcere, iar 
   await expect(stare).toHaveAttribute('data-stare', 'lucru');
   await page.locator('[data-actiune="vedere.masina"]').click();
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
-  await page.waitForTimeout(2500);
+  // Cât Proiectarea e acoperită, tușa (venită din worker după 1,5 s) își așteaptă pasul de anulare: nicio schimbare încă.
+  await page.waitForTimeout(3000);
+  expect(straturi(await documentSalvat(page, r0))).toHaveLength(1);
   await page.locator('[data-actiune="vedere.proiectare"]').click();
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'proiectare');
   await expect.poll(async () => straturi(await documentSalvat(page, r0)).length, { timeout: 30_000 }).toBe(2);
