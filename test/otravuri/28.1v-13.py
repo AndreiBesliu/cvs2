@@ -22,9 +22,11 @@ o('I01', F, "      const veche = t === null ? undefined : plecate.find((p) => ti
 o('I02', F, "      const veche = t === null ? undefined : plecate.find((p) => titlu(p) === t && gestul.has(p));",
   "      const veche = plecate.find((p) => gestul.has(p));", 'e2e',
   'moștenire fără titlu: exportul înlocuit de raport îi dă gestul tastaturii, focusul revine pe butonul exportului')
-# 28.1↑v-14: mutată (o cerere comună, refăcută la fiecare citire: bugul lui v-13, mai larg).
-o('I04', F, "  Object.defineProperty(gest, 'acum', {\n    get: (): Cerere | null => (acum === null ? null : { g: acum, n: nr }),",
-  "  const comuna = { g: 'maus' as Gest, n: 0 };\n  Object.defineProperty(gest, 'acum', {\n    get: (): Cerere | null => (acum === null ? null : Object.assign(comuna, { g: acum, n: nr })),", 'e2e',
-  'a doua acțiune din paletă reface numărătoarea: cererea veche a lui Ctrl+S trece după „Grila” aleasă cu mausul')
+# 28.1↑v-14: mutată (bugul lui v-13, întocmai: numărătoarea cererii e una a paginii, refăcută la fiecare citire). Varianta cu
+# un obiect comun, refăcut la fiecare citire, e practic echivalentă: ambele cereri poartă atunci același gest și aceeași
+# numărătoare, deci se aplică sau se refuză împreună, cu același rezultat.
+o('I04', F, "(acum === null ? null : { g: acum, n: nr })",
+  "(acum === null ? null : ((gest as { n?: number }).n = nr, { g: acum, get n() { return (gest as { n?: number }).n!; } }))", 'e2e',
+  'o numărătoare a paginii, refăcută la fiecare citire: a doua cerere Ctrl+S o reînarmează pe prima')
 o('I05', F, "  window.addEventListener('keydown', (e) => {", "  document.addEventListener('keydown', (e) => {", 'e2e',
   'tasta pe document: Escape oprit de unealta Arc nu e un gest, cererea veche a lui Ctrl+S trece')
