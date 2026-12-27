@@ -7,6 +7,13 @@
  * se ignoră. Un VRML 1.0 și un fișier cu `PROTO` se refuză. Un text neînchis ajunge la capătul fișierului, deci nodul lui
  * rămâne neînchis: refuzat. Unitatea se alege în fereastră: VRML spune metri, dar programele de CAD scriu des
  * milimetri.
+ *
+ * Plafoanele (ADR 0158, felia 3.By și recenziile ei). Un nod refolosit cu `USE` se plimbă de fiecare dată, deci câteva mii de
+ * octeți pot cere miliarde de vizite fără nicio față, pe care plafonul triunghiurilor nu le vede. Se numără fiecare nod
+ * vizitat, fiecare intrare din `coordIndex` citită și fiecare nod dintr-o listă (sau de sub un câmp) parcurs; un `Transform`
+ * vizitat din nou, care își reface matricele, cântărește cât 64 de noduri. Peste 8 × triunghiurile maxime, `prea-repetat`.
+ * La parsare, fiecare nod și fiecare câmp țin memorie, deci au plafonul lor (`prea-mare`). Punctele se transformă abia când
+ * ajung într-un triunghi, deci o listă mare de puncte refolosită nu costă.
  */
 import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
@@ -16,6 +23,17 @@ type Nod = { readonly t: string; readonly f: Map<string, Valoare> };
 type M = number[];
 
 const ADANCIME = 200;
+/**
+ * Lucrul plafonat (ADR 0158): pe triunghi, un fișier cinstit cere intrările lui din `coordIndex` (~4) și, pentru piesele mici,
+ * nodurile piesei lor; cel mai scump măsurat (560 000 de dale de 2 triunghiuri, ~7 pași pe triunghi) intră în 8.
+ */
+const LUCRU_PE_TRIUNGHI = 8;
+/** Cât cântărește un `Transform` vizitat din nou (6 produse de matrice, 3 rotiri): prima vizită e plătită de parsare. */
+const LUCRU_TRANSFORM = 64;
+/** Nodurile parsate (~260 de octeți fiecare): cel mult ~1 GB; 560 000 de piese mici au ~2 milioane. */
+const NODURI_MAXIME = 4_000_000;
+/** Câmpurile distincte ale nodurilor parsate (~100 de octeți fiecare). */
+const CAMPURI_MAXIME = 12_000_000;
 const GRUPURI = new Set(['Group', 'Anchor', 'Billboard', 'Collision', 'Transform']);
 const SARITE = new Set(['Box', 'Sphere', 'Cylinder', 'Cone', 'ElevationGrid', 'Extrusion', 'IndexedLineSet', 'PointSet', 'Text', 'Inline']);
 
@@ -45,6 +63,9 @@ function rotire(v: number[] | undefined): M {
 /** Rețeaua canonică a unui fișier VRML 2.0, sau motivul refuzului. */
 export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): ModelCitit {
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
+  const lucruMaxim = plafoane.lucruMaxim ?? LUCRU_PE_TRIUNGHI * maxim;
+  const noduriMaxime = plafoane.noduriMaxime ?? NODURI_MAXIME, campuriMaxime = plafoane.campuriMaxime ?? CAMPURI_MAXIME;
+  let noduri = 0, campuri = 0, preaMare = false;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
@@ -92,6 +113,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
       t = cuvant();
     }
     if (urmator() !== 0x7b) throw new Stricat();
+    if (++noduri > noduriMaxime) { preaMare = true; throw new Stricat(); }
     const n: Nod = { t, f: new Map() };
     for (;;) {
       const k = urmator();
@@ -102,7 +124,9 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
       // Interfața unui `Script`: felul și numele, apoi valoarea doar la `field` / `exposedField`.
       if (camp === 'eventIn' || camp === 'eventOut') { urmator(); urmator(); continue; }
       if (camp === 'field' || camp === 'exposedField') { urmator(); urmator(); valoare(adanc); continue; }
-      n.f.set(camp, valoare(adanc));
+      const v = valoare(adanc);
+      if (!n.f.has(camp) && ++campuri > campuriMaxime) { preaMare = true; throw new Stricat(); }
+      n.f.set(camp, v);
     }
     if (nume !== null) numit.set(nume, n);
     return n;
@@ -140,19 +164,18 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     return nr;
   };
 
-  let T = new Float32Array(9 * 1024), n = 0, sarite = 0, preaMare = false;
+  let T = new Float32Array(9 * 1024), n = 0, sarite = 0, lucru = 0, preaRepetat = false;
+  const muncit = (k: number): void => { lucru += k; if (lucru > lucruMaxim) { preaRepetat = true; throw new Stricat(); } };
   const numere = (n: Nod, c: string): number[] | undefined => { const v = n.f.get(c); return Array.isArray(v) && (v.length === 0 || typeof v[0] === 'number') ? v as number[] : undefined; };
-  const copii = (n: Nod, c: string): Nod[] => { const v = n.f.get(c); return v === undefined ? [] : Array.isArray(v) ? v.filter((x): x is Nod => typeof x !== 'number') : [v]; };
+  const copii = (n: Nod, c: string): Nod[] => { const v = n.f.get(c); if (v !== undefined) muncit(Array.isArray(v) ? v.length : 1); return v === undefined ? [] : Array.isArray(v) ? v.filter((x): x is Nod => typeof x !== 'number') : [v]; };
 
   const fete = (g: Nod, m: M): void => {
-    const p = copii(g, 'coord')[0] ? numere(copii(g, 'coord')[0]!, 'point') ?? [] : [];
+    const coord = copii(g, 'coord')[0];
+    const p = coord ? numere(coord, 'point') ?? [] : [];
     const ix = numere(g, 'coordIndex') ?? [];
     if (p.length % 3 !== 0) throw new Stricat();
-    const nv = p.length / 3, P = new Float64Array(p.length);
-    for (let v = 0; v < nv; v++) {
-      const x = p[3 * v]!, y = p[3 * v + 1]!, z = p[3 * v + 2]!;
-      for (let r = 0; r < 3; r++) P[3 * v + r] = m[4 * r]! * x + m[4 * r + 1]! * y + m[4 * r + 2]! * z + m[4 * r + 3]!;
-    }
+    const nv = p.length / 3;
+    muncit(ix.length);
     let a = 0;
     for (let k = 0; k <= ix.length; k++) {
       if (k < ix.length && ix[k] !== -1) {
@@ -165,17 +188,21 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
         if (9 * (n + 1) > T.length) { const mare = new Float32Array(Math.min(2 * T.length, 9 * (maxim + 1))); mare.set(T); T = mare; }
         const b = 9 * n++;
         for (const [s, v] of [[0, ix[a]!], [3, ix[q]!], [6, ix[q + 1]!]] as const) {
-          T[b + s] = P[3 * v]!; T[b + s + 1] = P[3 * v + 1]!; T[b + s + 2] = P[3 * v + 2]!;
+          const x = p[3 * v]!, y = p[3 * v + 1]!, z = p[3 * v + 2]!;
+          for (let r = 0; r < 3; r++) T[b + s + r] = m[4 * r]! * x + m[4 * r + 1]! * y + m[4 * r + 2]! * z + m[4 * r + 3]!;
         }
       }
       a = k + 1;
     }
   };
 
+  const vizitate = new Set<Nod>();
   const umbla = (lista: Nod[], m: M, adanc: number): void => {
     if (adanc > ADANCIME) throw new Stricat();
     for (const x of lista) {
+      muncit(1);
       if (x.t === 'Transform') {
+        if (vizitate.has(x)) muncit(LUCRU_TRANSFORM - 1); else vizitate.add(x);
         const t = numere(x, 'translation') ?? [0, 0, 0], c = numere(x, 'center') ?? [0, 0, 0], s = numere(x, 'scale') ?? [1, 1, 1];
         const so = rotire(numere(x, 'scaleOrientation')), soI = rotire([...(numere(x, 'scaleOrientation') ?? [0, 0, 1, 0]).slice(0, 3), -(numere(x, 'scaleOrientation')?.[3] ?? 0)]);
         let r = ori(m, mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!));
@@ -209,7 +236,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     umbla(radacini, mutare(0, 0, 0), 0);
   } catch (e) {
     if (!(e instanceof Stricat)) throw e;
-    return { ok: false, motiv: preaMare ? 'prea-mare' : 'format' };
+    return { ok: false, motiv: preaMare ? 'prea-mare' : preaRepetat ? 'prea-repetat' : 'format' };
   }
   const m = strange(T, n);
   if (m === 0) return { ok: false, motiv: 'fara-triunghiuri' };

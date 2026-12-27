@@ -17,11 +17,17 @@
 import { citesteZip, type LimiteZip } from '../extensii/zip.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
+import { TRIUNGHIURI_MAXIME } from '../model3d/retea.ts';
 
 export const FORMAT_CVS2 = 'cncvs2-proiect';
 export const VERSIUNE_CVS2 = 1;
-/** Cât de mare poate fi un fișier deschis: numărul intrărilor, o intrare și toate la un loc (dezarhivate). */
-export const LIMITE_CVS2: LimiteZip = { fisiere: 50_000, octetiFisier: 128 * 1024 * 1024, octetiTotal: 1024 * 1024 * 1024 };
+/**
+ * Cât de mare poate fi un fișier: numărul intrărilor, o intrare și toate la un loc (dezarhivate). Aceleași pentru scriitor și
+ * pentru cititor (felia 3.Bv): ce se scrie se și deschide. O intrare încape cât rețeaua celui mai mare model 3D importat.
+ */
+export const LIMITE_CVS2: LimiteZip = {
+  fisiere: 50_000, octetiFisier: Math.max(128 * 1024 * 1024, 8 + 36 * TRIUNGHIURI_MAXIME), octetiTotal: 1024 * 1024 * 1024,
+};
 
 const MANIFEST = 'cvs2.json', DOCUMENT = 'document.json', MINIATURA = 'miniatura.svg';
 const AMPRENTA = /^[0-9a-f]{64}$/;
@@ -112,13 +118,13 @@ export interface CerereCvs2 {
   readonly resurseAfara?: boolean;
 }
 
-export type ScrisCvs2 = { readonly ok: true; readonly octeti: Uint8Array<ArrayBuffer> } | { readonly ok: false; readonly motiv: 'resursa' | 'arhiva' };
+export type ScrisCvs2 = { readonly ok: true; readonly octeti: Uint8Array<ArrayBuffer> } | { readonly ok: false; readonly motiv: 'resursa' | 'arhiva' | 'prea-mare' };
 
 /**
  * Arhiva proiectului. Resursele intră o dată fiecare, în ordinea căilor; cu `faraResurse`, deloc; cu `resurseAfara`, doar
  * rândurile lor din manifest.
  */
-export function scrieCvs2(c: CerereCvs2): ScrisCvs2 {
+export function scrieCvs2(c: CerereCvs2, limite: LimiteZip = LIMITE_CVS2): ScrisCvs2 {
   const enc = new TextEncoder();
   const dupaCale = new Map<string, { readonly rand: ResursaManifest; readonly octeti: Uint8Array }>();
   for (const r of c.faraResurse ? [] : c.resurse) {
@@ -137,6 +143,9 @@ export function scrieCvs2(c: CerereCvs2): ScrisCvs2 {
     ...(c.miniatura === null ? [] : [{ nume: MINIATURA, octeti: enc.encode(c.miniatura) }]),
     ...(c.resurseAfara === true ? [] : resurse.map((x) => ({ nume: x.rand.cale, octeti: x.octeti }))),
   ];
+  // Ce cititorul n-ar primi se refuză acum, nu la deschidere.
+  if (intrari.length > limite.fisiere || intrari.some((x) => x.octeti.length > limite.octetiFisier)
+    || intrari.reduce((s, x) => s + x.octeti.length, 0) > limite.octetiTotal) return { ok: false, motiv: 'prea-mare' };
   const r = scrieZip(intrari);
   return r.ok ? r : { ok: false, motiv: 'arhiva' };
 }

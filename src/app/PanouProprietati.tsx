@@ -48,6 +48,7 @@ import { StratFormaRelief } from './StratFormaRelief.tsx';
 import { ZeroRelief } from './ZeroRelief.tsx';
 import { OperatiiRelief } from './OperatiiRelief.tsx';
 import { EstompareRelief } from './EstompareRelief.tsx';
+import { ImbinariRelief } from './ImbinariRelief.tsx';
 import { AnalizaRelief } from './AnalizaRelief.tsx';
 import { reliefCuFinisareJudecata, scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 import { ConturReliefPanou } from './ConturReliefPanou.tsx';
@@ -996,6 +997,13 @@ export function PanouProprietati({
         <EstompareRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/estompare`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
           idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} dezactivat={doarCitire}
           {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current} onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
+      )}
+      {/* Îmbinări și deformări (ADR 0382): pe un strat al reliefului ales, cu sau fără vectori alături. */}
+      {onStratForma && tinta.fel === 'relief' && (
+        <ImbinariRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/imbinari`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
+          idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise}
+          deschise={tinta.deschise} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current}
+          onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {par && (
         <section data-testid="prop-forma" data-forma={par.tip}>

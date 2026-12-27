@@ -20,7 +20,8 @@ I = 'src/app/ImportConectat.tsx'
 D = 'src/ui/DialogImport.tsx'
 
 o('R01', L, "    if (m.length > 2) { t++; continue; }", "    if (m.length > 2) { continue; }", 'import', 'un T nu se numără')
-o('R02', L, "if (strat(l) === strat(j) && dist(p, capat(l)) <= tol)", "if (dist(p, capat(l)) <= tol)", 'import', 'straturile diferite se leagă')
+# R02, mutată în 3.Bx (26.12): stratul e acum cheia grupării capetelor.
+o('R02', L, "const grupuri = grupeazaCapete(2 * n, capat, tol, strat);", "const grupuri = grupeazaCapete(2 * n, capat, tol, () => '');", 'import', 'straturile diferite se leagă')
 o('R03', L, "  if (s.tip === 'A') return { tip: 'A', bulge: -s.bulge };", "  if (s.tip === 'A') return { tip: 'A', bulge: s.bulge };", 'import', 'arcul întors își păstrează semnul')
 o('R04', L, "      const X = kS < kD ? u.p : q.p;", "      const X = kS > kD ? u.p : q.p;", 'import', 'nodul e capătul căii de mai târziu')
 o('R05', L, "      r[st] = { p: X, s: q.s.tip === 'C' ? { tip: 'C', c1: mutat(q.s.c1, dQ), c2: q.s.c2 } : q.s };",

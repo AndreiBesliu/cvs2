@@ -4,13 +4,13 @@
  * imagine de câțiva MB nu poate sta în el, iar versiunile o împart pe aceeași. Foaia ține doar amprenta
  * (`ImagineFoaie.sursa`) și așezarea.
  *
- * Curățarea (`curataLaPornire`) se face la pornire, în fila care scrie, cu stiva de anulare încă goală: ce nu mai folosește
+ * Curățarea (`curatareResurse.ts`) se face la pornire, în fila care scrie, cu stiva de anulare încă goală: ce nu mai folosește
  * nici documentul, nici vreo versiune păstrată a proiectului, și a fost pus de cel puțin o zi, se șterge. Ziua e plasa
  * celorlalte file: una care tocmai a pus o imagine n-a salvat-o poate încă în proiect. În timpul lucrului nu se șterge
  * nimic: o imagine scoasă se poate întoarce cu Ctrl+Z.
  */
 import type { Document } from '../model/document.ts';
-import { citesteVersiunile } from './proiectLocal.ts';
+import { cerere, terminata } from './proiectLocal.ts';
 
 /** Opacitatea unei imagini puse pe foaie (ADR 0272 §4): estompată, sub desen. */
 export const OPACITATE_IMAGINE = 0.4;
@@ -30,16 +30,6 @@ export interface ImaginePastrata {
   /** Când a fost păstrată întâi (ms de la epocă). */
   readonly la: number;
 }
-
-const cerere = <T>(r: IDBRequest<T>): Promise<T> => new Promise((ok, eroare) => {
-  r.onsuccess = () => { ok(r.result); };
-  r.onerror = () => { eroare(r.error); };
-});
-const gata = (tx: IDBTransaction): Promise<void> => new Promise((ok, eroare) => {
-  tx.oncomplete = () => { ok(); };
-  tx.onerror = () => { eroare(tx.error); };
-  tx.onabort = () => { eroare(tx.error ?? new Error('tranzacția s-a oprit')); };
-});
 
 function deschide(idb: IDBFactory): Promise<IDBDatabase> {
   const r = idb.open(BAZA, 1);
@@ -77,7 +67,7 @@ export async function pastreaza(
     const m = tx.objectStore(IMAGINI);
     const exista = await cerere(m.count(sursa));
     if (exista === 0) m.put({ sursa, tip, octeti: new Blob([octeti], { type: tip }), latimePx, inaltimePx, la: Date.now() } satisfies ImaginePastrata);
-    await gata(tx);
+    await terminata(tx);
   } finally {
     db.close();
   }
@@ -110,24 +100,23 @@ export function surseDinTexte(texte: Iterable<unknown>): Set<string> {
   const s = new Set<string>();
   for (const x of texte) {
     if (typeof x !== 'string' || !x.includes('"imagini"')) continue;
-    let d: unknown;
-    try {
-      d = JSON.parse(x);
-    } catch {
-      continue;
-    }
-    const foi = (d as { foi?: unknown } | null)?.foi;
-    if (!Array.isArray(foi)) continue;
-    for (const f of foi as unknown[]) {
-      const imagini = (f as { imagini?: unknown } | null)?.imagini;
-      if (!Array.isArray(imagini)) continue;
-      for (const i of imagini as unknown[]) {
-        const sursa = (i as { sursa?: unknown } | null)?.sursa;
-        if (typeof sursa === 'string') s.add(sursa);
-      }
-    }
+    try { surseDinObiect(JSON.parse(x), s); } catch { /* un text stricat nu are imagini */ }
   }
   return s;
+}
+
+/** Pură: amprentele imaginilor dintr-un document deja citit (din JSON), adunate în `s`. */
+export function surseDinObiect(d: unknown, s: Set<string>): void {
+  const foi = (d as { foi?: unknown } | null)?.foi;
+  if (!Array.isArray(foi)) return;
+  for (const f of foi as unknown[]) {
+    const imagini = (f as { imagini?: unknown } | null)?.imagini;
+    if (!Array.isArray(imagini)) continue;
+    for (const i of imagini as unknown[]) {
+      const sursa = (i as { sursa?: unknown } | null)?.sursa;
+      if (typeof sursa === 'string') s.add(sursa);
+    }
+  }
 }
 
 /** Pură: amprentele de șters: imaginile pe care nu le folosește nimeni, puse înainte de `pana` (ms de la epocă). */
@@ -137,8 +126,12 @@ export function deSters(inregistrari: Iterable<{ readonly sursa: string; readonl
   return r;
 }
 
-/** Șterge imaginile nefolosite (`folosite`) puse înainte de `pana`; întoarce câte a șters. */
+/**
+ * Șterge imaginile nefolosite (`folosite`) puse înainte de `pana`; întoarce câte a șters. O bază care nu există nu se creează.
+ * Curățarea de la pornire (ADR 0272 §2) e în `curatareResurse.ts`.
+ */
 export async function curata(folosite: ReadonlySet<string>, pana: number, idb: IDBFactory = indexedDB): Promise<number> {
+  if (typeof idb.databases === 'function' && !(await idb.databases()).some((d) => d.name === BAZA)) return 0;
   const db = await deschide(idb);
   try {
     const tx = db.transaction(IMAGINI, 'readwrite');
@@ -147,21 +140,9 @@ export async function curata(folosite: ReadonlySet<string>, pana: number, idb: I
     const toate = (await cerere(m.getAll())).filter(esteImaginePastrata);
     const sterse = deSters(toate, folosite, pana);
     for (const k of sterse) m.delete(k);
-    await gata(tx);
+    await terminata(tx);
     return sterse.length;
   } finally {
     db.close();
   }
-}
-
-/**
- * Curățarea la pornire (ADR 0272 §2), în fila care scrie: imaginile pe care nu le folosește nici documentul de acum, nici
- * vreo versiune păstrată a vreunui proiect din browser (ADR 0370 §7: toate proiectele, nu doar cel al filei), puse de cel
- * puțin o zi, se șterg. O bază a imaginilor care nu există nu se creează.
- */
-export async function curataLaPornire(doc: Document, idb: IDBFactory = indexedDB): Promise<number> {
-  if (typeof idb.databases === 'function' && !(await idb.databases()).some((d) => d.name === BAZA)) return 0;
-  const folosite = surseFolosite([doc]);
-  await citesteVersiunile((text) => { for (const s of surseDinTexte([text])) folosite.add(s); }, idb);
-  return curata(folosite, Date.now() - PASTRATA_CEL_PUTIN_MS, idb);
 }
