@@ -469,6 +469,8 @@ export type ProprietatiEditare = {
    * modului.
    */
   readonly activ?: boolean;
+  /** Cât ține un mod al pânzei pornit din afara editorului (locurile urechilor, încrucișările, imaginea de pe foaie). */
+  readonly inMod?: boolean;
   /** Ușa ferestrei care acoperă Proiectarea, pentru F1 (implicit, Mașina; fereastra unei extensii, ADR 0160 §A). */
   readonly usaAcoperita?: string;
   /**
@@ -622,6 +624,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   }, []);
   useEffect(() => { setBagheta(null); }, [idFoaie]);
   const activ = p.activ !== false && bagheta === null;
+  // Vederea 3D acoperă pânza, deci nu stă cu un mod al ei: nu se deschide cât ține unul, iar unul pornit din panou o închide.
+  const inModPanza = p.inMod === true || bagheta !== null;
   const activRef = useRef(activ);
   activRef.current = activ;
   const acoperitaRef = useRef(p.usaAcoperita ?? 'vedere.masina');
@@ -636,6 +640,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const spuneRefuz = useCallback((text: string | null): void => {
     setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
   }, []);
+  useEffect(() => {
+    if (inModPanza) setVedere3d(false);
+    // Refuzul vederii 3D, dat cât ținea modul, nu rămâne după el.
+    else setMesaj((m) => (m?.fel === 'refuz' && m.text === t('motiv.vedere-3d-mod') ? null : m));
+  }, [inModPanza]);
   const pastreazaRefuzul = useRef(false);
   useEffect(() => {
     if (pastreazaRefuzul.current) { pastreazaRefuzul.current = false; return; }
@@ -1940,7 +1949,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       case 'vectori.verifica': return mereu(() => { setPanou(panou === 'verificare' ? null : 'verificare'); });
       case 'vedere.lipire': return mereu(comutaLipire);
       case 'vedere.grila': return mereu(() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); });
-      case 'trasee.vedere-3d': return mereu(() => { setVedere3d(!vedere3d); });
+      case 'trasee.vedere-3d': return {
+        activa: () => (!vedere3d && inModPanza ? 'motiv.vedere-3d-mod' : true),
+        ruleaza: () => { setVedere3d(!vedere3d); },
+      };
       // Rândurile exportului și ale extensiilor (felia 28.2↑-7): aici doar starea; fereastra exportului o deschide carcasa,
       // în `executa`, ca pe butonul „Exportă”.
       case 'export.vectori': return { activa: () => deExportat(false) ?? true, ruleaza: () => undefined };
@@ -2073,7 +2085,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           alese se vede la toate) jos, unde nu stă nicio riglă (riglele urmează foaia); întrebarea grupării sus, sub bare, lângă
           butonul din care vine (deasupra benzii ar acoperi bara selecției). */}
       {/* Cu panoul textului deschis (înalt, jos), banda i-ar acoperi butoanele: atunci o spune panoul (ADR 0210 §4). */}
-      {surori && unealta !== 'text' ? (
+      {surori && unealta !== 'text' && !vedere3d ? (
         <div className="legate-jos" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}>
           <div className="banda-legata" role="status" data-testid="banda-legata">
             <span>{t('editare.legata', { n: surori.n, aici: String(surori.aici) })}</span>
@@ -2638,8 +2650,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const vedereSectiune = (
           <span className="sectiune-extensie" role="toolbar" aria-label={t('editare.3d')} data-testid="extensie-vedere">
             {p.extensieCarcasa}
-            <button type="button" className="aliniaza vedere-3d-buton" aria-pressed={vedere3d} title={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')}
-              aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { din('trasee.vedere-3d'); }}>
+            <button type="button" className="aliniaza vedere-3d-buton" aria-pressed={vedere3d} aria-disabled={!vedere3d && inModPanza}
+              title={vedere3d ? t('editare.3d.ascunde') : inModPanza ? t('motiv.vedere-3d-mod') : t('editare.3d.arata')}
+              aria-label={vedere3d ? t('editare.3d.ascunde') : inModPanza ? t('motiv.vedere-3d-mod') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { din('trasee.vedere-3d'); }}>
               3D
             </button>
           </span>
