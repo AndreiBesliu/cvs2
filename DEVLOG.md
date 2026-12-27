@@ -24917,6 +24917,18 @@ cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatur�
 nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
 `test/otravuri/28.1v-11.py`.
 
+## 2026-12-26 — Felia 28.1↑v-12: mărunțișurile recenziei lui 28.1↑v-7…v-11 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia independentă a lui 28.1↑v-7…v-11 (`6fa672480`), curată: șapte mărunțișuri
+(gestul lui Ctrl+S după alte gesturi, comentariile, deschizătorii fără probă, fereastra deschisă dinăuntrul alteia, clicul
+cu `detail` 0, manualul, fereastra de 50 ms a lui Tab).
+
+**Started:** 26.12, 20:30.
+
+**Completed:** 26.12. Toate șapte; în plus, apăsarea ascultată înaintea uneltelor desenului. Semnul lui Tab se șterge la focusul
+următor, nu cu `setTimeout` (completul căzuse la ciclurile cu Tab prin cadru). Escape ascultat din clipa în care fereastra se
+vede (`useLayoutEffect`; găsit sub încărcare). Gestul ținut cu fiecare fereastră (manualul din „Frezele mele”; găsit la porți). Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-12.py`, `28.1v-12b.py`.
+
 ## 2026-12-26 — 3.Bw-9: recenzia lui 3.Bw-8 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
 
 **Started:** 26.12, 14:35 UTC: „3.Bw-9: recenzia lui 3.Bw-8 (`d528e0241`) a găsit un lucru important adus de felie și două
@@ -25086,3 +25098,15 @@ cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea com
 `21.E-3.py` 27 / 29 (G21, G22 practic echivalente, scrise), martorul scăpat; F01–F08 8 / 8, E09, E11–E14 5 / 5; poarta 0 VOID.
 Rapidul (52032399533) și completul (52032429080) verzi pe `154a8a493`. Totalul +1,1 kB (1 269,0 / 1 400 cu `main`), pornirea
 neschimbată.
+
+## 2026-12-27 — Felia 28.1↑v-13: rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-12 (`6fa672480..3bf129e0d`): „nu se poate uni încă”, o fereastră
+care își schimbă rădăcina `aria-modal` ia gestul clicului (importul, clic pe „Relief”); mărunțișurile: cererea veche a lui
+Ctrl+S după o a doua acțiune din paletă, tasta pe `document`, semnul lui Tab înaintea lui `focus()`, `useLayoutEffect` sub
+Suspense, otrava O8.
+
+**Started:** 27.12, 01:40.
+
+**Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
+pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.

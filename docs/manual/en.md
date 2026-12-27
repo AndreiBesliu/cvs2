@@ -3972,6 +3972,10 @@ it, and the app’s interface stays the same.
 ## Keyboard shortcuts
 %% capitol: scurtaturi
 
+A window opened from the keyboard (a key, or Enter on a row of the palette or of a menu) returns focus, when it closes, to
+the button you opened it from, so Tab carries on from there. Opened with the mouse, it leaves focus on the page, so the
+drawing keys (R, the arrows) work at once.
+
 | Key | What it does |
 |---|---|
 | `Ctrl+Z` | Undo |

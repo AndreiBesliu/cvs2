@@ -15,7 +15,7 @@
  *   cele care se văd (captura mărită peste bibliotecă). Pe `document`, ascultătorii pornesc în ordinea în care s-au pus,
  *   deci fără stivă l-ar lua cea de dedesubt.
  */
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 type Cutie = { readonly current: HTMLElement | null };
 type Deschisa = { readonly cutie: Cutie | undefined };
@@ -31,7 +31,9 @@ const seVede = (f: Deschisa): boolean => f.cutie === undefined || f.cutie.curren
 export function useEscapeFereastra(laEscape: () => void, activ = true, cutie?: Cutie): void {
   const ref = useRef(laEscape);
   ref.current = laEscape;
-  useEffect(() => {
+  // Pus în același commit cu fereastra (felia 28.1↑v-12): o fereastră care se vede își ascultă deja tasta. Pus după desen
+  // (un efect obișnuit), sub încărcare, Escape-ul apăsat chiar după deschidere se pierdea.
+  useLayoutEffect(() => {
     if (!activ) return undefined;
     const eu: Deschisa = { cutie };
     deschise.push(eu);
