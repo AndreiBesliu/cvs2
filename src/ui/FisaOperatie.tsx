@@ -678,8 +678,9 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
               <Card data-camp="urechi-mijloc" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'mijloc'}
                 x={{ v: 'mijloc' as const, text: t('export.urechi.locuri.mijloc'), titlu: t('export.urechi.locuri.laturi.titlu') }}
                 onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />
-              <Card data-camp="urechi-alese" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'alese'}
-                x={{ v: 'alese' as const, text: t('export.urechi.locuri.alese') }} onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />
+              {/* Pe decuparea 3D (ADR 0352), silueta nu e un contur desenat: urechile nu se aleg pe desen. */}
+              {!o.decupare3d && <Card data-camp="urechi-alese" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'alese'}
+                x={{ v: 'alese' as const, text: t('export.urechi.locuri.alese') }} onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />}
               <Card data-camp="urechi-lemn" poze="urechi" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'lemn'}
                 x={{ v: 'lemn' as const, text: t('export.urechi.locuri.lemn'), titlu: t('export.urechi.locuri.lemn.titlu'),
                   motiv: p.latura === 'pe-linie' ? t('export.card.urechi.linie') : undefined }}

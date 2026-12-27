@@ -563,13 +563,18 @@ function avertismentLaturi(regula: 'lungi' | 'scurte', putine: readonly BuclaPut
 /**
  * Ce nu merge pe o decupare 3D (ADR 0352 §3), cu motivul, sau null: doar profilul pe dinafară (ușa v48 o cere oricum); fără
  * despărțirea foii, degajări (conturul nu e desenat de om: colțurile siluetei sunt trepte), decalare, capetele canelurii,
- * încrucișări și direcție (ale altor profile). Urechile, rampa și intrările rămân ale ei, ca la orice profil pe dinafară.
+ * încrucișări și direcție (ale altor profile), urechi alese pe desen. Urechile, rampa și intrările rămân ale ei, ca la orice
+ * profil pe dinafară.
  */
 function refuzDecupare(t: Taietura): string | null {
   const ce = t.forma.tip === 'model' ? 'un model 3D' : 'un relief';
   if (t.tip !== 'profil' || t.latura !== 'exterior') return `${t.idLume}: pe ${ce} se taie doar decuparea 3D, un profil pe dinafară`;
   if (t.despartire) return `${t.idLume}: decuparea 3D nu e o despărțire a foii`;
   if (t.colturi) return `${t.idLume}: decuparea 3D se taie fără degajări: colțurile siluetei sunt treptele grilei, nu colțuri desenate`;
+  // Urechile alese (ADR 0211) se pun pe un contur desenat; fără locuri, n-ar fi nicio ureche, iar piesa ar cădea (felia 20.2↑a-2).
+  if (t.urechi?.mod === 'alese') {
+    return `${t.idLume}: pe decuparea 3D, urechile nu se aleg pe desen (silueta nu e un contur desenat): pune-le la distanțe egale, pe laturi sau unde țin`;
+  }
   if (t.decalare !== undefined || t.canelura !== undefined || t.incrucisari !== undefined) {
     return `${t.idLume}: decalarea, capetele canelurii și încrucișările nu sunt ale decupării 3D`;
   }

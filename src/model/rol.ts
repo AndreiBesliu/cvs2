@@ -459,19 +459,14 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
   return ops;
 }
 
-/**
- * Operațiile rolului „Relief 3D” (ADR 0313 §6): finisarea, ca la rolul ei (din finisarea piesei, dacă are una), și înaintea
- * ei degroșarea: a piesei, dacă are una, cu valorile ei, altfel freza plată cu diametrul finisării, pasul lateral 40 % din ea,
- * adaosul 0,5 mm, liniile la 0°, adâncimea și pasul finisării. Marginea, planul zero și podeaua (felia 19.1↑l) ale
- * degroșării sunt mereu ale finisării (lucrarea le cere potrivite). Numărul T al frezei plate nu ia numărul bilei finisării.
- */
 /** Urechile implicite ale decupării 3D: cele ale ferestrei exportului (ADR 0028), ca piesa să nu cadă la ultima trecere. */
 export const URECHI_DECUPARE: NonNullable<Operatie['urechi']> = { numar: 4, latime: 8, grosime: 2 };
 
 /**
  * „Relief 3D decupat” (ADR 0352): degroșarea și finisarea ca la „Relief 3D”, apoi decuparea, un profil pe dinafară pe aceleași
  * noduri, cu freza plată a degroșării (același T), cât grosimea foii pe care stă piesa, pe trecerile degroșării, cu urechile
- * implicite. O decupare pe care piesa o are deja își păstrează valorile (adâncimea, pasul, sensul, urechile, rampa, intrările).
+ * implicite. O decupare pe care piesa o are deja își păstrează valorile (freza, adâncimea, pasul, sensul, urechile, rampa,
+ * intrările); freza ei își ține numărul cât nu e al altei freze a proiectului sau a rolului (altfel, cel mai mic liber).
  */
 function operatiiRelief3dDecupat(doc: Document, p: Piesa, g: readonly Grupa[]): Operatie[] | null {
   const veche = p.operatii.find((o) => o.tip === 'profil' && o.latura === 'exterior');
@@ -484,14 +479,22 @@ function operatiiRelief3dDecupat(doc: Document, p: Piesa, g: readonly Grupa[]): 
   const ocupate = new Set(r3.map((o) => o.id));
   let id = veche?.id ?? 'decupare';
   while (ocupate.has(id)) id = `${id}-2`;
+  const luate = [...sculeProiect(doc, new Set([p.id])), ...r3.map((o) => o.scula)];
+  const scula: Scula = veche ? { ...structuredClone(veche.scula), numar: numarPrintre(luate, veche.scula) } : structuredClone(deg.scula);
   const dec = cuNoduri({
-    id, tip: 'profil', noduri: [], scula: structuredClone(deg.scula), latura: 'exterior', sens: veche?.sens ?? deg.sens,
+    id, tip: 'profil', noduri: [], scula, latura: 'exterior', sens: veche?.sens ?? deg.sens,
     adancime: veche?.adancime ?? foaie?.stoc.grosime ?? deg.adancime, pas: veche?.pas ?? deg.pas,
     urechi: veche ? veche.urechi : structuredClone(URECHI_DECUPARE), rampa: veche?.rampa ?? null, intrari: veche?.intrari ?? null, colturi: null,
   }, [...noduri]);
   return [...r3, dec];
 }
 
+/**
+ * Operațiile rolului „Relief 3D” (ADR 0313 §6): finisarea, ca la rolul ei (din finisarea piesei, dacă are una), și înaintea
+ * ei degroșarea: a piesei, dacă are una, cu valorile ei, altfel freza plată cu diametrul finisării, pasul lateral 40 % din ea,
+ * adaosul 0,5 mm, liniile la 0°, adâncimea și pasul finisării. Marginea, planul zero și podeaua (felia 19.1↑l) ale
+ * degroșării sunt mereu ale finisării (lucrarea le cere potrivite). Numărul T al frezei plate nu ia numărul bilei finisării.
+ */
 function operatiiRelief3d(doc: Document, p: Piesa, g: readonly Grupa[]): Operatie[] | null {
   const degVeche = p.operatii.find((o) => o.tip === 'degrosare');
   const finVeche = p.operatii.find((o) => o.tip === 'finisare');

@@ -176,6 +176,47 @@ test('o calotă de relief (rotită cu 20°) decupată: silueta din dale, amprent
   judeca(text, cazul(amprentaReliefD(v, nx, ny, c, 40, 40, 20), { marja: 4 * c }));
 });
 
+// Un con lin (2 mm pe raza de 20, panta 0,1): lângă margine, relieful e la sutimi peste bază, deci pragul siluetei (peste
+// bază, oricât de puțin) contează: o celulă de 0,01 mm e tot piesă (recenzia lui 20.2↑a).
+test('un con lin de relief (2 mm pe raza de 20) decupat: silueta cuprinde și marginea abia ridicată', async () => {
+  const nx = 92, ny = 92, c = 0.5, v = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const r = Math.hypot((i + 0.5) * c - 23, (j + 0.5) * c - 23);
+    v[j * nx + i] = r < 20 ? 2 * (1 - r / 20) : 0;
+  }
+  const s = await stratDinGrila(v, nx, ny);
+  const forma = { tip: 'relief', nx, ny, celula: c, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: s.amprenta }] };
+  const d = doc(forma, [decupare()]);
+  const rs: ResurseRelief = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } };
+  const text = await exporta(d, rs);
+  const j = judecaDecuparea(text, cazul(amprentaReliefD(v, nx, ny, c, 40, 40, 0), { marja: 4 * c }));
+  assert.deepEqual(j.incalcari.slice(0, 4), [], JSON.stringify(j.masuri));
+  // Cea mai mică celulă ridicată de pe hârtie are sub 0,03 mm: tot piesă, deci freza stă la R de ea.
+  const minRidicat = Math.min(...[...v].filter((x) => x > 0));
+  assert.ok(minRidicat < 0.03, `${minRidicat}`);
+  assert.ok(j.masuri.minDistanta >= 3 - 0.002, `${j.masuri.minDistanta}`);
+});
+
+test('sensul decupării: urcare (implicit) merge în sens orar în jurul piesei (cu M3, piesa la dreapta), opoziție invers', async () => {
+  const f = await formaModel(CUTIE), arie: Record<string, number> = {};
+  for (const sens of ['urcare', 'opozitie'] as const) {
+    const d = doc(f, [decupare({ sens, urechi: null })]), text = await exporta(d, await resurseModele(d, [CUTIE]));
+    // Aria cu semn a drumului de la ultima trecere (Z −18), din G-code.
+    const pts: Array<readonly [number, number]> = [];
+    let aici = false, x = 0, y = 0, z = 0;
+    for (const l of text.split('\n')) {
+      if (/^\(/.test(l)) { aici = /decupare 3D/.test(l); continue; }
+      const v = (k: string): number | null => { const m = new RegExp(`${k}(-?[\\d.]+)`).exec(l); return m ? Number(m[1]) : null; };
+      x = v('X') ?? x; y = v('Y') ?? y; z = v('Z') ?? z;
+      if (aici && /^G[123]\b/.test(l) && z <= -18 + 1e-9) pts.push([x, y]);
+    }
+    assert.ok(pts.length > 4, `${sens}: ${pts.length} puncte`);
+    arie[sens] = pts.reduce((a, [ax, ay], k) => { const [bx, by] = pts[(k + 1) % pts.length]!; return a + ax * by - bx * ay; }, 0) / 2;
+  }
+  assert.ok(arie['urcare']! < 0, `urcare: aria ${arie['urcare']} (orar)`);
+  assert.ok(arie['opozitie']! > 0, `opoziție: aria ${arie['opozitie']} (trigonometric)`);
+});
+
 test('ușa v48: pe un model, doar profilul pe dinafară; pe interior, pe linie, buzunar sau găurire, refuzul cu motiv', async () => {
   const f = await formaModel(CUTIE);
   assert.ok(document(f, [decupare()]).ok);
@@ -198,6 +239,8 @@ test('lucrarea refuză cu motiv: degajările, despărțirea, două bucăți, fel
     return r.motiv;
   };
   assert.match(await motiv(f, decupare({ colturi: { tip: 'dog-bone' } }), [CUTIE]), /fără degajări/);
+  // Urechile alese pe desen (ADR 0211) cer un contur desenat: silueta nu e unul (recenzia lui 20.2↑a).
+  assert.match(await motiv(f, decupare({ urechi: { ...URECHI, mod: 'alese', locuri: {} } }), [CUTIE]), /nu se aleg pe desen/);
   assert.match(await motiv(f, decupare({ despartire: true }), [CUTIE]), /nu e o despărțire/);
   // Ușa le refuză întâi; lucrarea, la fel, pe un document dat direct, ocolind ușa (apărarea a doua).
   const ocolit = structuredClone(doc(f, [decupare()]));
@@ -230,6 +273,14 @@ test('proba urechilor de la export vede decuparea: partea e silueta, cu resursel
   const e = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' }, rs);
   if (!e.ok) assert.fail(e.motiv);
   assert.deepEqual(e.desprinse, []);
+  // Proba vede chiar decuparea (recenzia lui 20.2↑a): o a doua decupare, fără urechi, le taie; piesa cade, iar exportul o
+  // spune. Fără resurse n-ar avea ce judeca (partea decupării n-are contur), deci n-ar spune nimic.
+  const taiate = doc(f, [decupare(), decupare({ id: 'c2', urechi: null })]);
+  const rs2 = await resurseModele(taiate, [CUTIE]);
+  const e2 = await calculeazaExportul(taiate, { origine: 'stanga-jos', z0: 'sus' }, rs2);
+  if (!e2.ok) assert.fail(e2.motiv);
+  assert.equal(e2.desprinse.length, 1, JSON.stringify(e2.desprinse));
+  assert.equal(e2.desprinse[0]!.operatie, 'p/c');
 });
 
 test('conturul se socotește o dată pe resurse (lucrarea și proba urechilor de la export), după element', async () => {

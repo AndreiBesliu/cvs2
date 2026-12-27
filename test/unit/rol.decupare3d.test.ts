@@ -85,6 +85,27 @@ test('din nou rolul: decuparea își păstrează valorile (adâncimea, pasul, ur
   assert.deepEqual(dec.intrari, { raza: 3 });
 });
 
+// Recenzia lui 20.2↑a: sensul și freza aleasă de om pe decupare rămân la rolul dat din nou (înainte, freza degroșării o
+// înlocuia). Freza păstrată își ține numărul cât nu se ciocnește cu altă freză a rolului; altfel, ia unul liber.
+test('din nou rolul: sensul și freza decupării rămân (numărul, doar dacă e liber)', () => {
+  const d = doc([model('m')]);
+  const ops = operatiiPentruRol(d, piesa(d), 'relief3d-decupat')!;
+  const deg = ops.find((o) => o.tip === 'degrosare')!, fin = ops.find((o) => o.tip === 'finisare')!;
+  const alta = { numar: 7, nume: 'freza plata 8', diametru: 8 };
+  const scrisa = ops.map((o) => (o.tip === 'profil' ? { ...o, sens: 'opozitie' as const, scula: alta } : o));
+  const iar = operatiiPentruRol(cu(d, scrisa), piesa(cu(d, scrisa)), 'relief3d-decupat')!;
+  const dec = iar.find((o) => o.tip === 'profil')!;
+  assert.equal(dec.sens, 'opozitie');
+  assert.deepEqual(dec.scula, alta, 'freza omului, cu numărul ei');
+  assert.notDeepEqual(dec.scula, deg.scula);
+  // Cu numărul bilei finisării: altă freză, deci alt număr (cel mai mic liber), restul ei la fel.
+  const ciocnita = ops.map((o) => (o.tip === 'profil' ? { ...o, scula: { ...alta, numar: fin.scula.numar } } : o));
+  const dec2 = operatiiPentruRol(cu(d, ciocnita), piesa(cu(d, ciocnita)), 'relief3d-decupat')!.find((o) => o.tip === 'profil')!;
+  assert.notEqual(dec2.scula.numar, fin.scula.numar);
+  assert.notEqual(dec2.scula.numar, deg.scula.numar);
+  assert.deepEqual({ ...dec2.scula, numar: 0 }, { ...alta, numar: 0 });
+});
+
 test('un rol personalizat nu se salvează din „Relief 3D decupat” (trei operații cu valori diferite)', () => {
   const d = doc([model('m')]);
   const d2 = cu(d, operatiiPentruRol(d, piesa(d), 'relief3d-decupat')!);

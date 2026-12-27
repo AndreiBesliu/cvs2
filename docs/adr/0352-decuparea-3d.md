@@ -34,13 +34,24 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
 - **Celulele pline** ale grilei elementului (aceeași grilă cu a finisării, `reliefElement`): la un model (și la un relief cu
   stratul conservativ), celulele cu rețea; la un relief, celulele în care câmpul conservativ (maximul pe cele 9 puncte ale
   celulei) urcă peste cea mai joasă valoare a reliefului. Coada frezei e un cilindru vertical, deci o freză al cărei disc nu
-  atinge nicio celulă plină nu atinge piesa la nicio adâncime.
+  atinge nicio celulă plină nu atinge piesa la nicio adâncime. Felia 20.2↑a-2 le socotește fără câmpul întreg, ca o dilatare
+  pe grilă: celula e plină dacă ea, cele 4 vecine sau vecinele pe antidiagonală, (i + 1, j − 1) și (i − 1, j + 1), urcă peste
+  minim (mijloacele laturilor și colțurile celulei sunt medii ale acestora); egal cu câmpul pe 400 de câmpuri la întâmplare,
+  iar unde rotunjirea mediei ar coborî sub minim (1 + ε lângă 1), mai prudent. Conturul se socotește o dată pe export (pe
+  resursele lui), nu la fiecare cerere: la 4000², de la 13,7–16,8 s la ~7,9 s prima dată (din care ~4 s, decodarea și
+  compunerea dalelor, comune cu finisarea) și 0 la a doua.
+- **Un relief cu praf pe bază** (sutimi peste minim, pe toată grila) are toate celulele pline: se decupează pe tot
+  dreptunghiul lui. E regula, nu un prag: un prag ar tăia și marginea abia ridicată a unei piese line (un con de 2 mm pe raza de
+  20 are lângă margine sutimi, și e piesă). Baza se curăță întâi cu „Zero și Zero Rest” (ADR 0325 §2), iar refuzul „mai multe
+  bucăți separate” trimite acolo.
 - **Colțurile lipite** (două celule pline care se ating doar într-un colț) se leagă cu o celulă în plus, ca inelul să rămână
   simplu.
 - **Inelul exterior** al celulelor pline (`inelePeCelule`), simplificat **spre afară**: colțurile convexe ale treptelor mutate
   cu o jumătate de celulă în afară, coarde care lasă vârfurile treptelor spre piesă, la cel mult 1,5 celule de ele. Conturul
-  ales se verifică întreg (simplu, cu fiecare vârf și fiecare latură a treptelor înăuntru sau pe el); dacă nu trece, rămân
-  treptele (mereu bune). Rezultatul: **niciodată înăuntru**, cel mult ~3 celule ale preciziei în afară.
+  ales se verifică întreg (simplu, cu fiecare vârf și fiecare latură a treptelor înăuntru sau pe el, și, din 20.2↑a-2, trecut
+  de garda offsetului, `curataIntrare`: o țepușă de o celulă pe care conturul se atinge singur cădea la offset); dacă nu trece,
+  rămân treptele (mereu bune). Rezultatul: **niciodată înăuntru**, cel mult ~1,6 celule ale preciziei în afară (măsurat: cel
+  mult 1,58 pe ~12 000 de măști la întâmplare; proba cere sub 2).
 - **În lume**, cu matricea elementului: conturul urmează piesa mutată, rotită, oglindită, scalată sau reașezată, fără nicio
   scriere în document.
 - **Ce se refuză, cu motivul:** silueta goală; mai multe bucăți separate („fiecare bucată, ca piesă a ei”); o felie (ADR 0394:
@@ -52,9 +63,22 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
 ### §3 Lucrarea
 
 - **Profilul de azi** (`src/cam/job.ts`), pe conturul de la §2: drumul frezei pe dinafară, trecerile cel mult cât pasul,
-  urechile (ADR 0028; probate pe decupare la distanțe egale, modul implicit; celelalte moduri din ADR 0211 trec prin același
-  cod, neprobate încă aici), rampa (ADR 0029), intrările și ieșirile (ADR 0030, 0031). Eticheta în program: „<element>:
-  decupare 3D, <adâncime> mm”.
+  urechile (ADR 0028; probate pe decupare la distanțe egale, modul implicit; „pe laturi” și „unde ține”, din ADR 0211, trec
+  prin același cod, neprobate încă aici), rampa (ADR 0029), intrările și ieșirile (ADR 0030, 0031). Eticheta în program:
+  „<element>: decupare 3D, <adâncime> mm”.
+- **Urechile în fante** (felia 20.2↑a-2, `src/cam/urechiFante.ts`): pe o siluetă cu o fantă mai îngustă de 2R + 1 mm (un U, un
+  C, un pieptene), drumul coboară pe un perete și urcă pe celălalt; o ureche la distanțe egale pusă acolo ține piesa de lemnul
+  pe care trecerea de pe celălalt perete îl taie, deci de nimic. Urechea e „în fantă” când lemnul de la 1 mm dincolo de
+  marginea tăieturii ei (pragul intrărilor, ADR 0030 §3 c), de-a lungul punții, e în discul frezei la o altă poziție a
+  buclei, în toate punctele punții; se mută pe cel mai apropiat loc bun din golul ei (pasul 0,25 mm, golurile cel puțin
+  W / 0,9), iar urechile devin „alese” pe acea buclă. Fără fante (și fără intrări), modul „egale”, ca în 20.2↑a. Cu intrări,
+  mereu ca alese: la distanțe egale s-ar număra de la pornirea intrării, nu de la vârful 0 pe care s-au judecat. O ureche fără
+  loc bun rămâne, cu un avertisment.
+- **Urechile alese pe desen** (ADR 0211) se refuză pe decupare, cu motivul: silueta nu e un contur desenat, iar fără locuri n-ar
+  fi nicio ureche; în fereastra exportului, cartonașul „Alese pe desen” lipsește pe rândul decupării.
+- **Freza:** plată, bilă sau toroidală (partea de jos e cea mai lată); una profilată se refuză (lucrarea, lista „Freza” a
+  rândului și cea din Tăierea), fiindcă partea ei de sus, mai lată decât fundul, ar intra în piesă; în V, refuzată ca la orice
+  profil pe o parte.
 - **Ordinea:** finisările și degroșările întâi (ADR 0313 §5), apoi tăieturile, cu decuparea pe dinafară la urmă pe piesa ei
   (regula exteriorului din ADR 0026).
 - **Resursele CAM-ului:** decuparea cere grila elementului ca finisarea (dalele reliefului, câmpul modelului), deci intră în
@@ -67,9 +91,11 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
 
 - **În Tăierea, rolul „Relief 3D decupat (degroșare, finisare și decupare)”**, după „Relief 3D”, pe o piesă doar cu reliefuri
   sau modele: pune degroșarea și finisarea ca „Relief 3D”, apoi decuparea, cu **freza plată a degroșării** (același T: nicio
-  schimbare de sculă în plus), **adâncimea = grosimea foii** pe care stă piesa, **pasul degroșării**, urechile implicite
-  **4 × 8 × 2 mm** (câte, lățimea, grosimea). O decupare pe care piesa o are deja își păstrează valorile. Ca „Relief 3D”, rolul
-  nu se salvează ca rol personalizat.
+  freză nouă de montat; cu decuparea la urmă, după finisare, ordinea T1, T2, T1 are totuși o schimbare de sculă în plus față
+  de degroșare și finisare singure, prețul ordinii „decuparea la urmă”), **adâncimea = grosimea foii** pe care stă piesa,
+  **pasul degroșării**, urechile implicite **4 × 8 × 2 mm** (câte, lățimea, grosimea). O decupare pe care piesa o are deja își
+  păstrează valorile, și freza aleasă de om (din 20.2↑a-2; numărul ei rămâne cât nu e al altei freze, altfel cel mai mic
+  liber). Ca „Relief 3D”, rolul nu se salvează ca rol personalizat.
 - **În fereastra exportului**, rândul decupării are fișa profilului (freza, trecerile, urechile, rampa, intrările), cu un
   singur cartonaș al laturii („Decupare 3D”, pe dinafară), nota care spune ce e, și fără grupul degajărilor.
 - **Manualul**, în ambele limbi, la relief și la modele.
@@ -87,8 +113,8 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
    - b) „Fă conturul vector” (ADR 0350 §7), un contur obișnuit în piesă, de editat de mână: vine după, cu „De la Z” al oricărui
      profil (o felie a ei). Respinsă pentru felia de acum: conturul ar rămâne în urmă la o reașezare.
 3. **Cât de strânsă e silueta.**
-   - **a) Cel mult ~3 celule în afară, niciodată înăuntru (recomandat):** la precizia implicită a modelului (0,25–0,5 mm), sub
-     1,5 mm de lemn în jurul piesei, de șlefuit.
+   - **a) Cel mult ~1,6 celule în afară, niciodată înăuntru (recomandat):** la precizia implicită a modelului (0,25–0,5 mm),
+     sub 1 mm de lemn în jurul piesei, de șlefuit.
    - b) Conturul exact al rețelei (intersecția cu un plan sau umbra triunghiurilor): mai strâns, dar alt calcul, fără grila
      comună cu finisarea; după placa 20, dacă lemnul rămas deranjează.
 4. **Golurile și bucățile.**
@@ -169,3 +195,27 @@ Gata pe 26.12.2026, pe ramura `wip/20.2-decupare-3d`, neunită.
 - **Mărimea:** pornirea neschimbată (117,4 kB; aceeași lungime a bucății de pornire, doar numele bucăților din lista de
   preîncărcare diferă), cu ușa 124,2, cu Clasicul 124,6, cu Atelierul 124,7 / 125; totalul 1 250,3 → 1 252,7 / 1 400 kB
   (+2,4: workerul CAM +1,9).
+
+## Implementarea (20.2↑a-2): reparațiile recenziilor
+
+Gata pe 27.12.2026, pe aceeași ramură, din cele două recenzii ale lui 20.2↑a (`56b6848f7`), înaintea unirii. Mișcă mașina:
+fiecare punct cu proba întâi, văzută căzând.
+
+- **Freza profilată refuzată** pe decupare (lucrarea, lista „Freza” a rândului și din Tăierea; motivul `profil-decupare`, în
+  ambele limbi); bila și toroidala rămân.
+- **Silueta cu țepușă:** conturul simplificat se ia doar dacă trece și de garda offsetului (`curataIntrare`); proba proprietății
+  o cere pe fiecare mască; masca țepușei, probă a ei.
+- **Viteza la 4000²:** celulele pline ca dilatare pe grilă (§2) și conturul ținut pe resursele exportului (cerut de lucrare și
+  de proba urechilor): ~7,9 s prima dată, 0 a doua (înainte 13,7–16,8 s la fiecare cerere).
+- **Oracolul reliefului:** freza plată coboară coloanele la R − 0,002 și măsoară adâncimea la R − 0,005: o coloană de pe
+  marginea discului, ratată la limită de o trecere din cauza rotunjirii G-code-ului (un arc al aceleiași bucle are raza 2,9995
+  la o trecere și 3,0003 la alta), nu mai e o tăiere falsă de 4–18 mm cu rampă sau urechi. Probele finisării și degroșării,
+  verzi pe el.
+- **Oracolul decupării, regula „strânsă”:** axa trecerii de jos stă lângă piesă pe fiecare bucată (intrarea și ieșirea din
+  deșeu, la capete) și drumul înconjură piesa (numărul de înfășurare); regula veche cădea la orice colț concav (la un L, 1,10
+  față de marja 1). Cazuri concave (L, C, U, drepte și rotite) printre probele programului.
+- **Urechile în fante** (§3): găsite de cazurile U și C (3 urechi care țin, din 4); mutate pe cel mai apropiat loc bun.
+- **Probele noi:** conul lin (2 mm pe raza de 20), legarea colțurilor pe antidiagonală, proba urechilor de la export cu o a doua
+  decupare care le taie (desprinsă cu resursele), `ADANC_SARIT` strâns la 2 celule (măsurat 1,58), sensul decupării, sensul și
+  freza păstrate la rolul dat din nou, urechile alese refuzate.
+- **Textele:** refuzul „mai multe bucăți separate” trimite la „Zero și Zero Rest”; manualul, în ambele limbi.

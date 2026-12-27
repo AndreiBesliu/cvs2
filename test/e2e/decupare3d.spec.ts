@@ -39,6 +39,9 @@ test('„Relief 3D decupat” pe un model: rândul decupării în export și G-c
   await expect(fisa.locator('[data-alegere="latura"] [data-camp="latura"]')).toHaveCount(1);
   await expect(fisa.locator('[data-grup="colturi"]')).toHaveCount(0);
   await expect(fisa.locator('[data-grup="urechi"]')).toHaveCount(1);
+  // Urechile nu se aleg pe desen pe o decupare (silueta nu e un contur desenat): cartonașul „alese” lipsește, celelalte rămân.
+  await expect(fisa.locator('[data-camp="urechi-egale"]')).toHaveCount(1);
+  await expect(fisa.locator('[data-camp="urechi-alese"]')).toHaveCount(0);
   // Modelul stă în colțul foii, deci freza (cu raza ei) iese din foaie: confirmarea, apoi Exportă.
   await page.locator('[data-buton="exporta"]').click();
   const iesire = page.getByTestId('iesire-foaie');

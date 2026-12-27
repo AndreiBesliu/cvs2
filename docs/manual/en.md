@@ -1527,13 +1527,17 @@ does not fit (a valley narrower than it), roughing leaves the wood and finishing
 **3D cut-out:** the **3D relief cut out (roughing, finishing and cut-out)** role adds a third operation after roughing and
 finishing: an outside profile that takes the carved part out of the board. Its contour is the **outline** of the relief or
 model seen from above (the cells where the model rises above its base; for a model, the cells with mesh), worked out again on
-every export, so it follows the part when it is moved, rotated or scaled; it is at most three precision cells larger. The
-cutter is the flat roughing cutter (same T), the depth is the sheet thickness (from the top of the board, not from the
-relief), in the roughing passes, with the export window's **tabs** (4 × 8 × 2 mm), so the part stays held in the board; ramps
-and lead-ins work as on any profile. The cut-out is cut after finishing. The export refuses it, with the reason, on a slice,
-on an outline made of several separate pieces (each piece as a part of its own) and with corner relief. Holes in the outline
-are not cut. Tabs can come out thinner where roughing (which works in the model's
-rectangle) passes over them deeper than their top: keep the roughing floor above the tabs.
+every export, so it follows the part when it is moved, rotated or scaled; it is at most two precision cells larger. A relief
+with dust on its base (hundredths of a millimetre above it, all over the grid) has an outline as large as its whole
+rectangle: clean the base first with **Zero and Zero Rest**. The cutter is the flat roughing cutter (same T; a profile cutter
+is refused, since its wider upper part would cut into the part), the depth is the sheet thickness (from the top of the
+board, not from the relief), in the roughing passes, with the export window's **tabs** (4 × 8 × 2 mm), so the part stays
+held in the board; a tab that would land in a narrow slot of the outline (a U, a C) moves next to it by itself, where it
+holds; ramps and lead-ins work as on any profile. Tabs are not picked on the drawing on a cut-out (the outline is not a drawn
+contour). The cut-out is cut after finishing. The export refuses it, with the reason, on a slice, on an outline made of
+several separate pieces (each piece as a part of its own) and with corner relief. Holes in the outline are not cut. Tabs can
+come out thinner where roughing (which works in the model's rectangle) passes over them deeper than their top: keep the
+roughing floor above the tabs. Applied again, the role keeps the cut-out's cutter, direction and other values.
 
 **Zone** cuts only part of the relief or model, on roughing and finishing at once:
 - **The whole element** (default): as before;

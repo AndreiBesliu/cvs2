@@ -1486,12 +1486,16 @@ plată nu încape (o vale mai îngustă decât ea), degroșarea lasă lemnul, ia
 **Decuparea 3D:** rolul **Relief 3D decupat (degroșare, finisare și decupare)** pune, după degroșare și finisare, a treia
 operație: un profil pe dinafară care scoate piesa sculptată din placă. Conturul lui e **silueta** reliefului sau a modelului
 văzută de sus (celulele în care modelul urcă peste baza lui; la un model, cele cu rețea), refăcută la fiecare export, deci
-urmează piesa mutată, rotită sau scalată; o depășește cu cel mult trei celule ale preciziei. Freza e cea plată a degroșării
-(același T), adâncimea e grosimea foii (de la fața plăcii, nu de la relief), pe trecerile degroșării, cu **urechile**
-ferestrei exportului (4 × 8 × 2 mm), ca piesa să rămână prinsă de placă; rampa și intrările merg ca la orice profil.
-Decuparea se taie după finisare. Exportul o refuză, cu motivul, pe o felie, pe o siluetă din mai multe bucăți separate
-(fiecare bucată, ca piesă a ei) și cu degajări. Golurile siluetei rămân netăiate. Urechile pot ieși mai subțiri acolo unde
-degroșarea (care lucrează în dreptunghiul modelului) trece peste ele mai jos decât vârful lor: ține podeaua degroșării deasupra urechilor.
+urmează piesa mutată, rotită sau scalată; o depășește cu cel mult două celule ale preciziei. Un relief cu praf pe bază (sutimi
+de milimetru peste ea, pe toată grila) are silueta cât tot dreptunghiul: curăță întâi baza cu **Zero și Zero Rest**. Freza e
+cea plată a degroșării (același T; o freză profilată se refuză, fiindcă partea ei de sus, mai lată, ar intra în piesă),
+adâncimea e grosimea foii (de la fața plăcii, nu de la relief), pe trecerile degroșării, cu **urechile** ferestrei exportului
+(4 × 8 × 2 mm), ca piesa să rămână prinsă de placă; o ureche care ar cădea într-o fantă îngustă a siluetei (un U, un C) se
+mută singură alături, unde ține; rampa și intrările merg ca la orice profil. Urechile nu se aleg pe desen pe o decupare
+(silueta nu e un contur desenat). Decuparea se taie după finisare. Exportul o refuză, cu motivul, pe o felie, pe o siluetă
+din mai multe bucăți separate (fiecare bucată, ca piesă a ei) și cu degajări. Golurile siluetei rămân netăiate. Urechile pot
+ieși mai subțiri acolo unde degroșarea (care lucrează în dreptunghiul modelului) trece peste ele mai jos decât vârful lor:
+ține podeaua degroșării deasupra urechilor. Dat din nou, rolul păstrează freza, sensul și celelalte valori ale decupării.
 
 **Zona** taie doar o parte din relief sau din model, pe degroșare și pe finisare deodată:
 - **Tot elementul** (implicit): ca până acum;
