@@ -455,11 +455,8 @@ test('„Salvează în cont” cu o imagine lipsă din browser întreabă întâ
   await expect(stare(page)).toHaveText('„Proiect 1” e în cont: versiunea 2.', LENT);
 });
 
-test('„Salvează în cont” cu o imagine pe care browserul n-o mai are, dar contul o are deja: nu întreabă, iar versiunea o numește (felia 3.Bv-2)', async ({ page }) => {
-  test.setTimeout(150_000);
-  const uid = await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
-  await deschide(page);
-  await intra(page);
+/** Un proiect cu o imagine, salvat în cont, apoi cu imaginea ștearsă din browser, o formă în plus și fereastra deschisă. */
+async function salveazaFaraImagine(page: Page): Promise<{ readonly sursa: string; readonly png: number }> {
   await adauga(page, 'dreptunghi');
   await expect.poll(() => textTinut(page)).toContain('"piese":[{');
   // Proiectul cu o imagine, adus dintr-un fișier, apoi salvat în cont: scheletul și imaginea.
@@ -501,10 +498,43 @@ test('„Salvează în cont” cu o imagine pe care browserul n-o mai are, dar c
   await expect(page).toHaveTitle('Cu poza · CNC Vector Studio');
   await adauga(page, 'cerc');
   await deschideFereastra(page);
+  return { sursa, png: png.length };
+}
+
+test('„Salvează în cont” cu o imagine pe care browserul n-o mai are, dar contul o are deja: nu întreabă, iar versiunea o numește (felia 3.Bv-2)', async ({ page }) => {
+  test.setTimeout(150_000);
+  const uid = await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  await deschide(page);
+  await intra(page);
+  await salveazaFaraImagine(page);
   await carton(page, 'Cu poza').locator('[data-buton="salveaza-cont"]').click();
   await expect(stare(page)).toHaveText('„Cu poza” e în cont: versiunea 2.', LENT);
   await expect(page.getByTestId('proiecte-lipsa')).toHaveCount(0);
   // Imaginea e tot în cont, o dată; versiunea nouă o numește (scheletul ei e al treilea fișier).
   expect(await fisiereInCont(uid)).toBe(3);
   await expect(dinCont(page).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '2');
+});
+
+test('versiunea salvată fără imagine în browser o numește: adusă într-un browser gol, imaginea vine cu ea (felia 3.Bv-3)', async ({ page, browser }) => {
+  test.setTimeout(150_000);
+  await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  await deschide(page);
+  await intra(page);
+  const { sursa, png } = await salveazaFaraImagine(page);
+  await carton(page, 'Cu poza').locator('[data-buton="salveaza-cont"]').click();
+  await expect(stare(page)).toHaveText('„Cu poza” e în cont: versiunea 2.', LENT);
+  const b2 = await alDoilea(browser);
+  try {
+    const b = b2.page;
+    await deschide(b);
+    await intra(b);
+    expect(await imagineaDin(b, sursa)).toBeNull();
+    await deschideFereastra(b);
+    await expect(dinCont(b).locator('[data-cont-versiune]')).toHaveAttribute('data-cont-versiune', '2', LENT);
+    await dinCont(b).locator('[data-buton="adu-aici"]').click();
+    await expect(stare(b)).toHaveText('„Cu poza” a fost adus din cont și e legat de proiectul de acolo.', LENT);
+    expect(await imagineaDin(b, sursa)).toEqual({ tip: 'image/png', latimePx: 4, inaltimePx: 2, marime: png });
+  } finally {
+    await b2.inchide();
+  }
 });

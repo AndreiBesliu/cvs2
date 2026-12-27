@@ -2501,6 +2501,10 @@
       "ro": "șablonul aplicat în lot pe 3 nume",
       "en": "the template applied in a batch to 3 names"
     },
+    "3979860c80af811f": {
+      "ro": "Mărunțișurile recenziei lui 3.Bv-2",
+      "en": "Small fixes from the review of 3.Bv-2"
+    },
     "39810f7861eb31f8": {
       "ro": "**Literele românești exacte în PDF și EPS** (ADR 0332, completarea din 14.12; recomandarea liniei, provizorie). ă, ș, ț și majusculele lor, cu glifele Helveticii standard pe codurile 128–133: în PDF prin `/Differences`, în EPS printr-o copie a lui ISOLatin1; sedila ca virgulă. Fără aceste litere, fișierul de dinainte, octet cu octet. Manualul, în ambele limbi. **Probele:** `export.vectori.note.test.ts`, `cote.export.test.ts`, oracolul Python `export2d_note.py` (cu „Degroșare”, din PDF și din EPS prin Ghostscript). **Otrăvurile:** `test/otravuri/10.4z7.py`, 10 / 10. **Mărimea:** în bucata exportului; pornirea neatinsă.",
       "en": "**Exact Romanian letters in PDF and EPS** (ADR 0332, the 14.12 addition; the line's recommendation, provisional). ă, ș, ț and their capitals, with the standard Helvetica glyphs on codes 128–133: in PDF through `/Differences`, in EPS through a copy of ISOLatin1; the cedilla as a comma. Without these letters, the file from before, byte for byte. The manual, in both languages. **Tests:** `export.vectori.note.test.ts`, `cote.export.test.ts`, the Python oracle `export2d_note.py` (with „Degroșare”, from the PDF and from the EPS through Ghostscript). **Poisons:** `test/otravuri/10.4z7.py`, 10 / 10. **Size:** in the export chunk; startup untouched."
@@ -2720,6 +2724,10 @@
     "3f269936662af1b3": {
       "ro": "Senderul prin WiFi pe mașina owner-ului, prin controlerul ales; transcrierea, rejucată pe emulator",
       "en": "The sender over WiFi on the owner’s machine, through the chosen controller; the transcript, replayed on the emulator"
+    },
+    "3fe624b08edc218e": {
+      "ro": "Recenzia lui 3.Bv-3",
+      "en": "The review of 3.Bv-3"
     },
     "3ff990ba7f8abb73": {
       "ro": "Easy 3Draw 18.33.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): vederea **Modelul** a atelierului. Pune în model carcasa unui ventilator, apoi, cu ea aleasă, rotorul ei: spune dacă stă centrat în carcasă, la aceeași înălțime. Pune o roată dințată peste alta (de 16 peste 24) și o elice peste o roată: spune dacă stau pe același ax și dacă rotirea le lasă pe loc. Dacă ai un model ținut de dinainte, spune dacă mutarea pieselor rotunde (cel mult o jumătate de știft) a stricat ceva",
@@ -3880,6 +3888,10 @@
     "5a5410bb26525103": {
       "ro": "Buzunarul cu mai multe freze, adus din etapa 5",
       "en": "The pocket with several bits, brought forward from stage 5"
+    },
+    "5a7a22c4e01c0126": {
+      "ro": "**Recenzia lui 3.Bv-3** (fără mașină; ADR 0155, „Completări”). Fereastra închisă sau un gest iau înapoi acordul de plecare; salvarea merge și fără bucata textului, după o publicare nouă; din cont vin doar dalele hărților lipsă; butoanele, întrebarea de la 3 s și bara de jos la Ctrl+S.",
+      "en": "**The review of 3.Bv-3** (no machine; ADR 0155, “Completions”). Closing the window or a gesture takes back the leave consent; saving works without the text chunk, after a new release; only the tiles of the missing height maps come from the account; the buttons, the 3 s question and the status bar on Ctrl+S."
     },
     "5a99260d67b92f2e": {
       "ro": "Rezerva barei pe Edge și mânerul tras",
@@ -6272,6 +6284,10 @@
     "96a616f18f7803f7": {
       "ro": "3.Cm-4 (claritatea editorului elicelor, ADR 0340)",
       "en": "3.Cm-4 (the propeller editors made clearer, ADR 0340)"
+    },
+    "96b25712e2fa7ab7": {
+      "ro": "**Mărunțișurile recenziei lui 3.Bv-2** (fără mașină; ADR 0155, „Completări”). Textul salvat vine la cerere (pornirea mai are 117 octeți); oracolul numerelor nefinite nu mai cade pe liste mari; acordul de plecare fără temporizatoare; o eroare de salvare, o dată în jurnal; motiv pe înțeles la prea multe revizii; din cont doar resursele lipsă; „Deschide” nu așteaptă peste 3 s; Ctrl+S cu „Proiectele” deschisă.",
+      "en": "**Small fixes from the review of 3.Bv-2** (no machine; ADR 0155, “Completions”). The saved text is loaded on demand (startup has 117 bytes to spare); the non-finite-number oracle no longer crashes on large lists; the leave consent has no timers; a save error is logged once; a clear reason when there are too many revisions; only missing resources are fetched from the account; “Open” does not wait more than 3 s; Ctrl+S works with “Projects” open."
     },
     "96b7e7ff924ad66b": {
       "ro": "Meniul global și fereastra Mașina pe tot ecranul",

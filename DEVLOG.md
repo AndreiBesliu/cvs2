@@ -24902,6 +24902,18 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
 
+## 2026-12-26 — Felia 3.Bv-3: mărunțișurile recenziei lui 3.Bv-2 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: loc în pornire (textul salvat la cerere), oracolul care cade pe liste mari, proba de
+pe emulatoare a lacunei contului, temporizatoarele de 1 s și 5 s, jurnalul de N ori, motivul „rev”, `resurseDinCont`,
+documentele și lucrurile mai vechi (plafonul la „Deschide”, Ctrl+S cu fereastra deschisă, butoanele rămase oprite).
+
+**Started:** 26.12, 19:00.
+
+**Completed:** 26.12. Toate nouă (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 943 → 127 883 octeți
+(loc: 117). Proba de pe emulatoare, rulată local pe porturi mutate, cade cu otrava lacunei. Otrăvurile:
+`test/otravuri/3.Bv-3.py`, iar 7 vechi, mutate (una a plecat cu temporizatorul).
+
 ## 2026-12-26 — Felia 3.Bx-3: a doua recenzie a plafoanelor de import (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „3.Bx-3. Recenzia lui 3.Bx-2 (`a6c9b33d9`) n-a găsit nimic important adus de felie:
@@ -25172,3 +25184,15 @@ Suspense, otrava O8.
 
 **Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
 pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.
+
+## 2026-12-27 — Felia 3.Bv-4: recenzia lui 3.Bv-3 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: două lucruri importante (acordul de plecare care trăiește după închiderea ferestrei;
+fila care preia scrierea fără bucata textului nu poate salva) și șapte mărunțișuri; pe `wip/audit-6-salvare-4`, cu `main`
+adus.
+
+**Started:** 26.12, 23:00.
+
+**Completed:** 27.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 950 → 127 963 octeți (margine
+37; pe `main`, înainte, 50). Otrăvurile: `test/otravuri/3.Bv-4.py`, iar 3 vechi din 3.Bv, mutate (D01, D02 din 3.Bv-3, înlocuite).
+
