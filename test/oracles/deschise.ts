@@ -51,6 +51,7 @@ import { lanturile, type Lant } from './rampa.ts';
 import { TOL_SUB, type EtichetaActiva } from './sens.ts';
 import { lungime, peOParte, type Eticheta, type Pt, type Regiune } from './regiune.ts';
 import { CLASE_O, type TaieturaV10O } from './document.v10.ts';
+import { ordineCuGauriO } from './gauri.ts';
 
 /** Plonjarea în vârful 0 și capătul în ultimul vârf: rotunjirea postului (√2/2 · 0,001) plus o rezervă. */
 export const TOL_CAPAT = 0.002;
@@ -200,8 +201,9 @@ const clasa = (t: TaieturaV10O): string => `clasa ${t.clasa}, ${CLASE_O[t.clasa]
  * pe locul primei tăieturi a operației lor în instanță, nu pe locul tăieturii.
  */
 export function verificaOrdinea(etichete: readonly EtichetaActiva[], reg: Regiune, drumScurt = false): IncalcareDeschisa[] {
-  const ord = reg.ordine;
-  if (!ord || !ord.some((t) => t.deschisa)) return [];
+  if (!reg.ordine || !reg.ordine.some((t) => t.deschisa)) return [];
+  // Felia 28.9↑g-7 (ADR 0133, precizarea din 27.12): piesele din găurile prin foaie ale altor piese, întâi (`gauri.ts`).
+  const ord = ordineCuGauriO(reg.ordine, reg, reg.grosimeFoaie ?? Number.POSITIVE_INFINITY);
   /** Locul comparat: al tăieturii sau, cu drumul scurt, al primei tăieturi a operației ei din aceeași instanță și clasă. */
   const prima = new Map<string, number>();
   ord.forEach((t, j) => { const c = `${t.clasa}|${t.instanta}|${t.piesa}|${t.operatie}`; if (!prima.has(c)) prima.set(c, j); });

@@ -1589,6 +1589,7 @@ export const enEditare = {
   'editare.traseu.motiv.unire-fara-taieturi': 'The part has no toolpaths on this sheet.',
   'editare.traseu.motiv.unire-singura': 'No other cut on the sheet uses its tool.',
   'editare.traseu.motiv.unire-deja': 'Its toolpaths are already next to those with the same tool.',
+  'editare.traseu.motiv.unire-gaura': 'Joining would cut a part after the through hole it sits in: it would be cut from a piece already freed.',
   'clasic.context': 'Transform',
   'clasic.context.latime': 'Width (mm)',
   'clasic.context.inaltime': 'Height (mm)',

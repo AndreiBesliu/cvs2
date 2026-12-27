@@ -11,6 +11,7 @@ import type { Punct3 } from '../oracles/gcode.ts';
 import { laDocument, poarta, type ContextPoarta, type Incalcare } from '../oracles/poarta.ts';
 import type { DocV7O } from '../oracles/document.ts';
 import { citesteEticheta, regiuneDinDocument } from '../oracles/regiune.ts';
+import { gauriCareCuprindO } from '../oracles/gauri.ts';
 import { citeste } from '../oracles/gcode.ts';
 import { asteptatRampa, comparaRampa, lanturile, masoaraRampa, parcurgeriHartie, type PasL } from '../oracles/rampa.ts';
 import { asteptatPeHartie, comparaCuHartia, masoara, profil, zProfil, type BucataTrecere, type Trecere } from '../oracles/urechi.ts';
@@ -38,12 +39,15 @@ import {
 /**
  * Amprentele programelor aplicației DE DINAINTE de ADR 0031 (6c4d131), pe documentele fără combinație
  * (`documenteFaraCombinatie`): pe fiecare familie, câte documente, sha256 al șirului de amprente sha256 (programul, sau
- * „REFUZ: <motiv>”), câte programe. Măsurate în sesiunea oracolului, pe un instantaneu al aplicației de dinainte.
+ * „REFUZ: <motiv>”), câte programe. Măsurate în sesiunea oracolului, pe un instantaneu al aplicației de dinainte. Felia
+ * 28.9↑g-7 (ADR 0133, precizarea din 27.12) scoate documentele cu o piesă în gaura prin foaie a alteia (judecate de oracol,
+ * `gauriCareCuprindO`: 21, dintre care 18 își schimbă intenționat programul, piesa din gaură tăiată întâi), cu proba lor mai
+ * jos; amprentele celorlalte, socotite pe 8b5897f85, unde familiile întregi aveau încă amprentele de pe 6c4d131.
  */
 const AMPRENTE_INAINTE: Readonly<Record<string, readonly [number, string, number]>> = {
-  'doar intrări, fără urechi (2.5b)': [75, '683ec6d37ac0eb30d857dc872bdfe335e61dd5138296d92d4a6be82be9eca3f8', 39],
-  'niciuna (2.5b fără intrări)': [338, '1fbf8d02a81a628176368ec81ea881ad87aa1bb9a2b76cb5760f580b83e0e759', 204],
-  'doar rampă (2.5a)': [338, '8b313f1538c56df4bf8b01eca68291300752d1737a4038b8807aa148defd6db3', 204],
+  'doar intrări, fără urechi (2.5b)': [74, 'bf2f56f721c63db024bd41242b53bbfa39bb6f579b4f3351ddf999090a95193f', 38],
+  'niciuna (2.5b fără intrări)': [331, '52e6c9585fbe2df3619dce1fb4038ebbc3a08b700644335218466554fa865c32', 198],
+  'doar rampă (2.5a)': [331, 'ffd7f8d106b80a00100c110d4277b0a744939ee8d63dafff3bb8027f25ac8f6b', 198],
   'placa 1': [16, '397d8c2f1ee625c72051e9999cdb8f245daa1b079e98d16013076bf5f16df965', 16],
 };
 
@@ -91,9 +95,33 @@ test('lipire: programele fără combinație (doar intrări, doar rampă, niciuna
   assert.ok(SCHEMA >= 7, `schema ${SCHEMA}`);
   const pe = new Map<string, { h: string[]; ok: number }>();
   const rele: string[] = [];
-  let k = 0, iu = 0, schimbate = 0, puntiFaraRampa = 0;
+  let k = 0, iu = 0, schimbate = 0, puntiFaraRampa = 0, inGauri = 0, inGauriOk = 0;
   for (const x0 of documenteFaraCombinatie()) {
     const cuUrechi = x0.familie === 'doar intrări (2.5b)' && x0.doc.piese.some((p) => p.operatii.some((o) => o.intrari !== null && o.urechi !== null));
+    // Felia 28.9↑g-7: o piesă în gaura prin foaie a alteia se taie acum întâi. Documentul are proba lui aici: eticheta piesei din
+    // gaură înaintea găurii, iar poarta (15) nu găsește nicio piesă tăiată după gaura ei.
+    const cuprind = gauriCareCuprindO(regiuneDinDocument(x0.doc), x0.doc.foi[0]!.stoc.grosime);
+    if (cuprind.size > 0) {
+      inGauri++;
+      if (cuUrechi) iu++;
+      const r = await programulAplicatiei(x0.doc, x0.m);
+      if (!r.ok) continue;
+      inGauriOk++;
+      const linii = r.text.split('\n');
+      const linia = (inst: string): number => linii.findIndex((l) => l.startsWith(`(${inst}/`));
+      for (const [inst, gauri] of cuprind) for (const g of gauri) {
+        const a = linia(inst), b = linia(g.instanta);
+        if (a < 0 || b < 0 || a > b) rele.push(`${x0.familie} ${x0.nume}: ${inst} (linia ${a}) nu se taie înaintea găurii ${g.idLume} (linia ${b})`);
+      }
+      const stoc = x0.doc.foi[0]!.stoc;
+      const ctx: ContextPoarta = {
+        foaie: { latime: stoc.latime, inaltime: stoc.inaltime, grosime: stoc.grosime }, origine: x0.m.origine, z0: x0.m.z0,
+        diametruScula: x0.doc.piese[0]?.operatii[0]?.scula.diametru ?? 6, pas: Math.max(...x0.doc.piese.flatMap((p) => p.operatii.map((o) => o.pas))), supracursa: 0, asteptareAx: 3,
+        regiune: regiuneDinDocument(x0.doc), avansPlonjare: AVANS_PLONJARE,
+      };
+      for (const v of poarta(r.text, ctx).filter((i) => i.invarianta === 15)) rele.push(`${x0.familie} ${x0.nume}: ${v.mesaj}`);
+      continue;
+    }
     const x = x0.familie !== 'doar intrări (2.5b)' ? x0 : { ...x0, familie: cuUrechi ? 'intrări pe bucle cu urechi (2.5b)' : 'doar intrări, fără urechi (2.5b)' };
     const r = await programulAplicatiei(x.doc, x.m);
     const s = r.ok ? r.text : `REFUZ: ${r.motiv}`;
@@ -140,6 +168,7 @@ test('lipire: programele fără combinație (doar intrări, doar rampă, niciuna
   }
   console.log(`intrări pe bucle cu urechi, fără rampă: ${iu} documente, ${schimbate} programe schimbate față de 6c4d131, ${puntiFaraRampa} punți de urechi întregi`);
   if (puntiFaraRampa < 200) rele.push(`doar ${puntiFaraRampa} punți judecate`);
+  if (inGauri !== 21 || inGauriOk !== 18) rele.push(`piese în găuri: ${inGauri} documente (cerute 21), ${inGauriOk} programe (cerute 18)`);
   if (iu !== INAINTE_URECHI.length || schimbate !== SCHIMBATE_URECHI) rele.push(`intrări pe bucle cu urechi: ${iu} documente (înainte ${INAINTE_URECHI.length}), ${schimbate} programe schimbate (cerute ${SCHIMBATE_URECHI})`);
   for (const [familie, [n, h, ok]] of Object.entries(AMPRENTE_INAINTE)) {
     const f = pe.get(familie);

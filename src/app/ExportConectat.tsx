@@ -4,12 +4,11 @@ import '../ui/actiuniDocumentCalcul.ts';
 import type { OrigineXY } from '../ir/montaj.ts';
 import { esteCaleDeschisa, type Document, type Operatie } from '../model/document.ts';
 import type { ElementLume } from '../model/lume.ts';
-import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { conturElement, esteContur } from '../model/forme.ts';
 import { lungimeCurba } from '../model/curba.ts';
 import { cheiePas, creastaPePlan, ordinePasi } from '../model/finisare.ts';
 import { samantaDin } from '../model/texturaDoc.ts';
 import { straturiAscunse } from '../model/straturiRelief.ts';
-import { cutieContur } from '../geom/cutie.ts';
 import type { FinisareExport } from '../ui/FisaFinisare.tsx';
 import { DialogExport, type ToateFoileExport } from '../ui/DialogExport.tsx';
 import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
@@ -35,7 +34,7 @@ import { permite } from '../../shared/conturi.ts';
 import { useContTinut } from './dreptCont.ts';
 import { CHEIE_LOCALA, frezeMele } from './frezeMele.ts';
 import { trimiteSchimbarea } from './frezeSincronizare.ts';
-import { cuprinse } from '../model/ordine.ts';
+import { cuprinseFoaie } from '../model/cuprinseFoaie.ts';
 import { grupeFoi } from '../model/foiExport.ts';
 import { numePlacutei, placuteCuTextIesit } from '../model/placuteIesire.ts';
 import { iesireTextTinuta } from './iesireTextTinuta.ts';
@@ -184,31 +183,20 @@ type PiesaLista = { readonly piesa: Document['piese'][number]; readonly instanta
  */
 function randuriFoii(
   doc: Document, lista: readonly PiesaLista[], dupaIdLume: ReadonlyMap<string, ElementLume>, descriere: (e: Pick<ElementLume, 'forma' | 'matrice'>) => string,
-): { readonly randuri: OperatieExport[]; readonly finisari: FinisareExport[]; readonly automata: string[]; readonly operatiiLume: Map<string, string> } {
+): {
+  readonly randuri: OperatieExport[]; readonly finisari: FinisareExport[]; readonly automata: string[]; readonly operatiiLume: Map<string, string>;
+  /** Bugetul cuprinderilor s-a terminat (felia 28.9↑g-7): riscurile ordinii pot lipsi, iar fereastra o spune. */
+  readonly cuprindereIncompleta: boolean;
+} {
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
   const grosime = doc.foi[0]?.stoc.grosime;
   // Eticheta de material a foii (ADR 0305 §3, felia 16.A↑g-4): frezele din bibliotecă se oferă fiecărui rând cu setul ei.
   const material = doc.foi[0] ? materialFoaie(doc.foi[0]) : null;
   const cuMaterial = material !== null ? { material } : {};
-  // Ce stă în interiorul fiecărui rând (ADR 0133 §3), în prima instanță a piesei, ca rândurile: riscul îl judecă dialogul,
-  // după latura aleasă acolo.
-  // Finisarea reliefului (ADR 0312 §7) n-are contururi de cuprins, dar stă în interiorul plăcii decupate: punctul ei e
-  // centrul primului relief.
-  const centruRelief = (inst: string, o: Operatie): { readonly x: number; readonly y: number } | null => {
-    const e = dupaIdLume.get(`${inst}/${o.noduri[0] ?? ''}`);
-    // Un model 3D (ADR 0350 §4) stă ca un relief: centrul chenarului lui.
-    if (!e || (e.forma.tip !== 'relief' && e.forma.tip !== 'model')) return null;
-    const k = cutieContur(chenarElement(e));
-    return { x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) / 2 };
-  };
-  const inauntru = cuprinse(lista.flatMap(({ piesa, instanta: inst }) => piesa.operatii.filter((o) => peRand(o) || peRelief(o)).map((o) => {
-    if (peRelief(o)) return { cheie: `${piesa.id}/${o.id}`, piesa: piesa.id, contururi: [], punct: centruRelief(inst, o) };
-    const contururi = o.noduri.flatMap((n) => {
-      const e = dupaIdLume.get(`${inst}/${n}`);
-      return e && esteContur(e) ? [conturElement(e)] : [];
-    });
-    return { cheie: `${piesa.id}/${o.id}`, piesa: piesa.id, contururi, punct: contururi[0]?.varfuri[0]?.p ?? null };
-  })));
+  // Ce stă în interiorul fiecărui rând (ADR 0133 §3), pe toate instanțele pieselor de pe foaie (felia 28.9↑g-6), nu doar pe
+  // prima: riscul îl judecă dialogul, după latura aleasă acolo.
+  let cuprindereIncompleta = false;
+  const inauntru = cuprinseFoaie(doc, new Set(lista.map((x) => x.piesa.id)), dupaIdLume, undefined, () => { cuprindereIncompleta = true; });
   const randuriOp: OperatieExport[] = lista.flatMap(({ piesa, instanta: inst }) => piesa.operatii.filter(peRand).map((o) => {
     const e = dupaIdLume.get(`${inst}/${o.noduri[0] ?? ''}`);
     const cuprinseOp = inauntru.get(`${piesa.id}/${o.id}`);
@@ -385,6 +373,7 @@ function randuriFoii(
     // calculului, care vorbește cu id-urile din lume, în orice instanță a piesei.
     operatiiLume: new Map((doc.foi[0]?.instante ?? []).flatMap((i) => (piese.get(i.piesa)?.operatii.filter(peRand) ?? [])
       .flatMap((o) => o.noduri.map((n) => [`${i.id}/${n}`, `${i.piesa}/${o.id}`] as const))).reverse()),
+    cuprindereIncompleta,
   };
 }
 
@@ -519,6 +508,7 @@ export function ExportConectat({
           chei: toateCheile.filter((c) => proprii.has(alPiesei(c))),
           randuri: toateCheile.map((c) => (proprii.has(alPiesei(c)) ? c : cheieComuna(c, g.k))),
           inauntru: new Map(r.randuri.map((o) => [o.cheie, o.inauntru ?? []] as const)),
+          ...(r.cuprindereIncompleta ? { cuprindereIncompleta: true } : {}),
           comune: g.comune.map((c) => ({ foaie: nume[c.k] ?? '', operatii: c.piese.reduce((n, id) => n + cuRand(id), 0) })).filter((c) => c.operatii > 0),
           goala: g.goala,
         };
@@ -687,6 +677,7 @@ export function ExportConectat({
       ordineAutomata={exportFoaie.automata}
       descrieri={exportFoaie.descrieri}
       operatiiLume={exportFoaie.operatiiLume}
+      cuprindereIncompleta={exportFoaie.cuprindereIncompleta}
       doarCitire={doarCitire}
       stare={calcul === 'calcul' ? null : stare}
       {...(calcul !== null ? { calcul } : {})}

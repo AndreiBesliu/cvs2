@@ -8,7 +8,8 @@ import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM 
 import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMargine.ts';
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
-import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
+import { valoriVcarve, type Taietura } from '../model/lume.ts';
+import { ordineTaieturi } from '../model/ordineTaieturi.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { MOTIV_PODEA_LA_FATA, podeaOperatiei, reliefElement } from './reliefElement.ts';

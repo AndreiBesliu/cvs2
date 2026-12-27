@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import './limbi.ts';
 import { documentNou, type Document } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
-import { ordineTaieturi } from '../../src/model/lume.ts';
+import { ordineTaieturi } from '../../src/model/ordineTaieturi.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { cheieComuna, cheieDeBaza, ordineGlobala, riscuri, riscuriToate, type RandOrdine } from '../../src/ui/ordineExport.ts';
@@ -50,7 +50,8 @@ test('ordinile se bat cap în cap: foaia care nu-și poate urma lista o spune, i
   // Pe foaia 2, Q stă în exteriorul lui P: lista ar tăia Q întâi, dar programul taie P întâi; riscul spune locurile din listă.
   const randuri = (k: number): Map<string, RandOrdine> => new Map([[P, ext('p', k === 1 ? [Q] : [])], [Q, int('q')]]);
   assert.deepEqual(riscuriToate([[P, Q], [Q, P]], randuri).riscuri, [
-    { fel: 'conflict', a: 0, b: 0, foaie: 1 },
+    // Cu ordinea reală, pe locurile listei (felia 28.9↑g-6): P (locul 2), apoi Q (locul 1).
+    { fel: 'conflict', a: 0, b: 0, reala: [2, 1], foaie: 1 },
     { fel: 'exterior', a: 2, b: 1, foaie: 1 },
   ]);
 });

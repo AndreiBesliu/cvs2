@@ -1,7 +1,7 @@
 /**
  * Ordinea de mână a operațiilor (ADR 0133), partea care nu e a lucrării: cum își păstrează o piesă locul când comenzile îi
  * înlocuiesc operațiile și ce stă în interiorul unei operații (riscul din fereastra exportului). Ordinea programului însăși e
- * `ordineTaieturi` (`lume.ts`).
+ * `ordineTaieturi` (`ordineTaieturi.ts`).
  */
 import type { Contur, Punct } from '../geom/conturBaza.ts';
 import { cutieContur } from '../geom/cutie.ts';
@@ -28,9 +28,11 @@ export type FormeRand = { readonly cheie: string; readonly piesa: string; readon
  * ei, oricare, deci și într-o gaură a ei (tăiată, gaura eliberează ce stă în ea). Un dreptunghi și cercul desenat în el sunt
  * piese separate, dar cercul e tot pe placa decupată de dreptunghi. Punctele stau sortate după x, deci un contur vede doar
  * punctele din fâșia cutiei lui. Bugetul (vârfurile contururilor măsurate) oprește cazurile patologice: peste el, cuprinderile
- * rămase nu se mai caută, iar riscul rămâne doar cel al aceleiași piese.
+ * rămase nu se mai caută, iar riscul rămâne doar cel al aceleiași piese; `laDepasire` o spune (felia 28.9↑g-7: fereastra
+ * avertizează, nu tace). Aceeași cheie poate veni de mai multe ori (felia 28.9↑g-6: câte o dată pe fiecare instanță a piesei de
+ * pe foaie, `cuprinseFoaie`): cuprinderile ei se adună, ca și punctele.
  */
-export function cuprinse(randuri: readonly FormeRand[], buget = 5_000_000): Map<string, string[]> {
+export function cuprinse(randuri: readonly FormeRand[], buget = 5_000_000, laDepasire?: () => void): Map<string, string[]> {
   const puncte = randuri.flatMap((r) => (r.punct ? [{ cheie: r.cheie, piesa: r.piesa, p: r.punct }] : [])).sort((a, b) => a.p.x - b.p.x);
   const rez = new Map<string, string[]>();
   let ramas = buget;
@@ -50,11 +52,11 @@ export function cuprinse(randuri: readonly FormeRand[], buget = 5_000_000): Map<
         if (!x || x.p.x > k.maxX) break;
         if (x.piesa === r.piesa || gasite.has(x.cheie) || x.p.y < k.minY || x.p.y > k.maxY) continue;
         ramas -= c.varfuri.length;
-        if (ramas < 0) return rez;
+        if (ramas < 0) { laDepasire?.(); return rez; }
         if (inRegiune(x.p, [c])) gasite.add(x.cheie);
       }
     }
-    if (gasite.size > 0) rez.set(r.cheie, [...gasite]);
+    if (gasite.size > 0) rez.set(r.cheie, [...new Set([...(rez.get(r.cheie) ?? []), ...gasite])]);
   }
   return rez;
 }

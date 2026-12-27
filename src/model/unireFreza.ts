@@ -1,5 +1,7 @@
 import type { Document, Operatie } from './document.ts';
-import { clasaTaieturii, ordineTaieturi, type Taietura } from './lume.ts';
+import { clasaTaieturii, type Taietura } from './lume.ts';
+import { ordineTaieturi } from './ordineTaieturi.ts';
+import { gauriCareCuprind } from './pieseInGauri.ts';
 
 /**
  * „Unește cu freza lui” (ADR 0183 §3, felia 10.5↑b): traseele piesei unei instanțe trec, în ordinea de mână (ADR 0133),
@@ -9,10 +11,12 @@ import { clasaTaieturii, ordineTaieturi, type Taietura } from './lume.ts';
  * O operație se mută doar în clasa ei (interioarele, pe linie, exterioarele, despărțirile; `clasaTaieturii`) și nu trece
  * niciodată înaintea operațiilor piesei ei deja puse: unirea nu duce un exterior înaintea unei tăieturi din interiorul
  * piesei. Una care n-are altă operație cu aceeași freză în clasa ei rămâne după vecina ei de dinainte (și după piesa ei).
- * Dacă ordinea nouă nu are mai puține schimbări de sculă decât cea de acum, traseele sunt deja unite: nu se scrie nimic.
+ * Dacă ordinea nouă nu are mai puține schimbări de sculă decât cea de acum, traseele sunt deja unite: nu se scrie nimic. Nici
+ * una care ar tăia o piesă după gaura prin foaie a altei piese care o cuprinde, dacă ordinea de acum n-o tăia așa (felia
+ * 28.9↑g-7, ADR 0133, precizarea din 27.12): piesa s-ar decupa dintr-o bucată deja eliberată.
  */
 
-export type MotivUnire = 'unire-fara-taieturi' | 'unire-singura' | 'unire-deja';
+export type MotivUnire = 'unire-fara-taieturi' | 'unire-singura' | 'unire-deja' | 'unire-gaura';
 export type Unire =
   | { readonly ok: true; readonly operatii: ReadonlyMap<string, readonly Operatie[]> }
   | { readonly ok: false; readonly motiv: MotivUnire };
@@ -80,6 +84,27 @@ export function unesteCuFreza(doc: Document, indexFoaie: number, instanta: strin
   // „Deja unită” (ADR 0183 §3): unirea nu câștigă nicio schimbare de sculă. Altfel ar scrie rangurile de mână pe toată foaia
   // fără niciun folos (de pildă, două găuri cu aceeași freză care stau deja una lângă alta, doar în altă ordine).
   if (schimbari(noua, despre) >= schimbari(chei, despre)) return { ok: false, motiv: 'unire-deja' };
+  // Piesele din găuri (felia 28.9↑g-7): fiecare operație a unei piese dintr-o gaură prin foaie, înaintea găurii.
+  const grosime = foaie?.stoc.grosime ?? Number.POSITIVE_INFINITY;
+  const { cuprinse } = gauriCareCuprind(ordine, grosime);
+  if (cuprinse.size > 0) {
+    const piesaInst = new Map(ordine.map((t) => [t.instanta, t.piesa] as const));
+    const incalcari = (l: readonly string[]): Set<string> => {
+      const loc = new Map(l.map((k, i) => [k, i] as const));
+      const rez = new Set<string>();
+      for (const [inst, gauri] of cuprinse) {
+        const p = piesaInst.get(inst);
+        for (const g of gauri) {
+          const lg = loc.get(cheieOperatie(g.piesa, g.operatie));
+          if (lg === undefined) continue;
+          for (const [k, d] of despre) if (d.piesa === p && (loc.get(k) ?? -1) > lg) rez.add(`${k}>${cheieOperatie(g.piesa, g.operatie)}`);
+        }
+      }
+      return rez;
+    };
+    const acum = incalcari(chei);
+    if ([...incalcari(noua)].some((x) => !acum.has(x))) return { ok: false, motiv: 'unire-gaura' };
+  }
   const rang = new Map(noua.map((k, i) => [k, i]));
   const operatii = new Map<string, readonly Operatie[]>();
   for (const p of doc.piese) {

@@ -27,7 +27,8 @@
  */
 import { VERSIUNE_SCHEMA, type Document, type Operatie } from '../model/document.ts';
 import { valoriBanda, valoriIncrustatie } from '../model/incrustatie.ts';
-import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
+import { valoriVcarve, type Taietura } from '../model/lume.ts';
+import { ordineTaieturi } from '../model/ordineTaieturi.ts';
 import { cerculArcului, conturDreptunghi, numarSegmente, segment, type Contur } from '../geom/conturBaza.ts';
 import { cutieContur } from '../geom/cutie.ts';
 import { IDENTITATE, transformaContur } from '../geom/matrice.ts';

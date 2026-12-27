@@ -13,7 +13,7 @@ import { comenziFelii, PIELE_IMPLICITA, planFeliere, type FeliaPiesei, type Gril
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { cheieCampModel, modeleFinisare } from '../../src/model/finisare.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
-import { ordineTaieturi } from '../../src/model/lume.ts';
+import { ordineTaieturi } from '../../src/model/ordineTaieturi.ts';
 import { campConservativ } from '../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea } from '../../src/model3d/retea.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';

@@ -34,10 +34,12 @@ o('U06', EC, "if (activa) laMasina = prim.r.fisiere.map((x, i) => ({ ...x, nume:
 o('E01', DE, "        if (acum === null ? intrare !== null : acum.join('\\n') !== (intrare ?? automataFoii).join('\\n')) setOrdineFoaie(acum);",
   "        void acum; void intrare;", 'e2e',
   'o mutare făcută în „Toate foile” pe foaia activă nu se vede înapoi pe „Foaia activă”')
-o('E02', DE, "      ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(automataFoii, date), foaieDeIn(date));", "      null, laAfisate(automataFoii, date), foaieDeIn(date));", 'e2e',
+# 28.9↑g-6 (27.12): E02 și E03 mutate pe codul de azi (intrarea în „Toate foile” cu `baza`, `proprie`, `pornireToate`).
+# 28.9↑g-7 (27.12): mutată pe codul de azi (`activaDin(pornire, date)` în locul ordinii automate a foii singure).
+o('E02', DE, "ordineFoaie === null ? null : laAfisate(ordineFoaie, date), laAfisate(activaDin(pornire, date), date), foaieDeIn(date));", "null, laAfisate(activaDin(pornire, date), date), foaieDeIn(date));", 'e2e',
   'R1 de dinainte: „Toate foile” pornește din ranguri, deci ordinea mea nescrisă a foii active se pierde în arhivă')
-o('E03', DE, "    const intrare = intrareToate(ordineToate !== undefined ? ordineToate : dinRanguriToate(date), date.foi.flatMap((f) => f.randuri),",
-  "    const intrare = intrareToate(dinRanguriToate(date), date.foi.flatMap((f) => f.randuri),", 'e2e',
+o('E03', DE, "    const baza = ordineToate !== undefined ? ordineToate : dinRanguriToate(date);",
+  "    const baza = dinRanguriToate(date);", 'e2e',
   'ordinea altei foi, schimbată în „Toate foile”, se pierde după un drum pe „Foaia activă”')
 o('E04', DE, "  const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine, riscuriOrdine]) : null;",
   "  const cheieRiscuri = riscuriOrdine.length > 0 ? JSON.stringify([ordine]) : null;", 'e2e',

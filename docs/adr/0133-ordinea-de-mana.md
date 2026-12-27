@@ -85,7 +85,31 @@ deci după Exportă arată ordinea omului.
 
 Bifa ordinii riscante se șterge, ca până acum, la orice mutare, și în plus când se schimbă lista riscurilor văzute (o latură
 schimbată după bifă aduce un risc nou): bifa ține riscurile, cu ordinea în care stau, ca bifele turației, plăcuțelor și ieșirii
-din foaie. Ordinea „A mea” a foii active trece în „Toate foile” și înapoi (ADR 0291, „Implementarea 28.9↑g”).
+din foaie. Ordinea „A mea” a foii active trece în „Toate foile” și înapoi (ADR 0291, „Implementarea 28.9↑g”). Cu „Toate
+foile”, „A mea” pornește din listele automate puse în ordinea globală (ADR 0291, „Implementarea 28.9↑g-6”), ca rangul piesei,
+unul pe toate foile, să nu aducă un conflict fără nicio mutare.
+
+## Precizarea din 27.12 (felia 28.9↑g-7)
+
+Dubla recenzie a lui 28.9↑g-6 a arătat că limita de mai jos („un exterior tăiat înaintea exteriorului unei piese din el”) numea
+greșit cazul care contează: o piesă așezată în golul alteia stă de fapt în **gaura prin foaie** a ramei (un profil pe interior,
+cel puțin cât foaia), iar ordinea automată tăia gaura (un interior, clasa 0) înaintea exteriorului piesei din ea (clasa 2). Gaura
+eliberează bucata, deci piesa se decupa dintr-o bucată desprinsă: o greșeală de siguranță, nu doar a riscului spus.
+
+- **Ordinea automată** (`taieturiAutomate`, `src/model/ordineTaieturi.ts`): tăieturile contractului, sortate stabil după câte
+  găuri prin foaie ale altor instanțe cuprind instanța lor, descrescător (`cuPieseleInainteaGaurilor`,
+  `src/model/pieseInGauri.ts`), apoi grupate pe freză în fiecare clasă; despărțirile foii rămân la urmă. Unde stă o instanță o
+  spune primul punct al conturului primei ei tăieturi cu contur, ca la cuprindere. Fără piese în găuri, lista e exact cea de
+  dinainte, deci programul, octet cu octet (corpusul CAM, aurul plăcilor, toate posturile). Pe corpusurile de lipire se schimbă 6
+  programe din 338 în fiecare din patru familii (intrările, intrările cu rampă, rampa, urechile): cele cu un cerc în gaura altui
+  cerc; al șaptelea document cu piesă în gaură e refuzat, ca înainte, de regiune.
+- **Riscul pe „A mea”** (`riscuri`, felul `gaura`): o gaură prin foaie pusă înaintea unei piese care stă în ea cere bifa.
+- **„Unește cu freza lui”** refuză (`unire-gaura`) o ordine care ar adăuga o piesă tăiată după gaura ei.
+- **Oracolul**: poarta are invarianta 15 (o etichetă a unei instanțe după eticheta unei găuri prin foaie care o cuprinde,
+  `test/oracles/gauri.ts`), iar ordinea §8 a căilor deschise e amendată la fel (`ordineCuGauriO`).
+- **Bugetul** cuprinderilor din fereastră (5 000 000 de vârfuri) nu se mai termină tăcut: fereastra spune lângă ordine că
+  riscurile pot lipsi. Bugetul ordinii automate e același; peste el, cuibăririle rămase nu se mai caută (practic de neatins: o
+  foaie cu sute de piese și sute de găuri, după filtrul cutiilor).
 
 ## Limitele
 
@@ -93,10 +117,16 @@ din foaie. Ordinea „A mea” a foii active trece în „Toate foile” și în
 - **Doar prima foaie** are program (ADR 0024). Pe mai multe foi, rangul e al operației, deci același pe fiecare foaie.
 - **Insula unui buzunar** nu e marcată în listă. Locul ei nu schimbă nimic, fiindcă n-are traseu.
 - **Ordinea automată arătată** e cea de la deschidere. Valorile schimbate în fereastră o refac abia la export.
-- **Cuprinderea** se judecă pe prima instanță a piesei, ca rândurile, după primul punct al operației: o formă care doar
-  intersectează exteriorul poate scăpa. Un exterior din interiorul altui exterior nu e un risc: nici ordinea automată nu le
-  ordonează. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și rămâne riscul pe aceeași
-  piesă.
+- **Cuprinderea** se judecă pe toate instanțele pieselor de pe foaie (felia 28.9↑g-6, `cuprinseFoaie`; înainte, doar pe prima,
+  deci un cerc din a doua copie a unei plăci scăpa), și ale pieselor comune, după primul punct al operației: o formă care doar
+  intersectează exteriorul poate scăpa. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și
+  rămâne riscul pe aceeași piesă.
+- **Un exterior tăiat înaintea exteriorului unei piese din el** fără o gaură prin foaie între ele (o piesă așezată peste
+  lemnul altei piese, de exemplu o gravură pusă ca piesă separată) nu e judecat: exteriorul nu eliberează ce stă pe lemnul
+  piesei lui decât odată cu ea. Cazul care contează, piesa din gaura prin foaie a altei piese, e reparat în ordinea automată
+  (precizarea din 27.12): limita scrisă aici pe 26.12 îl numea greșit.
+- **O piesă care doar atinge sau intersectează marginea găurii** e judecată după primul ei punct, ca la cuprindere: dacă punctul
+  cade afară, piesa nu e mutată (regiunea refuză oricum contururile care se ating).
 
 ## Respinse
 

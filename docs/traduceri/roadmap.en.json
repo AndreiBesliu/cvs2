@@ -1681,6 +1681,10 @@
       "ro": "Forma „cale”",
       "en": "The “path” shape"
     },
+    "27aa6b1bd144a03d": {
+      "ro": "Reparațiile recenziei duble a lui 28.9↑g-5",
+      "en": "The fixes from the double review of 28.9↑g-5"
+    },
     "27c76eeb4dea01f4": {
       "ro": "**Partea dintr-un fișier declarat** (ADR 0156): `trimite` primește doar părți ale fișierelor lipsă, cu mărimea de la `incepe`; proba (un fișier declarat de 1 octet; unul într-o parte trimis ca al unuia în două), roșie înainte; proba veche a lui `resource-exhausted` folosește acum o a treia trimitere.",
       "en": "**A part of a declared file** (ADR 0156): `trimite` accepts only parts of the missing files, with the size given at `incepe`; the test (a file declared as 1 byte; a one-part file sent as a two-part one) failed before; the old `resource-exhausted` test now uses a third send."
@@ -3193,6 +3197,10 @@
       "ro": "Raised Round, perna ridicată cu înălțimea din distanță, lucrarea pură",
       "en": "Raised Round, the raised pillow with its height from the distance, the pure toolpath"
     },
+    "4be25e61d8a04ff4": {
+      "ro": "**Reparațiile recenziei duble a lui 28.9↑g-5** (ADR 0291, „Implementarea 28.9↑g-6”; ADR 0133, „Limitele”; cerută de sesiunea principală). Ce stă în interiorul unui rând se judecă pe toate instanțele pieselor de pe foaie, și ale celor comune (`cuprinseFoaie`), nu doar pe prima; „A mea”, intrarea în „Toate foile” cu foaia activă nemutată și rangurile egale pornesc din listele automate puse în ordinea globală (`aliniatePeGlobal`), deci fără conflict fără nicio mutare (REC-1); ciclul se rupe înăuntrul lui, la rândul care strică cele mai puține foi (la egalitate, foile de sus își păstrează ordinea); pe o foaie cu conflict, riscul spune ordinea reală, `alte` stau pe locurile listei, crescător, iar „cu N” se socotește pe ordinea reală; urechile prea scurte, o dată, fără numele altei foi. Exteriorul din exteriorul altei piese rămâne nejudecat, cu motivul în ADR 0133. Probele întâi, roșii pe `97b37bca1` (unitare: ciclul, ordinea reală, cuprinderea adunată, urechile; e2e: instanțele, REC-1, rangurile egale, intrarea, „cu N” pe un conflict). Otrăvurile `28.9g-6.py` (M03 și M07, scăpate din recenzie, acum prinse); ancorele mutate în `5.9.py`, `28.9g.py`, `28.9g-5.py`. Completed",
+      "en": "**The fixes from the double review of 28.9↑g-5** (ADR 0291, “Implementation 28.9↑g-6”; ADR 0133, “Limits”; requested by the main session). What lies inside a row is judged on every instance of the pieces on the sheet, the shared ones too (`cuprinseFoaie`), not just on the first; “Mine”, entering “All sheets” with the active sheet unmoved, and equal ranks start from the automatic lists put in the global order (`aliniatePeGlobal`), so no conflict without any move (REC-1); a cycle is broken inside it, at the row that breaks the fewest sheets (on a tie, the sheets above keep their order); on a sheet with a conflict, the risk gives the real order, `alte` sit on the list's places, ascending, and “with N” is counted on the real order; tabs too short are said once, without another sheet's name. An outside cut before the outside of a piece inside it stays unjudged, with the reason in ADR 0133. Proofs first, red on `97b37bca1` (unit: the cycle, the real order, the merged containment, the tabs; e2e: the instances, REC-1, equal ranks, the entry, “with N” on a conflict). Poisons `28.9g-6.py` (M03 and M07, which escaped the review, now caught); anchors moved in `5.9.py`, `28.9g.py`, `28.9g-5.py`. Completed"
+    },
     "4bedbd46f9309399": {
       "ro": "Partea ocolirii a plăcii 21",
       "en": "The avoidance part of plate 21"
@@ -4192,6 +4200,10 @@
     "63760521aca66be1": {
       "ro": "V-carve-ul unei piese, o singură regiune",
       "en": "A part's V-carve, a single region"
+    },
+    "63f6100e64ed468b": {
+      "ro": "**Piesa din gaura altei piese, întâi; reparațiile recenziei duble a lui 28.9↑g-6** (ADR 0133, „Precizarea din 27.12”; ADR 0291, „Implementarea 28.9↑g-7”; cerută de sesiunea principală; **mișcă mașina**). Ordinea automată tăia gaura prin foaie a unei rame înaintea piesei așezate în ea: acum fiecare piesă se taie toată înaintea găurilor care o cuprind, pe oricâte niveluri (`taieturiAutomate`, `src/model/ordineTaieturi.ts`; `src/model/pieseInGauri.ts`); riscul `gaura` pe „A mea”; „Unește cu freza lui” refuză `unire-gaura`; poarta 15 și §8 amendat în oracol (`test/oracles/gauri.ts`). Fără piese în găuri, programele octet cu octet (corpusul CAM, aurul plăcilor, toate posturile); pe corpusurile de lipire se schimbă 6 programe din 338 în patru familii, judecate de poartă. Ordinea globală: componenta ruptă se termină întâi („A mea” nemutată fără risc adus: 0 din 1 500, față de 11), cele mai puține foi stricate exact până la 8 foi implicate (proba față de forța brută), memoria ultimei ordini; conflictul spune doar ce diferă; bugetul cuprinderilor spus; „Automată” intră aliniată în „Toate foile” (bănuit, confirmat de probă). Ordinea tăieturilor ieșită din `lume.ts`: pornirea −112 octeți. Probele întâi, roșii pe `8b5897f85`. Otrăvurile `28.9g-7.py` 27 / 27 (trei scăpate la prima rulare, prinse după probe noi); ancorele mutate în `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py`, `28.9g-6.py`, rulate din nou. Completed",
+      "en": "**A part in another part's hole, first; the fixes from the double review of 28.9↑g-6** (ADR 0133, “Clarification of 27.12”; ADR 0291, “Implementation 28.9↑g-7”; asked for by the main session; **moves the machine**). The automatic order cut a frame's through hole before the part placed in it: now each part is cut whole before the holes that contain it, on any number of levels (`taieturiAutomate`, `src/model/ordineTaieturi.ts`; `src/model/pieseInGauri.ts`); the `gaura` risk on “Mine”; “Join with its tool” refuses with `unire-gaura`; gate invariant 15 and the amended §8 in the oracle (`test/oracles/gauri.ts`). Without parts in holes, the programs are byte for byte (the CAM corpus, the plate gold, every post); on the stitching corpora 6 programs out of 338 change in four families, judged by the gate. The global order: the broken component is finished first (an unmoved “Mine” brings no risk: 0 out of 1 500, against 11), the fewest broken sheets exactly up to 8 sheets involved (the proof against brute force), the last order remembered; the conflict says only what differs; the containment budget is told; “Automatic” enters “All sheets” aligned (suspected, confirmed by a proof). The cut order left `lume.ts`: startup −112 bytes. The proofs first, red on `8b5897f85`. The poisons `28.9g-7.py` 27 / 27 (three escaped on the first run, caught after new proofs); the anchors moved in `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py`, `28.9g-6.py`, run again. Completed"
     },
     "63f9c73a4f385259": {
       "ro": "TIFF-ul ca relief, pe 8 și 16 biți",
@@ -5400,6 +5412,10 @@
     "82b3d9ca223be2a8": {
       "ro": "Banda îngustă din jurul dopului în V și decuparea lui, documentul v22",
       "en": "The narrow band around the V plug and cutting it out, document v22"
+    },
+    "82bd5202a9deb7f3": {
+      "ro": "Piesa din gaura altei piese, întâi; reparațiile recenziei duble a lui 28.9↑g-6",
+      "en": "A part in another part's hole, first; the fixes from the double review of 28.9↑g-6"
     },
     "82e19d7bca7ef92b": {
       "ro": "Unealta Cuțit: Linie, Pen, Liber și Formă",
