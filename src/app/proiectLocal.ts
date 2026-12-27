@@ -21,7 +21,7 @@ import { PROIECT_IMPLICIT, numeBlocare, numeCanal } from './proiectFila.ts';
  */
 export const BAZA = 'cncvs2-proiecte';
 const VERSIUNE_BAZA = 1;
-const VERSIUNI = 'versiuni';
+export const VERSIUNI = 'versiuni';
 export const VERSIUNI_PASTRATE = 20;
 /** Peste atât, deschiderea bazei se consideră blocată: aplicația pornește în memorie, nu rămâne albă. */
 const TERMEN_MS = 4000;
@@ -83,7 +83,7 @@ export function cerere<T>(r: IDBRequest<T>): Promise<T> {
   });
 }
 
-function deschideBaza(idb: IDBFactory): Promise<IDBDatabase> {
+export function deschideBaza(idb: IDBFactory): Promise<IDBDatabase> {
   return new Promise((ok, eroare) => {
     const r = idb.open(BAZA, VERSIUNE_BAZA);
     r.onupgradeneeded = () => {
@@ -116,7 +116,7 @@ type Usa = (brut: unknown) => RezultatIncarcare | Promise<RezultatIncarcare>;
  * se aduc abia pentru un document mai vechi, o dată după o actualizare a aplicației. Workerul PWA (ADR 0017) le ține pe
  * amândouă în cache, cu celelalte bucăți încărcate la cerere: altfel, offline, proiectul salvat nu s-ar deschide.
  */
-const usaLaCerere = (): Promise<Usa> => import('../model/usaCurenta.ts').then((m) => (brut: unknown) => {
+export const usaLaCerere = (): Promise<Usa> => import('../model/usaCurenta.ts').then((m) => (brut: unknown) => {
   const deschide = (): RezultatIncarcare | Promise<RezultatIncarcare> => m.incarcaCurent(brut) ?? import('../model/incarcare.ts').then((x) => x.incarca(brut));
   // Un document cu plăcuțe (v23) sau cu cote (ADR 0330): întâi judecata lor, adusă la cerere ca migrările (ADR 0070).
   const judecati = [m.cuPlacute(brut) ? import('../model/judecataTexte.ts') : null, m.cuCote(brut) ? import('../model/judecataCote.ts') : null]
@@ -128,7 +128,7 @@ const usaLaCerere = (): Promise<Usa> => import('../model/usaCurenta.ts').then((m
  * Versiunea citită, prin singura ușă. Orice valoare care nu e text e un proiect care nu se deschide, nu „niciun proiect”.
  * O ușă care nu s-a putut aduce aruncă: deschiderea cade pe „fără memorie”, cu motivul, nu pe un proiect gol.
  */
-async function documentDin(
+export async function documentDin(
   v: Versiune | null, usa: () => Promise<Usa>,
 ): Promise<{ readonly ok: true; readonly doc: Document | null } | { readonly ok: false; readonly motiv: string }> {
   if (!v) return { ok: true, doc: null };
@@ -141,42 +141,6 @@ async function documentDin(
   }
   const r = await (await usa())(brut);
   return r.ok ? { ok: true, doc: r.doc } : r;
-}
-
-/** Documentul dintr-un text, prin aceeași ușă ca proiectul salvat (un fișier `.cvs2` deschis, ADR 0370 §3). */
-export async function documentDinText(text: string): Promise<{ readonly ok: true; readonly doc: Document } | { readonly ok: false; readonly motiv: string }> {
-  const r = await documentDin({ rev: 0, valoare: text }, usaLaCerere);
-  return r.ok ? (r.doc ? { ok: true, doc: r.doc } : { ok: false, motiv: 'documentul lipsește' }) : r;
-}
-
-/**
- * Textele versiunilor păstrate ale TUTUROR proiectelor din browser, fără ușă, date pe rând lui `laText` (ADR 0272, ADR 0310:
- * curățarea imaginilor și a reliefurilor le citește amprentele). **Toate proiectele, nu doar cel al filei** (ADR 0370 §7):
- * altfel fila unui proiect ar șterge resursele celorlalte. Pe rând, cu un cursor: cu multe proiecte, toate textele deodată
- * ar ține zeci de MB. `laText` e sincronă (tranzacția se închide dacă se așteaptă altceva între două texte). O bază fără
- * proiecte nu dă niciun text.
- */
-export async function citesteVersiunile(laText: (text: unknown) => void, idb: IDBFactory = indexedDB): Promise<void> {
-  const db = await deschideBaza(idb);
-  try {
-    await new Promise<void>((ok, eroare) => {
-      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI).openCursor();
-      r.onsuccess = () => {
-        const c = r.result;
-        if (!c) { ok(); return; }
-        try {
-          laText(c.value);
-        } catch (e) {
-          eroare(e);
-          return;
-        }
-        c.continue();
-      };
-      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };
-    });
-  } finally {
-    db.close();
-  }
 }
 
 async function citeste(db: IDBDatabase, id: string): Promise<Versiune | null> {

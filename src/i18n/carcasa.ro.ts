@@ -839,6 +839,8 @@ export const roCarcasa = {
   'prop.inc.joc': 'Jocul pentru clei',
   'prop.inc.fierastrau': 'Spațiul pentru fierăstrău',
   'prop.inc.margine': 'Marginea dopului',
+  'prop.inc.margine.mica': 'Marginea dopului decupat ({margine} mm) trebuie să fie cel puțin cât cea mai mică freză a lui (Ø{freza}): altfel exportul o refuză.',
+  'prop.inc.margine.mica-trepte': 'Marginea dopului decupat în trepte ({margine} mm) trebuie să fie cel puțin {minim} mm (prima lui freză, Ø{freza}, plus 0,5 mm): altfel exportul o refuză.',
   'prop.inc.hartie': 'Pe hârtie',
   'prop.inc.intra': 'Dopul intră',
   'prop.inc.intra.valoare': '{mm} mm în locaș (adâncimea − jocul)',

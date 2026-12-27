@@ -15,7 +15,8 @@ import { citestePlic } from './clipboardTinut.ts';
 import { curata as curataImaginile, PASTRATA_CEL_PUTIN_MS, surseDinObiect } from './imaginiFoaie.ts';
 import { curataModele, modeleDinObiect } from './modelStocare.ts';
 import { numeBlocare } from './proiectFila.ts';
-import { citesteVersiunile, eroareDeMediu } from './proiectLocal.ts';
+import { eroareDeMediu } from './proiectLocal.ts';
+import { citesteVersiunile } from './proiectVersiuni.ts';
 import { golesteCosul } from './proiecteBaza.ts';
 import { curataReliefuri, hartiDinObiect } from './reliefStocare.ts';
 

@@ -16,8 +16,9 @@ import type { FoaieTipar } from '../ui/FisaLucruTipar.tsx';
 import type { FormatExport } from '../ui/formatExport.ts';
 import { FisaLaser } from './FisaLaser.tsx';
 import { FisaVectori } from './FisaVectori.tsx';
-import { ordineAutomata } from '../ui/ordineExport.ts';
+import { cheieComuna, ordineAutomata } from '../ui/ordineExport.ts';
 import { elementeFoaie } from '../model/lume.ts';
+import { areFoaia } from '../ui/actiuniExport.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
 import { t } from '../i18n/t.ts';
 import type {
@@ -388,11 +389,23 @@ function randuriFoii(
 }
 
 export function ExportConectat({
-  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
+  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza: reseteazaAplicatia, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit, onAbonament,
 }: Props) {
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
   const banca = useBanca();
+  /**
+   * Calculul exportului (felia 28.9↑g-2, R3), ținut de fereastră, nu de aplicație (nimic în pornire): `calcul` de la Exportă până
+   * vine rezultatul sau refuzul (o stare nouă), cu rezultatul de dinainte ascuns (un fișier vechi nu se ia drept nou); `oprit`
+   * după o schimbare care l-a oprit, până la Exportă-ul următor.
+   */
+  const [calcul, setCalcul] = useState<'calcul' | 'oprit' | null>(null);
+  useEffect(() => { if (stare) setCalcul(null); }, [stare]);
+  /** Orice schimbare face vechi rezultatul (aplicația îl scoate și oprește calculul); un calcul care rula se spune oprit. */
+  const onReseteaza = (): void => {
+    setCalcul((c) => (c === 'calcul' ? 'oprit' : c));
+    reseteazaAplicatia();
+  };
   /**
    * „Mașina mea” (ADR 0295, felia 28.9↑a): postul, unitățile, originea, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și
    * `$$`-ul, ținute în browser pentru toate proiectele. Textele se țin în fereastră cum le scrie omul; în „Mașina mea” ajung doar
@@ -478,28 +491,44 @@ export function ExportConectat({
       const operatii: OperatieExport[] = [], finisari: FinisareExport[] = [];
       const descrieri = new Map<string, string>(), operatiiLume = new Map<string, string>();
       const cuRand = (id: string): number => piese.get(id)?.operatii.filter((o) => peRand(o) || peRelief(o)).length ?? 0;
+      const alPiesei = (cheie: string): string => cheie.slice(0, cheie.indexOf('/'));
+      // Foile de după cea de început ale fiecărei piese comune, cu grosimea lor (felia 28.9↑g-5): urechile ei se judecă și acolo.
+      const alteFoi = new Map<string, Array<{ readonly foaie: string; readonly grosime: number | undefined }>>();
       const foi = grupeFoi(toate).map((g) => {
         const f = toate.foi[g.k];
-        if (!f) return { id: '', nume: '', chei: [], comune: [], goala: true };
+        if (!f) return { id: '', nume: '', chei: [], randuri: [], inauntru: new Map<string, readonly string[]>(), comune: [], goala: true };
         const lumeFoii = elementeFoaie(toate, g.k);
         for (const e of lumeFoii) descrieri.set(e.idLume, descriere(e));
-        const lista = g.piese.flatMap((x) => ((p) => (p ? [{ piesa: p, instanta: x.instanta }] : []))(piese.get(x.piesa)));
+        // Piesele comune, cu prima lor instanță de pe foaia asta: se taie și aici, deci rândurile lor stau și în lista ei, la locul
+        // lor, iar riscul ei le vede cu geometria ei (felia 28.9↑g-5). Fișele (valorile) rămân ale foii de început.
+        const comune = new Set(g.comune.flatMap((c) => c.piese)), proprii = new Set(g.piese.map((x) => x.piesa));
+        const instante = new Map<string, string>();
+        for (const i of f.instante) if (comune.has(i.piesa) && !instante.has(i.piesa)) instante.set(i.piesa, i.id);
+        const lista = [...g.piese, ...[...instante].map(([piesa, instanta]) => ({ piesa, instanta }))]
+          .flatMap((x) => ((p) => (p ? [{ piesa: p, instanta: x.instanta }] : []))(piese.get(x.piesa)));
         const r = randuriFoii(doarFoaia(toate, f.id), lista, new Map(lumeFoii.map((e) => [e.idLume, e])), descriere);
-        operatii.push(...r.randuri);
-        finisari.push(...r.finisari);
+        operatii.push(...r.randuri.filter((o) => proprii.has(alPiesei(o.cheie))));
+        finisari.push(...r.finisari.filter((x) => proprii.has(alPiesei(x.cheie))));
         for (const [el, op] of r.operatiiLume) operatiiLume.set(el, op);
+        for (const p of comune) alteFoi.set(p, [...(alteFoi.get(p) ?? []), { foaie: nume[g.k] ?? f.id, grosime: f.stoc.grosime }]);
+        const toateCheile = ordineAutomata(r.automata, [...r.randuri.map((o) => o.cheie), ...r.finisari.map((x) => x.cheie)]);
         return {
           id: f.id, nume: nume[g.k] ?? f.id,
-          chei: ordineAutomata(r.automata, [...r.randuri.map((o) => o.cheie), ...r.finisari.map((x) => x.cheie)]),
+          chei: toateCheile.filter((c) => proprii.has(alPiesei(c))),
+          randuri: toateCheile.map((c) => (proprii.has(alPiesei(c)) ? c : cheieComuna(c, g.k))),
+          inauntru: new Map(r.randuri.map((o) => [o.cheie, o.inauntru ?? []] as const)),
           comune: g.comune.map((c) => ({ foaie: nume[c.k] ?? '', operatii: c.piese.reduce((n, id) => n + cuRand(id), 0) })).filter((c) => c.operatii > 0),
           goala: g.goala,
         };
       });
-      return { foi, operatii, finisari, descrieri, operatiiLume };
+      return {
+        foi, operatii: operatii.map((o) => ((a) => (a ? { ...o, alteFoi: a } : o))(alteFoi.get(alPiesei(o.cheie)))), finisari, descrieri, operatiiLume,
+        activa: indexFoaie,
+      };
     };
     return (): ToateFoileExport => (gata ??= socoteste());
     // `limba`: descrierile și numele foilor sunt texte traduse.
-  }, [toate, descriere, limba]);
+  }, [toate, descriere, limba, indexFoaie]);
 
   /**
    * Exportă: valorile din dialog, ca operațiile noi ale fiecărei piese de pe foaie (aplicația le scrie într-un singur pas), cu
@@ -627,6 +656,7 @@ export function ExportConectat({
     const masinaJudecata = masinaColiziune(setariMandrina());
     // `$$`-ul lipit (ADR 0046 §8): estimarea timpului îl citește, doar dacă e ceva lipit.
     const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;
+    setCalcul('calcul');
     onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });
   };
 
@@ -636,6 +666,7 @@ export function ExportConectat({
       format={format}
       {...(onFormat ? { onFormat } : {})}
       {...(gcodeOprit === undefined ? {} : { gcodeOprit })}
+      activaGoala={!areFoaia(doc, 0, true)}
       {...(onAbonament ? { onAbonament } : {})}
       vectori={(f) => f === 'laser'
         ? <FisaLaser doc={toate} indexFoaie={indexFoaie} onInchide={onInchide} />
@@ -655,7 +686,8 @@ export function ExportConectat({
       descrieri={exportFoaie.descrieri}
       operatiiLume={exportFoaie.operatiiLume}
       doarCitire={doarCitire}
-      stare={stare}
+      stare={calcul === 'calcul' ? null : stare}
+      {...(calcul !== null ? { calcul } : {})}
       onExporta={exporta}
       onInchide={onInchide}
       onReseteaza={onReseteaza}
@@ -683,13 +715,16 @@ export function ExportConectat({
       {...(onRaport ? { onRaport } : {})}
       {...(onAlegeUrechi ? {
         onAlegeUrechi: (cheie: string, u: { readonly numar: number; readonly latime: number; readonly grosime: number }) => {
-          // Cheia rândului e `<piesă>/<operație>`; id-urile n-au „/” (`schemaDocument.ts`).
+          // Cheia rândului e `<piesă>/<operație>`; id-urile n-au „/” (`schemaDocument.ts`). Aplicația scoate rezultatul: un calcul
+          // care rula se spune oprit.
+          setCalcul((c) => (c === 'calcul' ? 'oprit' : c));
           const k = cheie.indexOf('/');
           if (k > 0) onAlegeUrechi({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...u });
         },
       } : {})}
       {...(onAlegeIncrucisari ? {
         onAlegeIncrucisari: (cheie: string, p: ParametriIncrucisariRand) => {
+          setCalcul((c) => (c === 'calcul' ? 'oprit' : c));
           const k = cheie.indexOf('/');
           if (k > 0) onAlegeIncrucisari({ piesa: cheie.slice(0, k), operatie: cheie.slice(k + 1), ...p });
         },

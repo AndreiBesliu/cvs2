@@ -1,7 +1,7 @@
 /**
  * „Toate foile” cu operațiile fiecărei foi (ADR 0291, 7a, felia 28.8↑q; constatarea 18 a auditului): cu „Toate foile”, lista și
- * fișele arată operațiile tuturor foilor, sub numele fiecărei foi; o piesă pusă pe mai multe foi (copia legată) își are rândul o
- * singură dată, la prima foaie, iar celelalte spun că o au; numerele ordinii pornesc de la 1 pe fiecare foaie, iar în „A mea” un
+ * fișele arată operațiile tuturor foilor, sub numele fiecărei foi; o piesă pusă pe mai multe foi (copia legată) își are fișa o
+ * singură dată, la prima foaie, iar rândul pe fiecare foaie (felia 28.9↑g-5); numerele ordinii pornesc de la 1 pe fiecare foaie, iar în „A mea” un
  * rând se mută doar în foaia lui. O operație a altei foi, schimbată aici, intră în document la Exportă, iar arhiva are programul
  * fiecărei foi, cel exportat singur; o greșeală pe altă foaie oprește doar „Toate foile”. Cu „Foaia activă”, rândurile foii
  * active, ca înainte.
@@ -52,7 +52,7 @@ async function descarca(page: Page): Promise<{ nume: string; octeti: Uint8Array 
   return { nume: x.suggestedFilename(), octeti: new Uint8Array(readFileSync(await x.path())) };
 }
 
-test('lista și fișele arată operațiile fiecărei foi, sub numele ei; piesa comună o dată; numerele pe foaie; „Foaia activă” ca înainte', async ({ page }) => {
+test('lista și fișele arată operațiile fiecărei foi, sub numele ei; piesa comună: fișa o dată, rândul pe fiecare foaie; numerele pe foaie; „Foaia activă” ca înainte', async ({ page }) => {
   await treiFoi(page);
   await deschide(page);
   // Foaia activă (a treia): doar cercul, fără capete de foi.
@@ -61,9 +61,16 @@ test('lista și fișele arată operațiile fiecărei foi, sub numele ei; piesa c
   const cerc = activa[0]!.slice(3);
   expect(cerc).not.toBe('e1/e1');
   await page.locator('[data-foi="toate"]').click();
-  expect(await ceArataLista(page)).toEqual(['foaie:f1', 'op:e1/e1', 'foaie:f2', 'foaie:f3', `op:${cerc}`]);
+  // Dreptunghiul, comun foilor 1 și 2: rândul lui stă și pe foaia 2, la locul lui, cu fișa pe foaia 1 (felia 28.9↑g-5).
+  expect(await ceArataLista(page)).toEqual(['foaie:f1', 'op:e1/e1', 'foaie:f2', 'op:e1/e1@1', 'foaie:f3', `op:${cerc}`]);
   await expect(page.locator('[data-foaie-lista="f1"]')).toContainText('Foaia 1');
-  await expect(page.locator('[data-foaie-lista="f2"]')).toContainText('Și o operație a pieselor de pe Foaia 1');
+  await expect(page.locator('[data-foaie-lista="f2"]')).toContainText('Cu o operație a pieselor de pe Foaia 1, marcată în listă');
+  const comun = page.locator('[data-nav-op="e1/e1@1"]');
+  await expect(comun).toHaveAttribute('data-comuna', 'Foaia 1');
+  await expect(comun.locator('[data-parte="comuna"]')).toHaveText('fișa pe Foaia 1');
+  await expect(comun.locator('[data-loc]')).toHaveText('1');
+  await expect(fisa(page, 'e1/e1')).toHaveCount(1);
+  await expect(fisa(page, 'e1/e1@1')).toHaveCount(0);
   await expect(page.locator('[data-foaie-lista="f3"] [data-nota-foaie]')).toHaveCount(0);
   // Fișele: capul fiecărei foi și fișa dreptunghiului, a foii 1, ca a cercului; numerele pornesc de la 1 pe fiecare foaie.
   await expect(page.locator('[data-foaie-fise]')).toHaveCount(3);
@@ -73,6 +80,9 @@ test('lista și fișele arată operațiile fiecărei foi, sub numele ei; piesa c
   await expect(page.locator(`[data-nav-op="${cerc}"] [data-loc]`)).toHaveText('1');
   await expect(fisa(page, cerc).locator('[data-locul]')).toHaveText('locul 1 din 1 în ordinea tăierii');
   await expect(page.getByTestId('export-foi-nota')).toContainText('sub numele ei');
+  // Rândul comun duce la fișa de pe foaia 1.
+  await comun.locator('[data-nav]').click();
+  await expect(fisa(page, 'e1/e1').locator(':scope > h3')).toBeFocused();
   // Înapoi la foaia activă: doar cercul.
   await page.locator('[data-foi="activa"]').click();
   expect(await ceArataLista(page)).toEqual([`op:${cerc}`]);
