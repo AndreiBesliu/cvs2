@@ -25,7 +25,7 @@ export interface Fisiere {
    * Scrie fișierul (unul cu același nume s-ar înlocui; un id de tichet nou n-are fișier). Fără precondiția
    * `ifGenerationMatch: 0`: emulatorul Storage o ignoră (măsurat pe 07.11), deci o asemenea gardă n-ar avea nicio probă.
    */
-  scrie(cale: string, octeti: Buffer, tip: string): Promise<void>;
+  scrie(cale: string, octeti: Buffer, tip: string, termenMs?: number): Promise<void>;
   /** Octeții fișierului, sau null dacă lipsește. */
   citeste(cale: string): Promise<Buffer | null>;
   /** Șterge fișierul; unul care lipsește deja nu e o eroare. */
@@ -43,8 +43,8 @@ function codHttp(e: unknown): number | null {
 /** Fișierele dintr-un bucket GCS (în cloud, bucket-ul implicit al proiectului; pe emulatoare, al proiectului demo). */
 export function fisiereDin(bucket: Bucket): Fisiere {
   return {
-    async scrie(cale, octeti, tip) {
-      await bucket.file(cale).save(octeti, { contentType: tip, resumable: false });
+    async scrie(cale, octeti, tip, termenMs) {
+      await bucket.file(cale).save(octeti, { contentType: tip, resumable: false, ...(termenMs ? { timeout: termenMs } : {}) });
     },
     async citeste(cale) {
       try {

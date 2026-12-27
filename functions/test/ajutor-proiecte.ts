@@ -50,6 +50,10 @@ export function cereriTrimite(urcare: string, lista: readonly Fis[]): CerereTrim
   return cereri;
 }
 
+/** Octeții listei unei urcări (ca serverul): scheletul, resursele și cele lipsă. */
+export const octetiLista = (sch: Fis, resurse: readonly Fis[], lipsa: readonly Fis[]): number =>
+  Buffer.byteLength(JSON.stringify({ schelet: sch.f, resurse: resurse.map((r) => r.f), lipsa: lipsa.map((r) => r.f) }));
+
 /** Cererile callable-ului, peste funcția de apel a probei (care pune ceasul și plafoanele). */
 export type Fa = (uid: string | null, data: unknown, limite?: LimiteProiecte) => Promise<unknown>;
 

@@ -60,7 +60,7 @@ const AVERTISMENT_DXF = {
   'sarit-imagine': 'import.dxf.sarit-imagine', 'sarit-altele': 'import.dxf.sarit-altele', 'inclinate': 'import.dxf.inclinate',
   'proiectate': 'import.dxf.proiectate', 'blocuri-lipsa': 'import.dxf.blocuri-lipsa', 'blocuri-adanci': 'import.dxf.blocuri-adanci',
   'xref': 'import.dxf.xref', 'singulare': 'import.dxf.singulare', 'arce-eliptice': 'import.dxf.arce-eliptice',
-  'arce-plate': 'import.dxf.arce-plate', 'cubice-din-arce': 'import.dxf.cubice-din-arce',
+  'arce-plate': 'import.dxf.arce-plate', 'cubice-din-arce': 'import.dxf.cubice-din-arce', 'legare-sarita': 'import.dxf.legare-sarita',
   'spline-aproximate': 'import.dxf.spline-aproximate', 'spline-fara-control': 'import.dxf.spline-fara-control',
   'spline-invalide': 'import.dxf.spline-invalide', 'eroare-date': 'import.dxf.eroare-date',
 } as const satisfies Readonly<Record<CodAvertismentDxf, string>>;
@@ -165,6 +165,7 @@ function textRefuz(cod: CodRefuzImport, detaliu: string | undefined, nume: strin
   if (cod === 'tiff' || cod === 'tiff-stricat' || cod === 'pdf-imagine' || cod === 'pdf-imagine-stricata') return t(REFUZ[cod], { ce: detaliu ?? '?' });
   if (cod === 'plafon' && detaliu === 'decodare') return t('import.pdf.decodare');
   if (cod === 'plafon' && detaliu === 'operatii') return t('import.eps.operatii');
+  if (cod === 'plafon' && detaliu === 'adancime') return t('import.pdf.adancime');
   if (cod === 'control' || cod === 'operator' || cod === 'imagine') return t(REFUZ[cod], { operator: detaliu ?? '?' });
   if (cod === 'entitati') {
     const motiv = (CODURI_ENTITATI as readonly string[]).includes(detaliu ?? '') ? ENTITATI[detaliu as CodEntitati] : 'import.entitati.valoare';
@@ -332,7 +333,7 @@ export function DialogImport({
           </label>
           {legare.bifat && ok.legate && (
             <p data-testid="import-legate">
-              {ok.legate.rezultate === 0 ? t('import.leaga.nimic')
+              {ok.legate.sarit ? t('import.leaga.sarit') : ok.legate.rezultate === 0 ? t('import.leaga.nimic')
                 : t('import.leaga.gata', { n: ok.legate.legate, c: ok.legate.rezultate, i: ok.legate.inchise })}
               {ok.legate.t > 0 ? ` ${t('import.leaga.t', { n: ok.legate.t })}` : ''}
             </p>
