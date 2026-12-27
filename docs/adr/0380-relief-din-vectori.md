@@ -52,22 +52,42 @@ ei); la o cale închisă, pozitivă înăuntru (regiunea par-impar a căii, ca l
 Unde două părți ale căii vin mai aproape decât lățimea, câștigă partea cea mai apropiată (pentru un profil mai înalt la mijloc,
 e chiar unirea celor două).
 
-**Precizarea din 26.12 (21.E↑-2, după recenzie): părțile căii și cine câștigă.** Stratul e unirea benzilor părților căii, fiecare
-cu domeniul și distanța ei:
-- **latura** (o linie sau un arc): punctele al căror picior pe ea cade între capete (perpendiculara pe linie, raza pe arc); distanța
-  la latură;
-- **vârful dintre două laturi:** „în colț” (sub limita colțului), unghiul din afară, dincolo de capătul laturii care intră și
-  înaintea începutului celei care iese, cu distanța max(|t_in × (p − V)|, |t_out × (p − V)|); „rotunjit” sau peste limită, tot
-  planul, cu distanța |p − V|;
-- **capătul unei căi deschise:** „rotunjit”, tot planul, cu distanța la capăt; „drept”, nimic.
+**Precizarea din 26.12 (21.E↑-2, îndreptată în 21.E↑-3 după a doua recenzie): părțile căii și cine câștigă.** Stratul e unirea
+benzilor părților căii; domeniul fiecărei părți e locul unde ea ține **punctul cel mai apropiat** de bucățile ei:
+- **banda unei bucăți** (o linie sau un arc): punctele al căror punct cel mai apropiat de bucată e în interiorul ei (piciorul
+  perpendicularei pe linie, raza pe arc, între capete); distanța la bucată, partea după produsul vectorial cu tangenta acolo;
+- **vârful dintre două bucăți:** punctele al căror punct cel mai apropiat de amândouă e vârful, adică **unghiul din afară**,
+  dincolo de capătul bucății care intră și înaintea începutului celei care iese (la linii, (p − V) · t_in ≥ 0 și
+  (p − V) · t_out ≤ 0), **la ambele feluri de colțuri**: „în colț” (sub limita colțului), cu distanța
+  max(|t_in × (p − V)|, |t_out × (p − V)|); „rotunjit” sau peste limită, cu distanța |p − V|. Partea: **cea din afara
+  întoarcerii** (la dreapta pentru o întoarcere la stânga, la stânga pentru una la dreapta; în unghiul din afară, aceeași cu
+  semnul sumei celor două produse); la o întoarcere nedeslușită (|t_in × t_out| sub 1e-12: drept înainte sau înapoi pe aceeași
+  dreaptă), partea față de bucata care intră;
+- **capătul unei căi deschise:** „rotunjit”, punctele al căror punct cel mai apropiat de bucata de la capăt e capătul
+  (**semiplanul din spatele lui**, la o latură), cu distanța la capăt și partea după tangenta capătului; „drept”, nimic.
 
 O parte **acoperă** o celulă când celula e în domeniul ei și profilul ajunge acolo (u în [0, W], cu u din distanța și partea
 ei). **Dintre părțile care acoperă celula, câștigă cea mai apropiată; niciuna: gol.** Așa, un capăt drept nu golește o celulă pe
-care o acoperă altă parte a căii (prima formă golea tot ce era mai aproape de capăt decât de restul căii: o groapă în banda
-laturii de lângă capăt), iar o parte apropiată, de partea pe care profilul nu ajunge (la o așezare pe o parte), nu golește ce
-acoperă o parte mai depărtată. Partea: la latură, după produsul vectorial cu tangenta; la vârf, după suma celor două; la capăt,
-după tangenta lui; la o cale închisă, regiunea par-impar. La egalitate, prima parte, în ordinea laturilor (latura, vârful de la
-capătul ei, apoi capătul de început).
+care o acoperă altă parte a căii, iar o parte apropiată, de partea pe care profilul nu ajunge (la o așezare pe o parte), nu
+golește ce acoperă o parte mai depărtată. La o cale închisă, partea e regiunea par-impar. La egalitate (în 1e-12 relativ),
+prima parte, în ordinea bucăților (banda, vârful de la capătul ei, apoi capătul de început): la o întoarcere completă, unde
+două bucăți se suprapun, banda celei dinainte.
+
+**Granițele.** Domeniile vecine se suprapun cu 1e-9 relativ (pe latură, pe unghiul arcului), deci o celulă chiar pe granița
+dintre o bandă și un vârf nu scapă din amândouă. O distanță în rotunjirea coordonatelor (1e-12 · (1 + |x| + |y|)) e 0: celula e
+pe cale, deci la u = 0, oricare ar fi semnul rotunjirii; o celulă chiar pe linia care desparte părțile unei părți (prelungirea
+căii în spatele unui capăt rotunjit, dreapta unei întoarceri complete) ia partea așezării: banda pe o parte e închisă.
+
+**Prima formă a precizării (21.E↑-2)** dădea vârfului rotunjit și capătului rotunjit **tot planul**, cu partea după suma
+produselor (la capăt, după tangenta lui): la o așezare pe o parte, un vârf sau un capăt câștiga celule de **partea greșită** a
+căii, unde latura cea mai apropiată nu acoperă (la o întoarcere de 90°, 46 mm², ca o lobă la dreapta căii; la un semicerc cu
+capete rotunjite, 15 mm² în afara arcului). Unghiul din afară e exact locul unde vârful e punctul cel mai apropiat de cele două
+bucăți, deci nu lasă goluri, iar partea lui e una singură.
+
+**Pe o parte, unde calea se întoarce aproape de ea însăși** (un ac de păr, mai strâmt decât lățimea), banda unei bucăți trece și
+dincolo de bucata vecină: e unirea benzilor, ca un profil tras de-a lungul fiecărei bucăți. Cealaltă cale, banda tăiată la
+mijlocul dintre bucăți (punctul cel mai apropiat de toată calea), ar goli ce acoperă bucata mai depărtată; rămâne o opțiune, dacă
+se cere.
 
 **Așezarea profilului față de cale:**
 - **centrat** (implicit): mijlocul profilului pe cale, u = W/2 − s; privind în sensul căii, profilul se vede ca pe foaie (la o
@@ -117,7 +137,14 @@ secțiunea la t e segmentul dintre cele două puncte: profilul se întinde pe lu
 - **Sensul:** a doua șină se întoarce singură când e desenată în sens opus (capetele ei mai aproape de capetele opuse ale
   primei), deci nu contează în ce sens a fost trasă.
 - **Marginile:** banda e închisă: o celulă cu centrul chiar pe o șină, pe prima sau pe ultima secțiune ori pe secțiunea dintre
-  două patrulatere vecine e plină (21.E↑-2).
+  două patrulatere vecine e plină (21.E↑-2). Marja intervalelor (1e-9 · (1 + |z|) celule) e echivalentă cu una fixă de 1e-9 pe
+  orice relief îngăduit: z e cel mult 8 192 (latura maximă), deci rotunjirea (~2⁻⁵² · z ≈ 2e-12) rămâne mult sub 1e-9. Marja
+  doar lărgește intervalele (și tăietura unei laturi îngrădită la capetele ei, la fel): celula o primește sau o refuză tot
+  inversa hărții biliniare, deci o marjă mai largă (chiar de 0,4 celule) dă aceleași valori, doar mai încet.
+- **Limita: faldurile.** Unde secțiunile se întorc peste ele însele (șine care se încrucișează așa că patrulaterele se răsucesc),
+  inversa hărții biliniare a unui patrulater răsucit poate să nu găsească o celulă de pe o secțiune: banda pierde câteva celule
+  în falduri (cazul 375 al recenziei lui 21.E↑-2: o celulă din cele 134 de pe secțiuni). Nu e reparat; șinele care se
+  încrucișează o dată (secțiunea de lungime 0) și evantaiul (o șină mult mai scurtă) sunt probate.
 - Unde secțiunile se suprapun (șine care se încrucișează), câștigă cea mai înaltă.
 
 ### 6. Ce ține stratul
@@ -255,3 +282,41 @@ Recenzia (pe `880fc1db3`) a găsit două lucruri importante, reproduse, și trei
   de colțuri, capete și așezări, nicio celulă nu diferă.
 - **Otrăvurile** (`test/otravuri/21.E-2.py`): 12 cu martorul, 11 / 11 prinse din prima; cele șapte ale extrudării din 21.E↑
   (E09–E15), mutate pe codul nou, 7 / 7.
+
+## Implementarea 21.E↑-3 (după recenzia lui 21.E↑-2)
+
+Recenzia (pe `7be934a10`) a găsit două lucruri importante, unul mediu și câteva mărunțișuri:
+- **Partea greșită, pe o parte:** vârful rotunjit (și cel peste limita colțului) și capetele rotunjite acopereau tot planul, deci
+  câștigau celule de partea greșită a căii (§2, prima formă a precizării). Acum vârful are doar unghiul din afară, cu partea
+  din afara întoarcerii, iar capătul rotunjit doar semiplanul din spatele lui; un arc are aceleași domenii, după punctul cel
+  mai apropiat de el. Proba independentă: punctul cel mai apropiat de polilinie, prin forța brută, partea din latura lui, doar
+  unde e fără echivoc: zero celule pe partea greșită la întoarcerea de 90° (1 204 înainte), la zigzag (2 344), la latura scurtă
+  după o întoarcere, la semicercul cu capete rotunjite (384), pe ambele părți, cu toate felurile de colțuri și capete.
+- **Oracolul**, scris din nou din ADR, nu mai copiază algoritmul: pentru fiecare bucată ia punctul cel mai apropiat (proiecția
+  pe latură; pe arc, prin unghiul din `atan2`, cu arcele exacte, din bulge), banda unde punctul acela e în interior (sau pe
+  normala capătului), vârful unde e vârful pentru amândouă bucățile, partea vârfului din sensul întoarcerii. Prinde și
+  pe probele vechi ce scăpase: 13 combinații „pe o parte, rotunjit” din `relief.vectori.test.ts` cădeau pe codul dinainte.
+- **Costul:** arborele dădea fiecărui bloc toate bucățile până la 10 lățimi (limita colțului), deci „în colț” judeca de 12–39 de
+  ori mai mult. Acum o bucată intră într-un bloc doar dacă vreo parte a ei îl poate acoperi (banda, în fâșia ei; vârful, în
+  unghiul lui din afară și, în colț, cu cele două distanțe la tangente cel mult W/2 sau W; capetele, în semiplanul lor; pe o
+  parte, la o cale deschisă, nu cu blocul întreg de partea cealaltă), cu o margine de jos a distanței; în bloc, bucățile se
+  judecă în ordinea marginii până când marginea trece de cea mai apropiată parte găsită, iar o latură a cărei dreaptă e mai
+  departe se sare dintr-o singură înmulțire. Numărat (laturi judecate pe celulă, centrat, rotunjit / în colț): cercul de 2 000
+  de laturi 14,4 / 15,0 (înainte 75,6 / 961), zigzagul de 5 000 117,9 / 37,7 (514,8 / 3 412), S-ul din cubice 6,0 / 6,0
+  (34,9 / 733). Cronometrat (1 000 × 1 000, celula 0,1 mm, W 10, centrat, sondele recenziei), față de codul de dinaintea lui
+  21.E↑-2: cercul 0,85–1,05 × rotunjit și 0,2–0,25 × în colț, zigzagul 0,95–1,2 × și 0,12–0,15 ×, S-ul 0,8–0,95 × și 0,25–0,3 ×,
+  relieful de 2 000 × 200 mm 1,0–1,1 × și 0,4–0,5 × (pe o mașină încărcată, deci cu zgomot; înălțimea profilului se citește o
+  singură dată pe celulă, pentru partea care câștigă).
+  Pe o parte, la o cale deschisă, fără scurtătura celei mai apropiate laturi (o parte mai depărtată poate acoperi): cercul
+  închis la stânga 15,7 laturi pe celulă, zigzagul 125,8 / 38,5.
+- **Crăpăturile** (mediu): o celulă chiar pe perpendiculara dintr-un vârf scăpa și din bandă, și din vârf (rotunjirea lui t,
+  cazul 34: t = −5,4e-16); acum domeniile se suprapun (§2, granițele). Tot de acolo: celulele chiar pe cale, pe o parte (u = ±0
+  după rotunjire), și cele chiar pe prelungirea căii în spatele unui capăt rotunjit. Pe căile cu vârfurile pe grila de 0,5 / 1 mm
+  (40, 4 feluri) și pe 160 de căi cu vârfurile în centrele celulelor și pante raționale (și la 1 990 mm de origine), zero.
+- **Întoarcerea completă** (t_out = −t_in, pe o latură oblică): partea vârfului se hotăra din semnul unei rotunjiri (29 de goluri
+  în fața vârfului); acum, față de bucata care intră, iar unde cele două bucăți se suprapun câștigă banda celei dinainte.
+- **Mărunțișurile:** arcele pe o cale deschisă, cu un profil nesimetric și pe o parte, și centrul unui arc chiar pe o celulă
+  sunt acum probate față de oracol; marjele din „Două șine” (relativă față de fixă, 0,4 celule, tăietura neîngrădită) sunt
+  echivalente pe orice relief îngăduit (§5), iar proba „la coordonate mari” (care trecea și pe codul dinainte) a ieșit; faldurile
+  șinelor, scrise ca limită (§5). Comparația cu oracolul iartă o nepotrivire doar pe o discontinuitate a lui (o mutare de 1e-6
+  mm îi schimbă răspunsul), niciodată ca gol izolat, și doar câteva (cel mult 1 % din celulele pline).

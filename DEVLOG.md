@@ -24787,3 +24787,21 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 **Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
+
+## 2026-12-26 — Felia 21.E↑-3: reparațiile recenziei lui 21.E↑-2 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „21.E↑-3: recenzia lui 21.E↑-2 (7be934a10) spune „nu se poate uni așa”. Repară, pe
+aceeași ramură, după ce aduci `origin/main` (f3981096f sau mai nou).” (partea greșită la vârful și capetele rotunjite, pe o
+parte, cu oracolul independent; costul „în colț”, cel mult ~1,5 × față de codul de dinainte, probat pe numărători; crăpăturile
+de pe granițele părților; mărunțișurile: arcul cu profil nesimetric, marjele „Două șine”, proba la coordonate mari, întoarcerea
+completă, faldurile).
+
+**Started:** 26.12, 23:00 UTC.
+
+**Completed:** 27.12. `origin/main` (`f3981096f`) adus. Extrudarea: domeniile după punctul cel mai apropiat (vârful în unghiul
+din afară, la ambele feluri de colțuri, cu partea din afara întoarcerii; capătul rotunjit în semiplanul din spatele lui),
+granițele închise (suprapunerea de 1e-9, distanța 0 pe cale, partea nedeslușită a așezării, egalitatea în 1e-12), arborele după
+domenii, cu margini de jos și oprirea în ordinea lor. Oracolul extrudării, scris din nou (punctul cel mai apropiat al fiecărei
+bucăți, arcele exacte, partea vârfului din sensul întoarcerii); pe codul de dinainte a făcut să cadă și 13 probe vechi din
+`relief.vectori.test.ts`. Probele noi (`relief.vectori.parte.test.ts`), roșii întâi: partea (cazurile recenziei), oracolul pe
+cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea completă, costul numărat. ADR 0380 §2 și §5 la zi.

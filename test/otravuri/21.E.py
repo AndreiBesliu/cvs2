@@ -56,12 +56,12 @@ o('E11', V, "            } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey
   'capătul drept doar la început: dincolo de capătul căii profilul se rotunjește. Mutată în 21.E↑-2 și în 21.E↑-3')
 o('E12', V, "    const sd = masca ? (inauntru ? d : -d) : semn * lat * d;", "    const sd = semn * lat * d;", 'pur',
   'la o cale închisă, semnul vine din sensul desenului, nu din regiune (pătratul orar își pune profilul pe dos). Mutată în 21.E↑-2 și în 21.E↑-3')
-o('E13', V, "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd)",
-  "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 + sd : o.asezare === 'stanga' ? sd : -sd)", 'pur',
-  'profilul centrat, oglindit (stânga și dreapta lui inversate față de cale). Mutată în 21.E↑-2')
-o('E14', V, "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd)",
-  "inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? -sd : sd)", 'pur',
-  'stânga și dreapta căii inversate. Mutată în 21.E↑-2')
+o('E13', V, "    const u = o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd;",
+  "    const u = o.asezare === 'mijloc' ? W / 2 + sd : o.asezare === 'stanga' ? sd : -sd;", 'pur',
+  'profilul centrat, oglindit (stânga și dreapta lui inversate față de cale). Mutată în 21.E↑-2 și în 21.E↑-3')
+o('E14', V, "    const u = o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd;",
+  "    const u = o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? -sd : sd;", 'pur',
+  'stânga și dreapta căii inversate. Mutată în 21.E↑-2 și în 21.E↑-3')
 o('E15', V, "  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = oglinda ? -1 : 1;",
   "  const masca = inchisa ? mascaForma(g, [cale]) : null, semn = 1;", 'pur',
   'oglinda nu întoarce stânga căii deschise: pe un relief oglindit profilul trece pe partea cealaltă. Mutată în 21.E↑-2')

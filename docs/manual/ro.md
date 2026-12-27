@@ -1352,7 +1352,8 @@ verticală e un salt, iar un profil care se întoarce pe X e refuzat, cu motivul
   ascuțit de vreo 11° se rotunjește), sau **Rotunjite**. **Capetele căii** (la o cale deschisă): **Drepte** sau **Rotunjite**.
   Un semicerc pe o linie dă un cilindru culcat; pe un cerc, jumătatea de sus a unui tor; un profil de baghetă pe un
   dreptunghi, o ramă. Unde calea trece aproape de ea însăși, fiecare loc ia profilul de la partea căii cea mai apropiată
-  care ajunge până acolo: un capăt drept nu taie din profilul altei laturi.
+  care ajunge până acolo: un capăt drept nu taie din profilul altei laturi. Pe o parte, un colț se rotunjește (ori se
+  îmbină) doar în afara lui, iar un capăt rotunjit doar în spatele lui: nimic nu trece pe partea cealaltă a căii.
 - **Spin:** profilul rotit în jurul unei axe verticale prin capătul din stânga al bazei lui: o linie de la (0, H) la (R, 0) dă
   un con, un sfert de cerc o cupolă. **Pe 360°**, sau, fără bifă, **De la unghiul** / **Până la unghiul** (în grade, de la
   X-ul foii, în sens trigonometric): doar sectorul acela.

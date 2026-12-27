@@ -20,7 +20,7 @@ o('F00', V, "  // Ordinea bucăților unui bloc mic, de lucru (refolosită).",
   'martorul: un spațiu într-un comentariu (trebuie să scape). Mutată în 21.E↑-3')
 
 # ---- Extrudarea: părțile (mutate în 21.E↑-3 pe codul nou, cu același înțeles) ----
-o('F01', V, "    if (h === h) { dMin = d; idMin = id; hMin = h; }", "    dMin = d; idMin = id; hMin = h;", 'pur',
+o('F01', V, "    if (u >= 0 && u <= W) { dMin = d; idMin = id; uMin = u; }", "    { dMin = d; idMin = id; uMin = u; }", 'pur',
   'câștigă cea mai apropiată parte, chiar dacă nu acoperă celula: groapa din spatele capătului drept, înapoi. Mutată în 21.E↑-3')
 o('F02', V, "&& (dorita === 0 || pv !== -dorita) && laCapat(ls[(li + 1) % nl]!, false, x, y)) parte(dv, latura, 3 * li + 1);",
   "&& (dorita === 0 || pv !== -dorita)) parte(dv, latura, 3 * li + 1);", 'pur',

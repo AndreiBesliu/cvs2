@@ -333,20 +333,21 @@ function extrudare(
     }
     return m - h > pana + slack ? Infinity : m;
   };
-  // Starea celulei judecate: cea mai apropiată parte care o acoperă (distanța, numărul de ordine, h), dacă e înăuntrul căii
+  // Starea celulei judecate: cea mai apropiată parte care o acoperă (distanța, numărul de ordine, u), dacă e înăuntrul căii
   // închise, rotunjirea coordonatelor ei.
-  let dMin = Infinity, idMin = -1, hMin = NaN, inauntru = false, zero = 0;
+  let dMin = Infinity, idMin = -1, uMin = 0, inauntru = false, zero = 0;
   // O parte (cu numărul ei de ordine `id`) la distanța d, de partea dată de semnul lui `latura` (+ la stânga căii): o ia dacă
-  // acoperă celula și e mai aproape (la egalitate, în 1e-12 relativ, cea dinainte în ordine). În rotunjirea coordonatelor
-  // (`zero`), o distanță e 0 (celula e chiar pe cale: u = 0, pe o parte) și o parte e nedeslușită (celula e chiar pe linia care
-  // desparte părțile): atunci, partea așezării (granițele benzii sunt ale ei).
+  // acoperă celula (u în [0, W]: profilul are o înălțime pe tot intervalul) și e mai aproape (la egalitate, în 1e-12 relativ,
+  // cea dinainte în ordine); înălțimea se citește o dată, pentru cea care câștigă. În rotunjirea coordonatelor (`zero`), o
+  // distanță e 0 (celula e chiar pe cale: u = 0, pe o parte) și o parte e nedeslușită (celula e chiar pe linia care desparte
+  // părțile): atunci, partea așezării (granițele benzii sunt ale ei).
   const parte = (d0: number, latura: number, id: number): void => {
     const d = d0 <= zero ? 0 : d0, egal = 1e-12 * (1 + d);
     if (!(d < dMin - egal || (d <= dMin + egal && id < idMin))) return;
     const lat = latura > zero ? 1 : latura < -zero ? -1 : implicit;
     const sd = masca ? (inauntru ? d : -d) : semn * lat * d;
-    const h = inaltimeProfil(p, o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd);
-    if (h === h) { dMin = d; idMin = id; hMin = h; }
+    const u = o.asezare === 'mijloc' ? W / 2 - sd : o.asezare === 'stanga' ? sd : -sd;
+    if (u >= 0 && u <= W) { dMin = d; idMin = id; uMin = u; }
   };
   // Ordinea bucăților unui bloc mic, de lucru (refolosită).
   let ord = new Int32Array(16);
@@ -371,7 +372,7 @@ function extrudare(
         const x = (i + 0.5) * c, k = j * nx + i, rx = x - ox, ry = y - oy, rc = Math.sqrt(rx * rx + ry * ry);
         inauntru = masca ? masca[k] === 1 : false;
         zero = 1e-12 * (1 + (x < 0 ? -x : x) + (y < 0 ? -y : y));
-        dMin = Infinity; idMin = -1; hMin = NaN;
+        dMin = Infinity; idMin = -1;
         for (let q = 0; q < nr; q++) {
           const r = ord[q]!;
           if (margini[r]! - rc - slack > dMin) break;
@@ -411,7 +412,7 @@ function extrudare(
             parte(Math.sqrt(fx * fx + fy * fy), TOX[0]! * fy - TOY[0]! * fx, 2);
           }
         }
-        if (hMin === hMin) valori[k] = inaltime(o, hMin);
+        if (idMin >= 0) valori[k] = inaltime(o, inaltimeProfil(p, uMin));
       }
     }
     statisticaExtrudare.celule += (i1 - i0) * (j1 - j0);
