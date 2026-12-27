@@ -12,7 +12,7 @@ import { PARTI_CERUTE } from '../../shared/proiecteCont.ts';
 import { citesteCvs2, scrieCvs2, type MotivCvs2, type ResursaCvs2, type ResursaManifest } from './fisierCvs2.ts';
 import { citeste as citesteImaginea } from './imaginiFoaie.ts';
 import { citesteRetea } from './modelStocare.ts';
-import { Asamblare, base64, parteDin, planTrimite, randuriDeAdus } from './proiectContCalcul.ts';
+import { Asamblare, aduLipsurile, base64, parteDin, planTrimite } from './proiectContCalcul.ts';
 import { punResursele, resurseleProiectului, sha256 } from './proiectFisier.ts';
 import { documentDinText } from './proiectLocal.ts';
 import { citesteLista, leagaDeCont, proiectDinDocument, ultimaRevizie, ultimaVersiune } from './proiecteBaza.ts';
@@ -162,7 +162,8 @@ async function resurseDinCont(cheama: CheamaProiectele, id: string, lipsesc: str
   const schelet = (await descarca(cheama, [ver.schelet])).get(ver.schelet.sha256);
   const f = schelet ? await citesteCvs2(schelet, sha256) : null;
   if (!f?.ok) return new Map();
-  return new Map((await aduResursele(cheama, randuriDeAdus(f.manifest.resurse, lipsesc))).map((r) => [r.amprenta, r]));
+  const aduse = await aduLipsurile(f.manifest.resurse, lipsesc, (r) => aduResursele(cheama, r), daleDinText);
+  return new Map(aduse.map((r) => [r.amprenta, r]));
 }
 
 export type Adus =

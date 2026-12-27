@@ -1,5 +1,6 @@
 import type { Document } from '../model/document.ts';
 import type { RezultatIncarcare } from '../model/usaCurenta.ts';
+import { jsonCanonic } from '../model/jsonCanonic.ts';
 import { PROIECT_IMPLICIT, numeBlocare, numeCanal } from './proiectFila.ts';
 
 /**
@@ -198,17 +199,16 @@ function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: B
   let urmator: Promise<Document> | null = null;
   let ultimul: Document;
   let asteptata = revCitita;
-  // Textul documentului vine la cerere (`textDocument.ts`): cerut de acum, ca prima salvare să-l aibă.
-  const aduTextul = () => import('./textDocument.ts');
-  void aduTextul().catch(() => undefined);
   return {
     scrie: (doc) => {
       ultimul = doc;
       urmator ??= coada.catch(() => undefined).then(async (): Promise<Document> => {
         urmator = null;
         const d = ultimul;
-        // JSON-ul canonic aici, în coadă: o eroare a lui (sau a bucății lui) e o salvare eșuată, cu motiv, nu o cădere.
-        const text = await (await aduTextul()).textDeSalvat(d);
+        // JSON-ul canonic aici, în coadă: o eroare a lui e o salvare eșuată, cu motiv. `textDocument.ts` (la cerere) doar îl
+        // face mai repede: fără el (o publicare nouă i-a schimbat numele), textul e cel din pornire, aceiași octeți (felia 3.Bv-4).
+        const text = await import('./textDocument.ts').then((m) => m.textDeSalvat(d),
+          () => { if (d.rev > 2 ** 52) throw Error('rev'); return jsonCanonic(d); });
         const tx = db.transaction(VERSIUNI, 'readwrite');
         const terminare = terminata(tx);
         const versiuni = tx.objectStore(VERSIUNI);

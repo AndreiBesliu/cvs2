@@ -10,16 +10,18 @@ import { incarcaLimba } from '../../src/i18n/t.ts';
 
 await incarcaLimba('ro', async () => ro);
 
-test('acordul de plecare se ia înapoi la primul gest pe pagina rămasă', async () => {
-  const gesturi = new EventTarget();
-  Object.assign(globalThis, {
-    addEventListener: gesturi.addEventListener.bind(gesturi), window: { confirm: () => true },
+for (const gest of ['keydown', 'pointerdown']) {
+  test(`acordul de plecare se ia înapoi la primul gest pe pagina rămasă (${gest})`, async () => {
+    const gesturi = new EventTarget();
+    Object.assign(globalThis, {
+      addEventListener: gesturi.addEventListener.bind(gesturi), window: { confirm: () => true },
+    });
+    const plecare = { current: false };
+    let aplicari = 0;
+    reincarca(Promise.resolve(), () => true, plecare, () => { aplicari += 1; });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.deepEqual([aplicari, plecare.current], [1, true]);
+    gesturi.dispatchEvent(new Event(gest));
+    assert.equal(plecare.current, false);
   });
-  const plecare = { current: false };
-  let aplicari = 0;
-  reincarca(Promise.resolve(), () => true, plecare, () => { aplicari += 1; });
-  await new Promise((r) => setTimeout(r, 10));
-  assert.deepEqual([aplicari, plecare.current], [1, true]);
-  gesturi.dispatchEvent(new Event('keydown'));
-  assert.equal(plecare.current, false);
-});
+}

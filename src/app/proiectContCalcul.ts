@@ -8,7 +8,7 @@ import {
   CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, partiFisier, ZILE_COS_CONT, type FisierProiect, type ParteCeruta,
   type ParteTrimisa, type ProiectInCont,
 } from '../../shared/proiecteCont.ts';
-import type { ResursaManifest } from './fisierCvs2.ts';
+import type { ResursaCvs2, ResursaManifest } from './fisierCvs2.ts';
 import type { LegaturaCont } from './proiecteLista.ts';
 
 export type { LegaturaCont } from './proiecteLista.ts';
@@ -111,22 +111,31 @@ export class Asamblare {
   }
 }
 
+/** Rândurile din manifest ale resurselor `lipsesc` (amprentele, despărțite prin virgulă), doar ele. */
+export function randuriDeAdus(randuri: readonly ResursaManifest[], lipsesc: string): ResursaManifest[] {
+  const cerute = new Set(lipsesc.split(','));
+  return randuri.filter((r) => cerute.has(r.amprenta));
+}
+
+/**
+ * Aduce din manifest resursele lipsă. Dalele unei hărți lipsă se află abia din textul ei, deci vin într-a doua trecere,
+ * doar ale ei (felia 3.Bv-4).
+ */
+export async function aduLipsurile(
+  randuri: readonly ResursaManifest[], lipsesc: string,
+  adu: (r: ResursaManifest[]) => Promise<ResursaCvs2[]>, dale: (text: string) => readonly string[],
+): Promise<ResursaCvs2[]> {
+  const prime = await adu(randuriDeAdus(randuri, lipsesc));
+  const ale = prime.flatMap((r) => (r.fel === 'harta' ? dale(new TextDecoder().decode(r.octeti)) : []));
+  return ale.length === 0 ? prime : [...prime, ...await adu(randuriDeAdus(randuri, ale.join()))];
+}
+
 /**
  * Starea proiectului de aici față de cel din cont (cartonașul din fereastră): fără legătură; legat de alt cont decât cel
  * deschis; scos din cont (nu mai e în listă); în coșul contului; la zi; aici e o versiune nesalvată în cont; în cont e una
  * mai nouă decât cea adusă; amândouă (s-a lucrat și aici, și pe alt calculator). `ultimaRev`: ultima revizie a proiectului
  * în browser (null: niciuna).
  */
-/**
- * Rândurile din manifest de adus când din browser lipsesc resursele `lipsesc` (amprentele, despărțite prin virgulă): doar
- * acelea. Dalele unei hărți lipsă se află abia din textul ei, deci atunci vin toate dalele (felia 3.Bv-3).
- */
-export function randuriDeAdus(randuri: readonly ResursaManifest[], lipsesc: string): ResursaManifest[] {
-  const cerute = new Set(lipsesc.split(','));
-  const harta = randuri.some((r) => r.fel === 'harta' && cerute.has(r.amprenta));
-  return randuri.filter((r) => cerute.has(r.amprenta) || (harta && r.fel === 'dala'));
-}
-
 export type StareInCont = 'nelegat' | 'alt-cont' | 'lipsa' | 'in-cos' | 'la-zi' | 'aici-mai-nou' | 'cont-mai-nou' | 'ambele';
 
 export function stareInCont(leg: LegaturaCont | undefined, uid: string | null, ultimaRev: number | null, inCont: ProiectInCont | undefined): StareInCont {

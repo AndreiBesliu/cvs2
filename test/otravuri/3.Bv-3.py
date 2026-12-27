@@ -24,8 +24,7 @@ OR = 'test/oracles/document.ts'
 o('T01', TD, "    throw new Error(t('proiecte.rev-plin'));\n", "    throw new Error('rev');\n", 't', 'motivul refuzului nu se înțelege')
 o('O01', OR, 'for (const y of Object.values(x)) stiva.push(y);', 'stiva.push(...Object.values(x));', 'o',
   'oracolul cade pe o listă mare, în loc să judece')
-o('D01', CC, "cerute.has(r.amprenta) || (harta && r.fel === 'dala')", 'true', 'c', 'din cont se aduc toate resursele, nu doar cele lipsă')
-o('D02', CC, " || (harta && r.fel === 'dala')", '', 'c', 'o hartă lipsă vine fără dalele ei')
+# D01 și D02 (dalele aduse cu o hartă lipsă) au devenit D03 și D04 din 3.Bv-4.py, pe `aduLipsurile`.
 o('V01', RE, 'ramas.abort(); plecare.current = false;', 'ramas.abort();', 'r', 'reîncărcarea care nu pornește lasă acordul dat')
 o('J01', AP, "        if (!x.vazuta) jurnal.adauga('salvare', e);\n", "        jurnal.adauga('salvare', e);\n", 'e2e',
   'aceeași eroare intră de N ori în jurnal')

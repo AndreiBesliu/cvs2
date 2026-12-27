@@ -24,13 +24,13 @@ UC = 'src/model/usaCurenta.ts'
 SD = 'src/model/schemaDocument.ts'
 
 # ── Munca nesalvată ──────────────────────────────────────────────────────────────────────────────────────────────────
-o('U01', AP, "    window.addEventListener('beforeunload', laPlecare);\n", '', 'e2e', 'nicio întrebare la închidere')
+o('U01', AP, 'window.onbeforeunload = (e: BeforeUnloadEvent): void => {', 'const _n = (e: BeforeUnloadEvent): void => {', 'e2e', 'nicio întrebare la închidere')
 o('U02', AP, '      (scris) => { salvat.current = scris; setEroareSalvare(null); },', '      () => { setEroareSalvare(null); },', 'e2e',
   'salvarea confirmată nu se ține minte: fila întreabă și după ce a salvat')
 o('U03', AP, '        x.vazuta = true;\n', '        x.vazuta = true;\n        salvat.current = doc;\n', 'e2e',
   'o salvare căzută trece drept salvată: fila se închide fără întrebare')
-o('U04', PR, '      if (nesalvat()) setPleaca(() => mergi);\n      else mergi();\n', '      mergi();\n', 'e2e', '„Deschide” pleacă pe alt proiect fără să întrebe')
-o('U05', PR, '                plecare.current = true;\n                setPleaca(null);\n', '                setPleaca(null);\n', 'e2e',
+o('U04', PR, '      if (!nesalvat()) {\n        mergi();\n        return;\n      }\n', '      mergi();\n      return;\n', 'e2e', '„Deschide” pleacă pe alt proiect fără să întrebe')
+o('U05', PR, '                plecare.current = true;\n                // Acordul e pentru', '                // Acordul e pentru', 'e2e',
   '„Deschide oricum” e întrebat a doua oară de browser')
 o('U06', 'src/app/reincarca.ts', "    if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;\n", '', 'e2e',
   '„Reîncarcă” nu întreabă de munca nesalvată')

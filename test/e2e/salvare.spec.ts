@@ -280,7 +280,8 @@ test('curățarea se amână cât altă filă scrie un proiect; după închidere
   await expect.poll(() => hartile(b), { timeout: 30_000 }).toEqual([]);
 });
 
-test('„Deschide oricum” oprit de alt `beforeunload`: fila rămâne pe proiectul ei, cu adresa lui, și încă întreabă (felia 3.Bv-2)', async ({ page }) => {
+for (const gest of ['clic', 'tastă'] as const) {
+test(`„Deschide oricum” oprit de alt \`beforeunload\`: fila rămâne pe proiectul ei, cu adresa lui, și încă întreabă (felia 3.Bv-2; ${gest})`, async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'cerc');
   await page.keyboard.press('Control+o');
@@ -310,7 +311,8 @@ test('„Deschide oricum” oprit de alt `beforeunload`: fila rămâne pe proiec
   await page.getByTestId('proiecte-pleaca').locator('[data-buton="pleaca-da"]').click();
   await expect.poll(() => intrebari).toEqual(['beforeunload']);
   // Fila a rămas: abia un gest al omului pe ea o spune (felia 3.Bv-3), atunci adresa și proiectul filei se pun la loc.
-  await fereastra(page).locator('#proiecte-titlu').click();
+  if (gest === 'clic') await fereastra(page).locator('#proiecte-titlu').click();
+  else await page.keyboard.press('Shift');
   await expect.poll(() => page.evaluate(() => location.hash)).toBe(adresa);
   expect(await page.evaluate(() => sessionStorage.getItem('cncvs2.proiect'))).not.toBe(id);
   await expect(randuri(page)).toHaveCount(2);
@@ -318,6 +320,7 @@ test('„Deschide oricum” oprit de alt `beforeunload`: fila rămâne pe proiec
   await page.evaluate(() => { (window as unknown as { __scoate: () => void }).__scoate(); });
   await expect.poll(() => intreabaLaIesire(page)).toBe(true);
 });
+}
 
 test('„Creează și deschide” cu muncă nesalvată întreabă înainte de a face proiectul: „Renunță” nu lasă unul gol (felia 3.Bv-2)', async ({ page }) => {
   await page.goto('/');
@@ -451,4 +454,124 @@ test('proiectul nou care nu se poate face ia înapoi acordul de plecare (felia 3
   await page.getByTestId('proiecte-pleaca').locator('[data-buton="pleaca-da"]').click();
   await expect(fereastra(page).getByRole('alert').first()).toBeVisible();
   expect(await intreabaLaIesire(page)).toBe(true);
+});
+
+/** Bucata textului salvat nu mai e de găsit (ca după o publicare care i-a schimbat numele real). */
+const faraBucata = async (p: Page): Promise<void> => { await p.route(/textDocument/, (r) => r.abort()); };
+
+test('fila care preia scrierea salvează și fără bucata textului (felia 3.Bv-4)', async ({ page, context }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  const b = await context.newPage();
+  await faraBucata(b);
+  await b.goto('/');
+  await expect(banda(b)).toContainText('doar te uiți');
+  await page.close();
+  await expect(banda(b)).toHaveCount(0);
+  await expect(b.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  await adauga(b, 'cerc');
+  await expect.poll(() => versiuni(b)).toEqual([1, 2]);
+  await expect(banda(b)).toHaveCount(0);
+});
+
+test('fără bucata textului, o versiune peste 2⁵² revizii tot nu se scrie (felia 3.Bv-4)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  // Versiunea salvată primește revizia 2⁵², cea mai mare pe care ușa o mai primește.
+  await page.goto('/config.json');
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    const st = db.transaction('versiuni', 'readwrite').objectStore('versiuni');
+    await new Promise<void>((ok) => {
+      const r = st.get(['proiect', 1]);
+      r.onsuccess = () => {
+        st.put((r.result as string).replace('"rev":1,', '"rev":4503599627370496,'), ['proiect', 2 ** 52]);
+        st.delete(['proiect', 1]).onsuccess = () => { ok(); };
+      };
+    });
+    db.close();
+  });
+  await faraBucata(page);
+  await page.goto('/');
+  await expect(randuri(page)).toHaveCount(1);
+  await adauga(page, 'cerc');
+  await expect(banda(page)).toContainText('Salvarea n-a mers');
+  expect(await versiuni(page)).toEqual([2 ** 52]);
+});
+
+/** „Creează și deschide” cu muncă nesalvată, lista ținută ocupată, apoi „Deschide oricum”: proiectul nou e încă pe drum. */
+async function creeazaLentOricum(page: Page): Promise<string[]> {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  await scrierileCad(page);
+  await adauga(page, 'cerc');
+  await expect(banda(page)).toContainText('Salvarea n-a mers');
+  const intrebari: string[] = [];
+  page.on('dialog', (d) => { intrebari.push(d.type()); void d.dismiss(); });
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator('#proiect-nou-nume').fill('Raft');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await tine(page, 'cncvs2-proiecte-lista', 'proiecte');
+  await page.getByTestId('proiecte-pleaca').locator('[data-buton="pleaca-da"]').click();
+  return intrebari;
+}
+
+test('fereastra închisă înaintea proiectului nou: nu se mai pleacă, iar ce s-a desenat apoi rămâne (felia 3.Bv-4)', async ({ page }) => {
+  const intrebari = await creeazaLentOricum(page);
+  await page.keyboard.press('Escape');
+  await expect(fereastra(page)).toHaveCount(0);
+  await adauga(page, 'cerc');
+  await expect(randuri(page)).toHaveCount(3);
+  const adresa = await page.evaluate(() => location.hash);
+  await elibereaza(page);
+  await page.waitForTimeout(3000);
+  await expect(randuri(page)).toHaveCount(3);
+  expect(await page.evaluate(() => location.hash)).toBe(adresa);
+  expect(intrebari).toEqual([]);
+  expect(await intreabaLaIesire(page)).toBe(true);
+});
+
+test('un gest al omului după „Deschide oricum” ia acordul înapoi: browserul întreabă înainte de plecare (felia 3.Bv-4)', async ({ page }) => {
+  const intrebari = await creeazaLentOricum(page);
+  await fereastra(page).locator('#proiecte-titlu').click();
+  await elibereaza(page);
+  await expect.poll(() => intrebari).toEqual(['beforeunload']);
+  await expect(randuri(page)).toHaveCount(2);
+});
+
+test('„Creează și deschide” oprit de alt `beforeunload` lasă butoanele ferestrei folosibile (felia 3.Bv-4)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  await page.evaluate(() => { window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; }); });
+  const intrebari: string[] = [];
+  page.on('dialog', (d) => { intrebari.push(d.type()); void d.dismiss(); });
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator('#proiect-nou-nume').fill('Raft');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect.poll(() => intrebari).toEqual(['beforeunload']);
+  await expect(fereastra(page).locator('[data-buton="creeaza"]')).toBeEnabled();
+  await expect(fereastra(page).locator('[data-buton="deschide"]').first()).toBeEnabled();
+});
+
+test('întrebarea de la 3 s se închide singură când salvarea se termină (felia 3.Bv-4)', async ({ page }) => {
+  const id = await alDoileaProiect(page);
+  // Bucata textului întârzie: salvarea stă pe loc fără să țină baza ocupată.
+  let lasa = (): void => undefined;
+  const asteapta = new Promise<void>((r) => { lasa = () => { r(); }; });
+  await page.route(/textDocument/, async (r) => { await asteapta; await r.continue(); });
+  await adauga(page, 'cerc');
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator(`[data-proiect="${id}"] [data-buton="deschide"]`).click();
+  await expect(page.getByTestId('proiecte-pleaca')).toBeVisible({ timeout: 8000 });
+  lasa();
+  await expect(page.getByTestId('proiecte-pleaca')).toHaveCount(0);
+  await expect(fereastra(page).locator(`[data-proiect="${id}"] [data-buton="deschide"]`)).toBeEnabled();
 });

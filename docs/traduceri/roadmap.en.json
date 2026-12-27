@@ -2665,6 +2665,10 @@
       "ro": "Senderul prin WiFi pe mașina owner-ului, prin controlerul ales; transcrierea, rejucată pe emulator",
       "en": "The sender over WiFi on the owner’s machine, through the chosen controller; the transcript, replayed on the emulator"
     },
+    "3fe624b08edc218e": {
+      "ro": "Recenzia lui 3.Bv-3",
+      "en": "The review of 3.Bv-3"
+    },
     "3ff990ba7f8abb73": {
       "ro": "Easy 3Draw 18.33.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): vederea **Modelul** a atelierului. Pune în model carcasa unui ventilator, apoi, cu ea aleasă, rotorul ei: spune dacă stă centrat în carcasă, la aceeași înălțime. Pune o roată dințată peste alta (de 16 peste 24) și o elice peste o roată: spune dacă stau pe același ax și dacă rotirea le lasă pe loc. Dacă ai un model ținut de dinainte, spune dacă mutarea pieselor rotunde (cel mult o jumătate de știft) a stricat ceva",
       "en": "Easy 3Draw 18.33.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): the workshop’s **Model** view. Put a fan duct in the model, then, with it selected, its rotor: say whether it sits centred in the duct, at the same height. Put one gear on another (16 on 24) and a propeller on a gear: say whether they share an axis and whether rotating leaves them in place. If you have a model kept from before, say whether moving the round pieces (at most half a stud) broke anything"
@@ -3804,6 +3808,10 @@
     "5a5410bb26525103": {
       "ro": "Buzunarul cu mai multe freze, adus din etapa 5",
       "en": "The pocket with several bits, brought forward from stage 5"
+    },
+    "5a7a22c4e01c0126": {
+      "ro": "**Recenzia lui 3.Bv-3** (fără mașină; ADR 0155, „Completări”). Fereastra închisă sau un gest iau înapoi acordul de plecare; salvarea merge și fără bucata textului, după o publicare nouă; din cont vin doar dalele hărților lipsă; butoanele, întrebarea de la 3 s și bara de jos la Ctrl+S.",
+      "en": "**The review of 3.Bv-3** (no machine; ADR 0155, “Completions”). Closing the window or a gesture takes back the leave consent; saving works without the text chunk, after a new release; only the tiles of the missing height maps come from the account; the buttons, the 3 s question and the status bar on Ctrl+S."
     },
     "5a99260d67b92f2e": {
       "ro": "Rezerva barei pe Edge și mânerul tras",

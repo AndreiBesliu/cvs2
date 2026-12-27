@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { citesteCvs2, scrieCvs2, type ResursaCvs2 } from '../../src/app/fisierCvs2.ts';
 import {
-  Asamblare, base64, dinBase64, planDescarca, planTrimite, randuriDeAdus, stareInCont, zileRamaseCont, type LegaturaCont,
+  Asamblare, base64, dinBase64, planDescarca, planTrimite, aduLipsurile, stareInCont, zileRamaseCont, type LegaturaCont,
 } from '../../src/app/proiectContCalcul.ts';
 import { esteProiectListat } from '../../src/app/proiecteLista.ts';
 import {
@@ -160,13 +160,23 @@ test('zileRamaseCont: zilele întregi cât un proiect din coșul contului se mai
   assert.equal(zileRamaseCont(sters, sters + 40 * ZI), 0);
 });
 
-test('din cont se aduc doar resursele chiar lipsă; cu o hartă lipsă, și dalele (felia 3.Bv-3)', () => {
+test('din cont se aduc doar resursele chiar lipsă; o hartă lipsă își aduce doar dalele ei (felia 3.Bv-3, 3.Bv-4)', async () => {
   const rand = (fel: 'imagine' | 'harta' | 'dala' | 'model', a: string) => ({ fel, amprenta: a, marime: 1, cale: a });
-  const randuri = [rand('imagine', 'i1'), rand('imagine', 'i2'), rand('harta', 'h1'), rand('dala', 'd1'), rand('dala', 'd2'), rand('model', 'm1')];
-  const alese = (lipsesc: string): string[] => randuriDeAdus(randuri, lipsesc).map((r) => r.amprenta);
-  assert.deepEqual(alese('i2'), ['i2']);
-  assert.deepEqual(alese('d2,m1'), ['d2', 'm1']);
-  // Harta lipsă: dalele ei se află abia din text, deci vin toate.
-  assert.deepEqual(alese('h1'), ['h1', 'd1', 'd2']);
-  assert.deepEqual(alese(''), []);
+  const randuri = [rand('imagine', 'i1'), rand('imagine', 'i2'), rand('harta', 'h1'), rand('harta', 'h2'), rand('dala', 'd1'), rand('dala', 'd2'), rand('model', 'm1')];
+  const aduceri: string[][] = [];
+  const adu = async (r: readonly { readonly fel: string; readonly amprenta: string }[]) => {
+    aduceri.push(r.map((x) => x.amprenta));
+    return r.map((x) => ({ fel: x.fel as 'harta', amprenta: x.amprenta, octeti: new TextEncoder().encode(x.amprenta === 'h1' ? 'd2' : '') }));
+  };
+  const dale = (text: string): string[] => (text ? text.split(',') : []);
+  const lipsa = async (lipsesc: string): Promise<string[]> => {
+    aduceri.length = 0;
+    return (await aduLipsurile(randuri, lipsesc, adu, dale)).map((r) => r.amprenta);
+  };
+  assert.deepEqual(await lipsa('i2'), ['i2']);
+  assert.deepEqual(await lipsa('d2,m1'), ['d2', 'm1']);
+  // Harta lipsă: întâi ea, apoi doar dala pe care textul ei o numește (nu și d1, a hărții h2 din browser).
+  assert.deepEqual(await lipsa('h1'), ['h1', 'd2']);
+  assert.deepEqual(aduceri, [['h1'], ['d2']]);
+  assert.deepEqual(await lipsa(''), []);
 });

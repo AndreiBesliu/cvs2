@@ -24859,3 +24859,15 @@ producție, dar a găsit una latentă, adusă de felie, cu o stare finală grav�
 
 **Completed:** 26.12. Cauza e comportamentul voit din 3.Bv (scrierile cerute între timp se strâng într-una), nu unirea 369;
 proba își așteaptă acum versiunea fiecărei acțiuni, iar cea care căzuse rulează pe un disc încetinit anume. Doar probe.
+
+## 2026-12-27 — Felia 3.Bv-4: recenzia lui 3.Bv-3 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: două lucruri importante (acordul de plecare care trăiește după închiderea ferestrei;
+fila care preia scrierea fără bucata textului nu poate salva) și șapte mărunțișuri; pe `wip/audit-6-salvare-4`, cu `main`
+adus.
+
+**Started:** 26.12, 23:00.
+
+**Completed:** 27.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 950 → 127 963 octeți (margine
+37; pe `main`, înainte, 50). Otrăvurile: `test/otravuri/3.Bv-4.py`, iar 3 vechi din 3.Bv, mutate (D01, D02 din 3.Bv-3, înlocuite).
+
