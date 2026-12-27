@@ -55,6 +55,8 @@ export const FISIER_MAX_OCTETI = 128 * 1024 * 1024;
 export const VERSIUNE_MAX_OCTETI = 1024 * 1024 * 1024;
 export const RESURSE_PE_VERSIUNE = 50_000;
 export const URCARI_PE_ORA = 60;
+/** Urcările deschise deodată pe un cont (începute, neîncheiate și neexpirate); una nouă peste plafon o scoate pe cea mai veche. */
+export const URCARI_DESCHISE = 3;
 /** O urcare începută și neîncheiată expiră după o zi; fișierele ei rămase pleacă la curățarea de noapte. */
 export const URCARE_VALABILA_MS = 24 * 60 * 60 * 1000;
 /** Numele proiectului: cel mult atâtea caractere. */

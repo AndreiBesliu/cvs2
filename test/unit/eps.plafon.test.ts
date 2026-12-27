@@ -71,3 +71,11 @@ test('literalele din proceduri și căutările prin multe dicționare se număr�
   assert.ok(performance.now() - t < 5000);
   assert.equal(verdict(`${adanc(0)} ${PATRAT}`), 'ok');
 });
+
+test('gsave copiază calea curentă: copiile au greutatea lor în plafon', () => {
+  // 100 000 de subcăi goale, apoi copii: fiecare subcale copiată ține un obiect și un tablou.
+  const cale = repeta('1 1 moveto', 100_000);
+  const copii = (n: number): string => `${cale} ${repeta('gsave grestore', n)}${PATRAT}`;
+  assert.equal(verdict(copii(5)), 'ok');
+  assert.equal(verdict(copii(20)), PEST);
+});

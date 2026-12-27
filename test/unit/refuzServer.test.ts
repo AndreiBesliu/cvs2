@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './limbi.ts';
@@ -87,4 +88,21 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   assert.equal(refuzProiecte(new DOMException('plin', 'QuotaExceededError'), '', mb), null);
   assert.equal(refuzAbonament(new DOMException('x', 'NotFoundError')), null);
   assert.equal(refuzAbonament(new Error('x')), null);
+});
+
+test('termenul clientului la încheiere nu e sub al serverului (altfel omul vede „fără legătură” și versiunea se pune totuși)', () => {
+  const server = Number(/export const proiecte = onCall\(\s*\{[^}]*timeoutSeconds: (\d+)/.exec(readFileSync('functions/src/index.ts', 'utf8'))![1]) * 1000;
+  const client = /apeleazaProiectele[\s\S]*?timeout: cerere\.actiune === 'incheie' \? ([\d_]+) :/.exec(readFileSync('src/cloud/contEditor.ts', 'utf8'));
+  assert.ok(client, 'încheierea are termenul ei');
+  assert.ok(Number(client[1]!.replaceAll('_', '')) >= server + 10_000, client[1]!);
+});
+
+test('o instanță fără conturi nu se spune „fără internet”', () => {
+  const panou = readFileSync('src/app/PanouAbonament.tsx', 'utf8');
+  assert.match(panou, /if \(config === null\) return Promise\.reject\(new Error\(t\('abonament\.refuz\.instanta'\)\)\)/);
+  schimbaLimba('ro');
+  assert.match(t('abonament.refuz.instanta'), /această instanță/);
+  assert.match(t('proiecte.cont.refuz.instanta'), /această instanță/);
+  assert.match(t('proiecte.cont.refuz.necunoscut'), /reîncarcă pagina/);
+  assert.match(t('abonament.refuz.necunoscut'), /reîncarcă pagina/);
 });

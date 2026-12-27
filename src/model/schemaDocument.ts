@@ -698,7 +698,8 @@ export function problemaUrechi(d: Document): string | null {
 export const SchemaDocument: v.GenericSchema<unknown, Document> = v.pipe(
   v.looseObject({
     schema: v.literal(VERSIUNE_SCHEMA),
-    rev: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+    // Cel mult 2⁵², ca reviziile următoare (rev + 1 la fiecare comandă) să rămână întregi siguri (ADR 0155).
+    rev: v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(2 ** 52)),
     piese: v.array(SchemaPiesa),
     foi: v.pipe(v.array(SchemaFoaie), v.minLength(1, 'documentul are cel puțin o foaie'), v.maxLength(PLAFON.foi)),
   }),
