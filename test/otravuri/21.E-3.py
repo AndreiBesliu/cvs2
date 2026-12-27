@@ -75,10 +75,14 @@ o('G20', V, "        if (colt[k]) { const ci = ix * ey - iy * ex, co = qx * ey -
   'marginea vârfului în colț după distanța la vârf (prea mare): blocurile din vârful colțului pierd colțul')
 o('G21', V, "    } else if (capRotund && ex * ix + ey * iy >= -tol && !(dorita !== 0 && (ix * ey - iy * ex) * dorita < -tol)) {",
   "    } else if (capRotund && ex * ix + ey * iy >= tol && !(dorita !== 0 && (ix * ey - iy * ex) * dorita < -tol)) {", 'pur',
-  'semiplanul capătului de final, în arbore, prea îngust')
+  'semiplanul capătului de final, în arbore, prea îngust. Practic echivalentă (scapă): unde semiplanul îngustat pierde blocul '
+  '(la cel mult h + slack de prelungirea normalei capătului), banda aceleiași laturi îl ține (fâșia ei merge până la L + h + slack), '
+  'iar marginea benzii (distanța la dreaptă) e și o margine a capătului; partea capătului e chiar partea benzii (același produs '
+  'vectorial). Rămâne doar la un arc pe o parte, cu blocul de partea greșită a cercului și de cea bună a tangentei capătului')
 o('G22', V, "      if (fx * sx + fy * sy <= tol && !(dorita !== 0 && (sx * fy - sy * fx) * dorita < -tol)) {",
   "      if (fx * sx + fy * sy <= -tol && !(dorita !== 0 && (sx * fy - sy * fx) * dorita < -tol)) {", 'pur',
-  'semiplanul capătului de început, în arbore, prea îngust')
+  'semiplanul capătului de început, în arbore, prea îngust. Practic echivalentă (scapă), din același motiv ca G21: fâșia benzii '
+  'primei bucăți începe la −h − slack')
 o('G23', V, "  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : implicit;", "  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : -implicit;", 'pur',
   'partea dorită întoarsă: arborele și vârfurile lasă tocmai partea bună')
 
