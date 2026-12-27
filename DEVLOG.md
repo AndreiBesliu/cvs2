@@ -24478,6 +24478,20 @@ izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” 
 otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
 H07, H10, H11 mutate pe codul nou.
 
+## 2026-12-24 — Felia 10.9↑g-7: degajările lângă o buclă tăiată cu altă freză, oracolele cu diametrul fiecărei tăieturi (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, „Pornește 10.9↑g-7 (degajările, ADR 0032 §5 a)”, apoi cele două recenzii ale lui g-6:
+degajările care taie peretele piesei (cu prioritate), oracolul porții care nu judecă regula pe programe reale, sensul în
+care pragul scade (8,4 / 8,6), cifra și rândul lung din ADR 0030, comentariul pragului și rezerva `?? D` din `job.ts`.
+
+**Started:** 24.12, 18:25.
+
+**Completed:** 24.12, 19:06. `pragIntre` și pe degajări (față de buclele vecine și de degajările altor bucle), fără
+rezerva `?? 0` (`diametruDe` aruncă); `TaieturaDoc.diametre` în oracolul regiunii, din care `lumea()` (intrările) și
+`judecaFoaia` (degajările) iau traseul, raza și pragul fiecărei tăieturi; corpusul nou `intrari.freze.oracol.test.ts`;
+probele peretelui străpuns, ale oracolului degajărilor și ale intrării de pe Ø12 lângă Ø3; ADR 0030 și ADR 0032, precizările.
+Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`. Otrăvurile 10.9g7 8 / 8, 10.9g6 8 / 8.
+
 ## 2026-12-24 — Felia 3.Bt-7: o buclă scurtă se leagă doar din rădăcina ei; timpul, departajarea și textul refuzului (Model: Claude Opus 5.5)
 
 **Prompt:** „3.Bt-7: mărunțișurile recenziei lui 3.Bt-6 (`2e7d2033c`).”
@@ -24635,6 +24649,33 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
 
+## 2026-12-26 — Felia 10.9↑g-8: degajările lângă tăieturile care nu sunt profile (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile duble ale lui 10.9↑g-7: regresia degajărilor lângă un buzunar cu rest și lângă
+un V-carve (cazurile A și B), pericolele mai vechi (colțul de 40°, găurirea), oracolul care nu vede buzunarele, și patru
+mărunțișuri (frazele din ADR 0030 și 0032, proba candidaților altor bucle, comentariile cu „D + 1”, ce acoperă poarta).
+
+**Started:** 26.12, 09:35.
+
+**Completed:** 26.12, 10:23. Față de o tăietură care nu e profil, degajarea se judecă la conturul ei desenat, plus cât iese
+peste el (banda pernei ridicate, raza texturii „Centrul pe desen”), cu pragul R + peste + 1 (`departeDeNeprofil`); față de
+profile, pragul lui g-7 rămâne. Oracolul: `neprofile` în regiune și condiția a în `judecaFoaia`; proba candidaților altor
+bucle. ADR 0030 și ADR 0032, precizările. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
+
+
+## 2026-12-26 — Felia 10.9↑g-9: degajările lângă incrustația dreaptă, relief și găurire (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile duble ale lui 10.9↑g-8: incrustația cu pereți drepți taie dincolo de contur
+(umărul spre exterior, închiderea cu ρ), dar primea `peste = 0`; finisarea și degroșarea reliefului nu sunt vecine pentru
+degajări; găurirea iese cu 0,02 mm peste cerc; oracolul pe căile cu cubice și conturul sărit pe tăcute.
+
+**Started:** 26.12, 11:44.
+
+**Completed:** 26.12, 12:43. Față de o incrustație cu pereți drepți, degajarea se măsoară la contururile locașului
+(`figuraDreapta`, nivelul de sus); relieful finisat sau degroșat e vecină (dreptunghiul, plus 2R la „trece”); găurirea, cu
+`TOLERANTA_GAURA` / 2 + `EPS_LOC`. Oracolul: marginile pe hârtie ale locașului (`marginiDreapta`, `pesteJos`), banda pe cubice,
+conturul necitit cade. ADR 0032, completarea. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
+
 ## 2026-12-26 — Felia 3.Bw: proiectele în cont și tichetele (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: felia 7 din auditul din 21.12, „Proiectele în cont și tichetele” (curățarea de noapte
@@ -24666,6 +24707,21 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+
+## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile stivei 10.9↑g-7…g-9: relieful cu „trece” la colț (2R nu ajunge: R(1 + √2)),
+modelul cu mărimea în loc de grilă, intrările unei vecine profil cu freza mai subțire (regresia lui g-7), probele lipsă
+(degroșarea, modelul, incrustația din mai multe contururi), exportul dublat pe incrustațiile drepte, ADR 0032.
+
+**Started:** 26.12, 15:07.
+
+**Completed:** 26.12, 16:29. Relieful și modelul: grila CAM-ului, lărgită cu R cu colțuri drepte la „trece”, plus R. Intrările:
+pragul față de bucla unui profil cu intrări e max(P, min(P + ρ, D + 1)), în aplicație și în oracol (cu ρ întreg, 6 programe
+ale corpusului 2.6, cu o singură freză, ar fi omis colțuri pe care `main` le taie). Figura incrustației drepte o dată pe grup,
+vecinele doar pe o foaie cu degajări. Marginile oracolului pentru locaș: desenul lărgit cu s, desenul lărgit cu ρ + s. ADR 0032,
+completarea a doua, cu limitele. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
 
 ## 2026-12-26 — Felia 3.Bx: plafoanele ușilor de import 2D (Model: Claude Sonnet 5.6)
 
@@ -24931,3 +24987,29 @@ conflict, urechile judecate o dată pe grosime, prea scurte fără numele altei 
 egale); `ordineGlobala` rupe ciclul cu Tarjan, la sursa care strică cele mai puține foi; `riscuriToate` dă `reala` și `reale`,
 `alte` pe locurile listei, crescător; `legaturiPeOrdine`; `urechiGresitePeFoi`. Probele întâi, roșii pe `97b37bca1`; otrăvurile
 `28.9g-6.py` și ancorele mutate în trei liste.
+
+## 2026-12-26 — Felia 10.9↑g-11: pragul față de intrările vecinei, măsurat pe program (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, dubla recenzie a lui 10.9↑g-10: intrarea iese la ρ√2 de buclă la un colț convex, nu la ρ;
+plafonul D + 1 șterge ρ cu freza vecinei mai groasă; oracolul copia formula aplicației, deci s-o măsoare pe program.
+
+**Started:** 26.12, 18:17.
+
+**Completed:** 26.12, 18:51. Pragul față de bucla unui profil cu intrări: P + ρ√2, oricare ar fi frezele, afară de freze egale
+(D + 1, ca pe `main`; limita, în ADR 0032, măsurată). Oracolul nou citește G-code-ul exportat și măsoară materialul dintre
+drumul degajării (ce taie programul cu `colturi` în plus față de cel fără) și orice tăiere a vecinei; scanarea recenzentului
+cade pe g-10 și trece pe g-11. Martorul măsurii, pe un program scris de mână. Corpusul și plăcile, octet cu octet.
+
+## 2026-12-26 — Felia 10.9↑g-12: pragul față de intrările vecinei și cu aceeași freză (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după decizia owner-ului („Da, felie separată”): cu aceeași freză, o degajare nu mai rămâne
+unde intrarea unei vecine ar tăia în ea sau ar lăsa sub 1 mm; pragul cel măsurat, fără excepția pentru freze egale; ADR 0032
+întâi, scanarea extinsă cu frezele egale, lista programelor schimbate, restul octet cu octet.
+
+**Started:** 26.12, 21:08.
+
+**Completed:** 26.12, 21:27. Pragul față de bucla unui profil cu intrări e P + ρ√2 și cu freze egale. Scanarea măsurii pe
+perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (până la −4,65 mm) și trece acum. Din corpusul 2.6, 5
+programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
+corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
+

@@ -94,7 +94,7 @@ o('P09', CAL, '  return { ok: true, dopuri: [...inV.dopuri, ...drepte.dopuri] };
   'dopul cu pereți drepți nu iese din export')
 o('P11', DOP, '  const palier = punti.latime + mica.scula.diametru;', '  const palier = punti.latime;', 'drept',
   'palierul punților fără freză (lucrarea refuză dopul decupat cu freza Ø6)')
-o('P10', JOB, "        const ale = taieturi.filter((u) => u.tip === 'buzunar' && cheieDreapta(u) === cheie);", '        const ale = [t];', 'drept',
+o('P10', JOB, "      f = figuraDreapta(taieturi.filter((x) => x.tip === 'buzunar' && cheieDreapta(x) === cheie).map(conturDe), o);", '      f = figuraDreapta([conturDe(u)], o);', 'drept',
   'locașul fără celelalte contururi ale regiunii (golul inelului tăiat)')
 
 # ---- Ușa documentului v21 ----
