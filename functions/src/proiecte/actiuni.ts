@@ -54,7 +54,7 @@ import { drepturiIn } from '../personal/drepturi.ts';
 /** Plafoanele schimbate de probe (pe liste mici). */
 export type LimiteProiecte = {
   readonly proiecte: number; readonly versiuni: number; readonly urcariPeOra: number; readonly deschise?: number;
-  readonly bugetStergereMs?: number; readonly scriereMaxMs?: number;
+  readonly bugetStergereMs?: number; readonly scriereMaxMs?: number; readonly bugetTrimiteMs?: number; readonly bugetIncheieMs?: number;
 };
 const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_IN_CONT, urcariPeOra: URCARI_PE_ORA, deschise: URCARI_DESCHISE };
 
@@ -67,6 +67,14 @@ export const SCRIERE_MAX_MS = 10 * 60 * 1000;
 const TERMEN_SCRIERE_MS = 100 * 1000;
 /** Cât ține cel mult ștergerea sincronă a părților urcărilor scoase; restul trece la curățarea de noapte. */
 const BUGET_STERGERE_MS = 15 * 1000;
+/**
+ * Bugetele cererilor, pe ceasul lor: platforma răspunde 504 la termenul funcției (300 s), dar nu oprește codul, care ar putea
+ * continua mult după ce omul a văzut eroarea. `trimite` nu mai pornește scrieri peste 240 s; `incheie` nu mai trece de 280 s
+ * (clientul așteaptă 320 s), deci o versiune nu se pune după ce omul a renunțat.
+ */
+const BUGET_TRIMITE_MS = 240 * 1000;
+const BUGET_INCHEIE_MS = 280 * 1000;
+const preaTarziu = (): HttpsError => new HttpsError('deadline-exceeded', 'salvarea în cont a durat prea mult; pornește-o din nou', codRefuz('intrerupta'));
 /** Ștergeri în Storage deodată. */
 const STERGERI = 32;
 
@@ -116,10 +124,12 @@ export type ListaUrcare = {
 async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: number, scoase: readonly string[] = []): Promise<() => void> {
   const r = refCuratare(db, uid);
   const m = await tx.get(r);
-  const vechi = m.exists ? intreg(m.get('dupa')) : Number.POSITIVE_INFINITY;
+  const d: unknown = m.get('dupa');
+  // Un marcaj fără `dupa` n-ar fi găsit de curățare (interogarea cere câmpul): ca unul care nu există.
+  const vechi = typeof d === 'number' ? d : Number.POSITIVE_INFINITY;
+  // `cereri` spune curățării în curs că s-a cerut ceva după instantaneul ei.
   return () => {
-    if (dupa >= vechi && scoase.length === 0) return;
-    tx.set(r, { dupa: Math.min(dupa, vechi), ...(scoase.length > 0 ? { scoase: FieldValue.arrayUnion(...scoase) } : {}) }, { merge: true });
+    tx.set(r, { dupa: Math.min(dupa, vechi), cereri: FieldValue.increment(1), ...(scoase.length > 0 ? { scoase: FieldValue.arrayUnion(...scoase) } : {}) }, { merge: true });
   };
 }
 
@@ -272,13 +282,19 @@ async function incepe(
       // Fără cea de față: o reîncercare după un commit ambiguu și-ar putea scoate propria urcare.
       const vechi = (await tx.get(colUrcari(db, uid))).docs.filter((d) => d.id !== urcare.id);
       const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum);
-      // Întâi cele moarte (o încheiere căzută de peste 10 minute), apoi cele mai vechi.
-      const moarta = (d: DocumentSnapshot): number => (d.get('incheiere') === true && acum - ms(d.get('incheiereLa')) >= SCRIERE_MAX_MS ? 0 : 1);
-      const deschise = vechi.filter((d) => intreg(d.get('expira')) >= acum).sort((a, b) => moarta(a) - moarta(b) || ms(a.get('creatLa')) - ms(b.get('creatLa')));
+      // Întâi cele moarte (o încheiere căzută de peste 10 minute), apoi cele inactive, la urmă cele proaspete (o încheiere sau o
+      // scriere din ultimele 10 minute); în fiecare grupă, cele mai vechi.
+      const marcajeProaspete = (d: DocumentSnapshot): boolean => Object.values((d.get('scrieri') ?? {}) as Record<string, unknown>).some((t) => acum - intreg(t) < SCRIERE_MAX_MS);
+      const rang = (d: DocumentSnapshot): number => {
+        const incheiata = d.get('incheiere') === true;
+        if (incheiata && acum - ms(d.get('incheiereLa')) >= SCRIERE_MAX_MS) return 0;
+        return incheiata || marcajeProaspete(d) ? 2 : 1;
+      };
+      const deschise = vechi.filter((d) => intreg(d.get('expira')) >= acum).sort((a, b) => rang(a) - rang(b) || ms(a.get('creatLa')) - ms(b.get('creatLa')));
       const peste = deschise.slice(0, Math.max(0, deschise.length - (l.deschise ?? URCARI_DESCHISE) + 1));
       // Una cu o parte poate în drum rămâne în `scoase` și după ștergere: curățarea de noapte o mai mătură o dată.
       scoase = [...expirate, ...peste].map((d) => ({
-        id: d.id, inDrum: Object.values((d.get('scrieri') ?? {}) as Record<string, unknown>).some((t) => acum - intreg(t) < SCRIERE_MAX_MS),
+        id: d.id, inDrum: marcajeProaspete(d),
       }));
       const curata = await cereCuratare(tx, db, uid, scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS, scoase.map((x) => x.id));
       for (const d of [...expirate, ...peste]) tx.delete(d.ref);
@@ -365,7 +381,7 @@ async function stergeScrise(db: Firestore, f: Fisiere, uid: string, urcare: stri
 }
 
 async function trimite(
-  db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, acum: number,
+  db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, l: LimiteProiecte, acum: number,
 ): Promise<RaspunsTrimite> {
   const pornit = Date.now();
   await urcareValabila(db, uid, c.urcare, acum);
@@ -392,7 +408,11 @@ async function trimite(
     tx.update(ref, { trimis: trimis + octeti, [`scrieri.${scriere}`]: acum + (Date.now() - pornit) });
   });
   try {
-    for (const { p, o } of parti) await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream', TERMEN_SCRIERE_MS);
+    for (const { p, o } of parti) {
+      const ramas = (l.bugetTrimiteMs ?? BUGET_TRIMITE_MS) - (Date.now() - pornit);
+      if (ramas <= 0) throw preaTarziu();
+      await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream', Math.min(TERMEN_SCRIERE_MS, ramas));
+    }
   } finally {
     // Urcarea poate să nu mai existe (scoasă, expirată, încheiată): părțile tocmai scrise ar rămâne orfane, deci pleacă aici (sau,
     // dacă nu se poate, la curățare). O altă cădere trece în jurnal; marcajul rămas expiră singur (`SCRIERE_MAX_MS`).
@@ -426,7 +446,7 @@ async function partiPrimite(f: Fisiere, uid: string, urcare: string): Promise<Se
  * Un fișier lipsă al urcării: toate părțile primite, amprenta octeților (citiți la rând, pentru unul din mai multe părți;
  * cel dintr-o parte s-a verificat la `trimite`), iar scheletul începe ca o arhivă.
  */
-async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiect, primite: Set<string>, eSchelet: boolean): Promise<void> {
+async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiect, primite: Set<string>, eSchelet: boolean, inTermen: () => void): Promise<void> {
   const prefix = prefixFisier(uid, urcare, x.sha256);
   const n = partiFisier(x.marime);
   for (let i = 0; i < n; i++) {
@@ -435,6 +455,7 @@ async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiec
   if (n === 1 && !eSchelet) return;
   const h = createHash('sha256');
   for (let i = 0; i < n; i++) {
+    inTermen();
     const o = await f.citeste(`${prefix}/${i}`);
     if (o === null || o.length !== marimeParte(x.marime, i)) throw new HttpsError('failed-precondition', `partea ${i + 1} a unui fișier al salvării nu e întreagă`, codRefuz('intrerupta'));
     if (i === 0 && eSchelet && !ZIP.every((b, k) => o[k] === b)) throw new HttpsError('invalid-argument', 'scheletul versiunii nu e o arhivă .cvs2', codRefuz('fisier-stricat'));
@@ -452,6 +473,8 @@ async function cateK<T>(lista: readonly T[], k: number, fn: (x: T) => Promise<vo
 }
 
 async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: LimiteProiecte, acum: number): Promise<RaspunsIncheie> {
+  const pornit = Date.now();
+  const inTermen = (): void => { if (Date.now() - pornit >= (l.bugetIncheieMs ?? BUGET_INCHEIE_MS)) throw preaTarziu(); };
   const u = await urcareValabila(db, uid, id, acum);
   const { lista: lu, octeti: octetiListaUrcarii } = await citesteListaCuMarime(f, uid, id);
   // De aici, nicio parte nu se mai (re)scrie: cele verificate mai jos sunt cele care rămân. O parte încă pe drum oprește
@@ -475,7 +498,7 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
   }
   const deVerificat = lu.lipsa.filter((x) => !inCont.has(x.sha256));
   const primite = await partiPrimite(f, uid, id);
-  await cateK(deVerificat, PARALEL, (x) => verifica(f, uid, id, x, primite, x.sha256 === lu.schelet.sha256));
+  await cateK(deVerificat, PARALEL, (x) => verifica(f, uid, id, x, primite, x.sha256 === lu.schelet.sha256, inTermen));
 
   // 2. Spațiul, din nou, apoi fișierele noi în cont, în loturi; fiecare îl crește cu mărimea lui o singură dată.
   await db.runTransaction(async (tx) => {
@@ -487,6 +510,7 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
   const col = colFisiere(db, uid);
   for (let i = 0; i < deVerificat.length; i += LOT_DOCUMENTE) {
     const lot = deVerificat.slice(i, i + LOT_DOCUMENTE);
+    inTermen();
     await db.runTransaction(async (tx) => {
       // O urcare expirată în timpul unei curățări nu mai pune fișiere: curățarea le scoate părțile.
       if (!(await tx.get(colUrcari(db, uid).doc(id))).exists) throw new HttpsError('not-found', 'salvarea în cont nu mai e în lucru; pornește-o din nou', codRefuz('intrerupta'));
@@ -504,6 +528,7 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
   }
 
   // 3. Versiunea, pe versiunea văzută; cele păstrate, cele mai noi.
+  inTermen();
   return db.runTransaction(async (tx): Promise<RaspunsIncheie> => {
     if (!(await poateScrie(tx, db, uid, acum))) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont', codRefuz('fara-drept'));
     const ru = colUrcari(db, uid).doc(id);
@@ -632,7 +657,7 @@ export async function trateazaProiectele(
     switch (c.actiune) {
       case 'lista': return await lista(db, uid, t);
       case 'incepe': return await incepe(db, f, uid, c, limite, t);
-      case 'trimite': return await trimite(db, f, uid, c, t);
+      case 'trimite': return await trimite(db, f, uid, c, limite, t);
       case 'incheie': return await incheie(db, f, uid, c.urcare, limite, t);
       case 'descarca': return await descarca(db, f, uid, c.parti);
       default: return await laCos(db, uid, c.actiune, c.proiect, limite, t);

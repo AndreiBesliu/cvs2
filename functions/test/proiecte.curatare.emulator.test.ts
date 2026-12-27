@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getApps, initializeApp } from 'firebase-admin/app';
-import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { DocumentReference, FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ZI_MS } from '../../shared/conturi.ts';
@@ -442,6 +442,7 @@ test('partea întârziată a unei urcări încheiate, trecută în `scoase`: lis
   elibereaza();
   await gata;
   assert.deepEqual((await marcaj('ana'))?.['scoase'], [r.urcare]);
+  assert.ok((await marcaj('ana'))!['dupa'] as number <= ceas, 'curățarea de diseară');
   await douaCuratari();
   assert.equal(await listaEsteAcolo(r.urcare), true);
   assert.ok((await descarca('ana', x.f)).equals(x.octeti));
@@ -473,9 +474,75 @@ test('o listă de versiune lipsă oricum: curățarea spune în jurnal și merge
   if (veche.stare !== 'urca') throw new Error('conflict');
   for (const c of cereriTrimite(veche.urcare, [schelet(7), fis(70, 900)])) await fa('ana', c);
   ceas += 25 * ORA;
-  assert.equal((await curata()).conturi, 1);
+  const r = await curata();
+  assert.deepEqual([r.conturi, r.faraLista], [1, 1]);
   assert.ok(!(await numeStorage()).some((n) => n.includes(`/${veche.urcare}/`)), 'urcarea expirată, curățată');
   assert.deepEqual(await fisiereCont('ana'), [comuna.f.sha256, schelet(1).f.sha256].sort());
   assert.ok((await descarca('ana', comuna.f)).equals(comuna.octeti));
   assert.ok((await db.collection('errorLogs').get()).docs.some((d) => JSON.stringify(d.data()).includes(lista)), 'în jurnal');
+});
+
+// Felia 3.Bw-11.
+const scrieUrcare = async (uid: string, sch = schelet(5)): Promise<string> => {
+  const r = await incepe(uid, null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch])) await fa(uid, c);
+  return r.urcare;
+};
+
+test('un marcaj fără `dupa` primește unul (altfel contul n-ar mai fi curățat niciodată)', async () => {
+  const id = await proiectNou('ana', 1);
+  await db.doc('curatareProiecte/ana').set({ scoase: [] });
+  await cos('ana', 'sterge', id);
+  assert.equal(typeof (await marcaj('ana'))?.['dupa'], 'number');
+});
+
+test('o ștergere din cont în timpul curățării nu se pierde: marcajul rămâne pentru noaptea următoare', async () => {
+  const vechi = await proiectNou('ana', 1);
+  await cos('ana', 'sterge', vechi);
+  await cos('ana', 'stergeDeTot', vechi);
+  const nou = await proiectNou('ana', 2, [fis(60, 800)]);
+  await curataProiectele(db, fisiere, new Date(ceas += 1000), {
+    dupaInstantaneu: async () => { await cos('ana', 'sterge', nou); await cos('ana', 'stergeDeTot', nou); },
+  });
+  assert.ok(await marcaj('ana'), 'marcajul rămâne');
+  await curata();
+  assert.deepEqual(await fisiereCont('ana'), []);
+});
+
+test('pasul 1 are buget: ce n-a încăput rămâne în `scoase` pentru noaptea următoare', async () => {
+  const u = await scrieUrcare('ana');
+  await db.doc(`conturi/ana/urcariProiecte/${u}`).delete();
+  await db.doc('curatareProiecte/ana').set({ dupa: ceas, scoase: [u] });
+  await curataProiectele(db, fisiere, new Date(ceas += 1000), {
+    bugetScoaseMs: 0, dupaInstantaneu: async () => { await incepe('ana', null, 0, schelet(9), []); },
+  });
+  assert.ok((await numeStorage()).some((n) => n.includes(`/${u}/`)), 'n-a încăput');
+  assert.deepEqual((await marcaj('ana'))?.['scoase'], [u]);
+  await curata();
+  assert.ok(!(await numeStorage()).some((n) => n.includes(`/${u}/`)));
+});
+
+test('o urcare din `scoase` care încă există (nu s-a șters) își păstrează părțile', async () => {
+  const u = await scrieUrcare('ana');
+  await db.doc('curatareProiecte/ana').set({ dupa: ceas, scoase: [u] }, { merge: true });
+  await curataProiectele(db, fisiere, new Date(ceas += 1000), { dupaInstantaneu: async () => { await incepe('ana', null, 0, schelet(9), []); } });
+  assert.ok((await numeStorage()).some((n) => n.includes(`/${u}/`)));
+});
+
+test('urcările expirate intră în `scoase` înainte să li se șteargă documentul (o cădere între ele nu le pierde)', async () => {
+  const u = await scrieUrcare('ana');
+  await db.doc('curatareProiecte/ana').set({ dupa: ceas }, { merge: true });
+  const original = DocumentReference.prototype.delete;
+  DocumentReference.prototype.delete = async function (this: DocumentReference, ...a: unknown[]) {
+    if (this.path.endsWith(`urcariProiecte/${u}`)) throw new Error('cădere');
+    return (original as (...x: unknown[]) => Promise<never>).apply(this, a);
+  } as typeof original;
+  try {
+    ceas += 25 * ORA;
+    await assert.rejects(curata());
+  } finally {
+    DocumentReference.prototype.delete = original;
+  }
+  assert.deepEqual((await marcaj('ana'))?.['scoase'], [u]);
 });
