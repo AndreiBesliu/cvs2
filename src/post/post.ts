@@ -58,7 +58,7 @@ export type OptiuniPost = {
    */
   readonly ocolire?: { readonly locuri: number; readonly maxim: number };
   /**
-   * Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1b): piesele fiecărei operații au fost reordonate. Se scrie în antet,
+   * Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-6): piesele fiecărei operații au fost reordonate. Se scrie în antet,
    * `(drum scurt: piesele fiecarei operatii)`, după ocolire: programul își spune singur cum a fost scris, iar poarta citește de
    * aici ordinea pe care o judecă (`test/oracles/poarta.ts`), și pe un fișier adus din afară. Fără ea, antetul de dinainte,
    * octet cu octet.
@@ -76,7 +76,7 @@ export type OptiuniPost = {
   readonly parcare?: { readonly x: number; readonly y: number };
 };
 
-/** Declarația drumului cel mai scurt din antet (ADR 0297, S1; felia 28.9↑s-1b), fără semnele comentariului: ASCII, scurtă. */
+/** Declarația drumului cel mai scurt din antet (ADR 0297, S1; felia 28.9↑s-6), fără semnele comentariului: ASCII, scurtă. */
 export const DECLARATIE_DRUM_SCURT = 'drum scurt: piesele fiecarei operatii';
 
 /** Plafonul programului pe artefact (T23): al IR-ului (`src/ir/ir.ts`), reexportat pentru cine îl citea de aici. */

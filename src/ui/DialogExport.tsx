@@ -2535,7 +2535,7 @@ export function DialogExport(
               onChange={(e) => { schimbat(); onDrumScurt?.(e.target.checked); }} />
             {t('export.drum-scurt')}
           </label>
-          {/* Felia 28.9↑s-1b: programul își spune drumul scurt în antet; pe un controler fără comentarii nu se aplică, iar alegerea
+          {/* Felia 28.9↑s-6: programul își spune drumul scurt în antet; pe un controler fără comentarii nu se aplică, iar alegerea
               ținută rămâne pentru celelalte posturi. */}
           {postAles?.comentarii === false && (
             <p className="nota" data-nota="drum-fara-comentarii">{t('export.drum-scurt.fara-comentarii', { post: postAles.nume })}</p>

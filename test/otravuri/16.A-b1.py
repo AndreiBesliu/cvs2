@@ -70,7 +70,7 @@ o('C11', J, "bucati: b.bucati })), regimFrezei(r.scula, regim));", "bucati: b.bu
 o('C12', J, "      tr = traseuProfil(treceri, regimFrezei(t.scula, regim), urechi,", "      tr = traseuProfil(treceri, regim, urechi,", 'cam',
   'profilul taie cu regimul lucrării')
 o('C13', J, "      if (ts !== tu) {\n", "      if (ts !== tu && false) {\n", 'cam', 'același T cu două turații trece')
-# 28.9↑s-1b (27.12): mutată pe codul de azi (rezultatul lucrării pe mai multe rânduri, cu `reordonat`).
+# 28.9↑s-6 (27.12): mutată pe codul de azi (rezultatul lucrării pe mai multe rânduri, cu `reordonat`).
 o('C14', J, "  if (peste) return { ok: false, motiv: peste };\n  return {\n    ok: true, program", "  return {\n    ok: true, program", 'cam',
   'adâncimea peste tăiș trece')
 o('C15', VC, "avans: f.avans ?? p.avans, avansPlonjare: f.avansPlonjare ?? p.avansPlonjare, sens: f.sens",

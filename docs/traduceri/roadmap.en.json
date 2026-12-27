@@ -101,6 +101,10 @@
       "ro": "Câte găuri merg la banca de burghie și în câte coborâri, în fereastra exportului",
       "en": "How many holes go to the drill bank and in how many plunges, in the export window"
     },
+    "02c49fda41064d13": {
+      "ro": "**Drumul cel mai scurt, spus în antet** („S1-1b” în cerere, a doua parte a lui S1; ADR 0297, „Implementarea 28.9↑s-6”; recenzia dublă a lui 28.9↑s-1; **mișcă mașina**; oprită între 03:33 și 05:58 pentru 28.9↑g-7, apoi pusă peste ea). Un program reordonat își spune ordinea în antet, `(drum scurt: piesele fiecarei operatii)`, o dată, înaintea primei mișcări, doar când chiar e reordonat (altfel, octet cu octet ca oprită); poarta o citește din program, singură pe linie și înaintea primei etichete (`ctx.drumScurt` a plecat). Pe RichAuto (fără comentarii), drumul scurt nu se aplică, iar fereastra oprește bifa, cu nota. Bifa e singura poartă a reordonării (J06, scăpată din recenzie, prinsă). Probele întâi (antetul pe posturi, RichAuto, fișierele pe sculă, locul declarației, programul nereordonat octet cu octet; e2e: antetul și RichAuto). Otrăvurile `28.9s-6.py`; în `28.9s-1.py`, U04–U07 pe setul `pur`, J07 practic echivalentă, C01 și E01 mutate; C14 în `16.A-b1.py`. Completed",
+      "en": "**The shortest path, stated in the header** (“S1-1b” in the request, the second part of S1; ADR 0297, “Implementation 28.9↑s-6”; the double review of 28.9↑s-1; **moves the machine**; paused between 03:33 and 05:58 for 28.9↑g-7, then put on top of it). A reordered program states its order in the header, `(drum scurt: piesele fiecarei operatii)`, once, before the first move, only when it really is reordered (otherwise byte for byte as when off); the gate reads it from the program, alone on its line and before the first label (`ctx.drumScurt` is gone). On RichAuto (no comments) the shortest path is not applied, and the window turns the box off, with a note. The box is the only gate of the reordering (J06, escaped in the review, caught). The proofs first (the header on the posts, RichAuto, the per-tool files, the place of the declaration, the unreordered program byte for byte; e2e: the header and RichAuto). The poisons `28.9s-6.py`; in `28.9s-1.py`, U04–U07 on the `pur` set, J07 practically equivalent, C01 and E01 moved; C14 in `16.A-b1.py`. Completed"
+    },
     "02d8c983d10002a5": {
       "ro": "Pagina `/admin` reproiectată",
       "en": "The redesigned `/admin` page"
@@ -5440,6 +5444,10 @@
     "83215fd535fdf9e7": {
       "ro": "**Mărunțișurile recenziilor lui 28.9↑f…f-5** (recenziile 51126854848 și 51126865164, fără nimic important; după unirea 338). Otrăvurile P16 și E09, rămase fără țintă, mutate pe codul nou și prinse din nou; valorile implicite ale CSV-ului din manual, fără separator de mii; nota liniei, în ordine. Doar probe și documente. Completed",
       "en": "**The nits from the reviews of 28.9↑f…f-5** (reviews 51126854848 and 51126865164, nothing important; after merge 338). Poisons P16 and E09, left without a target, moved to the new code and caught again; the CSV defaults in the manual, without a thousands separator; the line note, in order. Tests and documents only. Completed"
+    },
+    "8339440d56609041": {
+      "ro": "Drumul cel mai scurt, spus în antet",
+      "en": "The shortest path, stated in the header"
     },
     "8358313f393ee129": {
       "ro": "Notificările și istoricul imprimărilor",

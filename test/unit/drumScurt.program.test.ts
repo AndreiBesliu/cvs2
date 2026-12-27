@@ -190,7 +190,7 @@ test('poarta (cu regiunea) pe programele cu drumul cel mai scurt: aceleași verd
     assert.ok(a.ok && b.ok, `cazul ${caz}: ${a.ok ? '' : a.motiv} ${b.ok ? '' : b.motiv}`);
     assert.equal(b.fisiere.length, 1);
     const ta = textProgram(a.fisiere[0]!), tb = textProgram(b.fisiere[0]!);
-    // Cu S1, ordinea nodurilor unei operații nu mai e cea de la §8 (ADR 0297): programul o spune în antet (felia 28.9↑s-1b), iar
+    // Cu S1, ordinea nodurilor unei operații nu mai e cea de la §8 (ADR 0297): programul o spune în antet (felia 28.9↑s-6), iar
     // poarta o citește de acolo, fără context; fără declarație, spune ordinea (martorul: poarta vede reordonarea).
     // Declarația stă în antet doar când programul chiar e reordonat; altfel, aceiași octeți ca în ordinea desenului.
     assert.equal(tb.includes('\n(drum scurt: piesele fiecarei operatii)\n'), ta !== tb, `cazul ${caz}: declarația nu urmează reordonarea`);
@@ -208,7 +208,7 @@ test('poarta (cu regiunea) pe programele cu drumul cel mai scurt: aceleași verd
   assert.ok(martori >= 6, `doar ${martori} reordonări văzute de poarta fără declarația din antet`);
 });
 
-/** Linia declarației în dialectul postului (ADR 0297, felia 28.9↑s-1b): ce caută probele de mai jos, scrisă aici după ADR. */
+/** Linia declarației în dialectul postului (ADR 0297, felia 28.9↑s-6): ce caută probele de mai jos, scrisă aici după ADR. */
 const DECLARATIE_HARTIE = 'drum scurt: piesele fiecarei operatii';
 
 test('antetul spune drumul scurt pe fiecare post cu comentarii (o dată, înaintea primei mișcări), doar când programul e reordonat; altfel, aceiași octeți; pe RichAuto, nici linia, nici altă ordine', async () => {

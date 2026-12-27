@@ -440,6 +440,16 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   (marcajul din listă, „Du-mă la …”), iar `valid` cere `reliefBun`. Exportă le dă în `CerereExport.valoriRelief`, pe care
   `App.tsx` îl scoate înaintea calculului, ca pe `valori`; aplicația le scrie cu `operatieReliefDinDialog`
   (`src/app/valoriOperatii.ts`). Marginea și planul zero se scriu și pe perechea rândului (`perechi`).
+- **Un push pe ramură oprește rapidul ei în curs (27.12):** rapidul ține o singură rulare pe ramură (`concurrency` cu
+  `cancel-in-progress`), deci un commit împins peste altul care încă se verifică îi anulează rapidul. Un commit raportat cu
+  porțile verzi rămâne vârful ramurii până la recenzie; lucrul următor merge pe altă ramură (sau se împinge abia după ce porțile
+  commit-ului raportat s-au terminat).
+- **Drumul scurt se spune în antet (28.9↑s-6):** poarta judecă ordinea pieselor după linia `(drum scurt: piesele fiecarei
+  operatii)` din program, nu după contextul probei. O probă care face un program reordonat nu mai pune nimic în `ContextPoarta`;
+  un post nou fără comentarii (`contract.comentariu === null`) nu primește drumul scurt (`calculCam.ts`), iar fereastra oprește
+  bifa (`POSTURI_EXPORT[…].comentarii`).
+- **Ordinea tăieturilor nu stă în `lume.ts` (28.9↑g-7):** `taieturiAutomate` și `ordineTaieturi` sunt în
+  `src/model/ordineTaieturi.ts`; `lume.ts` e în pachetul de pornire, iar cuprinderea găurilor (`inRegiune`) ar aduce acolo ~1,7 kB.
 
 ## Ce rămâne
 

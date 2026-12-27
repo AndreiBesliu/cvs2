@@ -192,7 +192,7 @@ const TOL_ROTUNJIRE = 0.002;
 const TOL_DISC = 2 * TOL_ROTUNJIRE;
 
 /**
- * Declarația drumului cel mai scurt prin piesele unui rând (ADR 0297, S1; felia 28.9↑s-1b), scrisă aici după ADR, independent de
+ * Declarația drumului cel mai scurt prin piesele unui rând (ADR 0297, S1; felia 28.9↑s-6), scrisă aici după ADR, independent de
  * aplicație: un comentariu singur pe linie, în antet (înaintea primei etichete). Cu ea, în clasă, nodurile unei operații dintr-o
  * instanță pot veni în orice ordine (invarianta 14, ordinea de la ADR 0037 §8); fără ea, ordinea de azi, nod cu nod. Programul își
  * spune singur cum a fost scris, deci poarta judecă la fel și un fișier adus din afară, fără context.

@@ -194,7 +194,7 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     // Banca de burghie (ADR 0309 §5): doar pe programul foii; dopurile își au fișierele lor, fără ea.
     ...(p.banca?.pornita ? { banca: p.banca } : {}),
     // Drumul cel mai scurt (ADR 0297, S1): doar pe programul foii; dopurile rămân în ordinea desenului. Programul îl spune în antet
-    // (felia 28.9↑s-1b), deci pe un controler fără comentarii (RichAuto) nu se aplică: piesele rămân în ordinea desenului.
+    // (felia 28.9↑s-6), deci pe un controler fără comentarii (RichAuto) nu se aplică: piesele rămân în ordinea desenului.
     ...(p.drumScurt === true && contract.comentariu !== null ? { drumScurt: true } : {}),
   };
   const parcare = p.parcare ? { parcare: { x: p.parcare.x, y: p.parcare.y } } : {};
@@ -245,7 +245,7 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     asteptareAx: ASTEPTARE_AX, unitati: p.unitati ?? 'mm', ...(p.strategieScula ? { strategieScula: p.strategieScula } : {}),
     ...(iesire ? { iesireConfirmata: iesire.depasire } : {}), ...parcare,
     ...(ocolite.length > 0 ? { ocolire: { locuri: ocolite.length, maxim: maximOcolit } } : {}),
-    // Doar când programul chiar e reordonat (felia 28.9↑s-1b): altfel e cel în ordinea desenului, cu antetul de dinainte.
+    // Doar când programul chiar e reordonat (felia 28.9↑s-6): altfel e cel în ordinea desenului, cu antetul de dinainte.
     ...(job.reordonat === true ? { drumScurt: true as const } : {}),
   });
   if (!e.ok) return e;

@@ -574,7 +574,7 @@ export type RezultatJob =
      */
     readonly urechiLemn?: readonly Punct[];
     /**
-     * Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1b): programul păstrat are cel puțin un rând în altă ordine decât a
+     * Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-6): programul păstrat are cel puțin un rând în altă ordine decât a
      * desenului. Postul o spune atunci în antet; fără ea, programul e cel în ordinea desenului, octet cu octet.
      */
     readonly reordonat?: true;

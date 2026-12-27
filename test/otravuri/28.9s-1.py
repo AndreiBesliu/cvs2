@@ -28,12 +28,14 @@ o('U02', DS, "  return lungimeDrum(piese, o, de) < lungimeDrum(piese, desen, de)
 o('U03', DS, "  if (aici === null) { rez.push(0); luat[0] = 1; aici = (piese[0] as PiesaDrum).capat; }",
   "  if (aici === null) { rez.push(n - 1); luat[n - 1] = 1; aici = (piese[n - 1] as PiesaDrum).capat; }", 'unit',
   'fără loc știut (începutul, după o schimbare de freză), prima piesă a desenului nu mai rămâne prima')
-o('U04', DS, "dist(a, c) + dist(b, q(j + 1)) - ab - dist(c, q(j + 1));", "dist(a, c) + dist(c, q(j + 1)) - ab - dist(b, q(j + 1));", 'unit',
+# 28.9↑s-6 (27.12): U04–U07 pe setul `pur` (doar `drumScurt.test.ts`): sub ele, probele pe program ies din termen (2-opt fără
+# îmbunătățire reală se învârte), deci setul `unit` le spunea „expirate”, nu prinse.
+o('U04', DS, "dist(a, c) + dist(b, q(j + 1)) - ab - dist(c, q(j + 1));", "dist(a, c) + dist(c, q(j + 1)) - ab - dist(b, q(j + 1));", 'pur',
   '2-opt cu câștigul socotit greșit')
-o('U05', DS, "          o.splice(j < i ? j + 1 : j, 0, m as number);", "          o.splice(j + 1, 0, m as number);", 'unit',
+o('U05', DS, "          o.splice(j < i ? j + 1 : j, 0, m as number);", "          o.splice(j + 1, 0, m as number);", 'pur',
   'Or-opt pune piesa alături de locul socotit')
-o('U06', DS, "  return Math.sqrt(dx * dx + dy * dy);", "  return Math.sqrt(dx * dx);", 'unit', 'distanța doar pe X')
-o('U07', DS, "export const PASI_DRUM = 24_000_000;", "export const PASI_DRUM = 0;", 'unit',
+o('U06', DS, "  return Math.sqrt(dx * dx + dy * dy);", "  return Math.sqrt(dx * dx);", 'pur', 'distanța doar pe X')
+o('U07', DS, "export const PASI_DRUM = 24_000_000;", "export const PASI_DRUM = 0;", 'pur',
   'fără îmbunătățire: doar „cel mai apropiat”')
 
 # Lucrarea.
@@ -49,6 +51,8 @@ o('J05', JOB, "    if (m.tip === 'schimba-scula') return null;", "    if (m.tip 
   'după o schimbare de freză, drumul pornește din locul de dinainte (poziția nu se mai știe)')
 o('J06', JOB, "    if (regim.drumScurt !== true || laBanca.has(it)) return null;", "    if (laBanca.has(it)) return null;", 'unit',
   'drumul scurt și fără bifă (programul de azi se schimbă)')
+# J07, practic echivalentă (28.9↑s-6): o piesă care începe cu o schimbare de freză n-are un început știut (`capeteBucata`
+# întoarce null), deci se scrie pe loc, înaintea celorlalte, ca orice bucată fără pornire: schimbarea rămâne înaintea pieselor.
 o('J07', JOB, "    while (e < miscari.length && miscari[e]?.tip === 'schimba-scula') e++;", "    void e;", 'unit',
   'schimbarea frezei pleacă odată cu prima piesă a rândului')
 o('J08', JOB, "    if (m.tip === 'rapida' && m.la.X !== undefined && m.la.Y !== undefined) { start = { x: m.la.X, y: m.la.Y }; break; }",
@@ -56,7 +60,7 @@ o('J08', JOB, "    if (m.tip === 'rapida' && m.la.X !== undefined && m.la.Y !== 
   'pornirea piesei citită cu X și Y inversate')
 
 # Cererea, fereastra, „Mașina mea”, Setări.
-# 28.9↑s-1b (27.12): C01 și E01 mutate pe codul de azi (bifa merge în lucrare doar pe un post cu comentarii).
+# 28.9↑s-6 (27.12): C01 și E01 mutate pe codul de azi (bifa merge în lucrare doar pe un post cu comentarii).
 o('C01', CC, "    ...(p.drumScurt === true && contract.comentariu !== null ? { drumScurt: true } : {}),\n  };", "  };", 'unit',
   'cererea exportului nu duce bifa în lucrare')
 o('M01', MM, "prinFoaie: true, setari: '', drumScurt: true,", "prinFoaie: true, setari: '', drumScurt: false,", 'unit',
@@ -73,5 +77,6 @@ o('O01', DO, "    if (maxim && loc(j) < loc(maxim.j)) {", "    if (maxim && j < 
   'poarta nu primește nodurile reordonate cu `drumScurt`')
 o('O02', DO, "    if (!drumScurt) return j;\n", "", 'unit', 'poarta primește nodurile reordonate și fără `drumScurt`')
 
-SETURI = {'unit': ['test/unit/drumScurt.test.ts', 'test/unit/drumScurt.program.test.ts', 'test/unit/masinaMea.test.ts']}
+SETURI = {'unit': ['test/unit/drumScurt.test.ts', 'test/unit/drumScurt.program.test.ts', 'test/unit/masinaMea.test.ts'],
+          'pur': ['test/unit/drumScurt.test.ts']}
 E2E = ['test/e2e/export.drumScurt.spec.ts']

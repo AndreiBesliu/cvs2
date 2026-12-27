@@ -2,7 +2,7 @@
  * Felia 28.9↑s-1 (ADR 0297, S1): în fereastra exportului, „Piesele fiecărei operații, pe drumul cel mai scurt” e pornită
  * implicit. Pe grila de 20 de găuri din audit, amestecate ca într-un SVG, programul descărcat are aceleași linii de tăiere ca în
  * ordinea desenului, iar rapidele în plan scad de la peste 1,8 m la sub 1,1 m. Oprită, programul e cel de dinainte, octet cu
- * octet; bifa rămâne oprită la redeschidere (o ține „Mașina mea”) și se vede și în Setări. Felia 28.9↑s-1b: programul își
+ * octet; bifa rămâne oprită la redeschidere (o ține „Mașina mea”) și se vede și în Setări. Felia 28.9↑s-6: programul își
  * spune drumul scurt în antet, iar pe RichAuto (fără comentarii) bifa e oprită, cu nota, și piesele rămân în ordinea desenului.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -92,7 +92,7 @@ test('pornită implicit: aceleași tăieri, rapidele în plan de la peste 1,8 m 
   await bifa.uncheck();
   const desen = await descarca(page);
   expect(linii(scurt)).toEqual(linii(desen));
-  // Antetul spune drumul scurt, o dată, înaintea primei mișcări; oprită, antetul de dinainte (felia 28.9↑s-1b).
+  // Antetul spune drumul scurt, o dată, înaintea primei mișcări; oprită, antetul de dinainte (felia 28.9↑s-6).
   const ls = scurt.split('\n');
   expect(ls.filter((l) => l === '(drum scurt: piesele fiecarei operatii)')).toHaveLength(1);
   expect(ls.indexOf('(drum scurt: piesele fiecarei operatii)')).toBeLessThan(ls.findIndex((l) => /^G[0-3]\b/.test(l)));
@@ -126,7 +126,7 @@ test('Setări › Mașina mea: aceeași bifă, văzută de fereastra exportului'
   await expect(page.locator('[data-camp="drum-scurt"]')).not.toBeChecked();
 });
 
-test('pe RichAuto (fără comentarii), bifa e oprită, cu nota, iar piesele rămân în ordinea desenului; alegerea ținută rămâne pentru celelalte posturi (felia 28.9↑s-1b)', async ({ page }) => {
+test('pe RichAuto (fără comentarii), bifa e oprită, cu nota, iar piesele rămân în ordinea desenului; alegerea ținută rămâne pentru celelalte posturi (felia 28.9↑s-6)', async ({ page }) => {
   await deschide(page);
   const bifa = page.locator('[data-camp="drum-scurt"]');
   await expect(bifa).toBeChecked();

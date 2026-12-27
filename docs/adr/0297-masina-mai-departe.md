@@ -239,3 +239,24 @@ Azi așteptarea e fixă, 3 s (`ASTEPTARE_AX`). Un ax cu VFD și o rampă de 8 s 
   `drumScurt`), `test/unit/masinaMea.test.ts`, `test/e2e/export.drumScurt.spec.ts` (grila: rapidele de la peste 1,8 m la sub
   1,1 m, aceleași linii; bifa ținută, și din Setări).
 - Otrăvurile: `test/otravuri/28.9s-1.py`.
+
+## Implementarea 28.9↑s-6 (27.12): S1, a doua parte („S1-1b” în cerere)
+
+Recenzia dublă a lui 28.9↑s-1 a găsit că programul nu-și spunea ordinea: poarta afla de drumul scurt doar din contextul probei
+(`ctx.drumScurt`), deci un fișier adus din afară, sau o probă care uita contextul, ar fi judecat piesele reordonate nod cu nod.
+
+- **Antetul îl spune.** Postul (`src/post/post.ts`, `DECLARATIE_DRUM_SCURT`) scrie, după ocolire, linia
+  `(drum scurt: piesele fiecarei operatii)`, o dată, înaintea primei mișcări, în fiecare fișier (și cu fișierele separate pe
+  sculă). O scrie **doar când programul chiar e reordonat** (`RezultatJob.reordonat`, din `job.ts`): pornită, pe un program pe
+  care drumul scurt nu-l schimbă, antetul și programul ies octet cu octet ca oprită.
+- **Poarta o citește din program** (`test/oracles/poarta.ts`, scrisă după ADR, independent de aplicație): declarația contează
+  doar singură pe linie și înaintea primei etichete; una scrisă mai jos sau lipită de altceva nu schimbă ordinea judecată.
+  `ctx.drumScurt` a plecat.
+- **RichAuto** (fără comentarii) nu poate spune drumul scurt: cererea exportului nu-l aplică acolo (`calculCam.ts`), postul
+  refuză declarația pe un post fără comentarii, iar fereastra oprește bifa, cu nota `drum-fara-comentarii`; alegerea ținută în
+  „Mașina mea” rămâne pentru celelalte posturi.
+- **Bifa e singura poartă a reordonării** (`randDrum`): fără ea, nicio piesă nu se ține deoparte (otrava J06, scăpată din
+  recenzie, acum prinsă de proba ordinii desenului). J07 e practic echivalentă: o piesă care începe cu o schimbare de freză n-are
+  un început știut, deci se scrie pe loc, înaintea celorlalte.
+- **Otrăvurile:** `28.9s-6.py`; în `28.9s-1.py`, U04–U07 pe setul `pur` (sub ele, probele pe program ieșeau din termen), C01 și
+  E01 mutate pe codul de azi; în `16.A-b1.py`, C14.

@@ -2790,8 +2790,11 @@ On the sheet and machine cards you choose:
   then to the next. Only the moves through the air change, so the job takes less time; each part is cut the same way, and the
   order of the operations stays the one in the list (and the one you set, with **Mine**). These stay in drawing order:
   separations, crossings, paths set to **shortest path**, and what is cleared as one region (pocket, V-carve, chamfer, texture).
-  If the drawing order is already the shortest, the program stays the same as before. Like the safe Z, the box is kept by **My
-  machine**; the toolpath and the 3D view show the drawing order. Turned off, the program is the same as before.
+  If the drawing order is already the shortest, the program stays the same as before. A reordered program says so in its header,
+  with the line `(drum scurt: piesele fiecarei operatii)`, so whoever reads it knows the parts are not in drawing order. On a
+  controller without comments (RichAuto) the line cannot be written: there the box is off, with a note, and the parts stay in
+  drawing order (your choice stays for the other posts). Like the safe Z, the box is kept by **My machine**; the toolpath and the
+  3D view show the drawing order. Turned off, the program is the same as before.
 
 **My machine.** What belongs to the machine and to the way you work at it is kept in the browser, for all projects: the post,
 the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box, the part order and the

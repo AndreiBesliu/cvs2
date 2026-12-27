@@ -94,7 +94,7 @@ export const POSTURI_EXPORT: readonly {
   readonly numeScurt: boolean;
   /** Controlerul are ieșiri pentru banca de burghie (ADR 0309 §5: grblHAL, FluidNC). */
   readonly banca: boolean;
-  /** Programul poate avea comentarii (RichAuto: nu); fără ele, drumul cel mai scurt nu se aplică (ADR 0297, felia 28.9↑s-1b). */
+  /** Programul poate avea comentarii (RichAuto: nu); fără ele, drumul cel mai scurt nu se aplică (ADR 0297, felia 28.9↑s-6). */
   readonly comentarii: boolean;
 }[] = ID_CONTRACTE.map((id) => {
   const k = CONTRACTE[id];

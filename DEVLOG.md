@@ -25054,3 +25054,16 @@ Oracolul: `test/oracles/gauri.ts` (invarianta 15, `ordineCuGauriO` în §8). Pro
 6 programe schimbate din 338 în patru familii ale corpusurilor de lipire, scoase din amprentele lui `poarta-cale.octeti` și
 `intrari-rampa.octeti` (amprentele celorlalte socotite pe `8b5897f85`) și judecate separat. Pornirea 116 625 octeți față de
 116 737 (−112); totalul +1,3 kB. Otrăvurile `28.9g-7.py` 27 / 27; ancore mutate în cinci liste mai vechi, rulate din nou.
+
+## 2026-12-27 — Felia 28.9↑s-6: drumul cel mai scurt, spus în antet (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia dublă a lui 28.9↑s-1: linia antetului scrisă de post și citită de poartă, cele
+două căderi e2e (`import.spec.ts:181`, `masinaMea.spec.ts:40`), otrăvurile scăpate J06, J07, U04–U07 întărite sau lămurite,
+WIP-ul lui S2 pe ramura lui; apoi „oprește S1-1b […] și fă întâi 28.9↑g-7 […] După g-7 te întorci la S1-1b, peste g-7”.
+
+**Started:** 27.12, 01:10 UTC (oprită la 03:33 pentru 28.9↑g-7, reluată la 05:58).
+
+**Completed:** 27.12, 06:20 UTC. ADR 0297, „Implementarea 28.9↑s-6”. `DECLARATIE_DRUM_SCURT` în post, scrisă doar când
+`RezultatJob.reordonat`; poarta o citește din program (singură pe linie, înaintea primei etichete); `calculCam.ts` nu aplică
+drumul scurt pe un post fără comentarii, iar fereastra oprește bifa pe RichAuto, cu nota. J06 prinsă; J07 practic echivalentă;
+U04–U07 pe setul `pur`. Pusă peste 28.9↑g-7 (conflictul din §8 al oracolului: drumul scurt peste ordinea amendată).
