@@ -1280,6 +1280,23 @@ export const enEditare = {
   'editare.sculptura.camp': 'The “{camp}” field is not valid.',
   'editare.sculptura.eroare': 'The stroke could not be applied ({motiv}).',
   'editare.sculptura.gata': 'Done',
+  'editare.sculptura.renunta': 'Drop the queued strokes',
+  'editare.sculptura.sir': {
+    one: '{n} stroke applied; {nimic} with no change (no undo step).',
+    other: '{n} strokes applied; {nimic} with no change (no undo step).',
+  },
+  'editare.sculptura.nepuse.plecat': {
+    one: '{n} stroke not applied: the relief is no longer on the active sheet.',
+    other: '{n} strokes not applied: the relief is no longer on the active sheet.',
+  },
+  'editare.sculptura.nepuse.renuntat': {
+    one: '{n} stroke not applied: you dropped it.',
+    other: '{n} strokes not applied: you dropped them.',
+  },
+  'editare.sculptura.nepuse.inchis': {
+    one: '{n} stroke not applied: the mode closed before it was applied.',
+    other: '{n} strokes not applied: the mode closed before they were applied.',
+  },
   'editare.imagine.zona.titlu': 'Trace: {nume}',
   'editare.imagine.zona.ajutor': 'Drag the area to trace over the image, or trace the whole image.',
   'editare.imagine.zona.toata': 'Whole image',

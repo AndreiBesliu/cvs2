@@ -285,6 +285,20 @@ const ModBagheta = lazy(() => import('./ModBagheta.tsx').then(cuMesaje).then((m)
 // `cncvs2-sculptura`, același în `PanouProprietati.tsx`; proba `relief.sculptura.mod.test.ts` le compară).
 const EVENIMENT_SCULPTURA = 'cncvs2-sculptura';
 const ModSculptura = lazy(() => import('./ModSculptura.tsx').then(cuMesaje).then((m) => ({ default: m.ModSculptura }), () => ({ default: () => null })));
+/** Un mod Sculptează montat: cel deschis (`pleaca` false, cel mult unul) sau unul care își pune tușele de la rând, ascuns. */
+type ModDeschis = { readonly id: number; readonly cerere: CerereSculptura; readonly pleaca: boolean };
+const aceeasiSculptura = (a: CerereSculptura, b: CerereSculptura): boolean => a.instanta === b.instanta && a.nod === b.nod;
+/**
+ * Cererea „Sculptează…” (felia 22.A↑-3): pe relieful deschis, nimic; pe unul care pleacă, îl redeschide (cu coada lui); altfel
+ * un mod nou, iar cel deschis pleacă (își pune tușele de la rând, ascuns, apoi se scoate).
+ */
+function cuSculptura(s: readonly ModDeschis[], c: CerereSculptura, id: () => number): readonly ModDeschis[] {
+  const deschis = s.find((x) => !x.pleaca);
+  if (deschis && aceeasiSculptura(deschis.cerere, c)) return s;
+  const revine = s.find((x) => x.pleaca && aceeasiSculptura(x.cerere, c));
+  const t = s.map((x) => (x === deschis ? { ...x, pleaca: true } : x === revine ? { ...x, pleaca: false } : x));
+  return revine ? t : [...t, { id: id(), cerere: c, pleaca: false }];
+}
 const RaportarileMele = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.RaportarileMele }), () => ({ default: ContNeincarcat })));
 
 /**
@@ -624,23 +638,32 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   }, []);
   useEffect(() => { setBagheta(null); }, [idFoaie]);
   // Sculptura pe relief (felia 22.A↑c): la fel, din panou, printr-un eveniment al ferestrei; cât ține, editorul e oprit.
-  const [sculptura, setSculptura] = useState<CerereSculptura | null>(null);
+  // Un mod care iese cu tușe la rând (vederea 3D, altă foaie, „Sculptează…” pe alt relief; felia 22.A↑-3) rămâne montat, ascuns
+  // („pleacă”), cât își pune tușele, apoi se scoate singur; cheia lui nu se schimbă, deci nici coada. Fereastra Mașina sau un alt
+  // mod al pânzei (`p.activ`) doar îl oprește: tușele trimise se pun la întoarcere.
+  const [sculpturi, setSculpturi] = useState<readonly ModDeschis[]>([]);
+  const nrSculptura = useRef(0);
   useEffect(() => {
     const porneste = (e: Event): void => {
       const d = (e as CustomEvent<unknown>).detail;
       if (typeof d !== 'object' || d === null) return;
       const { instanta, nod } = d as Record<string, unknown>;
-      if (typeof instanta === 'string' && typeof nod === 'string') { setBagheta(null); setSculptura({ instanta, nod }); }
+      if (typeof instanta !== 'string' || typeof nod !== 'string') return;
+      setBagheta(null);
+      setSculpturi((s) => cuSculptura(s, { instanta, nod }, () => ++nrSculptura.current));
     };
     window.addEventListener(EVENIMENT_SCULPTURA, porneste);
     return () => { window.removeEventListener(EVENIMENT_SCULPTURA, porneste); };
   }, []);
-  useEffect(() => { setSculptura(null); }, [idFoaie, vedere3d]);
-  const reliefSculptat = useMemo((): ReliefSculptat | null => {
-    if (!sculptura) return null;
-    const e = elementeFoaie(docFoaie, 0).find((x) => x.instanta === sculptura.instanta && x.nod === sculptura.nod);
-    return e && e.forma.tip === 'relief' ? { forma: e.forma, matrice: e.matrice } : null;
-  }, [sculptura, docFoaie]);
+  useEffect(() => { setSculpturi((s) => (s.some((x) => !x.pleaca) ? s.map((x) => (x.pleaca ? x : { ...x, pleaca: true })) : s)); }, [idFoaie, vedere3d]);
+  const sculptura = sculpturi.find((x) => !x.pleaca)?.cerere ?? null;
+  const reliefuriSculptate = useMemo((): ReadonlyMap<number, ReliefSculptat | null> => {
+    const el = sculpturi.length > 0 ? elementeFoaie(docFoaie, 0) : [];
+    return new Map(sculpturi.map((x) => {
+      const e = el.find((y) => y.instanta === x.cerere.instanta && y.nod === x.cerere.nod);
+      return [x.id, e && e.forma.tip === 'relief' ? { forma: e.forma, matrice: e.matrice } : null];
+    }));
+  }, [sculpturi, docFoaie]);
   const activ = p.activ !== false && bagheta === null && sculptura === null;
   const activRef = useRef(activ);
   activRef.current = activ;
@@ -650,12 +673,18 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // proiectului), cu „Anulează” lângă el, jos în mijlocul zonei libere, cât timp `MESAJ_MS`. Anularea și refacerea
   // (`istoric.*`) nu scriu nimic, nici fila care doar citește (documentul îi vine de la scriitor, fără acțiune); un mesaj
   // nou îl înlocuiește pe cel vechi și își pornește din nou ceasul (`n`).
-  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number; readonly fel: 'actiune' | 'refuz' } | null>(null);
+  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number; readonly fel: 'actiune' | 'refuz'; readonly pastrat?: true } | null>(null);
   // Refuzul unei unelte (felia 28.1↑i: oglindirea, booleanul, gruparea, degruparea) stă tot în zonă, fără „Anulează” și fără
   // ceas: până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. `null` scoate doar un refuz.
   const spuneRefuz = useCallback((text: string | null): void => {
-    setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
+    setMesaj((m) => (text === null ? (m?.fel === 'refuz' && !m.pastrat ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
   }, []);
+  // Mesajul sculpturii (felia 22.A↑-3: tușe nepuse, oprirea unui șir după Gata): un refuz care rămâne și peste o altă selecție
+  // (doar o apăsare sau un mesaj nou îl strâng). Vine prin ref, pus după mesajul acțiunii (efectul de mai jos rulează după el),
+  // ca o foaie nouă sau tușa de dinaintea ieșirii să nu-l acopere.
+  const mesajSculptura = useRef<string | null>(null);
+  const [, setMesajNou] = useState(0);
+  const spuneSculptura = useCallback((text: string): void => { mesajSculptura.current = text; setMesajNou((n) => n + 1); }, []);
   const pastreazaRefuzul = useRef(false);
   useEffect(() => {
     if (pastreazaRefuzul.current) { pastreazaRefuzul.current = false; return; }
@@ -691,6 +720,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const nume = id === null || id.startsWith('istoric.') ? null : (propriu ?? p.numeActiune?.(id) ?? null);
     setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));
   }, [doc]);
+  useEffect(() => {
+    const text = mesajSculptura.current;
+    if (text === null) return;
+    mesajSculptura.current = null;
+    setMesaj((m) => ({ text, n: (m?.n ?? 0) + 1, fel: 'refuz', pastrat: true }));
+  });
   // Mesajul nu stă în calea unui gest nou: doar butonul lui primește mausul (CSS), iar o apăsare oriunde în afara
   // butonului îl strânge, înaintea gestului (la captură), deci pânza de dedesubt primește apăsarea întreagă.
   useEffect(() => {
@@ -2089,12 +2124,18 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             onPune={(forme) => ruleaza('foaie.contur-relief', { formeNoi: () => forme })} onIesi={() => { setBagheta(null); }} />
         </Suspense>
       )}
-      {sculptura && p.activ !== false && (
+      {sculpturi.length > 0 && (
         <Suspense fallback={null}>
-          {/* Cheia: alt relief cerut cu modul deschis îl pornește din nou (alegerea stratului e a fiecărui relief). */}
-          <ModSculptura key={`${sculptura.instanta}/${sculptura.nod}`} cerere={sculptura} relief={reliefSculptat} vedere={vedere} zona={p.zona} marime={marime}
-            onAplica={(f) => ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => sculptura.nod, instantaEditata: () => sculptura.instanta })}
-            onIesi={() => { setSculptura(null); }} />
+          {/* Cheia e a modului deschis, nu a reliefului: alt relief cerut cu modul deschis pornește un mod nou, iar cel vechi pleacă
+              cu coada lui (felia 22.A↑-3). */}
+          {sculpturi.map((x) => (
+            <ModSculptura key={x.id} cerere={x.cerere} relief={reliefuriSculptate.get(x.id) ?? null} vedere={vedere} zona={p.zona} marime={marime}
+              pleaca={x.pleaca} inert={p.activ === false}
+              // Ținta tușei e relieful modului, oricare ar fi selecția de acum (un mod care pleacă, după „Sculptează…” pe alt relief,
+              // își pune tușele pe relieful lui, nu pe cel ales; felia 22.A↑-3).
+              onAplica={(f) => ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => x.cerere.nod, instantaEditata: () => x.cerere.instanta, selectie: () => [x.cerere.instanta] })}
+              onIesi={() => { setSculpturi((s) => s.filter((y) => y.id !== x.id)); }} onMesaj={spuneSculptura} />
+          ))}
         </Suspense>
       )}
       {/* Piesele puse de mai multe ori (ADR 0210 §2), la mijlocul zonei libere a pânzei: banda violet (o schimbare a piesei

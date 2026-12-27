@@ -1347,6 +1347,27 @@ export const roEditare = {
   'editare.sculptura.camp': 'Câmpul „{camp}” nu e bun.',
   'editare.sculptura.eroare': 'Tușa n-a putut fi pusă ({motiv}).',
   'editare.sculptura.gata': 'Gata',
+  'editare.sculptura.renunta': 'Renunță la tușele de la rând',
+  'editare.sculptura.sir': {
+    one: '{n} tușă pusă; {nimic} fără nicio schimbare (niciun pas de anulare).',
+    few: '{n} tușe puse; {nimic} fără nicio schimbare (niciun pas de anulare).',
+    other: '{n} de tușe puse; {nimic} fără nicio schimbare (niciun pas de anulare).',
+  },
+  'editare.sculptura.nepuse.plecat': {
+    one: '{n} tușă nepusă: relieful nu mai e pe foaia activă.',
+    few: '{n} tușe nepuse: relieful nu mai e pe foaia activă.',
+    other: '{n} de tușe nepuse: relieful nu mai e pe foaia activă.',
+  },
+  'editare.sculptura.nepuse.renuntat': {
+    one: '{n} tușă nepusă: ai renunțat la ea.',
+    few: '{n} tușe nepuse: ai renunțat la ele.',
+    other: '{n} de tușe nepuse: ai renunțat la ele.',
+  },
+  'editare.sculptura.nepuse.inchis': {
+    one: '{n} tușă nepusă: modul s-a închis înainte să se pună.',
+    few: '{n} tușe nepuse: modul s-a închis înainte să se pună.',
+    other: '{n} de tușe nepuse: modul s-a închis înainte să se pună.',
+  },
   'editare.imagine.zona.titlu': 'Trasează: {nume}',
   'editare.imagine.zona.ajutor': 'Trage peste imagine zona de trasat, ori trasează toată imaginea.',
   'editare.imagine.zona.toata': 'Toată imaginea',
