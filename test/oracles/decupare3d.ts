@@ -15,8 +15,14 @@
  * 1. **piesa**: nicio mutare de tăiere a decupării, cu vârful sub fața plăcii, nu aduce discul frezei peste amprentă:
  *    distanța de la axă la amprentă ≥ R − tol (tol = rotunjirea coordonatelor scrise). Coada frezei e un cilindru vertical,
  *    deci amprenta văzută de sus ajunge pe toată adâncimea: freza nu atinge piesa nicăieri.
- * 2. **strânsă**: fiecare punct al marginii amprentei are o poziție a decupării de pe trecerea de jos (sub vârful urechilor)
- *    la cel mult R + marja: decuparea merge lângă piesă, nu lasă un brâu lat de lemn în jur.
+ * 2. **strânsă**: (a) pe trecerea de jos (sub vârful urechilor), pe fiecare bucată neîntreruptă de la prima până la ultima
+ *    poziție aflată la cel mult R + marja de amprentă, toate pozițiile sunt așa: decuparea merge lângă piesă, nu lasă un brâu
+ *    lat de lemn în jur și nu trece peste o crestătură; înainte de prima și după ultima, intrarea și ieșirea (ADR 0030) vin din
+ *    deșeu; o bucată care nu intră deloc în bandă e greșită; (b) drumul trecerii de jos înconjură piesa (numărul de înfășurare
+ *    în jurul unui punct din fiecare poligon al amprentei nu e zero).
+ *    Recenzia lui 20.2↑a: regula de dinainte (fiecare punct al marginii amprentei la cel mult R + marja de o poziție) cădea la
+ *    orice colț concav al piesei, unde o freză de rază R nu poate ajunge mai aproape de R(√2 − 1) de colț (la un L, 1,10 față de
+ *    marja 1).
  * 3. **pasul**: simulatorul de material, pe tot programul (fiecare secțiune cu freza ei), nu ia la nicio tăiere mai mult
  *    decât pasul (plus rotunjirea), iar o rapidă nu atinge lemnul.
  * 4. **străpunsă**: coloanele tăiate până la fundul plăcii stau toate la cel mult R (plus o celulă a grilei) de pozițiile de
@@ -29,7 +35,7 @@
  * Ce nu judecă: frezele de alt fel pe decupare (decuparea se taie cu o freză plată), subtăierile (simulatorul are o singură
  * înălțime pe coloană), timpul.
  */
-import { materialSecventaO, type FrezaO, type PasO } from './relief3d.ts';
+import { materialSecventaO, type FrezaO, type MaterialO, type PasO } from './relief3d.ts';
 
 export type PctD = { readonly x: number; readonly y: number };
 
@@ -125,6 +131,20 @@ function inConvex(P: readonly PctD[], x: number, y: number, e = 0): boolean {
 }
 
 /** Amprenta piesei, reuniunea poligoanelor convexe, cu un index pe găleți (latura `h`) al cutiilor lor. */
+/**
+ * Numărul de înfășurare al drumului `P` (închis de la ultimul punct la primul) în jurul punctului (x, y): câte ture face în
+ * sens trigonometric (negativ, orar). Zero = punctul e în afara drumului.
+ */
+export function infasurare(P: ReadonlyArray<readonly [number, number]>, x: number, y: number): number {
+  let w = 0;
+  for (let k = 0; k < P.length; k++) {
+    const [ax, ay] = P[k]!, [bx, by] = P[(k + 1) % P.length]!;
+    const o = (bx - ax) * (y - ay) - (x - ax) * (by - ay);
+    if (ay <= y) { if (by > y && o > 0) w++; } else if (by <= y && o < 0) w--;
+  }
+  return w;
+}
+
 export class AmprentaD {
   readonly poligoane: ReadonlyArray<readonly PctD[]>;
   private readonly h: number;
@@ -291,9 +311,15 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   const jos = G - (caz.urechi?.grosime ?? 0);
   let pozitii = 0, minDistanta = Infinity;
   const deJos: Array<readonly [number, number]> = [], fund: Array<readonly [number, number]> = [];
+  // Trecerea de jos, pe bucăți neîntrerupte (o rapidă sau o poziție deasupra vârfului urechilor rupe bucata).
+  const bucatiJos: Array<Array<readonly [number, number]>> = [];
+  let bucata: Array<readonly [number, number]> = [];
+  const rupe = (): void => { if (bucata.length > 0) bucatiJos.push(bucata); bucata = []; };
   for (const m of dec) {
-    if (m.rapida) continue;
+    if (m.rapida) { rupe(); continue; }
     for (const [x, y, z] of [m.a, ...esantioaneD(m, PAS_ES)]) {
+      if (z <= -jos + EPS) bucata.push([x, y]);
+      else rupe();
       if (!(z < -EPS)) continue;
       pozitii++;
       if (z <= -jos + EPS) deJos.push([x, y]);
@@ -303,15 +329,31 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
       if (d < R - tol) inc.push({ fel: 'piesa', mesaj: `freza decupării ajunge la ${fmt(d)} mm de piesă (raza ${fmt(R)}), la X ${fmt(x)}, Y ${fmt(y)}, Z ${fmt(z)}` });
     }
   }
-  // 2. Strânsă: marginea amprentei e la cel mult R + marja de trecerea de jos.
-  const ixJos = new PuncteD(deJos, 1);
+  rupe();
+  // 2. Strânsă: (a) axa trecerii de jos stă la cel mult R + marja de amprentă, pe fiecare bucată a ei de la prima până la
+  // ultima poziție din bandă (înainte și după, intrarea și ieșirea, ADR 0030, vin din deșeu), iar o bucată care nu intră
+  // deloc în bandă e greșită; (b) drumul ei înconjură piesa.
   let maxMargine = -Infinity;
-  for (const q of caz.amprenta.margine(0.25)) {
-    const d = ixJos.distanta(q.x, q.y, R + caz.marja + 5) - R;
-    if (d > maxMargine) maxMargine = d;
-    if (d > caz.marja + tol) {
-      inc.push({ fel: 'stransa', mesaj: `marginea piesei de la X ${fmt(q.x)}, Y ${fmt(q.y)} stă la ${Number.isFinite(d) ? fmt(d) : 'peste 5'} mm de peretele decupării (marja ${caz.marja})` });
+  const margine = ([x, y]: readonly [number, number]): number => caz.amprenta.distanta(x, y, R + caz.marja + 5) - R;
+  const inBanda = (q: readonly [number, number]): boolean => margine(q) <= caz.marja + tol;
+  for (const b of bucatiJos) {
+    const i0 = b.findIndex(inBanda), i1 = b.length - 1 - [...b].reverse().findIndex(inBanda);
+    const rea = i0 < 0 ? b[0]! : b.slice(i0, i1 + 1).find((q) => !inBanda(q));
+    for (const q of i0 < 0 ? [] : b.slice(i0, i1 + 1)) maxMargine = Math.max(maxMargine, margine(q));
+    if (rea) {
+      const d = margine(rea);
+      inc.push({ fel: 'stransa', mesaj: `pe trecerea de jos, peretele decupării de la X ${fmt(rea[0])}, Y ${fmt(rea[1])} stă la ${Number.isFinite(d) ? fmt(d) : 'peste 5'} mm de piesă (marja ${caz.marja})` });
       break;
+    }
+  }
+  if (deJos.length === 0) inc.push({ fel: 'stransa', mesaj: 'decuparea n-are nicio poziție sub vârful urechilor, deci nu înconjură piesa' });
+  else {
+    for (const P of caz.amprenta.poligoane) {
+      const cx = P.reduce((a, p) => a + p.x, 0) / P.length, cy = P.reduce((a, p) => a + p.y, 0) / P.length;
+      if (infasurare(deJos, cx, cy) === 0) {
+        inc.push({ fel: 'stransa', mesaj: `drumul trecerii de jos nu înconjură piesa (punctul X ${fmt(cx)}, Y ${fmt(cy)} rămâne afară)` });
+        break;
+      }
     }
   }
   // 3. Pasul, pe tot programul, cu frezele secțiunilor.
@@ -340,11 +382,12 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   }
   const sim = materialSecventaO(blocuri, caz.fereastra, caz.pasGrila, 0, PAS_ES);
   const adancimeMax = Math.max(0, ...sim.blocuri.map((x) => x.taiere)), rapidaMax = Math.max(0, ...sim.blocuri.map((x) => x.rapida));
-  if (adancimeMax > caz.pas + 0.01) inc.push({ fel: 'pas', mesaj: `o tăiere ia ${fmt(adancimeMax)} mm de lemn (pasul ${caz.pas})` });
+  const undeMax = sim.blocuri.reduce<MaterialO | null>((a, x) => (a === null || x.taiere > a.taiere ? x : a), null)?.unde;
+  if (adancimeMax > caz.pas + 0.01) inc.push({ fel: 'pas', mesaj: `o tăiere ia ${fmt(adancimeMax)} mm de lemn (pasul ${caz.pas})${undeMax ? `, la X ${fmt(undeMax.x)}, Y ${fmt(undeMax.y)}, Z ${fmt(undeMax.z)}` : ''}` });
   if (rapidaMax > 0.001) inc.push({ fel: 'rapida', mesaj: `o rapidă trece prin ${fmt(rapidaMax)} mm de lemn` });
   // 4. Străpunsă doar de decupare, pe drumul ei; 5. urechile și piesa ținută.
   const { lemn } = sim, nx = lemn.nx, ny = lemn.ny, H = lemn.H, pg = lemn.pasGrila;
-  const ixFund = new PuncteD(fund, 1);
+  const ixFund = new PuncteD(fund, 1), ixJos = new PuncteD(deJos, 1);
   let strapunse = 0, departe = 0;
   const cx = (i: number): number => lemn.zona.x0 + (i + 0.5) * pg, cy = (j: number): number => lemn.zona.y0 + (j + 0.5) * pg;
   for (let j = 0; j < ny; j++) {

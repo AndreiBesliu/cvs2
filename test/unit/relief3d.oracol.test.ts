@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  clExact, clPlan, clRadial, creastaPlan, creastaSimulata, distantaPunctTriunghiO, IndexO, judecaTraseul, materialO, triunghiuriModel, urcareO,
+  clExact, clPlan, clRadial, creastaPlan, creastaSimulata, distantaPunctTriunghiO, IndexO, judecaTraseul, materialO, materialSecventaO, triunghiuriModel, urcareO,
   type FrezaO, type LipsaO, type PasO, type PunctO,
 } from '../oracles/relief3d.ts';
 
@@ -168,4 +168,24 @@ test('vârful plat al V-ului (conul trunchiat): drop-cutter-ul exact stă peste 
   // Fără vârful plat, CL-ul e mai jos (conul ascuțit urcă mai repede): vârful contează.
   const ascutit = clExact(ix, { fel: 'v', R: 1.5, alfa: 45 * GRAD }, 3, 3), plat = clExact(ix, { fel: 'v', R: 1.5, alfa: 45 * GRAD, t: 0.3 }, 3, 3);
   assert.ok(plat > ascutit + 0.01, `vârful plat ${plat} ≤ ascuțit ${ascutit}`);
+});
+
+// Recenzia lui 20.2↑a: freza plată se măsoară cu marginea discului la toleranța oracolului. Două treceri ale aceleiași linii,
+// mutate între ele cu cât rotunjirea G-code-ului (0,001–0,002 mm), lângă o coloană de pe marginea discului: prima o ratează la
+// limită, a doua o atinge la limită. Nu e o tăiere de 12 mm (cu marginea la 1 µm, ieșea 12 la mutarea de 0,002; cu un singur
+// disc la R − 0,002, la mutarea de 0,001), ci o așchie sub 0,005 mm: pasul rămâne 6.
+test('freza plată: o coloană de pe marginea discului, ratată la limită de o trecere și atinsă de următoarea, nu e o tăiere adâncă', () => {
+  for (const [mutare, yc] of [[0.002, 3.0015], [0.001, 2.9985]] as const) {
+    const zona = { x0: -10, x1: 10, y0: yc - 0.125 - 40 * 0.25, y1: yc + 10 };
+    const pasi: PasO[] = [
+      { x: -8, y: 0, z: 5, rapida: true }, { x: -8, y: 0, z: -6, rapida: false }, { x: 8, y: 0, z: -6, rapida: false },
+      { x: 8, y: 0, z: 5, rapida: true }, { x: -8, y: mutare, z: 5, rapida: true }, { x: -8, y: mutare, z: -12, rapida: false },
+      { x: 8, y: mutare, z: -12, rapida: false },
+    ];
+    const sec = materialSecventaO([{ pasi, f: { fel: 'plata', R: 3 } }], zona, 0.25, 0, 0.05);
+    assert.ok(sec.blocuri[0]!.taiere <= 6 + 0.01, `mutarea ${mutare}: o tăiere de ${sec.blocuri[0]!.taiere} mm`);
+    // Martorul: aceeași a doua trecere, dar mutată cu 1 mm (o tăiere adevărată în lemn nou, pe toată latura ei) dă 12.
+    const martor = pasi.map((p, k) => (k >= 4 ? { ...p, y: 1 } : p));
+    assert.ok(Math.abs(materialSecventaO([{ pasi: martor, f: { fel: 'plata', R: 3 } }], zona, 0.25, 0, 0.05).blocuri[0]!.taiere - 12) < 1e-9);
+  }
 });

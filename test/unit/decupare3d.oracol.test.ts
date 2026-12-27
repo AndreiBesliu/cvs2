@@ -95,3 +95,50 @@ test('controalele negative: fiecare cade pe regula ei', () => {
   // O secțiune care taie fără freză spusă (nesimulată, deci piesa rămâne legată), și un program fără decupare.
   assert.deepEqual(feluri(program(0.1, [-6, -12, -18], g).replace('decupare 3D', 'altceva')), ['gol', 'sectiune', 'stransa', 'ureche']);
 });
+
+// Recenzia lui 20.2↑a: regula „strânsă” de dinainte (fiecare punct al marginii piesei la cel mult R + marja de o poziție)
+// cădea la orice colț concav, unde freza de rază R nu ajunge mai aproape de R(√2 − 1) de colț. Acum: axa trecerii de jos stă
+// lângă piesă (cu intrarea și ieșirea din deșeu la capetele unei bucăți) și drumul înconjură piesa.
+const L = new AmprentaD([[{ x: 50, y: 50 }, { x: 70, y: 50 }, { x: 70, y: 56 }, { x: 56, y: 56 }, { x: 56, y: 70 }, { x: 50, y: 70 }]]);
+
+/** Bucla în jurul L-ului, la o = R + δ, cu colțul concav ascuțit (în (56 + o, 56 + o)); `inainte` / `dupa`, la fiecare trecere. */
+function programL(delta: number, treceri: readonly number[], inainte: readonly string[] = [], dupa: readonly string[] = []): string {
+  const o = R + delta, out = ['(CNC Vector Studio)', 'G90 G17 G21 G94', 'G0 Z5.000', '(i/m: decupare 3D, 18 mm)', `G0 X${f(50)} Y${f(50 - o)}`];
+  for (const z of treceri) {
+    out.push(`G1 Z${f(z)} F300`, ...inainte, `G1 X70.000 Y${f(50 - o)} F1000`, `G3 X${f(70 + o)} Y50.000 I0.000 J${f(o)}`,
+      `G1 X${f(70 + o)} Y56.000`, `G3 X70.000 Y${f(56 + o)} I${f(-o)} J0.000`, `G1 X${f(56 + o)} Y${f(56 + o)}`, `G1 X${f(56 + o)} Y70.000`,
+      `G3 X56.000 Y${f(70 + o)} I${f(-o)} J0.000`, `G1 X50.000 Y${f(70 + o)}`, `G3 X${f(50 - o)} Y70.000 I0.000 J${f(-o)}`,
+      `G1 X${f(50 - o)} Y50.000`, `G3 X50.000 Y${f(50 - o)} I${f(o)} J0.000`, ...dupa);
+  }
+  out.push('G0 Z5.000', 'M5', 'M30');
+  return out.join('\n');
+}
+const cazL = (v: Partial<CazDecupareD> = {}): CazDecupareD => caz({ amprenta: L, urechi: null, ...v });
+
+test('un L de mână, cu colțul concav ascuțit: strâns (colțul piesei e la R(√2 − 1) + δ√2 de perete, nu e o greșeală)', () => {
+  const j = judecaDecuparea(programL(0.1, [-6, -12, -18]), cazL());
+  assert.deepEqual(j.incalcari, []);
+  assert.ok(Math.abs(j.masuri.maxMargine - 0.1) < 0.003, `marginea ${j.masuri.maxMargine}`);
+  // Brâul prea lat cade și pe L.
+  assert.deepEqual(feluri(programL(1, [-6, -12, -18]), cazL()), ['stransa']);
+});
+
+test('intrarea și ieșirea din deșeu, la capetele trecerii de jos, sunt bune; o abatere în mijlocul ei, nu', () => {
+  const o = R + 0.1;
+  // Intrarea: din (40, 50 − o − 8), pe trecerea de jos, apoi bucla; ieșirea: înapoi, după ea.
+  const intrare = [`G1 X40.000 Y${f(50 - o - 8)} F1000`, `G1 X50.000 Y${f(50 - o)}`];
+  const iesire = [`G1 X40.000 Y${f(50 - o - 8)}`];
+  assert.deepEqual(judecaDecuparea(programL(0.1, [-6, -12, -18], intrare, iesire), cazL()).incalcari, []);
+  // O abatere de 5 mm spre deșeu, la mijlocul laturii de jos: cade.
+  const abatere = [`G1 X60.000 Y${f(50 - o)} F1000`, `G1 X60.000 Y${f(50 - o - 5)}`, `G1 X60.000 Y${f(50 - o)}`];
+  assert.deepEqual(feluri(programL(0.1, [-6, -12, -18], abatere), cazL()), ['stransa']);
+});
+
+test('o trecere de jos care nu înconjură piesa (dus-întors pe latura de jos) cade, deși stă lângă ea', () => {
+  const o = R + 0.1, out = ['(CNC Vector Studio)', 'G90 G17 G21 G94', 'G0 Z5.000', '(i/m: decupare 3D, 18 mm)', `G0 X50.000 Y${f(50 - o)}`];
+  for (const z of [-6, -12, -18]) out.push(`G1 Z${f(z)} F300`, `G1 X70.000 Y${f(50 - o)} F1000`, `G1 X50.000 Y${f(50 - o)}`);
+  out.push('G0 Z5.000', 'M5', 'M30');
+  const j = judecaDecuparea(out.join('\n'), cazL());
+  assert.deepEqual(j.incalcari.map((i) => i.fel), ['stransa']);
+  assert.match(j.incalcari[0]!.mesaj, /nu înconjură/);
+});

@@ -68,6 +68,7 @@ import {
   type ParametriUrechi,
 } from './urechi.ts';
 import { centrePeLaturi } from './urechiLaturi.ts';
+import { urechiAfaraDinFante } from './urechiFante.ts';
 import { urechiLemnBucla, type FundLemn, type LaturaLemn } from './urechiLemn.ts';
 
 /**
@@ -1484,6 +1485,23 @@ export function programDinDocument(
           if (q) puncteLemn.push(q);
         }
         centreAlese = r.centre;
+      }
+    }
+    // Decuparea 3D (ADR 0352 §4, felia 20.2↑a-2): urechile la distanțe egale care cad într-o fantă a siluetei (drumul coboară
+    // și urcă pe același culoar, deci trecerea de pe celălalt perete le taie lemnul) se mută pe cel mai apropiat loc bun, ca
+    // urechi alese. Cu intrări, mereu ca alese: la distanțe egale, s-ar număra de la pornirea intrării, nu de la vârful 0 pe
+    // care s-au judecat. Fără nicio ureche mutată și fără intrări, modul „egale”, ca înainte.
+    if (urechi && !centreAlese && faraContur(t.forma)) {
+      const u = urechi, bucle = pr.treceri[0]?.contururi ?? [];
+      const geo = bucle.map((c) => geometrieUrechi(lungimeBucla(c), u));
+      if (geo.every((g): g is GeometrieUrechi => typeof g !== 'string')) {
+        const rez = bucle.map((c, j) => urechiAfaraDinFante(c, (geo[j] as GeometrieUrechi).centre, u.latime, R));
+        rez.forEach((r, j) => {
+          if (r.ramase.length > 0) {
+            avertismente.push(`${t.idLume}: ${r.ramase.length === 1 ? 'o ureche cade' : `${r.ramase.length} urechi cad`} într-o fantă a siluetei, pe bucla ${j + 1}, fără loc mai bun alături: trecerea de pe celălalt perete îi taie lemnul, deci nu ține piesa (pune mai puține urechi)`);
+          }
+        });
+        if (t.intrari || rez.some((r) => r.mutate > 0)) centreAlese = rez.map((r) => r.centre);
       }
     }
     /** Urechile buclei j înainte de pornire: la locuri alese, centrele ei pe bucla din profil; altfel, ale tăieturii. */

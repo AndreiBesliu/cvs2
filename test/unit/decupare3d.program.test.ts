@@ -126,6 +126,25 @@ for (const rotire of [0, 30]) {
   });
 }
 
+// Piesele cu colțuri concave și fante (recenzia lui 20.2↑a): L, C și U, din cutii lipite. La un colț concav, freza de rază R nu
+// ajunge mai aproape de R(√2 − 1) de colț, deci peretele e strâns pe laturi, nu pe colț; în fanta U-ului (8 mm, freza de 6),
+// drumul coboară și urcă pe același culoar, deci o ureche pusă acolo ar ține piesa de ea însăși.
+const FORME_CONCAVE: Record<string, ReadonlyArray<readonly [number, number, number, number]>> = {
+  L: [[0, 0, 20, 6], [0, 0, 6, 20]],
+  C: [[0, 0, 22, 5], [0, 0, 5, 22], [0, 17, 22, 22]],
+  U: [[0, 0, 24, 5], [0, 0, 8, 22], [16, 0, 24, 22]],
+};
+for (const [nume, cutii] of Object.entries(FORME_CONCAVE)) {
+  for (const rotire of [0, 17]) {
+    test(`un ${nume} decupat (rotit cu ${rotire}°): peretele strâns pe laturi, patru urechi care țin, niciuna în fantă`, async () => {
+      const T = Float32Array.from(cutii.flatMap(([a, b, c, e]) => cutieO(a, b, 0, c, e, 10)));
+      const d = doc(await formaModel(T), [decupare()], { rotire }), rs = await resurseModele(d, [T]), L = inLume(rotire);
+      const amprenta = cutii.map(([a, b, c, e]) => [{ x: a, y: b }, { x: c, y: b }, { x: c, y: e }, { x: a, y: e }].map(L));
+      judeca(await exporta(d, rs), cazul(amprenta));
+    });
+  }
+}
+
 test('o semisferă Ø30 degroșată și finisată, apoi decupată: decuparea la urmă, cu aceeași freză plată ca degroșarea', async () => {
   const T = Float32Array.from(semisferaO(15, 15, 15, 24, 48)), f = await formaModel(T);
   const d = doc(f, [decupare(), finisare(), degrosare()]), rs = await resurseModele(d, [T]);

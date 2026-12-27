@@ -480,9 +480,14 @@ function materialPeGrila(
     // Freza plată (felia 18.1↑d-0): exact, fără eșantioane. O mutare liniară atinge coloana q pe intervalul [u1, u2] al
     // parametrului în care axa ei e la cel mult R de q (în plan); fundul plat e cel mai jos la un capăt al intervalului. Cu
     // eșantioanele, o coloană de pe marginea discului scăpa la o trecere și era prinsă la alta, cu toată adâncimea. Coloana
-    // se ia la 1 µm înăuntrul marginii: una aflată fix la R (pe grilă și pe liniile din multipli binari se întâmplă) ar intra
-    // sau nu după rotunjirea fiecărei mutări.
-    const R2 = (f.R - 1e-6) ** 2;
+    // se coboară la toleranța oracolului (0,002 mm, cât rotunjirea G-code-ului) înăuntrul marginii: una aflată la R (pe grilă și
+    // pe liniile din multipli binari se întâmplă) ar intra sau nu după rotunjirea fiecărei mutări la 0,001 mm. Adâncimea se
+    // MĂSOARĂ pe un disc încă puțin mai mic (R − 0,005): o coloană de pe marginea discului, pe care trecerile de dinainte au
+    // ratat-o cu 0,000x mm din cauza rotunjirii (un arc al aceleiași bucle are raza 2,9995 la o trecere și 3,0003 la alta,
+    // după I / J scrise cu 3 zecimale), nu e o tăiere de 18 mm, ci o așchie mai subțire de 0,001 mm. Cu un singur disc la
+    // 1 µm (până la 20.2↑a-2), rampa, urechile și colțurile rotite dădeau tăieturi false de 4–18 mm (recenzia lui 20.2↑a). O
+    // tăiere adevărată prea adâncă ia lemn și în coloanele din interiorul discului, deci se vede la fel.
+    const R2 = (f.R - 0.002) ** 2, R2m = (f.R - 0.005) ** 2;
     for (let q = 1; q < pasi.length; q++) {
       const a = pasi[q - 1]!, b = pasi[q]!, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L2 = dx * dx + dy * dy;
       const i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - f.R - zona.x0) / pasGrila)), i1 = Math.min(nx - 1, Math.floor((Math.max(a.x, b.x) + f.R - zona.x0) / pasGrila));
@@ -503,7 +508,18 @@ function materialPeGrila(
             if (u1 > u2) continue;
           }
           const u = dz <= 0 ? u2 : u1, sup = a.z + u * dz, c = j * nx + i;
-          if (H[c]! - sup > adanc) { adanc = H[c]! - sup; aici = { x: a.x + u * dx, y: a.y + u * dy, z: sup }; }
+          // Măsura, pe discul mic (R2m): intervalul lui e în cel mare, deci capătul lui de jos e cel mai jos punct al lui.
+          let m1 = u1, m2 = u2, masurat = true;
+          if (L2 < 1e-24) masurat = w2 <= R2m;
+          else {
+            const wd = wx * dx + wy * dy, discm = wd * wd - L2 * (w2 - R2m);
+            if (discm < 0) masurat = false;
+            else { const sqm = Math.sqrt(discm); m1 = Math.max(0, (wd - sqm) / L2); m2 = Math.min(1, (wd + sqm) / L2); if (m1 > m2) masurat = false; }
+          }
+          if (masurat) {
+            const um = dz <= 0 ? m2 : m1, supm = a.z + um * dz;
+            if (H[c]! - supm > adanc) { adanc = H[c]! - supm; aici = { x: a.x + um * dx, y: a.y + um * dy, z: supm }; }
+          }
           if (sup < H[c]!) H[c] = sup;
         }
       }
