@@ -59,7 +59,7 @@ o('H08', CN, '      const qc = la((P * cel) / n), pana = dMax + 2 * h + MARJA_LI
   'secțiunea de aur fără segmentul cel mai apropiat: distanța pare infinită, locul alunecă de pe mijloc')
 o('H09', CN, '  for (let i = 0; i < L; i++) if (!Number.isNaN(v[i]!) && v[i]! > best) { best = v[i]!; poz = i; }',
   '  for (let i = 0; i < L; i++) if (!Number.isNaN(v[i]!) && v[i]! > best && false) { best = v[i]!; poz = i; }', 'n',
-  'eșantioanele știute nu intră în căutarea celui mai depărtat: dacă marginile lor de sus nu cer altul, locul e -Infinity')
+  'eșantioanele știute nu intră în căutarea celui mai depărtat (practic echivalentă, ADR 0153: locurile diferă cu cel mult 1,3e-8 mm)')
 # ── Regiunea de la R, ținută ───────────────────────────────────────────────────────────────────────────────────────
 o('H10', OT, '  const o = peContur.get(d);', '  const o = peContur.values().next().value;', 'n',
   'regiunea ținută fără distanța în cheie: inelele de după rădăcini sunt aceeași regiune, canalele se caută pe ea')

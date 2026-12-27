@@ -756,7 +756,11 @@ Timpul pe pieptenele cu 30 de camere (canale de 6,000 × 4): `programDinDocument
   fundul locașului fără treaptă luat din d (E09), în `test/otravuri/3.Bt-12.py`. Echivalente: `ACELASI` 1 → 6 (constanta a plecat; și
   înainte, într-un lanț de canale, legăturile scot toate canalele afară de unul, deci un prag mai mare nu schimba ce se spunea);
   tăierea socotită doar cu ambele capete sub față (`&&` în loc de `||`, în `taieriFrezelor`): orice coborâre e urmată de o tăiere
-  pe același drum, la fund, care scoate același lemn.
+  pe același drum, la fund, care scoate același lemn. Din lista nouă, H09 (eșantioanele știute lăsate afară din căutarea celui mai
+  depărtat) e practic echivalentă: ramificarea cu mărginire tot cercetează intervalele din jurul celui mai mare, deci doar taie mai
+  târziu; pe 300 de canale la întâmplare (lungi de 0,4…12,4 mm, la orice unghi, cu un perete oblic sau nu, late de 5,991…6 mm),
+  locurile diferă cu cel mult 1,3·10⁻⁸ mm (prima rulare, oprită de termen, era a containerului încărcat: cu termenul de 1500 s,
+  verde). H05 schimbă grila și pragul împreună: cu pragul singur, grila cu latura razei nu compară locurile depărtate.
 
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
