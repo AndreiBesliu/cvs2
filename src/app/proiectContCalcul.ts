@@ -40,7 +40,7 @@ export function planTrimite(lipsa: readonly FisierProiect[], buget: number = CER
   for (const f of lipsa) {
     for (let n = 0; n < partiFisier(f.marime); n += 1) {
       const m = marimeParte(f.marime, n);
-      if (lot.length > 0 && octeti + m > buget) {
+      if (lot.length > 0 && (octeti + m > buget || lot.length >= PARTI_CERUTE)) {
         loturi.push(lot);
         lot = [];
         octeti = 0;

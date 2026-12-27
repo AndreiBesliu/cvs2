@@ -415,11 +415,24 @@ export const adresaProiect = (id: string): string => `${location.pathname}${loca
  * memoriile de calcul (ADR 0370 §2); totul e deja salvat, fiindcă fiecare schimbare se salvează singură.
  */
 export function treciPeProiect(id: string): void {
-  for (const m of [() => sessionStorage, () => localStorage]) {
-    try { m().setItem(CHEIE_PROIECT, id); } catch { /* fără memorie: ancora îl duce */ }
-  }
+  const inainte = location.hash;
+  const laLoc = [() => sessionStorage, () => localStorage].map((m) => {
+    try {
+      const s = m(), vechi = s.getItem(CHEIE_PROIECT);
+      s.setItem(CHEIE_PROIECT, id);
+      return () => { if (vechi === null) s.removeItem(CHEIE_PROIECT); else s.setItem(CHEIE_PROIECT, vechi); };
+    } catch {
+      return () => undefined;
+    }
+  });
   location.hash = `#proiect=${id}`;
   location.reload();
+  // Alt `beforeunload` (o extensie cu lucru nesalvat) poate opri reîncărcarea: fila rămâne pe proiectul ei, deci adresa și
+  // memoria se pun la loc (felia 3.Bv-2). Dacă pagina pleacă, cererea ei are deja ancora nouă, iar pornirea o ține minte.
+  setTimeout(() => {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}${inainte}`);
+    for (const p of laLoc) p();
+  }, 1000);
 }
 
 /** Numele proiectului filei, în titlul filei browserului (ADR 0370 §6): „Raft · CNC Vector Studio”. */

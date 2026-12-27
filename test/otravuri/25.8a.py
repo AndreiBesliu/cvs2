@@ -121,7 +121,7 @@ o('H07', AL, '    } else if (!doarContur && !peContur && c.inchis', '    } else 
 # ── Curățarea ───────────────────────────────────────────────────────────────────────────────────────────────────────
 o('B01', BZ, '  for (const x of inregistrari) if (x.la < pana && !folosite.has(x.sursa)) r.push(x.sursa);',
   '  for (const x of inregistrari) if (!folosite.has(x.sursa)) r.push(x.sursa);', 'baza', 'se șterge și imaginea pusă azi (altă filă)')
-o('B02', BZ, '    const foi = (d as { foi?: unknown } | null)?.foi;', '    const foi = (d as { piese?: unknown } | null)?.piese;', 'baza',
+o('B02', BZ, '  const foi = (d as { foi?: unknown } | null)?.foi;', '  const foi = (d as { piese?: unknown } | null)?.piese;', 'baza',
   'versiunile păstrate nu se citesc (imaginile lor se șterg)')
 # Nerulată: `curataLaPornire` fără documentul de acum (cere IndexedDB și ceasul: e2e-ul n-o poate atinge într-o zi).
 

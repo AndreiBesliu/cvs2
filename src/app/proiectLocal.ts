@@ -29,7 +29,8 @@ const TERMEN_MS = 4000;
 /** Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea. */
 export class ConflictDeScriere extends Error {}
 
-export type DepozitProiect = { readonly scrie: (doc: Document) => Promise<void> };
+/** Scrierea dă documentul chiar scris: cât una e pe drum, cele cerute între timp se strâng într-una singură, a celui mai nou. */
+export type DepozitProiect = { readonly scrie: (doc: Document) => Promise<Document> };
 
 export type Urmarire = {
   /** Fila care scrie a salvat o versiune nouă. */
@@ -74,7 +75,8 @@ export function eroareDeMediu(e: unknown): boolean {
   return e instanceof Error && ERORI_DE_MEDIU.has(e.name);
 }
 
-function cerere<T>(r: IDBRequest<T>): Promise<T> {
+/** O cerere IndexedDB ca promisiune (comună și bazei imaginilor). */
+export function cerere<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((ok, eroare) => {
     r.onsuccess = () => { ok(r.result); };
     r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };
@@ -145,7 +147,8 @@ async function citeste(db: IDBDatabase, id: string): Promise<Versiune | null> {
   return ultimaVersiune(db.transaction(VERSIUNI, 'readonly').objectStore(VERSIUNI), id);
 }
 
-function terminata(tx: IDBTransaction): Promise<void> {
+/** Sfârșitul unei tranzacții ca promisiune. */
+export function terminata(tx: IDBTransaction): Promise<void> {
   return new Promise((ok, eroare) => {
     tx.oncomplete = () => { ok(); };
     tx.onerror = () => { eroare(tx.error ?? new Error('IndexedDB')); };
@@ -153,33 +156,59 @@ function terminata(tx: IDBTransaction): Promise<void> {
   });
 }
 
+/**
+ * Textele pieselor și ale foilor din ultima salvare, pe obiect (felia 3.Bv): documentul nu se schimbă pe loc (comenzile fac
+ * obiecte noi), deci ce n-a fost atins nu se serializează din nou (la 100 000 de noduri, ~180 ms pe salvare). Se țin doar
+ * cele de acum (felia 3.Bv-2): un text ținut cât obiectul ar fi crescut cu istoricul de anulare, ~1 GB după zeci de pași.
+ */
+let texte = new Map<object, string>();
+
+/** JSON-ul canonic al documentului (aceiași octeți ca `jsonCanonic`), cu piesele și foile neatinse luate din salvarea de dinainte. */
+export function textDocument(doc: Document): string {
+  // Peste 2⁵², ușa nu-l mai primește (ADR 0155): o versiune care nu se mai deschide nu se scrie.
+  if (doc.rev > 2 ** 52) throw Error('rev');
+  const vechi = texte;
+  texte = new Map();
+  const tinut = (x: object): string => texte.set(x, vechi.get(x) ?? jsonCanonic(x)).get(x)!;
+  const o = doc as unknown as Record<string, unknown>;
+  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>
+    `${JSON.stringify(k)}:${k === 'piese' || k === 'foi' ? `[${(o[k] as object[]).map(tinut)}]` : jsonCanonic(o[k])}`)}}`;
+}
+
 function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: BroadcastChannel | null): DepozitProiect {
-  // Scrierile pleacă în ordine: o salvare lentă nu e întrecută de una mai nouă.
-  let coada: Promise<void> = Promise.resolve();
+  // Scrierile pleacă în ordine: o salvare lentă nu e întrecută de una mai nouă. Cât o scriere e pe drum, cele cerute între
+  // timp nu se mai adună fiecare: rămâne una singură, cu documentul cel mai nou (felia 3.Bv), și toate o așteaptă pe ea.
+  let coada: Promise<unknown> = Promise.resolve();
+  let urmator: Promise<Document> | null = null;
+  let ultimul: Document;
   let asteptata = revCitita;
   return {
     scrie: (doc) => {
-      coada = coada.catch(() => undefined).then(async () => {
+      ultimul = doc;
+      urmator ??= coada.catch(() => undefined).then(async (): Promise<Document> => {
+        urmator = null;
+        const d = ultimul;
         // JSON-ul canonic aici, în coadă: o eroare a lui e o salvare eșuată, cu motiv, nu o cădere a aplicației.
-        const text = jsonCanonic(doc);
+        const text = textDocument(d);
         const tx = db.transaction(VERSIUNI, 'readwrite');
         const terminare = terminata(tx);
         const versiuni = tx.objectStore(VERSIUNI);
         const ultima = await ultimaVersiune(versiuni, id);
-        if ((ultima?.rev ?? null) !== asteptata || (ultima && doc.rev <= ultima.rev)) {
+        if ((ultima?.rev ?? null) !== asteptata || (ultima && d.rev <= ultima.rev)) {
           tx.abort();
           await terminare.catch(() => undefined);
           throw new ConflictDeScriere('altă filă a salvat proiectul între timp');
         }
-        versiuni.put(text, [id, doc.rev]);
+        versiuni.put(text, [id, d.rev]);
         // Versiunile mai vechi decât ultimele păstrate pleacă în aceeași tranzacție; cea scrisă acum e cea mai nouă.
         const chei = await cerere(versiuni.getAllKeys(INTERVAL(id)));
         for (const k of chei.slice(0, Math.max(0, chei.length - VERSIUNI_PASTRATE))) versiuni.delete(k);
         await terminare;
-        asteptata = doc.rev;
-        canal?.postMessage({ rev: doc.rev });
+        asteptata = d.rev;
+        canal?.postMessage({ rev: d.rev });
+        return d;
       });
-      return coada;
+      return coada = urmator;
     },
   };
 }

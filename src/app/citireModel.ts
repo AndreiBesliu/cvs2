@@ -110,8 +110,9 @@ export async function cerereCitire(nume: string, octeti: Uint8Array): Promise<Ce
  */
 export function cheieRefuzCitire(format: FormatModel, motiv: MotivStl, triunghiuri?: number):
   | 'import.model.refuz.format' | 'import.model.refuz.format-obj' | 'import.model.refuz.format-3mf' | 'import.model.refuz.format-3ds' | 'import.model.refuz.format-vrml' | 'import.model.refuz.format-dxf' | 'import.model.refuz.prea-mare'
-  | 'import.model.refuz.prea-mare-fisier' | 'import.model.refuz.fara-triunghiuri' {
+  | 'import.model.refuz.prea-mare-fisier' | 'import.model.refuz.prea-repetat' | 'import.model.refuz.fara-triunghiuri' {
   if (motiv === 'prea-mare') return triunghiuri === undefined ? 'import.model.refuz.prea-mare-fisier' : 'import.model.refuz.prea-mare';
+  if (motiv === 'prea-repetat') return 'import.model.refuz.prea-repetat';
   if (motiv === 'fara-triunghiuri') return 'import.model.refuz.fara-triunghiuri';
   return format === 'dxf' ? 'import.model.refuz.format-dxf' : format === 'vrml' ? 'import.model.refuz.format-vrml' : format === '3ds' ? 'import.model.refuz.format-3ds' : format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';
 }

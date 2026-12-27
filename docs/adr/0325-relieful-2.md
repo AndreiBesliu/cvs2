@@ -1,6 +1,6 @@
 # ADR 0325: Relieful 2: straturile din forme și din text, operațiile, estomparea, analiza și volumul
 
-**Starea:** propus pe 29.11.2026, la cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si
+**Starea:** acceptat pe 29.11.2026 de owner (mai jos); propus pe 29.11.2026, la cuvântul owner-ului transmis de sesiunea principală („ok, ridica plafonul la 1200 kB si
 porneste cele patru si poti incepe 4.Proiectele”: una dintre cele patru e Relieful 2); **acceptat în aceeași zi, cu „1a, 2a, 3a,
 4a, 5a, 6a, pornește 19.1↑a”**: rețeta stratului în document (v37, dat de sesiunea principală pe 30.11), operațiile coc stratul, Zero golește
 celulele, rotunjitul pentru text, densitatea din materialul foii, ordinea din tabel. Linia reliefului, feliile **19.1↑a…**

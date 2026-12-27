@@ -161,6 +161,11 @@ function verificareJob(j: (typeof JOBURI)[number], d: DateDiagnoza): Verificare 
   const r = judecaMarcaj(m, j, d.acum);
   const eroare = m !== null && m !== 'nevalid' ? m.ultimaEroare ?? '—' : '—';
   const ore = r.oreDeLaSucces ?? 0;
+  // Curățarea proiectelor: conturile cu o listă de versiune lipsă nu-și mai eliberează spațiul (ADR 0371, felia 3.Bw-11).
+  const faraLista = j.nume === 'curataProiectele' && doc ? (doc['detaliu'] as { faraLista?: unknown } | undefined)?.faraLista : undefined;
+  if (r.motiv === 'bine' && typeof faraLista === 'number' && faraLista > 0) {
+    return { id, stare: 'atentie', titlu, masura: { cheie: 'admin.diag.job.fara-lista', param: { n: faraLista } }, indiciu: ind };
+  }
   switch (r.motiv) {
     case 'niciodata': return { id, stare: r.stare, titlu, masura: { cheie: 'admin.diag.job.niciodata' }, indiciu: 'admin.diag.job.niciodata-indiciu' };
     case 'ruleaza': return { id, stare: r.stare, titlu, masura: { cheie: 'admin.diag.job.ruleaza' } };

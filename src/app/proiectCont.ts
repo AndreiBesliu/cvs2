@@ -32,7 +32,9 @@ export async function listaCont(cheama: CheamaProiectele): Promise<RaspunsListaP
 export type Salvare =
   | { readonly stare: 'pusa'; readonly proiect: string; readonly versiune: number }
   | { readonly stare: 'conflict'; readonly versiune: number; readonly la: number }
-  | { readonly stare: 'gol' };
+  | { readonly stare: 'gol' }
+  /** Din browser lipsesc resurse: versiunea din cont n-ar avea ce le pune la loc, deci se întreabă (felia 3.Bv). */
+  | { readonly stare: 'lipsa'; readonly n: number };
 
 /**
  * Salvează proiectul în cont, ca versiune nouă. Fără legătură (sau legat de alt cont), un proiect nou acolo; legat, versiunea
@@ -41,13 +43,19 @@ export type Salvare =
  */
 export async function salveazaInCont(o: {
   readonly id: string; readonly prefix: string; readonly uid: string; readonly cheama: CheamaProiectele;
-  readonly peste?: number; readonly acum?: number; readonly progres?: Progres;
+  readonly peste?: number; readonly faraCeLipseste?: boolean; readonly acum?: number; readonly progres?: Progres;
 }): Promise<Salvare> {
   const v = await ultimaVersiune(o.id);
   if (!v) return { stare: 'gol' };
   const p = (await citesteLista(o.prefix, null)).find((x) => x.id === o.id);
   const leg = p?.cont?.uid === o.uid ? p.cont : undefined;
-  const { resurse } = await resurseleProiectului(v.text);
+  let { resurse, lipsa } = await resurseleProiectului(v.text);
+  // Ce nu e în browser, dar e în versiunea din cont de care e legat proiectul, nu e lipsă (felia 3.Bv-2).
+  if (lipsa > 0 && leg) {
+    const din = await resurseDinCont(o.cheama, leg.id).catch(() => undefined);
+    if (din) ({ resurse, lipsa } = await resurseleProiectului(v.text, din));
+  }
+  if (lipsa > 0 && o.faraCeLipseste !== true) return { stare: 'lipsa', n: lipsa };
   const schema = (JSON.parse(v.text) as { schema?: unknown }).schema;
   const s = scrieCvs2({
     nume: p?.nume ?? o.prefix, data: new Date(o.acum ?? Date.now()).toISOString(), aplicatie: versiuneDin(document),
@@ -133,6 +141,30 @@ async function deAdus(randuri: readonly ResursaManifest[]): Promise<ResursaManif
   return randuri.filter((r) => !aici.has(r.amprenta) && !(r.fel === 'dala' && daleAici.has(r.amprenta)));
 }
 
+/** Aduce din cont resursele rândurilor de manifest date. */
+async function aduResursele(cheama: CheamaProiectele, randuri: readonly ResursaManifest[], progres?: Progres, adus0 = 0, total = 0): Promise<ResursaCvs2[]> {
+  const aduse = await descarca(cheama, randuri.map((r) => ({ sha256: r.amprenta, marime: r.marime })), progres, adus0, total);
+  const resurse: ResursaCvs2[] = [];
+  for (const r of randuri) {
+    const octeti = aduse.get(r.amprenta);
+    if (!octeti) continue;
+    resurse.push(r.fel === 'imagine'
+      ? { fel: 'imagine', amprenta: r.amprenta, octeti, tip: r.tip ?? '', latimePx: r.latimePx ?? 0, inaltimePx: r.inaltimePx ?? 0 }
+      : { fel: r.fel, amprenta: r.amprenta, octeti });
+  }
+  return resurse;
+}
+
+/** Resursele ultimei versiuni din cont pe care browserul nu le are, pe amprentă; fără versiune, nimic. */
+async function resurseDinCont(cheama: CheamaProiectele, id: string): Promise<Map<string, ResursaCvs2>> {
+  const ver = ((await cheama({ actiune: 'lista' })) as RaspunsListaProiecte).proiecte.find((x) => x.id === id)?.versiuni[0];
+  if (!ver) return new Map();
+  const schelet = (await descarca(cheama, [ver.schelet])).get(ver.schelet.sha256);
+  const f = schelet ? await citesteCvs2(schelet, sha256) : null;
+  if (!f?.ok) return new Map();
+  return new Map((await aduResursele(cheama, await deAdus(f.manifest.resurse))).map((r) => [r.amprenta, r]));
+}
+
 export type Adus =
   | { readonly ok: true; readonly proiect: ProiectListat }
   | { readonly ok: false; readonly motiv: 'lipsa' | 'document' | MotivCvs2; readonly detaliu?: string };
@@ -157,16 +189,7 @@ export async function aduAici(o: {
   if (!f.ok) return f;
   const d = await documentDinText(f.document);
   if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };
-  const randuri = await deAdus(f.manifest.resurse);
-  const aduse = await descarca(o.cheama, randuri.map((r) => ({ sha256: r.amprenta, marime: r.marime })), o.progres, schelet.length, total);
-  const resurse: ResursaCvs2[] = [];
-  for (const r of randuri) {
-    const octeti = aduse.get(r.amprenta);
-    if (!octeti) continue;
-    resurse.push(r.fel === 'imagine'
-      ? { fel: 'imagine', amprenta: r.amprenta, octeti, tip: r.tip ?? '', latimePx: r.latimePx ?? 0, inaltimePx: r.inaltimePx ?? 0 }
-      : { fel: r.fel, amprenta: r.amprenta, octeti });
-  }
+  const resurse = await aduResursele(o.cheama, await deAdus(f.manifest.resurse), o.progres, schelet.length, total);
   await punResursele(resurse);
   const proiect = await proiectDinDocument(f.document, d.doc, o.nume ?? o.inCont.nume, o.prefix, o.acum ?? Date.now());
   if (legat) {
