@@ -81,6 +81,58 @@ test('extrudarea la stânga, întoarcerea ascuțită (150°), vârful la 5e-8 mm
   assert.deepEqual(rau, []);
 });
 
+test('extrudarea la stânga, chiar în suprapunere (vârful la 2,5 rotunjiri de centrul unei celule): latura sau arcul vecin hotărăște partea', () => {
+  const W = 2, c = 0.1, nx = 1100, ny = 200, p = rampa(W), rau: string[] = [];
+  // 2,5 · zero lângă (100; 6): în suprapunere (cel mult 4 · zero), dar strict de partea greșită a bucății vecine (peste zero).
+  const off = 2.5e-12 * (1 + 100.05 + 6), XV = 100.05 - off, ch = (195 * Math.PI) / 180, b90 = Math.tan(Math.PI / 8);
+  // Arcul de 90° pe coarda de 10 mm: raza 10 / (2 sin 45°); centrul, la stânga tangentei din start (150°).
+  const r7 = 10 / (2 * Math.sin(Math.PI / 4));
+  const cazuri: { nume: string; pts: PunctO[]; bulge?: number[]; goale: [number, number][]; pline: [number, number, (x: number, y: number) => number][] }[] = [
+    // Latura, apoi latura în sus: coloana 1000, dincolo de capătul primei, e la dreapta celei de-a doua.
+    { nume: 'latură → latură', pts: [[0.05, 5.05], [XV, 5.05], [XV, 25]], goale: [[1000, 52], [1000, 60]], pline: [[999, 52, (x, y) => Math.min(y - 5.05, XV - x)], [999, 60, (x, y) => Math.min(y - 5.05, XV - x)]] },
+    // Prima latură la off deasupra rândului 50; banda celei de-a doua, lungită înapoi, nu umple rândul (de partea greșită a primei).
+    { nume: 'latură → latură, înapoi', pts: [[0.05, 5.05 + off], [100.05, 5.05 + off], [100.05, 105]], goale: [[999, 50], [990, 50]], pline: [[999, 51, (x, y) => Math.min(y - 5.05 - off, 100.05 - x)], [990, 51, (x, y) => Math.min(y - 5.05 - off, 100.05 - x)]] },
+    // Latura, apoi un arc de 90° care pleacă la 150° (în sens trigonometric): dincolo de capătul laturii, în afara cercului lui.
+    { nume: 'latură → arc', pts: [[0.05, 5.05], [XV, 5.05], [XV + 10 * Math.cos(ch), 5.05 + 10 * Math.sin(ch)]], bulge: [0, b90, 0], goale: [[1000, 52], [1000, 60]], pline: [[999, 52, (_x, y) => y - 5.05], [999, 60, (_x, y) => y - 5.05]] },
+    // Arcul de 90° (centrul la (XV; 10,05), raza 5) se termină jos pe cerc, apoi latura la 150°: dincolo de raza capătului.
+    { nume: 'arc → latură', pts: [[XV - 5, 10.05], [XV, 5.05], [XV - 20 * Math.cos(Math.PI / 6), 15.05]], bulge: [b90, 0, 0], goale: [[1000, 52], [1000, 58]], pline: [[999, 52, (x, y) => 5 - Math.hypot(x - XV, y - 10.05)], [999, 58, (x, y) => 5 - Math.hypot(x - XV, y - 10.05)]] },
+    // Începutul arcului după latură (latura la off deasupra rândului 50): sub vârf, înaintea razei startului, de partea greșită
+    // a laturii; lângă el, pe arc, înăuntrul cercului.
+    { nume: 'începutul arcului', pts: [[0.05, 5.05 + off], [100.05, 5.05 + off], [100.05 + 10 * Math.cos(ch), 5.05 + off + 10 * Math.sin(ch)]], bulge: [0, b90, 0], goale: [[1000, 50]], pline: [[999, 50, (x, y) => r7 - Math.hypot(x - (100.05 - r7 / 2), y - (5.05 + off - (r7 * Math.sqrt(3)) / 2))]] },
+  ];
+  for (const cz of cazuri) {
+    for (const colturi of ['ascutite', 'rotunjite'] as const) {
+      const o: ExtrudareO = { asezare: 'stanga', colturi, capete: 'drepte' }, cl = cale(cz.pts, false, cz.bulge), v = strat(nx, ny, c, extrudare(cl.c, p, o));
+      for (const [i, j] of cz.goale) {
+        const w = v[j * nx + i]!, e = extrudareO((i + 0.5) * c, (j + 0.5) * c, cl.o, p.o, o);
+        if (!Number.isNaN(w) || !Number.isNaN(e)) rau.push(`${cz.nume}, ${colturi}, (${i}, ${j}): ${w}, oracolul ${e} (gol)`);
+      }
+      for (const [i, j, u] of cz.pline) {
+        const x = (i + 0.5) * c, y = (j + 0.5) * c, h = u(x, y) / 4, w = v[j * nx + i]!, e = extrudareO(x, y, cl.o, p.o, o);
+        if (Math.abs(w - h) > 1e-5 || Math.abs(e - h) > 1e-9) rau.push(`${cz.nume}, ${colturi}, (${i}, ${j}): ${w}, oracolul ${e}, pe hârtie ${h}`);
+      }
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+test('extrudarea centrată, capătul drept la 5,5 rotunjiri de centrul unei coloane: coloana de dincolo e goală (suprapunerea, cel mult 4 · zero)', () => {
+  const W = 2, c = 0.1, nx = 1100, ny = 120, p = rampa(W), rau: string[] = [];
+  // Capătul la 5,5 · zero(100,05; 6,05) înaintea centrului coloanei 1000: dincolo de suprapunere pe toate rândurile judecate.
+  const XE = 100.05 - 5.5e-12 * (1 + 100.05 + 6.05), pts: PunctO[] = [[0.05, 5.05], [XE, 5.05]];
+  for (const colturi of ['ascutite', 'rotunjite'] as const) {
+    const o: ExtrudareO = { asezare: 'mijloc', colturi, capete: 'drepte' }, cl = cale(pts, false), v = strat(nx, ny, c, extrudare(cl.c, p, o));
+    for (let j = 41; j <= 60; j++) {
+      const y = (j + 0.5) * c, a = v[j * nx + 1000]!, ea = extrudareO(100.05, y, cl.o, p.o, o);
+      if (!Number.isNaN(a) || !Number.isNaN(ea)) rau.push(`${colturi}, coloana 1000, rândul ${j}: ${a}, oracolul ${ea}`);
+      // Coloana 999, în bandă: u = W / 2 − (y − 5,05), de ambele părți.
+      const h = (W / 2 - (y - 5.05)) / 4, b = v[j * nx + 999]!, eb = extrudareO(99.95, y, cl.o, p.o, o);
+      if (Math.abs(b - h) > 1e-5 || Math.abs(eb - h) > 1e-9) rau.push(`${colturi}, coloana 999, rândul ${j}: ${b}, oracolul ${eb}, pe hârtie ${h}`);
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
 // ---- Oracolul, par-impar ----
 
 /** Poligonul eșantionat al căii închise (arcele din câte 96 de puncte). */
