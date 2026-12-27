@@ -24687,6 +24687,57 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
 
+## 2026-12-26 — Felia 28.9↑h: timpul și fișa pe posturile atelierelor (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, reparațiile auditului ferestrei „Exportă” (a doua oară), aprobate de owner („Da,
+toate 8 (Recommended)”, „Da, cu recomandările (Recommended)”): „28.9↑h, felia 3, timpul și fișa pe posturile atelierelor:
+R4 (estimarea citește programul cu dialectul contractului postului, deci NcStudio, Syntec și Mach4 au timp, fără eroarea
+cititorului GRBL în Rezultat; „Tipărește fișa de lucru” și pe ele), M4 (întârzierea axului la RichAuto, în „Pornirea și
+finalul”). Proba pe corpusul CAM, pe toate posturile, cu cititorul dialectelor; programul nu se schimbă.”
+
+**Started:** 26.12, 13:30 UTC.
+
+**Completed:** 26.12. Toate cele opt posturi au timp; programul neschimbat.
+
+## 2026-12-26 — Felia 28.9↑h-2: avertismentele pe înțeles (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-2, felia 5, avertismentele pe înțeles: R6 (avertismentele din Rezultat trec
+prin `motivPeInteles`: numele elementelor în locul id-urilor, virgula în română), M9 (numele implicit al frezei, tradus la
+afișare; în engleză nu mai apare „freza plata”).”
+
+**Started:** 26.12, 13:56 UTC.
+
+**Completed:** 26.12.
+
+## 2026-12-26 — Felia 28.9↑h-3: textele la zi (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-3, felia 6, textele la zi: R7 („Axul, avansul și Z sigur sunt fixe
+deocamdată”, scos din fereastră și din manual, în ambele limbi), M3, M5, M6, M14 (rândurile 93 și 120 din prag: verifică
+întâi ramura `wip/roadmap-la-zi`, care a adus prag-ul la zi; nu repeta ce e acolo).”
+
+**Started:** 26.12, 15:00 UTC.
+
+**Completed:** 26.12. `wip/roadmap-la-zi` (unirea 362) nu atinsese rândurile 93 și 120.
+
+## 2026-12-26 — Felia 28.9↑h-4: numerele și literele (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-4, felia 7, numerele și literele: M7 (miile scrise într-un singur fel), M8
+(același diametru scris la fel pe fișă; numele frezei cu diacritice, 5a), M10.”
+
+**Started:** 26.12, 17:30 UTC.
+
+**Completed:** 26.12. Numele frezei cu diacritice (5a) era deja în 28.9↑h-2.
+
+## 2026-12-26 — Felia 28.9↑h-5: tastatura și ecranele mici (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-5, felia 8, tastatura și ecranele mici: M11 (modul urechilor alese nu pierde
+focusul), M12 (44 px pe atingere la orice densitate, 6a), M13 (la densitatea mare, pe ecrane mici, fereastra nu iese pe
+orizontală). Probele cu fontul lat, la 390, 640 × 360 și 1024 px.”
+
+**Started:** 26.12, 17:55 UTC.
+
+**Completed:** 26.12, 18:35 UTC.
+
 **Started:** 26.12, 12:10 UTC, 3.Bw-8 (Sonnet 5.6): „3.Bw-8 (de la sesiunea principală). […] contorul `scrieri` se poate
 bloca […] urcările în lucru nu se socotesc în spațiul din cont […] clientul renunță înaintea serverului la `incheie` […]
 mărunțișuri”.
@@ -25060,6 +25111,17 @@ unde intrarea unei vecine ar tăia în ea sau ar lăsa sub 1 mm; pragul cel măs
 perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (până la −4,65 mm) și trece acum. Din corpusul 2.6, 5
 programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
 corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
+
+
+## 2026-12-27 — 28.9↑h: recenzia și loc în pornire (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „înainte de unire trebuie să-ți faci loc în pornire. `main` a urcat la 124,995 / 125 kB
+[…] Ținta: cel puțin ~0,3 kB liberi după felie”; apoi recenzia lui f84644594: M7 întreg, golurile de probă R04 și R01,
+avertismentele deja traduse și numele foilor, manualul.
+
+**Started:** 27.12, 00:55 UTC.
+
+**Completed:** 27.12.
 
 ## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
 

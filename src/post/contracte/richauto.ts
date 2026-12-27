@@ -22,6 +22,7 @@ export const RICHAUTO: Contract = {
   comentariu: null,
   liniaMaxima: 70,
   pauza: null,
+  asteptareAxControler: 3,
   arc: { coardaMinimaRezolutii: 10, unghiMinim: 1e-4, razaMaxima: 1000, baleiajMaxim: Math.PI },
   // Elicea nu apare în nicio sursă: segmente G1 pe elice (≤ 0,001 mm), până la proba T3.
   elice: false,

@@ -12,7 +12,8 @@ import {
   type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
-import { motivPeInteles } from './motivCalcul.ts';
+import { motivPeInteles, avertismentPeInteles } from './motivCalcul.ts';
+import { numeFrezaAfisat } from './numeFreza.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
 import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
 import { aliniatePeGlobal, cheieComuna, cheieDeBaza, iesireToate, intrareToate, legaturi, legaturiPeOrdine, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, riscuriToate, type RandOrdine, type RiscOrdine } from './ordineExport.ts';
@@ -358,8 +359,8 @@ function Rezumat({ r, operatii, limba, alte, foaie }: {
       : (r.linie > 0 ? 'export.rezumat.eroare.program' : 'export.rezumat.eroare');
     return <p role="status" className="avertisment" {...marca}>{t(cheie, { linie: r.linie, motiv: r.motiv })}</p>;
   }
-  const nr = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 0 });
-  const zec = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3 });
+  const nr = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 0, useGrouping: false });
+  const zec = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false });
   const descriere = new Map(operatii.map((o) => [o.cheie, o.descriere]));
   const celule = (p: TimpPortiune) => (
     <>
@@ -406,7 +407,7 @@ function Rezumat({ r, operatii, limba, alte, foaie }: {
         <tbody>
           {r.peScula.map((s) => (
             <tr key={s.numar} data-scula={s.numar}>
-              <th scope="row">{t('export.rezumat.scula.rand', { numar: s.numar, nume: s.nume, diametru: zec.format(s.diametru) })}</th>{celule(s)}
+              <th scope="row">{t('export.rezumat.scula.rand', { numar: s.numar, nume: numeFrezaAfisat(s.nume), diametru: zec.format(s.diametru) })}</th>{celule(s)}
             </tr>
           ))}
         </tbody>
@@ -967,7 +968,7 @@ export function DialogExport(
   });
   const randuri = operatii.map((o) => randBun(param[o.cheie]));
   const sculeBune = randuri.every((b) => b.scula);
-  const fmtFreza = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3 });
+  const fmtFreza = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false });
   /** Motivul decalării pe un rând (ADR 0306 §5, felia 16.B↑a): cu marginile ei, din silueta frezei. */
   const mesajDecalare = (p: Rand): string => {
     const m = motivDecalareRand(p);
@@ -1021,7 +1022,7 @@ export function DialogExport(
   // Marginile din greșelile pe câmp (felia 28.8↑j), fără gruparea miilor: „1.000 mm” s-ar citi un milimetru.
   const fmtMargine = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false });
   // Cât scoate o trecere, rotunjit la sutime (ca într-o fișă de atelier); lucrarea folosește valoarea exactă.
-  const fmtTrecere = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2 });
+  const fmtTrecere = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2, useGrouping: false });
   // Frezele rândurilor (ADR 0084): același număr cu două diametre (sau două forme, ADR 0090) ar fi două freze sub același T.
   // Freza se compară după valorile exacte; în motiv apare scrisă după limbă.
   // Și turația (recenzia lui 16.A↑g-4): același T cu două turații e refuzat de lucrare, deci tot două freze (`cheieFrezaT`).
@@ -1465,6 +1466,31 @@ export function DialogExport(
   /** Numele unei operații din fereastră, 2D sau relief (finisarea, degroșarea), pentru „Du-mă la …”; `undefined` dacă nu e aici. */
   const numeOperatie = (k: string): string | undefined => dupaCheie.get(k)?.descriere ?? finisareDupaCheie.get(k)?.descriere;
   const numar = (s: string): string => String(citesteNumar(s));
+  /**
+   * Numele scurte care ies (28.9↑h-3, M3; `numeFisier`, `src/post/export.ts`): arhiva foilor, câte un fișier pe freză (în
+   * ordinea tăierii, necunoscută aici, deci cu puncte în loc de numărul T), sau unul singur.
+   */
+  const notaNumeScurt = (postNume: string, ext: string): string => {
+    if (toate) return t('export.nume-fisier.scurt.foi', { post: postNume, nume: 'CNCVS2.ZIP' });
+    if (scule.size > 1 && strategie === 'fisiere-separate') {
+      const nume = Array.from({ length: scule.size }, (_, k) => `CV${k + 1}T….${ext}`).join(', ');
+      return t('export.nume-fisier.scurt.freze', { post: postNume, nume });
+    }
+    return t('export.nume-fisier.scurt', { post: postNume, nume: `CNCVS2.${ext}` });
+  };
+  /**
+   * Avertismentele pe înțeles (28.9↑h-2, R6), ca refuzurile: id-urile din lume și, la ce vorbește pe operație (piesă/operație),
+   * cheile rândurilor, cu numele lor. `cheie`: operația de care ține primul lucru numit, pentru „Du-mă la …”.
+   */
+  const avertismentePeInteles = (lista: readonly string[], traduse: readonly string[], foiNume: readonly string[]): ReadonlyArray<{ readonly text: string; readonly cheie: string | null }> => {
+    const chei = [...dupaCheie.keys(), ...finisareDupaCheie.keys()];
+    const nume = new Map([...chei.map((k) => [k, numeOperatie(k) ?? k] as const), ...descrieri]);
+    const la = new Map([...chei.map((k) => [k, k] as const), ...(operatiiLume ?? [])]);
+    return lista.map((a) => {
+      const r = avertismentPeInteles(a, traduse, limba === 'ro', nume, la, foiNume);
+      return { text: r.text, cheie: r.cheie !== null && (dupaCheie.has(r.cheie) || finisareDupaCheie.has(r.cheie)) ? r.cheie : null };
+    });
+  };
   // Originea unei freze în plus (ADR 0300 §4, felia 16.A↑b-5): lucrarea unește regiunile doar cu aceleași freze, cu tot cu ea.
   const org = (x: OrigineFreza | null | undefined): string => (x ? JSON.stringify(x) : '');
   const randuriOrdine = new Map<string, RandOrdine>(operatii.flatMap((o): Array<readonly [string, RandOrdine]> => {
@@ -2100,9 +2126,10 @@ export function DialogExport(
   useLayoutEffect(() => { rezervaExplicatii(panou.current); legaDescrierile(panou.current); });
   // Grupul fișei unei operații (ADR 0290): explicația câmpului activ (sau a grupului) în stânga, unde vin desenele din 28.8↑b,
   // câmpurile și greșelile lui în dreapta.
-  const grup = (id: GrupExport, fisa: string, corp: ReactNode, greseli: ReadonlyArray<string | Greseala> = [], desen?: (c: DesenComun) => ReactNode): ReactNode => {
+  const grup = (id: GrupExport, fisa: string, corp: ReactNode, greseli: ReadonlyArray<string | Greseala> = [], desen?: (c: DesenComun) => ReactNode,
+    text: CheieSimpla = `export.grup.${id}.text` as CheieSimpla): ReactNode => {
     const loc = `${fisa}|${id}`, aici = activ?.loc === loc ? activ : null, deschisa = deschise.has(loc);
-    const explicatie = aici && aici.text !== '' ? aici.text : t(`export.grup.${id}.text` as CheieSimpla);
+    const explicatie = aici && aici.text !== '' ? aici.text : t(text);
     const idGrup = idDescriere(loc);
     // Titlul întâi, apoi explicația, apoi câmpurile (28.8↑l, constatarea 13): cititorul de ecran spune titlul înaintea explicației;
     // așezarea (explicația în stânga, titlul și câmpurile în dreapta) o face grila. Câmpurile sunt descrise de explicația întreagă
@@ -2113,7 +2140,7 @@ export function DialogExport(
         <div className="dx-stanga">
           {desen && <figure className="dx-desen" data-desen>{desen({ f: (x) => fmtTrecere.format(x), fz: (x) => fmtFreza.format(x), aprins: aici && aici.camp !== '' ? [aici.camp] : [] })}</figure>}
           {/* Lungă, explicația se arată prescurtată, cu „Mai mult” sub ea (28.8↑k); butonul se vede doar într-un grup cu un text lung. */}
-          <p className="dx-explicatie" data-explicatie data-implicit={t(`export.grup.${id}.text` as CheieSimpla)}
+          <p className="dx-explicatie" data-explicatie data-implicit={t(text)}
             data-deschisa={deschisa ? '' : undefined}>
             {deschisa ? explicatie : textStrans(explicatie)}
           </p>
@@ -2209,14 +2236,16 @@ export function DialogExport(
   // Fișa de lucru (ADR 0293, felia 28.8↑u): ce spune fereastra despre fiecare rând (numele, freza, adâncimea pe care o taie
   // lucrarea), unite cu rezumatul jobului după cheie; foaia (mărimea, desenul) o cere aplicația abia la clic.
   const dateFisa = (): ReadonlyMap<string, DateOperatieFisa> => {
+    // Diametrul scris ca în tabelul frezelor (M8), nu cum l-a tastat omul.
+    const diametru = (x: string): string => { const v = citesteNumar(x); return v === null ? '—' : fmtFreza.format(v); };
     const m = new Map<string, DateOperatieFisa>();
     for (const o of operatii) {
       const p = param[o.cheie];
-      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${sau(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
+      if (p) m.set(o.cheie, { nume: o.descriere, freza: `T${sau(p.numarScula)} Ø${diametru(p.diametruScula)}`, adancime: hartieRandului(o.cheie, p).adancime });
     }
     for (const f of finisari) {
       const r = paramRelief[f.cheie];
-      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${sau(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
+      if (r) m.set(f.cheie, { nume: f.descriere, freza: `T${sau(r.numarScula)} Ø${diametru(r.diametruScula)}`, adancime: citesteNumar(r.adancime) });
     }
     return m;
   };
@@ -2454,7 +2483,7 @@ export function DialogExport(
               spellCheck={false} autoComplete="off" onChange={(e) => { schimbat(); setNumeAles(e.target.value); }} />
           </label>
           <span className="nota-camp" data-nume-rezultat>{numeScurt
-            ? t('export.nume-fisier.scurt', { post: postAles?.nume ?? '', nume: `CNCVS2.${(postAles?.extensie ?? 'nc').toUpperCase()}` })
+            ? notaNumeScurt(postAles?.nume ?? '', (postAles?.extensie ?? 'nc').toUpperCase())
             : t('export.nume-fisier.rezultat', { nume: toate ? `${numeFisier}-foile.zip` : scule.size > 1 && strategie === 'fisiere-separate'
               ? `${numeFisier}-1-T….${postAles?.extensie ?? 'nc'}` : `${numeFisier}.${postAles?.extensie ?? 'nc'}` })}</span>
               </div>, motivNumeFisier === null ? [] : [t(`export.nume-fisier.${motivNumeFisier}`, { max: LUNGIME_NUME })])}
@@ -2532,7 +2561,17 @@ export function DialogExport(
                     <h4>{t('export.rezultat.avertismente')}</h4>
                     {stare.avertismente.length > 0 && (
                       <ul className="avertisment" data-testid="export-avertismente">
-                        {stare.avertismente.map((a) => <li key={a}>{t('export.avertisment', { text: a })}</li>)}
+                        {/* Ca refuzurile (28.9↑h-2, R6): numele elementelor în locul id-urilor, cu „Du-mă la …” la operația primului. */}
+                        {avertismentePeInteles(stare.avertismente, stare.traduse ?? [], stare.foi?.foi.flatMap((f) => [f.nume, ...f.identice]) ?? []).map((a, k) => (
+                          <li key={stare.avertismente[k]}>
+                            {t('export.avertisment', { text: a.text })}
+                            {a.cheie !== null && (
+                              <button type="button" className="dx-du" data-du-avertisment={a.cheie} onClick={() => { du(a.cheie!, 'titlu'); }}>
+                                {t('export.du', { nume: numeOperatie(a.cheie) ?? a.cheie })}
+                              </button>
+                            )}
+                          </li>
+                        ))}
                       </ul>
                     )}
                     {undeTine.length > 0 && !doarCitire && (

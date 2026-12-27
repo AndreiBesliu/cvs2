@@ -2148,7 +2148,7 @@ afara marginilor, spune de ce și nu scrie nimic; fz și Vc nu se țin.
 
 **Frezele standard** vin singure: la prima deschidere a ferestrei sau a panoului de proprietăți, biblioteca primește șase
 freze obișnuite (plate Ø3,175, Ø6 și Ø12, V60 Ø6, V90 Ø12 și gravare 30° cu vârful 0,2 și Ø3,175), cu valorile implicite ale
-aplicației (18 000 rot/min, avansul 1 000 mm/min, plonjarea 300 mm/min). Le schimbi apoi după frezele tale. Se pun o singură
+aplicației (18000 rot/min, avansul 1000 mm/min, plonjarea 300 mm/min). Le schimbi apoi după frezele tale. Se pun o singură
 dată: una ștearsă nu revine singură. Cu biblioteca goală, **Adaugă frezele standard** le pune la loc pe cele care lipsesc.
 
 **Exportă…** salvează biblioteca în fișierul `frezele-mele.cvs2freze.json`, pe care îl aduci cu **Importă…** pe alt
@@ -2407,11 +2407,12 @@ pe contur vine mai târziu).
 **Gravarea inteligentă** (smart engrave) e un V-carve cu fund plat și o freză de gravare: freza dreaptă golește interiorul
 literelor, apoi freza în V cu vârf plat (de obicei 15° pe flanc, adică 30° la Unghiul V) face pereții înclinați și urcă în
 colțuri ca să le ascută. De exemplu, un pătrat de 20 mm la 2 mm, cu freza dreaptă Ø2 și freza de gravare de 30° cu vârful de
-0,25 mm: pereții ies la 15°, iar colțurile la suprafață au raza de 0,13 mm (cu Ø2 singură ar fi 1 mm). Deocamdată fundul îl
-scoate o singură freză dreaptă; mai multe, de la cea mai mare la cea mai mică, vin cu buzunarul cu mai multe freze.
+0,25 mm: pereții ies la 15°, iar colțurile la suprafață au raza de 0,13 mm (cu Ø2 singură ar fi 1 mm). Fundul îl pot
+scoate și mai multe freze drepte, de la cea mai mare la cea mai mică (frezele de rest).
 
-Fiecare operație își are freza ei (vezi [Exportul G-code](#export)). Regimul e fix deocamdată: axul la 18 000 rot/min (cu 3 s de așteptare), avansul 1 000 mm/min, plonjarea 300 mm/min, Z sigur 5 mm;
-interioarele se taie primele.
+Fiecare operație își are freza ei (vezi [Exportul G-code](#export)). Fără valori scrise pe freză (turația, avansul și
+plonjarea), axul merge la 18000 rot/min (cu 3 s de așteptare), avansul e 1000 mm/min și plonjarea 300 mm/min; Z-ul sigur e
+5 mm până îl schimbi în **Mașina și fișierul**. Interioarele se taie primele.
 
 ## Incrustația în V
 %% capitol: incrustatie
@@ -2616,7 +2617,8 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   taie. Rândul unei operații are pe primul rând numele piesei, dacă i l-ai dat (o piesă importată își ia numele din fișier),
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
   titlu numele întreg, cu locul. După export, și **Rezultatul**, cu timpul estimat și câte avertismente are (un
-  punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt), **Fișierele**
+  punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt: cu numele
+  elementelor ca în listă și, la cele care vorbesc despre o operație, cu **Du-mă la …**), **Fișierele**
   (cu **Deschide în Mașina**, cu **Tipărește fișa de lucru** și cu **începutul fiecărui fișier**: primele lui linii, cum le
   citește controlerul, până la prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier,
   primul desfăcut), **Rezumatul jobului** și **Simularea**. **Tipărește fișa de lucru** deschide tipărirea browserului (de
@@ -2846,7 +2848,7 @@ ferestrei), diametrul și pasul lateral; **Exportă** o scrie cu valorile ei de 
 **Scrisă de mână** doar pe freza aceea.
 
 Proiectul ține o copie a fiecărei freze alese din bibliotecă. Dacă freza se schimbă apoi în **Frezele mele**, rândul spune ce
-s-a schimbat (de pildă „În bibliotecă, „Plată Ø6” are acum avansul 1.400 (aici 1.000).”), cu **Ia valorile noi** pentru freza
+s-a schimbat (de pildă „În bibliotecă, „Plată Ø6” are acum avansul 1400 (aici 1000).”), cu **Ia valorile noi** pentru freza
 aceea și, dacă și alte freze ale ferestrei vin din ea, **Pe toate (N)**; numărul T și pașii rămân, iar **Exportă** scrie valorile
 noi. O freză ștearsă din bibliotecă rămâne în proiect, cu nota „nu mai e în bibliotecă” și cu **Pune-o înapoi în bibliotecă**:
 freza intră la loc în **Frezele mele** din copia proiectului (numele, numărul T, diametrul, forma, valorile de lucru, tăișul și
@@ -2977,7 +2979,9 @@ freza (alta decât cea activă, a cărei confirmare o dai aici) se exportă sing
 amprentă ca pe fișa de lucru): butonul și Mașina spun foaia. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
 **Din CSV…**, **Exportă** așteaptă bifa.
 
-**Rezumatul jobului** arată timpul estimat, pe operații și pe scule. Pentru timpii mașinii tale, lipește la „Setările
+**Rezumatul jobului** arată timpul estimat, pe operații și pe scule, pe orice post: programul e citit cum îl scrie
+controlerul (pe RichAuto, care nu primește pauza în program, se socotesc cele 3 s cât axul își ia turația, din setarea
+controlerului). Pentru timpii mașinii tale, lipește la „Setările
 mașinii” răspunsul controlerului la `$$` (din consola senderului); programul nu se schimbă. Cu setările GRBL din fabrică, un
 avans peste viteza lor maximă se spune ca notă; cu `$$`-ul tău lipit, ca avertisment: atunci e chiar mașina ta.
 
