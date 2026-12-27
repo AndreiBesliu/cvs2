@@ -24996,3 +24996,17 @@ perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (p�
 programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
 corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
 
+## 2026-12-27 — Felia 10.9↑g-13: ρ√2 doar de partea deșeului buclei vecine; măsura adaptivă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenziile duble ale lui g-12 (curate, dar cu un lucru important) și ale lui g-7…g-11:
+ρ√2 se adaugă și unde intrările vecinei nu pot ajunge (degajarea de partea păstrată a buclei); reparația, proba plăcii 2
+întâi, și mărunțișurile ambelor recenzii.
+
+**Started:** 27.12, 00:05.
+
+**Completed:** 27.12, 00:21. Pragul cu intrări primește ρ√2 doar când drumul degajării stă de partea deșeului buclei vecine (par-impar pe
+buclă, comparat cu elementul vecinei); oracolul condițiilor o judecă din definiție (în deșeul elementului, mai departe de
+contur decât raza frezei). Corpusul 2.6 iese din nou întreg ca pe g-11 (110 / 110); placa 2 își păstrează degajările. Scanarea
+măsurii, adaptivă (pragul căutat, măsura deasupra lui), în 6 părți; pragul cu vecina dreaptă, față de hârtie; fără toleranță;
+prima sculă după T, `T3M06`, G18 refuzat; ADR 0032 la zi (partea, „nu doar omiteri”, limita colțului convex al buzunarului).
+
