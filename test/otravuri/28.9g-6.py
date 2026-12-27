@@ -76,5 +76,7 @@ o('E06', EC, "  const inauntru = cuprinseFoaie(doc, new Set(lista.map((x) => x.p
 
 SETURI = {'unit': ['test/unit/ordineExport.ciclu.test.ts', 'test/unit/ordineExport.aliniere.test.ts', 'test/unit/cuprinseFoaie.test.ts',
                    'test/unit/export.greseliInainte.test.ts', 'test/unit/ordineExport.comune.test.ts', 'test/unit/ordineExport.test.ts',
-                   'test/unit/ordineExport.foi.test.ts']}
+                   'test/unit/ordineExport.foi.test.ts',
+                   # 28.9↑g-7: regula lacomă (U08, U09) se probează acum doar peste căutarea exactă, cu `limitaExacta = 0`.
+                   'test/unit/ordineExport.minim.test.ts']}
 E2E = ['test/e2e/export.comune.spec.ts', 'test/e2e/export.instante.spec.ts']

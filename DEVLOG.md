@@ -25020,3 +25020,24 @@ corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat p
 
 **Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
 Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+
+## 2026-12-27 — Felia 28.9↑g-7: piesa din gaura altei piese, întâi; reparațiile recenziei duble a lui 28.9↑g-6 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 28.9↑g-6: „oprește S1-1b (comite WIP-ul pe ramura lui, fără push
+peste ce e verde) și fă întâi 28.9↑g-7, pe o ramură nouă `wip/28.9g-7` din `unire-374` (`8b5897f85`)”: piesa pusă în gaura
+altei piese (siguranță, mișcă mașina: în ordinea automată piesele din găuri întâi, `riscuri` și pentru interiorul care cuprinde
+o piesă, limita din ADR 0133 îndreptată, oracolul întâi, proba pe G-code); „A mea” nemutată care poate porni cu un risc pe care
+„Automată” nu-l are; manualul care promitea cele mai puține foi stricate; mărunțișurile (Q08, textul conflictului, bugetul
+tăcut, memoria ordinii globale, „Automată” după „A mea” în „Toate foile”, C6).
+
+**Started:** 27.12, 03:33 UTC.
+
+**Completed:** 27.12, 05:55 UTC. ADR 0133, „Precizarea din 27.12”; ADR 0291, „Implementarea 28.9↑g-7”. `taieturiAutomate`
+(`src/model/ordineTaieturi.ts`, ieșită din `lume.ts`, deci din pornire) sortează stabil după cuibărirea în găuri prin foaie
+(`src/model/pieseInGauri.ts`); `ordinePasi` și „Unește cu freza lui” (`unire-gaura`) o folosesc; `riscuri` are felul `gaura`;
+`ordineGlobala`: componenta ruptă terminată întâi, `foiMinime` (exact până la 8 foi implicate), memoria; `ceDifera` pentru
+textul conflictului; `cuprinse` spune depășirea bugetului (nota din fereastră); `alegeToate` aliniază foaia activă automată.
+Oracolul: `test/oracles/gauri.ts` (invarianta 15, `ordineCuGauriO` în §8). Programele: fără piese în găuri, octet cu octet;
+6 programe schimbate din 338 în patru familii ale corpusurilor de lipire, scoase din amprentele lui `poarta-cale.octeti` și
+`intrari-rampa.octeti` (amprentele celorlalte socotite pe `8b5897f85`) și judecate separat. Pornirea 116 625 octeți față de
+116 737 (−112); totalul +1,3 kB. Otrăvurile `28.9g-7.py` 27 / 27; ancore mutate în cinci liste mai vechi, rulate din nou.

@@ -4201,6 +4201,10 @@
       "ro": "V-carve-ul unei piese, o singură regiune",
       "en": "A part's V-carve, a single region"
     },
+    "63f6100e64ed468b": {
+      "ro": "**Piesa din gaura altei piese, întâi; reparațiile recenziei duble a lui 28.9↑g-6** (ADR 0133, „Precizarea din 27.12”; ADR 0291, „Implementarea 28.9↑g-7”; cerută de sesiunea principală; **mișcă mașina**). Ordinea automată tăia gaura prin foaie a unei rame înaintea piesei așezate în ea: acum fiecare piesă se taie toată înaintea găurilor care o cuprind, pe oricâte niveluri (`taieturiAutomate`, `src/model/ordineTaieturi.ts`; `src/model/pieseInGauri.ts`); riscul `gaura` pe „A mea”; „Unește cu freza lui” refuză `unire-gaura`; poarta 15 și §8 amendat în oracol (`test/oracles/gauri.ts`). Fără piese în găuri, programele octet cu octet (corpusul CAM, aurul plăcilor, toate posturile); pe corpusurile de lipire se schimbă 6 programe din 338 în patru familii, judecate de poartă. Ordinea globală: componenta ruptă se termină întâi („A mea” nemutată fără risc adus: 0 din 1 500, față de 11), cele mai puține foi stricate exact până la 8 foi implicate (proba față de forța brută), memoria ultimei ordini; conflictul spune doar ce diferă; bugetul cuprinderilor spus; „Automată” intră aliniată în „Toate foile” (bănuit, confirmat de probă). Ordinea tăieturilor ieșită din `lume.ts`: pornirea −112 octeți. Probele întâi, roșii pe `8b5897f85`. Otrăvurile `28.9g-7.py` 27 / 27 (trei scăpate la prima rulare, prinse după probe noi); ancorele mutate în `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py`, `28.9g-6.py`, rulate din nou. Completed",
+      "en": "**A part in another part's hole, first; the fixes from the double review of 28.9↑g-6** (ADR 0133, “Clarification of 27.12”; ADR 0291, “Implementation 28.9↑g-7”; asked for by the main session; **moves the machine**). The automatic order cut a frame's through hole before the part placed in it: now each part is cut whole before the holes that contain it, on any number of levels (`taieturiAutomate`, `src/model/ordineTaieturi.ts`; `src/model/pieseInGauri.ts`); the `gaura` risk on “Mine”; “Join with its tool” refuses with `unire-gaura`; gate invariant 15 and the amended §8 in the oracle (`test/oracles/gauri.ts`). Without parts in holes, the programs are byte for byte (the CAM corpus, the plate gold, every post); on the stitching corpora 6 programs out of 338 change in four families, judged by the gate. The global order: the broken component is finished first (an unmoved “Mine” brings no risk: 0 out of 1 500, against 11), the fewest broken sheets exactly up to 8 sheets involved (the proof against brute force), the last order remembered; the conflict says only what differs; the containment budget is told; “Automatic” enters “All sheets” aligned (suspected, confirmed by a proof). The cut order left `lume.ts`: startup −112 bytes. The proofs first, red on `8b5897f85`. The poisons `28.9g-7.py` 27 / 27 (three escaped on the first run, caught after new proofs); the anchors moved in `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py`, `28.9g-6.py`, run again. Completed"
+    },
     "63f9c73a4f385259": {
       "ro": "TIFF-ul ca relief, pe 8 și 16 biți",
       "en": "The TIFF as a relief, on 8 and 16 bits"
@@ -5408,6 +5412,10 @@
     "82b3d9ca223be2a8": {
       "ro": "Banda îngustă din jurul dopului în V și decuparea lui, documentul v22",
       "en": "The narrow band around the V plug and cutting it out, document v22"
+    },
+    "82bd5202a9deb7f3": {
+      "ro": "Piesa din gaura altei piese, întâi; reparațiile recenziei duble a lui 28.9↑g-6",
+      "en": "A part in another part's hole, first; the fixes from the double review of 28.9↑g-6"
     },
     "82e19d7bca7ef92b": {
       "ro": "Unealta Cuțit: Linie, Pen, Liber și Formă",
