@@ -1,6 +1,3 @@
-import { citesteDxf } from '../io/dxf.ts';
-import { citesteEps } from '../io/eps.ts';
-import { citestePdf, imagineaPaginiiPdf } from '../io/pdf.ts';
 import { laturiDinImbricare } from '../io/imbricare.ts';
 import { PLAFON_IMPORT } from '../io/svgCoduri.ts';
 import { caleInchisa, cutieCai, numeDinFisier, pregateste, type CaleImport } from '../io/piesa.ts';
@@ -13,6 +10,8 @@ import { LINIE, type Punct, type Varf } from '../geom/contur.ts';
 import { REZOLUTIE } from '../geom/toleranta.ts';
 import { praf, preaDeparte } from '../io/caleImport.ts';
 import { dpiImagine, formatFoaie, TRASARE_IMPLICITA, type AlegeriTrasare } from '../io/imagine.ts';
+import type { CerereImport, RaspunsImport } from '../jobs/calculImport.ts';
+import { importInBazin, ImportAnulat, ImportOprit } from '../jobs/bazinImport.ts';
 import { imagineaFoiiInBazin, trasareInBazin, TrasareAnulata, TrasareCazuta } from '../jobs/bazinTrasare.ts';
 import type { CerereTrasare, RaspunsTrasare, ZonaTrasare } from '../jobs/calculTrasare.ts';
 import type { CaiTrasate } from '../trasare/trasare.ts';
@@ -36,6 +35,20 @@ export type OptiuniPrevizualizare = {
   /** Capetele căilor legate la import, la SVG și PDF (ADR 0182 §7, felia 10.3↑r), cerută în dialog. */
   readonly leaga?: boolean;
 };
+
+/** Citirea oprită de o alta mai nouă, sau de termen: refuzul ei. */
+type Oprit = { readonly oprit: { readonly ok: false; readonly cod: 'anulat' | 'plafon'; readonly detaliu?: 'termen' } };
+
+/** PDF, EPS și DXF se citesc în workerul importului (ADR 0157, felia 3.Bx-6), cu termen. */
+async function citit<F extends CerereImport['fel']>(cerere: CerereImport & { readonly fel: F }, semnal?: AbortSignal): Promise<RaspunsImport[F] | Oprit> {
+  try {
+    return await importInBazin<F>(cerere, { semnal });
+  } catch (e) {
+    if (e instanceof ImportAnulat) return { oprit: { ok: false, cod: 'anulat' } };
+    if (e instanceof ImportOprit) return { oprit: { ok: false, cod: 'plafon', detaliu: 'termen' } };
+    throw e;
+  }
+}
 
 /** Căile ușii, cu capetele legate la cerere (felia 10.3↑r), și ce s-a legat; fără cerere, aceleași căi. */
 function legate(cai: ReadonlyArray<CaleImport>, leaga: boolean, peStraturi = false): { readonly cai: ReadonlyArray<CaleImport>; readonly legate?: LegateImport } {
@@ -88,8 +101,9 @@ export function previzualizareSvg(f: FisierImport, pxPeTol: 96 | 72, limba: stri
  * Previzualizarea DXF (ADR 0101 §8): ușa DXF, apoi aceeași imbricare și aceeași piesă ca la SVG. Fiecare cale poartă
  * numele stratului ei; desenul stă unde e în fișier (originea DXF-ului e originea foii).
  */
-export function previzualizareDxf(f: FisierImport, unitate?: UnitateDxf): PrevizualizareImport {
-  const r = citesteDxf(f.octeti, unitate ? { unitate } : {});
+export async function previzualizareDxf(f: FisierImport, unitate?: UnitateDxf, semnal?: AbortSignal): Promise<PrevizualizareImport> {
+  const r = await citit({ fel: 'dxf', octeti: f.octeti, unitate }, semnal);
+  if ('oprit' in r) return { ...r.oprit, format: 'dxf' };
   if (!r.ok) return { ...r, format: 'dxf' };
   const cai = r.cai.map((c) => ({ varfuri: c.varfuri, inchis: c.inchis, nume: c.strat.slice(0, PLAFON.numeLungime) }));
   const c = comune(f, cai, null, 'fisier');
@@ -114,7 +128,8 @@ export type OptiuniImaginePdf = {
  * vectori și cu imagine arată vectorii, cu numărul imaginilor, iar imaginea se trasează la cerere (`o.imagine`).
  */
 export async function previzualizarePdf(f: FisierImport, pagina?: number, o: OptiuniImaginePdf = {}): Promise<PrevizualizareImport> {
-  const r = await citestePdf(f.octeti, pagina ? { pagina } : {});
+  const r = await citit({ fel: 'pdf', octeti: f.octeti, pagina }, o.semnal);
+  if ('oprit' in r) return { ...r.oprit, format: 'pdf' };
   // Vectorii paginii, dacă citirea lor a dat ceva în afară de „gol”: trasarea oferă întoarcerea la ei.
   const vectori = r.ok || r.cod !== 'gol';
   if ((r.imagini ?? 0) > 0 && (o.imagine === true || !vectori)) return imagineaPaginii(f, pagina, o, vectori);
@@ -130,7 +145,8 @@ export async function previzualizarePdf(f: FisierImport, pagina?: number, o: Opt
  * așezării; paginile sunt ale PDF-ului (alegerea paginii), iar un refuz al cititorului TIFF e al imaginii paginii.
  */
 async function imagineaPaginii(f: FisierImport, pagina: number | undefined, o: OptiuniImaginePdf, vectoriPdf: boolean): Promise<PrevizualizareImport> {
-  const im = await imagineaPaginiiPdf(f.octeti, pagina ? { pagina } : {});
+  const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina }, o.semnal);
+  if ('oprit' in im) return { ...im.oprit, format: 'pdf', vectoriPdf };
   if (!im.ok) {
     const cod = im.cod === 'nesprijinit' ? 'pdf-imagine' : im.cod === 'stricat' || im.cod === 'fara-imagine' ? 'pdf-imagine-stricata' : im.cod;
     return { ok: false, cod, format: 'pdf', vectoriPdf, ...(im.detaliu !== undefined ? { detaliu: im.detaliu } : {}), ...(im.pagini ? { pagini: im.pagini } : {}) };
@@ -147,8 +163,9 @@ async function imagineaPaginii(f: FisierImport, pagina: number | undefined, o: O
  * Previzualizarea EPS și AI ≤ 8 (ADR 0115 §7): ușa EPS, apoi aceeași imbricare și aceeași piesă ca la SVG. Căile sunt în
  * mm față de originea PostScript, deci desenul stă unde e în fișier (ca la DXF); stratul AI devine numele elementului.
  */
-export function previzualizareEps(f: FisierImport): PrevizualizareImport {
-  const r = citesteEps(f.octeti);
+export async function previzualizareEps(f: FisierImport, semnal?: AbortSignal): Promise<PrevizualizareImport> {
+  const r = await citit({ fel: 'eps', octeti: f.octeti }, semnal);
+  if ('oprit' in r) return { ...r.oprit, format: 'eps' };
   if (!r.ok) return { ...r, format: 'eps' };
   const cai = r.cai.map((c) => ({ varfuri: c.varfuri, inchis: c.inchis, ...(c.strat ? { nume: c.strat.slice(0, PLAFON.numeLungime) } : {}) }));
   const c = comune(f, cai, null, 'fisier');
@@ -392,8 +409,8 @@ export async function imagineaPentruFoaie(f: FisierImport, o: Pick<OptiuniPreviz
   if (format === 'imagine') cerere = cerereTrasare(f, t, o.pagina);
   else if (format === 'pdf') {
     // Imaginea paginii (ADR 0270), cu DPI-ul și orientarea așezării ei, ca la previzualizare.
-    const im = await imagineaPaginiiPdf(f.octeti, o.pagina ? { pagina: o.pagina } : {});
-    if (!im.ok) return null;
+    const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina: o.pagina });
+    if ('oprit' in im || !im.ok) return null;
     cerere = cerereTrasare({ nume: f.nume, octeti: im.fisier.octeti }, t, undefined, { dpi: im.dpi, orientare: im.orientare });
   } else return null;
   const r = await imagineaFoiiInBazin(cerere);
@@ -408,11 +425,11 @@ export async function previzualizare(f: FisierImport, o: OptiuniPrevizualizare):
   const format = formatImport(f.nume, '') ?? formatDupaAntet(f.octeti);
   if (format === 'imagine') return previzualizareImagine(f, o.trasare, o.semnal, o.pagina);
   if (format === 'pdf' || format === 'eps') {
-    return (formatDupaAntet(f.octeti) ?? format) === 'eps' ? previzualizareEps(f)
+    return (formatDupaAntet(f.octeti) ?? format) === 'eps' ? previzualizareEps(f, o.semnal)
       : previzualizarePdf(f, o.pagina, { imagine: o.imaginePdf === true, trasare: o.trasare, semnal: o.semnal, leaga: o.leaga === true });
   }
   if (format === 'wmf') return previzualizareWmf(f, o.unitateWmf);
-  if (format === 'dxf') return previzualizareDxf(f, o.unitate);
+  if (format === 'dxf') return previzualizareDxf(f, o.unitate, o.semnal);
   if (format === 'svg') return previzualizareSvg(f, o.pxPeTol, o.limba, o.leaga === true);
   return { ok: false, cod: 'tip' };
 }

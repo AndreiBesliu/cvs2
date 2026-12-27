@@ -924,3 +924,15 @@ test('WMF fără antet: unitatea se alege (implicit 1/96 țol) și mărimea se s
   expect(doc.foi[0]?.instante[0]?.x).toBe(0);
   expect(doc.foi[0]?.instante[0]?.y).toBe(0);
 });
+
+/* ── Workerul citirii (ADR 0157, felia 3.Bx-6) ─────────────────────────────────────────────────────────────────────── */
+
+test('un worker al citirii care nu pornește sau cade: refuzul „cere prea mult”, fără „Importă”, iar fila rămâne vie', async ({ page }) => {
+  await page.route('**/assets/lucratorImport-*.js', (r) => r.abort());
+  await page.goto('/');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf('raft.dxf', dxf({ antet: [['$INSUNITS', 70, 4]], entitati: cerc(10, 10, 5) })));
+  await expect(page.getByTestId('import-refuz')).toHaveText('Fișierul cere prea mult ca să-l citesc (nu s-a terminat în timp util sau n-a încăput în memorie): refuzat.');
+  await expect(page.locator('[data-buton="importa"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

@@ -58,6 +58,7 @@ export const enImport = {
   'import.refuz.radacina': 'The file is not an SVG: its root is not <svg>.',
   'import.refuz.gol': 'The file has no path to import.',
   'import.refuz.css': 'The file\'s CSS styles are too complex to apply (too many rules to check against too many elements): refused.',
+  'import.refuz.termen': 'The file takes too much to read (it did not finish in time or did not fit in memory): refused.',
   'import.refuz.plafon': 'The drawing needs more points than a project allows (200,000 on paths; reading stops at 1,000,000): refused.',
   'import.refuz.departe': 'The drawing reaches more than 10,000 km from the origin: refused.',
   'import.av.deschise': { one: '{n} open path (no closing Z, not filled) imported as a line, to cut on the line', other: '{n} open paths (no closing Z, not filled) imported as lines, to cut on the line' },

@@ -70,10 +70,7 @@ pleacă fără bufferul de lucru; un flux de nedecodat se numără o dată. `/W`
 ~440 MB cu șirurile mici din tablouri). Înainte: OOM sau minute. Peste acestea nu e o garanție, ci o măsurătoare; garanția
 o dă workerul cu termen (felia următoare).
 
-**Următorul pas, neînceput (apărarea a doua):** citirea PDF / EPS / DXF a importului într-un worker cu termen, oprit cu
-`terminate` și cu mesajul „fișierul cere prea mult”, ca un caz rămas să nu mai poată îngheța fila. Costă o felie: protocol și
-worker nou, mesajele și rezultatele trecute prin `structuredClone`, probele ușii, și ~30–40 kB în plus în total (copia
-geometriei în worker; pornirea neatinsă). Nefăcut aici.
+**Apărarea a doua** (workerul cu termen): felia 3.Bx-6, mai jos.
 
 ## Recenzia lui 3.Bx-4 (3.Bx-5, 27.12)
 
@@ -87,3 +84,29 @@ geometriei în worker; pornirea neatinsă). Nefăcut aici.
   stricat, nu o cădere.
 
 **Se redeschide dacă** un fișier real cade peste un plafon.
+
+## Workerul cu termen (3.Bx-6, 27.12)
+
+Plafoanele și bugetul rămân. Sub ele, ușile PDF / AI, EPS și DXF citesc fișierul într-un worker al lor
+(`src/jobs/lucratorImport.ts`, `bazinImport.ts`, `calculImport.ts`), oprit:
+
+- la răspuns (câte un worker pe citire, fără stare între cereri);
+- la anulare (o citire nouă, fișierul următor, închiderea ferestrei);
+- la **termen: 60 s**. Cele mai scumpe fișiere pe care plafoanele le lasă să treacă țin ~8 s de procesor; termenul lasă
+  loc unui calculator de atelier lent. O gaură a contabilității nu mai poate ține fila: omul primește refuzul „Fișierul
+  cere prea mult ca să-l citesc (nu s-a terminat în timp util sau n-a încăput în memorie)”. Același refuz la un worker
+  căzut (de obicei fără memorie) sau care trimite un mesaj necitibil.
+
+Alegeri:
+
+- **Doar cititorii intră în worker** (`citestePdf`, `imagineaPaginiiPdf`, `citesteEps`, `citesteDxf`). Imbricarea,
+  piesa și textele rămân pe firul principal, cu plafoanele lor. SVG-ul (parserul browserului) și WMF-ul rămân și ele pe
+  firul principal; trasarea și modelele 3D au deja workerele lor.
+- **În Node (testele), fără `Worker`,** același cod rulează în proces, prin `structuredClone`; în codul construit ramura
+  aceea dispare.
+- **Costul:** totalul 1 267,7 → 1 285,4 kB (+17,7, sub estimarea de 30–40), pornirea neschimbată (117,4 kB). Cititorii au
+  ieșit din bucata importului de pe firul principal (−29 kB); în worker intră ei și copia geometriei (47,8 kB).
+  Mai ieftin s-ar putea doar cu workerele construite ca module ES, care ar împărți bucățile cu firul principal: o
+  schimbare a tuturor workerelor, în afara feliei.
+- **Ce nu face:** termenul nu limitează memoria; un fișier care umple memoria înaintea termenului face workerul să cadă,
+  iar browserul poate închide fila dacă toată mașina rămâne fără memorie. Plafoanele rămân prima apărare.

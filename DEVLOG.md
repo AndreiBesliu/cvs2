@@ -25029,3 +25029,14 @@ Otrăvurile: 86 / 86 (B14, N06, N10 scăpau întâi; probele întărite). Pornir
 
 **Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
 Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+
+## 2026-12-27 — Felia 3.Bx-6: workerul citirii cu termen (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „După 3.Bx-5, fă felia următoare, workerul cu termen (cum ai scris-o în ADR):
+importul PDF / EPS / DXF într-un worker oprit la un termen, cu refuzul spus omului. Așa o gaură a contabilității nu mai
+poate bloca fila. […] Dacă vezi că se poate face mai ieftin în aceeași felie, spune-mi.”
+
+**Started:** 27.12, 03:02.
+
+**Completed:** 27.12, 03:41. ADR 0157, „Workerul cu termen”; termenul 60 s; +17,7 kB în total, pornirea neschimbată.
+Otrăvurile K01–K06, 6 / 6.

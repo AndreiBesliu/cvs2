@@ -167,6 +167,7 @@ function textRefuz(cod: CodRefuzImport, detaliu: string | undefined, nume: strin
   if (cod === 'plafon' && detaliu === 'operatii') return t('import.eps.operatii');
   if (cod === 'plafon' && detaliu === 'adancime') return t('import.pdf.adancime');
   if (cod === 'plafon' && detaliu === 'structura') return t('import.pdf.structura');
+  if (cod === 'plafon' && detaliu === 'termen') return t('import.refuz.termen');
   if (cod === 'control' || cod === 'operator' || cod === 'imagine') return t(REFUZ[cod], { operator: detaliu ?? '?' });
   if (cod === 'entitati') {
     const motiv = (CODURI_ENTITATI as readonly string[]).includes(detaliu ?? '') ? ENTITATI[detaliu as CodEntitati] : 'import.entitati.valoare';

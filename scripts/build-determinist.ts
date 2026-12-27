@@ -624,7 +624,7 @@ if (marimiManifest.size !== manifest.size || marimiGresite.length > 0) {
 }
 // Raportorul și baza conexiunii sunt obligatorii (recenzia din 18.10): fila rămâne pe versiunea ei până la clic, deci și
 // raportorul ei trebuie să vină după o publicare, când bucata lui veche nu mai e pe hosting.
-const obligatorii = ['index.html', bucataPornirii, ...fisiereBaza, ...['ExportConectat', 'ImportConectat', 'actiuniAlegere', 'actiuniExportCalcul', 'lucrator', 'lucratorSimulare', 'lucratorCam', 'raportor', 'conexiuneBaza'].map(bucataNumita)];
+const obligatorii = ['index.html', bucataPornirii, ...fisiereBaza, ...['ExportConectat', 'ImportConectat', 'actiuniAlegere', 'actiuniExportCalcul', 'lucrator', 'lucratorSimulare', 'lucratorCam', 'lucratorImport', 'raportor', 'conexiuneBaza'].map(bucataNumita)];
 const lipsaObligatorii = obligatorii.filter((f) => !manifest.has(f));
 if (lipsaObligatorii.length > 0) {
   console.error(`Precache-ul nu are ${lipsaObligatorii.join(', ')}: offline, aplicația n-ar porni sau limba / ferestrele / raportorul n-ar veni (ADR 0042, ADR 0045 §2).`);

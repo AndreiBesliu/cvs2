@@ -172,7 +172,18 @@ o('H7', PD, "          this.consuma(COST_PDF.element);\n          offseturi.set"
 o('H8', PD, "    if (lat === 0) throw new PdfStricat('/W invalid');\n", '', 'clasa', '/W [0 0 0] acceptat')
 o('H9', PF, "  doc.consuma(COST_PDF.element * grupuri.length);\n", '', 'clasa', 'grupurile OCMD gratis')
 
+# ── 3.Bx-6: workerul citirii, cu termen ─────────────────────────────────────
+BZ = 'src/jobs/bazinImport.ts'
+AC = 'src/ui/actiuniImportCalcul.ts'
+o('K01', BZ, "const termen = setTimeout(() => { cade(", "const termen = setTimeout(() => { void (", 'bazin', 'termenul nu oprește nimic')
+o('K02', BZ, "    semnal?.addEventListener('abort', anuleaza);\n", '', 'bazin', 'anularea ignorată')
+o('K03', BZ, "  if (o.semnal?.aborted) return Promise.reject(new ImportAnulat());\n", '', 'bazin', 'o cerere anulată pornește workerul')
+o('K04', BZ, "      w.terminate();\n", '', 'bazin', 'workerul rămâne viu')
+o('K05', BZ, "cade(new ImportOprit(`workerul citirii a căzut", "cade(new Error(`workerul citirii a căzut", 'bazin', 'căderea ca greșeală obișnuită')
+o('K06', AC, "    if (e instanceof ImportOprit) return { oprit: { ok: false, cod: 'plafon', detaliu: 'termen' } };\n", '', 'bazin', 'termenul fără refuz spus omului')
+
 SETURI = {
+    'bazin': ['test/unit/import.bazin.test.ts'],
     'leg': ['test/unit/capete.test.ts', 'test/unit/legare.rozeta.test.ts', 'test/unit/legare.import.test.ts', 'test/unit/dxf.test.ts'],
     'pdf': ['test/unit/pdf.plafon.test.ts', 'test/unit/pdf.obiecte.test.ts'],
     'woff': ['test/unit/text.woff.plafon.test.ts'],

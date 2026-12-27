@@ -3717,6 +3717,10 @@
       "ro": "Recenzia lui 3.Bw-7 și mărunțișurile",
       "en": "The 3.Bw-7 review and the small fixes"
     },
+    "57db32120c5cb3ae": {
+      "ro": "**Workerul cu termen** (fără mașină; ADR 0157, „Workerul cu termen”): importul PDF / AI, EPS și DXF citește într-un worker oprit la răspuns, la anulare sau la 60 s; termenul, căderea și mesajul necitibil devin refuzul „cere prea mult”, spus omului; +17,7 kB în total, pornirea neschimbată; otrăvurile K01–K06",
+      "en": "**The worker with a deadline** (no machine; ADR 0157, “The worker with a deadline”): the PDF / AI, EPS and DXF import reads in a worker that is stopped on the answer, on cancel or after 60 s; the deadline, a crash and an unreadable message become the refusal “the file takes too much to read”, told to the user; +17.7 kB in total, startup unchanged; poisons K01–K06"
+    },
     "57e0fa212af12f7b": {
       "ro": "Fereastra exportului fără rezerva grosimii foii",
       "en": "The export window without the sheet-thickness fallback"
@@ -9476,6 +9480,10 @@
     "e8ad40ee8d5bfa63": {
       "ro": "Migrările pure vN → vN+1",
       "en": "Pure migrations vN → vN+1"
+    },
+    "e8add466f4b97dfe": {
+      "ro": "Workerul cu termen",
+      "en": "The worker with a deadline"
     },
     "e8b71215a3e73bd0": {
       "ro": "**Reparațiile recenziei lui 29.A↑c** (47820404420; fără mașină; ADR 0400 §B 4–5). A doua plată nu se dă, nici cât abonamentul plătit încă n-a ajuns în cont: cu un abonament viu în Stripe, portalul; cu o sesiune deschisă pe același preț, aceeași sesiune; pe alt preț, întâi o închide; seria sesiunilor contului, cu cererea lângă ea, refuză (`aborted`) o cerere diferită cât prima e pe drum spre Stripe. Webhook-ul cu două abonamente vii: contul rămâne pe cel ținut, dublura în jurnalul erorilor; cel ținut judecat după starea lui din Stripe. Perioada în secunde, cum o dă Stripe. Cheile de idempotență cu toți parametrii. Limitele știute, în ADR. Probele întâi: 4 + 2 pe emulatoare (o cerere ținută anume pe drum). Otrăvurile `29.A-c3`, 11 / 11, plus martorul (X05, X06 scăpate întâi; proba nouă a găsit și a doua sesiune pe același preț, reparată).",

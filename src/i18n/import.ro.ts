@@ -63,6 +63,7 @@ export const roImport = {
   'import.refuz.radacina': 'Fișierul nu e un SVG: rădăcina lui nu e <svg>.',
   'import.refuz.gol': 'Fișierul n-are nicio cale de importat.',
   'import.refuz.css': 'Stilurile CSS ale fișierului sunt prea complicate ca să le aplic (prea multe reguli de verificat pe prea multe elemente): refuzat.',
+  'import.refuz.termen': 'Fișierul cere prea mult ca să-l citesc (nu s-a terminat în timp util sau n-a încăput în memorie): refuzat.',
   'import.refuz.plafon': 'Desenul cere mai multe puncte decât încap într-un proiect (200 000 pe căi; citirea se oprește la 1 000 000): refuzat.',
   'import.refuz.departe': 'Desenul ajunge la peste 10 000 km de origine: refuzat.',
   'import.av.deschise': { one: '{n} cale deschisă (fără Z de închidere, neumplută) importată ca linie, de tăiat pe linie', few: '{n} căi deschise (fără Z de închidere, neumplute) importate ca linii, de tăiat pe linie', other: '{n} de căi deschise (fără Z de închidere, neumplute) importate ca linii, de tăiat pe linie' },
