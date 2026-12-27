@@ -1273,10 +1273,11 @@ export function programDinDocument(
        * Buzunarul unei regiuni (exteriorul și insulele ei), cu inelele sau liniile, coborârea și frezele de rest ale operației;
        * motivul unui refuz (fără element), sau null.
        */
-      const taieBuzunar = (contur: Contur, ci: readonly Contur[], eticheta: string, treceri?: readonly number[] | string): string | null => {
+      const taieBuzunar = (contur: Contur, ci: readonly Contur[], eticheta: string, treceri?: readonly number[] | string, start?: number): string | null => {
         const pasLateral = op?.pasLateral;
         if (pasLateral === undefined) return 'buzunarul n-are pasul lateral';
-        // `treceri`: adâncimile trecerilor, dacă nu sunt cele ale tăieturii (nivelurile incrustației în trepte, ADR 0175).
+        // `treceri`: adâncimile trecerilor, dacă nu sunt cele ale tăieturii (nivelurile incrustației în trepte, ADR 0175);
+        // `start`: de unde începe materialul (deschiderea de sub umăr, de la d; felia 3.Bt-9).
         const adancimi = treceri ?? adancimiTreceri(t.adancime, t.pas);
         if (typeof adancimi === 'string') return adancimi;
         // Strategia paralelă (ADR 0094): liniile, apoi trecerea de profil; coborârea, doar prin plonjare.
@@ -1290,7 +1291,8 @@ export function programDinDocument(
           const inele = ineleBuzunar(contur, R, pasLateral, ci);
           if (!inele.ok) return inele.motiv;
           // Coborârea (ADR 0076): a operației; lipsă, plonjarea dreaptă.
-          tb = traseuBuzunar(contur, ordineInele(inele.radacini), { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, adancimi, ...(op?.coborare ? { coborare: op.coborare } : {}) }, ci);
+          tb = traseuBuzunar(contur, ordineInele(inele.radacini), { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, adancimi, ...(op?.coborare ? { coborare: op.coborare } : {}),
+            ...(start === undefined ? {} : { adancimeStart: start }) }, ci);
         }
         if (!tb.ok) return tb.motiv;
         for (const a of tb.avertismente) avertismente.push(`${t.idLume}: ${a}`);
@@ -1326,7 +1328,8 @@ export function programDinDocument(
         if (!f.ok) return { ok: false, motiv: `${t.idLume}: ${f.motiv}` };
         for (const a of f.figura.avertismente) avertismente.push(`${t.idLume}: ${a}`);
         // În trepte (ADR 0175 §3): întâi nivelul de sus, până la umăr (d), apoi deschiderea, de la d la D (trecerile ei pornesc
-        // de sub umăr: deasupra, nivelul de sus e deja scos).
+        // de sub umăr: deasupra, nivelul de sus e deja scos, deci și coborârea ei pornește de la d, ca fiecare trecere să aibă
+        // aceeași coborâre; felia 3.Bt-9, ADR 0153 §4).
         const d = op.incrustatie.treapta?.adancime;
         const jos = f.figura.jos;
         const sus = jos && d !== undefined ? adancimiTreceri(d, t.pas) : undefined;
@@ -1341,7 +1344,7 @@ export function programDinDocument(
           const treceri = typeof sub === 'string' ? sub : sub.map((x) => d + x);
           for (const r of jos.locas) {
             const cuInsule = r.gauri.length > 0 ? `, insule: ${r.gauri.length}` : '';
-            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri);
+            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);
             if (e) return { ok: false, motiv: `${t.idLume}: ${e}` };
           }
         }

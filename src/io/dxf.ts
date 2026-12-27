@@ -11,6 +11,7 @@ import { arcEliptic, bucatiArcEliptic, valoareSingularaMaxima, type HartaElipsa 
 import { aplica, compune, determinantNormat, IDENTITATE, rotatie, scalare, translatie, type Matrice } from '../geom/matrice.ts';
 import { REZOLUTIE, TOLERANTA_IMPORT } from '../geom/toleranta.ts';
 import { PLAFON } from '../model/document.ts';
+import { bugetCapete, grupeazaCapete, type BugetCapete } from './capete.ts';
 import { bucla, deschisa, peODreapta, praf, preaDeparte, similitudine, type CaleCitita } from './caleImport.ts';
 import { CODURI_AVERTISMENT_DXF, MM_PE_UNITATE, UNITATI_DXF, type AvertismenteDxf, type CodAvertismentDxf, type UnitateDxf } from './dxfCoduri.ts';
 import { PLAFON_IMPORT } from './svgCoduri.ts';
@@ -628,6 +629,9 @@ function insereaza(e: EntitateDxf, M: Matrice, strat: string, adancime: number, 
   const dx = n(44), dy = n(45);
   const TR = compune(translatie(n(10), n(20)), rotatie(n(50)));
   const SB = compune(scalare(sx, sy), translatie(-bloc.baza.x, -bloc.baza.y));
+  // Rândurile și coloanele vin din fișier (felia 3.Bx): fiecare celulă costă cel puțin câte entități are blocul, deci
+  // plafonul lucrului oprește orice matrice; un bloc gol nu costă nimic și n-are ce parcurge.
+  if (bloc.entitati.length === 0) return;
   for (let r = 0; r < randuri; r++) {
     for (let c = 0; c < coloane; c++) {
       const celula = coloane === 1 && randuri === 1 ? compune(TR, SB) : compune(TR, compune(translatie(c * dx, r * dy), SB));
@@ -751,51 +755,24 @@ function leaga(bucati: readonly Bucata[], n: Numaratoare): Lant[] {
     if (lista) lista.push(b);
     else peStrat.set(k, [b]);
   }
-  for (const grup of peStrat.values()) rez.push(...lanturi(grup, n));
+  // Un singur buget pe fișier (felia 3.Bx-3): pe strat, multe straturi l-ar fi înmulțit.
+  const buget = bugetCapete(2 * [...peStrat.values()].reduce((t, g) => t + g.length, 0));
+  for (const grup of peStrat.values()) rez.push(...lanturi(grup, n, buget));
   return rez.sort((a, b) => a.ordine - b.ordine);
 }
 
-function lanturi(P: readonly Bucata[], n: Numaratoare): Lant[] {
+function lanturi(P: readonly Bucata[], n: Numaratoare, buget: BugetCapete): Lant[] {
   const k = P.length;
   // Capătul j: bucata j >> 1, începutul (j par) sau sfârșitul (j impar).
   const capat = (j: number): Punct => {
     const b = (P[j >> 1] as Bucata).segs;
     return j & 1 ? sfarsit(b) : inceput(b);
   };
-  const tata = Array.from({ length: 2 * k }, (_, i) => i);
-  const radacina = (i: number): number => {
-    let r = i;
-    while (tata[r] !== r) r = tata[r] as number;
-    while (tata[i] !== r) { const u = tata[i] as number; tata[i] = r; i = u; }
-    return r;
-  };
-  const celule = new Map<string, number[]>();
-  const cheie = (x: number, y: number): string => `${x},${y}`;
-  for (let j = 0; j < 2 * k; j++) {
-    const p = capat(j);
-    const cx = Math.floor(p.x / REZOLUTIE), cy = Math.floor(p.y / REZOLUTIE);
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (const l of celule.get(cheie(cx + dx, cy + dy)) ?? []) {
-          const q = capat(l);
-          if (Math.hypot(p.x - q.x, p.y - q.y) <= REZOLUTIE) tata[radacina(j)] = radacina(l);
-        }
-      }
-    }
-    const c = cheie(cx, cy);
-    const aici = celule.get(c);
-    if (aici) aici.push(j);
-    else celule.set(c, [j]);
-  }
-  const membri = new Map<number, number[]>();
-  for (let j = 0; j < 2 * k; j++) {
-    const r = radacina(j);
-    const m = membri.get(r);
-    if (m) m.push(j);
-    else membri.set(r, [j]);
-  }
+  // Stratul e același pentru tot grupul (`leaga`), deci cheia e una.
+  // Peste bugetul capetelor, bucățile stratului rămân nelegate, spus în avertismente.
+  const grupuri = grupeazaCapete(2 * k, capat, REZOLUTIE, () => '', buget) ?? (n['legare-sarita']++, []);
   const partener = new Int32Array(2 * k).fill(-1);
-  for (const m of membri.values()) {
+  for (const m of grupuri) {
     if (m.length !== 2) continue;
     const [a, b] = m as [number, number];
     partener[a] = b;

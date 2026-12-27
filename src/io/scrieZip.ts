@@ -1,7 +1,8 @@
 /**
  * Scrierea unei arhive `.zip` (ADR 0210 §5, „Toate foile” la export): intrările stocate (metoda 0, fără compresie), cu data
- * fixă 01.01.1980 00:00 și fără câmpuri în plus, deci aceleași intrări dau mereu aceiași octeți. Numele sunt ASCII (exportul
- * le face din foaie și din numele programelor), fără dosare scrise separat (un `F2/` din nume e dosarul intrării). Fără ZIP64:
+ * fixă 01.01.1980 00:00 și fără câmpuri în plus, deci aceleași intrări dau mereu aceiași octeți. Numele se scriu în UTF-8;
+ * unul cu diacritice (de exemplu un strat cu nume ales de om) își pune bitul 11 (felia 3.Bx), altfel alte programe îl citesc
+ * ca CP437. Un nume ASCII rămâne fără el, deci aceiași octeți ca până acum. Fără dosare scrise separat (un `F2/` din nume e dosarul intrării). Fără ZIP64:
  * cel mult 65 535 de intrări și sub 4 GB, altfel refuz (exportul nu se apropie). Cititorul (`src/extensii/zip.ts`) o citește
  * înapoi.
  */
@@ -30,6 +31,7 @@ export function scrieZip(intrari: readonly IntrareArhiva[]): { readonly ok: true
     const x = intrari[k], n = nume[k];
     if (!x || !n) return;
     v.setUint16(la, 20, true); // versiunea care o citește (2.0)
+    v.setUint16(la + 2, n.some((c) => c > 0x7f) ? 0x0800 : 0, true); // numele e UTF-8
     v.setUint16(la + 4, 0, true); // stocat
     v.setUint16(la + 6, 0, true); // ora
     v.setUint16(la + 8, DATA_DOS, true);

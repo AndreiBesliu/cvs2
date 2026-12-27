@@ -1,6 +1,6 @@
 # ADR 0290: Fereastra „Exportă G-code”: lista și fișa, cu desenul fiecărei setări
 
-**Starea:** propus pe 23.11.2026, la cererea owner-ului, cu schița și patru întrebări; **acceptat în aceeași zi, cu toate
+**Starea:** acceptat pe 23.11.2026 de owner (mai jos); propus pe 23.11.2026, la cererea owner-ului, cu schița și patru întrebări; **acceptat în aceeași zi, cu toate
 recomandările („1a, 2a, 3a, 4a”;** secțiunea „Răspunsurile owner-ului”). Întâi tabla de pe canvas, apoi feliile 28.8↑a–f.
 Primul număr al intervalului 0290–0299, al liniei exportului (ramura `wip/28.8-export`, canalul `export` al instanței de
 test). Schița, cu fereastra propusă de încercat, capturile de azi și formularul întrebărilor:

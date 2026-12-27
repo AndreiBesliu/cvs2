@@ -23,11 +23,12 @@ import { descarca, deschideFisier, deschideVersiunea, pregatesteFisier, type Fis
 import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
 import { seLeaga, stareLegatura, type StareLegatura } from './legaturaFisier.ts';
 import { citesteLegaturile, dezleaga } from './legaturiBaza.ts';
-import { alegeDeDeschis, alegeDeSalvat, areFerestre, leagaDeschis, salveazaLegat, scrieSiLeaga, type RezultatScriere } from './proiectLegat.ts';
+import { alegeDeDeschis, alegeDeSalvat, areFerestre, leagaDeschis, salveazaLegat, scrieSiLeaga, type CumSeScrie, type RezultatScriere } from './proiectLegat.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import { stareInCont, zileRamaseCont } from './proiectContCalcul.ts';
 import { peTelefon } from './pornireTelefon.ts';
+import { refuzProiecte } from './refuzProiecte.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -35,17 +36,17 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
-const cod = (e: unknown): string => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '');
 
-/** Ce spune fereastra la un refuz al contului (ADR 0371 §4): dreptul, plafonul, coșul, legătura; altfel motivul serverului. */
+/** Mărimea unui fișier, în limba omului. */
+const marime = (octeti: number): string => {
+  const numar = new Intl.NumberFormat(limba(), { maximumFractionDigits: 1, useGrouping: false });
+  return octeti < 1024 * 1024 ? `${numar.format(Math.max(0.1, octeti / 1024))} kB` : `${numar.format(octeti / (1024 * 1024))} MB`;
+};
+
+/** Ce spune fereastra la un refuz al contului (ADR 0156): textul codului, în limba omului; altfel motivul erorii de aici. */
 function refuzCont(e: unknown, nume: string): string {
-  const c = cod(e);
-  if (c === 'functions/permission-denied') return t('proiecte.cont.refuz.drept');
-  if (c === 'functions/resource-exhausted') return t('proiecte.cont.refuz.plin', { motiv: motiv(e) });
-  if (c === 'functions/failed-precondition') return t('proiecte.cont.refuz.cos', { nume });
-  if (c === 'functions/unavailable' || c === 'functions/deadline-exceeded' || c === 'cont/indisponibil') return t('proiecte.cont.refuz.retea');
-  if (c === 'cont/altul') return t('proiecte.cont.refuz.altul');
-  return motiv(e);
+  const r = refuzProiecte(e, nume, marime);
+  return r === null ? motiv(e) : t(r.cheie, r.val);
 }
 
 /** Ce spune cartonașul despre fișierul de care e legat proiectul. */
@@ -67,11 +68,14 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, plecare, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
   /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
   readonly config?: Config | null;
-  /** Ce se cere la deschidere (Ctrl+S): panoul „Salvează ca fișier…” al proiectului filei, ori întrebarea fișierului schimbat pe disc. */
-  readonly cerere?: 'salveaza' | 'schimbat' | 'cont' | null;
+  /**
+   * Ce se cere la deschidere (Ctrl+S): panoul „Salvează ca fișier…” al proiectului filei, întrebarea fișierului schimbat pe disc
+   * ori a resurselor care lipsesc.
+   */
+  readonly cerere?: 'salveaza' | 'schimbat' | 'lipsa' | 'cont' | null;
   /**
    * „Trimite la mașină” pentru proiectul filei (ADR 0371 §5, felia 15.C↑e-5), pe telefon: fereastra se închide, iar exportul se
    * deschide cu butonul lui; null când acțiunea e oprită (fără nimic de tăiat, fără drept).
@@ -89,6 +93,10 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   readonly lucrare: boolean;
   /** Ultima salvare pornită a proiectului filei, cu nota ei din listă: fila nu pleacă pe alt proiect înaintea ei. */
   readonly asteaptaSalvarea: () => Promise<unknown>;
+  /** Documentul filei nu e (încă) în browser: la „Deschide” alt proiect, întrebare întâi (felia 3.Bv). */
+  readonly nesalvat: () => boolean;
+  /** Omul pleacă oricum: browserul nu mai întreabă a doua oară. */
+  readonly plecare: { current: boolean };
   readonly onInchide: () => void;
 }): ReactNode {
   useLimba();
@@ -102,6 +110,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   const [stare, setStare] = useState('');
   /** Proiectul șters pentru care se întreabă „Ștergi de tot?”. */
   const [intrebare, setIntrebare] = useState<string | null>(null);
+  /** Proiectul pe care fila vrea să treacă, cât se întreabă ce se face cu munca nesalvată (felia 3.Bv). */
+  const [pleaca, setPleaca] = useState<(() => void) | null>(null);
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
@@ -112,6 +122,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   const [legaturi, setLegaturi] = useState<ReadonlyMap<string, Legat>>(new Map());
   /** Proiectul al cărui fișier s-a schimbat pe disc de la ultima noastră scriere, cât se întreabă dacă se scrie peste el. */
   const [schimbat, setSchimbat] = useState<{ readonly p: ProiectListat; readonly fisier: string; readonly fara?: boolean } | null>(null);
+  /** Salvarea care ar pierde resurse, cât se întreabă: în fișierul legat (cu felul ei) sau în cont (peste versiunea ei). */
+  const [lipsesc, setLipsesc] = useState<{ readonly n: number; readonly cont?: boolean; readonly da: () => void } | null>(null);
   /** Versiunile păstrate ale proiectului filei (ADR 0370 §5), cât panoul lor e deschis. */
   const [versiuni, setVersiuni] = useState<readonly RandVersiune[] | null>(null);
   /** Fișierul lăsat pe planșă, cât se întreabă. */
@@ -162,6 +174,11 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
         cerut.current = null;
         if (!p || ce === null || ce === 'cont') return;
         const legat = leg.get(idProiect);
+        if (ce === 'lipsa' && legat) {
+          // Scrierea spune din nou câte lipsesc și pune întrebarea (voia a fost dată la Ctrl+S).
+          scrieInLegat(p, {});
+          return;
+        }
         if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });
         else alegeFisierul(p, leg);
       }, (e: unknown) => { if (viu) setEroare(t('proiecte.necitita', { motiv: motiv(e) })); });
@@ -197,6 +214,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   useEffect(() => { if (conflict) cutie.current?.querySelector<HTMLElement>('[data-buton="conflict-renunta"]')?.focus(); }, [conflict]);
   // Întrebarea fișierului schimbat pe disc: focusul pe „Renunță”, răspunsul care nu pierde nimic.
   useEffect(() => { if (schimbat) cutie.current?.querySelector<HTMLElement>('[data-buton="schimbat-renunta"]')?.focus(); }, [schimbat]);
+  useEffect(() => { if (lipsesc) cutie.current?.querySelector<HTMLElement>('[data-buton="lipsa-renunta"]')?.focus(); }, [lipsesc]);
   // Focusul pe proiectul deschis aici, de îndată ce lista a venit; după o redenumire, pe butonul ei.
   const primit = useRef(false);
   useEffect(() => {
@@ -216,19 +234,31 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   // Escape renunță întâi la redenumire (câmpul îl oprește), apoi închide fereastra, oriunde ar fi focusul.
   useEscapeFereastra(onInchide);
 
-  /** Fila pleacă pe alt proiect abia după salvarea celui de acum; o salvare căzută nu o ține pe loc (e spusă în bară). */
-  const pleacaPe = (id: string): void => {
+  /** Fila pleacă pe alt proiect abia după salvarea celui de acum; ce rămâne nesalvat se întreabă întâi (`mergi` pleacă). */
+  const cerePlecarea = (mergi: () => void): void => {
     setOcupat(true);
-    void asteaptaSalvarea().catch(() => undefined).then(() => { treciPeProiect(id); });
+    void asteaptaSalvarea().catch(() => undefined).then(() => {
+      if (!nesalvat()) {
+        mergi();
+        return;
+      }
+      setOcupat(false);
+      setPleaca(() => mergi);
+    });
   };
+  const pleacaPe = (id: string): void => { cerePlecarea(() => { treciPeProiect(id); }); };
   const creeaza = (ev: FormEvent): void => {
     ev.preventDefault();
     if (ocupat || lucrare) return;
-    setOcupat(true);
     setEroare('');
-    adaugaProiect(numeNouScris, prefix, Date.now()).then((p) => { pleacaPe(p.id); }, (e: unknown) => {
-      setOcupat(false);
-      setEroare(t('proiecte.nereusit', { motiv: motiv(e) }));
+    const nume = numeNouScris;
+    // Întrebarea vine înaintea proiectului nou (felia 3.Bv-2): la „Renunță” nu rămâne unul gol în listă.
+    cerePlecarea(() => {
+      setOcupat(true);
+      adaugaProiect(nume, prefix, Date.now()).then((p) => { treciPeProiect(p.id); }, (e: unknown) => {
+        setOcupat(false);
+        setEroare(t('proiecte.nereusit', { motiv: motiv(e) }));
+      });
     });
   };
   const salveazaNumele = (ev: FormEvent): void => {
@@ -249,7 +279,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   };
   const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
   const reciteste = (): Promise<void> => Promise.all([citesteLista(prefix, idProiect), citesteLegate()]).then(([l, leg]) => { setLegaturi(leg); setToate(l); });
-  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); };
+  const curata = (): void => { setEroare(''); setStare(''); setPleaca(null); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); setLipsesc(null); };
   /** O cerere a proiectelor din cont, prin bucata contului (cu contul deschis aici). */
   const cheama = (c: CerereProiecte): Promise<unknown> => (config !== null && uid !== null
     ? import('./PanouCont.tsx').then((m) => m.cheamaProiectele(config, uid, c))
@@ -265,20 +295,25 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
    * „Salvează în cont”: o versiune nouă a proiectului din cont (pentru proiectul filei, după salvarea lui). `peste`: după
    * întrebare, omul a ales să scrie peste versiunea mai nouă de acolo (care rămâne în lista versiunilor din cont).
    */
-  const salveazaInContul = (p: ProiectListat, peste?: number): void => {
+  const salveazaInContul = (p: ProiectListat, peste?: number, faraCeLipseste?: boolean): void => {
     if (uid === null || ocupat) return;
     curata();
     setOcupat(true);
     void (p.id === idProiect ? asteaptaSalvarea().catch(() => undefined) : Promise.resolve())
       .then(() => modulCont())
       .then((m) => m.salveazaInCont({
-        id: p.id, prefix, uid, cheama, ...(peste === undefined ? {} : { peste }),
+        id: p.id, prefix, uid, cheama, ...(peste === undefined ? {} : { peste }), ...(faraCeLipseste ? { faraCeLipseste } : {}),
         progres: (gata, total) => { setStare(t('proiecte.cont.trimite', { gata: marime(gata), total: marime(total) })); },
       }))
       .then((r) => {
         if (r.stare === 'gol') {
           setStare('');
           setEroare(t('proiecte.cont.nimic', { nume: p.nume }));
+          return undefined;
+        }
+        if (r.stare === 'lipsa') {
+          setStare('');
+          setLipsesc({ n: r.n, cont: true, da: () => { salveazaInContul(p, peste, true); } });
           return undefined;
         }
         if (r.stare === 'conflict') {
@@ -360,7 +395,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
       .then(() => pregatesteFisier(p.id, prefix))
       .then((f) => {
         // Un proiect legat pornește cu bifa cu care a fost scris fișierul lui ultima oară.
-        if (f) setFisier({ p, f, fara: leg.get(p.id)?.faraResurse ?? false });
+        // O arhivă cu resurse prea mare ca să se deschidă se salvează doar fără ele.
+        if (f) setFisier({ p, f, fara: f.cu === null || (leg.get(p.id)?.faraResurse ?? false) });
         else setEroare(t('proiecte.fisier.gol', { nume: p.nume }));
       })
       .catch(nereusit);
@@ -372,11 +408,12 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
     if (r.motiv === 'schimbat') setSchimbat({ p, fisier: r.fisier, ...(fara === undefined ? {} : { fara }) });
     else if (r.motiv === 'gol') setEroare(t('proiecte.fisier.gol', { nume: p.nume }));
     else if (r.motiv === 'nelegat') return reciteste();
+    else if (r.motiv === 'lipsa') setLipsesc({ n: r.lipsa ?? 0, da: () => { scrieInLegat(p, { peste: true, faraCeLipseste: true, ...(fara === undefined ? {} : { faraResurse: fara }) }); } });
     else setEroare(t(`proiecte.legat.refuz.${r.motiv}`, { fisier: r.fisier, detaliu: r.detaliu ?? '' }));
     return undefined;
   };
   /** Scrie proiectul în fișierul de care e legat (din panou, cu bifa lui; ori „Scrie peste”, după întrebare). */
-  const scrieInLegat = (p: ProiectListat, cum: { readonly peste?: boolean; readonly faraResurse?: boolean }): void => {
+  const scrieInLegat = (p: ProiectListat, cum: CumSeScrie): void => {
     salveazaLegat(p.id, prefix, p.id === idProiect ? asteaptaSalvarea : () => Promise.resolve(), cum).then((r) => dupaScriere(p, r, cum.faraResurse)).catch(nereusit);
   };
   /**
@@ -387,7 +424,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
     if (!fisier) return;
     const { p, f, fara } = fisier;
     if (!areFerestre()) {
-      descarca(f.nume, fara ? f.fara : f.cu);
+      descarca(f.nume, (fara ? null : f.cu) ?? f.fara);
       curata();
       setStare(t('proiecte.fisier.salvat', { fisier: f.nume }));
       return;
@@ -437,8 +474,6 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
     curata();
     dezleaga(p.id).then(reciteste).then(() => { setStare(t('proiecte.legat.dezlegat', { nume: p.nume, fisier: fisierLegat })); }).catch(nereusit);
   };
-  const numar = new Intl.NumberFormat(limba(), { maximumFractionDigits: 1, useGrouping: false });
-  const marime = (octeti: number): string => (octeti < 1024 * 1024 ? `${numar.format(Math.max(0.1, octeti / 1024))} kB` : `${numar.format(octeti / (1024 * 1024))} MB`);
   /** O copie a proiectului; pentru cel al filei, întâi salvarea lui, ca să fie copiată ultima versiune. */
   const duplicaProiectul = (p: ProiectListat): void => {
     curata();
@@ -506,6 +541,30 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
             <div className="proiect-butoane">
               <button type="button" data-buton="lasat-deschide" onClick={() => { setLasat(null); aduFisierul(lasat); }}>{t('proiecte.fisier.lasat.da')}</button>
               <button type="button" data-buton="lasat-renunta" onClick={() => { setLasat(null); }}>{t('proiecte.renunta')}</button>
+            </div>
+          </div>
+        ) : null}
+        {pleaca !== null ? (
+          <div className="proiecte-fisier" data-testid="proiecte-pleaca" role="group" aria-labelledby="proiecte-pleaca-text">
+            <p id="proiecte-pleaca-text">{t('proiecte.pleaca')}</p>
+            <div className="proiect-butoane">
+              <button type="button" data-buton="pleaca-da" onClick={() => {
+                plecare.current = true;
+                setPleaca(null);
+                pleaca();
+                // Alt `beforeunload` poate opri reîncărcarea: fila rămâne, deci întreabă din nou (felia 3.Bv-2).
+                setTimeout(() => { plecare.current = false; }, 1000);
+              }}>{t('proiecte.pleaca.da')}</button>
+              <button type="button" data-buton="pleaca-renunta" autoFocus onClick={() => { setPleaca(null); }}>{t('proiecte.renunta')}</button>
+            </div>
+          </div>
+        ) : null}
+        {lipsesc ? (
+          <div className="proiecte-fisier" data-testid="proiecte-lipsa" role="group" aria-labelledby="proiecte-lipsa-text">
+            <p id="proiecte-lipsa-text">{t(lipsesc.cont ? 'proiecte.cont.lipsa' : 'proiecte.lipsa', { n: lipsesc.n })}</p>
+            <div className="proiect-butoane">
+              <button type="button" data-buton="lipsa-da" onClick={() => { setLipsesc(null); lipsesc.da(); }}>{t('proiecte.lipsa.da')}</button>
+              <button type="button" data-buton="lipsa-renunta" onClick={() => { setLipsesc(null); }}>{t('proiecte.renunta')}</button>
             </div>
           </div>
         ) : null}
@@ -612,15 +671,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
                 <p id="proiecte-fisier-titlu"><strong>{t('proiecte.fisier.titlu', { nume: fisier.p.nume })}</strong></p>
                 {fisier.f.resurse > 0 ? (
                   <>
-                    <p data-fisier="marime-cu">{t('proiecte.fisier.marime-cu', { marime: marime(fisier.f.cu.length) })}</p>
+                    <p data-fisier="marime-cu">{fisier.f.cu ? t('proiecte.fisier.marime-cu', { marime: marime(fisier.f.cu.length) }) : t('proiecte.fisier.prea-mare')}</p>
                     <p data-fisier="marime-fara">{t('proiecte.fisier.marime-fara', { marime: marime(fisier.f.fara.length) })}</p>
                     <label>
-                      <input type="checkbox" data-camp="fisier-fara-resurse" checked={fisier.fara} onChange={(ev) => { setFisier({ ...fisier, fara: ev.currentTarget.checked }); }} />
+                      <input type="checkbox" data-camp="fisier-fara-resurse" checked={fisier.fara} disabled={fisier.f.cu === null} onChange={(ev) => { setFisier({ ...fisier, fara: ev.currentTarget.checked }); }} />
                       {' '}{t('proiecte.fisier.fara')}
                     </label>
                     {fisier.fara ? <p className="proiecte-nota">{t('proiecte.fisier.fara.nota')}</p> : null}
                   </>
-                ) : <p data-fisier="marime">{t('proiecte.fisier.marime', { marime: marime(fisier.f.cu.length) })}</p>}
+                ) : <p data-fisier="marime">{t('proiecte.fisier.marime', { marime: marime(fisier.f.fara.length) })}</p>}
                 {fisier.f.lipsa > 0 ? <p className="proiecte-nota" data-fisier="lipsa">{t('proiecte.fisier.lipsa', { n: fisier.f.lipsa })}</p> : null}
                 <div className="proiect-butoane">
                   {legaturi.has(fisier.p.id) && areFerestre() ? (
