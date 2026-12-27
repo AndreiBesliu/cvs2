@@ -88,14 +88,13 @@ function margine(g: { readonly nx: number; readonly ny: number }, celula: number
   return [-raza, -raza, g.nx * celula + raza, g.ny * celula + raza];
 }
 
-/** Punctul (x, y) al tușei adus pe marginea grilei plus raza (modul, la mausul tras dincolo), rotunjit la 10⁻⁶ mm spre interior. */
+/**
+ * Punctul (x, y) al tușei adus pe marginea grilei plus raza (modul, la mausul tras dincolo), rotunjit la 10⁻⁶ mm: rotunjirea îl
+ * poate scoate cu cel mult 5 · 10⁻⁷ mm, sub toleranța lui `motivTusa`.
+ */
 export function punctPeMargine(g: Grila, raza: number, x: number, y: number): { readonly x: number; readonly y: number } {
   const [x0, y0, x1, y1] = margine(g, g.celula, raza);
-  const pe = (v: number, a: number, b: number): number => {
-    const r = punctTusa(v < a ? a : v > b ? b : v);
-    return r < a ? Math.ceil(a * 1e6) / 1e6 : r > b ? Math.floor(b * 1e6) / 1e6 : r;
-  };
-  return { x: pe(x, x0, x1), y: pe(y, y0, y1) };
+  return { x: punctTusa(x < x0 ? x0 : x > x1 ? x1 : x), y: punctTusa(y < y0 ? y0 : y > y1 ? y1 : y) };
 }
 
 /**

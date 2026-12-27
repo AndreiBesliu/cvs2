@@ -26,7 +26,7 @@ o('R05', ED, "      else if (id === 'document.grupeaza' || ", "      else if (id
   'e2e', 'Ctrl+G refuzat tace')
 o('R06', ED, " || id === 'document.degrupeaza') spuneRefuz(t(motiv));", ") spuneRefuz(t(motiv));\n      else if (id === 'document.degrupeaza') {}",
   'e2e', 'Ctrl+Shift+G refuzat tace')
-o('R07', ED, "    setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) :", "    setMesaj((m) => (text === null ? null :",
+o('R07', ED, "    setMesaj((m) => (text === null ? (m?.fel === 'refuz' && !m.pastrat ? null : m) :", "    setMesaj((m) => (text === null ? null :",
   'e2e', 'scoaterea refuzului scoate și mesajul unei acțiuni')
 o('R08', CSS, '.mesaj-unealta[data-fel="refuz"] {\n  color: var(--rosu);', '.mesaj-unealta[data-fel="refuz"] {\n  color: inherit;',
   'e2e', 'refuzul nu se deosebește de un mesaj obișnuit')

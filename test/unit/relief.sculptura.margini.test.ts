@@ -82,15 +82,16 @@ test('punctele tușei: workerul refuză un punct dincolo de grilă plus raza; mo
   const r = await raspundeRelief({ tip: 'sculptura', ...g, strat: null, straturi: [], tusa: { pensula: p, mod: 'aduna', puncte: [5, 5, 4e6, 5] } });
   assert.equal(r.raspuns.ok, false);
   assert.equal((r.raspuns as { cod?: string }).cod, 'sculptura');
-  // Modul aduce punctul pe margine (rotunjit la 10⁻⁶ mm, înăuntru): de acolo, aceeași tușă trece.
+  // Modul aduce punctul pe margine (rotunjit la 10⁻⁶ mm): de acolo, aceeași tușă trece.
   for (const [x, y, ex, ey] of [[4e6, 5, W + R, 5], [-1e7, -1.5, -R, -1.5], [10, 99, 10, H + R], [10.25, 7.5, 10.25, 7.5]] as const) {
     const q = punctPeMargine(g, R, x, y);
     assert.deepEqual([q.x, q.y], [ex, ey], `${x}, ${y}`);
     assert.equal(motivTusa({ pensula: p, mod: 'aduna', puncte: [5, 5, q.x, q.y] }, g.celula, g), null);
   }
-  // O rază care nu e un multiplu „rotund”: marginea rotunjită spre interior, deci trece.
-  const q = punctPeMargine(g, 1.0000003, 1e9, -1e9);
-  assert.equal(motivTusa({ pensula: pensula({ fel: 'adauga', raza: 1.0000003 }), mod: 'aduna', puncte: [q.x, q.y] }, g.celula, g), null);
+  // O rază care nu e un multiplu „rotund”: punctul rotunjit iese din margine cu mai puțin decât toleranța, deci trece.
+  const q = punctPeMargine(g, 1.0000006, 1e9, -1e9);
+  assert.ok(q.y < -1.0000006, `${q.y}`);
+  assert.equal(motivTusa({ pensula: pensula({ fel: 'adauga', raza: 1.0000006 }), mod: 'aduna', puncte: [q.x, q.y] }, g.celula, g), null);
 });
 
 test('pragul egalității: dus-întors = dus, bit cu bit, la coordonate de 6 000 … 9 500 mm (un prag de 10⁻¹³ nu ajunge)', () => {
