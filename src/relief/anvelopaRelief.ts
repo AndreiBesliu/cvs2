@@ -19,7 +19,11 @@
  * - **Suprapunerea se refuză** (felia 22.B↑-2): o celulă luată de două patrulatere care nu sunt vecine în șir, strict înăuntrul
  *   unuia dintre ele (fâșia trece de două ori peste ea, fără niciun patrulater întors: vectorul care se încrucișează, arcele de
  *   peste o tură). Pe muchia comună a două patrulatere nevecine (cusătura unei ture întregi, vârful comun al unui evantai),
- *   nu.
+ *   nu. **Capetele fâșiei**, pe geometrie (felia 22.B↑-4): primul și ultimul patrulater nu se suprapun cu arie (testul axelor
+ *   despărțitoare), afară de o tură întreagă; deci o cale aproape închisă nu iese refuzată ori nu după locul celulelor.
+ * - **Tura întreagă** (felia 22.B↑-3, 22.B↑-4): o cale cu capătul la cel mult jumătate de celulă de început (ori toleranța ghidului,
+ *   dacă e mai mare) e închisă: vârfurile de lângă început pleacă, capătul e începutul, sensul e cel desenat. Două ghiduri închise
+ *   în același sens: jos e cel din dreapta sensului (ca pe vector).
  * - **Pe vector:** ghidurile sunt vectorul mutat cu ∓ h / 2 pe normala lui de la stânga (la vârfuri, pe bisectoare, cu lungimea
  *   1 / cos(θ / 2), deci banda ține lățimea pe fiecare latură), u pe lungimea vectorului; h e înălțimea cutiei (cu proporțiile,
  *   h · L / W). Pe o tură întreagă (capătul în început), și capetele iau bisectoarea dintre ultima și prima latură.
@@ -41,7 +45,8 @@ const COLT_MINIM = 0.2;
 
 const MOTIV_PLIU = 'fâșia se pliază: ghidurile se încrucișează, ori curba e mai strânsă decât jumătatea benzii';
 const MOTIV_X = 'pe X, fiecare ghid trebuie să meargă doar într-un sens pe X și să acopere toată lățimea cutiei stratului';
-const MOTIV_SUPRAPUNERE = 'fâșia trece de două ori peste aceleași celule: ghidurile (sau vectorul) se încrucișează ori se înfășoară peste ele';
+const MOTIV_SUPRAPUNERE = 'fâșia trece de două ori peste același loc: ghidurile (sau vectorul) se încrucișează, se înfășoară peste ele ori au capetele prea aproape unul de altul, fără să se închidă';
+const MOTIV_TAIETURI = 'ghidurile închise sunt tăiate în locuri prea depărtate: harta pe lungime leagă tăietură de tăietură, deci fâșia se pliază (taie-le în același loc)';
 /** Cât de departe de laturi (în parametrii patrulaterului) e un centru de celulă „strict înăuntru”: mult peste toleranța inversei. */
 const MARJA = 1e-6;
 
@@ -91,10 +96,12 @@ function cubicaPuncte(p0: Pt, p1: Pt, p2: Pt, p3: Pt, tol: number, out: Pt[], ad
 /**
  * Polilinia unei căi deschise, aplatizată sub `tol`, pornită din capătul cu x mai mic (la egalitate, cu y mai mic), fără puncte
  * repetate; null pentru o cale închisă ori fără lungime. O cale deschisă care se întoarce în începutul ei (capătul la cel mult
- * `tol` de el: un cerc deschis cu foarfeca, un inel cu capetele din cos / sin) e o tură întreagă: capătul se lipește exact de
- * început, iar sensul rămâne cel desenat (felia 22.B↑-3; „capătul cu x mai mic” ar ieși din zgomotul de rotunjire).
+ * `inchidere` de el, implicit `tol`: un cerc deschis cu foarfeca, un inel cu capetele din cos / sin, un desen importat cu golul
+ * lăsat deschis) e o tură întreagă: vârfurile de la capăt și cele de după început aflate la cel mult `inchidere` de el pleacă,
+ * capătul e chiar începutul, iar sensul rămâne cel desenat (felia 22.B↑-3, 22.B↑-4; „capătul cu x mai mic” ar ieși din zgomotul
+ * de rotunjire). Doar o cale care se depărtează de început mai mult de 2 · `inchidere`.
  */
-export function polilinie(c: Contur, tol: number): Pt[] | null {
+export function polilinie(c: Contur, tol: number, inchidere = tol): Pt[] | null {
   if (c.inchis || c.varfuri.length < 2) return null;
   const v = c.varfuri, out: Pt[] = [v[0]!.p];
   for (let i = 0; i + 1 < v.length; i++) {
@@ -106,8 +113,14 @@ export function polilinie(c: Contur, tol: number): Pt[] | null {
   const p: Pt[] = [];
   for (const q of out) { const u = p[p.length - 1]; if (!u || u.x !== q.x || u.y !== q.y) p.push(q); }
   if (p.length < 2) return null;
-  const a = p[0]!, z = p[p.length - 1]!;
-  if (p.length > 2 && lung(a.x, a.y, z.x, z.y) <= tol) { p[p.length - 1] = { x: a.x, y: a.y }; return p; }
+  const a = p[0]!, z = p[p.length - 1]!, inch = inchidere > tol ? inchidere : tol;
+  const departe = (q: Pt): boolean => lung(a.x, a.y, q.x, q.y) > inch;
+  if (p.length > 2 && !departe(z) && p.some((q) => lung(a.x, a.y, q.x, q.y) > 2 * inch)) {
+    while (!departe(p[p.length - 1]!)) p.pop();
+    while (!departe(p[1]!)) p.splice(1, 1);
+    p.push({ x: a.x, y: a.y });
+    return p;
+  }
   return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;
 }
 
@@ -190,12 +203,21 @@ function semnPatrulater(a: Pt, b: Pt, c: Pt, d: Pt): number {
  */
 function intinde(v: ArrayLike<number>, g: Grila, k: CutieStrat, F: Fasie): RezultatAnvelopa {
   const { nx, ny, celula: c } = g, n = F.u.length;
+  for (let q = 0; q < n; q++) {
+    const a = F.J[q]!, b = F.S[q]!;
+    if (!(Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(b.x) && Number.isFinite(b.y))) return { ok: false, motiv: MOTIV_PLIU };
+  }
   let semn = 0;
   for (let q = 0; q + 1 < n; q++) {
     const s = semnPatrulater(F.J[q]!, F.J[q + 1]!, F.S[q + 1]!, F.S[q]!);
     if (s !== s || (s !== 0 && semn !== 0 && s !== semn)) return { ok: false, motiv: MOTIV_PLIU };
     if (s !== 0) semn = s;
   }
+  // Capetele fâșiei, pe geometrie (nu pe celule): primul și ultimul patrulater nu se suprapun, afară de o tură întreagă (latura
+  // comună, pe care doar se ating). Altfel, o cale aproape închisă ar ieși refuzată ori nu după cum cad centrele celulelor.
+  const J0 = F.J[0]!, S0 = F.S[0]!, Jn = F.J[n - 1]!, Sn = F.S[n - 1]!;
+  const tura = J0.x === Jn.x && J0.y === Jn.y && S0.x === Sn.x && S0.y === Sn.y;
+  if (n >= 4 && !tura && seSuprapun([J0, F.J[1]!, F.S[1]!, S0], [F.J[n - 2]!, Jn, Sn, F.S[n - 2]!])) return { ok: false, motiv: MOTIV_SUPRAPUNERE };
   // Celulele cutiei sursei, ca indici: punctul citit se ține între centrele lor de margine.
   const bi0 = Math.round(k.x0 / c), bi1 = Math.round(k.x1 / c) - 1, bj0 = Math.round(k.y0 / c), bj1 = Math.round(k.y1 / c) - 1;
   const W = k.x1 - k.x0, H = k.y1 - k.y0;
@@ -262,6 +284,24 @@ function intinde(v: ArrayLike<number>, g: Grila, k: CutieStrat, F: Fasie): Rezul
   return { ok: true, valori: out };
 }
 
+/** Adâncimea (mm) de la care două patrulatere convexe se suprapun, nu doar se ating. */
+const ATINGERE = 1e-7;
+
+/** Două poligoane convexe se suprapun cu arie (testul axelor despărțitoare, pe laturile amândurora; o latură fără lungime se sare). */
+function seSuprapun(a: readonly Pt[], b: readonly Pt[]): boolean {
+  for (const P of [a, b]) {
+    for (let i = 0; i < P.length; i++) {
+      const p0 = P[i]!, p1 = P[(i + 1) % P.length]!, nx = p0.y - p1.y, ny = p1.x - p0.x, L = Math.sqrt(nx * nx + ny * ny);
+      if (!(L > 0)) continue;
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const q of a) { const t = (q.x * nx + q.y * ny) / L; if (t < a0) a0 = t; if (t > a1) a1 = t; }
+      for (const q of b) { const t = (q.x * nx + q.y * ny) / L; if (t < b0) b0 = t; if (t > b1) b1 = t; }
+      if ((a1 < b1 ? a1 : b1) - (a0 > b0 ? a0 : b0) <= ATINGERE) return false;
+    }
+  }
+  return true;
+}
+
 const EPS = 1e-9;
 /** Rezultatul ultimei inverse reușite (fără un obiect pe celulă: bucla trece prin milioane de celule). */
 let invS = 0, invV = 0;
@@ -295,13 +335,30 @@ function incearca(v: number, hx: number, hy: number, ex: number, ey: number, fx:
  * cel cu media y mai mică pe lungime), pe lungime sau pe X.
  */
 export function anvelopaPeStrat(v: ArrayLike<number>, g: Grila, a: Contur, b: Contur, ghidare: GhidareRelief): RezultatAnvelopa {
-  const pa = polilinie(a, TOLERANTA_GHID), pb = polilinie(b, TOLERANTA_GHID);
+  const inch = g.celula / 2, pa = polilinie(a, TOLERANTA_GHID, inch), pb = polilinie(b, TOLERANTA_GHID, inch);
   if (!pa || !pb) return { ok: false, motiv: 'fiecare ghid trebuie să fie o singură cale deschisă, cu lungime' };
   const k = cutiePlina(v, g);
   if (!k) return { ok: false, motiv: 'stratul e gol: n-are ce întinde' };
-  const sus = mediaY(pa, lungimi(pa)) <= mediaY(pb, lungimi(pb)) ? pb : pa, jos = sus === pb ? pa : pb;
+  // Două ture întregi în același sens: jos e cea din dreapta sensului desenat (ca pe vector): cea cu aria mai mare, la sensul
+  // trigonometric, cea cu aria mai mică, la cel orar. Media lui y le-ar lăsa, pe inelele concentrice, la zgomotul de rotunjire.
+  const ia = inchisa(pa), ib = inchisa(pb), Aa = ia ? arie(pa) : 0, Ab = ib ? arie(pb) : 0;
+  let jos: Pt[], sus: Pt[];
+  if (ia && ib && Aa * Ab > 0) [jos, sus] = (Aa > 0) === (Math.abs(Aa) >= Math.abs(Ab)) ? [pa, pb] : [pb, pa];
+  else [sus, jos] = mediaY(pa, lungimi(pa)) <= mediaY(pb, lungimi(pb)) ? [pb, pa] : [pa, pb];
   const F = fasieDinGhiduri(jos, sus, ghidare, k);
-  return F ? intinde(v, g, k, F) : { ok: false, motiv: MOTIV_X };
+  if (!F) return { ok: false, motiv: MOTIV_X };
+  const r = intinde(v, g, k, F);
+  return !r.ok && r.motiv === MOTIV_PLIU && ia && ib ? { ok: false, motiv: MOTIV_TAIETURI } : r;
+}
+
+/** Polilinia e o tură întreagă (capătul chiar începutul, din `polilinie`). */
+const inchisa = (p: readonly Pt[]): boolean => p.length > 2 && p[0]!.x === p[p.length - 1]!.x && p[0]!.y === p[p.length - 1]!.y;
+
+/** Aria cu semn a unei ture întregi (pozitivă la sensul trigonometric). */
+function arie(p: readonly Pt[]): number {
+  let s = 0;
+  for (let k = 1; k < p.length; k++) s += cruce(p[k - 1]!.x, p[k - 1]!.y, p[k]!.x, p[k]!.y);
+  return s / 2;
 }
 
 /**
@@ -309,7 +366,7 @@ export function anvelopaPeStrat(v: ArrayLike<number>, g: Grila, a: Contur, b: Co
  * `proportii`, înălțimea · L / W), centrat pe ea; partea de sus a stratului la stânga căii.
  */
 export function peVectorStrat(v: ArrayLike<number>, g: Grila, cale: Contur, proportii: boolean): RezultatAnvelopa {
-  const p = polilinie(cale, TOLERANTA_GHID);
+  const p = polilinie(cale, TOLERANTA_GHID, g.celula / 2);
   if (!p) return { ok: false, motiv: 'vectorul trebuie să fie o singură cale deschisă, cu lungime' };
   const k = cutiePlina(v, g);
   if (!k) return { ok: false, motiv: 'stratul e gol: n-are ce întinde' };
@@ -322,11 +379,12 @@ export function peVectorStrat(v: ArrayLike<number>, g: Grila, cale: Contur, prop
   }
   // O tură întreagă (capătul lipit de început, din `polilinie`): la ambele capete, bisectoarea dintre ultima și prima latură, deci
   // primul și ultimul patrulater au aceeași latură (cusătura), pe care se ating (felia 22.B↑-3).
-  const tura = n > 2 && p[0]!.x === p[n - 1]!.x && p[0]!.y === p[n - 1]!.y;
+  const tura = inchisa(p);
   const J: Pt[] = [], S: Pt[] = [];
   for (let i = 0; i < n; i++) {
     const a = nl[i - 1] ?? (tura ? nl[n - 2]! : nl[i]!), b = nl[i] ?? (tura ? nl[0]! : nl[i - 1]!), numitor = 1 + a.x * b.x + a.y * b.y;
-    if (numitor < COLT_MINIM) return { ok: false, motiv: MOTIV_PLIU };
+    // Și o normală nefinită (o latură fără lungime) dă refuzul, nu un rezultat.
+    if (!(numitor >= COLT_MINIM)) return { ok: false, motiv: MOTIV_PLIU };
     const mx = (a.x + b.x) / numitor, my = (a.y + b.y) / numitor, q = p[i]!;
     J.push({ x: q.x - (h / 2) * mx, y: q.y - (h / 2) * my });
     S.push({ x: q.x + (h / 2) * mx, y: q.y + (h / 2) * my });

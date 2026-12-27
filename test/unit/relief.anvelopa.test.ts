@@ -241,12 +241,13 @@ test('suprapunerea fără pliu se refuză: vectorul care se încrucișează, arc
   const r8 = peVectorStrat(sursa2, g2, spirala(10.05), false);
   assert.ok(r8.ok, r8.ok ? '' : r8.motiv);
   // O spirală dreptunghiulară, pe vector cu banda de 10: ultima latură (y = 39,75, banda 34,75…44,75) trece cu 0,25 mm peste
-  // prima (banda 25…35). Singurele celule comune, pe rândul y = 34,75, sunt strict înăuntrul primei laturi și chiar pe marginea
-  // ultimei: tot suprapunere (o luare strictă ajunge).
-  const r9 = peVectorStrat(sursa2, g2, linie([[10, 30], [70, 30], [70, 70], [20, 70], [20, 39.75], [60, 39.75]]), false);
+  // latura de jos (banda 25…35). Singurele celule comune, pe rândul y = 34,75, sunt strict înăuntrul laturii de jos și chiar pe
+  // marginea ultimei: tot suprapunere (o luare strictă ajunge). Capătul de intrare, (10, 40) → (10, 30), ține primul patrulater
+  // departe de ultimul, deci refuzul vine din celule, nu din capetele fâșiei (22.B↑-4).
+  const r9 = peVectorStrat(sursa2, g2, linie([[10, 40], [10, 30], [70, 30], [70, 70], [20, 70], [20, 39.75], [60, 39.75]]), false);
   assert.ok(!r9.ok && /de două ori/.test(r9.motiv), JSON.stringify(r9.ok ? 'ok' : r9.motiv));
   // Cu ultima latură la y = 40 (banda 35…45): se ating pe y = 35, fără niciun centru de celulă comun; primită.
-  const r10 = peVectorStrat(sursa2, g2, linie([[10, 30], [70, 30], [70, 70], [20, 70], [20, 40], [60, 40]]), false);
+  const r10 = peVectorStrat(sursa2, g2, linie([[10, 40], [10, 30], [70, 30], [70, 70], [20, 70], [20, 40], [60, 40]]), false);
   assert.ok(r10.ok, r10.ok ? '' : r10.motiv);
 });
 
@@ -263,8 +264,11 @@ test('o tură întreagă pe vector (felia 22.B↑-3): cercul deschis oriunde, la
   const refuzate: string[] = [];
   for (const [b, src] of surse.entries()) {
     for (let grad = 0; grad < 360; grad++) {
-      const r = peVectorStrat(src, g2, cercDeschis(40, 40, 20, (grad * Math.PI) / 180), false);
+      const a0 = (grad * Math.PI) / 180, r = peVectorStrat(src, g2, cercDeschis(40, 40, 20, a0), false);
       if (!r.ok) refuzate.push(`banda ${[2, 10, 20][b]}, ${grad}°: ${r.motiv}`);
+      // Și închis doar până la zgomotul de rotunjire (capătul din cos / sin la a0 + 2π; 22.B↑-4).
+      const r2 = peVectorStrat(src, g2, arcuri(40, 40, 20, a0, a0 + 2 * Math.PI, 2), false);
+      if (!r2.ok) refuzate.push(`banda ${[2, 10, 20][b]}, ${grad}°, cu zgomot: ${r2.motiv}`);
     }
   }
   assert.deepEqual(refuzate.slice(0, 5), [], `${refuzate.length} refuzate`);
