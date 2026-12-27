@@ -102,6 +102,8 @@ Alegeri:
 - **Doar cititorii intră în worker** (`citestePdf`, `imagineaPaginiiPdf`, `citesteEps`, `citesteDxf`). Imbricarea,
   piesa și textele rămân pe firul principal, cu plafoanele lor. SVG-ul (parserul browserului) și WMF-ul rămân și ele pe
   firul principal; trasarea și modelele 3D au deja workerele lor.
+- **Regula de import:** `src/jobs` nu importă ușile (`bazinul-fara-interfata`); calculul importului are regula lui,
+  `calculul-importului-doar-usile` (ușile, geometria, modelul), cu capcana ei.
 - **În Node (testele), fără `Worker`,** același cod rulează în proces, prin `structuredClone`; în codul construit ramura
   aceea dispare.
 - **Costul:** totalul 1 267,7 → 1 285,4 kB (+17,7, sub estimarea de 30–40), pornirea neschimbată (117,4 kB). Cititorii au

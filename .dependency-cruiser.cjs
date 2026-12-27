@@ -129,8 +129,17 @@ module.exports = {
       comment: 'Bazinul de workere (src/jobs) transportă joburile grele: simularea (ADR 0047), calculul CAM (ADR 0109: CAM-ul, '
         + 'postul, estimarea) și trasarea din imagine (ADR 0220). Importă domeniul de sub el, nu interfața, pânza, adminul, '
         + 'mașina, ușile sau norul.',
-      from: { path: modul('jobs') },
+      // Calculul importului stă în regula lui: el citește prin ușile 2D.
+      from: { path: modul('jobs'), pathNot: '^src/jobs/calculImport\\.ts$' },
       to: { path: '^src/', pathNot: '^src/(jobs|sim|cam|post|ir|model|trasare|relief|model3d)/' },
+    },
+    {
+      name: 'calculul-importului-doar-usile',
+      severity: 'error',
+      comment: 'Calculul din workerul importului (ADR 0157, felia 3.Bx-6) citește prin ușile 2D (src/io), deci are voie '
+        + 'doar la ele, la geometrie, la model și la jobs: nu la interfață, pânză, mașină sau nor.',
+      from: { path: '^(src/jobs/calculImport\\.ts|test/capcane/calcul-import/)' },
+      to: { path: '^src/', pathNot: '^src/(jobs|io|geom|model)/' },
     },
     {
       name: 'cam-fara-cote',
