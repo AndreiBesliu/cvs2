@@ -90,10 +90,11 @@ o('E09', DE, 'mutaRand(ordine.indexOf(tras), loc); setTras(null);', 'setTras(nul
 # 3.Bs (23.12): mutată pe codul de azi (d1acd1827: cu „Toate foile”, ordinea foii active stă în `ordineFoaie`).
 o('E10', DE, 'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(dinRanguri);',
   'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(null);', 'e2e', 'fereastra redeschisă nu arată ordinea scrisă')
-o('E11', DE, 'setOrdineMea(aMea ? [...automata] : null);', 'setOrdineMea(aMea ? [...automata].reverse() : null);', 'e2e',
+# 28.9↑g-6 (27.12): E11 și E12 mutate pe codul de azi („A mea” pornește, cu „Toate foile”, din ordinea globală; „cu N” pe ordinea reală).
+o('E11', DE, '(dateToate ? pornireToate(dateToate) : [...automata])', '(dateToate ? pornireToate(dateToate) : [...automata].reverse())', 'e2e',
   '„A mea” nu pornește din ordinea automată')
 # 3.Bs (23.12): mutată pe codul de azi (d1acd1827: rândurile legate se socotesc pe fiecare foaie, `grupe`).
-o('E12', DE, 'const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randAfisat(g))]));', 'const legate = new Map<string, number>();',
+o('E12', DE, '    if (!reala) return [...legaturi(g, randAfisat(g))];', '    if (!reala) return [];',
   'e2e', '„cu N” lipsește')
 
 

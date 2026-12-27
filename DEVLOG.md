@@ -24971,6 +24971,23 @@ ordinea globală prin sortarea topologică a listelor foilor (`ordineGlobala`), 
 otrăvurile `28.9g-5.py` și ancorele mutate în zece liste. Pornirea: bucata 116 504 → 116 551 B gzip (sub baza `92672917d`,
 116 758), aceleași 150 de nume în lista de preîncărcare.
 
+
+## 2026-12-27 — Felia 28.9↑g-6: reparațiile recenziei duble a lui 28.9↑g-5 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia dublă (Opus 5.5 și Opus 5.6) a lui 28.9↑g-5: „28.9↑g-6, înaintea lui S2 […] Fă g-6
+pe o ramură nouă, `wip/28.9g-6`, din `origin/unire-371` (97b37bca1)”: cuprinderea pe toate instanțele (cu probele recenzenților,
+întâi roșii), „A mea” fără nicio mutare din ordinea globală (REC-1), ruptura ciclului înăuntrul lui, ordinea reală pe o foaie cu
+conflict, urechile judecate o dată pe grosime, prea scurte fără numele altei foi, rangurile egale la deschidere; otrăvurile, cu M03
+și M07.
+
+**Started:** 26.12, 23:55 UTC.
+
+**Completed:** 27.12, 00:56 UTC. ADR 0291, „Implementarea 28.9↑g-6”; ADR 0133, „Limitele”. `cuprinseFoaie` (toate instanțele,
+`src/model/cuprinseFoaie.ts`), `cuprinse` adună aceeași cheie; `aliniatePeGlobal` (pornirea „A mea”, intrarea și rangurile
+egale); `ordineGlobala` rupe ciclul cu Tarjan, la sursa care strică cele mai puține foi; `riscuriToate` dă `reala` și `reale`,
+`alte` pe locurile listei, crescător; `legaturiPeOrdine`; `urechiGresitePeFoi`. Probele întâi, roșii pe `97b37bca1`; otrăvurile
+`28.9g-6.py` și ancorele mutate în trei liste.
+
 ## 2026-12-26 — Felia 10.9↑g-11: pragul față de intrările vecinei, măsurat pe program (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, dubla recenzie a lui 10.9↑g-10: intrarea iese la ρ√2 de buclă la un colț convex, nu la ρ;
@@ -25003,6 +25020,15 @@ corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat p
 
 **Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
 Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+
+## 2026-12-27 — 3.Bw-12: recenzia lui 3.Bw-11 (agent, pe `wip/audit-7-cont-12`) (Model: Claude Sonnet 5.6)
+
+**Started:** 27.12, 00:41 UTC: „3.Bw-12: recenzia lui 3.Bw-11 (5c2da8b24) zice că se poate uni. Îl pun în unirea 373 […].
+Pornește 3.Bw-12 pe o ramură nouă, `wip/audit-7-cont-12`, din `origin/unire-373` […]”.
+
+**Completed:** 27.12. Urcarea cu o scriere din ultimele 10 minute rămâne proaspătă (`scrisLa`); scrierile fără termen (nu se
+pot opri din cod, măsurat), editorul 320 s la `trimite`; cod pentru peste 5 000 de părți; atenția din Diagnoză în fiecare
+noapte; marcajul stricat. ADR 0156 și 0371, „Precizările”.
 
 ## 2026-12-26 — Felia 3.Za: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
 

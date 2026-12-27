@@ -19,10 +19,10 @@ def o(id, fis, vechi, nou, set, ce):
 A = 'functions/src/proiecte/actiuni.ts'
 C = 'functions/src/proiecte/curatare.ts'
 
-o('W01', A, "      if (ramas <= 0) throw preaTarziu();\n", '', 'server', '`trimite` scrie și peste buget')
-o('W02', A, "Math.min(TERMEN_SCRIERE_MS, ramas)", "TERMEN_SCRIERE_MS", 'server', 'scrierea primește mai mult decât i-a rămas cererii')
+o('W01', A, "      if (Date.now() - pornit >= (l.bugetTrimiteMs ?? BUGET_TRIMITE_MS)) throw preaTarziu();\n", '', 'server', '`trimite` scrie și peste buget')
+# W02 (scrierea primește cel mult timpul rămas) a ieșit cu 3.Bw-12: scrierea nu are termen (`timeout` nu ajunge la cerere).
 o('W03', A, "const inTermen = (): void => { if", "const inTermen = (): void => { return; if", 'server', '`incheie` pune versiunea și peste buget')
-o('W04', A, "return incheiata || marcajeProaspete(d) ? 2 : 1;", "return 1;", 'server', 'o încheiere proaspătă pleacă înaintea celor inactive')
+o('W04', A, "return incheiata || acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS ? 2 : 1;", "return 1;", 'server', 'o încheiere proaspătă pleacă înaintea celor inactive')
 o('W05', A, "  return () => {\n    tx.set(r, { dupa: Math.min(dupa, vechi)", "  return () => {\n    if (dupa >= (m.exists ? intreg(d) : Number.POSITIVE_INFINITY) && scoase.length === 0) return;\n    tx.set(r, { dupa: Math.min(dupa, vechi)",
   'curatare', 'un marcaj fără `dupa` rămâne fără: contul nu se mai curăță niciodată')
 o('W06', A, "cereri: FieldValue.increment(1), ", "", 'curatare', 'cererile venite în timpul curățării nu se numără')

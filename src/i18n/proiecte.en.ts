@@ -139,6 +139,7 @@ export const enProiecte = {
   'proiecte.cont.refuz.intrerupta': 'Saving to the account didn’t finish. Start it again.',
   'proiecte.cont.refuz.octeti': 'A file didn’t reach your account intact. Try again.',
   'proiecte.cont.refuz.lipsa': 'What you asked for is no longer in your account.',
+  'proiecte.cont.refuz.parti': 'The save sent too many parts at once. Reload the page and start it again.',
   'proiecte.cont.refuz.necunoscut': 'The request didn’t finish. Try again; if it keeps happening, reload the page.',
   'proiecte.cont.refuz.instanta': 'Accounts aren’t available on this instance.',
   'proiecte.cont.refuz.cos': '“{nume}” is in your account’s trash, so it can’t be saved there.',

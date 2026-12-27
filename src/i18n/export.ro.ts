@@ -733,7 +733,7 @@ export const roExport = {
   'export.ordine.nota.a-mea.toate': 'Se taie de sus în jos, pe fiecare foaie, cu piesele puse pe mai multe foi la locul lor. Ordinea unei piese e una, pe toate foile ei, deci pune piesele comune în aceeași ordine pe fiecare. Rândurile pornesc din ordinea de la deschidere: o freză schimbată aici nu le regrupează. Ordinea se scrie în proiect la Exportă.',
   'export.ordine.risc.exterior.multe': 'Exteriorul din rândul {a} se taie înaintea rândurilor {b}, de pe aceeași piesă sau din interiorul ei: piesa se poate desprinde înainte să fie gata.',
   'export.ordine.risc.despartire.multe': 'Despărțirea foii din rândul {a} se taie înaintea rândurilor {b}: o parte a foii se poate desprinde înainte să fie gata.',
-  'export.ordine.risc.conflict': 'Piesele comune stau pe altă foaie în altă ordine, iar ordinea e a piesei, una pe toate foile: aici nu se pot tăia în ordinea arătată. Pune-le în aceeași ordine pe toate foile.',
+  'export.ordine.risc.conflict': 'Piesele comune stau pe altă foaie în altă ordine, iar ordinea e a piesei, una pe toate foile: aici nu se pot tăia în ordinea arătată, ci în ordinea rândurilor {reala}. Pune-le în aceeași ordine pe toate foile.',
   'export.ordine.inapoi': 'Înapoi la ordinea automată',
   'export.ordine.loc': '#',
   'export.ordine.loc.titlu': 'Locul în ordinea tăierii',

@@ -2933,8 +2933,11 @@ foaie, la locul lui, cu „fișa pe Foaia 1” (un clic pe el duce la fișă); c
 foii (un exterior înaintea unei operații din el) se socotește pe ea, cu formele ei: un dreptunghi comun mutat înaintea cercului
 desenat în el doar pe Foaia 2 e un risc al Foii 2. Ordinea unei piese e una singură, pe toate foile ei: dacă pui două piese
 comune într-o ordine pe o foaie și în cea opusă pe alta, foaia care nu se poate tăia așa spune „Nu se poate tăia în ordinea
-arătată”, iar **Exportă** cere bifa (se taie în ordinea primei foi); pune-le în aceeași ordine. Rândurile pornesc din ordinea
-de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
+arătată”, iar **Exportă** cere bifa; riscul spune și ordinea în care se taie de fapt (rândurile foii, de exemplu „2, 1, 3”).
+Aplicația taie atunci în ordinea care strică cele mai puține foi, iar la egalitate în ordinea foii de mai sus (prima foaie);
+pune-le în aceeași ordine. **A mea** pornește din ordinea în care se pot tăia toate foile: unde ordinea automată pune piesele
+comune altfel pe două foi, una dintre ele le arată mutate, cum se taie, fără niciun conflict cât timp nu muți nimic. Rândurile
+pornesc din ordinea de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
 a ei: dacă nu încap pe una, greșeala spune foaia. O greșeală pe altă foaie oprește doar **Toate foile**. Ordinea **A mea** a foii
 active trece în **Toate foile** și înapoi: ce ai mutat pe ea se taie și în arhivă, iar o mutare pe altă foaie n-o atinge (rămâne
 pe **Automată**, dacă era). Cu **Foaia activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,

@@ -838,9 +838,10 @@ comune și „A mea”.
     pe geometria ei (`FoaieFereastra.inauntru`, `randuri`; `riscuriToate`);
   - **ordinea arătată pe fiecare foaie chiar se taie** (recomandarea aplicată): rangurile scrise sunt o ordine globală, sortarea
     topologică a listelor tuturor foilor (`ordineGlobala`; între rândurile libere, întâi cel apărut primul, deci fără piese comune,
-    listele puse cap la cap, ca înainte). Când două foi au piese comune în ordini opuse, ciclul se rupe la rândul apărut primul,
-    iar foaia care nu-și mai poate urma lista spune „Nu se poate tăia în ordinea arătată” pe capul ei și în riscuri (`conflict`):
-    Exportă cere bifa, iar foaia se taie în ordinea primei foi;
+    listele puse cap la cap, ca înainte). Când două foi au piese comune în ordini opuse, ciclul se rupe înăuntrul lui, la rândul
+    care strică cele mai puține foi, la egalitate cel care lasă foile de sus în ordinea lor (felia 28.9↑g-6; înainte, la rândul
+    nepus apărut primul, chiar dacă doar urma după ciclu), iar foaia care nu-și mai poate urma lista spune „Nu se poate tăia în
+    ordinea arătată” pe capul ei și în riscuri (`conflict`, cu ordinea reală): Exportă cere bifa;
   - proba pe proprietate: `test/unit/ordineExport.comune.test.ts`, 5 000 de cazuri cu piese comune la întâmplare (orice foaie își
     urmează lista sau spune conflictul; niciun conflict când listele se pot tăia toate, verificat cu un DFS scris acolo; niciun
     exterior înaintea unei operații din el nespus, socotit direct pe ordinea reală), plus 300 de documente exportate (fiecare foaie
@@ -869,3 +870,35 @@ comune și „A mea”.
   active: fereastra o spune și nu scrie un fișier gol (doar chenarul foii).
 - **Otrăvurile:** `28.9g-5.py`, plus probele care prind cele două scăpate din a doua recenzie (treapta spre exterior, cu
   `gaura-exterior` în proba octeților; pragul urechilor la D − 0,001 și la D).
+
+## Implementarea 28.9↑g-6 (27.12): reparațiile recenziei lui 28.9↑g-5
+
+Recenzia dublă a lui 28.9↑g-5 (Opus 5.5 și Opus 5.6) a găsit două lucruri importante și cinci mai mici, toate în ordinea „Toate
+foile” și în greșelile urechilor:
+
+- **Cuprinderea, pe toate instanțele** (important): ce stă în interiorul unui rând se judeca doar pe prima instanță a fiecărei
+  piese de pe foaie. Cu o placă pusă de două ori pe o foaie și cercul doar în a doua, placa mutată înaintea cercului nu spunea
+  niciun risc, iar programul o desprindea înaintea găurii. Acum `cuprinseFoaie` (`src/model/cuprinseFoaie.ts`) dă contururile
+  și primul punct ale fiecărei instanțe, ale pieselor proprii și ale celor comune, iar `cuprinse` adună cuprinderile aceleiași
+  chei (înainte o lua pe ultima). Limita scrisă în ADR 0133 a plecat; exteriorul din exteriorul altei piese rămâne nejudecat, cu
+  motivul scris acolo.
+- **„A mea” fără nicio mutare nu mai aduce conflict** (important): pornea din listele automate ale foilor puse cap la cap, iar
+  ordinea automată a două foi poate pune piesele comune altfel (instanțele în altă ordine, o altă freză montată întâi), deci
+  rangul piesei, unul pe toate foile, dădea un conflict pe care omul nu-l făcuse (REC-1: A cu T1, B cu T2 pe ambele foi, C cu T2
+  doar pe foaia 2). Acum „A mea”, intrarea în „Toate foile” cu foaia activă nemutată de la deschidere și rangurile egale pleacă
+  din listele automate puse în ordinea globală (`aliniatePeGlobal`): fiecare foaie arată exact ce se taie, fără conflict. Pe
+  „Automată”, programul e cel de dinainte, octet cu octet (fără ranguri).
+- **Ruptura unui ciclu, înăuntrul lui:** `ordineGlobala` trăgea înainte primul rând nepus, chiar unul care doar urma după ciclu
+  (`[[Y], [A, B, Y], [B, A]]` strica și foaia 2). Acum caută componentele tare conexe ale rândurilor nepuse și rupe la un rând
+  al unei componente fără alt rând nepus înaintea ei, cel care strică cele mai puține foi noi; la egalitate, cel care lasă foile
+  de sus în ordinea lor, apoi cel apărut primul. Proba pe proprietate: orice pereche vecină tăiată invers stă pe un ciclu al
+  listelor.
+- **Pe o foaie cu conflict, ordinea reală se vede:** riscul `conflict` spune ordinea în care se taie de fapt, pe locurile din
+  listă (`reala`: „ci în ordinea rândurilor 2, 1, 3”); celelalte rânduri puse în pericol (`alte`) sunt pe locurile listei,
+  crescător, iar rândurile legate („cu N”) se socotesc pe ordinea reală (`legaturiPeOrdine`).
+- **Urechile:** o foaie cu grosimea foii rândului nu repetă greșeala de acolo (proba care lipsea); urechile prea scurte (lungimea
+  față de freză, aceeași pe orice foaie) se spun o dată, fără numele altei foi, și când pe foaia rândului nu încap.
+- **Rangurile egale la deschidere** dădeau un conflict (bănuit de recenzie, confirmat de probă): `ordineDinRanguriPeFoi` le lua
+  în ordinea automată a fiecărei foi; acum, în ordinea globală.
+- **Otrăvurile:** `28.9g-6.py`, cu cele două scăpate din recenzie (M03, `alte` pe locurile ordinii reale; M07, urechile judecate
+  de două ori pe aceeași grosime), acum prinse.
