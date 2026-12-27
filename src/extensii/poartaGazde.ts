@@ -6,15 +6,15 @@
  */
 import type { PoartaUi } from '../app/lucrare.ts';
 import type { PropuneForme, PropuneFormeCarcasa } from './forme.ts';
-import { servesteImprimanta, type TrimiteImprimanta, type TrimiteImprimantaCarcasa } from './imprimanta.ts';
+import { laImprimanta, servesteImprimanta, type ImprimantaCarcasa, type TrimiteImprimanta } from './imprimanta.ts';
 import { cereriImprimanta, usa, type DetaliuBanda, type ExtensieCerere, type Poarta } from './poarta.ts';
 import type { RaspunsServiciu } from './stocare.ts';
 
 /** Ce dă carcasa gazdei extensiilor, fără poartă: fiecare face schimbarea prin ușa primită. */
 export type CarcasaExtensii = {
   readonly propune: PropuneFormeCarcasa;
-  readonly imprimanta: TrimiteImprimantaCarcasa;
-  /** Fereastra extensiei, arătată omului (când „Din Easy 3Draw…” n-a primit piese). */
+  readonly imprimanta: ImprimantaCarcasa;
+  /** Fereastra extensiei, arătată omului (când „Din Easy 3Draw…” n-a primit piese, ori piesele ei nu se pot citi). */
   readonly arataExtensia: () => void;
   /** Descărcarea unui fișier salvat de extensie, din pagina lui cvs2 (poate deschide „Salvează ca” al browserului). */
   readonly descarca: (nume: string, date: Blob) => void;
@@ -50,7 +50,9 @@ export type GazdePazite = {
 export function gazdePrinPoarta(p: Poarta, deLa: ExtensieCerere, c: CarcasaExtensii): GazdePazite {
   const asteptate = cereriImprimanta();
   const arataExtensia = (): void => { usa(p, 'extensie', deLa)(c.arataExtensia); };
-  const trimitePiese: TrimiteImprimanta = (piese, de) => c.imprimanta(piese, de, usa(p, 'imprimanta', deLa));
+  // Plasele stricate, găsite abia după ușă (felia 3.Bu-14): o veste în bandă, cu „Arată extensia”, și cu mașina oprită.
+  const stricate = (): void => { usa(p, 'extensie', deLa, { ce: 'stricate' })(c.arataExtensia, undefined, true); };
+  const trimitePiese: TrimiteImprimanta = laImprimanta(c.imprimanta, usa(p, 'imprimanta', deLa), stricate);
   return {
     propune: (f, de) => c.propune(f, de, usa(p, 'import', deLa, { fisier: f.name })),
     trimitePiese,

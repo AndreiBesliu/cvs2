@@ -24,9 +24,13 @@ export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inch
 
 /**
  * Ce mai spune o cerere în bandă: fișierul propus sau încărcat (la un link, adresa pachetului sau id-ul extensiei), ce cere
- * confirmarea sau linkul.
+ * confirmarea sau linkul. `stricate` (felia 3.Bu-14): vestea pieselor trimise la imprimantă care, citite după ușă, nu se pot
+ * citi (o plasă cu un număr nefinit, ori care nu se mai poate citi).
  */
-export type DetaliuBanda = { readonly fisier?: string; readonly ce?: 'porneste' | 'reia' | 'incarca' | 'instalare' | 'biblioteca' | 'fereastra' };
+export type DetaliuBanda = {
+  readonly fisier?: string;
+  readonly ce?: 'porneste' | 'reia' | 'incarca' | 'instalare' | 'biblioteca' | 'fereastra' | 'stricate';
+};
 
 /**
  * Extensia care cere: id-ul instalat (după el se caută numele și semnul arătate omului) și numele din manifest, de rezervă.
@@ -39,8 +43,8 @@ export type CerereBanda = {
   readonly fel: FelBanda;
   readonly extensie: ExtensieCerere;
   readonly detaliu?: DetaliuBanda;
-  /** Ce face cererea în interfață: pe loc cât mașina stă, altfel la clicul omului pe bandă. */
-  readonly fa: () => void;
+  /** Ce face cererea în interfață: pe loc cât mașina stă (`deOm` false), altfel la clicul omului pe bandă (`deOm` true). */
+  readonly fa: (deOm: boolean) => void;
   /** Cererea nu mai așteaptă (înlocuită, „Renunță”, extensia oprită): cine a cerut primește „renunțat”. */
   readonly renunta: () => void;
 };
@@ -104,7 +108,7 @@ export function creeazaPoarta(seMisca: () => boolean): Poarta {
       if (!inBanda && !seMisca()) {
         // Cererea nouă trece; cea veche de același fel nu se mai deschide (ar aduce mai târziu un lot vechi peste cel nou).
         if (vechi) { scoate(c.fel); vechi.renunta(); }
-        c.fa();
+        c.fa(false);
         return 'acum';
       }
       banda.set(c.fel, { ...c, dinNou: vechi !== undefined, nr: ++nr });
@@ -112,7 +116,7 @@ export function creeazaPoarta(seMisca: () => boolean): Poarta {
       vechi?.renunta();
       return 'banda';
     },
-    deschide: (fel) => { scoate(fel)?.fa(); },
+    deschide: (fel) => { scoate(fel)?.fa(true); },
     renunta: (fel) => { scoate(fel)?.renunta(); },
     opresteExtensia: (id) => {
       const plecate = [...banda.values()].filter((c) => c.extensie.id === id && CU_EXTENSIA.has(c.fel));
@@ -128,7 +132,11 @@ export function creeazaPoarta(seMisca: () => boolean): Poarta {
 
 /** Poarta-ușă pentru o cerere: ce dă carcasa (`PoartaUi`), legată de felul și extensia ei. */
 export function usa(p: Poarta, fel: FelBanda, extensie: ExtensieCerere, detaliu?: DetaliuBanda): PoartaUi {
-  return (fa, renunta = () => {}, inBanda = false) => { p.treci({ fel, extensie, ...(detaliu ? { detaliu } : {}), fa, renunta }, inBanda); };
+  return (fa, renunta = () => {}, inBanda = false, deOm = false) => {
+    // Pasul de după o așteptare, pe o ușă deschisă de om (felia 3.Bu-14, `PoartaUi`): merge pe loc, fără altă întrebare.
+    if (deOm && !inBanda) { fa(true); return; }
+    p.treci({ fel, extensie, ...(detaliu ? { detaliu } : {}), fa, renunta }, inBanda);
+  };
 }
 
 /**
@@ -177,10 +185,13 @@ export const INTRARI_PAGINA = {
   // (fără COOP, `window.opener` rămâne). Cu o lucrare pornită, plecarea cere `beforeunload`, iar browserul arată dialogul lui,
   // modal, peste Oprește; aplicația îl poate cere iar. Poarta nu are ce opri: navigarea nu trece prin cod de-al nostru.
   'opener:navigare': [],
+  // La fel (felia 3.Bu-14, măsurat în Edge): `opener.close()` cerut de fila care a deschis aplicația închide fila noastră, iar
+  // cu o lucrare pornită aduce același dialog `beforeunload`, peste Oprește.
+  'opener:inchidere': [],
 } as const satisfies Readonly<Record<string, readonly FelBanda[]>>;
 
 /** Intrările paginii pe care poarta nu le poate acoperi, știute: proba generală le numește, fără să le provoace. */
-export const INTRARI_NEACOPERITE: readonly (keyof typeof INTRARI_PAGINA)[] = ['opener:navigare'];
+export const INTRARI_NEACOPERITE: readonly (keyof typeof INTRARI_PAGINA)[] = ['opener:navigare', 'opener:inchidere'];
 
 export type IntrareExtensie = keyof typeof INTRARI_EXTENSIE;
 /** Mesajele pe care cadrul le primește de la extensie: doar acestea, toate tratate (`cadru.ts`). */

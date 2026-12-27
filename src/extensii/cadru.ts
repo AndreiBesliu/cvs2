@@ -18,7 +18,7 @@ import { masinaPentruExtensii, type MasinaPentruExtensii } from '../app/lucrare.
 import { servesteDescarcarile } from './descarcari.ts';
 import { depozitDate, type ExtensieInstalata } from './depozit.ts';
 import { servesteFormele, type PropuneFormeCarcasa } from './forme.ts';
-import { servesteImprimanta, type TrimiteImprimantaCarcasa } from './imprimanta.ts';
+import { servesteImprimanta, type ImprimantaCarcasa } from './imprimanta.ts';
 import { FARA_MASINA, servesteMasina, type ServiciiMasina } from './masina.ts';
 import { esteMesajCadru, type Poarta } from './poarta.ts';
 import { gazdePrinPoarta } from './poartaGazde.ts';
@@ -94,8 +94,8 @@ const FARA_FORME: GazdaForme = { propune: () => 'indisponibila' };
  * Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”, deschisă prin
  * ușa porții.
  */
-export type GazdaImprimanta = { readonly trimite: TrimiteImprimantaCarcasa };
-const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
+export type GazdaImprimanta = ImprimantaCarcasa;
+const FARA_IMPRIMANTA: GazdaImprimanta = null;
 
 /** Ce întoarce `pornesteCadru`: contextul nou, formele trimise, lucrul nesalvat, închiderea cerută și oprirea. */
 export type CadruPornit = {
@@ -137,7 +137,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
   // ușa porții (felia 3.Bu-9). Fereastra extensiei, arătată când „Din Easy 3Draw…” n-a primit piese, tot prin poartă: cu omul mutat
   // între timp în Mașina, nu i se ia fereastra (recenzia lui 3.Bu-8).
   const g = gazdePrinPoarta(poarta, { id: ext.id, nume: ext.manifest.nume }, {
-    propune: forme.propune, imprimanta: imprimanta.trimite, arataExtensia: () => { laEveniment({ tip: 'imprimanta-gol' }); }, descarca,
+    propune: forme.propune, imprimanta, arataExtensia: () => { laEveniment({ tip: 'imprimanta-gol' }); }, descarca,
   });
   const servicii: ServiciiMasina = {
     activ: gazda.activ,

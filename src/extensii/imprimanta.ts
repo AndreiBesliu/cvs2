@@ -12,7 +12,6 @@
  */
 import type { PoartaUi } from '../app/lucrare.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
-import { TRIUNGHIURI_MAXIME } from '../model3d/retea.ts';
 import { caBlob } from './descarcari.ts';
 import type { RaspunsServiciu } from './stocare.ts';
 
@@ -20,10 +19,14 @@ import type { RaspunsServiciu } from './stocare.ts';
 export type PiesaTrimisa = { readonly nume: string; readonly bucati: number; readonly plasa: Float64Array<ArrayBuffer> };
 
 /**
- * Citirea plaselor, abia când e nevoie de ele (după ușă): piesele, ori null (extensia s-a oprit între timp, sau o plasă are un
- * număr nefinit).
+ * Citirea plaselor, abia când e nevoie de ele (după ușă): piesele; `stricate` (o plasă cu un număr nefinit, ori care nu se mai
+ * poate citi); null (extensia s-a oprit între timp, ori cererea a plecat din bandă). `intre` (felia 3.Bu-14): între citirea
+ * octeților (asincronă) și verificarea lor (sincronă, ~260 ms la 64 MB), poarta se întreabă din nou; `mergi` face verificarea pe
+ * loc, în pasul porții, și dă piesele, deci cine arată fereastra o face în același pas. `elibereaza`: locul extensiei (o citire în
+ * curs), lăsat cât cererea așteaptă în bandă, ca o cerere nouă a ei s-o înlocuiască acolo.
  */
-export type CitirePiese = () => Promise<readonly PiesaTrimisa[] | null>;
+export type CitirePiese = (intre?: (mergi: (da: boolean) => readonly PiesaTrimisa[] | 'stricate' | null, elibereaza: () => void) => void)
+  => Promise<readonly PiesaTrimisa[] | 'stricate' | null>;
 
 /**
  * Ce face aplicația cu piesele: null dacă le-a primit (fereastra Imprimanta se deschide după citire), altfel codul refuzului
@@ -32,12 +35,15 @@ export type CitirePiese = () => Promise<readonly PiesaTrimisa[] | null>;
 export type TrimiteImprimanta = (piese: CitirePiese, de: string) => 'ocupat' | 'indisponibila' | null;
 
 /**
- * Ce dă carcasa gazdei extensiilor: ca `TrimiteImprimanta`, plus ușa porții (`usa`, ADR 0154, felia 3.Bu-9). Carcasa judecă
- * refuzurile pe loc, iar citirea plaselor și schimbarea ferestrei (fereastra Imprimanta, cu „Din Easy 3Draw” pe piese) le face
- * prin ușă: cât mașina se mișcă, piesele așteaptă în banda extensiilor, până la „Deschide Imprimanta”. Extensia primește
- * `deschis` și atunci: piesele au ajuns la aplicație.
+ * Ce dă carcasa pentru piesele trimise (felia 3.Bu-14): doar starea ei și fereastra; ușa porții, citirea și pașii de după ele
+ * sunt ale cadrului (`laImprimanta`), deci nimic din ele în pornire. null: aplicația nu e gata (`indisponibila`).
  */
-export type TrimiteImprimantaCarcasa = (piese: CitirePiese, de: string, usa: PoartaUi) => ReturnType<TrimiteImprimanta>;
+export type ImprimantaCarcasa = {
+  /** Un dialog e deschis (fereastra Importă, un dialog modal), ori fila doar citește: piesele așteaptă în bandă. */
+  readonly ocupata: () => boolean;
+  /** Fereastra Imprimanta, cu „Din Easy 3Draw” pe piese (o trimitere nouă îl redeschide pe ea). */
+  readonly arata: (piese: readonly PiesaTrimisa[], de: string) => void;
+} | null;
 
 export const LIMITE_IMPRIMANTA = { piese: 50, bucati: 50, nume: 80, octeti: 64 * 1024 * 1024 } as const;
 
@@ -46,13 +52,15 @@ const refuz = (eroare: string): RaspunsServiciu => ({ ok: false, eroare: `imprim
 /** Extensiile (după id) care își citesc acum plasele: câte o citire pe extensie (felia 3.Bu-13). */
 const citesc = new Set<string>();
 
-/** Antetul unei plase (opt octeți), judecat înaintea ușii; null dacă e bun, altfel motivul. */
-async function antet(b: Blob): Promise<'date' | 'prea-mare' | null> {
+/**
+ * Antetul unei plase (opt octeți), judecat înaintea ușii; null dacă e bun, altfel motivul. Numărul triunghiurilor nu trece de
+ * plafonul rețelelor: cei 64 MB ai cererii țin cel mult 932 067 (proba o cere, față de `TRIUNGHIURI_MAXIME`).
+ */
+async function antet(b: Blob): Promise<'date' | null> {
   const o = new Uint8Array(await b.slice(0, 8).arrayBuffer());
   if (o.length < 8 || o[0] !== 0x43 || o[1] !== 0x56 || o[2] !== 0x44 || o[3] !== 0x31) return 'date';
   const n = new DataView(o.buffer, o.byteOffset, 8).getUint32(4, true);
   if (b.size !== 8 + 72 * n || n === 0) return 'date';
-  if (n > TRIUNGHIURI_MAXIME) return 'prea-mare';
   return null;
 }
 
@@ -90,22 +98,75 @@ export async function servesteImprimanta(permisiuni: readonly string[], numeExte
   // Extensia oprită cât se citeau antetele: aplicația nu mai primește nimic.
   if (oprita()) return refuz('renuntat');
   if (citesc.has(id)) return refuz('ocupat');
-  // Plasele întregi, abia după ușă; o extensie oprită înaintea sau în timpul citirii nu mai deschide fereastra Imprimanta.
-  const citeste: CitirePiese = async () => {
+  // Plasele întregi, abia după ușă; o extensie oprită înaintea sau în timpul citirii nu mai deschide fereastra Imprimanta. O plasă
+  // care nu se mai poate citi (un Blob închis) e `stricate`, nu o respingere netratată.
+  const citeste: CitirePiese = async (intre = (mergi) => { mergi(true); }) => {
     if (oprita() || citesc.has(id)) return null;
     citesc.add(id);
+    let tine = true;
+    const elibereaza = (): void => { if (tine) { tine = false; citesc.delete(id); } };
     try {
-      const piese: PiesaTrimisa[] = [];
+      const brute: Uint8Array[] = [];
       for (const x of intrari) {
-        const c = citesteCvd(new Uint8Array(await x.date.arrayBuffer()));
-        if (!c.ok) return null;
-        piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });
+        const o = await x.date.arrayBuffer().catch(() => null);
+        if (o === null) return 'stricate';
+        brute.push(new Uint8Array(o));
       }
-      return oprita() ? null : piese;
+      if (oprita()) return null;
+      return await new Promise<readonly PiesaTrimisa[] | 'stricate' | null>((gata) => {
+        intre((da) => {
+          const r = !da || oprita() ? null : verifica(brute);
+          gata(r);
+          return r;
+        }, elibereaza);
+      });
     } finally {
-      citesc.delete(id);
+      elibereaza();
     }
+  };
+  /** Plasele citite, verificate (sincron): piesele, ori `stricate` la prima plasă cu un număr nefinit. */
+  const verifica = (brute: readonly Uint8Array[]): readonly PiesaTrimisa[] | 'stricate' => {
+    const piese: PiesaTrimisa[] = [];
+    for (const [k, x] of intrari.entries()) {
+      const c = citesteCvd(brute[k]!);
+      if (!c.ok) return 'stricate';
+      piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });
+    }
+    return piese;
   };
   const r = trimite(citeste, numeExtensie);
   return r === null ? { ok: true, rezultat: 'deschis' } : refuz(r);
+}
+
+/**
+ * Piesele trimise, de la ușă la fereastră (felia 3.Bu-14): ușa porții (cât mașina se mișcă, ori cât un dialog e deschis, piesele
+ * așteaptă în bandă), citirea plaselor după ea, apoi fereastra Imprimanta. După fiecare așteptare (citirea octeților, verificarea)
+ * pasul următor trece iar prin ușă (`deOm` din `PoartaUi`): deschisă pe loc, cu mașina pornită între timp ori cu un dialog deschis
+ * între timp, piesele se repun în bandă; deschisă de om, merg mai departe. Plasele stricate, găsite abia după ușă, se spun
+ * omului în bandă (`stricate`): extensia primise deja `deschis`.
+ */
+export function laImprimanta(c: ImprimantaCarcasa, usa: PoartaUi, stricate: () => void): TrimiteImprimanta {
+  return (piese, de) => {
+    if (c === null) return 'indisponibila';
+    const arata = (citite: readonly PiesaTrimisa[]): void => {
+      // Un dialog deschis între timp (ori chiar la clicul din bandă): piesele rămân în bandă, nu se pierd.
+      if (c.ocupata()) { usa(() => { arata(citite); }, undefined, true); return; }
+      c.arata(citite, de);
+    };
+    usa((deOm) => {
+      let inPas = false;
+      void piese((mergi, elibereaza) => {
+        inPas = true;
+        let peLoc = false;
+        usa(() => {
+          peLoc = true;
+          const citite = mergi(true);
+          if (citite === 'stricate') stricate();
+          else if (citite !== null) arata(citite);
+        }, () => { mergi(false); }, c.ocupata(), deOm);
+        if (!peLoc) elibereaza();
+      }).then((r) => { if (!inPas && r === 'stricate') stricate(); }, () => { stricate(); });
+    }, undefined, c.ocupata());
+    return null;
+  };
 }

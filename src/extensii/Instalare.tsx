@@ -23,6 +23,7 @@ import { instaleazaDinBiblioteca, noutatiDupa, stareRand, type RefuzBiblioteca }
 import { FaraStocare, Renuntata, scrieExtensia, type ExtensieInstalata, type SursaExtensie } from './depozit.ts';
 import type { CerereInstalare, Inainte } from './tipuri.ts';
 import { textMarime } from './marimeText.ts';
+import { useSemnalFerestrei } from './semnalFerestrei.ts';
 import { citestePachet, LIMITE_PACHET, type MotivPachet, type Pachet } from './pachet.ts';
 import { adresaCatalog, Fereastra, motivText, Noutati, Poate, textSursa } from './parti.tsx';
 import { useSemnInstalat, useSemnOcteti } from './Semn.tsx';
@@ -183,8 +184,7 @@ function InstalarePachet({ cerere, instalate, limba, onGata, inainte, onAltFisie
   }, [cerere]);
 
   // Renunță și Escape merg în orice pas (felia 3.Bu-12), și cât se scrie: întrebarea gazdei nu mai urmează, scrierea nu mai pleacă.
-  const [anulare] = useState(() => new AbortController());
-  useEffect(() => () => { anulare.abort(); }, [anulare]);
+  const anulare = useSemnalFerestrei();
   const renunta = (): void => { anulare.abort(); onGata(null); };
   const descarcaAdresa = async (): Promise<void> => {
     let u: URL;
@@ -321,8 +321,7 @@ function InstalareBiblioteca({ cerere, instalate, limba, onGata, onDefect, inain
 
   // Renunță și Escape merg în orice pas, și cât se descarcă și se verifică (felia 3.Bu-12): întrebarea gazdei nu mai urmează,
   // iar scrierea nu mai pleacă.
-  const [anulare] = useState(() => new AbortController());
-  useEffect(() => () => { anulare.abort(); }, [anulare]);
+  const anulare = useSemnalFerestrei();
   const renunta = (): void => { anulare.abort(); onGata(null); };
   const instaleaza = async (rand: RandBiblioteca): Promise<void> => {
     setPas({ fel: 'lucreaza', rand });

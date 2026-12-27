@@ -482,6 +482,49 @@ programul ei, două extensii, drumul `Blob`), gărzile opririi (`masina.oprire.g
 inertă; la 390 px și la 360 px cu fontul lat, lista benzii acoperă Oprește (în colțuri). Pe vârful nou trece, în toate trei
 aranjamentele.
 
+**A treisprezecea recenzie (27.12, felia 3.Bu-14): poarta, după fiecare așteptare.** Dubla recenzie a lui 3.Bu-13 (`0d43950e5`)
+a găsit, amândouă, aceeași clasă de gaură: după o citire asincronă, poarta nu se mai întreba. `masinaSeMisca` se judeca o singură
+dată, înaintea citirii; dacă omul pornea un jog, un homing, o palpare sau un G0 cât se citea programul (un Blob de 32 MB din cadru:
+110–150 ms în Edge, apoi amprenta), programul se punea cu mașina în mișcare (drumul direct), confirmarea (`ConfirmareMasina`,
+modală) se deschidea peste ea, iar la imprimantă fereastra se schimba după `await piese()` (o regresie a lui 3.Bu-13: pe
+`ade4f2ed5`, schimbarea era sincronă în ușă).
+
+**Regula, una singură pentru toate drumurile cu așteptări după ușă** (`deOm` din `PoartaUi`, judecat în `usa`, `src/extensii/poarta.ts`):
+ușa îi spune pasului dacă a deschis-o omul, din bandă (`fa(deOm)`), ori poarta, pe loc. După fiecare așteptare, pasul următor
+trece iar prin ușă, cu `deOm` de la pasul dinainte: deschisă de om, merge (omul a cerut-o cât mașina se mișcă); deschisă pe loc,
+poarta judecă din nou, sincron cu pasul, deci cu mașina pornită între timp pasul așteaptă în bandă, până la clicul omului. Pe drumul direct (fără ușă), aceeași judecată dă
+`in-miscare`: după citirea datelor (înaintea verificării, a cărei parte sincronă ține ~3 s la 32 MB) și înaintea programului pus.
+La confirmare și la imprimantă, regula se aplică de două ori: înaintea verificării (pentru imprimantă, a plaselor) și înaintea
+ferestrei; verificarea și fereastra încep chiar în pasul porții. Cât o cerere citită așteaptă în bandă, locul extensiei (o citire
+în curs) e liber: o cerere nouă a ei o înlocuiește acolo, ca orice cerere nouă. Ușa și citirea pieselor de imprimat au trecut din
+`App.tsx` în cadrul extensiilor (`laImprimanta`), iar carcasa dă doar starea (un dialog deschis) și fereastra.
+
+Mărunțișurile:
+
+- **`StrictMode` în dezvoltare:** semnalul ferestrelor instalării și bibliotecii (`useState(() => new AbortController())`, oprit la
+  demontare) era oprit chiar de la montare, fiindcă `StrictMode` montează, demontează și montează din nou, deci în `vite dev`
+  instalarea nu făcea nimic. Acum `useSemnalFerestrei` face un controler nou la fiecare montare de după o demontare. Producția nu
+  era atinsă.
+- **`$G`-ul sesiunii în drum** (la primul Idle după banner, după o lucrare, după o comandă a omului) e socotit, ca raportul vechi,
+  o piedică de așteptat (`doarRaportVechi`), nu un refuz pe loc: pe serial sau WiFi, el ține cât un drum dus-întors.
+- **Textul ferestrei Mașina:** cererile din bandă pleacă doar la clicul omului (nu „se deschid singure”); după o reconectare, nu
+  **Continuă** în Hold sau la ușă (reia restul lucrării întrerupte, din bufferul mașinii), ci **Oprește** (resetul); ieșirea care
+  merge mereu: **Deconectează**, apoi **Mașina s-a oprit**. Manualul, la fel.
+- **Imprimanta după ușă:** plasele stricate găsite abia după ușă (un număr nefinit, ori un Blob care nu se mai citește) se spun în
+  bandă (vestea „… a trimis piese care nu se pot citi”, cu **Arată extensia**), și cu mașina oprită; un dialog deschis cât se
+  citește lasă piesele în bandă; citirea nu mai poate ajunge respingere netratată. Verificarea `n > TRIUNGHIURI_MAXIME` din antet
+  era cod mort (64 MB țin cel mult 932 067 de triunghiuri): scoasă, cu proba relației față de plafon.
+- **Inventarul:** `opener.close()` cerut de fila care a deschis aplicația aduce același dialog `beforeunload` ca navigarea (măsurat
+  în Edge): `opener:inchidere`, în `INTRARI_PAGINA` cu `[]` și în `INTRARI_NEACOPERITE`.
+- **Manualul:** fereastra de după `commit` a scrierii în IndexedDB e spusă ca în ADR; „un sender gol nu se citește deloc” nu mai era
+  exact.
+
+Probele, scrise întâi: ale recenzenților, puse în repo (`masina.cursa.poarta.test.ts`: cursa porții și sonda T1, T2, T6; pe
+`0d43950e5`, 9 din 11 cad; `extensii.imprimanta.usa.test.ts`, pe `laImprimanta`, cu proba recenzentului, care copia logica din
+`App.tsx`, căzută pe `0d43950e5`); golurile lor (R06: `[GC:…]` fără M3 / M4 / M5 e nespus; T05; I02; I03; R10: zgomotul publicărilor
+nu încheie așteptarea); ciclul `StrictMode` (`extensii.semnalFerestrei.test.ts`), plus o pagină cu `StrictMode`, în afara repo-ului:
+semnalul oprit la montare cu tiparul vechi, viu cu cel nou.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -519,12 +562,20 @@ aranjamentele.
   extensie; citirea într-un worker, ca la import, rămâne o felie a ei.
 - „Biblioteca extensiilor” cerută din paleta de comenzi trece prin aceeași ancoră (`#biblioteca`), deci cât mașina se mișcă
   așteaptă și ea în bandă, ca un link (felia 3.Bu-12).
-- O scriere a extensiei în IndexedDB se oprește la Renunță (felia 3.Bu-13), dar nu și după `commit`: în cele câteva
-  milisecunde dintre `commit` și răspunsul tranzacției, extensia rămâne scrisă, iar lista se vede la deschiderea următoare a
+- O scriere a extensiei în IndexedDB se oprește la Renunță (felia 3.Bu-13), dar nu și după `commit`: în fereastra dintre
+  `commit` și răspunsul tranzacției (0,4–6,8 ms, măsurat), extensia rămâne scrisă, iar lista se vede la deschiderea următoare a
   meniului.
 - Navigarea filei care a deschis aplicația (`window.opener.location`, felia 3.Bu-13) poate aduce întrebarea browserului
   „Părăsiți pagina?” peste Oprește, cât rulează o lucrare: aplicația nu poate opri o navigare cerută de altă filă. E în
   inventarul paginii ca intrare neacoperită (`INTRARI_NEACOPERITE`).
+- La fel `opener.close()` cerut de fila care a deschis aplicația (felia 3.Bu-14): închide fila noastră, iar cu o lucrare pornită
+  aduce același dialog, peste Oprește (`opener:inchidere`, neacoperită).
+- O cerere repusă în bandă după o citire (felia 3.Bu-14), deschisă iar pe loc când mașina s-a oprit între timp, trece prin poartă ca
+  o cerere nouă: una de același fel care aștepta în bandă (de pildă a altei extensii) pleacă.
+- O fereastră adusă la cerere (bucata ei încă neadusă) se arată după încărcarea bucății; poarta a judecat în clipa ușii. Bucățile
+  ferestrelor vin în fundal după pornire, deci fereastra e de obicei pe loc.
+- Ciclul `StrictMode` al semnalului ferestrelor e probat pe funcția lui (montarea, demontarea, montarea), nu în aplicație: probele
+  din browser rulează pe build-ul de producție, unde `StrictMode` nu remontează.
 - Codurile de refuz ale senderului fără text în Easy 3Draw (de pildă `fara-idle`, `gol`, `se-incarca`, `date`) arată codul
   brut; textele lor vin cu o versiune a pachetului, pe linia atelierului.
 - Fereastra Mașina legată cu semnul opririi neconfirmate pus (felia 3.Bu-13) n-are încă o probă în browser: regula e probată

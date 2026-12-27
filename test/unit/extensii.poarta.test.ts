@@ -194,7 +194,7 @@ test('dialogul primirii are mereu o ieșire: o lucrare nouă cât e deschis prim
   trimite('l6');
   await asteapta();
   deschise.length = 0;
-  void cereDeLaExtensie(LUCRARE('l7'), 'Rea', laCerere, (fa) => { fa(); });
+  void cereDeLaExtensie(LUCRARE('l7'), 'Rea', laCerere, (fa) => { fa(false); });
   assert.deepEqual(deschise.map((c) => c.lucrare.id), ['l7']);
   p.deschide('lucrare');
   await asteapta();
@@ -312,8 +312,9 @@ function banc(st0: StareSesiune) {
   const p: Poarta = creeazaPoarta(() => m.seMisca());
   const carcasa: CarcasaExtensii = {
     propune: (f, _de, usa) => { usa(() => { ui.push(`import:${f.name}`); }); return null; },
-    // Plasele se citesc după ușă (felia 3.Bu-13): ce se vede e după citire.
-    imprimanta: (piese, _de, usa) => { usa(() => { void piese().then((c) => { ui.push(`imprimanta:${c?.length ?? 0}`); }); }); return null; },
+    // Plasele se citesc după ușă (felia 3.Bu-13; ușa, citirea și pașii de după ele sunt ale cadrului din 3.Bu-14): ce se vede e
+    // după citire.
+    imprimanta: { ocupata: () => false, arata: (piese) => { ui.push(`imprimanta:${piese.length}`); } },
     arataExtensia: () => { ui.push('extensie'); },
     descarca: (nume) => { ui.push(`descarcare:${nume}`); },
   };

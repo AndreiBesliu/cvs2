@@ -988,6 +988,7 @@ export const roCarcasa = {
   'extensii.banda.descarcare': '{nume} vrea să descarce fișierul „{fisier}”.',
   'extensii.banda.descarcare.din-nou': '{nume} vrea să descarce din nou un fișier, „{fisier}”; îl înlocuiește pe cel de dinainte.',
   'extensii.banda.extensie': '{nume} n-a trimis nicio piesă la imprimantă.',
+  'extensii.banda.extensie.stricate': '{nume} a trimis piese care nu se pot citi (o plasă stricată): nu ajung la imprimantă.',
   'extensii.banda.deschide.imprimanta': 'Deschide Imprimanta',
   'extensii.banda.deschide.import': 'Deschide Importul',
   'extensii.banda.deschide.lucrare': 'Vezi lucrarea primită',

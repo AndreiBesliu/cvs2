@@ -3117,12 +3117,13 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
 - **Conectează (USB)** te lasă să alegi portul mașinii (GRBL, 115 200 baud). Merge doar în Chrome sau Edge pe un calculator
   (Web Serial); altfel, panoul spune asta. Pe instanța de test mai e și **Mașină simulată**: un controler GRBL simulat, ca să
   încerci panoul fără CNC, cu **Viteza** 1×, 10× sau 100×. **Deconectează** închide portul. O legătură pierdută cât mașina
-  putea încă să se miște (o lucrare, o comandă în drum, axul pornit) ține cererile extensiilor în bandă până o reconectezi cu
-  mașina oprită, ori până apeși **Mașina s-a oprit**, după ce o vezi oprită. Reconectată, mașina spune singură că s-a oprit
-  printr-un raport Idle cu axul oprit (axul îl spune raportul sau, pentru controlerele care nu-l trimit, starea citită la
-  legare); până atunci, panoul spune de ce așteaptă (raportul și axul) și ce poți face: din Hold sau de la ușă o eliberezi, iar
-  dacă mașina nu-și spune axul, **Oprește** (resetul) îl oprește și o face să-l spună. **Deconectează** apăsat de tine, cu
-  mașina oprită, nu ține nimic în bandă.
+  putea încă să se miște (o lucrare, o comandă în drum, axul pornit) ține cererile extensiilor în bandă (de acolo pleacă doar
+  la clicul tău) până o reconectezi cu mașina oprită, ori până apeși **Mașina s-a oprit**, după ce o vezi oprită. Reconectată,
+  mașina spune singură că s-a oprit printr-un raport Idle cu axul oprit (axul îl spune raportul sau, pentru controlerele care
+  nu-l trimit, starea citită la legare); până atunci, panoul spune de ce așteaptă (raportul și axul) și ce poți face:
+  **Oprește** (resetul) o oprește și o face să-și spună axul. Nu apăsa **Continuă** în Hold sau la ușă: după o reconectare,
+  Continuă reia restul lucrării întrerupte, din bufferul mașinii. Ieșirea care merge mereu: **Deconectează**, apoi **Mașina
+  s-a oprit**. **Deconectează** apăsat de tine, cu mașina oprită, nu ține nimic în bandă.
 - **Conectează (WiFi)** leagă panoul de un controler din rețeaua locală, printr-un WebSocket (Chrome și Edge, de la versiunea
   147: prima dată, browserul cere voie pentru dispozitivele din rețeaua locală, iar un refuz se schimbă din setările site-ului).
   Fereastra arată conexiunile ținute în browser, fiecare cu rețeaua ei: **prin rețeaua** atelierului (după nume, de exemplu
@@ -3821,16 +3822,19 @@ tu, iar interfața aplicației rămâne aceeași.
   cu fila trecută între timp doar pe citire) pleacă fără nimic altceva. Piesele trimise la imprimantă cât e deschis un alt
   dialog așteaptă și ele în bandă, ca să nu se piardă. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
   „ocupat”), iar **Nu** și Escape îl închid oricum, și cât se verifică fișierele. Un program trimis de o extensie peste altul se
-  citește abia la clicul tău pe **Vezi cererea**; cât mașina se mișcă, unul pus într-un sender gol nu se citește deloc
-  (extensia primește „in-miscare”; imediat după o comandă, cererea așteaptă cel mult o secundă starea următoare a mașinii).
+  citește abia la clicul tău pe **Vezi cererea**; cât mașina se mișcă, unul pus într-un sender gol se refuză („in-miscare”),
+  iar dacă pornești mașina cât se citește ori cât se verifică, nu se mai pune; peste altul, cererea se întoarce în bandă și
+  îți cere confirmarea doar la clicul tău. Imediat după o comandă, cererea așteaptă cel mult o secundă starea următoare a
+  mașinii.
   Un program pe care tu îl încarci cu **Fișier…** cât extensia își citește programul rămâne al tău: cererea extensiei se
   refuză („schimbat”), iar dacă o trimite din nou, îți cere voie. La fel, plasele trimise la imprimantă se citesc abia când
-  cererea se deschide. Cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează: din meniu,
+  cererea se deschide, iar fereastra Imprimanta se deschide singură doar dacă mașina stă încă și după citire; altfel piesele
+  așteaptă în bandă. Plasele care, citite, nu se pot citi (o plasă stricată) se spun în bandă. Cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează: din meniu,
   din bibliotecă, dintr-un fișier sau dintr-un link vine refuzul, „după lucrare”, cu **Închide** și Escape; o actualizare
   începută cu mașina oprită se oprește dacă între timp pornești o lucrare, iar extensia deschisă trece pe versiunea nouă abia
   data viitoare când o deschizi. Fereastra unei instalări (și pagina bibliotecii) se închide cu **Renunță** și Escape în orice
-  pas, și cât se descarcă pachetul, cât își salvează extensia deschisă lucrul ori cât se scrie: nimic nu se mai instalează
-  după. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
+  pas, și cât se descarcă pachetul, cât își salvează extensia deschisă lucrul ori cât se scrie: scrierea se oprește, deci
+  extensia nu se instalează; doar în câteva milisecunde de la capătul scrierii, Renunță nu o mai poate întoarce. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
   închide singură cât mașina se mișcă, cu fereastra ei în față, te lasă în fereastra Mașina.
 - O extensie care a cerut asta primește forme din desen și îți propune forme pentru desen. Alege forme pe planșă: în bara
   selecției apare **Trimite la extensie**, cu numele extensiei deschise (de exemplu, **Trimite la Easy 3Draw**;

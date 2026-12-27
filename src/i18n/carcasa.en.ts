@@ -956,6 +956,7 @@ export const enCarcasa = {
   'extensii.banda.descarcare': '{nume} wants to download the file “{fisier}”.',
   'extensii.banda.descarcare.din-nou': '{nume} wants to download a file again, “{fisier}”; it replaces the earlier one.',
   'extensii.banda.extensie': '{nume} sent no parts to the printer.',
+  'extensii.banda.extensie.stricate': '{nume} sent parts that cannot be read (a damaged mesh): they do not reach the printer.',
   'extensii.banda.deschide.imprimanta': 'Open Printer',
   'extensii.banda.deschide.import': 'Open Import',
   'extensii.banda.deschide.lucrare': 'See the received job',

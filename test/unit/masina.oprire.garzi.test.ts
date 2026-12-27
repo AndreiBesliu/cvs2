@@ -81,6 +81,8 @@ test('`axDinGc`: M3 și M4 pornit, M5 oprit, fără `[GC:…]` nespus', () => {
   assert.equal(axDinGc(['[GC:G0 G54 G17 G21 G90 G94 M4 M9 T0 F0 S1]']), true);
   assert.equal(axDinGc([GC5]), false);
   assert.equal(axDinGc(['ok']), null);
+  // `[GC:…]` fără M3 / M4 / M5 (un controler care nu-și spune axul în starea modală): nespus, nu oprit (R06, felia 3.Bu-14).
+  assert.equal(axDinGc(['[GC:G0 G54 G17 G21 G90 G94 M9 T0 F0 S0]']), null);
 });
 
 test('`$G`-ul de la legare spune axul: un controler fără `A:` / `Ov:` ajunge cu axul știut oprit', async () => {

@@ -29,8 +29,9 @@ o('S03', I, 'if (n.length === 0 || n.length > LIMITE_IMPRIMANTA.nume) return ref
   'numele gol primit')
 o('S04', I, '    if (octeti > LIMITE_IMPRIMANTA.octeti) return refuz(\'prea-mare\');\n', '', 'unit', 'fără plafonul octeților')
 # S05 și E02, mutate în 3.Bu-13: plasele se citesc după ușă (`citeste`), iar fereastra Imprimanta se deschide după citire.
-o('S05', I, "        if (!c.ok) return null;\n        piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });",
-  "        if (!c.ok) continue;\n        piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });", 'unit', 'o plasă stricată sărită, nu refuzată')
+# S05 și E02, mutate în 3.Bu-14: plasele se verifică într-o funcție a lor (`verifica`), iar fereastra o arată carcasa (`arata`).
+o('S05', I, "      if (!c.ok) return 'stricate';\n      piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });",
+  "      if (!c.ok) continue;\n      piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });", 'unit', 'o plasă stricată sărită, nu refuzată')
 o('S06', I, "  return r === null ? { ok: true, rezultat: 'deschis' } : refuz(r);", "  return { ok: true, rezultat: 'deschis' };", 'unit',
   'refuzul aplicației ascuns')
 o('S07', I, 'const n = typeof nume === \'string\' ? nume.trim() : \'\';', "const n = typeof nume === 'string' ? nume : '';", 'unit', 'numele netăiat')
@@ -49,7 +50,7 @@ o('E01', C, """          : serviciu === 'imprimanta'
           ? servesteImprimanta(""", 'e2e', 'cadrul nu servește imprimanta')
 # E02, mutată în 3.Bu-9: dialogul pieselor se deschide prin ușa porții extensiilor.
 # E02 mutată în 3.Bu-11 (ușa piesele judecă din nou starea: corpul ei are mai multe rânduri).
-o('E02', A, "          setDeImprimat((x) => ({ piese: citite, de, k: (x?.k ?? 0) + 1 }));\n", '', 'e2e', 'piesele primite, dar dialogul nu se deschide')
+o('E02', A, "      setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));\n", '', 'e2e', 'piesele primite, dar dialogul nu se deschide')
 o('E03', N, "  useEffect(() => { if (e3dK > 0) { setDinDesen(false); setE3dDeschis(true); } }, [e3dK]);", '', 'e2e',
   'fereastra deschisă înaintea pieselor nu deschide dialogul')
 o('E04', E, '          const verdict = rez === null ? \'taie\' : r === undefined ? \'bun\' : r.motiv;', "          const verdict = rez === null ? 'taie' : 'bun';",

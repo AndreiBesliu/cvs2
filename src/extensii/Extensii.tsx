@@ -56,7 +56,7 @@ import { creeazaPoarta, usa as usaPoartii, type ElementBanda, type FelBanda } fr
 import { intrebareaInchiderii } from './poartaGazde.ts';
 
 /** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
-const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
+const FARA_IMPRIMANTA: GazdaImprimanta = null;
 import { contextPentruExtensie } from './cont.ts';
 import { FaraStocare, listaExtensii, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { usePaleta, useVeste, useZipLasat } from './descoperire.ts';
@@ -595,7 +595,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         activ: masinaRef.current.activ,
         monteaza: () => { masinaRef.current.monteaza(); },
         trimite: (l, ext, oprita, u) => masinaRef.current.trimite(l, ext, oprita, u),
-      }, poarta, { propune: (f, de, u) => formeRef.current.propune(f, de, u) }, { trimite: (p, de, u) => imprimantaRef.current.trimite(p, de, u) });
+      }, poarta, { propune: (f, de, u) => formeRef.current.propune(f, de, u) }, imprimantaRef.current === null ? null
+        : { ocupata: () => imprimantaRef.current?.ocupata() ?? true, arata: (p, de) => { imprimantaRef.current?.arata(p, de); } });
       oprire = h.opreste;
       pornit.current = h;
       trimiteContext.current = () => { h.context(contextul()); };
@@ -864,7 +865,7 @@ function textBanda(e: ElementBanda, nume: string): string {
     }
     case 'inchidere': return t('extensii.banda.inchidere', { nume: n });
     case 'descarcare': return t(e.dinNou ? 'extensii.banda.descarcare.din-nou' : 'extensii.banda.descarcare', { nume: n, fisier });
-    case 'extensie': return t('extensii.banda.extensie', { nume: n });
+    case 'extensie': return e.detaliu?.ce === 'stricate' ? t('extensii.banda.extensie.stricate', { nume: n }) : t('extensii.banda.extensie', { nume: n });
     case 'link': {
       const ce = e.detaliu?.ce;
       return ce === 'instalare' ? t('extensii.banda.link.instalare', { fisier })

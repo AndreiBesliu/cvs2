@@ -6,54 +6,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fluxNou, pas, type Eveniment, type StareFlux } from '../../src/machine/flux.ts';
-import { incarcaProgram, type ProgramIncarcat } from '../../src/machine/program.ts';
-import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
-import type { StareSesiune } from '../../src/machine/sesiune.ts';
-import type { CerereConfirmare } from '../../src/app/ConfirmareMasina.tsx';
-import { doarRaportVechi, invelisMasina, masinaSeMisca, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
+import { doarRaportVechi, invelisMasina, masinaSeMisca } from '../../src/app/masinaExtensii.ts';
 import { servesteMasina } from '../../src/extensii/masina.ts';
-
-const raport = (stare: StareMasina): Raport => ({
-  stare, sub: null, pozitie: { cadru: 'masina', valori: [0, 0, 0] }, wco: null, buffer: null, avans: null, turatie: null, override: null,
-});
-const oct = (t: string): Uint8Array => new TextEncoder().encode(t);
-
-function lume(flux: Partial<StareFlux> = {}) {
-  let st: StareSesiune = {
-    conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), faza: 'liber', raport: raport('Idle'), proaspat: true, ax: false, ...flux },
-    jurnal: [], eroare: null, wcsActiv: 'G54', procedura: null, familie: null, cod: null, alarma: null, repornire: false, unitatiRaport: null,
-  };
-  const abonati = new Set<() => void>();
-  const s: SesiuneInvelis = {
-    stare: () => st,
-    aboneaza: (f) => { abonati.add(f); return () => { abonati.delete(f); }; },
-    eveniment: (e: Eveniment) => { st = { ...st, flux: pas(st.flux, e).stare }; for (const f of [...abonati]) f(); },
-    citesteSetari: () => Promise.resolve({ rezultat: 'pierdut', date: [] }),
-  };
-  const confirmari: (CerereConfirmare | null)[] = [];
-  let nume: string | null = null;
-  const fi: FereastraInvelis = {
-    nume: () => nume, permis: () => true, confirmare: (c) => { confirmari.push(c); }, incarcat: (n) => { nume = n; },
-    pornita: () => {}, faraPlan: () => {},
-  };
-  const schimba = (f: Partial<StareFlux>): void => { st = { ...st, flux: { ...st.flux, ...f } }; for (const g of [...abonati]) g(); };
-  return { s, fi, confirmari, stare: () => st, schimba, numele: () => nume };
-}
-
-async function alOmului(text = 'G54\nG0 X5\nG0 X6\n'): Promise<ProgramIncarcat> {
-  const r = await incarcaProgram(oct(text), { sursa: 'fisier' });
-  assert.ok(r.ok);
-  if (!r.ok) throw new Error('program');
-  return r.program;
-}
-
-/** O citire ținută la poartă, cum ar fi a unui fișier mare: extensia trimite, iar programul se citește abia la `elibereaza`. */
-function tinuta(text: string) {
-  let elibereaza!: () => void;
-  const tinut = new Promise<void>((r) => { elibereaza = r; });
-  return { date: async () => { await tinut; return oct(text); }, elibereaza };
-}
+import { alOmului, lume, oct, raport, tinuta } from './ajutor-masina-extensii.ts';
 
 for (const pesteAlEi of [false, true]) {
   test(`${pesteAlEi ? 'peste programul aceleiași extensii' : 'sender gol'}: programul omului, încărcat cât extensia își citește programul, rămâne; cererea primește „schimbat”`, async () => {

@@ -14,8 +14,14 @@ export const lucrarePornita = semnal(false);
  * răspuns), când cererea nu mai așteaptă (înlocuită, „Renunță”, extensia oprită), îi răspunde „renunțat”. Carcasa face prin ea, nu direct,
  * orice schimbare cerută de o extensie. `inBanda` (felia 3.Bu-12): în bandă oricum, și cu mașina oprită (piesele cerute de om,
  * sosite cât e deschis un dialog, nu se pierd).
+ *
+ * Regula drumurilor cu așteptări (felia 3.Bu-14): `fa` primește `deOm`, adevărat când ușa a deschis-o clicul omului pe bandă, fals
+ * când s-a deschis pe loc. O cerere care, după ușă, mai așteaptă ceva (citirea datelor, verificarea lor) trece pasul următor tot
+ * prin ușă, cu `deOm` de la pasul dinainte: deschisă de om, pasul merge pe loc (omul a cerut-o cât mașina se mișcă); deschisă pe
+ * loc, poarta întreabă din nou, deci cu mașina pornită între timp pasul așteaptă în bandă, până la clicul omului. Judecata e
+ * sincronă cu pasul: nimic nu se strecoară între ele.
  */
-export type PoartaUi = (fa: () => void, renunta?: () => void, inBanda?: boolean) => void;
+export type PoartaUi = (fa: (deOm: boolean) => void, renunta?: () => void, inBanda?: boolean, deOm?: boolean) => void;
 
 /** Starea mașinii, cum o vede o extensie (ADR 0160 §B): forma din `HostApi`, fără poziție, jurnal sau setări. */
 export type StareMasinaExtensie = StareMasina;

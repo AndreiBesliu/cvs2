@@ -24845,6 +24845,27 @@ otrăvurile V127–V148 (și cele vechi mutate; poarta: 0 VOID). Proba generală
 Pornirea neschimbată (117,5 kB), totalul 1 255,9 / 1 400 kB.
 
 
+## 2026-12-27 — Felia 3.Bu-14: poarta, după fiecare așteptare (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bu-14: dubla recenzie a lui 3.Bu-13 (`0d43950e5`)” (sesiunea principală): `masinaSeMisca` se judeca o singură dată,
+înaintea citirii, deci drumul direct punea programul cu mașina în mișcare, confirmarea (modală) se deschidea peste ea, iar la
+imprimantă fereastra se deschidea după `await piese()` fără să mai întrebe poarta; judecata din nou după fiecare așteptare („Dacă
+vezi o regulă mai simplă, una singură pentru toate drumurile asincrone după ușă, spune-mi-o”), probele recenzenților în repo, roșii
+pe `0d43950e5`, apoi mărunțișurile (StrictMode, `$G`-ul intern în drum, textul ferestrei Mașina și manualul, imprimanta după ușă,
+`opener.close()`, golurile probelor R06, T05, I02, I03, R10). Întâi `main` (`ab6f61d08`) adus în ramură.
+
+**Started:** 27.12, 05:33.
+
+**Completed:** 27.12, 07:15. O singură regulă pentru drumurile cu așteptări după ușă: ușa îi spune pasului dacă a deschis-o omul
+(`fa(deOm)`), iar pasul de după o așteptare trece iar prin ea, cu `deOm` (judecat în `usa`, `src/extensii/poarta.ts`): deschisă de
+om, merge; deschisă pe loc, poarta judecă din nou, sincron cu pasul. Drumul direct dă `in-miscare` după citire și înaintea
+programului pus; confirmarea și piesele imprimantei se repun în bandă înaintea verificării și înaintea ferestrei; locul extensiei
+se eliberează cât o cerere așteaptă în bandă. Semnalul ferestrelor instalării și al bibliotecii, refăcut la montare
+(`useSemnalFerestrei`); `$G`-ul intern în drum, socotit raport vechi; plasele stricate găsite după ușă, spuse în bandă; antetul fără
+ramura moartă; `opener:inchidere`, intrare neacoperită; textul ferestrei Mașina și manualul îndreptate. ADR 0154 („A treisprezecea
+recenzie”), fișa, otrăvurile V149–V168 (și cele vechi mutate; V101 și V144 scoase, practic echivalente; poarta: 0 VOID). Pornirea
+nu crește (bucata de pornire −12 B gzip față de unirea `6f216569c`).
+
 ## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenziile stivei 10.9↑g-7…g-9: relieful cu „trece” la colț (2R nu ajunge: R(1 + √2)),

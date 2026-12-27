@@ -30,6 +30,7 @@ import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { categoriiPrezente, cauta, cuvinteCautate } from './cautare.ts';
 import { FaraStocare, octetiDate, Renuntata, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { textMarime } from './marimeText.ts';
+import { useSemnalFerestrei } from './semnalFerestrei.ts';
 import { adresaCatalog, IntrebareScoatere, motivText, Noutati, Poate, textSursa } from './parti.tsx';
 import { Semn, useSemnInstalat } from './Semn.tsx';
 import { adresaSemnCatalog } from './semn.ts';
@@ -90,8 +91,7 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
   const [fila, setFila] = useState<Fila>(cerere.fila ?? 'toate');
   // Fereastra închisă (×, Escape, oricând) oprește instalarea dintr-un clic în curs: întrebarea gazdei nu mai urmează, iar
   // scrierea nu mai pleacă sau, pornită, se oprește înaintea încheierii (felia 3.Bu-13, ca la ferestrele instalării).
-  const [anulare] = useState(() => new AbortController());
-  useEffect(() => () => { anulare.abort(); }, [anulare]);
+  const anulare = useSemnalFerestrei();
   // Fără catalog (fără internet ori stricat), cu extensii instalate: fereastra trece singură pe „Instalate” (ADR 0232 §B.8),
   // cât omul n-a ales el o filă; când catalogul vine (după „Reîncearcă”), se întoarce la bibliotecă.
   const aAles = useRef(cerere.fila !== undefined || cerere.id !== null);

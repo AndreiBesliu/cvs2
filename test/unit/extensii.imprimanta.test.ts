@@ -20,8 +20,8 @@ function cvd(numere: readonly number[]): Uint8Array<ArrayBuffer> {
 const PLASA = cutie(0, 0, 0, 20, 10, 5).map((x) => x + 1e-9);
 
 /** Aplicația de probă: ușa se deschide pe loc, deci plasele se citesc imediat (`piese` e citirea lor). */
-function cu(raspuns: ReturnType<TrimiteImprimanta> = null): { trimite: TrimiteImprimanta; primite: { piese: Promise<readonly PiesaTrimisa[] | null>; de: string }[] } {
-  const primite: { piese: Promise<readonly PiesaTrimisa[] | null>; de: string }[] = [];
+function cu(raspuns: ReturnType<TrimiteImprimanta> = null): { trimite: TrimiteImprimanta; primite: { piese: Promise<readonly PiesaTrimisa[] | 'stricate' | null>; de: string }[] } {
+  const primite: { piese: Promise<readonly PiesaTrimisa[] | 'stricate' | null>; de: string }[] = [];
   return { primite, trimite: (citeste, de) => { if (raspuns === null) primite.push({ piese: citeste(), de }); return raspuns; } };
 }
 
@@ -35,7 +35,7 @@ test('trimite: piesele ajung la aplicație cu numele curățat, bucățile și p
   assert.equal(a.primite.length, 1);
   assert.equal(a.primite[0]!.de, 'Easy 3Draw');
   const citite = await a.primite[0]!.piese;
-  assert.ok(citite);
+  assert.ok(citite && citite !== 'stricate');
   const [p, q] = citite;
   assert.ok(p && q);
   assert.equal(p.nume, 'Rotiță');
@@ -124,7 +124,7 @@ test('poarta întâi (felia 3.Bu-13): înaintea ușii se citesc doar antetele; p
   }
   // Ușa ținută (mașina în mișcare: cererea în bandă): nicio plasă citită întreagă.
   let usa: (() => void) | null = null;
-  const citite: { p: Promise<readonly PiesaTrimisa[] | null> | null } = { p: null };
+  const citite: { p: Promise<readonly PiesaTrimisa[] | 'stricate' | null> | null } = { p: null };
   const tinuta: TrimiteImprimanta = (citeste) => { usa = () => { citite.p = citeste(); }; return null; };
   assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: new BlobNumarat([cvd(PLASA)]) }]], tinuta, () => false, 'salut'),
     { ok: true, rezultat: 'deschis' });
@@ -159,11 +159,11 @@ test('permisiunea `imprimanta` e în catalog, după `forme` (trimite piese, nu v
   assert.deepEqual(dupaSensibilitate(['stocare', 'imprimanta', 'forme', 'masina']), ['masina', 'forme', 'imprimanta', 'stocare']);
 });
 
-test('o plasă cu un număr nefinit (văzut abia la citirea întreagă, după ușă): citirea se încheie fără piese, deci fereastra nu se deschide (felia 3.Bu-13)', async () => {
+test('o plasă cu un număr nefinit (văzut abia la citirea întreagă, după ușă): citirea se încheie fără piese, cu „stricate” (fereastra nu se deschide; felia 3.Bu-14 o spune în bandă)', async () => {
   const rea = cvd(PLASA);
   new DataView(rea.buffer).setFloat64(8 + 8 * 4, Number.NaN, true);
   const a = cu();
   assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ nume: 'Bună', bucati: 1, date: cvd(PLASA) }, { nume: 'Rea', bucati: 1, date: rea }]], a.trimite),
     { ok: true, rezultat: 'deschis' });
-  assert.equal(await a.primite[0]?.piese, null, 'o plasă stricată nu se sare: nicio piesă');
+  assert.equal(await a.primite[0]?.piese, 'stricate', 'o plasă stricată nu se sare: nicio piesă, iar omul o află');
 });

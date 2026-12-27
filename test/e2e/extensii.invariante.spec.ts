@@ -123,6 +123,7 @@ const PROVOCARI: { readonly [K in keyof typeof INTRARI_EXTENSIE | keyof typeof I
   },
   // Știută, neacoperită (ADR 0154, „Limitele”): navigarea filei de către aplicația care a deschis-o nu trece prin poartă.
   'opener:navigare': () => { throw new Error('opener:navigare e o limită știută: nu se provoacă'); },
+  'opener:inchidere': () => { throw new Error('opener:inchidere e o limită știută: nu se provoacă'); },
 };
 /** Intrările provocate doar într-o fază anume (și de ce). */
 const DOAR: Partial<Record<keyof typeof PROVOCARI, readonly Faza[]>> = {

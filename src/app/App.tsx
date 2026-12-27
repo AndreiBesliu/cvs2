@@ -29,7 +29,7 @@ import { ACTIUNI_VEDERE, type ContextVedere } from '../ui/actiuniVedere.ts';
 import { ACTIUNI_EXTENSII, type ContextExtensii } from '../ui/actiuniExtensii.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import type { PropuneFormeCarcasa } from '../extensii/forme.ts';
-import type { TrimiteImprimantaCarcasa } from '../extensii/imprimanta.ts';
+import type { ImprimantaCarcasa } from '../extensii/imprimanta.ts';
 import type { DinEasy3Draw } from './PieseEasy3Draw.tsx';
 import { actiuneaTastei, tastaActiunii, tastaApasata, TASTE_CLIPBOARD } from '../ui/scurtaturi.ts';
 import { ACTIUNI_EXPORT, type ContextExport, type ParametriExport, type RezultatExport } from '../ui/actiuniExport.ts';
@@ -1564,21 +1564,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * cât mașina se mișcă, piesele așteaptă în banda extensiilor, până la clicul omului (ADR 0154, felia 3.Bu-9).
    */
   const [deImprimat, setDeImprimat] = useState<(DinEasy3Draw & { readonly k: number }) | null>(null);
-  const [gazdaImprimanta] = useState(() => ({
-    trimite: ((piese, de, usa) => {
-      // Ca la desenul propus (felia 3.Bu-11): nu peste un dialog deschis, nici când ușa se deschide mai târziu, din bandă. Cu un
-      // dialog deschis, piesele așteaptă în bandă (felia 3.Bu-12), ca să nu se piardă: „Din Easy 3Draw…” nu mai cere a doua oară.
-      // Plasele se citesc abia după ușă (felia 3.Bu-13): cât mașina se mișcă, nimic nu se citește până la clicul omului din bandă.
-      usa(() => {
-        if (ocupataPentruExtensii.current()) return;
-        void piese().then((citite) => {
-          if (citite === null || ocupataPentruExtensii.current()) return;
-          deschideFereastra('imprimanta');
-          setDeImprimat((x) => ({ piese: citite, de, k: (x?.k ?? 0) + 1 }));
-        });
-      }, undefined, ocupataPentruExtensii.current());
-      return null;
-    }) as TrimiteImprimantaCarcasa,
+  // Ușa porții, citirea plaselor și pașii de după ele sunt ale cadrului extensiilor (`laImprimanta`, felia 3.Bu-14): aici, doar
+  // starea (un dialog deschis: piesele așteaptă în bandă, ca să nu se piardă) și fereastra.
+  const [gazdaImprimanta] = useState((): ImprimantaCarcasa => ({
+    ocupata: () => ocupataPentruExtensii.current(),
+    arata: (piese, de) => {
+      deschideFereastra('imprimanta');
+      setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));
+    },
   }));
   const alesFisier = (lista: FileList | null): void => { pornesteImport(lista ? [...lista] : [], null); };
   const pornesteImportRef = useRef(pornesteImport);
