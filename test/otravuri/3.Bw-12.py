@@ -15,10 +15,10 @@ A = 'functions/src/proiecte/actiuni.ts'
 C = 'functions/src/proiecte/curatare.ts'
 CE = 'src/cloud/contEditor.ts'
 
-o('Z01', A, "return incheiata || acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS ? 2 : 1;", "return incheiata ? 2 : 1;", 'server',
+o('Z01', A, "return incheiata || acum - intreg(d.get('scrisLa')) < fereastra ? 2 : 1;", "return incheiata ? 2 : 1;", 'server',
   'urcarea care tocmai a scris e socotită inactivă')
 o('Z02', A, "scrisLa: clipa, ", "", 'server', 'trimiterea nu ține clipa ultimei scrieri')
-o('Z03', A, "acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS", "acum - intreg(d.get('scrisLa')) < Infinity", 'server',
+o('Z03', A, "acum - intreg(d.get('scrisLa')) < fereastra", "acum - intreg(d.get('scrisLa')) < Infinity", 'server',
   'o scriere veche ține urcarea proaspătă')
 o('Z04', A, "    inTermen();\n    await db.runTransaction(async (tx) => {\n      // O urcare", "    await db.runTransaction(async (tx) => {\n      // O urcare", 'server',
   'bugetul nu se judecă înaintea loturilor de fișiere')
@@ -28,8 +28,8 @@ o('Z06', 'src/admin/diagnoza/verificari.ts', "if (r.motiv === 'bine' && typeof f
 o('Z07', A, "d?.actiune === 'trimite' && Array.isArray", "d?.actiune === 'nimic' && Array.isArray", 'server', 'peste plafonul părților, refuzul n-are cod')
 o('Z08', 'src/app/refuzProiecte.ts', "'prea-multe-parti': 'proiecte.cont.refuz.parti',", "'prea-multe-parti': 'proiecte.cont.refuz.necunoscut',", 'ui',
   'codul nou primește textul general')
-o('Z09', A, "typeof d === 'number' && Number.isFinite(d) && d >= 0", "typeof d === 'number'", 'server', 'un marcaj stricat rămâne stricat')
-o('Z10', C, "    if (faraLista || rest.length > 0", "    if (rest.length > 0", 'curatare', 'atenția din Diagnoză ține o singură noapte')
+o('Z09', A, "typeof d === 'number' && d >= 0 ? d", "typeof d === 'number' ? d", 'server', 'un marcaj stricat rămâne stricat')
+o('Z10', C, "    if (vazut.faraLista || rest.length > 0", "    if (rest.length > 0", 'curatare', 'atenția din Diagnoză ține o singură noapte')
 o('Z11', CE, "cerere.actiune === 'incheie' || cerere.actiune === 'trimite'", "cerere.actiune === 'incheie'", 'ui',
   'clientul renunță la trimitere înaintea serverului')
 o('Z12', A, "export const SCRIERE_MAX_MS = 10 * 60 * 1000;", "export const SCRIERE_MAX_MS = 5 * 60 * 1000;", 'server',

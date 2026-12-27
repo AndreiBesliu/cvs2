@@ -146,6 +146,7 @@ export const roProiecte = {
   'proiecte.cont.refuz.necunoscut': 'Cererea n-a ajuns la capăt. Încearcă din nou; dacă se repetă, reîncarcă pagina.',
   'proiecte.cont.refuz.instanta': 'Contul nu e disponibil pe această instanță.',
   'proiecte.cont.refuz.cos': '„{nume}” e în coșul contului, deci nu se poate salva acolo.',
+  'proiecte.cont.refuz.lent': 'Contul n-a răspuns la timp. Încearcă din nou în câteva clipe.',
   'proiecte.cont.refuz.retea': 'Nu e legătură cu contul. Încearcă din nou când ești online.',
   'proiecte.cont.refuz.altul': 'Contul deschis în acest browser s-a schimbat. Închide fereastra și deschide-o din nou.',
   'proiecte.cont.refuz.fisier': 'Proiectul din cont nu s-a putut deschide: {detaliu}',
