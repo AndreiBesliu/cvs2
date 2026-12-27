@@ -21,17 +21,16 @@ o('T03', J, "    const partea = inRegiune(vecin, [bucla]);", "    const partea =
 o('T04', J, P, "    return deseu(q) && deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;", 'app', 'doar dacă amândouă capetele drumului sunt în deșeu (practic echivalentă: cu capetele de părți diferite, drumul taie bucla, deci distanța 0 îl omite oricum; scăpată, notată)')
 # Oracolul condițiilor.
 o('T05', D, "    const rho = rhoB > 0 && (inDeseu(x.c.Q) || inDeseu(x.c.E)) ? rhoB : 0;", "    const rho = rhoB;", 'g13', 'oracolul: regula părții uitată')
-o('T06', D, "      || (parteaElementului(ctB, b.latura, m) === 'deseu' && dPunctLista(m, conturCuratat(ctB)) > b.D / 2 - BANDA_CONDITII);", "      || parteaElementului(ctB, b.latura, m) === 'deseu';", 'g13', 'oracolul: banda dintre contur și buclă luată drept deșeu')
+o('T06', D, "      || (parteaElementului(ctB, b.latura, m) === 'deseu' && dPunctLista(m, conturCuratat(ctB)) > b.D / 2 - BANDA_CONDITII);", "      || parteaElementului(ctB, b.latura, m) === 'deseu';", 'g13', 'oracolul: banda dintre contur și buclă luată drept deșeu (practic echivalentă: un drum cu un capăt în bandă e la cel mult raza frezei vecinei de buclă, sub pragul fără ρ, deci „nu” oricum; scăpată, notată)')
 # Măsura și scanarea.
 o('T07', M, "  if (rea) throw new Error(`măsura: linia ${rea.linia}: ${rea.mesaj}`);", "", 'masura', 'G18 / G19 eșantionat ca G17')
 o('T08', M, "  const t = /T(\\d+)/i.exec(fara);", "  const t = /T(\\d+)\\s/i.exec(fara);", 'masura', '`T3M06` lipit necitit')
 o('T09', M, "  const c = /\\(scula T(\\d+)\\b/.exec(text);", "  const c = /\\(scula T9(\\d+)\\b/.exec(text);", 'masura', 'prima sculă necitită din comentariul postului')
 o('T10', M, "  const celula = Math.max(raza, 1);", "  const celula = Math.max(raza / 4, 0.5);", 'masura', 'grila caută doar în celula vecină (perechi departe pierdute)')
 o('T11', M, "    if (Math.min(e.m.a[2], e.m.b[2]) >= 0) continue;", "    if (Math.min(e.m.a[2], e.m.b[2]) >= -0.5) continue;", 'masura', 'tăieturile puțin adânci și pantele sărite')
-o('T12', A, "        if (m < MARJA) rele.push(", "        if (m < MARJA - 0.02) rele.push(", 'scan', 'toleranța înapoi, în sensul greșit')
-o('T13', A, "const DEASUPRA = [0.005, 0.02, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2];", "const DEASUPRA = [3.2];", 'scan', 'scanarea departe de prag')
 o('T14', A, "    if (pastrata(k.dA, k.dC, k.rho, m, k.teta)) hi = m; else lo = m;", "    if (pastrata(k.dA, k.dC, k.rho, m, k.teta)) lo = m; else hi = m;", 'scan', 'înjumătățirea întoarsă')
-# Aplicația, prinsă de scanare: un prag prea mic.
+# Aplicația, prinsă de scanare: un prag prea mic. (Puterea scanării nu se poate otrăvi singură: slăbită, ea trece tot pe
+# aplicația corectă; o arată T15 și, la recenzie, ρ · 1,35 / 1,4 / × 0,97, prinse de scanare sau de pragul de pe hârtie.)
 o('T15', J, P, "    return deseu(q) || deseu(e) ? p + u.intrari.raza * 1.3 : p;", 'scan', 'ρ · 1,3 în locul lui ρ√2')
 
 SETURI = {
