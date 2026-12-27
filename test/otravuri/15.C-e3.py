@@ -22,7 +22,7 @@ W = 'src/app/Proiectele.tsx'
 D = 'src/app/proiecteBaza.ts'
 
 # Partea pură.
-o('P01', P, '      if (lot.length > 0 && octeti + m > buget) {', '      if (lot.length > 0 && octeti + m > buget + PARTE_OCTETI) {', 'pur', 'un lot trece de buget')
+o('P01', P, '      if (lot.length > 0 && (octeti + m > buget || lot.length >= PARTI_CERUTE)) {', '      if (lot.length > 0 && (octeti + m > buget + PARTE_OCTETI || lot.length >= PARTI_CERUTE)) {', 'pur', 'un lot trece de buget')
 o('P02', P, '    for (let n = 0; n < partiFisier(f.marime); n += 1) {\n      const m', '    for (let n = 0; n < partiFisier(f.marime); n += 2) {\n      const m', 'pur',
   'o parte din două nu se trimite')
 o('P03', P, '  for (let i = 0; i < toate.length; i += max) loturi.push(toate.slice(i, i + max));',

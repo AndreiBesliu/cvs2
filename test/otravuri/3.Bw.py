@@ -59,7 +59,7 @@ o('N16', A, "if (Date.now() < pana && !pastrate.has(x.nume.slice(0, x.nume.lastI
 o('N17', A, "- (l.deschise ?? URCARI_DESCHISE) + 1));", "- (l.deschise ?? URCARI_DESCHISE)));", 'server', 'plafonul urcărilor deschise lasă una în plus')
 o('N18', A, "const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum);", "const expirate: typeof vechi = [];", 'server',
   'urcările expirate nu pleacă la începere')
-o('N19', 'functions/src/proiecte/curatare.ts', "    await stergePartileUrcarii(db, f, uid, id, Number.POSITIVE_INFINITY, false);\n", '', 'curatare',
+o('N19', 'functions/src/proiecte/curatare.ts', "    if (await stergePartileUrcarii(db, f, uid, id, pana, false)) await", "    if (true) await", 'curatare',
   'curățarea lasă părțile urcării scoase, iar oprirea pasului 4 le ține pentru totdeauna')
 o('T09', 'src/cloud/contEditor.ts', "cerere.actiune === 'incheie' ? 320_000 : 120_000", "cerere.actiune === 'incheie' ? 120_000 : 120_000", 'ui',
   'clientul renunță la încheiere înaintea serverului')
@@ -104,7 +104,7 @@ o('B01', A, "const pana = Date.now() + (l.bugetStergereMs ?? BUGET_STERGERE_MS);
 o('B02', A, "scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS, scoase.map((x) => x.id));", "scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS);", 'server',
   'urcările scoase nu trec în marcaj: ce nu încape în buget rămâne pentru totdeauna')
 o('B03', C3, "  for (const id of scoase) {\n", "  for (const id of scoase.slice(scoase.length)) {\n", 'server', 'curățarea nu termină ștergerea lăsată de incepe')
-o('B04', C3, "    if (rest.length > 0) tx.set", "    if (false) tx.set", 'curatare', 'marcajul cu urcări noi în `scoase` se șterge')
+o('B04', C3, "    if (rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", "    if (intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", 'curatare', 'marcajul cu urcări noi în `scoase` se șterge')
 o('B05', A, "      await stergeScrise(db, f, uid, c.urcare, c.parti)", "      await Promise.resolve()", 'server', 'părțile în drum ale unei urcări scoase rămân orfane')
 o('B06', A, "    if (puse.get(p.sha256)?.get('prefix') !== prefix) await", "    await", 'server', 'se șterg și părțile unui fișier pus în cont')
 o('L01', A, "      folosit: s.folosit + listeSchimbare,\n", '', 'server', 'listele versiunilor nu intră în spațiu')
@@ -114,15 +114,15 @@ o('L03', A, "folosit: Math.max(0, s.folosit - liste), ", "", 'server', 'șterger
 o('L04', C3, "deMaturat: true, folosit: FieldValue.increment(-liste) }", "deMaturat: true }", 'curatare', 'coșul vechi nu scoate listele din spațiu')
 o('L05', A, "const adaug = nevoie(deVerificat) + octetiListaUrcarii;", "const adaug = nevoie(deVerificat);", 'server', 'încheierea nu judecă lista în spațiu')
 o('L06', A, "if (s.folosit + deUrcat + octeti.length > spatiu)", "if (s.folosit + deUrcat > spatiu)", 'server', 'urcarea nu judecă lista în spațiu')
-o('M01', A, "moarta(a) - moarta(b) || ", "", 'server', 'urcarea moartă nu pleacă întâi')
+o('M01', A, "rang(a) - rang(b) || ", "", 'server', 'urcarea moartă nu pleacă întâi')
 o('M02', A, "[`scrieri.${scriere}`]: acum + (Date.now() - pornit) });", "[`scrieri.${scriere}`]: acum });", 'server', 'marcajul ține clipa cererii, nu a tranzacției')
-o('M03', A, "'application/octet-stream', TERMEN_SCRIERE_MS);", "'application/octet-stream');", 'server', 'scrierea în Storage n-are termen')
+o('M03', A, "'application/octet-stream', Math.min(TERMEN_SCRIERE_MS, ramas));", "'application/octet-stream');", 'server', 'scrierea în Storage n-are termen')
 o('M04', A, "      const vechi = (await tx.get(colUrcari(db, uid))).docs.filter((d) => d.id !== urcare.id);", "      const vechi = (await tx.get(colUrcari(db, uid))).docs;", 'server',
   'o reîncercare a lui incepe își scoate propria urcare')
 o('M05', A, "      tx.set(urcare, {", "      tx.create(urcare, {", 'server', 'o reîncercare după un commit ambiguu cade cu ALREADY_EXISTS')
 
 # ── 3.Bw-10: lista unei versiuni nu se șterge prin `scoase`; o listă lipsă nu blochează curățarea ────────────────
-o('V01', C3, "id, Number.POSITIVE_INFINITY, false);", "id);", 'curatare', 'curățarea șterge lista unei urcări din `scoase`, care poate fi a unei versiuni')
+o('V01', C3, "id, pana, false))", "id, pana))", 'curatare', 'curățarea șterge lista unei urcări din `scoase`, care poate fi a unei versiuni')
 o('V02', A, "if (cuLista) await f.sterge(caleLista(uid, id));", "await f.sterge(caleLista(uid, id));", 'curatare', 'alegerea „fără listă” e ignorată')
 o('V03', C3, "      faraLista = true;\n", '', 'curatare', 'cu o listă lipsă, fișierele nenumite de rest se scot')
 o('V04', C3, "      continue;\n    }\n    const l = JSON.parse", "    }\n    const l = JSON.parse", 'curatare', 'o listă lipsă oprește iar curățarea')
