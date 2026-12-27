@@ -1684,6 +1684,15 @@ export function intregInMargini(s: string, plafon: number): boolean {
 }
 
 /**
+ * Numărul urechilor la locurile alese și la mijlocul laturilor (ADR 0211), unde câmpul e oprit: cel scris în rând, cât se
+ * citește; altfel al documentului, ori cel implicit. Exportă și „Alege pe desen…” îl citesc de aici (felia 28.9↑h-6).
+ */
+export function numarUrechiScris(scris: string, alDocumentului: number | undefined): number {
+  const x = citesteNumar(scris);
+  return x !== null && intregInMargini(scris, MARGINI_OPERATIE.urechi) ? x : alDocumentului ?? URECHI_IMPLICITE.numar;
+}
+
+/**
  * Câmpurile frezei unui rând care nu trec (constatarea 15 a auditului, felia 28.8↑j): numărul sculei, diametrul, unghiul V (doar
  * la freza în V). Fiecare își spune greșeala lui, pe câmpul lui; împreună, ele sunt verdictul `scula`.
  */

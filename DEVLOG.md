@@ -25172,3 +25172,16 @@ Suspense, otrava O8.
 
 **Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
 pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.
+
+## 2026-12-27 — Felia 28.9↑h-6: mărunțișurile recenziei lui 28.9↑h (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „Fă te rog mărunțișurile ca 28.9↑h-5, pe o ramură nouă, `wip/28.9h-5`, din `unire-378`
+(sau din main, când intră).” (refuzul „Toate foile” cu virgula în numele foii și doar în română; V05 din `timp.py`; otrăvurile
+recenziei scăpate, P01, P04–P07, P09, P11, P12; `incrustatie.spec.ts` sub încărcare; numărul urechilor la „Alege pe desen…”).
+Id-ul 28.9↑h-5 era deja al feliei „tastatura și ecranele mici”, deci felia e 28.9↑h-6, pe ramura cerută.
+
+**Started:** 27.12, 04:40 UTC.
+
+**Completed:** 27.12. Probele întâi: pe `601db7ca9` au căzut refuzul „Toate foile” (română și engleză) și urechile din rând la
+„Gata”; golurile de probă ale recenziei trec pe cod și cad pe otrăvurile lor. Otrăvurile: `test/otravuri/28.9h-6.py`, iar
+`timp.py` V05 prins de `rezumat.spec.ts`. Programul, neschimbat.

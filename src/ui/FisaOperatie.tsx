@@ -18,8 +18,8 @@ import {
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, margineDopMica, margineDopPropusa, SENSURI, urechiGresitePeFoi,
-  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BibliotecaPeFoaie, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
+  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, numarUrechiScris, jocFolosit, margineBuna, margineDopMica, margineDopPropusa, SENSURI, urechiGresitePeFoi,
+  campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, type BibliotecaPeFoaie, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
 
@@ -693,7 +693,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
               onClick={() => {
                 const latime = citesteNumar(p.latimeUreche), grosime = citesteNumar(p.grosimeUreche);
                 if (latime === null || grosime === null) return;
-                onAlegeUrechi?.(o.cheie, { numar: o.valori.urechi?.numar ?? URECHI_IMPLICITE.numar, latime, grosime });
+                onAlegeUrechi?.(o.cheie, { numar: numarUrechiScris(p.numarUrechi, o.valori.urechi?.numar), latime, grosime });
               }}>
               {t('export.urechi.alege')}
             </button>
