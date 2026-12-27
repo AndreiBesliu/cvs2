@@ -72,10 +72,16 @@ Notațiile: grila are nx × ny celule de latură c (mm ai reliefului), cu centru
 - **Pensula:** felul (`adauga`, `scoate`, `netezeste`, `sterge`, `intinde`), raza R (mm de pe foaie, dusă în grilă împărțind la
   scara elementului: matricea e o asemănare, ADR 0310), tăria t ∈ (0, 1], înălțimea h > 0 (mm, la adaugă și scoate; înălțimile
   nu se scalează cu elementul, ca la finisare), căderea și, la ștergere, ținta (`dedesubt` sau `zero`).
-- **Marginile:** c / 2 ≤ R ≤ 512 · c; h ≤ 1000 mm; cel mult 20 000 de puncte pe tușă. Punctele sunt rotunjite la 10⁻⁶ mm.
+- **Marginile:** c / 2 ≤ R ≤ 512 · c; h ≤ 1000 mm; cel mult 20 000 de puncte pe tușă. Punctele sunt rotunjite la 10⁻⁶ mm și stau
+  în grila reliefului plus raza, [−R, W + R] × [−R, H + R] (completarea din 22.A↑-3): workerul refuză un punct de dincolo, iar
+  modul aduce mausul tras dincolo pe margine. Dincolo, punctul n-ar atinge nicio celulă în plus, dar rotunjirea distanțelor
+  (~X · 2⁻⁵² la X mm) ar trece de pragul egalității (măsurat: de la ~4 · 10⁶ mm, 15 din 200 de tușe dus-întors cu salturi de
+  21–56 mm).
 - **Tușa** e linia frântă a punctelor, în mm ai grilei. Un singur punct (un clic) e un disc.
 - **Distanța** d(i, j) e cea mai mică distanță de la centrul celulei la un segment al tușei (exactă: proiecția, apoi √; piciorul
-  de dincolo de un capăt e chiar capătul). O celulă cu d ≥ R nu se atinge. La egalitate între două segmente, primul câștigă:
+  de dincolo de un capăt e chiar capătul). O celulă cu d ≥ R nu se atinge. La egalitate între două segmente, primul câștigă,
+  și la marginea razei (completarea din 22.A↑-3: un segment cu d ∈ [R, R + 10⁻⁹) nu pune nimic, dar ține celula, ca unul de mai
+  târziu la R − 10⁻¹⁵ s-o piardă; altfel, la Întinde cu căderea plată, celula era trasă în sens opus):
   **egalitatea înseamnă distanțele la cel mult 10⁻⁹ mm** (completarea din 22.A↑-2), deci un segment ia locul celui de până la el
   doar dacă e mai aproape cu mai mult de atât; distanța cea mai mică de până acum se ține în dublă precizie. Altfel zgomotul de
   rotunjire alege segmentul, iar la Întinde direcția și σ țin de segment: tușa dusă și întoarsă pe același drum dădea, pe panta
@@ -150,7 +156,11 @@ Fie ẑ = z, sau 0 pentru un gol citit ca 0.
   pas de anulare pe tușă**. Aceeași hartă nu face niciun pas (banda spune că tușa n-a schimbat relieful). Tușele trase repede una
   după alta merg la rând, fiecare pe rezultatul celei dinainte. Un relief schimbat altfel între timp (o anulare, alt strat
   ascuns) oprește coada și reîncarcă modul, cu „Relieful s-a schimbat între timp” pe bandă. Gata și Escape așteaptă tușele de la
-  rând (Gata oprit), apoi ies; demontat altfel (relieful plecat, altă foaie), modul nu mai pune tușele de la rând.
+  rând (Gata oprit, cu **Renunță la tușele de la rând** alături), apoi ies. Vederea 3D, altă foaie și „Sculptează…” pe alt relief
+  fac modul să plece: ascuns, își pune tușele trimise, pe relieful lui, apoi iese; fereastra Mașina sau alt mod al pânzei îl
+  opresc, iar pasul de anulare al unei tușe trimise așteaptă întoarcerea (completarea din 22.A↑-3). Ce nu se mai poate pune
+  (relieful nu mai e pe foaia activă, renunțarea, o demontare) se spune în bara de jos („N tușe nepuse: …”), la fel oprirea unui
+  șir după ieșire; banda spune rezultatul întregului șir (câte puse, câte fără nicio schimbare), nu doar al ultimei tușe.
 - **Cuantizarea din nou** atinge doar dalele schimbate: eroarea pe tușă rămâne cel mult (M − m) / 131 068 pe celulă (ADR 0311
   §5), iar celulele unei dale atinse, dar neschimbate de pensulă, se mută cel mult atât.
 
@@ -214,3 +224,39 @@ Hotărâte la implementare, cu motivul (owner-ul le poate întoarce):
 - **Otrăvurile** (`test/otravuri/22.A.py`): cele trei otrăvi de mână ale recenziei („<=” la egalitate, `dmin + 1e-3`, semnul
   lui `uy`), S31–S33, prinse de probele noi; capătul scris ca bx + dx (S34) scapă, practic echivalentă: distanța diferă cu
   ~10⁻¹⁵ mm, sub pragul egalității, deci capătul exact e o pază în plus. Modul, în browser, 15 / 15.
+
+## Implementarea (22.A↑-3, recenzia lui 22.A↑-2, 26–27.12)
+
+- **Marginea razei** (§1): lanțul „primul câștigă” ține segmentele cu d < R + `EGALITATE`, iar valoarea se scrie doar sub R.
+  Cazurile recenzentului (direcții pitagoreice, celule exact la distanța R): 70 din 216 de cazuri cu dus-întors ≠ dus înainte,
+  0 după (`relief.sculptura.margini.test.ts`; pe cele 576 ale recenzentului, 0).
+- **Punctele mărginite** (§1): `motivTusa(d, celula, grila)` refuză un punct dincolo de grilă plus raza (cu 10⁻⁶ mm pentru
+  rotunjire); `punctPeMargine` aduce punctul mausului pe margine (rotunjit, iese cu cel mult 5 · 10⁻⁷ mm, sub toleranță).
+  Alternativa: tăierea segmentelor la dreptunghi (păstrează exact drumul din grilă, dar schimbă σ la Întinde și cere o linie
+  frântă nouă); punctele aduse pe margine schimbă doar bucata de drum din afara grilei plus raza, pe care o tușă rapidă o sare
+  oricum între două evenimente ale mausului.
+- **Pragul de jos al egalității:** o probă cere dus-întors = dus la 6 000 … 9 500 mm (cade cu un prag de 10⁻¹³: 31 din 40).
+- **Ieșirile cu tușe la rând** (§5): în editare, modurile deschise sunt o listă cu cheie stabilă (`id`), nu cheia reliefului:
+  cel deschis și cele care pleacă (vederea 3D, altă foaie, „Sculptează…” pe alt relief), ascunse, fără bandă, cât își pun
+  tușele; unul cerut din nou (același relief) cât pleacă rămâne, cu coada lui. Ținta acțiunii `document.forma` e relieful
+  modului, dat și ca selecție a acțiunii (`selectie`), deci tușele unui mod care pleacă nu cad pe relieful ales între timp și
+  nu sunt refuzate de selecția nouă. `p.activ` (fereastra Mașina, modul urechilor, calibrarea imaginii) nu mai demontează modul:
+  îl oprește (`inert`: ascuns, fără gesturi și fără taste), iar tușele trimise își așteaptă pasul de anulare până la întoarcere
+  (în modul urechilor deschis din export, `document.forma` ar fi refuzat). Relieful plecat de pe foaia activă (altă foaie,
+  șters) lasă tușele nepuse, cu mesajul în bara de jos; la fel o demontare neașteptată.
+- **Ieșirea amânată a unui mod demontat** nu mai închide alt mod: ieșirea e o singură dată (`iesit`), doar cât modul e montat
+  (`montat`), iar în editare scoate doar modul ei (după `id`).
+- **StrictMode** (dezvoltarea): demontarea simulată uită semnul (`semn = ''`), deci montarea de după citește relieful din nou;
+  efectul semnului e de așezare (`useLayoutEffect`), deci nu poate rula după ce tușa următoare și-a scris semnul nou (cursa
+  bănuită de recenzie, reprodusă doar pe model). Verificat prin raționament și pe codul construit; e2e-ul nu rulează pe serverul
+  de dezvoltare.
+- **„Renunță la tușele de la rând”** (alegerea dintre buton și un termen mai scurt): un buton lângă Gata, cât se așteaptă;
+  iese pe loc, cu „N tușe nepuse: ai renunțat la ele.” în bara de jos. Termenul workerului rămâne 60 s pe tușă
+  (`TERMEN_RELIEF_MS`): un termen mai scurt ar opri pe nedrept tușele mari de pe un relief mare.
+- **Mesajele** în bara de jos sunt un refuz care rămâne și peste o altă selecție (doar o apăsare sau un mesaj nou îl strâng) și
+  vin după mesajul acțiunii din același cadru (foaia nouă, ultima tușă), deci nu sunt acoperite de el.
+- **Dalele orfane:** dalele unei tușe aruncate (renunțarea, oprirea, relieful plecat) rămân în IndexedDB (`cncvs2-relief`) până
+  la curățarea de la pornire, ca înainte: workerul le-a scris înaintea pasului de anulare, iar curățarea le scoate pe cele pe care
+  nicio versiune păstrată nu le mai cere.
+- **Probele care nu deosebesc reparația:** proba direcției oblice cere acum și dus-întors = dus (585 de celule diferă pe codul de
+  dinainte de 22.A↑-2); media netezirii la marginea din stânga rămâne o probă de acoperire, cerută de recenzie, nu a reparației.

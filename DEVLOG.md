@@ -24781,3 +24781,21 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 **Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
+
+## 2026-12-26 — Felia 22.A↑-3: reparațiile recenziei lui 22.A↑-2 (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.A↑-3: recenzia lui 22.A↑-2 (7ecf59f5a) spune „se poate uni”: ambele lucruri de
+dinainte sunt reparate (măsurat până la 10 000 mm; sub pas dă „nimic”). Unesc însă -2 și -3 împreună, după -3, fiindcă a găsit
+o pierdere de muncă pe tăcute. Fă-le pe aceeași ramură, după ce aduci `origin/main` (f3981096f sau mai nou).” (1: tușa trimisă
+pierdută la demontarea modului altfel decât prin Gata sau Escape; 2: ieșirea amânată a modului vechi închide modul nou;
+3: StrictMode; 4: marginea razei; 5: capetele foarte depărtate; 6: pragul de jos al egalității; 7: cursa efectului pasiv;
+8: mesajul după Gata și rezultatul șirului; 9: Gata oprit fără renunțare; 10: dalele orfane; 11: probele care nu deosebesc
+reparația.)
+
+**Started:** 26.12, 23:20 UTC.
+
+**Completed:** 27.12. `main` adus (ciocnirea, în `calculRelief.ts`: sculptura și îmbinările, amândouă păstrate). Nucleul:
+marginea razei în lanțul egalității, punctele tușei mărginite la grilă plus raza. Modul: lista modurilor deschise, cu cheie
+stabilă, cel care pleacă își pune tușele, fereastra Mașina doar îl oprește, mesajele în bara de jos, „Renunță la tușele de la
+rând”, rezultatul șirului, ieșirea o singură dată, StrictMode, efectul semnului de așezare. ADR 0381 la zi. Probele întâi,
+roșii; otrăvurile părții noi, toate prinse.
