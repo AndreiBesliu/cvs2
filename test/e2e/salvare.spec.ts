@@ -575,3 +575,12 @@ test('întrebarea de la 3 s se închide singură când salvarea se termină (fel
   await expect(page.getByTestId('proiecte-pleaca')).toHaveCount(0);
   await expect(fereastra(page).locator(`[data-proiect="${id}"] [data-buton="deschide"]`)).toBeEnabled();
 });
+
+test('fereastra închisă fără niciun gest al omului (de aplicație) ia și ea acordul de plecare înapoi (felia 3.Bv-4)', async ({ page }) => {
+  await creeazaLentOricum(page);
+  // Un clic făcut din program: fără `pointerdown` și fără tastă, deci doar închiderea ferestrei poate lua acordul.
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-testid="dialog-proiecte"] .butoane [data-buton="inchide"]')?.click(); });
+  await expect(fereastra(page)).toHaveCount(0);
+  expect(await intreabaLaIesire(page)).toBe(true);
+  await elibereaza(page);
+});
