@@ -335,8 +335,21 @@ După recenzia lui 3.Bw-11.
   încă în drum, iar o urcare activă era de regulă socotită inactivă.
 - **Fără termen pe scriere:** nu se poate opri din cod (ADR 0156). Editorul așteaptă 320 s și la `trimite`, peste termenul
   funcției, ca răspunsul serverului să ajungă la om. Măsurat pe emulator: 1 000 de părți mici scrise pe rând, ~9 s
-  (~9 ms pe parte); un lot întreg rămâne mult sub cei 240 s.
+  (~9 ms pe parte, tot pe emulator; GCS adevărat, nemăsurat); un lot întreg rămâne mult sub cei 240 s.
 - **Peste 5 000 de părți** într-o cerere: refuz cu codul `prea-multe-parti`, cu textul lui.
 - **Lista lipsă rămâne în Diagnoză** în fiecare noapte, până se rezolvă: contul își păstrează marcajul de curățare.
 - **Un marcaj de curățare stricat** (`dupa` negativ ori NaN) se tratează ca inexistent.
+
+## Precizările (3.Bw-13, 27.12.2026)
+
+După recenzia lui 3.Bw-12.
+
+- **Bugetele se măsoară de la intrarea cererii în funcție**, nu de la trimiterea din editor.
+- **Refuzul la 504** (`deadline-exceeded` fără detalii): textul lui („Contul n-a răspuns la timp”), nu cel al lipsei de internet.
+- **Noaptea oprită** de o urcare numără și ea lista lipsă în Diagnoză (altfel atenția lipsea o noapte).
+- **Urcarea abia începută, fără nicio scriere, rămâne „inactivă”** și la plafon poate pleca înaintea celor care au scris de
+  curând. Am respins „proaspătă după `creatLa`”: cu ea, urcarea care scrie de o vreme ar fi mai veche decât una abia
+  începută și ar pleca prima (chiar cazul reparat de 3.Bw-12). Ce se pierde așa e o urcare fără niciun octet trimis: omul
+  vede „pornește din nou”, fără muncă pierdută.
+- **Fereastra de 10 minute** a plafonului e aceeași cu cea a încheierii.
 

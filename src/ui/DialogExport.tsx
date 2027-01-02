@@ -35,7 +35,7 @@ import {
   randRelief, reliefCuAceeasiFreza, valoriRelief, type CampRelief, type RandRelief, type ValoriRelief,
 } from './exportRelief.ts';
 import {
-  bandaBuna, CHEI_COLT, CHEI_LATURA, citesteRest, ORIGINI, DIAMETRU_FUND_IMPLICIT, faraNumar, incrustatieVRand, inMargini,
+  bandaBuna, CHEI_COLT, CHEI_LATURA, citesteRest, ORIGINI, DIAMETRU_FUND_IMPLICIT, faraNumar, incrustatieVRand, inMargini, numarUrechiScris,
   INTRARI_IMPLICITE, intregInMargini, jocFolosit, laturi, LUNGIME_ZIGZAG_IMPLICITA, margineBuna, margineDopMica, MAXIM_REST, PLACUTE_NUMITE, puntiBune,
   RAMPA_IMPLICITA, razaEliceImplicita, restBun, rezervaExplicatii, legaDescrierile, idDescriere, spatiuFolosit, textStrans, UNGHI_COBORARE_IMPLICIT, URECHI_IMPLICITE, type BunRand,
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
@@ -1800,9 +1800,7 @@ export function DialogExport(
     }
     // La locuri alese și la mijlocul laturilor (ADR 0211), numărul (oprit) rămâne al documentului, ori cel implicit, dacă textul
     // lui nu se citește.
-    const numarScris = citesteNumar(p.numarUrechi);
-    const numar = faraNumar(p.modUrechi) && (numarScris === null || !intregInMargini(p.numarUrechi, MARGINI_OPERATIE.urechi))
-      ? o.valori.urechi?.numar ?? URECHI_IMPLICITE.numar : numarScris;
+    const numar = faraNumar(p.modUrechi) ? numarUrechiScris(p.numarUrechi, o.valori.urechi?.numar) : citesteNumar(p.numarUrechi);
     const latime = citesteNumar(p.latimeUreche), grosime = citesteNumar(p.grosimeUreche);
     if (p.urechi && (numar === null || latime === null || grosime === null)) return [];
     const urechi = p.urechi && numar !== null && latime !== null && grosime !== null
@@ -2841,7 +2839,7 @@ export function DialogExport(
                 </button>
               )}
             </div>
-          ))(motivPeInteles(stare.motiv, descrieri, operatiiLume ?? new Map<string, string>(), limba === 'ro'))}
+          ))(motivPeInteles(stare.motiv, descrieri, operatiiLume ?? new Map<string, string>(), limba === 'ro', dateToate?.foi.map((f) => f.nume) ?? []))}
         </div>
         </>)}
       </div>

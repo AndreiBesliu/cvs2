@@ -824,3 +824,64 @@ test('termenul funcției lasă loc marcajului de scriere', () => {
   const s = Number(/export const proiecte = onCall\(\s*\{[^}]*timeoutSeconds: (\d+)/.exec(readFileSync('functions/src/index.ts', 'utf8'))![1]);
   assert.ok(SCRIERE_MAX_MS >= 2 * s * 1000, `${s}`);
 });
+
+// Felia 3.Bw-13 (recenzia lui 3.Bw-12): fereastra de 10 minute și reîmprospătarea între loturi.
+const MIN = 60 * 1000;
+const urcariRamase = async (): Promise<string[]> => (await db.collection('conturi/ana/urcariProiecte').get()).docs.map((d) => d.id);
+
+test('o urcare lentă (o parte la 9 minute, 36 de minute în total) rămâne proaspătă și se încheie', async () => {
+  const lim = BUG({ deschise: 2 });
+  const sch = schelet(1);
+  const fs = [fis(11, 900), fis(12, 900), fis(13, 900)];
+  const a = await incepe('ana', null, 0, sch, fs, 'a', lim);
+  if (a.stare !== 'urca') throw new Error('conflict');
+  for (const [i, x] of [sch, ...fs].entries()) {
+    if (i > 0) ceas += 9 * MIN;
+    await fa('ana', cereriTrimite(a.urcare, [x])[0]!, lim);
+  }
+  ceas += 9 * MIN - 5000;
+  const b = await incepe('ana', null, 0, schelet(2), [], 'b', lim);
+  if (b.stare !== 'urca') throw new Error('conflict');
+  await incepe('ana', null, 0, schelet(3), [], 'c', lim);
+  const r = await urcariRamase();
+  assert.ok(r.includes(a.urcare) && !r.includes(b.urcare), 'B pleacă, A rămâne');
+  assert.equal((await incheie('ana', a.urcare, lim)).stare, 'pusa');
+});
+
+for (const [eticheta, dupa, pleacaA] of [['9:59', 10 * MIN - 1000, false], ['10:01', 10 * MIN + 1000, true]] as const) {
+  test(`granița celor 10 minute: A a scris acum ${eticheta}, B (mai veche) acum un minut; pleacă ${pleacaA ? 'A' : 'B'}`, async () => {
+    const lim = BUG({ deschise: 2 });
+    const b = await incepe('ana', null, 0, schelet(2), [fis(21, 900)], 'b', lim);
+    const schA = schelet(1);
+    const a = await incepe('ana', null, 0, schA, [], 'a', lim);
+    if (a.stare !== 'urca' || b.stare !== 'urca') throw new Error('conflict');
+    const tA = ceas += 1000;
+    await trateazaProiectele(db, fisiere, 'ana', cereriTrimite(a.urcare, [schA])[0], new Date(tA), lim);
+    ceas = tA + dupa - 61_000;
+    await trateazaProiectele(db, fisiere, 'ana', cereriTrimite(b.urcare, [schelet(2)])[0], new Date(ceas), lim);
+    ceas = tA + dupa - 1000; // `incepe` face ceas += 1000
+    await incepe('ana', null, 0, schelet(3), [], 'c', lim);
+    const r = await urcariRamase();
+    assert.equal(r.includes(a.urcare), !pleacaA, 'A');
+    assert.equal(r.includes(b.urcare), pleacaA, 'B');
+  });
+}
+
+test('fereastra la plafon e cea a marcajului (schimbată de probe o dată pentru amândouă)', async () => {
+  const lim = BUG({ deschise: 2, scriereMaxMs: 500 });
+  const schA = schelet(1);
+  const a = await incepe('ana', null, 0, schA, [fis(11, 900)], 'a', lim);
+  if (a.stare !== 'urca') throw new Error('conflict');
+  await fa('ana', cereriTrimite(a.urcare, [schA])[0]!, lim);
+  const b = await incepe('ana', null, 0, schelet(2), [], 'b', lim);
+  if (b.stare !== 'urca') throw new Error('conflict');
+  await incepe('ana', null, 0, schelet(3), [], 'c', lim);
+  const r = await urcariRamase();
+  assert.ok(!r.includes(a.urcare) && r.includes(b.urcare), 'A, scrisă de peste 500 ms, e inactivă');
+});
+
+test('exact 5 000 de părți într-o cerere trec de plafon (refuzul vine de la urcare)', async () => {
+  const parti = Array.from({ length: PARTI_TRIMISE_MAX }, (_, i) => ({ sha256: i.toString(16).padStart(64, '0'), marime: 3, n: 0, date: 'AAAA' }));
+  assert.deepEqual(await refuz(fa('ana', { actiune: 'trimite', urcare: 'u', parti })), { refuz: 'intrerupta' });
+});
+
