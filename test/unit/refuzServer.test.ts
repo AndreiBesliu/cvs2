@@ -73,6 +73,8 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   // Serverul agățat (504) nu e lipsa internetului (felia 3.Bw-13).
   assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded'), '', mb)), t('proiecte.cont.refuz.lent'));
   assert.notEqual(t('proiecte.cont.refuz.lent'), t('proiecte.cont.refuz.retea'));
+  // Cu un refuz cunoscut în detalii, codul lui câștigă: `preaTarziu` și urcarea expirată spun „pornește-o din nou”.
+  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded', { refuz: 'intrerupta' }), '', mb)), t('proiecte.cont.refuz.intrerupta'));
   assert.equal(text(refuzAbonament(eroare('functions/unavailable'))), t('abonament.offline'));
   // Cele ale aplicației (contul schimbat, instanța fără cont).
   assert.equal(text(refuzProiecte(eroare('cont/altul'), '', mb)), t('proiecte.cont.refuz.altul'));
@@ -94,7 +96,7 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   assert.equal(refuzAbonament(new Error('x')), null);
 });
 
-test('termenul clientului la trimitere și la încheiere e peste al serverului (altfel omul vede „fără legătură”, iar serverul scrie mai departe)', () => {
+test('termenul clientului la trimitere și la încheiere e peste al serverului (altfel omul vede „Contul n-a răspuns la timp”, iar serverul scrie mai departe)', () => {
   const server = Number(/export const proiecte = onCall\(\s*\{[^}]*timeoutSeconds: (\d+)/.exec(readFileSync('functions/src/index.ts', 'utf8'))![1]) * 1000;
   const client = /apeleazaProiectele[\s\S]*?timeout: cerere\.actiune === 'incheie' \|\| cerere\.actiune === 'trimite' \? ([\d_]+) :/.exec(readFileSync('src/cloud/contEditor.ts', 'utf8'));
   assert.ok(client, 'trimiterea și încheierea au termenul lung');

@@ -566,3 +566,22 @@ test('o listă lipsă se numără și în noaptea oprită de o urcare', async ()
   assert.deepEqual([r.oprite, r.faraLista], [1, 1]);
 });
 
+// Felia 3.Bw-14: `vazut` e al fiecărui cont; lista lipsă a unuia nu ține fișierele celorlalte.
+test('două conturi: lista lipsă pe primul nu oprește scoaterea fișierelor celui de-al doilea', async () => {
+  for (const u of ['aaa', 'zzz']) await db.doc(`conturi/${u}`).set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() + 100 * ZI_MS) });
+  const a = await proiectNou('aaa', 1, [fis(31, 600)]);
+  const lista = String(((await db.doc(`conturi/aaa/proiecte/${a}`).get()).get('versiuni') as { lista: string }[])[0]!.lista);
+  await bucket.file(`proiecte/aaa/liste/${lista}.json`).delete();
+  const z = await proiectNou('zzz', 2, [fis(32, 600)]);
+  await cos('zzz', 'sterge', z);
+  await cos('zzz', 'stergeDeTot', z);
+  // Interogarea ordonează după `dupa`: aaa întâi.
+  await db.doc('curatareProiecte/aaa').set({ dupa: T0.getTime() }, { merge: true });
+  ceas += 25 * ORA;
+  const r = await curata();
+  assert.deepEqual([r.conturi, r.faraLista], [2, 1]);
+  assert.deepEqual(await fisiereCont('zzz'), []);
+  const m = await marcaj('zzz');
+  assert.ok(!m || Number(m['dupa']) > ceas, `marcajul lui zzz: ${JSON.stringify(m)}`);
+});
+

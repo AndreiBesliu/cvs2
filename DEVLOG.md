@@ -25271,3 +25271,12 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2027-01-02 — 3.Bw-14: mărunțișurile recenziei lui 3.Bw-13 (agent, pe `wip/audit-7-cont-14`) (Model: Claude Sonnet 5.6)
+
+**Started:** 02.01, 10:05 UTC: „3.Bw-14: recenzia lui 3.Bw-13 (14a77831f) spune „se poate uni”, fără nimic important. […]
+Fă 3.Bw-14 pe o ramură nouă, `wip/audit-7-cont-14`, din eb5ce1cbe”.
+
+**Completed:** 02.01. Patru probe pentru otrăvurile scăpate (codul din detalii, lista lipsă pe cont, fereastra la marcajele în
+drum și la încheierea moartă), granița la 10:05, textele aliniate. Fără schimbare de comportament.
+
