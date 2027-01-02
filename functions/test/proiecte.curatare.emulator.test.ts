@@ -553,3 +553,16 @@ test('urcările expirate intră în `scoase` înainte să li se șteargă docume
   }
   assert.deepEqual((await marcaj('ana'))?.['scoase'], [u]);
 });
+
+// Felia 3.Bw-13: o noapte „oprită” (o urcare începută în timpul ei) nu ascunde lista lipsă.
+test('o listă lipsă se numără și în noaptea oprită de o urcare', async () => {
+  const id = await proiectNou('ana', 1, [fis(30, 600)]);
+  const lista = String(((await db.doc(`conturi/ana/proiecte/${id}`).get()).get('versiuni') as { lista: string }[])[0]!.lista);
+  await bucket.file(`proiecte/ana/liste/${lista}.json`).delete();
+  ceas += 25 * ORA;
+  const r = await curataProiectele(db, fisiere, new Date(ceas += 1000), {
+    dupaInstantaneu: async () => { await incepe('ana', null, 0, schelet(9), []); },
+  });
+  assert.deepEqual([r.oprite, r.faraLista], [1, 1]);
+});
+
