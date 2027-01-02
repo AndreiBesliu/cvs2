@@ -49,7 +49,7 @@ import { listaDesen } from './desen.ts';
 import { descriere } from './descriereElement.ts';
 import { contTinut, contulPermite, useContTinut } from './dreptCont.ts';
 import { ascultaTelefon, peTelefon, planseGoale, proiecteleLaPornire } from './pornireTelefon.ts';
-import { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
+import type { Intoarcere } from './intoarcereAbonament.ts';
 import { EVENIMENT_ABONAMENT } from '../ui/cereAbonament.ts';
 import { utilizarea } from './utilizare.ts';
 import { fereastraTinuta, tineFereastra } from './fereastra.ts';
@@ -60,6 +60,7 @@ import type { CerereLucrare } from './DialogLucrare.tsx';
 import type { ZonaRelativa } from './modImagineCalcul.ts';
 import type { LucrarePrimita } from './primireLucrare.ts';
 import { lucrarePornita } from './lucrare.ts';
+import { usaSculptura } from './usaSculptura.ts';
 // Doar tipul ferestrei Mașina: bucata ei rămâne la cerere (un import de valoare ar trage-o în pornire).
 import type { PanouMasina as TipPanouMasina } from './PanouMasina.tsx';
 import { ConflictDeScriere, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
@@ -721,11 +722,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const contDeschis = useContTinut();
   // Panoul „Abonamentul…” cerut de un buton oprit de plan (exportul, senderul; `cereAbonamentul`) și deschis la întoarcerea din
   // Checkout, cu adresa curățată (o reîncărcare nu-l mai deschide). Fără cont deschis, n-are ce arăta (felia 29.A↑e-2).
+  // Citirea adresei de întoarcere vine la cerere, doar când adresa o are (rar): pornirea nu-i mai poartă codul (felia 22.A↑-5).
   useEffect(() => {
-    const intoarcere = intoarcereDinAdresa(location.search);
-    if (intoarcere !== null) {
-      history.replaceState(history.state, '', adresaFaraIntoarcere(location.pathname, location.search, location.hash));
-      if (contTinut() !== null) { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }
+    if (location.search.includes('abonament=')) {
+      import('./intoarcereAbonament.ts').then((m) => {
+        const intoarcere = m.intoarcereDinAdresa(location.search);
+        if (intoarcere === null) return;
+        history.replaceState(history.state, '', m.adresaFaraIntoarcere(location.pathname, location.search, location.hash));
+        if (contTinut() !== null) { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }
+      }, (e: unknown) => { jurnal.adauga('promisiune', e); });
     }
     const cere = (): void => { if (contTinut() !== null) deschideAbonamentul(); };
     window.addEventListener(EVENIMENT_ABONAMENT, cere);
@@ -965,7 +970,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return [elemente.map((e) => e.idLume), elemente.length > 0 ? cutie : null] as const;
   }, [selectieValida, harti]);
 
-  const nesalvat = (): boolean => curenta.current.istoric.doc !== salvat.current;
+  // Și tușele modului Sculptează încă nepuse (felia 22.A↑-5): o plecare acum le-ar pierde.
+  const nesalvat = (): boolean => curenta.current.istoric.doc !== salvat.current || [...usaSculptura.nepuse].some((n) => n() > 0);
   // Închiderea sau reîncărcarea filei, cu muncă nesalvată: browserul întreabă (felia 3.Bv), și când fila nu scrie deloc
   // (proiectul nu se deschide, fără memorie, conflict) sau salvarea a căzut.
   // O singură proprietate, fără curățare: rămâne și când planșa cade în ErrorBoundary, cu munca nesalvată (felia 3.Bv-4).
@@ -1085,6 +1091,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const dialogDeschis = useRef(false);
   const altDialog = coadaImport !== null || cerereLucrare !== null || modalExtensii || modalMasina || dialogAsezare || aspect || freze || abonament || setari || proiecte || raport !== null;
   dialogDeschis.current = dialogExport || altDialog;
+  // Modul Sculptează își așteaptă tușele după același criteriu (felia 22.A↑-5).
+  usaSculptura.dialog = dialogDeschis.current;
   /** Doar fereastra exportului, ascunsă cât ține modul urechilor sau al încrucișărilor (nu și Setări, Proiecte… deschise peste el). */
   const doarExportInMod = useRef(false);
   doarExportInMod.current = modDinExport && !altDialog;

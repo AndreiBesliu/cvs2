@@ -1272,7 +1272,7 @@ export const enEditare = {
   'editare.sculptura.spre.dedesubt': 'The layer below',
   'editare.sculptura.spre.zero': 'Zero',
   'editare.sculptura.copt': '“{nume}” loses its recipe at the first stroke (the layer is baked).',
-  'editare.sculptura.ajutor': 'Drag on the relief with the left button; each stroke is one undo step. [ and ] change the radius; Escape exits.',
+  'editare.sculptura.ajutor': 'Drag on the relief with the left button; each stroke is one undo step. [ and ] change the radius; Escape drops the stroke being dragged, or exits.',
   'editare.sculptura.incarca': 'Reading the relief…',
   'editare.sculptura.lucru': 'Applying the stroke…',
   'editare.sculptura.ok': 'Stroke applied (Ctrl+Z undoes it).',
@@ -1280,7 +1280,6 @@ export const enEditare = {
   'editare.sculptura.ascuns': '“{nume}” is hidden: show it from the panel to sculpt it.',
   'editare.sculptura.strat.ascuns': '{nume} (hidden)',
   'editare.sculptura.lipsa': 'A layer of the relief is missing from this browser.',
-  'editare.sculptura.schimbat': 'The relief changed in the meantime: the stroke was not applied.',
   'editare.sculptura.schimbate': {
     one: 'The relief changed in the meantime: {n} stroke was not applied.',
     other: 'The relief changed in the meantime: {n} strokes were not applied.',
@@ -1310,6 +1309,10 @@ export const enEditare = {
   'editare.sculptura.nepuse.inchis': {
     one: '{n} stroke not applied: the mode closed before it was applied.',
     other: '{n} strokes not applied: the mode closed before they were applied.',
+  },
+  'editare.sculptura.nepuse.escape': {
+    one: '{n} stroke not applied: you dropped it with Escape.',
+    other: '{n} strokes not applied: you dropped them with Escape.',
   },
   'editare.imagine.zona.titlu': 'Trace: {nume}',
   'editare.imagine.zona.ajutor': 'Drag the area to trace over the image, or trace the whole image.',

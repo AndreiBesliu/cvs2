@@ -181,7 +181,7 @@ test('Gata, apoi tușa oprită de un Ctrl+Z: mesajul ei rămâne în bara de jos
   await banda.locator('[data-buton="sculptura-gata"]').click();
   await page.keyboard.press('Control+z');
   await expect(banda).toHaveCount(0, { timeout: 30_000 });
-  await expect(page.getByTestId('mesaj-text')).toHaveText('Relieful s-a schimbat între timp: tușa n-a fost pusă.');
+  await expect(page.getByTestId('mesaj-text')).toHaveText('Relieful s-a schimbat între timp: 1 tușă n-a fost pusă.');
   await page.waitForTimeout(1000);
   expect(straturi(await documentSalvat(page, r1 + 1))).toHaveLength(1);
 });

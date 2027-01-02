@@ -5,11 +5,14 @@
  * peticul compusului, umbrit ca desenul de pe planșă, se pune peste relief într-o pânză a modului, la fiecare cadru. La ridicarea
  * mausului, tușa merge în workerul reliefului (doar dalele citite), dalele noi se păstrează, iar forma nouă trece prin
  * `document.forma`: un pas de anulare pe tușă. Tușele trase repede merg la rând; un relief schimbat altfel între timp (o anulare)
- * oprește coada și reîncarcă modul. Gata și Escape așteaptă tușele de la rând (felia 22.A↑-2), cu „Renunță la tușele de la rând”;
- * vederea 3D, altă foaie și alt relief îl fac să plece (`pleaca`: ascuns, își pune tușele, apoi iese), iar fereastra Mașina sau
- * alt mod al pânzei îl opresc (`inert`: tușele trimise se pun la întoarcere; felia 22.A↑-3). Ce nu se mai poate pune (relieful
- * a plecat de pe foaia activă, renunțarea, demontarea) și oprirea unui șir după ieșire se spun în bara de jos (`onMesaj`).
- * Spațiul și rotița rămân ale pânzei; `[` și `]` schimbă raza; Escape și „Gata” ies. Vine la cerere, la prima folosire.
+ * oprește coada și reîncarcă modul. Toate ieșirile trec prin aceeași funcție (`iesire`, felia 22.A↑-5), după lista lor din
+ * `sculpturaIesiri.ts`: fiecare fie pune ce e nepus (tragerea în curs și tușele trimise), fie îl spune, numărat; niciodată tăcere.
+ * Gata și Escape așteaptă tușele de la rând (felia 22.A↑-2), cu „Renunță la tușele de la rând”; Escape în timpul tragerii o
+ * renunță (spus pe bandă); vederea 3D, bagheta și alt relief îl fac să plece (`pleaca`: ascuns, își pune tușele, apoi iese), iar
+ * fereastra Mașina sau alt mod al pânzei îl opresc (`inert`: tușele se pun la întoarcere; felia 22.A↑-3). Ce nu se mai poate pune
+ * (altă foaie, relieful scos, renunțarea, demontarea) și oprirea unui șir după ieșire se spun în bara de jos (`onMesaj`). Tușele
+ * nepuse sunt muncă nesalvată (`usaSculptura.nepuse`), iar cât ușa refuză pentru un dialog (`usaSculptura.dialog`), tușele își
+ * așteaptă pasul de anulare. Spațiul și rotița rămân ale pânzei; `[` și `]` schimbă raza. Vine la cerere, la prima folosire.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import type { Vedere } from '../canvas/protocol.ts';
@@ -18,12 +21,14 @@ import '../i18n/editare.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { STRATURI_RELIEF_MAXIM, type FormaRelief, type ModRelief } from '../model/document.ts';
-import { INALTIME_MAXIMA, motivTusa, punctTusa, RAZA_MAXIMA_CELULE, taietorTusa, tusaNoua, type Cadere, type FelPensula, type Pensula, type TintaStergere, type Tusa, type TusaDate } from '../relief/sculptura.ts';
+import { INALTIME_MAXIMA, motivTusa, punctTusa, RAZA_MAXIMA_CELULE, tusaNoua, type Cadere, type Cutie, type FelPensula, type Pensula, type TintaStergere, type Tusa, type TusaDate } from '../relief/sculptura.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar, textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { aplicaTusa, cereSub, citesteStraturi, compusTusa, formaDupaTusa, subDala, type StratLucru } from './reliefSculptura.ts';
 import { marimeImagine, petic } from './sculpturaDesen.ts';
+import { IESIRI_SCULPTURA, type IesireSculptura, type PlecareSculptura } from './sculpturaIesiri.ts';
+import { usaSculptura } from './usaSculptura.ts';
 import './sculptura.css';
 
 /** Mesajele modulului (ale editării), ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -45,8 +50,8 @@ type Props = {
   readonly marime: { readonly latime: number; readonly inaltime: number };
   readonly onAplica: (f: FormaRelief) => RezultatActiune;
   readonly onIesi: () => void;
-  /** Modul pleacă (vederea 3D, altă foaie, alt relief): ascuns, își pune tușele de la rând, apoi iese. */
-  readonly pleaca: boolean;
+  /** Modul pleacă, pe ieșirea dată (vederea 3D, bagheta, alt relief: ascuns, își pune tușele, apoi iese; altă foaie: le spune). */
+  readonly pleaca: PlecareSculptura | null;
   /** Proiectarea e acoperită (fereastra Mașina, alt mod al pânzei): ascuns și fără gesturi; tușele se pun la întoarcere. */
   readonly inert: boolean;
   /** Un mesaj pentru bara de jos (tușe nepuse, oprirea unui șir după ieșire). */
@@ -67,7 +72,7 @@ type Stare =
   | { readonly fel: 'incarca' | 'gata' | 'lucru' | 'ok' | 'nimic' }
   /** O oprire a șirului: încă `alte` tușe de la rând n-au fost puse (felia 22.A↑-4). */
   | { readonly fel: 'lipsa' | 'plin'; readonly alte?: number }
-  /** Relieful s-a schimbat altfel decât prin tușe (o anulare, aceeași piesă pe altă instanță): `n` tușe nepuse. */
+  /** Relieful s-a schimbat altfel decât prin tușe (o anulare, aceeași piesă pe altă instanță): `n` tușe nepuse (cel puțin una). */
   | { readonly fel: 'schimbat'; readonly n: number }
   /** Un șir de tușe cu unele puse și altele fără nicio schimbare. */
   | { readonly fel: 'sir'; readonly puse: number; readonly nimic: number }
@@ -97,7 +102,7 @@ function textStare(stare: Stare): string {
       : stare.fel === 'raza' ? t('editare.sculptura.raza-margini', { min: stare.min, max: stare.max })
         : stare.fel === 'ascuns' ? t('editare.sculptura.ascuns', { nume: stare.nume })
           : stare.fel === 'plin' ? t('editare.sculptura.plin', { n: STRATURI_RELIEF_MAXIM })
-            : stare.fel === 'schimbat' ? (stare.n > 1 ? t('editare.sculptura.schimbate', { n: stare.n }) : t('editare.sculptura.schimbat'))
+            : stare.fel === 'schimbat' ? t('editare.sculptura.schimbate', { n: stare.n })
               : stare.fel === 'sir' ? t('editare.sculptura.sir', { n: stare.puse, nimic: stare.nimic })
                 : stare.fel === 'gata' ? '' : t(`editare.sculptura.${stare.fel}` as CheieSimpla)) + alte;
 }
@@ -110,10 +115,13 @@ function cuIncaUna(s: Stare): Stare {
 }
 
 /**
- * Un dialog deschis peste aplicație (felia 22.A↑-4): cât stă, ușa acțiunilor refuză orice schimbare a documentului (`App`), deci
- * tușele își așteaptă pasul de anulare, iar Escape și tastele modului sunt ale dialogului.
+ * Tastele nu sunt ale modului (felia 22.A↑-5): cât ușa acțiunilor refuză pentru un dialog (același criteriu, `usaSculptura.dialog`,
+ * și cât bucata dialogului încă se încarcă) sau cât focusul stă într-un dialog ori un meniu deschis (meniul contului), ca la F6.
  */
-const dialogPeste = (): boolean => [...document.querySelectorAll('[role="dialog"][aria-modal="true"], dialog[open]')].some((e) => e.checkVisibility());
+const tasteleAltcuiva = (): boolean => usaSculptura.dialog || document.activeElement?.closest('dialog, [role="dialog"], [role="menu"]') != null;
+
+/** Textul tușelor nepuse, pe ieșirile care le spun (ieșirile cu `intreaba` ajung aici doar la demontare, odată cu pagina). */
+const TEXT_NEPUSE: Readonly<Partial<Record<IesireSculptura, 'plecat' | 'renuntat'>>> = { renunta: 'renuntat', foaie: 'plecat', sterge: 'plecat' };
 
 export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica, onIesi, pleaca, inert, onMesaj, blocat }: Props): ReactElement | null {
   const limba = useLimba();
@@ -142,22 +150,50 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     l.iesit = true;
     if (montat.current) acum.current.onIesi();
   };
-  /** Tușele de la rând nu se mai pun (relieful plecat, renunțarea): bara de jos spune câte; apoi ieșirea. */
-  const abandoneaza = (motiv: 'plecat' | 'renuntat'): void => {
+  /**
+   * Ce e nepus în mod (felia 22.A↑-5): tragerea în curs (dacă a atins relieful și nu s-a spus deja, la o reîncărcare) și tușele
+   * trimise încă nepuse (la rând, în worker sau așteptând ușa). Un singur loc: ieșirile, `nesalvat()` și mesajele citesc de aici.
+   */
+  const nepuse = (): number => {
+    const l = L.current;
+    return (l.trage && !l.tusaPierduta && l.puncte.length > 0 ? 1 : 0) + l.deLaRand;
+  };
+  /** Șirul tușelor trimise se oprește (o generație nouă): cele încă nepuse sunt de acum ale celui care l-a oprit (spuse de el). */
+  const opresteSirul = (): void => {
+    const l = L.current;
+    l.gen++;
+    l.deLaRand = 0;
+  };
+  /**
+   * Ieșirea (sau oprirea) modului, singura cale (felia 22.A↑-5), după politica ei din `IESIRI_SCULPTURA`:
+   * - `spune` (și `intreaba`, la demontare): nimic nu se mai poate pune; bara de jos spune câte tușe n-au fost puse, apoi iese;
+   * - `renunta` (Escape) în timpul tragerii: tragerea nu se pune, iar banda o spune; modul rămâne deschis;
+   * - `pune` (și Escape fără tragere): tragerea se încheie ca tușă; cu tușe la rând, ieșirea așteaptă să se pună (un Ctrl+Z de după
+   *   n-ar mai putea fi acoperit de ele);
+   * - `asteapta`: tragerea se încheie ca tușă, iar modul, oprit, nu iese (tușele se pun la întoarcere).
+   */
+  const iesire = (cum: IesireSculptura): void => {
     const l = L.current;
     if (l.iesit) return;
-    const n = l.inZbor;
-    l.gen++;
-    if (n > 0) acum.current.onMesaj(t(`editare.sculptura.nepuse.${motiv}`, { n }));
-    termina();
-  };
-  /** Gata, Escape: cu tușe la rând, ieșirea așteaptă să se pună (un Ctrl+Z de după n-ar mai putea fi acoperit de ele). */
-  const iesi = (): void => {
-    if (L.current.iesit) return;
-    if (L.current.inZbor > 0) { L.current.iese = true; setIese(true); return; }
+    const politica = IESIRI_SCULPTURA[cum];
+    if (politica === 'renunta' && l.trage) { renuntaLaTragere(); return; }
+    if (politica === 'spune' || politica === 'intreaba') {
+      const n = nepuse();
+      l.trage = false;
+      l.tusa = null;
+      opresteSirul();
+      if (n > 0) acum.current.onMesaj(t(`editare.sculptura.nepuse.${TEXT_NEPUSE[cum] ?? 'inchis'}`, { n }));
+      termina();
+      return;
+    }
+    incheieTragerea();
+    if (politica === 'asteapta') return;
+    if (l.inZbor > 0) { l.iese = true; setIese(true); return; }
     termina();
   };
   const [stare, setStare] = useState<Stare>({ fel: 'incarca' });
+  /** Tragerile renunțate cu Escape (felia 22.A↑-5), spuse pe bandă până la tragerea următoare. */
+  const [renuntate, setRenuntate] = useState(0);
   const montat = useRef(false);
   const radacina = useRef<HTMLDivElement>(null);
   const desen = useRef<HTMLCanvasElement>(null);
@@ -169,11 +205,15 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     /** Valorile tușelor încă neaplicate, pe dale: baza tușei următoare. */
     local: new Map<number, Float32Array>(),
     tusa: null as Tusa | null, date: null as Omit<TusaDate, 'puncte'> | null, puncte: [] as number[], ultim: null as { readonly x: number; readonly y: number } | null,
-    /** Tăietorul tușei în lucru (mausul tras dincolo de relief, felia 22.A↑-4). */
-    taietor: null as ReturnType<typeof taietorTusa> | null,
+    /** Mausul apăsat pe pânză: tragerea în curs (și după o reîncărcare, când `tusa` e null, iar tragerea e pierdută). */
+    trage: false,
+    /** Celulele schimbate de tragerea în curs (cu ele se șterge peticul ei, la Escape). */
+    cutie: null as Cutie | null,
     /** Tușa trasă cât relieful s-a reîncărcat (o anulare, aceeași piesă pe altă instanță): nu se pune, dar se spune. */
     tusaPierduta: false,
     pas: 0, coada: Promise.resolve(), inZbor: 0, formaUltima: null as FormaRelief | null,
+    /** Tușele trimise în generația de acum, încă nepuse (felia 22.A↑-5): la o oprire a șirului trec la cel care l-a oprit. */
+    deLaRand: 0,
     imagine: null as HTMLCanvasElement | null, areDesen: false, cursor: null as { readonly x: number; readonly y: number } | null,
     deAdaugat: [] as Array<{ readonly x: number; readonly y: number }>, cadru: 0,
     /** Alegerea stratului la începutul tușei în lucru (ca sosirea ei să n-o suprascrie pe una făcută între timp). */
@@ -187,8 +227,8 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     /** Tușele care așteaptă să nu mai fie modul oprit (`inert`) sau un dialog deschis, înaintea pasului de anulare. */
     laActiv: [] as Array<() => void>,
   });
-  const acum = useRef({ v, relief, campuri, idTinta, onAplica, onIesi, onMesaj, iesi, pleaca, inert, blocat });
-  acum.current = { v, relief, campuri, idTinta, onAplica, onIesi, onMesaj, iesi, pleaca, inert, blocat };
+  const acum = useRef({ v, relief, campuri, idTinta, onAplica, onIesi, onMesaj, iesire, pleaca, inert, blocat });
+  acum.current = { v, relief, campuri, idTinta, onAplica, onIesi, onMesaj, iesire, pleaca, inert, blocat };
 
   useLayoutEffect(() => {
     const masoara = (): void => {
@@ -204,30 +244,36 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     return () => { ro.disconnect(); };
   }, [marime.latime, marime.inaltime, zona]);
 
-  // Relieful a plecat de pe foaia activă (altă foaie, șters): tușele de la rând nu mai au unde să se pună.
-  useEffect(() => { if (!relief) abandoneaza('plecat'); }, [relief === null]);
-  // Pleacă (vederea 3D, altă foaie, alt relief): ieșirea după tușele de la rând; cerut din nou (același relief), rămâne.
+  // Relieful a plecat de pe foaia activă (altă foaie) sau din desen (Delete, o anulare): ce e nepus nu mai are unde să se pună.
+  useEffect(() => { if (!relief) iesire(pleaca === 'foaie' ? 'foaie' : 'sterge'); }, [relief === null]);
+  // Pleacă (vederea 3D, bagheta, alt relief): ieșirea, cu ce e nepus pus întâi; cerut din nou (același relief), rămâne.
   useEffect(() => {
     const l = L.current;
     if (l.iesit) return;
-    if (pleaca) { if (l.inZbor === 0) termina(); else l.iese = true; } else if (l.iese) { l.iese = false; setIese(false); }
+    if (pleaca) iesire(pleaca);
+    else if (l.iese) { l.iese = false; setIese(false); }
   }, [pleaca]);
-  // Oprit cât Proiectarea e acoperită: tușele trimise își așteaptă pasul de anulare până la întoarcere.
+  // Oprit cât Proiectarea e acoperită (o ieșire care așteaptă): tragerea se încheie ca tușă, iar tușele își așteaptă pasul de anulare
+  // până la întoarcere.
   useEffect(() => {
-    if (inert) { L.current.cursor = null; return; }
+    if (inert) { L.current.cursor = null; iesire('masina'); return; }
     const w = L.current.laActiv;
     L.current.laActiv = [];
     for (const r of w) r();
   }, [inert]);
-  // Montat; la demontare (sau la cea simulată de StrictMode), coada se oprește și semnul se uită, ca montarea de după să
-  // citească relieful din nou (felia 22.A↑-3); tușele încă la rând, dacă sunt, se spun în bara de jos.
+  // Montat, cu tușele lui nepuse socotite de `nesalvat()` (felia 22.A↑-5); la demontare (sau la cea simulată de StrictMode), coada se
+  // oprește și semnul se uită, ca montarea de după să citească relieful din nou (felia 22.A↑-3); ce e încă nepus se spune în bara de
+  // jos (o demontare vine doar cu pagina, după întrebarea ei).
   useLayoutEffect(() => {
     montat.current = true;
+    const deSalvat = (): number => (L.current.iesit ? 0 : nepuse());
+    usaSculptura.nepuse.add(deSalvat);
     return () => {
+      usaSculptura.nepuse.delete(deSalvat);
       montat.current = false;
       const l = L.current;
-      if (l.inZbor > 0 && !l.iesit) { l.iesit = true; acum.current.onMesaj(t('editare.sculptura.nepuse.inchis', { n: l.inZbor })); }
-      l.gen++;
+      if (!l.iesit && nepuse() > 0) iesire('reincarcare');
+      opresteSirul();
       l.semn = '';
       const w = l.laActiv;
       l.laActiv = [];
@@ -289,6 +335,8 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       }
       l.deAdaugat = [];
       if (i0 <= i1) {
+        const c = l.cutie;
+        l.cutie = c ? { i0: Math.min(c.i0, i0), j0: Math.min(c.j0, j0), i1: Math.max(c.i1, i1), j1: Math.max(c.j1, j1) } : { i0, j0, i1, j1 };
         const tusa = l.tusa, p = petic(compusTusa(rel.forma, l.straturi, l.tinta, tusa.valoare), { i0, j0, i1, j1 });
         l.imagine.getContext('2d')?.putImageData(new ImageData(p.rgba, p.latime, p.inaltime), p.x, p.y);
         l.areDesen = true;
@@ -297,9 +345,37 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     deseneaza();
   };
 
+  /** Tragerea în curs se încheie ca tușă (mausul ridicat, sau o ieșire care o pune): la rând, în worker, apoi pasul de anulare. */
+  const incheieTragerea = (): void => {
+    const l = L.current;
+    if (!l.trage) return;
+    l.trage = false;
+    if (l.cadru) { cancelAnimationFrame(l.cadru); l.cadru = 0; }
+    cadru();
+    aplica();
+  };
+  /**
+   * Tragerea în curs nu se pune (Escape, felia 22.A↑-5): peticul ei se șterge (celulele ei, din valorile de dinaintea tușei), iar
+   * banda o spune, dacă atinsese relieful și nu fusese spusă deja (o tragere pierdută la o reîncărcare).
+   */
+  const renuntaLaTragere = (): void => {
+    const l = L.current, tusa = l.tusa, rel = acum.current.relief, spusa = l.tusaPierduta || l.puncte.length === 0;
+    l.trage = false; l.tusa = null; l.tusaPierduta = false; l.puncte = []; l.deAdaugat = [];
+    if (l.cadru) { cancelAnimationFrame(l.cadru); l.cadru = 0; }
+    if (tusa && rel && l.straturi && l.imagine && l.cutie) {
+      const p = petic(compusTusa(rel.forma, l.straturi, l.tinta, tusa.vechi), l.cutie);
+      l.imagine.getContext('2d')?.putImageData(new ImageData(p.rgba, p.latime, p.inaltime), p.x, p.y);
+    }
+    l.cutie = null;
+    if (!spusa) setRenuntate((n) => n + 1);
+    deseneaza();
+  };
+
   /** Totul de la capăt: coada oprită, peticele șterse, straturile citite din nou; apoi starea `dupa` (implicit „gata”). */
   const reincarca = (f0: FormaRelief, tinta: string | null, dupa0: Stare = { fel: 'gata' }): void => {
-    const l = L.current, gen = ++l.gen;
+    const l = L.current;
+    opresteSirul();
+    const gen = l.gen;
     // O tușă trasă acum nu se mai poate pune (fusese socotită pe relieful de dinainte): se spune, la ridicarea mausului și pe bandă.
     let dupa = dupa0;
     if (l.tusa) { l.tusaPierduta = true; dupa = dupa.fel === 'gata' ? { fel: 'schimbat', n: 1 } : cuIncaUna(dupa); }
@@ -329,9 +405,9 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       if (idTinta !== l.tinta && l.inZbor === 0) schimbaTinta(f, idTinta);
       return;
     }
-    const oprita: Stare = { fel: 'schimbat', n: l.inZbor };
-    if (l.inZbor > 0) l.problema = oprita;
-    reincarca(f, idTinta, l.inZbor > 0 ? oprita : { fel: 'gata' });
+    const n = l.deLaRand, oprita: Stare = { fel: 'schimbat', n };
+    if (n > 0) l.problema = oprita;
+    reincarca(f, idTinta, n > 0 ? oprita : { fel: 'gata' });
   }, [f, idTinta]);
   /**
    * Alt strat ales, fără tușe în lucru: dacă e citit, doar ținta se schimbă; un strat ascuns rămâne neales (tușa pe el e
@@ -380,16 +456,20 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     for (const [k, x] of noi) l.local.set(k, x);
     if (l.inZbor === 0) { l.puse = 0; l.nimicuri = 0; l.problema = null; }
     l.inZbor++;
+    l.deLaRand++;
     setStare({ fel: 'lucru' });
-    /** Oprirea șirului la tușa aceasta: ea și cele de după ea nu se pun (numărate, felia 22.A↑-4). */
+    /**
+     * Oprirea șirului la tușa aceasta: ea și cele de după ea nu se pun (numărate, felia 22.A↑-4); fără relief pe foaia activă,
+     * ieșirea care urmează (relieful plecat) le spune, deci rămân nepuse până atunci.
+     */
     const opreste = (s0: Stare): void => {
       if (gen !== L.current.gen) return;
-      const alte = l.inZbor - 1;
-      const s: Stare = s0.fel === 'schimbat' ? { fel: 'schimbat', n: l.inZbor } : alte > 0 && (s0.fel === 'refuz' || s0.fel === 'eroare' || s0.fel === 'lipsa' || s0.fel === 'plin') ? { ...s0, alte } : s0;
-      l.problema = s;
       const fa = acum.current.relief?.forma;
-      if (fa) reincarca(fa, acum.current.idTinta, s);
-      else setStare(s);
+      if (!fa) return;
+      const n = l.deLaRand, alte = n - 1;
+      const s: Stare = s0.fel === 'schimbat' ? { fel: 'schimbat', n } : alte > 0 && (s0.fel === 'refuz' || s0.fel === 'eroare' || s0.fel === 'lipsa' || s0.fel === 'plin') ? { ...s0, alte } : s0;
+      l.problema = s;
+      reincarca(fa, acum.current.idTinta, s);
     };
     l.coada = l.coada.then(async () => {
       if (gen !== L.current.gen || !l.straturi) return;
@@ -403,10 +483,10 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       if (gen !== L.current.gen) return;
       if (!r.ok) { opreste(r.fel === 'refuz' || r.fel === 'eroare' ? { fel: r.fel, motiv: r.motiv ?? '?' } : { fel: 'lipsa' }); return; }
       // Nicio dală schimbată (sub pasul cuantizării): nimic de pus, niciun pas de anulare.
-      if (r.strat === null) { l.nimicuri++; for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k); return; }
-      // Cât Proiectarea e acoperită (fereastra Mașina, alt mod al pânzei) sau e deschis un dialog (ușa refuză atunci orice schimbare
-      // a documentului; felia 22.A↑-4), pasul de anulare așteaptă.
-      while (acum.current.inert || dialogPeste()) {
+      if (r.strat === null) { l.nimicuri++; l.deLaRand--; for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k); return; }
+      // Cât Proiectarea e acoperită (fereastra Mașina, alt mod al pânzei) sau ușa refuză pentru un dialog (același criteriu,
+      // `usaSculptura.dialog`, și cât bucata lui se încarcă; felia 22.A↑-5), pasul de anulare așteaptă.
+      while (acum.current.inert || usaSculptura.dialog) {
         await asteaptaLiber();
         if (gen !== L.current.gen) return;
       }
@@ -423,10 +503,12 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       const a = acum.current.onAplica(nou.forma);
       if (!a.ok) { opreste({ fel: 'refuz', motiv: t(a.motiv) }); return; }
       l.puse++;
+      l.deLaRand--;
       for (const [k, x] of noi) if (l.local.get(k) === x) l.local.delete(k);
     }).catch((e: unknown) => { opreste({ fel: 'eroare', motiv: String(e) }); }).finally(() => {
       l.inZbor--;
-      if (l.iesit || l.inZbor > 0) return;
+      // Relieful plecat: ieșirea lui (efectul de după randare) spune ce n-a fost pus.
+      if (l.iesit || l.inZbor > 0 || !acum.current.relief) return;
       const p = l.problema;
       // Ieșirea cerută cât erau tușe la rând: acum, oricum s-au terminat; oprirea șirului rămâne în bara de jos.
       if (l.iese) { if (p) acum.current.onMesaj(textStare(p)); termina(); return; }
@@ -461,25 +543,26 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
     const cutie = el?.closest('.panza-cutie');
     const panza = cutie?.querySelector<HTMLCanvasElement>('canvas.panza');
     if (!el || !cutie || !panza) return undefined;
-    let spatiu = false, trage = false;
+    let spatiu = false;
     const peFoaie = (e: { clientX: number; clientY: number }): { readonly x: number; readonly y: number; readonly sx: number; readonly sy: number } => {
       const r = el.getBoundingClientRect(), w = acum.current.v, sx = e.clientX - r.left, sy = e.clientY - r.top;
       return { x: (sx - w.tx) / w.scara, y: (w.ty - sy) / w.scara, sx, sy };
     };
     /**
      * Un punct al tușei, din evenimentul mausului: în grilă, rărit la max(c / 2, R / 8) față de cel dinainte; apoi tăiat la grila
-     * plus 2R (felia 22.A↑-4: segmentul, nu punctul, deci drumul dinăuntru rămâne același), unde workerul îl primește.
+     * plus 2R (felia 22.A↑-4: segmentul, nu punctul, deci drumul dinăuntru rămâne același), unde workerul îl primește. Tăietorul e
+     * al tușei (`Tusa.taie`, felia 22.A↑-5), cu raza pensulei ei.
      */
     const punct = (e: PointerEvent, ultimul = false): void => {
-      const l = L.current, rel = acum.current.relief;
-      if (!rel || !l.date || !l.taietor) return;
+      const l = L.current, rel = acum.current.relief, tusa = l.tusa;
+      if (!rel || !l.date || !tusa) return;
       const q = peFoaie(e), g = inGrila(rel.matrice, q.x, q.y);
       if (!g) return;
       const prag = Math.max(rel.forma.celula / 2, l.date.pensula.raza / 8);
       if (l.ultim && !ultimul && Math.hypot(g.x - l.ultim.x, g.y - l.ultim.y) < prag) return;
       if (l.ultim && g.x === l.ultim.x && g.y === l.ultim.y) return;
       l.ultim = g;
-      const noi = l.taietor.adauga(g.x, g.y);
+      const noi = tusa.taie(g.x, g.y);
       for (let k = 0; k + 1 < noi.length && l.puncte.length < 40_000; k += 2) {
         const x = noi[k]!, y = noi[k + 1]!;
         l.puncte.push(x, y);
@@ -487,9 +570,9 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       }
     };
     /** Modul nu primește gesturi cât pleacă, a ieșit sau Proiectarea e acoperită (alt mod al pânzei le ia). */
-    const opritAcum = (): boolean => acum.current.inert || acum.current.pleaca || L.current.iesit;
+    const opritAcum = (): boolean => acum.current.inert || acum.current.pleaca !== null || L.current.iesit;
     const apasa = (e: PointerEvent): void => {
-      if (opritAcum() || e.target !== panza || e.button !== 0 || spatiu) return;
+      if (opritAcum() || e.target !== panza || e.button !== 0 || spatiu || L.current.trage) return;
       e.preventDefault();
       e.stopPropagation();
       const l = L.current, rel = acum.current.relief;
@@ -524,13 +607,15 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
         strat: (k) => local.get(k) ?? baza?.dala(k) ?? new Float32Array(65_536).fill(NaN),
         ...(sub ? { sub } : {}),
       });
-      l.date = date; l.puncte = []; l.ultim = null; l.deAdaugat = []; l.taietor = taietorTusa(rel.forma, r.p.raza); l.tusaPierduta = false;
-      trage = true;
+      l.date = date; l.puncte = []; l.ultim = null; l.deAdaugat = []; l.tusaPierduta = false; l.cutie = null;
+      l.trage = true;
       setStare((s) => (s.fel === 'lucru' ? s : { fel: 'gata' }));
+      setRenuntate(0);
       punct(e, true);
       programeaza();
     };
     const misca = (e: PointerEvent): void => {
+      const trage = L.current.trage;
       if (opritAcum() && !trage) return;
       const q = peFoaie(e), r = el.getBoundingClientRect();
       L.current.cursor = trage || (e.target === panza && q.sx >= 0 && q.sy >= 0 && q.sx <= r.width && q.sy <= r.height) ? { x: q.sx, y: q.sy } : null;
@@ -542,26 +627,24 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
       programeaza();
     };
     const ridica = (e: PointerEvent): void => {
-      if (!trage) return;
-      trage = false;
+      if (!L.current.trage) return;
       e.stopPropagation();
       if (e.type === 'pointerup') punct(e, true);
-      const l = L.current;
-      if (l.cadru) { cancelAnimationFrame(l.cadru); l.cadru = 0; }
-      cadru();
-      aplica();
+      incheieTragerea();
     };
     const iese = (): void => { L.current.cursor = null; programeaza(); };
     const opresteClic = (e: Event): void => { if (!opritAcum() && e.target === panza && !spatiu) e.stopPropagation(); };
     const tasta = (e: KeyboardEvent): void => {
-      // Cu un dialog deschis peste mod, tastele (și Escape) sunt ale dialogului (felia 22.A↑-4).
-      if (opritAcum() || dialogPeste()) return;
+      // Spațiul eliberat, oricând (și sub un dialog), nu mai e ținut (felia 22.A↑-5).
+      if (e.key === ' ' && e.type === 'keyup') spatiu = false;
+      // Cu un dialog sau un meniu deschis peste mod, tastele (și Escape) sunt ale lui (felia 22.A↑-4, 22.A↑-5).
+      if (opritAcum() || tasteleAltcuiva()) return;
       if (e.key === ' ') spatiu = e.type === 'keydown';
       if (e.type !== 'keydown') return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        acum.current.iesi();
+        acum.current.iesire('escape');
         return;
       }
       const tinta = e.target as HTMLElement | null;
@@ -678,8 +761,9 @@ export function ModSculptura({ cerere, relief, vedere: v, zona, marime, onAplica
         {tintaStrat?.reteta && <span className="nota" data-testid="sculptura-copt">{t('editare.sculptura.copt', { nume: numeStrat(tintaStrat) })}</span>}
         <span className="nota" data-testid="sculptura-ajutor">{t('editare.sculptura.ajutor')}</span>
         <span className={greseala ? 'motiv-urechi' : 'nota'} role="status" data-testid="sculptura-stare" data-stare={stare.fel}>{text}</span>
-        {iese && <button type="button" data-buton="sculptura-renunta" onClick={() => { abandoneaza('renuntat'); }}>{t('editare.sculptura.renunta')}</button>}
-        <button type="button" className="principal" data-buton="sculptura-gata" disabled={iese} onClick={iesi}>{t('editare.sculptura.gata')}</button>
+        {renuntate > 0 && <span className="motiv-urechi" role="status" data-testid="sculptura-renuntate">{t('editare.sculptura.nepuse.escape', { n: renuntate })}</span>}
+        {iese && <button type="button" data-buton="sculptura-renunta" onClick={() => { iesire('renunta'); }}>{t('editare.sculptura.renunta')}</button>}
+        <button type="button" className="principal" data-buton="sculptura-gata" disabled={iese} onClick={() => { iesire('gata'); }}>{t('editare.sculptura.gata')}</button>
       </div>}
     </div>
   );

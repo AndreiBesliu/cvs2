@@ -87,7 +87,7 @@ test('a doua tușă la rând, vederea 3D, Ctrl+Z: mesajul tușei oprite se vede 
   // Clicul pe butonul 3D (o apăsare) nu strânge mesajul pe care omul încă nu l-a văzut.
   await v3d.click();
   await expect(v3d).toHaveAttribute('aria-pressed', 'false');
-  await expect(mesaj(page)).toHaveText('Relieful s-a schimbat între timp: tușa n-a fost pusă.');
+  await expect(mesaj(page)).toHaveText('Relieful s-a schimbat între timp: 1 tușă n-a fost pusă.');
   const t = await documentSalvat(page, 0);
   expect(rev(t)).toBe(r1 + 1);
   expect(straturi(t)).toHaveLength(1);
@@ -118,7 +118,7 @@ test('tușa modului care pleacă, oprită cât e deschis modul altui relief: mes
   await expect(page.getByTestId('mod-sculptura')).toHaveCount(1, { timeout: 30_000 });
   await banda.locator('[data-buton="sculptura-gata"]').click();
   await expect(banda).toHaveCount(0);
-  await expect(mesaj(page)).toHaveText('Relieful s-a schimbat între timp: tușa n-a fost pusă.');
+  await expect(mesaj(page)).toHaveText('Relieful s-a schimbat între timp: 1 tușă n-a fost pusă.');
 });
 
 test('Ctrl+Z în timpul tragerii: tușa trasă nu dispare pe tăcute, banda o spune', async ({ page }) => {
@@ -138,7 +138,7 @@ test('Ctrl+Z în timpul tragerii: tușa trasă nu dispare pe tăcute, banda o sp
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.mouse.up();
   await expect(stare).toHaveAttribute('data-stare', 'schimbat');
-  await expect(stare).toHaveText('Relieful s-a schimbat între timp: tușa n-a fost pusă.');
+  await expect(stare).toHaveText('Relieful s-a schimbat între timp: 1 tușă n-a fost pusă.');
   await page.waitForTimeout(1500);
   const t = await documentSalvat(page, 0);
   expect(rev(t)).toBe(r1 + 1);

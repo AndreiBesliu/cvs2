@@ -1339,7 +1339,7 @@ export const roEditare = {
   'editare.sculptura.spre.dedesubt': 'Spre stratul de dedesubt',
   'editare.sculptura.spre.zero': 'Spre zero',
   'editare.sculptura.copt': '„{nume}” își pierde rețeta la prima tușă (stratul se coace).',
-  'editare.sculptura.ajutor': 'Trage pe relief cu butonul stâng; fiecare tușă e un pas de anulare. [ și ] schimbă raza; Escape iese.',
+  'editare.sculptura.ajutor': 'Trage pe relief cu butonul stâng; fiecare tușă e un pas de anulare. [ și ] schimbă raza; Escape renunță la tușa trasă sau iese.',
   'editare.sculptura.incarca': 'Se citește relieful…',
   'editare.sculptura.lucru': 'Se aplică tușa…',
   'editare.sculptura.ok': 'Tușa e pusă (Ctrl+Z o anulează).',
@@ -1347,7 +1347,6 @@ export const roEditare = {
   'editare.sculptura.ascuns': '„{nume}” e ascuns: arată-l din panou ca să-l sculptezi.',
   'editare.sculptura.strat.ascuns': '{nume} (ascuns)',
   'editare.sculptura.lipsa': 'Un strat al reliefului lipsește din acest browser.',
-  'editare.sculptura.schimbat': 'Relieful s-a schimbat între timp: tușa n-a fost pusă.',
   'editare.sculptura.schimbate': {
     one: 'Relieful s-a schimbat între timp: {n} tușă n-a fost pusă.',
     few: 'Relieful s-a schimbat între timp: {n} tușe n-au fost puse.',
@@ -1383,6 +1382,11 @@ export const roEditare = {
     one: '{n} tușă nepusă: modul s-a închis înainte să se pună.',
     few: '{n} tușe nepuse: modul s-a închis înainte să se pună.',
     other: '{n} de tușe nepuse: modul s-a închis înainte să se pună.',
+  },
+  'editare.sculptura.nepuse.escape': {
+    one: '{n} tușă nepusă: ai renunțat la ea cu Escape.',
+    few: '{n} tușe nepuse: ai renunțat la ele cu Escape.',
+    other: '{n} de tușe nepuse: ai renunțat la ele cu Escape.',
   },
   'editare.imagine.zona.titlu': 'Trasează: {nume}',
   'editare.imagine.zona.ajutor': 'Trage peste imagine zona de trasat, ori trasează toată imaginea.',

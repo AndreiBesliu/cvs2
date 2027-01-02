@@ -206,6 +206,13 @@ export type Tusa = {
   readonly citite: () => ReadonlySet<number>;
   /** Dalele compusului de dedesubt citite (ștergerea spre dedesubt). */
   readonly cititeSub: () => ReadonlySet<number>;
+  /**
+   * Punctul următor al mausului, tăiat la grila plus 2R cu raza pensulei tușei (`taietorTusa`): punctele de dat tușei și de trimis
+   * workerului. Tăietorul e al tușei (felia 22.A↑-5), deci cine o trage nu-i poate da altă rază.
+   */
+  readonly taie: (x: number, y: number) => readonly number[];
+  /** Valoarea celulei (i, j) de dinaintea tușei, din sursă (cu ea se șterge peticul unei tușe renunțate; felia 22.A↑-5). */
+  readonly vechi: (i: number, j: number) => number;
 };
 
 /**
@@ -388,6 +395,8 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
     dale: () => new Map([...stari].map(([t, s]) => [t, s.nou])),
     citite: () => new Set(orig.keys()),
     cititeSub: () => new Set(subC.keys()),
+    taie: taietorTusa(g, R).adauga,
+    vechi: cubOrig,
   };
 }
 
