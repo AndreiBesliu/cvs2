@@ -133,7 +133,7 @@ test('oglindirea și decuparea teșită: hărțile din Node, compusul pe hârtie
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
-test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit; o piesă cu o cale și un pătrat, trei căi, butonul oprit (22.B↑-6)', async ({ page }) => {
+test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit; o piesă cu o cale și un pătrat nu e o cale, butonul oprit (22.B↑-7)', async ({ page }) => {
   // Două importuri DXF, anvelopa în worker și un al treilea import: ~13 s singură, ~16 s sub încărcare.
   test.setTimeout(90_000);
   await page.goto('/');
@@ -177,8 +177,8 @@ test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghi
     imbinare: { fel: 'anvelopa', ghiduri: [gr.contururi[0]!, gr.contururi[1]!], ghidare: 'lungime' },
   }));
   expect(s4.dale, 'anvelopa: harta din browser = harta din Node').toBe(nod);
-  // O piesă cu o cale deschisă și un pătrat (un singur DXF): panoul numără trei căi (JOS, linia piesei și pătratul ei: din
-  // felia 22.B↑-6, și o cale închisă e un ghid), deci „Aplică” e oprit, cu nota roșie; ghidul trebuie să fie o singură cale.
+  // O piesă cu o cale deschisă și un pătrat (un singur DXF): ghidul trebuie să fie o singură cale, deci panoul o numără cum o
+  // numără cererea (felia 22.B↑-7): doar JOS e o cale; „Aplică” e oprit, cu nota roșie.
   const mix = lwpolilinie([[20, 35], [140, 35]], false, { strat: 'MIX' }) + lwpolilinie([[145, 30], [155, 30], [155, 40], [145, 40]], true, { strat: 'MIX' });
   await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf('MIX.dxf', dxf({ antet: [['$INSUNITS', 70, 4]], entitati: mix })));
   await page.click('[data-buton="importa"]');
@@ -188,7 +188,7 @@ test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghi
   await shiftClic(100, 10);
   await shiftClic(100, 35);
   await imb.locator('[data-camp="relief-imb-fel"]').selectOption('anvelopa');
-  await expect(page.getByTestId('relief-imb-cai')).toContainText('Alese acum: 3');
+  await expect(page.getByTestId('relief-imb-cai')).toContainText('Alese acum: 1');
   await expect(page.getByTestId('relief-imb-cai')).toHaveClass(/camp-motiv/);
   await expect(imb.locator('[data-buton="relief-imb-aplica"]')).toBeDisabled();
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');

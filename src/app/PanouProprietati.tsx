@@ -1022,7 +1022,7 @@ export function PanouProprietati({
       {onStratForma && tinta.fel === 'relief' && (
         <ImbinariRelief key={`${cheie}/${tinta.instanta}/${tinta.nod}/imbinari`} cheie={`${cheie}/${tinta.instanta}/${tinta.nod}`} doc={doc}
           idFoaie={foaie?.id} alese={alese} instanta={tinta.instanta} nod={tinta.nod} forma={tinta.forma} inchise={tinta.inchise}
-          deschise={tinta.deschise} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current}
+          deschise={tinta.deschise} cai={tinta.cai} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formaTinta.current}
           onAplica={(f) => onStratForma(f, tinta.instanta, tinta.nod)} />
       )}
       {par && (

@@ -13,7 +13,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cerereImbinare, type AlegereImbinare } from '../../src/app/reliefImbinari.ts';
+import { caiAlese, cerereImbinare, type AlegereImbinare } from '../../src/app/reliefImbinari.ts';
+import { tintaStratForma } from '../../src/model/stratForma.ts';
 import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { elementeFoaie } from '../../src/model/lume.ts';
@@ -176,4 +177,33 @@ test('căile închise sunt vectori și ghiduri (felia 22.B↑-6): un cerc și o 
   const v = await prinAplicatie(d, ['ir', 'v', 'w'], { fel: 'anvelopa', ghidare: 'lungime' }, A);
   const coroana = (Math.PI * (64 - 16)) / (0.75 * 0.75);
   assert.ok(Math.abs(pline(v) / coroana - 1) < 0.04, `anvelopa: ${pline(v)} celule, coroana ${coroana.toFixed(0)}`);
+});
+
+test('panoul numără căile ca cererea (felia 22.B↑-7): un model 3D, un text din mai multe contururi și o piesă cu două nu sunt căi; oricum ar fi alese, numărul e al lui caiAlese', async () => {
+  const A = await strat(plin(() => 1), NX, NY), B = await strat(plin(() => 0), NX, NY);
+  const grup = (id: string, copii: unknown[]): [Piesa, Instanta] => [{ id: `p${id}`, operatii: [], radacina: { tip: 'grup', id: `g${id}`, matrice: { ...ID }, copii } }, { id, piesa: `p${id}`, x: 0, y: 0, rotire: 0 }];
+  const linie = (id: string, x0: number, y0: number, x1: number, y1: number): unknown => ({ tip: 'element', id, matrice: { ...ID }, forma: { tip: 'cale', inchis: false, varfuri: [{ p: { x: x0, y: y0 }, s: { tip: 'L' } }, { p: { x: x1, y: y1 }, s: { tip: 'L' } }] } });
+  const model = { tip: 'model', retea: 'cd'.repeat(32), fisier: 'cub.stl', triunghiuri: 12, cutie: { min: [0, 0, 0], max: [20, 20, 20] }, asezare: { scara: [1, 1, 1] }, celula: 0.1, marime: [20, 20, 20] };
+  const piese: [Piesa, Instanta][] = [
+    cerc('c', 80, 60, 5), cale('l', [[40, 90], [120, 90]]),
+    // „Textul”: trei trăsături într-o piesă; piesa-pereche: o cale și un pătrat; modelul 3D, singur; și un model cu o cale.
+    grup('t', [linie('t1', 0, 0, 5, 0), linie('t2', 0, 2, 5, 2), linie('t3', 0, 4, 5, 4)]),
+    grup('x', [linie('x1', 0, 0, 30, 0), { tip: 'element', id: 'x2', matrice: { ...ID }, forma: { tip: 'dreptunghi', latime: 4, inaltime: 4, razaColt: 0 } }]),
+    grup('m', [{ tip: 'element', id: 'm1', matrice: { ...ID }, forma: model }]),
+    grup('mc', [{ tip: 'element', id: 'mc1', matrice: { ...ID }, forma: model }, linie('mc2', 0, 0, 30, 10)]),
+  ];
+  const d = document(A.amprenta, B.amprenta, piese.map(([p]) => p), piese.map(([, i]) => i)), foaie = d.foi[0], lume = elementeFoaie(d, 0);
+  const ids = piese.map(([, i]) => i.id);
+  let judecate = 0;
+  for (let masca = 0; masca < 1 << ids.length; masca++) {
+    const alese = ['ir', ...ids.filter((_, k) => (masca >> k) & 1)];
+    const t = tintaStratForma(d, foaie, alese);
+    if (t.fel !== 'relief') assert.fail(`${alese.join(',')}: ${t.fel}`);
+    assert.equal(t.cai, caiAlese(lume, alese, 'ir').length, alese.join(','));
+    judecate++;
+  }
+  assert.equal(judecate, 64);
+  // Pe nume: cercul, calea și piesa cu un model și o cale sunt căi; textul, perechea și modelul singur, nu.
+  const t = tintaStratForma(d, foaie, ['ir', ...ids]);
+  assert.ok(t.fel === 'relief' && t.cai === 3, JSON.stringify(t));
 });

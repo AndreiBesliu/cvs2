@@ -258,14 +258,17 @@ test('capetele fâșiei, pe geometrie, și la trei patrulatere; și când doar u
   // rândurile de centre (34,75 și 35,25): doar geometria o vede.
   const r = peVectorStrat(src10, g, linie([[10, 30], [60, 30], [60, 40.2], [10, 39.8]]), false);
   assert.ok(!r.ok && /de două ori|capetele/.test(r.motiv), JSON.stringify(r.ok ? 'ok' : r.motiv));
-  // La anvelopă, un inel închis (jos, în sens orar, din vârf) și unul deschis, care trece de tăietură cu 0,3 mm (peste pragul
-  // turii, deci rămâne deschis): J₀ = Jₙ, dar S₀ ≠ Sₙ, iar pana dintre capete (cel mult 0,3 mm, la x 39,8…40,1) nu prinde niciun
-  // centru (39,75 și 40,25): tura nu ține doar de J.
+  // La anvelopă, un inel închis (jos, în sens orar, din vârf) și unul deschis, în același sens, care trece de tăietură cu 0,3 mm
+  // (peste pragul turii, deci rămâne deschis): J₀ = Jₙ, dar S₀ ≠ Sₙ, iar pana dintre capete (cel mult 0,3 mm, la x 39,8…40,1) nu
+  // prinde niciun centru (39,75 și 40,25): tura nu ține doar de J. Inelul deschis aproape se închide, deci merge în sensul desenat
+  // (felia 22.B↑-7): desenat în sensul celălalt, fâșia se pliază, ca între două inele închise în sensuri opuse.
   const cx = 40.1, cy = 40, src = stratCutie(0, 39, 0, 19, (x) => x);
   const inchis = cerc(cx, cy, 15, Math.PI / 2, 0, -1);
-  const d = 0.3 / 25, deschis = arcuri(cx, cy, 25, Math.PI / 2, Math.PI / 2 + 2 * Math.PI + d, 4);
+  const d = 0.3 / 25, deschis = arcuri(cx, cy, 25, Math.PI / 2, Math.PI / 2 - 2 * Math.PI - d, 4);
   const a = anvelopaPeStrat(src, g, inchis, deschis, 'lungime');
   assert.ok(!a.ok && /de două ori|capetele/.test(a.motiv), JSON.stringify(a.ok ? 'ok' : a.motiv));
+  const opus = anvelopaPeStrat(src, g, inchis, arcuri(cx, cy, 25, Math.PI / 2, Math.PI / 2 + 2 * Math.PI + d, 4), 'lungime');
+  assert.ok(!opus.ok && /^fâșia se pliază/.test(opus.motiv), JSON.stringify(opus.ok ? 'ok' : opus.motiv));
   // La anvelopă, pragul turii e tot jumătate de celulă: un inel pătrat (jos) cu golul de 0,24 face tura, cu 0,3 și 0,4 rămâne
   // deschis, iar între capetele fâșiei (latura de la (30, 30) la (20, 25) a inelului de sus, închis) rămâne o pană goală, cu
   // centrul (29,25, 29,75) în ea; capetele nu se suprapun (laturile de capăt se despart), deci nu e refuz.
@@ -431,5 +434,122 @@ test('pătratul pornit la d după un colț, cu banda mai lată decât 2 · d: mo
   for (const d of [0.002, 0.1, 3]) {
     const r = peVectorStrat(src10, g, linie([[30 + d, 30], [50, 30], [50, 50], [30, 50], [30, 30], [30 + d, 30]]), false);
     assert.ok(!r.ok && /latură de lângă un colț/.test(r.motiv), `d ${d}: ${r.ok ? 'primit' : r.motiv}`);
+  }
+});
+
+// ---- Felia 22.B↑-7 ----
+
+/** Grila pătrată de L mm cu celula c și stratul f(x, y) pe o cutie de w × h mm din colț (banda e h). */
+function peF(L: number, c: number, w: number, h: number, f: (x: number, y: number) => number): { g: { nx: number; ny: number; celula: number }; v: Float32Array } {
+  const n = Math.round(L / c), gg = { nx: n, ny: n, celula: c }, v = new Float32Array(n * n).fill(NaN);
+  for (let j = 0; j < Math.round(h / c); j++) for (let i = 0; i < Math.round(w / c); i++) v[j * n + i] = f((i + 0.5) * c, (j + 0.5) * c);
+  return { g: gg, v };
+}
+/** Media stratului `z` pe celulele din inelul de centru (o, o), dinăuntrul razei r0 (ori, cu `afara`, de peste ea). */
+function media(z: Float32Array, gg: { nx: number; ny: number; celula: number }, o: number, r0: number, afara: boolean, r1 = Infinity): number {
+  let s = 0, n = 0;
+  for (let j = 0; j < gg.ny; j++) {
+    for (let i = 0; i < gg.nx; i++) {
+      const w = z[j * gg.nx + i]!, r = Math.hypot((i + 0.5) * gg.celula - o, (j + 0.5) * gg.celula - o);
+      if (w === w && (afara ? r > r0 && r < r1 : r < r0)) { s += w; n++; }
+    }
+  }
+  return n > 0 ? s / n : NaN;
+}
+
+test('treapta a treia (calea deschisă, după o tură care se pliază) și capătul dus peste început păstrează sensul desenat: sus la stânga căii, stratul pornit pe drumul desenat, la toate unghiurile (22.B↑-7)', () => {
+  // Stratul de-a curmezișul benzii (valoarea e y, 0 … h) și de-a lungul ei (valoarea e x, 0 … 20). Cercul trigonometric: stânga e
+  // înăuntru, deci sus (y mare) e înăuntru; la 90° de început (un sfert din drum) stratul e la x ≈ 5, la 270° la x ≈ 15. Orar, pe
+  // dos. [raza, celula, banda, golul, sensul]: cele de la R 20 cu banda 36 și 38 cad pe treapta a treia, cea cu banda 30 pe prima.
+  const cazuri: [number, number, number, number, 1 | -1][] = [[20, 0.5, 36, 0.2, 1], [20, 0.5, 38, 0.1, 1], [20, 0.5, 36, 0.2, -1], [20, 0.5, 38, 0.1, -1],
+    [20, 0.5, 30, 0.2, 1], [5, 0.25, 9, 0.06, 1]];
+  const abateri: string[] = [];
+  for (const [R, c, h, gol, sens] of cazuri) {
+    const L = Math.max(2 * (R + h / 2) + 4, 24), o = L / 2, y = peF(L, c, 20, h, (_x, yy) => yy), x = peF(L, c, 20, h, (xx) => xx);
+    for (let k = 0; k < 12; k++) {
+      const a0 = (2 * Math.PI * k) / 12 + 0.0137, cc = cerc(o, o, R, a0, gol, sens), nume = `R ${R}, banda ${h}, golul ${gol}, sensul ${sens}, ${k}`;
+      const ry = peVectorStrat(y.v, y.g, cc, false), rx = peVectorStrat(x.v, x.g, cc, false);
+      if (!ry.ok || !rx.ok) { abateri.push(`${nume}: ${ry.ok ? '' : ry.motiv}${rx.ok ? '' : rx.motiv}`); continue; }
+      const inauntru = media(ry.valori, y.g, o, R - h / 4, false), afara = media(ry.valori, y.g, o, R + h / 4, true);
+      if (sens === 1 ? !(inauntru > afara) : !(inauntru < afara)) abateri.push(`${nume}: înăuntru ${inauntru.toFixed(1)}, afară ${afara.toFixed(1)}`);
+      const la = (t: number): number => { const px = o + R * Math.cos(a0 + sens * t), py = o + R * Math.sin(a0 + sens * t); return rx.valori[Math.floor(py / c) * x.g.nx + Math.floor(px / c)]!; };
+      if (!(Math.abs(la(Math.PI / 2) - 5) < 1 && Math.abs(la((3 * Math.PI) / 2) - 15) < 1)) abateri.push(`${nume}: la 90° ${la(Math.PI / 2)}, la 270° ${la((3 * Math.PI) / 2)}`);
+    }
+  }
+  // Capătul dus 0,22 … 0,24 peste început (R 5, banda 4): tura, ori, unde se pliază, calea deschisă; oricum, sus înăuntru.
+  const y4 = peF(80, 0.5, 20, 4, (_x, yy) => yy);
+  for (const peste of [0.2, 0.22, 0.24]) {
+    for (let k = 0; k < 24; k++) {
+      const a0 = (2 * Math.PI * k) / 24 + 0.0137, r = peVectorStrat(y4.v, y4.g, arcuri(40, 40, 5, a0, a0 + 2 * Math.PI + peste / 5, 4), false);
+      if (!r.ok) { abateri.push(`peste ${peste}, ${k}: ${r.motiv}`); continue; }
+      const inauntru = media(r.valori, y4.g, 40, 4.5, false), afara = media(r.valori, y4.g, 40, 5.5, true);
+      if (!(inauntru > afara)) abateri.push(`peste ${peste}, ${k}: înăuntru ${inauntru.toFixed(2)}, afară ${afara.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(abateri, []);
+});
+
+test('anvelopa pe inele deschise, cu golul peste pragul turii (0,3 … 0,9 mm): sensul desenat, primită la toate cele 24 de unghiuri, jos e inelul din dreapta sensului, oricum ar fi alese (22.B↑-7)', () => {
+  const n = 200, gg = { nx: n, ny: n, celula: 0.5 }, v = new Float32Array(n * n).fill(NaN);
+  for (let j = 0; j < 20; j++) for (let i = 0; i < 40; i++) v[j * n + i] = (j + 0.5) * 0.5;
+  const abateri: string[] = [];
+  for (const [r1, r2, gol] of [[10, 20, 0.3], [5, 30, 0.6], [10, 20, 0.9], [8, 14, 0.5]] as const) {
+    for (const sens of [1, -1] as const) {
+      for (let k = 0; k < 24; k++) {
+        const a0 = (2 * Math.PI * k) / 24 + 0.0137, i = cerc(50, 50, r1, a0, gol, sens), e = cerc(50, 50, r2, a0, gol, sens);
+        for (const [a, b] of [[i, e], [e, i]] as const) {
+          const r = anvelopaPeStrat(v, gg, a, b, 'lungime');
+          if (!r.ok) { abateri.push(`${r1}/${r2}, golul ${gol}, sensul ${sens}, ${k}: ${r.motiv}`); continue; }
+          // Lângă inelul mic (la 1 mm de el, pe partea opusă începutului): sus (y mare) la sensul trigonometric, jos la cel orar.
+          const x = 50 + (r1 + 1) * Math.cos(a0 + Math.PI), y = 50 + (r1 + 1) * Math.sin(a0 + Math.PI), z = r.valori[Math.floor(y / 0.5) * n + Math.floor(x / 0.5)]!;
+          if (sens === 1 ? !(z > 5) : !(z < 5)) abateri.push(`${r1}/${r2}, golul ${gol}, sensul ${sens}, ${k}: lângă inelul mic ${z}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(abateri.slice(0, 6), [], `${abateri.length} abateri`);
+});
+
+test('„Închide” nu mai e o fundătură: o cale deschisă primită ori refuzată cu trimiterea la „Închide” e primită închisă; închisă și refuzată, motivul nu mai trimite acolo; fără cifra pragului (22.B↑-7)', () => {
+  // Calea închisă cu „Închide” (golul peste toleranța lui): ultimul vârf rămâne, iar segmentul lui e linia de închidere. Latura de
+  // închidere, sub pragul lui „Închide”, pliază banda lată; tura (latura scoasă) ori calea deschisă cu fereastra cusăturii, nu.
+  const inchide = (c: Contur): Contur => ({ inchis: true, varfuri: [...c.varfuri.slice(0, -1), { ...c.varfuri[c.varfuri.length - 1]!, s: { tip: 'L' } }] });
+  const abateri: string[] = [];
+  const primiteInchise = new Map<string, number>();
+  for (const [R, c, h] of [[20, 0.5, 36], [20, 0.5, 34], [20, 0.5, 30], [5, 0.25, 9], [2, 0.5, 3]] as const) {
+    const L = Math.max(2 * (R + h / 2) + 4, 24), o = L / 2, { g: gg, v } = pe(L, c, 20, h);
+    for (const gol of [0.3, 0.5, 0.8, 1]) {
+      let primite = 0;
+      for (let k = 0; k < 12; k++) {
+        const cc = cerc(o, o, R, (2 * Math.PI * k) / 12 + 0.0137, gol), nume = `R ${R}, banda ${h}, golul ${gol}, ${k}`;
+        const rd = peVectorStrat(v, gg, cc, false), ri = peVectorStrat(v, gg, inchide(cc), false);
+        if (ri.ok) primite++;
+        if (rd.ok && !ri.ok) abateri.push(`${nume}: deschisă primită, închisă refuzată (${ri.motiv})`);
+        if (!rd.ok && /Închide/.test(rd.motiv) && !ri.ok) abateri.push(`${nume}: trimite la „Închide”, dar închisă e refuzată (${ri.motiv})`);
+        if (!ri.ok && /Închide/.test(ri.motiv)) abateri.push(`${nume}: închisă și refuzată, tot trimite la „Închide”`);
+        for (const r of [rd, ri]) if (!r.ok && /^capetele/.test(r.motiv) && /\d/.test(r.motiv)) abateri.push(`${nume}: motivul capetelor cu o cifră (${r.motiv})`);
+      }
+      primiteInchise.set(`${R}/${h}/${gol}`, primite);
+    }
+  }
+  assert.deepEqual(abateri.slice(0, 6), [], `${abateri.length} abateri`);
+  // Banda lată de la R 20, cu golul de la 0,5 la 1 mm: închisă, primită la toate unghiurile (înainte: pliul, la toate).
+  for (const h of [34, 36]) for (const gol of [0.5, 0.8, 1]) assert.equal(primiteInchise.get(`20/${h}/${gol}`), 12, `R 20, banda ${h}, golul ${gol}`);
+});
+
+test('proba negativă a treptei a treia: lacrima cu vârful de 20 … 36° și golul de 0,02 sau 0,1 se refuză (fereastra cusăturii nu primește o fâșie care trece de două ori); cu vârful de 40 și 60°, primită (22.B↑-7)', () => {
+  // Lacrima: vârful T, o linie spre P1, arcul de peste cerc (raza 10) până la P2, linia înapoi spre T, oprită la golul dat.
+  const lacrima = (grade: number, gol: number): Contur => {
+    const rho = 10, C = { x: 40, y: 50 }, al = (grade * Math.PI) / 180, T = { x: C.x, y: C.y - rho / Math.sin(al / 2) };
+    const phi = Math.PI / 2 - al / 2, rot = (a: number): { x: number; y: number } => ({ x: C.x + rho * Math.sin(a), y: C.y - rho * Math.cos(a) });
+    const P1 = rot(phi), P2 = rot(-phi), dx = T.x - P2.x, dy = T.y - P2.y, d = Math.hypot(dx, dy);
+    return { inchis: false, varfuri: [{ p: T, s: { tip: 'L' } }, { p: P1, s: { tip: 'A', bulge: Math.tan((Math.PI + al) / 4) } }, { p: P2, s: { tip: 'L' } }, { p: { x: T.x - (dx / d) * gol, y: T.y - (dy / d) * gol }, s: { tip: 'L' } }] };
+  };
+  const { g: gg, v } = pe(50, 0.25, 20, 4);
+  for (const [grade, primita] of [[20, false], [30, false], [36, false], [40, true], [60, true]] as const) {
+    for (const gol of [0.02, 0.1]) {
+      const r = peVectorStrat(v, gg, lacrima(grade, gol), false);
+      assert.equal(r.ok, primita, `vârful ${grade}°, golul ${gol}: ${r.ok ? `primită, ${pline(r.valori)} celule` : r.motiv}`);
+    }
   }
 });

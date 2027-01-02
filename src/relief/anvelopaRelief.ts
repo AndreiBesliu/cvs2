@@ -6,7 +6,7 @@
  * - **Ghidurile** se aplatizează sub `TOLERANTA_GHID` (liniile rămân; arcele înjumătățite din bulge: mijlocul arcului e mijlocul
  *   corzii plus (β / 2) · (dy, −dx), iar bulge-ul jumătății e β / (1 + √(1 + β²)); cubicele cu de Casteljau, până când punctele de
  *   control stau la cel mult toleranța de coardă, segmentul, nu dreapta ei) și pornesc din capătul cu x mai mic (la egalitate, cu
- *   y mai mic). Jos e ghidul cu media y mai mică pe lungime.
+ *   y mai mic), afară de inele (mai jos). Jos e ghidul cu media y mai mică pe lungime.
  * - **Harta** e a ADR 0184: P(u, v) = (1 − v) · J(u) + v · S(u), cu u pe lungimea fiecărui ghid, ori pe X (x = x₀ + u · W; ghidul
  *   doar spre dreapta, peste toată lățimea cutiei). Cu punctele de rupere ale amândurora puse în comun (aceleași u), fâșia e un
  *   șir de patrulatere în care harta e chiar biliniară.
@@ -21,14 +21,19 @@
  *   peste o tură). Pe muchia comună a două patrulatere nevecine (cusătura unei ture întregi, vârful comun al unui evantai),
  *   nu. **Capetele fâșiei**, pe geometrie (felia 22.B↑-4): primul și ultimul patrulater nu se suprapun cu arie (testul axelor
  *   despărțitoare), afară de o tură întreagă; deci o cale aproape închisă nu iese refuzată ori nu după locul celulelor. Cu
- *   capetele la cel mult pragul lui „Închide” (1 mm), motivul lor trimite acolo (felia 22.B↑-6).
+ *   capetele la cel mult pragul implicit al lui „Închide” (1 mm), motivul lor trimite acolo (felia 22.B↑-6), doar dacă închisă
+ *   cu linia calea (ori ghidurile) încape; altfel spune că nici închisă nu încape (felia 22.B↑-7).
  * - **Tura întreagă** (feliile 22.B↑-3…-6): o cale închisă, ori una deschisă cu capătul la cel mult jumătate de celulă de început
  *   (dar nu sub 0,01 mm, golul închis de import), e o tură: capătul e începutul, vârfurile lipite de el pleacă, sensul e cel
- *   desenat (`polilinie`). Două ghiduri închise în același sens: jos e cel din dreapta sensului (ca pe vector).
+ *   desenat (`polilinie`). O cale deschisă care aproape se închide (capătul la cel mult 1 mm de început) rămâne deschisă, dar tot
+ *   în sensul desenat (felia 22.B↑-7). Două inele (ture ori căi aproape închise) în același sens: jos e cel din dreapta sensului
+ *   (ca pe vector).
  * - **Pe vector:** ghidurile sunt vectorul mutat cu ∓ h / 2 pe normala lui de la stânga (la vârfuri, pe bisectoare, cu lungimea
  *   1 / cos(θ / 2), deci banda ține lățimea pe fiecare latură), u pe lungimea vectorului; h e înălțimea cutiei (cu proporțiile,
  *   h · L / W). Pe o tură întreagă (capătul în început), și capetele iau bisectoarea dintre ultima și prima latură. O tură
- *   deschisă care se pliază se încearcă închisă cu linia de închidere, apoi ca o cale deschisă (felia 22.B↑-6, `peVectorStrat`).
+ *   deschisă care se pliază se încearcă închisă cu linia de închidere, apoi ca o cale deschisă (felia 22.B↑-6), iar o cale
+ *   închisă cu latura de închidere sub pragul lui „Închide”, fără ea: tura, apoi calea deschisă; calea deschisă, mereu în sensul
+ *   desenat (felia 22.B↑-7, `peVectorStrat`).
  *
  * Doar + − × ÷ √ și comparații: aceeași hartă în Node și în browser (ADR 0310 §3).
  */
@@ -52,9 +57,20 @@ const MOTIV_PLIU = 'fâșia se pliază: ghidurile se încrucișează, ori curba 
 const MOTIV_PLIU_VECTOR = 'fâșia se pliază: vectorul cotește mai strâns decât jumătatea benzii, ori o latură de lângă un colț e mai scurtă decât jumătatea benzii (de pildă capătul pus aproape de un colț)';
 const MOTIV_X = 'pe X, fiecare ghid trebuie să meargă doar într-un sens pe X și să acopere toată lățimea cutiei stratului';
 const MOTIV_SUPRAPUNERE = 'fâșia trece de două ori peste același loc: ghidurile (sau vectorul) se încrucișează, se înfășoară peste ele ori au capetele prea aproape unul de altul, fără să se închidă';
-const MOTIV_CAPETE = `capetele căii aproape se ating (la cel mult ${PRAG_INCHIDERE} mm), fără să se închidă, iar capetele benzii se suprapun: închide calea (în Verifică vectorii, „Închide”) ori depărtează-i capetele`;
+/**
+ * Capetele căii aproape se ating, iar calea închisă încape (felia 22.B↑-7): doar atunci motivul trimite la „Închide”. Fără cifra
+ * pragului: pragul lui „Închide” se alege în Verifică vectorii (0,001 … 10 mm).
+ */
+const MOTIV_CAPETE = 'capetele căii aproape se ating, fără să se închidă, iar capetele benzii se suprapun: închide calea (în Verifică vectorii, „Închide”) ori depărtează-i capetele';
+/** Capetele căii aproape se ating, dar și închisă banda s-ar plia: „Închide” n-ar ajuta (felia 22.B↑-7). */
+const MOTIV_CAPETE_FARA = 'capetele căii aproape se ating, fără să se închidă, iar capetele benzii se suprapun; nici închisă calea nu încape (banda s-ar plia): depărtează-i capetele ori îngustează banda';
 const MOTIV_NEFINIT = 'calea are un punct nefinit (NaN sau infinit)';
-const MOTIV_TAIETURI = 'ghidurile închise sunt tăiate în locuri prea depărtate: harta pe lungime leagă tăietură de tăietură, deci fâșia se pliază (taie-le în același loc)';
+const MOTIV_TAIETURI = 'ghidurile închise (ori aproape închise) sunt tăiate în locuri prea depărtate: harta pe lungime leagă tăietură de tăietură, deci fâșia se pliază (taie-le în același loc)';
+/**
+ * Pragul implicit al lui „Închide” (felia 22.B↑-7), cu zgomotul de rotunjire al unui gol de exact atât (o coardă socotită din
+ * sinus și cosinus iese cu câteva ulp peste): sub el, capetele căii aproape se ating.
+ */
+const PRAG_APROAPE = PRAG_INCHIDERE + 1e-9;
 /** Cât de departe de laturi (în parametrii patrulaterului) e un centru de celulă „strict înăuntru”: mult peste toleranța inversei. */
 const MARJA = 1e-6;
 
@@ -122,6 +138,15 @@ function finita(c: Contur): boolean {
 const pragTura = (g: Grila): number => (g.celula / 2 > REZOLUTIE ? g.celula / 2 : REZOLUTIE);
 
 /**
+ * Polilinia deschisă `p` aproape se închide (felia 22.B↑-7): capătul la cel mult pragul implicit al lui „Închide” de început, iar
+ * calea se depărtează de el mai mult de două ori cât el (altfel e o cale mică, nu un inel).
+ */
+function aproapeInchisa(p: readonly Pt[]): boolean {
+  const a = p[0]!, z = p[p.length - 1]!;
+  return p.length > 2 && lung(a.x, a.y, z.x, z.y) <= PRAG_APROAPE && p.some((q) => lung(a.x, a.y, q.x, q.y) > 2 * PRAG_INCHIDERE);
+}
+
+/**
  * Polilinia unei căi, aplatizată sub `tol`, fără puncte repetate; null pentru o cale fără lungime ori cu un punct nefinit.
  *
  * - **O cale închisă** (un cerc, un dreptunghi, o cale închisă cu „Închide” din Verifică vectorii) e o tură întreagă, cu
@@ -134,6 +159,9 @@ const pragTura = (g: Grila): number => (g.celula / 2 > REZOLUTIE ? g.celula / 2 
  *   (și un vârf final dublat până la zgomot), iar la o cale deschisă și cele de la capăt trecute de început (până la `inchidere`,
  *   în sensul primei laturi: capătul dus puțin peste început, felia 22.B↑-6). Un vârf nelipit dinaintea începutului rămâne: e
  *   geometrie adevărată (o latură a unui cerc aplatizat, felia 22.B↑-5).
+ * - **O cale deschisă care aproape se închide** (capătul la cel mult pragul implicit al lui „Închide”, 1 mm, de început,
+ *   depărtându-se de el mai mult de 2 mm), dar nu e o tură, își păstrează și ea sensul desenat (felia 22.B↑-7): capătul cu x mai
+ *   mic ar sări de la un unghi de pornire la altul, iar închisă cu „Închide” ar merge în sensul desenat.
  * - **Altfel**, calea pornește din capătul cu x mai mic (la egalitate, cu y mai mic).
  */
 export function polilinie(c: Contur, tol: number, inchidere = tol): Pt[] | null {
@@ -152,7 +180,10 @@ export function polilinie(c: Contur, tol: number, inchidere = tol): Pt[] | null 
   const lipit = (q: Pt): boolean => lung(a.x, a.y, q.x, q.y) <= tol;
   const departe = p.some((q) => lung(a.x, a.y, q.x, q.y) > 2 * inch);
   const tura = c.inchis ? p.length > 2 : p.length > 2 && lung(a.x, a.y, z.x, z.y) <= inch && departe;
-  if (!tura) return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;
+  if (!tura) {
+    if (!c.inchis && aproapeInchisa(p)) return p;
+    return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;
+  }
   // Capătul pleacă (la o cale închisă, e începutul, adus de segmentul ultimului vârf); cu el, vârfurile de după început lipite
   // de el, apoi cele dinaintea capătului: lipite, ori (la o cale deschisă) trecute de început în sensul primei laturi.
   p.length--;
@@ -267,7 +298,7 @@ function intinde(v: ArrayLike<number>, g: Grila, k: CutieStrat, F: Fasie, cusatu
     // lui „Închide” din Verifică vectorii, deci „Închide” le închide): motivul lor; altfel (capete mai depărtate, o cale care se
     // încrucișează cu ea însăși), al suprapunerii (felia 22.B↑-6).
     const d = lung((J0.x + S0.x) / 2, (J0.y + S0.y) / 2, (Jn.x + Sn.x) / 2, (Jn.y + Sn.y) / 2);
-    return { ok: false, motiv: d <= PRAG_INCHIDERE ? MOTIV_CAPETE : MOTIV_SUPRAPUNERE };
+    return { ok: false, motiv: d <= PRAG_APROAPE ? MOTIV_CAPETE : MOTIV_SUPRAPUNERE };
   }
   // Celulele cutiei sursei, ca indici: punctul citit se ține între centrele lor de margine.
   const bi0 = Math.round(k.x0 / c), bi1 = Math.round(k.x1 / c) - 1, bj0 = Math.round(k.y0 / c), bj1 = Math.round(k.y1 / c) - 1;
@@ -385,19 +416,31 @@ function incearca(v: number, hx: number, hy: number, ex: number, ey: number, fx:
 
 /**
  * Anvelopa (§5): stratul `v` (grila `g`, la scara foii) întins între ghidurile `a` și `b` (căi deschise ori închise, în orice
- * ordine; jos e cel cu media y mai mică pe lungime, iar între două ture în același sens, cel din dreapta sensului), pe lungime sau
- * pe X. (Pe inele, mutarea capătului unui ghid în început nu pliază fâșia, cum o face pe vector la benzile late: între două
- * ghiduri, patrulaterele de lângă cusătură rămân convexe; măsurat în felia 22.B↑-6, deci anvelopa nu reia ghidul altfel.)
+ * ordine; jos e cel cu media y mai mică pe lungime, iar între două inele în același sens, ture ori căi aproape închise, cel din
+ * dreapta sensului), pe lungime sau pe X. (Pe inele, mutarea capătului unui ghid în început nu pliază fâșia, cum o face pe vector
+ * la benzile late: între două ghiduri, patrulaterele de lângă cusătură rămân convexe; măsurat în felia 22.B↑-6, deci anvelopa nu
+ * reia ghidul altfel.) Refuzată cu motivul capetelor, trimite la „Închide” doar dacă, închise, ghidurile aproape închise încap
+ * (felia 22.B↑-7).
  */
 export function anvelopaPeStrat(v: ArrayLike<number>, g: Grila, a: Contur, b: Contur, ghidare: GhidareRelief): RezultatAnvelopa {
+  const r = anvelopa(v, g, a, b, ghidare);
+  if (r.ok || r.motiv !== MOTIV_CAPETE) return r;
+  const ai = !a.inchis && capeteAproape(a), bi = !b.inchis && capeteAproape(b);
+  if (!ai && !bi) return { ok: false, motiv: MOTIV_CAPETE_FARA };
+  return anvelopa(v, g, ai ? cuLinieDeInchidere(a) : a, bi ? cuLinieDeInchidere(b) : b, ghidare).ok ? r : { ok: false, motiv: MOTIV_CAPETE_FARA };
+}
+
+/** Anvelopa, fără judecata motivului capetelor (`anvelopaPeStrat`). */
+function anvelopa(v: ArrayLike<number>, g: Grila, a: Contur, b: Contur, ghidare: GhidareRelief): RezultatAnvelopa {
   if (!finita(a) || !finita(b)) return { ok: false, motiv: MOTIV_NEFINIT };
   const inch = pragTura(g), pa = polilinie(a, TOLERANTA_GHID, inch), pb = polilinie(b, TOLERANTA_GHID, inch);
   if (!pa || !pb) return { ok: false, motiv: 'fiecare ghid trebuie să fie o singură cale, cu lungime' };
   const k = cutiePlina(v, g);
   if (!k) return { ok: false, motiv: 'stratul e gol: n-are ce întinde' };
-  // Două ture întregi în același sens: jos e cea din dreapta sensului desenat (ca pe vector): cea cu aria mai mare, la sensul
-  // trigonometric, cea cu aria mai mică, la cel orar. Media lui y le-ar lăsa, pe inelele concentrice, la zgomotul de rotunjire.
-  const ia = inchisa(pa), ib = inchisa(pb), Aa = ia ? arie(pa) : 0, Ab = ib ? arie(pb) : 0;
+  // Două inele în același sens (ture întregi ori căi aproape închise, în sensul desenat): jos e cel din dreapta sensului (ca pe
+  // vector): cel cu aria mai mare, la sensul trigonometric, cel cu aria mai mică, la cel orar. Media lui y le-ar lăsa, pe inelele
+  // concentrice, la zgomotul de rotunjire (felia 22.B↑-7: și pe căile aproape închise).
+  const ia = inel(pa), ib = inel(pb), Aa = ia ? arie(pa) : 0, Ab = ib ? arie(pb) : 0;
   let jos: Pt[], sus: Pt[];
   if (ia && ib && Aa * Ab > 0) [jos, sus] = (Aa > 0) === (Math.abs(Aa) >= Math.abs(Ab)) ? [pa, pb] : [pb, pa];
   else [sus, jos] = mediaY(pa, lungimi(pa)) <= mediaY(pb, lungimi(pb)) ? [pb, pa] : [pa, pb];
@@ -418,24 +461,41 @@ function cuLinieDeInchidere(c: Contur): Contur {
   return { inchis: true, varfuri: [...v.slice(0, -1), { p: z.p, s: { tip: 'L' } }] };
 }
 
+/** Capetele căii sunt la cel mult pragul implicit al lui „Închide” (chiar vârfurile, fără aplatizare). */
+function capeteAproape(c: Contur): boolean {
+  const a = c.varfuri[0]?.p, z = c.varfuri[c.varfuri.length - 1]?.p;
+  return !!a && !!z && c.varfuri.length >= 3 && lung(a.x, a.y, z.x, z.y) <= PRAG_APROAPE;
+}
+
 /** Polilinia e o tură întreagă (capătul chiar începutul, din `polilinie`). */
 const inchisa = (p: readonly Pt[]): boolean => p.length > 2 && p[0]!.x === p[p.length - 1]!.x && p[0]!.y === p[p.length - 1]!.y;
 
-/** Aria cu semn a unei ture întregi (pozitivă la sensul trigonometric). */
+/** Polilinia e un inel: o tură întreagă ori o cale deschisă care aproape se închide (amândouă în sensul desenat, `polilinie`). */
+const inel = (p: readonly Pt[]): boolean => inchisa(p) || aproapeInchisa(p);
+
+/** Aria cu semn a unui inel, închis cu latura dintre capăt și început (pozitivă la sensul trigonometric). */
 function arie(p: readonly Pt[]): number {
   let s = 0;
-  for (let k = 1; k < p.length; k++) s += cruce(p[k - 1]!.x, p[k - 1]!.y, p[k]!.x, p[k]!.y);
+  for (let k = 0; k < p.length; k++) { const a = p[k]!, b = p[(k + 1) % p.length]!; s += cruce(a.x, a.y, b.x, b.y); }
   return s / 2;
 }
 
 /**
  * Relieful lipit pe vector (§6): stratul `v` întins pe lungimea căii `cale` (deschise ori închise), cu înălțimea cutiei de-a
- * curmezișul (cu `proportii`, înălțimea · L / W), centrat pe ea; partea de sus a stratului la stânga căii. O cale deschisă închisă
- * ca tură prin mutarea capătului în început care dă pliul se încearcă și închisă cu linia dintre capăt și început, ca de
- * „Închide”, apoi ca o cale deschisă, cu capetele fâșiei judecate doar pe celule, cum era înainte de tură (felia 22.B↑-6): banda
- * atât de lată încât marginea dinăuntru aproape se strânge într-un punct (la R 20, banda 36) se pliază lângă cusătură oricum s-ar
- * închide, iar ca o cale deschisă capetele ei se suprapun doar pe o fâșie de o zecime sau două de milimetru (la marginea
- * dinăuntru), cu pana golului goală între ele, ca înainte.
+ * curmezișul (cu `proportii`, înălțimea · L / W), centrat pe ea; partea de sus a stratului la stânga căii. Când banda se pliază,
+ * treptele (feliile 22.B↑-6, 22.B↑-7):
+ *
+ * - **o cale deschisă închisă ca tură** (capătul mutat în început) se încearcă închisă cu linia dintre capăt și început, ca de
+ *   „Închide”, apoi ca o cale deschisă, cu capetele fâșiei judecate doar pe celule, cum era înainte de tură: banda atât de lată
+ *   încât marginea dinăuntru aproape se strânge într-un punct (la R 20, banda 36) se pliază lângă cusătură oricum s-ar închide,
+ *   iar ca o cale deschisă capetele ei se suprapun doar pe o fâșie de o zecime sau două de milimetru (la marginea dinăuntru), cu
+ *   pana golului goală între ele;
+ * - **o cale închisă cu latura de închidere** (segmentul ultimului vârf, o linie) **sub pragul implicit al lui „Închide”** se
+ *   încearcă fără ea: tura cu capătul mutat în început, apoi calea deschisă (22.B↑-7; latura scurtă de închidere pliază banda lată,
+ *   la fel ca mutarea capătului, deci o cale închisă cu „Închide” nu mai e refuzată unde cea deschisă era primită).
+ *
+ * Calea deschisă a treptei a treia merge în sensul desenat, ca tura (22.B↑-7). Refuzată cu motivul capetelor, o cale deschisă
+ * trimite la „Închide” doar dacă, închisă cu linia, ar fi primită.
  */
 export function peVectorStrat(v: ArrayLike<number>, g: Grila, cale: Contur, proportii: boolean): RezultatAnvelopa {
   if (!finita(cale)) return { ok: false, motiv: MOTIV_NEFINIT };
@@ -444,13 +504,46 @@ export function peVectorStrat(v: ArrayLike<number>, g: Grila, cale: Contur, prop
   const k = cutiePlina(v, g);
   if (!k) return { ok: false, motiv: 'stratul e gol: n-are ce întinde' };
   const r = peVector(v, g, k, p, proportii);
-  if (r.ok || r.motiv !== MOTIV_PLIU_VECTOR || cale.inchis || !inchisa(p)) return r;
+  if (r.ok) return r;
+  if (r.motiv === MOTIV_CAPETE) return !cale.inchis && capeteAproape(cale) && inchisaPeVector(v, g, k, cuLinieDeInchidere(cale), proportii).ok ? r : { ok: false, motiv: MOTIV_CAPETE_FARA };
+  if (r.motiv !== MOTIV_PLIU_VECTOR || !inchisa(p)) return r;
+  if (cale.inchis) return inchisaPeVector(v, g, k, cale, proportii, r);
   const l = polilinie(cuLinieDeInchidere(cale), TOLERANTA_GHID), rl = l ? peVector(v, g, k, l, proportii) : r;
   if (rl.ok) return rl;
-  const d = polilinie(cale, TOLERANTA_GHID);
-  if (!d || inchisa(d)) return r;
+  return treaptaDeschisa(v, g, k, cale, proportii) ?? r;
+}
+
+/**
+ * Calea închisă `cale` pe vector, cu treptele ei (`peVectorStrat`): întâi cum e desenată (`r0`, dacă s-a încercat), apoi, cu latura
+ * de închidere o linie sub pragul lui „Închide”, tura fără ea (capătul mutat în început), apoi calea deschisă.
+ */
+function inchisaPeVector(v: ArrayLike<number>, g: Grila, k: CutieStrat, cale: Contur, proportii: boolean, r0?: RezultatAnvelopa): RezultatAnvelopa {
+  let r = r0;
+  if (!r) {
+    const p = polilinie(cale, TOLERANTA_GHID, pragTura(g));
+    if (!p) return { ok: false, motiv: 'vectorul trebuie să fie o singură cale, cu lungime' };
+    r = peVector(v, g, k, p, proportii);
+  }
+  if (r.ok || r.motiv !== MOTIV_PLIU_VECTOR) return r;
+  const vs = cale.varfuri, z = vs[vs.length - 1]!, a = vs[0]!.p;
+  const latura = vs.length >= 3 && z.s.tip === 'L' ? lung(z.p.x, z.p.y, a.x, a.y) : Infinity;
+  if (!(latura <= PRAG_APROAPE)) return r;
+  const deschisa: Contur = { inchis: false, varfuri: vs }, prag = pragTura(g);
+  const t = polilinie(deschisa, TOLERANTA_GHID, latura > prag ? latura : prag);
+  if (t && inchisa(t)) { const rt = peVector(v, g, k, t, proportii); if (rt.ok) return rt; }
+  return treaptaDeschisa(v, g, k, deschisa, proportii) ?? r;
+}
+
+/**
+ * A treia treaptă (`peVectorStrat`): calea deschisă `deschisa`, în sensul desenat (ca tura din care vine, felia 22.B↑-7), cu
+ * fereastra cusăturii; null dacă polilinia ei e tot o tură (capătul lipit de început), ori primită nu e.
+ */
+function treaptaDeschisa(v: ArrayLike<number>, g: Grila, k: CutieStrat, deschisa: Contur, proportii: boolean): RezultatAnvelopa | null {
+  const d = polilinie(deschisa, TOLERANTA_GHID), a = deschisa.varfuri[0]!.p;
+  if (!d || inchisa(d)) return null;
+  if (d[0]!.x !== a.x || d[0]!.y !== a.y) d.reverse();
   const ro = peVector(v, g, k, d, proportii, true);
-  return ro.ok ? ro : r;
+  return ro.ok ? ro : null;
 }
 
 /** Relieful pe polilinia `p` (din `polilinie`), pe cutia `k`; cu `deschisa`, calea deschisă încercată după o tură (`intinde`). */

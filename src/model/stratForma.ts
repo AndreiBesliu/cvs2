@@ -8,7 +8,7 @@
  * numărate, cu cele cu un font cu o singură linie (trăsături deschise, ADR 0140), care n-au regiune. Blocul nu se judecă aici
  * (schema lui ar aduce valibot în panou): ce contează sunt contururile, scrise în piesă ca la orice import.
  */
-import type { Document, Foaie, FormaRelief, Nod, Piesa } from './document.ts';
+import { faraContur, type Document, type Foaie, type FormaRelief, type Nod, type Piesa } from './document.ts';
 
 export type TintaStratForma =
   | { readonly fel: 'fara-relief' }
@@ -18,6 +18,11 @@ export type TintaStratForma =
     readonly instanta: string; readonly nod: string; readonly forma: FormaRelief;
     /** Vectorii aleși alături: contururile închise (regiunea) și cele deschise (sărite). */
     readonly inchise: number; readonly deschise: number;
+    /**
+     * Căile alese alături (ghidurile anvelopei, vectorul lipirii, ADR 0382): instanțele, afară de cea a reliefului, cu exact un
+     * element cu contur (numărate ca `caiAlese`, felia 22.B↑-7: un model 3D nu e o cale, iar un text cu mai multe litere nici el).
+     */
+    readonly cai: number;
     /** Instanțele-text alese alături; dintre ele, cele cu un font cu o singură linie; textul, când e unul singur. */
     readonly texte: number; readonly linie: number; readonly numeText: string | null;
   };
@@ -42,25 +47,31 @@ export function tintaStratForma(doc: Document, foaie: Foaie | undefined, alese: 
   const ale = new Set(alese), piese = new Map(doc.piese.map((p) => [p.id, p]));
   const reliefuri: Array<{ readonly instanta: string; readonly nod: string; readonly forma: FormaRelief }> = [];
   const nume: string[] = [];
-  let inchise = 0, deschise = 0, texte = 0, linie = 0;
+  let inchise = 0, deschise = 0, texte = 0, linie = 0, cuContur = 0;
+  /** Instanțele alese cu exact un element cu contur (candidatele căilor, `cai`). */
+  const oCale: string[] = [];
   const umbla = (instanta: string, n: Nod): void => {
     if (n.tip === 'grup') { for (const c of n.copii) umbla(instanta, c); return; }
     const f = n.forma;
     if (f.tip === 'relief') reliefuri.push({ instanta, nod: n.id, forma: f });
     else if (f.tip === 'cale' && !f.inchis) deschise++;
     else inchise++;
+    if (!faraContur(f)) cuContur++;
   };
   for (const i of foaie?.instante ?? []) {
     const p = ale.has(i.id) ? piese.get(i.piesa) : undefined;
     if (!p) continue;
+    cuContur = 0;
     umbla(i.id, p.radacina);
+    if (cuContur === 1) oCale.push(i.id);
     const t = textPiesei(p);
     if (t !== null) { texte++; nume.push(t); if (areDeschise(p.radacina)) linie++; }
   }
   if (reliefuri.length === 0) return { fel: 'fara-relief' };
   if (reliefuri.length > 1) return { fel: 'mai-multe-reliefuri' };
   const r = reliefuri[0]!;
-  return { fel: 'relief', instanta: r.instanta, nod: r.nod, forma: r.forma, inchise, deschise, texte, linie, numeText: texte === 1 ? nume[0]! : null };
+  const cai = oCale.filter((id) => id !== r.instanta).length;
+  return { fel: 'relief', instanta: r.instanta, nod: r.nod, forma: r.forma, inchise, deschise, cai, texte, linie, numeText: texte === 1 ? nume[0]! : null };
 }
 
 export type ReliefPentruText =

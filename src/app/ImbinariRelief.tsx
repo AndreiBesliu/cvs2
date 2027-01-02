@@ -50,9 +50,11 @@ type Props = {
   readonly instanta: string;
   readonly nod: string;
   readonly forma: FormaRelief;
-  /** Vectorii aleși alături: cei închiși (regiunea) și cei deschiși; ghidurile (ori vectorul) pot fi oricare. */
+  /** Vectorii aleși alături: cei închiși (regiunea) și cei deschiși. */
   readonly inchise: number;
   readonly deschise: number;
+  /** Căile alese alături (ghidurile ori vectorul, deschise ori închise), numărate ca la cerere (`caiAlese`, felia 22.B↑-7). */
+  readonly cai: number;
   readonly dezactivat: boolean;
   readonly titlu?: string;
   readonly formaAcum: () => FormaRelief | undefined;
@@ -85,7 +87,7 @@ function alegere(c: Campuri, cu: string | undefined): AlegereImbinare | Gresit {
   }
 }
 
-export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, forma: f, inchise, deschise, dezactivat, titlu, formaAcum, onAplica }: Props): ReactNode {
+export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, forma: f, inchise, cai: alesCai, dezactivat, titlu, formaAcum, onAplica }: Props): ReactNode {
   const sus = [...f.straturi].reverse();
   const [ales, setAles] = useState<string | null>(null);
   const [c, setC] = useState<Campuri>(tinute);
@@ -93,7 +95,7 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
   const schimba = (x: Partial<Campuri>): void => { const n = { ...c, ...x }; tinute = n; setC(n); };
   const strat = (ales !== null ? f.straturi.find((x) => x.id === ales) : undefined) ?? sus[0];
   const nume = strat ? strat.nume ?? strat.id : '';
-  const lipsaRegiune = CU_REGIUNE.has(c.fel) && inchise === 0, cai = CAI[c.fel], lipsaCai = cai !== undefined && inchise + deschise !== cai;
+  const lipsaRegiune = CU_REGIUNE.has(c.fel) && inchise === 0, cai = CAI[c.fel], lipsaCai = cai !== undefined && alesCai !== cai;
   // Trecerea: al doilea strat, cât omul n-a ales, e cel de sub stratul ales (ori, pentru cel de jos, cel de deasupra lui).
   const altele = sus.filter((x) => x.id !== strat?.id), iStrat = strat ? sus.indexOf(strat) : -1;
   const cu = (c.cu !== null ? altele.find((x) => x.id === c.cu) : undefined) ?? sus[iStrat + 1] ?? sus[iStrat - 1];
@@ -226,7 +228,7 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
       )}
       {cai !== undefined && (
         <p className={lipsaCai ? 'camp-motiv' : 'prop-nota-piesa'} data-testid="relief-imb-cai">
-          {t(c.fel === 'anvelopa' ? 'prop.relief.imb.ghiduri.nota' : 'prop.relief.imb.vector.nota', { n: inchise + deschise })}
+          {t(c.fel === 'anvelopa' ? 'prop.relief.imb.ghiduri.nota' : 'prop.relief.imb.vector.nota', { n: alesCai })}
         </p>
       )}
       {CU_REGIUNE.has(c.fel) && (
