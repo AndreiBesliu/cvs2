@@ -219,6 +219,7 @@ test('VRML: câmpurile necitite nu se țin și nu se numără; un `DEF` dintr-un
   const o = text('Group { a [ 1 2 3 ] b 4 5 c "x" normal [ 0 0 1 ] }');
   // Un singur nod: 4.
   assert.deepEqual(citesteVrml(o, { bugetMaxim: 4, campuriMaxime: 0 }), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(text('Script { field MFFloat f [ 1 2 3 ] exposedField SFFloat e 4 }'), { bugetMaxim: 4 }), { ok: false, motiv: 'fara-triunghiuri' });
   const cuDef = text(`Group { proxy DEF S Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } } proxy2 [ DEF L Group { children USE S } ] }\nGroup { children [ USE L ] }`);
   const r = citesteVrml(cuDef);
   assert.ok(r.ok, JSON.stringify(r));

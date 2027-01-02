@@ -92,6 +92,10 @@ test('3MF: `_rels` fără închidere se citește în timp liniar; relația cinst
   const ms = await cpuAsync(async () => { r = await parteModel3mf(bomba); });
   assert.ok(ms < 3000, `${ms} ms`);
   assert.equal(r!.ok, true);
+  // Și cu un singur `>` la coadă: eticheta se citește o dată, nu de la fiecare `<Relationship`.
+  const inchisa = zip([['3D/3dmodel.model', model('1')], ['_rels/.rels', enc(`${'<Relationship '.repeat(200_000)}>`)]]);
+  const ms2 = await cpuAsync(async () => { assert.equal((await parteModel3mf(inchisa)).ok, true); });
+  assert.ok(ms2 < 3000, `${ms2} ms`);
   const rels = `<Relationships xmlns="x">\n<relationship Id="a" Target="/3D/alta.model" Type="http://x/3dmodel" />\n</Relationships>`;
   const cu = await parteModel3mf(zip([['3D/3dmodel.model', model('1')], ['3D/alta.model', model('7')], ['_rels/.rels', enc(rels)]]));
   assert.ok(cu.ok);
@@ -143,7 +147,7 @@ test('3MF: atributele, aceleași pe texte la întâmplare (prin cititor), și li
   for (const [fel, o] of [
     ['atribut', enc(`<model unit="millimeter" ${'a'.repeat(200_000)}><resources></resources><build/></model>`)],
     ['eticheta', enc(`<model unit="millimeter"><resources><object id="1"><mesh><vertices><v${'b'.repeat(200_000)}`)],
-    ['multe', enc(`<model unit="millimeter">${'<a'.repeat(100_000)}`)],
+    ['multe', enc(`<model unit="millimeter">${'<a'.repeat(500_000)}`)],
     ['spatii', enc(`<model unit="millimeter"><${' '.repeat(200_000)}!`)],
   ] as const) {
     const ms = cpu(() => citeste3mf(o));
@@ -168,4 +172,13 @@ test('DXF 3D: un cod peste 32 de biți nu devine alt cod', () => {
   const r = citesteDxf3d(fata('4294967296\nxx\n'));
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(r.T.length, 9);
+});
+
+test('DXF 3D: primul cod repetat rămâne; spațiile și CR de la capetele rândurilor nu contează', () => {
+  const linii = ['0', 'SECTION', '2', 'ENTITIES', '0', '3DFACE', '10', '0', '10', '7', '20', '0', '30', '0', '11', '1', '21', '0', '31', '0', '12', '0', '22', '1', '32', '0', '0', 'ENDSEC', '0', 'EOF'];
+  const simplu = citesteDxf3d(enc(`${linii.join('\n')}\n`));
+  const spatii = citesteDxf3d(enc(linii.map((l) => `  ${l}  \r`).join('\n')));
+  assert.ok(simplu.ok && spatii.ok, JSON.stringify([simplu, spatii]));
+  assert.deepEqual([...simplu.T], [0, 0, 0, 1, 0, 0, 0, 1, 0]);
+  assert.deepEqual(spatii.T, simplu.T);
 });
