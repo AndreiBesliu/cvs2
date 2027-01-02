@@ -33,7 +33,8 @@ type Trimitere = { readonly cale: string; readonly id: string; readonly m: Float
 type Obiect = { readonly tip: string; varfuri: number[]; triunghiuri: number[]; componente: Trimitere[] };
 type Parte = { readonly unitate: string; readonly obiecte: Map<string, Obiect>; readonly articole: Trimitere[] };
 
-const ATRIBUT = /([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+// Privirea înapoi: numele se încearcă doar de la început (altfel un nume lung fără `=` costă pătratic).
+const ATRIBUT = /(?<![\w.:-])([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
 /**
  * Id-urile obiectelor sunt numere întregi (specificația 3MF), deci scurte; numele atributelor și căile peste `CUVANT_MAXIM` nu
@@ -41,7 +42,7 @@ const ATRIBUT = /([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
  */
 const ID_MAXIM = 256;
 
-function atribute(text: string): Map<string, string> {
+export function atribute(text: string): Map<string, string> {
   const a = new Map<string, string>();
   ATRIBUT.lastIndex = 0;
   for (let m = ATRIBUT.exec(text); m; m = ATRIBUT.exec(text)) {
@@ -55,18 +56,36 @@ function atribute(text: string): Map<string, string> {
 /** O matrice 3MF (12 numere finite), null fără atribut; `undefined`: scrisă greșit. */
 function matrice(s: string | undefined): Float64Array | null | undefined {
   if (s === undefined) return null;
+  if (s.length > CUVANT_MAXIM) return undefined;
   const v = s.trim().split(/\s+/).map(numarZecimal);
   return v.length === 12 && v.every((x) => Number.isFinite(x)) ? Float64Array.from(v) : undefined;
 }
 
 /** Un număr al unui vârf: zecimal, finit; un text gol sau stricat nu e 0. */
 function numar(s: string | undefined): number {
+  if ((s?.length ?? 0) > CUVANT_MAXIM) return Number.NaN;
   return numarZecimal(s?.trim() ?? '');
 }
 
 /** Calea unei părți a arhivei, cum o caută cititorul: fără „/” în față, cu litere mici. */
 export function caleParte(cale: string): string {
   return cale.replace(/^\/+/, '').toLowerCase();
+}
+
+/** Începutul unei etichete: `<`, eventual `/`, numele. Fără două `\s*` alăturate, care ar costa pătratic pe spații. */
+const INCEPUT = /<(?:\s*(\/))?\s*([A-Za-z_][\w.:-]*)/y;
+
+/** Etichetele unui XML, în timp liniar: `<`, numele, apoi tot până la primul `>`. */
+export function* etichete(text: string): Generator<{ inchide: boolean; nume: string; atribute: string }> {
+  for (let p = text.indexOf('<'); p >= 0;) {
+    INCEPUT.lastIndex = p;
+    const m = INCEPUT.exec(text);
+    if (!m) { p = text.indexOf('<', p + 1); continue; }
+    const q = text.indexOf('>', p + m[0].length);
+    if (q < 0) return;
+    yield { inchide: m[1] === '/', nume: m[2]!, atribute: text.slice(p + m[0].length, q) };
+    p = text.indexOf('<', q + 1);
+  }
 }
 
 /** Obiectele și articolele unei părți de model (textul XML), sau refuzul. `cale`: a părții, pentru trimiterile fără `p:path`. */
@@ -76,14 +95,13 @@ function parteModel(octeti: Uint8Array, cale: string): Parte | 'format' {
   if (text.includes('<!DOCTYPE') || text.includes('<!ENTITY')) return 'format';
   const obiecte = new Map<string, Obiect>(), articole: Trimitere[] = [];
   let unitate: string | null = null, curent: Obiect | null = null, inBuild = false, inVarfuri = false, inTriunghiuri = false;
-  const TAG = /<\s*(\/?)\s*([A-Za-z_][\w.:-]*)([^>]*)>/g;
   const trimitere = (a: Map<string, string>): Trimitere | 'format' => {
     const id = a.get('objectid'), m = matrice(a.get('transform')), p = a.get('path');
     if ((id?.length ?? 0) > ID_MAXIM || (p?.length ?? 0) > CUVANT_MAXIM) return 'format';
     return id === undefined || m === undefined ? 'format' : { cale: p === undefined ? cale : caleParte(p), id, m };
   };
-  for (let m = TAG.exec(text); m; m = TAG.exec(text)) {
-    const inchide = m[1] === '/', brut = m[2]!, k = brut.indexOf(':'), nume = k >= 0 ? brut.slice(k + 1) : brut;
+  for (const e of etichete(text)) {
+    const inchide = e.inchide, brut = e.nume, k = brut.indexOf(':'), nume = k >= 0 ? brut.slice(k + 1) : brut;
     if (inchide) {
       if (nume === 'object') curent = null;
       else if (nume === 'build') inBuild = false;
@@ -91,11 +109,11 @@ function parteModel(octeti: Uint8Array, cale: string): Parte | 'format' {
       else if (nume === 'triangles') inTriunghiuri = false;
       continue;
     }
-    const goala = m[3]!.trimEnd().endsWith('/');
+    const goala = e.atribute.trimEnd().endsWith('/');
     if (nume === 'model' && unitate === null) {
-      unitate = atribute(m[3]!).get('unit') ?? 'millimeter';
+      unitate = atribute(e.atribute).get('unit') ?? 'millimeter';
     } else if (nume === 'object') {
-      const a = atribute(m[3]!), id = a.get('id');
+      const a = atribute(e.atribute), id = a.get('id');
       if (id === undefined || id.length > ID_MAXIM || obiecte.has(id)) return 'format';
       curent = { tip: a.get('type') ?? 'model', varfuri: [], triunghiuri: [], componente: [] };
       obiecte.set(id, curent);
@@ -105,24 +123,24 @@ function parteModel(octeti: Uint8Array, cale: string): Parte | 'format' {
     } else if (nume === 'triangles') {
       inTriunghiuri = !goala;
     } else if (nume === 'vertex' && curent && inVarfuri) {
-      const a = atribute(m[3]!), x = numar(a.get('x')), y = numar(a.get('y')), z = numar(a.get('z'));
+      const a = atribute(e.atribute), x = numar(a.get('x')), y = numar(a.get('y')), z = numar(a.get('z'));
       if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return 'format';
       curent.varfuri.push(x, y, z);
     } else if (nume === 'triangle' && curent && inTriunghiuri) {
-      const a = atribute(m[3]!);
+      const a = atribute(e.atribute);
       for (const c of ['v1', 'v2', 'v3']) {
         const v = numar(a.get(c));
         if (!Number.isInteger(v) || v < 0) return 'format';
         curent.triunghiuri.push(v);
       }
     } else if (nume === 'component' && curent) {
-      const t = trimitere(atribute(m[3]!));
+      const t = trimitere(atribute(e.atribute));
       if (t === 'format') return 'format';
       curent.componente.push(t);
     } else if (nume === 'build') {
       inBuild = !goala;
     } else if (nume === 'item' && inBuild) {
-      const t = trimitere(atribute(m[3]!));
+      const t = trimitere(atribute(e.atribute));
       if (t === 'format') return 'format';
       articole.push(t);
     }

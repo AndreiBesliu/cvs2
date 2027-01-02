@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { REFUZ } from './refuzRelief.ts';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { dpiImagine } from '../io/imagine.ts';
@@ -25,13 +26,6 @@ let tinute: OptiuniImagine = IMPLICITE;
 type Litofanie = { readonly tmin: number; readonly tmax: number; readonly ramaMm: number; readonly spate: boolean };
 let tinuteLit: Litofanie = { tmin: 0.8, tmax: 3, ramaMm: 0, spate: false };
 
-const REFUZ: Readonly<Record<CodRefuzRelief, CheieSimpla>> = {
-  'imagine-citire': 'import.relief.refuz.imagine-citire', tiff: 'import.relief.refuz.tiff', 'tiff-stricat': 'import.relief.refuz.tiff-stricat',
-  'prea-mare': 'import.relief.refuz.prea-mare', 'png-canale': 'import.relief.refuz.png-canale', 'png-blocuri': 'import.relief.refuz.png-blocuri', 'png-intretesut': 'import.relief.refuz.png-intretesut', 'fisier-mare': 'import.relief.refuz.fisier-mare', celula: 'import.relief.refuz.celula',
-  gol: 'import.relief.refuz.gol', 'dale-lipsa': 'import.relief.refuz.altul', harta: 'import.relief.refuz.altul',
-  grosimi: 'import.litofanie.refuz.grosimi', forma: 'import.relief.refuz.altul', operatie: 'import.relief.refuz.altul',
-  contur: 'import.relief.refuz.altul', plasa: 'import.relief.refuz.altul',
-};
 
 /**
  * Relieful ales pe foaie (ADR 0320, felia 18.1↑j): imaginea poate deveni un strat nou al lui, prin `document.forma` (starea și

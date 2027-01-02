@@ -33,8 +33,8 @@ o('V01', V, "} else { vizitate.add(x); f = factori(x); }", "} else { muncit(0, L
 o('V02', V, "          muncit(0, LUCRU_TRANSFORM - 1);\n", "", 'v', 'nicio pondere')
 o('V03', V, "if (++noduri > noduriMaxime) {", "if (false) {", 'v', 'nodurile parsate fără plafon')
 o('V04', V, "if (++noduri > noduriMaxime) {", "if (++noduri >= noduriMaxime) {", 'v', 'chiar la plafonul nodurilor, refuzat')
-o('V05', V, "if (!n.f.has(camp) && ++campuri > campuriMaxime) {", "if (false) {", 'v', 'câmpurile parsate fără plafon')
-o('V06', V, "if (!n.f.has(camp) && ++campuri > campuriMaxime) {", "if (++campuri > campuriMaxime) {", 'v', 'un câmp repetat numărat de două ori')
+o('V05', V, "if (++campuri > campuriMaxime) {", "if (false) {", 'v', 'câmpurile parsate fără plafon')
+o('V06', V, "      if (!n.f.has(camp)) {\n", "      if (true) {\n", 'v', 'un câmp repetat numărat de două ori')
 o('V07', V, "const NODURI_MAXIME = 4_000_000;", "const NODURI_MAXIME = 40_000_000;", 'v', 'plafonul nodurilor de zece ori mai mare')
 
 # ── TIFF ─────────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -95,7 +95,8 @@ export function reteaDinOcteti(o: Uint8Array): Retea | null {
  */
 export const CUVANT_MAXIM = 4096;
 
-const ZECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+// Fără `\d+\.?\d*`: cele două șiruri de cifre se pot împărți în mai multe feluri, deci un cuvânt stricat costa pătratic.
+const ZECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /**
  * Un număr scris zecimal (semn, cifre, punct, exponent) și finit, altfel NaN: fără 0x / 0b / 0o, `Infinity`, `1e999` sau

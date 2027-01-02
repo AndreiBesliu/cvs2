@@ -5,6 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { REFUZ } from '../../src/app/refuzRelief.ts';
 import { roImport } from '../../src/i18n/import.ro.ts';
 import { enImport } from '../../src/i18n/import.en.ts';
 import { crc32, deflateSync } from 'node:zlib';
@@ -232,6 +233,10 @@ test('textul unui PNG: se ține doar `cncvs2-relief`, cel mult 4 096 de octeți;
   const mare = await cu(t('cncvs2-relief', Buffer.alloc(4097, 0x61)));
   assert.ok(!('eroare' in mare));
   assert.deepEqual(mare.text, {});
+  // O cheie mai lungă, care doar începe la fel, nu se citește.
+  const alta = await cu(t('cncvs2-relief-vechi', Buffer.from('{"v":1}')));
+  assert.ok(!('eroare' in alta));
+  assert.deepEqual(alta.text, {});
   const plin = await cu(t('cncvs2-relief', Buffer.alloc(4096, 0x61)));
   assert.ok(!('eroare' in plin));
   assert.equal(plin.text['cncvs2-relief']!.length, 4096);
@@ -240,4 +245,10 @@ test('textul unui PNG: se ține doar `cncvs2-relief`, cel mult 4 096 de octeți;
 test('PNG întrețesut pe 16 biți: textul lui, în ambele limbi', () => {
   assert.equal(roImport['import.relief.refuz.png-intretesut'], 'Un PNG pe 16 biți întrețesut nu se poate citi ca relief; salvează-l neîntrețesut.');
   assert.equal(enImport['import.relief.refuz.png-intretesut'], 'An interlaced 16-bit PNG cannot be read as a relief; save it without interlacing.');
+});
+
+test('refuzurile reliefului: fiecare cod are textul lui', () => {
+  assert.equal(REFUZ['png-intretesut'], 'import.relief.refuz.png-intretesut');
+  assert.equal(REFUZ['png-canale'], 'import.relief.refuz.png-canale');
+  assert.equal(REFUZ['png-blocuri'], 'import.relief.refuz.png-blocuri');
 });

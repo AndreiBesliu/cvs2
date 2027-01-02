@@ -30,7 +30,7 @@ o('H08', CR, "fisier: p.model, cale: p.cale,", "fisier: p.model,", 'unit', 'work
 o('H09', CM, "citeste3mf(c.fisier, {}, c.parti, c.cale)", "citeste3mf(c.fisier, {}, c.parti)", 'unit', 'workerul ignoră calea părții principale')
 o('H10', CR, "return p.ok ? citeste3mf(p.model, {}, p.parti, p.cale) :", "return p.ok ? citeste3mf(p.model, {}, p.parti) :", 'unit',
   'drumul aplicației ignoră calea părții principale')
-o('H11', RO, " sau e în altă unitate decât modelul.'", ".'", 'unit', 'textul refuzului nu pomenește unitatea')
+o('H11', RO, " sau e în altă unitate decât modelul.", ".", 'unit', 'textul refuzului nu pomenește unitatea')
 
 
 # ---- Seturile ----

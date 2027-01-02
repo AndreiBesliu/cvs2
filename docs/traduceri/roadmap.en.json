@@ -681,6 +681,10 @@
       "ro": "Utilizarea aplicației: pașii dinaintea unei erori",
       "en": "App usage: the steps before an error"
     },
+    "106a757aea9d6c63": {
+      "ro": "**A șasea recenzie a lui 3.By** (ADR 0158, „A șasea recenzie”): 3MF-ul `_rels` fără `>`, `numarZecimal` și `trimf.ts` liniare, bugetul comun al memoriei VRML cu câmpurile necitite aruncate, DXF 3D în tablouri tipizate.",
+      "en": "**The sixth review of 3.By** (ADR 0158, \"The sixth review\"): the 3MF `_rels` without `>`, linear `numarZecimal` and `trimf.ts`, a common VRML memory budget with unread fields dropped, 3D DXF in typed arrays."
+    },
     "108fd75c2a1b5a5d": {
       "ro": "A patra recenzie a lui 3.Bu",
       "en": "Fourth review of 3.Bu"
@@ -3092,6 +3096,10 @@
     "48278f09ad2102af": {
       "ro": "Podeaua pe v45, după zonele din `main`",
       "en": "The floor on v45, after the zones from `main`"
+    },
+    "4837e2fda025110f": {
+      "ro": "A șasea recenzie a lui 3.By",
+      "en": "The sixth review of 3.By"
     },
     "4844950e9c7c67e5": {
       "ro": "Mesajele modulelor la cerere",

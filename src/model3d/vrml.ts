@@ -23,7 +23,7 @@ import { CUVANT_MAXIM, numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME 
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 type Valoare = number[] | Nod | Nod[];
-type Nod = { readonly t: string; readonly f: Map<string, Valoare> };
+type Nod = { readonly t: string; f: Map<string, Valoare> };
 type M = number[];
 
 const ADANCIME = 200;
@@ -37,18 +37,26 @@ const LUCRU_TRANSFORM = 64;
 /** Cât scade fiecare triunghi cu arie din suprataxa vizitelor repetate: 2 triunghiuri pe `Transform` o anulează. */
 const CREDIT_TRIUNGHI = 32;
 /**
- * Elementele listelor (numere, noduri, referințe `USE`) și numerele câmpurilor, pe tot fișierul: 60 de milioane de numere luau
- * 1,57 GB, iar un tablou de peste ~112 milioane arunca `RangeError`. O rețea de 5 milioane de triunghiuri cere ~28 de milioane.
+ * Bugetul memoriei parsării, comun (felia 3.By-7): un nod cântărește 4, un câmp ținut 4, un element de listă (număr, nod,
+ * referință `USE`) sau un număr al unui câmp ținut 1. Plafoanele separate se adunau (4,9 GB). 560 000 de dale cinstite cer ~34
+ * de milioane, o rețea de 5 milioane de triunghiuri ~28.
  */
-export const ELEMENTE_MAXIME = 40_000_000;
-/** Nodurile parsate (~260 de octeți fiecare): cel mult ~1 GB; 560 000 de piese mici au ~2 milioane. */
+export const BUGET_MAXIM = 50_000_000;
+const UNITATE_NOD = 4;
+/** Nodurile parsate (~260 de octeți fiecare); 560 000 de piese mici au ~2 milioane. */
 const NODURI_MAXIME = 4_000_000;
 /** Câte noduri `Transform` refolosite își țin factorii matricei (~0,6 kB fiecare, deci cel mult ~2,5 MB). */
 const FACTORI_MAXIMI = 4096;
-/** Câmpurile distincte ale nodurilor parsate (~100 de octeți fiecare). */
+/** Câmpurile ținute, distincte pe nod. */
 const CAMPURI_MAXIME = 12_000_000;
 const GRUPURI = new Set(['Group', 'Anchor', 'Billboard', 'Collision', 'Transform']);
 const SARITE = new Set(['Box', 'Sphere', 'Cylinder', 'Cone', 'ElevationGrid', 'Extrusion', 'IndexedLineSet', 'PointSet', 'Text', 'Inline']);
+
+/** Câmpurile pe care plimbarea le citește; restul se parsează (pentru `DEF`), dar nu se țin. */
+const CITITE = new Set(['translation', 'center', 'scale', 'scaleOrientation', 'rotation', 'children', 'level', 'choice', 'whichChoice', 'geometry', 'coord', 'coordIndex', 'point']);
+/** Felurile de noduri folosite: un singur șir pentru fiecare; celelalte sunt ''. */
+const TIPURI = new Map([...GRUPURI, ...SARITE, 'LOD', 'Switch', 'Shape', 'IndexedFaceSet', 'Coordinate'].map((t) => [t, t]));
+const FARA_CAMPURI: Map<string, Valoare> = new Map();
 
 class Stricat extends Error {}
 
@@ -89,8 +97,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
   const lucruMaxim = plafoane.lucruMaxim ?? LUCRU_PE_TRIUNGHI * maxim;
   const noduriMaxime = plafoane.noduriMaxime ?? NODURI_MAXIME, campuriMaxime = plafoane.campuriMaxime ?? CAMPURI_MAXIME;
-  const elementeMaxime = plafoane.elementeMaxime ?? ELEMENTE_MAXIME;
-  let noduri = 0, campuri = 0, elemente = 0, preaMare = false;
+  const bugetMaxim = plafoane.bugetMaxim ?? BUGET_MAXIM;
+  let noduri = 0, campuri = 0, buget = 0, preaMare = false;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
@@ -123,7 +131,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     for (let k = de; k < la; k++) r += String.fromCharCode(o[k]!);
     return r;
   };
-  const element = (): void => { if (++elemente > elementeMaxime) { preaMare = true; throw new Stricat(); } };
+  const cheltuie = (k: number): void => { if ((buget += k) > bugetMaxim) { preaMare = true; throw new Stricat(); } };
   const priveste = (): number => { const p = i, r = urmator(); i = p; return r; };
   const numit = new Map<string, Nod>();
 
@@ -147,7 +155,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     }
     if (urmator() !== 0x7b) throw new Stricat();
     if (++noduri > noduriMaxime) { preaMare = true; throw new Stricat(); }
-    const n: Nod = { t, f: new Map() };
+    cheltuie(UNITATE_NOD);
+    const n: Nod = { t: TIPURI.get(t) ?? '', f: FARA_CAMPURI };
     for (;;) {
       const k = urmator();
       if (k === 0x7d) break;
@@ -156,17 +165,22 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
       if (camp === 'ROUTE') { for (let q = 0; q < 3; q++) urmator(); continue; }
       // Interfața unui `Script`: felul și numele, apoi valoarea doar la `field` / `exposedField`.
       if (camp === 'eventIn' || camp === 'eventOut') { urmator(); urmator(); continue; }
-      if (camp === 'field' || camp === 'exposedField') { urmator(); urmator(); valoare(adanc); continue; }
-      const v = valoare(adanc);
-      if (!n.f.has(camp) && ++campuri > campuriMaxime) { preaMare = true; throw new Stricat(); }
+      if (camp === 'field' || camp === 'exposedField') { urmator(); urmator(); valoare(adanc, false); continue; }
+      const tine = CITITE.has(camp), v = valoare(adanc, tine);
+      if (!tine) continue;
+      if (!n.f.has(camp)) {
+        if (++campuri > campuriMaxime) { preaMare = true; throw new Stricat(); }
+        cheltuie(UNITATE_NOD);
+      }
+      if (n.f === FARA_CAMPURI) n.f = new Map();
       n.f.set(camp, v);
     }
     if (nume !== null) numit.set(nume, n);
     return n;
   };
 
-  /** Valoarea unui câmp: o listă (de noduri sau de numere), un nod, sau numerele de după el. */
-  const valoare = (adanc: number): Valoare => {
+  /** Valoarea unui câmp: o listă (de noduri sau de numere), un nod, sau numerele de după el. Fără `tine`, doar parsată. */
+  const valoare = (adanc: number, tine: boolean): Valoare => {
     const k = urmator();
     if (k === 0x5b) {
       const nr: number[] = [], noduri: Nod[] = [];
@@ -176,8 +190,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
         if (q === 0x22) continue;
         if (q !== 1) throw new Stricat();
         const x = numarZecimal(cuvant());
-        if (!Number.isNaN(x)) { element(); nr.push(x); }
-        else { const n = nod(adanc + 1); if (n) { element(); noduri.push(n); } }
+        if (!Number.isNaN(x)) { if (tine) { cheltuie(1); nr.push(x); } }
+        else { const n = nod(adanc + 1); if (n && tine) { cheltuie(1); noduri.push(n); } }
       }
       return noduri.length > 0 ? noduri : nr;
     }
@@ -187,14 +201,13 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     if (w === 'TRUE' || w === 'FALSE') return [w === 'TRUE' ? 1 : 0];
     const x = numarZecimal(w);
     if (Number.isNaN(x)) return nod(adanc + 1) ?? [];
-    element();
+    if (tine) cheltuie(1);
     const nr = [x];
     while (priveste() === 1) {
       const p = i; urmator();
       const y = numarZecimal(cuvant());
       if (Number.isNaN(y)) { i = p; break; }
-      element();
-      nr.push(y);
+      if (tine) { cheltuie(1); nr.push(y); }
     }
     return nr;
   };

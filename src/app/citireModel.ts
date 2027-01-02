@@ -38,7 +38,29 @@ export function formatModel(nume: string, octeti?: Uint8Array): FormatModel | nu
   return dupaNume;
 }
 
-const RELATIE_MODEL = /<Relationship\b[^>]*>/gi;
+const INCEPUT_RELATIE = /<Relationship(?![A-Za-z0-9_])/gi;
+/** Cât poate avea `_rels/.rels` (unul obișnuit are sub 1 kB). */
+const RELS_MAXIM = 8 * (1 << 20);
+
+/** Etichetele `<Relationship …>`, în timp liniar (un `<Relationship[^>]*>` căuta pătratic într-un fișier fără `>`). */
+function* relatii(text: string): Generator<string> {
+  INCEPUT_RELATIE.lastIndex = 0;
+  for (let m = INCEPUT_RELATIE.exec(text); m; m = INCEPUT_RELATIE.exec(text)) {
+    const q = text.indexOf('>', m.index);
+    if (q < 0) return;
+    yield text.slice(m.index, q + 1);
+    INCEPUT_RELATIE.lastIndex = q + 1;
+  }
+}
+
+/** Numele unei intrări, citit ca UTF-8 (arhiva îl dă octet cu octet); ce nu e UTF-8 rămâne cum e. */
+function numeUtf8(s: string): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(s, (c) => c.charCodeAt(0)));
+  } catch {
+    return s;
+  }
+}
 
 /**
  * Partea de model a unui 3MF și celelalte părți de model ale arhivei (`.model`, după `caleParte`), sau motivul refuzului
@@ -50,12 +72,13 @@ export async function parteModel3mf(octeti: Uint8Array): Promise<
   const z = await citesteZip(octeti, { fisiere: 10_000, octetiFisier: OCTETI_MAXIMI, octetiTotal: OCTETI_MAXIMI });
   if (!z.ok) return { ok: false, motiv: z.motiv === 'prea-mare' || z.motiv === 'prea-multe' ? 'prea-mare' : 'format' };
   // Un nume de intrare peste `CUVANT_MAXIM` nu poate fi arătat de nicio parte (și ar strica `Map`-ul, ADR 0158).
-  const dupa = new Map(z.intrari.filter((i) => i.nume.length <= CUVANT_MAXIM).map((i) => [caleParte(i.nume), i.octeti]));
+  const dupa = new Map(z.intrari.filter((i) => i.nume.length <= CUVANT_MAXIM).map((i) => [caleParte(numeUtf8(i.nume)), i.octeti]));
   let cale = '3d/3dmodel.model';
   const rels = dupa.get('_rels/.rels');
   if (rels) {
+    if (rels.length > RELS_MAXIM) return { ok: false, motiv: 'format' };
     const text = new TextDecoder().decode(rels);
-    for (const r of text.match(RELATIE_MODEL) ?? []) {
+    for (const r of relatii(text)) {
       const tip = /\bType\s*=\s*["']([^"']*)["']/i.exec(r)?.[1] ?? '', tinta = /\bTarget\s*=\s*["']([^"']*)["']/i.exec(r)?.[1];
       if (tinta !== undefined && /\/3dmodel$/i.test(tip)) { cale = caleParte(tinta); break; }
     }

@@ -14,6 +14,9 @@ const UNITATI: Readonly<Record<number, readonly [string, number]>> = { 1: ['inch
 const SARITE = new Set(['MESH', '3DSOLID', 'BODY', 'REGION', 'SURFACE', 'PLANESURFACE', 'EXTRUDEDSURFACE', 'LOFTEDSURFACE', 'REVOLVEDSURFACE',
   'SWEPTSURFACE', 'NURBSURFACE', 'INSERT']);
 
+/** Codurile de grup pe care le citește vreo entitate (punctele 1x/2x/3x, steagurile 7x); restul nu se țin. */
+const CODURI = new Set([10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 70, 71, 72, 73, 74]);
+
 class Stricat extends Error {}
 
 /** Rețeaua canonică a unui DXF 3D, sau motivul refuzului. */
@@ -23,37 +26,54 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
 
-  let preaLung = false;
-  /** Un rând, fără spațiile de la capete (doar ASCII contează: codurile, numele, numerele). */
-  const rand = (): string | null => {
-    if (i >= o.length) return null;
+  // Perechile: codul (Int32) și începutul valorii (Uint32), nu textele (ADR 0158: 300 MB de perechi scurte țineau 4,5 GB).
+  let linii = 1;
+  for (let k = 0; k < o.length; k++) if (o[k] === 0x0a) linii++;
+  const cod = new Int32Array((linii + 1) >> 1), poz = new Uint32Array((linii + 1) >> 1);
+  let np = 0, preaLung = false;
+  let a = 0, b = 0;
+  /** Capetele rândului următor, fără spațiile de la capete (doar ASCII contează: codurile, numele, numerele). */
+  const rand = (): boolean => {
+    if (i >= o.length) return false;
     let sf = i;
     while (sf < o.length && o[sf] !== 0x0a) sf++;
-    let a = i, b = sf;
+    a = i;
+    b = sf;
     i = sf + 1;
     while (a < b && o[a]! <= 0x20) a++;
     while (b > a && o[b - 1]! <= 0x20) b--;
-    if (b - a > CUVANT_MAXIM) { preaLung = true; return null; }
+    if (b - a > CUVANT_MAXIM) { preaLung = true; return false; }
+    return true;
+  };
+  const text = (de: number, la: number): string => {
     let s = '';
-    for (let k = a; k < b; k++) s += String.fromCharCode(o[k]!);
+    for (let k = de; k < la; k++) s += String.fromCharCode(o[k]!);
     return s;
   };
-  // Perechile, citite toate o dată: codul și valoarea (textul ei); un cod care nu e număr întreg e un fișier stricat.
-  const cod: number[] = [], val: string[] = [];
+  /** Valoarea perechii `k`, făcută text la cerere; după ultima, ''. */
+  const val = (k: number): string => {
+    if (k >= np) return '';
+    const de = poz[k]!;
+    let sf = de;
+    while (sf < o.length && o[sf] !== 0x0a) sf++;
+    while (sf > de && o[sf - 1]! <= 0x20) sf--;
+    return text(de, sf);
+  };
   for (;;) {
-    const c = rand();
+    const areCod = rand();
     if (preaLung) return { ok: false, motiv: 'format' };
-    if (c === null) break;
-    const v = rand();
-    const n = Number(c);
-    if (v === null || c === '' || !Number.isInteger(n)) return { ok: false, motiv: 'format' };
-    cod.push(n); val.push(v);
+    if (!areCod) break;
+    const c = text(a, b), areValoare = rand(), n = Number(c);
+    if (!areValoare || c === '' || !Number.isInteger(n)) return { ok: false, motiv: 'format' };
+    // Un cod în afara Int32 nu e unul citit: -1 (un cod nefolosit), ca să nu ajungă altul prin trunchiere.
+    cod[np] = n >= -2147483648 && n <= 2147483647 ? n : -1;
+    poz[np++] = a;
   }
 
   let T = new Float32Array(9 * 1024), n = 0, sarite = 0, preaMare = false, unitate: readonly [string, number] | undefined;
   // Unitatea, din antet (`9 $INSUNITS`, apoi `70 <n>`), aplicată înaintea rotunjirii la Float32, ca la 3MF.
-  for (let k = 0; k + 1 < cod.length; k++) {
-    if (cod[k] === 9 && val[k] === '$INSUNITS' && cod[k + 1] === 70) { unitate = UNITATI[Number(val[k + 1])]; break; }
+  for (let k = 0; k + 1 < np; k++) {
+    if (cod[k] === 9 && val(k) === '$INSUNITS' && cod[k + 1] === 70) { unitate = UNITATI[Number(val(k + 1))]; break; }
   }
   const u = unitate?.[1] ?? 1;
   const nr = (s: string): number => { const x = numarZecimal(s); if (Number.isNaN(x)) throw new Stricat(); return x; };
@@ -66,18 +86,26 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   const entitate = (p: number): { readonly g: Map<number, string>; readonly q: number } => {
     const g = new Map<number, string>();
     let q = p + 1;
-    for (; q < cod.length && cod[q] !== 0; q++) if (!g.has(cod[q]!)) g.set(cod[q]!, val[q]!);
+    for (; q < np && cod[q] !== 0; q++) if (CODURI.has(cod[q]!) && !g.has(cod[q]!)) g.set(cod[q]!, val(q));
     return { g, q };
   };
   const punct = (g: Map<number, string>, k: number): number[] => [nr(g.get(10 + k) ?? '0'), nr(g.get(20 + k) ?? '0'), nr(g.get(30 + k) ?? '0')];
+  /** Punctele vârfurilor cu steagul cerut, ca numere consecutive. */
+  const puncte = (locuri: readonly number[], steaguri: readonly number[], cere: (f: number) => boolean): Float64Array => {
+    const P = new Float64Array(3 * steaguri.filter(cere).length);
+    let k = 0;
+    for (let v = 0; v < locuri.length; v++) if (cere(steaguri[v]!)) for (const x of punct(entitate(locuri[v]!).g, 0)) P[k++] = x;
+    return P;
+  };
+  const la = (P: Float64Array, k: number): number[] => [P[3 * k]!, P[3 * k + 1]!, P[3 * k + 2]!];
   const steag = (g: Map<number, string>, c: number): number => { const x = nr(g.get(c) ?? '0'); if (!Number.isInteger(x)) throw new Stricat(); return x; };
 
   try {
     let sectiune = '', p = 0;
-    while (p < cod.length) {
+    while (p < np) {
       if (cod[p] !== 0) { p++; continue; }
-      const tip = val[p]!;
-      if (tip === 'SECTION') { sectiune = cod[p + 1] === 2 ? val[p + 1]! : ''; p += 2; continue; }
+      const tip = val(p);
+      if (tip === 'SECTION') { sectiune = p + 1 < np && cod[p + 1] === 2 ? val(p + 1) : ''; p += 2; continue; }
       if (tip === 'ENDSEC') { sectiune = ''; p++; continue; }
       if (tip === 'EOF') break;
       if (sectiune === 'HEADER') { p++; continue; }
@@ -90,29 +118,30 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
         p = q;
       } else if (tip === 'POLYLINE') {
         const fl = steag(g, 70);
-        // Vârfurile, până la SEQEND.
-        const V: { g: Map<number, string>; f: number }[] = [];
+        // Vârfurile, până la SEQEND: se țin doar locul și steagul; entitatea se reface când e nevoie.
+        const Vr: number[] = [], Vf: number[] = [];
         let r = q;
-        while (r < cod.length && val[r] === 'VERTEX') { const e = entitate(r); V.push({ g: e.g, f: steag(e.g, 70) }); r = e.q; }
-        if (val[r] !== 'SEQEND') throw new Stricat();
+        while (r < np && val(r) === 'VERTEX') { const e = entitate(r); Vr.push(r); Vf.push(steag(e.g, 70)); r = e.q; }
+        if (val(r) !== 'SEQEND') throw new Stricat();
         p = entitate(r).q;
         if (fl & 64) {
-          const P = V.filter((v) => (v.f & 192) === 192).map((v) => punct(v.g, 0));
-          for (const v of V) {
-            if ((v.f & 192) !== 128) continue;
-            const ix = [71, 72, 73, 74].map((c) => Math.abs(steag(v.g, c))).filter((x) => x !== 0);
-            if (ix.length < 3 || ix.some((x) => x > P.length)) throw new Stricat();
-            tri(P[ix[0]! - 1]!, P[ix[1]! - 1]!, P[ix[2]! - 1]!);
-            if (ix.length === 4) tri(P[ix[0]! - 1]!, P[ix[2]! - 1]!, P[ix[3]! - 1]!);
+          const P = puncte(Vr, Vf, (f) => (f & 192) === 192);
+          for (let v = 0; v < Vr.length; v++) {
+            if ((Vf[v]! & 192) !== 128) continue;
+            const g = entitate(Vr[v]!).g;
+            const ix = [71, 72, 73, 74].map((c) => Math.abs(steag(g, c))).filter((x) => x !== 0);
+            if (ix.length < 3 || ix.some((x) => x > P.length / 3)) throw new Stricat();
+            tri(la(P, ix[0]! - 1), la(P, ix[1]! - 1), la(P, ix[2]! - 1));
+            if (ix.length === 4) tri(la(P, ix[0]! - 1), la(P, ix[2]! - 1), la(P, ix[3]! - 1));
           }
         } else if (fl & 16) {
           const M = steag(g, 71), N = steag(g, 72);
-          const P = V.filter((v) => (v.f & 16) === 0).map((v) => punct(v.g, 0));
-          if (M < 2 || N < 2 || P.length !== M * N) throw new Stricat();
+          const P = puncte(Vr, Vf, (f) => (f & 16) === 0);
+          if (M < 2 || N < 2 || P.length !== 3 * M * N) throw new Stricat();
           const m1 = fl & 1 ? M : M - 1, n1 = fl & 32 ? N : N - 1;
           for (let a = 0; a < m1; a++) {
             for (let b = 0; b < n1; b++) {
-              const v = (x: number, y: number): number[] => P[(x % M) * N + (y % N)]!;
+              const v = (x: number, y: number): number[] => la(P, (x % M) * N + (y % N));
               tri(v(a, b), v(a + 1, b), v(a + 1, b + 1));
               tri(v(a, b), v(a + 1, b + 1), v(a, b + 1));
             }

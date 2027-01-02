@@ -25263,3 +25263,14 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2027-01-02 — Felia 3.By-7: a șasea recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-7, pe o ramură nouă, `wip/audit-9-3d-7`” (3MF-ul de 1,9 kB care blochează fila,
+`numarZecimal`, expresiile din `trimf.ts`, memoria VRML și DXF 3D, punctul 6 din ADR 0158, mărunțișurile).
+
+**Started:** 27.12, 05:50.
+
+**Completed:** 02.01.2027. Cu probele întâi (pe baza `62d816458`: 17,7 s, 4,8 s, 3,2 s, 2,2 s; acum milisecunde); amprentele
+fixturilor și 3 000 de scene VRML la întâmplare, identice la bit. Oprit la limita săptămânală și reluat pe 02.01.
+Otrăvurile: `test/otravuri/3.By-7.py`.

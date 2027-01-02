@@ -96,17 +96,36 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
    OBJ are cel mult **15 000 000 de vârfuri** (cât 5 milioane de triunghiuri fără vârfuri comune), iar o față cu mai mulți indici
    decât plafonul triunghiurilor permite se refuză.
 5. **Denormalele:** intrările matricelor VRML sub 1e-300 sunt 0, în factori și în produse. Fișierele cinstite ies la bit la fel.
-6. **Marginea de timp, adevărată** (timp CPU, mașina încărcată, load ~40–50): un VRML cinstit fără refolosiri, cu 5 milioane de
-   triunghiuri (200 MB), se citește în **13–15 s**; o scenă refolosită cinstit la plafon, în ~5 s; cel mai rău fișier ostil
-   măsurat (un părinte denormal, respectiv 5 000 de `Transform`-uri cu unghiuri uriașe, peste cele ținute) se termină în
-   **5–8 s**. Deci niciun fișier ostil măsurat nu costă mai mult decât o rețea cinstită mare, iar toate sunt de câteva ori sub
-   termenul bazinului (60 s).
+6. **Marginea de timp:** cifrele de aici erau incomplete (memoria); vezi „A șasea recenzie”, punctul 6.
 7. **Creditul** se dă doar triunghiurilor cu coordonate finite și arie; **PNG întrețesut pe 16 biți** are textul lui
    (`png-intretesut`: „salvează-l neîntrețesut”).
 
+## A șasea recenzie (felia 3.By-7, 02.01.2027)
+
+1. **3MF, `_rels/.rels`:** expresia care căuta `<Relationship …>` rulează pe firul paginii și era pătratică pe un fișier fără
+   `>` (1,9 kB: 10 s în Chrome). Acum etichetele se parcurg liniar, cu plafon de 8 MiB pe fișier. Numele intrărilor arhivei se
+   citesc ca UTF-8, ca `p:path` (o cale cu diacritice era refuzată).
+2. **`numarZecimal`** era pătratic pe un cuvânt stricat (`\d+\.?\d*`): acum `\d+(?:\.\d*)?`, aceleași texte recunoscute.
+3. **`trimf.ts`:** etichetele XML se citesc liniar, numele atributelor se încearcă doar de la început, iar o valoare numerică de
+   peste 4 096 de caractere refuză fișierul.
+4. **VRML, memoria:** câmpurile necitite (normale, UV, culori, `Script` …) se parsează pentru `DEF`, dar nu se țin și nu se
+   numără; nodurile, câmpurile ținute și elementele lor au un **buget comun de 50 000 000** (nod 4, câmp 4, element 1), în locul
+   plafonului separat al elementelor. Plafoanele nodurilor (4 milioane) și ale câmpurilor (12 milioane) rămân.
+5. **DXF 3D:** perechile se țin în tablouri tipizate (codul și locul valorii), iar entitățile doar codurile citite (punctele și
+   steagurile); o polilinie ține locul și steagul fiecărui vârf. 300 MB de perechi scurte: ~0,95 GB în loc de 4,5 GB.
+6. **Marginea de timp și de memorie** (Node, fișierul citit de pe disc, mașină de 4 nuclee; load ~2 la început, până la ~55 la
+   unele măsurători):
+   - un VRML cinstit de 5 milioane de triunghiuri (213 MB): ~9 s CPU, ~1,0 GB;
+   - 560 000 de piese mici cu aspect (1,12 milioane de triunghiuri): ~15 s CPU, ~1,2 GB (înainte ~21 s și 1,7 GB);
+   - ostil, la buget (4 milioane de noduri cu câmpuri citite): refuzat în ~9 s CPU, ~2,0 GB;
+   - ostil, cu unghiuri uriașe sau matrice denormală: 9–18 s CPU (cu mașina încărcată), sub termenul bazinului (60 s).
+   Deci un fișier ostil poate cere de două ori memoria unei rețele cinstite mari și ceva mai mult timp, fără a depăși ~2 GB
+   (se poate mări doar odată cu bugetul).
+
 **Ce rămâne.**
 
-- DXF 3D: perechile de rânduri n-au plafon separat (mărginite de 300 MB).
+- 3MF, DXF, OBJ, STL: fișierul întreg e în memorie (cel mult 300 MB), cu textele lui XML.
+
 - PNG-ul pe 8 biți, JPEG-ul, WebP-ul, GIF-ul și BMP-ul le decodează browserul întregi înaintea verificării mărimii (1 MB
   care anunță 16 384² devine ~1 GiB), în relief, în trasare și în imaginile de pe foaie, fiecare cu plafonul ei. Citirea
   mărimii din antet, într-un singur loc, rămâne o felie nouă, la cuvântul owner-ului.

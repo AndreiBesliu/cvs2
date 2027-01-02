@@ -4,7 +4,8 @@ import { deflateRawSync, crc32 } from 'node:zlib';
 import { citesteObj, VARFURI_MAXIME } from '../../src/model3d/obj.ts';
 import { citesteStl } from '../../src/model3d/stl.ts';
 import { citesteDxf3d } from '../../src/model3d/dxf3d.ts';
-import { citeste3mf } from '../../src/model3d/trimf.ts';
+import { atribute, citeste3mf, etichete } from '../../src/model3d/trimf.ts';
+import { numarZecimal } from '../../src/model3d/retea.ts';
 import { parteModel3mf } from '../../src/app/citireModel.ts';
 
 /**
@@ -79,4 +80,92 @@ test('3MF: o intrare a arhivei cu un nume de peste 4 096 de caractere nu intră 
   const r = await parteModel3mf(zip([['3d/3dmodel.model', model('1')], [scurt, model('2')], [lung, model('3')]]));
   assert.ok(r.ok);
   assert.deepEqual(Object.keys(r.parti), [scurt]);
+});
+
+/** Timp de procesor al lui `f`, în ms. */
+const cpu = (f: () => unknown): number => { const a = process.cpuUsage(); f(); const b = process.cpuUsage(a); return (b.user + b.system) / 1000; };
+const cpuAsync = async (f: () => Promise<unknown>): Promise<number> => { const a = process.cpuUsage(); await f(); const b = process.cpuUsage(a); return (b.user + b.system) / 1000; };
+
+test('3MF: `_rels` fără închidere se citește în timp liniar; relația cinstită alege partea', async () => {
+  const bomba = zip([['3D/3dmodel.model', model('1')], ['_rels/.rels', enc('<Relationship'.repeat(200_000))]]);
+  let r;
+  const ms = await cpuAsync(async () => { r = await parteModel3mf(bomba); });
+  assert.ok(ms < 3000, `${ms} ms`);
+  assert.equal(r!.ok, true);
+  const rels = `<Relationships xmlns="x">\n<relationship Id="a" Target="/3D/alta.model" Type="http://x/3dmodel" />\n</Relationships>`;
+  const cu = await parteModel3mf(zip([['3D/3dmodel.model', model('1')], ['3D/alta.model', model('7')], ['_rels/.rels', enc(rels)]]));
+  assert.ok(cu.ok);
+  assert.equal(cu.cale, '3d/alta.model');
+});
+
+test('3MF: o cale cu diacritice (nume UTF-8 în arhivă) se găsește', async () => {
+  const principal = enc(`<model unit="millimeter"><resources><object id="2"><components><component p:path="/3D/Objects/piesă.model" objectid="1"/></components></object></resources><build><item objectid="2"/></build></model>`);
+  const r = await parteModel3mf(zip([['3D/3dmodel.model', principal], [Buffer.from('3D/Objects/piesă.model', 'utf8').toString('latin1'), model('1')]]));
+  assert.ok(r.ok);
+  assert.ok(citeste3mf(r.model, {}, r.parti, r.cale).ok);
+});
+
+/** Expresiile de dinainte, ca martor pe texte scurte. */
+const ZECIMAL_VECHI = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const ATRIBUT_VECHI = /([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+const TAG_VECHI = /<\s*(\/?)\s*([A-Za-z_][\w.:-]*)([^>]*)>/g;
+let samanta = 7;
+const rnd = (n: number): number => { samanta = (samanta * 1103515245 + 12345) % 2147483648; return Math.floor((samanta / 2147483648) * n); };
+const din = (alfabet: string, lungime: number): string => Array.from({ length: lungime }, () => alfabet[rnd(alfabet.length)]).join('');
+
+test('numarZecimal: aceleași texte ca expresia de dinainte, în timp liniar', () => {
+  for (let k = 0; k < 100_000; k++) {
+    const s = din('0123456789.eE+-x', 1 + (k % 9));
+    assert.equal(Number.isNaN(numarZecimal(s)), !(ZECIMAL_VECHI.test(s) && Number.isFinite(Number(s))), s);
+  }
+  const lung = `${'1'.repeat(100_000)}x`;
+  const ms = cpu(() => assert.ok(Number.isNaN(numarZecimal(lung))));
+  assert.ok(ms < 500, `${ms} ms`);
+});
+
+test('3MF: etichetele și atributele, aceleași ca cele de dinainte, pe texte la întâmplare', () => {
+  for (let k = 0; k < 40_000; k++) {
+    const s = din('<<<>>/!?= "\'ab_1.:-\n ', 1 + (k % 30));
+    TAG_VECHI.lastIndex = 0;
+    const vechi = [...s.matchAll(TAG_VECHI)].map((m) => [m[1], m[2], m[3]]);
+    assert.deepEqual([...etichete(s)].map((e) => [e.inchide ? '/' : '', e.nume, e.atribute]), vechi, JSON.stringify(s));
+    const t = din('ab =\'"_:.-\n', 1 + (k % 25));
+    ATRIBUT_VECHI.lastIndex = 0;
+    const vechiA = new Map<string, string>();
+    for (const m of t.matchAll(ATRIBUT_VECHI)) { const p = m[1]!.indexOf(':'); vechiA.set(p >= 0 ? m[1]!.slice(p + 1) : m[1]!, m[2] ?? m[3] ?? ''); }
+    assert.deepEqual([...atribute(t)], [...vechiA], JSON.stringify(t));
+  }
+});
+
+test('3MF: atributele, aceleași pe texte la întâmplare (prin cititor), și liniar pe nume lungi fără `=`', () => {
+  const nume = (s: string): Uint8Array => model('1', '1', s);
+  for (const extra of ['', 'x', 'x y="1"', 'a-b.c:d="1" e=\'2\'', 'z= "q"', `w ${'q'.repeat(30)} =`]) assert.ok(citeste3mf(nume(extra)).ok, extra);
+  for (const [fel, o] of [
+    ['atribut', enc(`<model unit="millimeter" ${'a'.repeat(200_000)}><resources></resources><build/></model>`)],
+    ['eticheta', enc(`<model unit="millimeter"><resources><object id="1"><mesh><vertices><v${'b'.repeat(200_000)}`)],
+    ['multe', enc(`<model unit="millimeter">${'<a'.repeat(100_000)}`)],
+    ['spatii', enc(`<model unit="millimeter"><${' '.repeat(200_000)}!`)],
+  ] as const) {
+    const ms = cpu(() => citeste3mf(o));
+    assert.ok(ms < 1500, `${fel}: ${ms} ms`);
+  }
+});
+
+test('3MF: o valoare numerică de atribut peste 4 096 de caractere refuză; un prefix lung de atribut se sare', () => {
+  const mare = `0.${'0'.repeat(4095)}`;
+  const cu = (x: string, m = ''): Uint8Array => enc(`<model unit="millimeter"><resources><object id="1"><mesh><vertices><vertex x="${x}" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1" ${m}/></build></model>`);
+  assert.ok(citeste3mf(cu(`0.${'0'.repeat(4094)}`)).ok);
+  assert.deepEqual(citeste3mf(cu(mare)), { ok: false, motiv: 'format' });
+  assert.deepEqual(citeste3mf(cu('0', `transform="${'1 0 0 0 1 0 0 0 1 0 0 0'}${' '.repeat(4100)}"`)), { ok: false, motiv: 'format' });
+  const prefix = enc(`<model unit="millimeter"><resources><object ${'p'.repeat(5000)}:id="1"/></resources><build/></model>`);
+  assert.deepEqual(citeste3mf(prefix), { ok: false, motiv: 'format' });
+});
+
+test('DXF 3D: un cod peste 32 de biți nu devine alt cod', () => {
+  const fata = (extra: string): Uint8Array => enc(`0\nSECTION\n2\nENTITIES\n0\n3DFACE\n8\n0\n10\n0\n20\n0\n30\n0\n${extra}11\n1\n21\n0\n31\n0\n12\n0\n22\n1\n32\n0\n0\nENDSEC\n0\nEOF\n`);
+  assert.ok(citesteDxf3d(fata('')).ok);
+  // 2^32 nu e codul 0: perechea nu încheie entitatea.
+  const r = citesteDxf3d(fata('4294967296\nxx\n'));
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 9);
 });
