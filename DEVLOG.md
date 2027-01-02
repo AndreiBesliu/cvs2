@@ -25574,3 +25574,14 @@ vede pe „Modelul”, reîncercarea reliefului și cutia rotită fără probă,
 
 **Completed:** 02.01. Toate, cu probele întâi; memoria câmpurilor e limită scrisă în ADR 0350, nu eliberare.
 
+## 2027-01-02 — Felia 28.9↑h-7: mărunțișurile recenziilor lui 28.9↑h-6 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „Fă 28.9↑h-7 pe o ramură nouă, din origin/unire-384 (977f1481f), cu mărunțișurile celor
+două recenzii” (butonul „Alege pe desen…” cu greșelile rândului; proba numărului nevalid; refuzul ignorat de „Gata”;
+comentariul și ADR 0211; engleza mandrinei; refuzurile arhivei; `cereMesaje` în „Toate foile”; cheia necunoscută a urechilor;
+refuzul traseului cu id brut).
+
+**Started:** 02.01, 11:53 UTC.
+
+**Completed:** 02.01. Probele întâi: pe `977f1481f` au căzut butonul, refuzul lui „Gata”, refuzul traseului, engleza și
+refuzurile arhivei. Otrăvurile: `test/otravuri/28.9h-7.py`. Programul, neschimbat.

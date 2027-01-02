@@ -15,11 +15,11 @@ SETURI = {'unit': ['test/unit/export.marunt6.test.ts', 'test/unit/export.foi.tes
 E2E = ['test/e2e/export.numere.spec.ts', 'test/e2e/urechi-alese.spec.ts', 'test/e2e/incrucisari-desen.spec.ts',
        'test/e2e/rezumat.spec.ts']
 
-o('A01', C, "`${nume}: ${t('export.foi.refuz.iese')}`", "`${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei`", 'unit',
+o('A01', C, "`${nume}: ${await textExport('export.foi.refuz.iese')}`", "`${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei`", 'unit',
   'refuzul ieșirii doar în română')
-o('A02', C, "`${nume}: ${t('export.foi.refuz.coliziune')}`", "`${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`",
+o('A02', C, "`${nume}: ${await textExport('export.foi.refuz.coliziune')}`", "`${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`",
   'unit', 'refuzul coliziunii doar în română')
-o('A03', C, "motiv: t('export.foi.refuz.nimic') };", "motiv: 'nicio foaie n-are ce tăia' };", 'unit', 'refuzul fără nimic doar în română')
+o('A03', C, "motiv: await textExport('export.foi.refuz.nimic') };", "motiv: 'nicio foaie n-are ce tăia' };", 'unit', 'refuzul fără nimic doar în română')
 o('A04', D, "limba === 'ro', dateToate?.foi.map((f) => f.nume) ?? []))}", "limba === 'ro'))}", 'e2e', 'numele foii primește virgula în refuz')
 o('A05', U, "latime: urechi.latime, grosime: urechi.grosime };", "latime: urechi.latime, grosime: urechi.latime };", 'e2e',
   'grosimea urechii luată din lățime (P01)')

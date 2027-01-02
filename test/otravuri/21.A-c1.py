@@ -39,7 +39,7 @@ o('K11', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, r
 o('K12', C, '  const { judecata, atingeri: coliziuni } = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);',
   '  const judecata = false, coliziuni: Coliziune[] = [];', 'u', 'judecata nu se face la export')
 # 28.9↑h-6: refuzul e în textele exportului.
-o('K13', A, "          : 'coliziuni' in r ? `${nume}: ${t('export.foi.refuz.coliziune')}`\n",
+o('K13', A, "          : 'coliziuni' in r ? `${nume}: ${await textExport('export.foi.refuz.coliziune')}`\n",
   '', 'u', '„Toate foile” cu motivul brut')
 # 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae, 28.9↑a: cererea pleacă din `cuSetari`, cu mașina în `masinaJudecata`)
 o('K14', X, "    onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });",

@@ -10,7 +10,7 @@ import { aplica } from '../geom/matrice.ts';
 import type { Document, LocUreche, Operatie } from '../model/document.ts';
 import '../i18n/export.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
-import { t } from '../i18n/t.ts';
+import { t, type CheieSimpla } from '../i18n/t.ts';
 import { textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { drumSvg } from './noduriCalcul.ts';
@@ -44,11 +44,11 @@ type Props = {
   readonly marime: { readonly latime: number; readonly inaltime: number };
   /** Zona liberă a pânzei (fără meniu, bare și panouri): banda stă sus, pe mijlocul ei. */
   readonly zona: RefObject<HTMLElement | null>;
-  /** Numărul și grosimea urechilor din rândul ferestrei (pentru o operație care nu le are încă în document). */
+  /** Numărul și grosimea urechilor din rândul ferestrei: „Gata” le scrie în operație, și peste cele pe care le avea. */
   readonly numar: number;
   readonly grosime: number;
-  /** „Gata”: operațiile piesei cu locurile alese; goale dacă piesa nu mai e. */
-  readonly onGata: (operatii: readonly Operatie[]) => void;
+  /** „Gata”: operațiile piesei cu locurile alese; goale dacă piesa nu mai e. Un refuz se întoarce ca motiv. */
+  readonly onGata: (operatii: readonly Operatie[]) => CheieSimpla | null;
   readonly onRenunta: () => void;
 };
 
@@ -111,7 +111,8 @@ function cuUrechi(doc: Document, piesa: string, operatie: string, urechi: { read
 export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, numar, grosime, vedere, marime, zona, onGata, onRenunta }: Props): ReactElement {
   /** Piesa, în cuvinte (ca în rândul ferestrei). */
   const nume = doc.piese.find((x) => x.id === piesa)?.nume ?? piesa;
-  const gata = (l: Locuri): void => { onGata(cuUrechi(doc, piesa, operatie, { numar, latime, grosime }, l)); };
+  const [refuz, setRefuz] = useState<CheieSimpla | null>(null);
+  const gata = (l: Locuri): void => { setRefuz(onGata(cuUrechi(doc, piesa, operatie, { numar, latime, grosime }, l))); };
   const limba = useLimba();
   const contururi = useMemo(() => contururiUrechi(doc, indexFoaie, piesa, operatie), [doc, indexFoaie, piesa, operatie]);
   const [locuri, setLocuri] = useState<Locuri>(() => locuriOperatiei(doc, piesa, operatie));
@@ -252,6 +253,7 @@ export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, numar, gro
         <span className="nota">{t('export.urechi.mod.ajutor')}</span>
         <span data-testid="urechi-numar">{t('export.urechi.mod.numar', { n: numarLocuri(locuri) })}</span>
         <span className="motiv-urechi" role="status" data-testid="urechi-motiv">{textMotiv}</span>
+        {refuz && <span className="motiv-urechi" role="alert" data-testid="urechi-refuz">{t(refuz)}</span>}
         <button type="button" data-buton="urechi-renunta" onClick={onRenunta}>{t('export.urechi.mod.renunta')}</button>
         <button type="button" className="principal" data-buton="urechi-gata" onClick={() => { gata(locuri); }}>{t('export.urechi.mod.gata')}</button>
       </div>

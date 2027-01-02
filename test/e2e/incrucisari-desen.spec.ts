@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { judeca } from '../oracles/simulare.ts';
 import { documentSalvat } from './ajutor-document.ts';
 import { alege } from './ajutor-export.ts';
+import { adauga } from './ajutor-panza.ts';
 
 test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
 
@@ -161,4 +162,47 @@ test('încrucișările cu forma lină: banda spune piesa, iar „Gata” scrie f
   await expect(mod).toHaveCount(0);
   await expect.poll(async () => (JSON.parse(await documentSalvat(page, 1)) as { piese: Array<{ operatii: Array<{ incrucisari?: { forma?: string } }> }> })
     .piese.flatMap((p) => p.operatii).find((o) => o.incrucisari !== undefined)?.incrucisari?.forma).toBe('lin');
+});
+
+/** Felia 28.9↑h-7: „Gata” refuzat (altă filă a salvat între timp) se spune pe banda modului, care rămâne deschis. */
+test('„Gata” al încrucișărilor refuzat se spune pe banda modului', async ({ page }) => {
+  await importaLiniile(page);
+  await documentSalvat(page, 1);
+  // O tranzacție ținută deschisă: salvarea formei noi așteaptă după ea, iar la capăt ea scrie o versiune mai nouă decât a filei.
+  await page.evaluate(() => new Promise<void>((gata) => {
+    const r = indexedDB.open('cncvs2-proiecte', 1);
+    r.onsuccess = () => {
+      const s = r.result.transaction('versiuni', 'readwrite').objectStore('versiuni');
+      const w = window as unknown as { elibereaza?: boolean };
+      const tine = (): void => {
+        s.count().onsuccess = () => {
+          if (!w.elibereaza) { tine(); return; }
+          s.openCursor(null, 'prev').onsuccess = (e) => {
+            const c = (e.target as IDBRequest<IDBCursorWithValue | null>).result;
+            if (c) s.put(JSON.stringify({ ...JSON.parse(c.value as string), rev: 1000 }), ['proiect', 1000]);
+          };
+        };
+      };
+      tine();
+      gata();
+    };
+  }));
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-fisa="op"]').filter({ has: page.locator('[data-grup="incrucisari"]') }).first();
+  const grup = rand.locator('[data-grup="incrucisari"]');
+  await rand.locator('[data-camp="diametru"]').fill('6');
+  await rand.locator('[data-camp="adancime"]').fill('3');
+  await rand.locator('[data-camp="pas"]').fill('3');
+  await grup.locator('input[data-camp="incrucisari"]').check();
+  await grup.locator('[data-buton="incrucisari-alege"]').click();
+  const mod = page.getByTestId('mod-incrucisari');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { elibereaza: boolean }).elibereaza = true; });
+  await expect(page.getByTestId('proiect')).toContainText('Altă filă');
+  const tinta = (await mod.locator('circle.incrucisare-tinta').boundingBox())!;
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await mod.locator('[data-buton="incrucisari-gata"]').click();
+  await expect(mod.getByTestId('incrucisari-refuz')).toBeVisible();
+  await expect(mod.getByRole('toolbar')).toBeVisible();
 });

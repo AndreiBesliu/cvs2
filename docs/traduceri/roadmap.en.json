@@ -2253,6 +2253,10 @@
       "ro": "Relieful din imagine și prelucrarea 3D din relief",
       "en": "Relief from an image and 3D machining from the relief"
     },
+    "339b27dd7468be0a": {
+      "ro": "Mărunțișurile recenziilor lui 28.9↑h-6",
+      "en": "Small fixes from the 28.9↑h-6 reviews"
+    },
     "339be1dc8a49de6d": {
       "ro": "Reparațiile recenziei lui 28.2↑-14",
       "en": "The fixes from the 28.2↑-14 review"
@@ -4528,6 +4532,10 @@
     "6acd2ce3f75f8abf": {
       "ro": "Intrările și ieșirile",
       "en": "Lead-ins and lead-outs"
+    },
+    "6b199cd65cbdc844": {
+      "ro": "**Mărunțișurile recenziilor lui 28.9↑h-6** (ADR 0211, „Precizarea din 02.01.2027”; ADR 0291, „Implementarea 28.9↑h-7”). „Alege pe desen…” e oprit cât urechile rândului au greșeli, cu motivul în sfat. Un „Gata” refuzat (urechile, încrucișările) lasă modul deschis și o spune. Refuzurile arhivei „Toate foile” sunt în limba ferestrei, iar calculul își cere singur textele. Refuzul traseului spune forma pe nume. Probe pentru otrăvurile care scăpau (numărul nevalid, cheile necunoscute ale urechilor). Programul, neschimbat.",
+      "en": "**Small fixes from the 28.9↑h-6 reviews** (ADR 0211, “The 02.01.2027 clarification”; ADR 0291, “Implementing 28.9↑h-7”). “Choose on the drawing…” is off while the row's tabs have errors, with the reason in its tooltip. A refused “Done” (tabs, crossings) leaves the mode open and says so. The “All sheets” archive refusals are in the window's language, and the calculation asks for its own texts. The toolpath refusal names the shape. Tests for the poisons that escaped (an invalid number, unknown tab keys). The program is unchanged."
     },
     "6b38737ecc1fcdb0": {
       "ro": "Meniul pe telefon, și cu un font lat",

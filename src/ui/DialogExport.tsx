@@ -1242,7 +1242,9 @@ export function DialogExport(
       : t('motiv.dop-margine', { margine: fmtFreza.format(m.margine), freza: fmtFreza.format(m.freza) })];
   };
   // Cu „Toate foile”, urechile unei piese comune se judecă pe fiecare foaie a ei (felia 28.9↑g-5), cu numele foii la cele de acolo.
-  const motiveUrechi = (o: OperatieExport | undefined, p: Rand | undefined): string[] => (o && p ? urechiGresitePeFoi(p, o) : [])
+  const motiveUrechi = (o: OperatieExport | undefined, p: Rand | undefined, doarValori = false): string[] => (o && p ? urechiGresitePeFoi(p, o) : [])
+    // `doarValori`: doar ce ține de urechile însele (grosimea față de foaie, lungimea față de freză), nu de adâncimea tăierii.
+    .filter(({ g }) => !doarValori || g.fel !== 'varf')
     .map(({ foaie: alta, g }) => ((text) => (alta === undefined ? text : t('export.urechi.pe-foaie', { foaie: alta, text })))(
       g.fel === 'incap' ? t('motiv.urechi-incap', { grosime: fmtFreza.format(g.grosime), foaie: fmtFreza.format(g.foaie) })
         : g.fel === 'varf' ? t('motiv.urechi-varf', { adancime: fmtFreza.format(g.adancime), varf: fmtFreza.format(g.varf), grosime: fmtFreza.format(g.grosime) })
@@ -1953,6 +1955,16 @@ export function DialogExport(
    * Greșelile unui rând, fiecare cu grupul în care se spune: verificările lui și, la Freza, un T al lui folosit cu altă freză.
    * Frezele de rest ale unui V-carve sunt ale fundului plat, deci se spun acolo.
    */
+  // „Alege pe desen…” (felia 28.9↑h-7): ce oprește Exportă la urechi, plus, și cu locurile încă goale (Exportă nu le judecă),
+  // valorile pe care „Gata” le-ar scrie și care nu merg nicăieri: grosimea cât foaia și lungimea sub freză. Tăietura sub vârful
+  // lor nu oprește: adâncimea se mai schimbă după ce alegi locurile, iar Exportă o cere atunci.
+  const motiveAlegere = (cheie: string): string[] => {
+    const p = param[cheie];
+    return [...new Set([
+      ...greseliRand(cheie).filter(([, g]) => g === 'urechi').map(([m]) => m),
+      ...motiveUrechi(dupaCheie.get(cheie), p && { ...p, modUrechi: 'egale' }, true),
+    ])];
+  };
   const greseliRand = (cheie: string): Array<readonly [string, GrupExport, ReparatieT?]> => {
     if (paramRelief[cheie]) return motiveRelief(cheie);
     const p = param[cheie];
@@ -2227,7 +2239,7 @@ export function DialogExport(
     iaToate: iaValorileNoiPeToate, peToate: peToateLa, inapoi: inapoiRelief,
   };
   const contextFisa: ContextFisa = {
-    dupaCheie, param: paramVazut, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
+    dupaCheie, param: paramVazut, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand, motiveAlegere,
     text, fmtFreza, fmtTrecere, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };

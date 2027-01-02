@@ -8,6 +8,7 @@
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { documentSalvat } from './ajutor-document.ts';
+import { adauga } from './ajutor-panza.ts';
 
 test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
 
@@ -264,7 +265,7 @@ const RAND = {
       { id: 'o1', tip: 'profil', noduri: ['r'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare',
         adancime: 18, pas: 6, urechi: null, rampa: null, intrari: null, colturi: null },
       { id: 'o2', tip: 'profil', noduri: ['r'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'interior', sens: 'urcare',
-        adancime: 6, pas: 6, urechi: { numar: 2, latime: 6, grosime: 2 }, rampa: null, intrari: null, colturi: null },
+        adancime: 18, pas: 6, urechi: { numar: 2, latime: 6, grosime: 2 }, rampa: null, intrari: null, colturi: null },
     ],
   }],
   foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 250, grosime: 18 }, instante: [{ id: 'e1', piesa: 'p', x: 50, y: 60, rotire: 0 }] }],
@@ -300,4 +301,119 @@ test('urechile din rând ajung în proiect la „Gata”: numărul, lungimea și
   };
   expect(ureche(0)).toEqual([3, 7.5, 2.5, 'alese']);
   expect(ureche(1)).toEqual([5, 7, 3, 'alese']);
+});
+
+/**
+ * Felia 28.9↑h-7 (recenziile lui 28.9↑h-6): „Alege pe desen…” cere urechile fără greșeli, ca Exportă; un număr nevalid scris
+ * nu ajunge în proiect; o cheie necunoscută a urechilor vechi rămâne; refuzul lui „Gata” se spune.
+ */
+async function deschideRand(page: Page, doc: { rev: number }): Promise<void> {
+  await page.goto('/');
+  await scrieVersiune(page, doc);
+  await page.reload();
+  await page.locator('[data-actiune="export.gcode"]').click();
+}
+
+async function randAles(page: Page, op: string): Promise<Locator> {
+  await page.locator(`[data-nav-op="p/${op}"]`).click();
+  const bifa = page.locator(`[data-fisa="op"][data-operatie="p/${op}"] [data-camp="urechi"]`);
+  if (!(await bifa.isChecked())) await bifa.check();
+  return page.locator(`[data-urechi="p/${op}"]`);
+}
+
+test('„Alege pe desen…” e oprit, cu motivul în sfat, când urechile din rând nu încap (ca Exportă)', async ({ page }) => {
+  await deschideRand(page, RAND);
+  const rand = await randAles(page, 'o1');
+  await rand.locator('[data-camp="urechi-alese"]').check();
+  const buton = rand.locator('[data-buton="urechi-alege"]');
+  await expect(buton).toBeEnabled();
+  await rand.locator('[data-camp="urechi-grosime"]').fill('20');
+  await expect(buton).toBeDisabled();
+  await expect(buton).toHaveAttribute('title', /20 mm.*18 mm/);
+  await rand.locator('[data-camp="urechi-grosime"]').fill('2');
+  await expect(buton).toBeEnabled();
+  await rand.locator('[data-camp="urechi-latime"]').fill('4');
+  await expect(buton).toBeDisabled();
+  await expect(buton).toHaveAttribute('title', /4 mm.*6 mm/);
+});
+
+test('un număr de urechi nevalid scris în rând nu ajunge în proiect prin „Alege pe desen…”: al documentului, ori 4', async ({ page }) => {
+  await deschideRand(page, RAND);
+  for (const [op, numar] of [['o1', '0'], ['o2', '1000']] as const) {
+    const rand = await randAles(page, op);
+    await rand.locator('[data-camp="urechi-numar"]').fill(numar);
+    await rand.locator('[data-camp="urechi-alese"]').check();
+    await rand.locator('[data-buton="urechi-alege"]').click();
+    const mod = page.getByTestId('mod-urechi');
+    const b = await cutie(mod.locator('path.urechi-contur').first());
+    await page.mouse.click(b.x + 1, b.y + b.height / 2);
+    await mod.locator('[data-buton="urechi-gata"]').click();
+    await expect(mod).toHaveCount(0);
+  }
+  const doc = JSON.parse(await documentSalvat(page, 3)) as { piese: Array<{ operatii: Array<{ urechi: Urechi }> }> };
+  expect(doc.piese[0]!.operatii.map((o) => o.urechi.numar)).toEqual([4, 2]);
+});
+
+test('„Gata” păstrează cheile necunoscute ale urechilor vechi', async ({ page }) => {
+  const cu = structuredClone(RAND);
+  Object.assign(cu.piese[0]!.operatii[1]!.urechi!, { nota: 'a mea' });
+  await deschideRand(page, cu);
+  const rand = await randAles(page, 'o2');
+  await rand.locator('[data-camp="urechi-alese"]').check();
+  await rand.locator('[data-buton="urechi-alege"]').click();
+  const mod = page.getByTestId('mod-urechi');
+  await mod.locator('[data-buton="urechi-gata"]').click();
+  await expect(mod).toHaveCount(0);
+  const doc = JSON.parse(await documentSalvat(page, 2)) as { piese: Array<{ operatii: Array<{ urechi: Record<string, unknown> }> }> };
+  expect(doc.piese[0]!.operatii[1]!.urechi['nota']).toBe('a mea');
+});
+
+test('„Gata” refuzat (altă filă a salvat între timp) o spune pe banda modului, care rămâne deschis', async ({ page }) => {
+  await page.goto('/');
+  await scrieVersiune(page, RAND);
+  await page.reload();
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(1);
+  // O tranzacție ținută deschisă: salvarea formei noi așteaptă după ea, iar la capăt ea scrie o versiune mai nouă decât a filei.
+  await page.evaluate((doc) => new Promise<void>((gata) => {
+    const r = indexedDB.open('cncvs2-proiecte', 1);
+    r.onsuccess = () => {
+      const tx = r.result.transaction('versiuni', 'readwrite');
+      const s = tx.objectStore('versiuni');
+      const w = window as unknown as { elibereaza?: boolean };
+      const tine = (): void => {
+        s.count().onsuccess = () => {
+          if (w.elibereaza) s.put(JSON.stringify({ ...doc, rev: 1000 }), ['proiect', 1000]);
+          else tine();
+        };
+      };
+      tine();
+      gata();
+    };
+  }), RAND);
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = await randAles(page, 'o1');
+  await rand.locator('[data-camp="urechi-alese"]').check();
+  await rand.locator('[data-buton="urechi-alege"]').click();
+  const mod = page.getByTestId('mod-urechi');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { elibereaza: boolean }).elibereaza = true; });
+  await expect(page.getByTestId('proiect')).toContainText('Altă filă');
+  await mod.locator('[data-buton="urechi-gata"]').click();
+  await expect(mod.getByTestId('urechi-refuz')).toBeVisible();
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  await mod.locator('[data-buton="urechi-renunta"]').click();
+  await expect(mod).toHaveCount(0);
+});
+
+test('refuzul traseului spune forma pe nume, nu id-ul ei', async ({ page }) => {
+  const inalte = structuredClone(RAND);
+  Object.assign(inalte.piese[0]!.operatii[1]!.urechi!, { grosime: 20 });
+  await page.goto('/');
+  await scrieVersiune(page, inalte);
+  await page.reload();
+  await page.locator('[data-actiune="vedere.traseu"]').click();
+  const cip = page.getByTestId('traseu-stare');
+  await expect(cip).toContainText('dreptunghi 100,00 × 60,00');
+  await expect(cip).not.toContainText('e1/r');
 });

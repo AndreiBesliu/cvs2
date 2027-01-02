@@ -81,11 +81,11 @@ test('arhiva cu mai multe intrări (și un dosar în nume) se citește înapoi �
 
 test('arhiva fără ZIP64: 65 536 de intrări sau peste 4 GB, refuz (fără să scrie ceva)', () => {
   const multe = Array.from({ length: 0x10000 }, (_, k) => ({ nume: `f${k}`, octeti: new Uint8Array(0) }));
-  assert.deepEqual(scrieZip(multe), { ok: false, motiv: 'arhiva ar avea peste 65 535 de fișiere' });
+  assert.deepEqual(scrieZip(multe), { ok: false, motiv: 'arhiva ar avea peste 65 535 de fișiere', cod: 'fisiere' });
   assert.ok(scrieZip(multe.slice(1)).ok, '65 535 trec');
   // Mărimea se judecă înaintea alocării: un fișier care s-ar întinde dincolo de 4 GB, fără octeți adevărați.
   const urias = { nume: 'u.nc', octeti: { length: 0xffffffff } as unknown as Uint8Array };
-  assert.deepEqual(scrieZip([urias]), { ok: false, motiv: 'arhiva ar trece de 4 GB' });
+  assert.deepEqual(scrieZip([urias]), { ok: false, motiv: 'arhiva ar trece de 4 GB', cod: 'marime' });
 });
 
 test('numele în arhivă: foaia după baza `cncvs2-<origine>`, cu -x<N> pentru foile identice; dosarul foii pe nume scurte', () => {
