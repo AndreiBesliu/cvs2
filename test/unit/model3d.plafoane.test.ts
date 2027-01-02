@@ -159,6 +159,9 @@ test('3MF: o valoare numerică de atribut peste 4 096 de caractere refuză; un p
   const mare = `0.${'0'.repeat(4095)}`;
   const cu = (x: string, m = ''): Uint8Array => enc(`<model unit="millimeter"><resources><object id="1"><mesh><vertices><vertex x="${x}" y="0" z="0"/><vertex x="1" y="0" z="0"/><vertex x="0" y="1" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1" ${m}/></build></model>`);
   assert.ok(citeste3mf(cu(`0.${'0'.repeat(4094)}`)).ok);
+  const matrice = '1 0 0 0 1 0 0 0 1 0 0 0';
+  assert.ok(citeste3mf(cu('0', `transform="${matrice}${' '.repeat(4096 - matrice.length)}"`)).ok);
+  assert.deepEqual(citeste3mf(cu('0', `transform="${matrice}${' '.repeat(4097 - matrice.length)}"`)), { ok: false, motiv: 'format' });
   assert.deepEqual(citeste3mf(cu(mare)), { ok: false, motiv: 'format' });
   assert.deepEqual(citeste3mf(cu('0', `transform="${'1 0 0 0 1 0 0 0 1 0 0 0'}${' '.repeat(4100)}"`)), { ok: false, motiv: 'format' });
   const prefix = enc(`<model unit="millimeter"><resources><object ${'p'.repeat(5000)}:id="1"/></resources><build/></model>`);
@@ -181,4 +184,27 @@ test('DXF 3D: primul cod repetat rămâne; spațiile și CR de la capetele rând
   assert.ok(simplu.ok && spatii.ok, JSON.stringify([simplu, spatii]));
   assert.deepEqual([...simplu.T], [0, 0, 0, 1, 0, 0, 0, 1, 0]);
   assert.deepEqual(spatii.T, simplu.T);
+});
+
+test('3MF: `_rels` are cel mult 8 MiB', async () => {
+  const rel = '<Relationship Id="a" Target="/3D/3dmodel.model" Type="http://x/3dmodel"/>';
+  const cu = (n: number) => parteModel3mf(zip([['3D/3dmodel.model', model('1')], ['_rels/.rels', enc(rel + ' '.repeat(n - rel.length))]]));
+  assert.equal((await cu(8 * (1 << 20))).ok, true);
+  assert.deepEqual(await cu(8 * (1 << 20) + 1), { ok: false, motiv: 'format' });
+});
+
+test('3MF: un nume de intrare care nu e UTF-8 rămâne cum e (latin1)', async () => {
+  const principal = enc(`<model unit="millimeter"><resources><object id="2"><components><component p:path="/3D/pé.model" objectid="1"/></components></object></resources><build><item objectid="2"/></build></model>`);
+  const r = await parteModel3mf(zip([['3D/3dmodel.model', principal], ['3D/p\xe9.model', model('1')]]));
+  assert.ok(r.ok);
+  assert.ok(citeste3mf(r.model, {}, r.parti, r.cale).ok);
+});
+
+test('DXF 3D: mii de perechi, cu tablourile crescute pe măsură, se citesc toate', () => {
+  const fata = (k: number): string => `0\n3DFACE\n10\n${k}\n20\n0\n30\n0\n11\n${k + 1}\n21\n0\n31\n0\n12\n${k}\n22\n1\n32\n0\n13\n${k}\n23\n1\n33\n0\n`;
+  const o = enc(`0\nSECTION\n2\nENTITIES\n${Array.from({ length: 2000 }, (_, k) => fata(k)).join('')}0\nENDSEC\n0\nEOF\n`);
+  const r = citesteDxf3d(o);
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 2000 * 9);
+  assert.equal(r.T[9 * 1999], 1999);
 });

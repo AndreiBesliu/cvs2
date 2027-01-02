@@ -15,7 +15,8 @@
  * (lucrul adevărat al unei piese refolosite se vede în triunghiuri; feliile 3.By-4 și 3.By-5: unul degenerat, pe care
  * `strange` îl scoate, nu scade nimic). Factorii matricei unui `Transform` refolosit se țin pe nod. Peste 8 × triunghiurile
  * maxime, `prea-repetat`.
- * La parsare, fiecare nod, câmp și element de listă țin memorie, deci au plafonul lor (`prea-mare`). Intrările matricelor sub
+ * La parsare, fiecare nod, câmp și element de listă țin memorie, deci au plafonul lor (`prea-mare`) și un buget comun, cu
+ * numele din `DEF` în el (`prea-complex`). Intrările matricelor sub
  * 1e-300 sunt 0 (denormalele costă de zeci de ori mai mult). Punctele se transformă abia când
  * ajung într-un triunghi, deci o listă mare de puncte refolosită nu costă.
  */
@@ -41,8 +42,9 @@ const CREDIT_TRIUNGHI = 32;
  * referință `USE`) sau un număr al unui câmp ținut 1. Plafoanele separate se adunau (4,9 GB). 560 000 de dale cinstite cer ~34
  * de milioane, o rețea de 5 milioane de triunghiuri ~28.
  */
-export const BUGET_MAXIM = 50_000_000;
-const UNITATE_NOD = 4;
+export const BUGET_MAXIM = 300_000_000;
+/** Unitatea e de ~8 octeți: ce ține arborele, măsurat (ADR 0158 §6). */
+const UNITATE_NOD = 16, UNITATE_CAMP = 32, UNITATE_ELEMENT = 3, UNITATE_NUME = 8, LITERE_PE_UNITATE = 4;
 /** Nodurile parsate (~260 de octeți fiecare); 560 000 de piese mici au ~2 milioane. */
 const NODURI_MAXIME = 4_000_000;
 /** Câte noduri `Transform` refolosite își țin factorii matricei (~0,6 kB fiecare, deci cel mult ~2,5 MB). */
@@ -98,7 +100,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
   const lucruMaxim = plafoane.lucruMaxim ?? LUCRU_PE_TRIUNGHI * maxim;
   const noduriMaxime = plafoane.noduriMaxime ?? NODURI_MAXIME, campuriMaxime = plafoane.campuriMaxime ?? CAMPURI_MAXIME;
   const bugetMaxim = plafoane.bugetMaxim ?? BUGET_MAXIM;
-  let noduri = 0, campuri = 0, buget = 0, preaMare = false;
+  let noduri = 0, campuri = 0, buget = 0, preaMare = false, preaComplex = false;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
@@ -131,7 +133,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     for (let k = de; k < la; k++) r += String.fromCharCode(o[k]!);
     return r;
   };
-  const cheltuie = (k: number): void => { if ((buget += k) > bugetMaxim) { preaMare = true; throw new Stricat(); } };
+  const cheltuie = (k: number): void => { if ((buget += k) > bugetMaxim) { preaComplex = true; throw new Stricat(); } };
   const priveste = (): number => { const p = i, r = urmator(); i = p; return r; };
   const numit = new Map<string, Nod>();
 
@@ -150,6 +152,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     if (t === 'DEF') {
       if (urmator() !== 1) throw new Stricat();
       nume = cuvant();
+      cheltuie(UNITATE_NUME + Math.ceil(nume.length / LITERE_PE_UNITATE));
       if (urmator() !== 1) throw new Stricat();
       t = cuvant();
     }
@@ -170,7 +173,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
       if (!tine) continue;
       if (!n.f.has(camp)) {
         if (++campuri > campuriMaxime) { preaMare = true; throw new Stricat(); }
-        cheltuie(UNITATE_NOD);
+        cheltuie(UNITATE_CAMP);
       }
       if (n.f === FARA_CAMPURI) n.f = new Map();
       n.f.set(camp, v);
@@ -190,8 +193,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
         if (q === 0x22) continue;
         if (q !== 1) throw new Stricat();
         const x = numarZecimal(cuvant());
-        if (!Number.isNaN(x)) { if (tine) { cheltuie(1); nr.push(x); } }
-        else { const n = nod(adanc + 1); if (n && tine) { cheltuie(1); noduri.push(n); } }
+        if (!Number.isNaN(x)) { if (tine) { cheltuie(UNITATE_ELEMENT); nr.push(x); } }
+        else { const n = nod(adanc + 1); if (n && tine) { cheltuie(UNITATE_ELEMENT); noduri.push(n); } }
       }
       return noduri.length > 0 ? noduri : nr;
     }
@@ -201,13 +204,13 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     if (w === 'TRUE' || w === 'FALSE') return [w === 'TRUE' ? 1 : 0];
     const x = numarZecimal(w);
     if (Number.isNaN(x)) return nod(adanc + 1) ?? [];
-    if (tine) cheltuie(1);
+    if (tine) cheltuie(UNITATE_ELEMENT);
     const nr = [x];
     while (priveste() === 1) {
       const p = i; urmator();
       const y = numarZecimal(cuvant());
       if (Number.isNaN(y)) { i = p; break; }
-      if (tine) { cheltuie(1); nr.push(y); }
+      if (tine) { cheltuie(UNITATE_ELEMENT); nr.push(y); }
     }
     return nr;
   };
@@ -298,7 +301,7 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     umbla(radacini, mutare(0, 0, 0), 0);
   } catch (e) {
     if (!(e instanceof Stricat)) throw e;
-    return { ok: false, motiv: preaMare ? 'prea-mare' : preaRepetat ? 'prea-repetat' : 'format' };
+    return { ok: false, motiv: preaComplex ? 'prea-complex' : preaMare ? 'prea-mare' : preaRepetat ? 'prea-repetat' : 'format' };
   }
   const m = strange(T, n);
   if (m === 0) return { ok: false, motiv: 'fara-triunghiuri' };

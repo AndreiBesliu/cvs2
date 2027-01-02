@@ -21,10 +21,10 @@ R = 'src/jobs/calculRelief.ts'
 
 o('E01', T, "export const CUVANT_MAXIM = 4096;", "export const CUVANT_MAXIM = 65_536;", 'v', 'cuvinte peste pragul hash-ului V8')
 o('E02', V, "    if (la - de > CUVANT_MAXIM) throw new Stricat();\n", "", 'v', 'cuvinte VRML fără plafon')
-o('E03', V, "const cheltuie = (k: number): void => { if ((buget += k) > bugetMaxim) { preaMare = true; throw new Stricat(); } };", "const cheltuie = (_k: number): void => {};", 'v', 'liste fără plafon')
+o('E03', V, "const cheltuie = (k: number): void => { if ((buget += k) > bugetMaxim) { preaComplex = true; throw new Stricat(); } };", "const cheltuie = (_k: number): void => {};", 'v', 'liste fără plafon')
 # E04 (plafonul elementelor) a devenit bugetul comun (3.By-7, F20).
-o('E05', V, "if (n && tine) { cheltuie(1); noduri.push(n); }", "if (n && tine) noduri.push(n);", 'v', 'referințele USE nu se numără')
-o('E06', V, "if (tine) { cheltuie(1); nr.push(y); }", "if (tine) nr.push(y);", 'v', 'numerele unui câmp nu se numără')
+o('E05', V, "if (n && tine) { cheltuie(UNITATE_ELEMENT); noduri.push(n); }", "if (n && tine) noduri.push(n);", 'v', 'referințele USE nu se numără')
+o('E06', V, "if (tine) { cheltuie(UNITATE_ELEMENT); nr.push(y); }", "if (tine) nr.push(y);", 'v', 'numerele unui câmp nu se numără')
 o('E07', V, "Math.abs(v) < 1e-300 ? 0 : v", "Math.abs(v) < 1e-200 ? 0 : v", 'v', 'prag prea mare: scara 1e-299 pierdută')
 o('E08', V, "      mutare(-c[0]!, -c[1]!, -c[2]!)].map((a) => a.map(curat));", "      mutare(-c[0]!, -c[1]!, -c[2]!)];", 'v', 'factorii cu denormale')
 o('E09', V, "r.push(curat(a[4 * i]!", "r.push((a[4 * i]!", 'v', 'produsele cu denormale')

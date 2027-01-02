@@ -59,7 +59,8 @@ function pragMs(): number {
     const o = text(`${forma}\n${Array.from({ length: 20_000 }, (_, k) => `Transform { translation ${k * 10} 0 0 children USE S }`).join('\n')}`);
     cinstit = Math.max(200, cpu(() => assert.ok(citesteVrml(o).ok)));
   }
-  return 15 * cinstit;
+  // Și o margine absolută: pe cel mai rău fișier măsurat, codul de dinainte ținea 13,6 s.
+  return Math.min(15 * cinstit, 12_000);
 }
 
 function lant(): Uint8Array {
@@ -207,10 +208,10 @@ test('VRML: cu cele mai lungi nume primite, timpul rămâne liniar în numărul 
 /** O listă de numere nu are voie să crească fără capăt (60 de milioane luau 1,57 GB; 134 de milioane aruncau `RangeError`). */
 test('VRML: nodurile, câmpurile citite și elementele lor au un buget comun', () => {
   const cu = text('DEF G Group { translation [ 1 2 3 ] center 4 5 children [ Group { } ] }\nGroup { children [ USE G USE G ] }');
-  // 3 noduri × 4; 4 câmpuri (translation, center, children, children) × 4; 8 elemente (3 + 2 + 1 nod + 2 referințe): 36.
-  assert.deepEqual(citesteVrml(cu, { bugetMaxim: 36 }), { ok: false, motiv: 'fara-triunghiuri' });
-  assert.deepEqual(citesteVrml(cu, { bugetMaxim: 35 }), { ok: false, motiv: 'prea-mare' });
-  assert.equal(BUGET_MAXIM, 50_000_000);
+  // 3 noduri × 16; 4 câmpuri (translation, center, children, children) × 32; 8 elemente × 3; un `DEF G`: 8 + ⌈1 / 4⌉ = 9.
+  assert.deepEqual(citesteVrml(cu, { bugetMaxim: 209 }), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(cu, { bugetMaxim: 208 }), { ok: false, motiv: 'prea-complex' });
+  assert.equal(BUGET_MAXIM, 300_000_000);
   assert.deepEqual(citesteVrml(text('Group { children [ Group { } USE G ] }')), { ok: false, motiv: 'format' });
 });
 
@@ -218,8 +219,8 @@ test('VRML: nodurile, câmpurile citite și elementele lor au un buget comun', (
 test('VRML: câmpurile necitite nu se țin și nu se numără; un `DEF` dintr-unul rămâne', () => {
   const o = text('Group { a [ 1 2 3 ] b 4 5 c "x" normal [ 0 0 1 ] }');
   // Un singur nod: 4.
-  assert.deepEqual(citesteVrml(o, { bugetMaxim: 4, campuriMaxime: 0 }), { ok: false, motiv: 'fara-triunghiuri' });
-  assert.deepEqual(citesteVrml(text('Script { field MFFloat f [ 1 2 3 ] exposedField SFFloat e 4 }'), { bugetMaxim: 4 }), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(o, { bugetMaxim: 16, campuriMaxime: 0 }), { ok: false, motiv: 'fara-triunghiuri' });
+  assert.deepEqual(citesteVrml(text('Script { field MFFloat f [ 1 2 3 ] exposedField SFFloat e 4 }'), { bugetMaxim: 16 }), { ok: false, motiv: 'fara-triunghiuri' });
   const cuDef = text(`Group { proxy DEF S Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } } proxy2 [ DEF L Group { children USE S } ] }\nGroup { children [ USE L ] }`);
   const r = citesteVrml(cuDef);
   assert.ok(r.ok, JSON.stringify(r));
@@ -235,6 +236,28 @@ test('VRML: intrările matricelor sub 1e-300 sunt 0, în factori și în produse
   const r = citesteVrml(cu('1e-299', '1', '1e299'));
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(r.T.length, 36);
+});
+
+test('VRML: numele din `DEF` intră în buget, după lungime', () => {
+  const o = (n: number): Uint8Array => text(`DEF ${'n'.repeat(n)} G { }`);
+  // Un nod (16) și numele: 8 + ⌈n / 4⌉.
+  for (const [n, unitati] of [[1, 9], [4, 9], [5, 10], [4096, 1032]] as const) {
+    assert.deepEqual(citesteVrml(o(n), { bugetMaxim: 16 + unitati }), { ok: false, motiv: 'fara-triunghiuri' }, `${n}`);
+    assert.deepEqual(citesteVrml(o(n), { bugetMaxim: 15 + unitati }), { ok: false, motiv: 'prea-complex' }, `${n}`);
+  }
+});
+
+/**
+ * Recenzia lui 3.By-7: 600 000 de piese cinstite, refuzate de bugetul de 50 de milioane. La o sutime (6 250 de piese, fiecare cu
+ * aspectul și cu 6 puncte), cu bugetul scalat: pe piesă, 6 noduri × 16 + 6 câmpuri × 32 + 54 de elemente × 3 = 450.
+ */
+test('VRML: 625 000 de piese cinstite cu aspect încap în buget (la o sutime)', () => {
+  const piesa = (k: number): string => `Transform { translation ${k * 3} 0 0 children Shape { appearance Appearance { material Material { diffuseColor 1 0 0 } } geometry IndexedFaceSet { coord Coordinate { point [ 1 0 0, -1 0 0, 0 1 0, 0 -1 0, 0 0 1, 0 0 -1 ] } coordIndex [ 0 2 4 -1 2 1 4 -1 1 3 4 -1 3 0 4 -1 2 0 5 -1 1 2 5 -1 3 1 5 -1 0 3 5 -1 ] } } }`;
+  const o = text(Array.from({ length: 6250 }, (_, k) => piesa(k)).join('\n'));
+  const r = citesteVrml(o, { bugetMaxim: 2_812_500 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 6250 * 8 * 9);
+  assert.ok(6250 * 450 * 100 <= BUGET_MAXIM);
 });
 
 /** Coordonate care ies din Float32 (Inf): triunghiurile lor nu cumpără credit. Pază pentru otravă; trece și pe codul de dinainte. */
@@ -314,5 +337,8 @@ test('VRML: textul refuzului, în ambele limbi', () => {
   assert.match(roImport['import.model.refuz.prea-repetat'], /40 000 000.*rețea foarte mare.*fără refolosiri/s);
   assert.match(enImport['import.model.refuz.prea-repetat'], /40,000,000.*very large mesh.*without the reuse/s);
   assert.match(roImport['import.model.refuz.prea-mare-fisier'], /4 000 000 de noduri.*12 000 000 de câmpuri/s);
+  assert.equal(cheieRefuzCitire('vrml', 'prea-complex'), 'import.model.refuz.prea-complex');
+  assert.match(roImport['import.model.refuz.prea-complex'], /bugetul.*300 000 000 de unități/s);
+  assert.match(enImport['import.model.refuz.prea-complex'], /budget.*300,000,000 units/s);
   assert.match(enImport['import.model.refuz.prea-mare-fisier'], /in a VRML, 4,000,000 nodes with 12,000,000 fields/s);
 });

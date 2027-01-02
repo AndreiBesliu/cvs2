@@ -20,6 +20,9 @@ const CODURI = new Set([10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 70, 71, 
 class Stricat extends Error {}
 
 /** Rețeaua canonică a unui DXF 3D, sau motivul refuzului. */
+/** Perechile se țin în bucăți de 2^14. */
+const BITI = 14, BUCATA = 1 << BITI;
+
 export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): ModelCitit {
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
@@ -27,9 +30,10 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
 
   // Perechile: codul (Int32) și începutul valorii (Uint32), nu textele (ADR 0158: 300 MB de perechi scurte țineau 4,5 GB).
-  let linii = 1;
-  for (let k = 0; k < o.length; k++) if (o[k] === 0x0a) linii++;
-  const cod = new Int32Array((linii + 1) >> 1), poz = new Uint32Array((linii + 1) >> 1);
+  // În bucăți, făcute pe măsură: după rânduri (`\n`), un fișier gol de perechi rezerva 2 × 600 MB înaintea refuzului.
+  const coduri: Int32Array[] = [], pozitii: Uint32Array[] = [];
+  const cod = (k: number): number => coduri[k >>> BITI]![k & (BUCATA - 1)]!;
+  const poz = (k: number): number => pozitii[k >>> BITI]![k & (BUCATA - 1)]!;
   let np = 0, preaLung = false;
   let a = 0, b = 0;
   /** Capetele rândului următor, fără spațiile de la capete (doar ASCII contează: codurile, numele, numerele). */
@@ -53,7 +57,7 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   /** Valoarea perechii `k`, făcută text la cerere; după ultima, ''. */
   const val = (k: number): string => {
     if (k >= np) return '';
-    const de = poz[k]!;
+    const de = poz(k);
     let sf = de;
     while (sf < o.length && o[sf] !== 0x0a) sf++;
     while (sf > de && o[sf - 1]! <= 0x20) sf--;
@@ -66,14 +70,20 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
     const c = text(a, b), areValoare = rand(), n = Number(c);
     if (!areValoare || c === '' || !Number.isInteger(n)) return { ok: false, motiv: 'format' };
     // Un cod în afara Int32 nu e unul citit: -1 (un cod nefolosit), ca să nu ajungă altul prin trunchiere.
-    cod[np] = n >= -2147483648 && n <= 2147483647 ? n : -1;
-    poz[np++] = a;
+    const j = np & (BUCATA - 1);
+    if (j === 0) { coduri.push(new Int32Array(BUCATA)); pozitii.push(new Uint32Array(BUCATA)); }
+    const bc = coduri[coduri.length - 1]!;
+    // Un `Int32Array` înghite pe tăcute scrierea peste capăt.
+    if (j >= bc.length) throw new Error('DXF: pereche peste capătul bucății');
+    bc[j] = n >= -2147483648 && n <= 2147483647 ? n : -1;
+    pozitii[pozitii.length - 1]![j] = a;
+    np++;
   }
 
   let T = new Float32Array(9 * 1024), n = 0, sarite = 0, preaMare = false, unitate: readonly [string, number] | undefined;
   // Unitatea, din antet (`9 $INSUNITS`, apoi `70 <n>`), aplicată înaintea rotunjirii la Float32, ca la 3MF.
   for (let k = 0; k + 1 < np; k++) {
-    if (cod[k] === 9 && val(k) === '$INSUNITS' && cod[k + 1] === 70) { unitate = UNITATI[Number(val(k + 1))]; break; }
+    if (cod(k) === 9 && val(k) === '$INSUNITS' && cod(k + 1) === 70) { unitate = UNITATI[Number(val(k + 1))]; break; }
   }
   const u = unitate?.[1] ?? 1;
   const nr = (s: string): number => { const x = numarZecimal(s); if (Number.isNaN(x)) throw new Stricat(); return x; };
@@ -86,7 +96,7 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   const entitate = (p: number): { readonly g: Map<number, string>; readonly q: number } => {
     const g = new Map<number, string>();
     let q = p + 1;
-    for (; q < np && cod[q] !== 0; q++) if (CODURI.has(cod[q]!) && !g.has(cod[q]!)) g.set(cod[q]!, val(q));
+    for (; q < np && cod(q) !== 0; q++) { const c = cod(q); if (CODURI.has(c) && !g.has(c)) g.set(c, val(q)); }
     return { g, q };
   };
   const punct = (g: Map<number, string>, k: number): number[] => [nr(g.get(10 + k) ?? '0'), nr(g.get(20 + k) ?? '0'), nr(g.get(30 + k) ?? '0')];
@@ -103,9 +113,9 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   try {
     let sectiune = '', p = 0;
     while (p < np) {
-      if (cod[p] !== 0) { p++; continue; }
+      if (cod(p) !== 0) { p++; continue; }
       const tip = val(p);
-      if (tip === 'SECTION') { sectiune = p + 1 < np && cod[p + 1] === 2 ? val(p + 1) : ''; p += 2; continue; }
+      if (tip === 'SECTION') { sectiune = p + 1 < np && cod(p + 1) === 2 ? val(p + 1) : ''; p += 2; continue; }
       if (tip === 'ENDSEC') { sectiune = ''; p++; continue; }
       if (tip === 'EOF') break;
       if (sectiune === 'HEADER') { p++; continue; }

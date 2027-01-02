@@ -5,7 +5,7 @@
  */
 import { CUVANT_MAXIM, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME, type Retea } from './retea.ts';
 
-export type MotivStl = 'format' | 'prea-mare' | 'prea-repetat' | 'fara-triunghiuri';
+export type MotivStl = 'format' | 'prea-mare' | 'prea-repetat' | 'prea-complex' | 'fara-triunghiuri';
 
 /**
  * Un model citit (STL; din felia 20.1↑e și OBJ, 3MF): rețeaua canonică, triunghiurile scoase (nefinite, degenerate), felul;
