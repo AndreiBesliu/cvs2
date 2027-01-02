@@ -118,6 +118,7 @@ export const en = {
   'depozit.nu-se-deschide': 'The saved project could not be opened ({motiv}). A new project was started and it is not saved; the old one stays in this browser.',
   'actualizare.nesalvat': 'You have unsaved changes, lost on reload. Reload anyway?',
   'depozit.eroare': 'Saving failed: {motiv}',
+  'depozit.rev-plin': 'too many revisions, start a new project',
   'actualizare.gata': 'New version ready',
   'actualizare.descarca': 'Downloading the new version: {procent}%',
   'actualizare.offline': 'Preparing offline use: {procent}%',

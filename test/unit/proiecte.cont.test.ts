@@ -162,11 +162,11 @@ test('zileRamaseCont: zilele întregi cât un proiect din coșul contului se mai
 
 test('din cont se aduc doar resursele chiar lipsă; o hartă lipsă își aduce doar dalele ei (felia 3.Bv-3, 3.Bv-4)', async () => {
   const rand = (fel: 'imagine' | 'harta' | 'dala' | 'model', a: string) => ({ fel, amprenta: a, marime: 1, cale: a });
-  const randuri = [rand('imagine', 'i1'), rand('imagine', 'i2'), rand('harta', 'h1'), rand('harta', 'h2'), rand('dala', 'd1'), rand('dala', 'd2'), rand('model', 'm1')];
+  const randuri = [rand('imagine', 'i1'), rand('imagine', 'i2'), rand('harta', 'h1'), rand('harta', 'h2'), rand('dala', 'd1'), rand('dala', 'd2'), rand('dala', 'd3'), rand('model', 'm1')];
   const aduceri: string[][] = [];
   const adu = async (r: readonly { readonly fel: string; readonly amprenta: string }[]) => {
     aduceri.push(r.map((x) => x.amprenta));
-    return r.map((x) => ({ fel: x.fel as 'harta', amprenta: x.amprenta, octeti: new TextEncoder().encode(x.amprenta === 'h1' ? 'd2' : '') }));
+    return r.map((x) => ({ fel: x.fel as 'harta', amprenta: x.amprenta, octeti: new TextEncoder().encode(x.amprenta === 'h1' ? 'd2,d3' : '') }));
   };
   const dale = (text: string): string[] => (text ? text.split(',') : []);
   const lipsa = async (lipsesc: string): Promise<string[]> => {
@@ -176,7 +176,7 @@ test('din cont se aduc doar resursele chiar lipsă; o hartă lipsă își aduce 
   assert.deepEqual(await lipsa('i2'), ['i2']);
   assert.deepEqual(await lipsa('d2,m1'), ['d2', 'm1']);
   // Harta lipsă: întâi ea, apoi doar dala pe care textul ei o numește (nu și d1, a hărții h2 din browser).
-  assert.deepEqual(await lipsa('h1'), ['h1', 'd2']);
-  assert.deepEqual(aduceri, [['h1'], ['d2']]);
+  assert.deepEqual(await lipsa('h1'), ['h1', 'd2', 'd3']);
+  assert.deepEqual(aduceri, [['h1'], ['d2', 'd3']]);
   assert.deepEqual(await lipsa(''), []);
 });

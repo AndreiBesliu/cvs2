@@ -21,7 +21,7 @@ RE = 'src/app/reincarca.ts'
 CC = 'src/app/proiectContCalcul.ts'
 OR = 'test/oracles/document.ts'
 
-o('T01', TD, "    throw new Error(t('proiecte.rev-plin'));\n", "    throw new Error('rev');\n", 't', 'motivul refuzului nu se înțelege')
+# T01 (motivul refuzului) s-a mutat în depozit cu felia 3.Bv-5: o poartă `3.Bv-5.py` (V02).
 o('O01', OR, 'for (const y of Object.values(x)) stiva.push(y);', 'stiva.push(...Object.values(x));', 'o',
   'oracolul cade pe o listă mare, în loc să judece')
 # D01 și D02 (dalele aduse cu o hartă lipsă) au devenit D03 și D04 din 3.Bv-4.py, pe `aduLipsurile`.

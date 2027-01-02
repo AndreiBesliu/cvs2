@@ -1,9 +1,7 @@
 /**
  * Textul salvat al documentului (felia 3.Bv): vine la cerere, cu coada salvărilor, care e oricum asincronă, ca pornirea să
- * nu-l plătească (felia 3.Bv-3). Depozitul cere bucata odată cu deschiderea, deci prima salvare o are deja.
+ * nu-l plătească (felia 3.Bv-3). Fără ea, depozitul scrie cu `jsonCanonic`.
  */
-import { cereMesaje } from '../i18n/laCerere.ts';
-import { t } from '../i18n/t.ts';
 import type { Document } from '../model/document.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
 
@@ -22,13 +20,4 @@ export function textDocument(doc: Document): string {
   const o = doc as unknown as Record<string, unknown>;
   return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>
     `${JSON.stringify(k)}:${k === 'piese' || k === 'foi' ? `[${(o[k] as object[]).map(tinut)}]` : jsonCanonic(o[k])}`)}}`;
-}
-
-/** Textul de scris: peste 2⁵² revizii, ușa nu-l mai primește (ADR 0155), deci versiunea nu se scrie, cu motivul pe înțeles. */
-export async function textDeSalvat(doc: Document): Promise<string> {
-  if (doc.rev > 2 ** 52) {
-    await cereMesaje('proiecte');
-    throw new Error(t('proiecte.rev-plin'));
-  }
-  return textDocument(doc);
 }
