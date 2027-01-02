@@ -42,12 +42,15 @@ import {
  * „REFUZ: <motiv>”), câte programe. Măsurate în sesiunea oracolului, pe un instantaneu al aplicației de dinainte. Felia
  * 28.9↑g-7 (ADR 0133, precizarea din 27.12) scoate documentele cu o piesă în gaura prin foaie a alteia (judecate de oracol,
  * `gauriCareCuprindO`: 21, dintre care 18 își schimbă intenționat programul, piesa din gaură tăiată întâi), cu proba lor mai
- * jos; amprentele celorlalte, socotite pe 8b5897f85, unde familiile întregi aveau încă amprentele de pe 6c4d131.
+ * jos; amprentele celorlalte, socotite pe 8b5897f85, unde familiile întregi aveau încă amprentele de pe 6c4d131. Felia 28.9↑g-8
+ * (ADR 0133, precizarea din 02.01) judecă pe tăietură: oracolul vede acum și insula din gaura aceleiași piese (105 documente, 57
+ * de programe; restul, refuzate de regiune, ca înainte: insula prea aproape de gaură pentru freză), iar amprentele celorlalte sunt
+ * socotite pe 83a007ce0 (g-7), unde aveau încă amprentele de pe 6c4d131.
  */
 const AMPRENTE_INAINTE: Readonly<Record<string, readonly [number, string, number]>> = {
-  'doar intrări, fără urechi (2.5b)': [74, 'bf2f56f721c63db024bd41242b53bbfa39bb6f579b4f3351ddf999090a95193f', 38],
-  'niciuna (2.5b fără intrări)': [331, '52e6c9585fbe2df3619dce1fb4038ebbc3a08b700644335218466554fa865c32', 198],
-  'doar rampă (2.5a)': [331, 'ffd7f8d106b80a00100c110d4277b0a744939ee8d63dafff3bb8027f25ac8f6b', 198],
+  'doar intrări, fără urechi (2.5b)': [69, '8b9195a5d78bbaf92a63420df2d9b261f11070f57453e3aeefaddc03e7d8a967', 33],
+  'niciuna (2.5b fără intrări)': [303, '8000126541ac2365cc5953655dc3b56ca43bd292695f000900d6cbe035e947b3', 185],
+  'doar rampă (2.5a)': [303, '8d9d53198cfde15e52ecbe86fe421d87197e587d7809fa47f17fdecc4672745f', 185],
   'placa 1': [16, '397d8c2f1ee625c72051e9999cdb8f245daa1b079e98d16013076bf5f16df965', 16],
 };
 
@@ -105,13 +108,19 @@ test('lipire: programele fără combinație (doar intrări, doar rampă, niciuna
       inGauri++;
       if (cuUrechi) iu++;
       const r = await programulAplicatiei(x0.doc, x0.m);
-      if (!r.ok) continue;
+      // Un refuz e doar al regiunii, ca pe 83a007ce0 (două contururi se ating; insula prea aproape de gaură, deci freza ar intra
+      // în ea), nu al ordinii (felia 28.9↑g-8); care pereche se spune întâi urmează ordinea.
+      if (!r.ok) {
+        if (!/se ating|^regiunea păstrată: tăietura lui \S+ intră în piesa \S+ cu /.test(r.motiv)) rele.push(`${x0.familie} ${x0.nume}: refuz neașteptat: ${r.motiv}`);
+        continue;
+      }
       inGauriOk++;
       const linii = r.text.split('\n');
-      const linia = (inst: string): number => linii.findIndex((l) => l.startsWith(`(${inst}/`));
-      for (const [inst, gauri] of cuprind) for (const g of gauri) {
-        const a = linia(inst), b = linia(g.instanta);
-        if (a < 0 || b < 0 || a > b) rele.push(`${x0.familie} ${x0.nume}: ${inst} (linia ${a}) nu se taie înaintea găurii ${g.idLume} (linia ${b})`);
+      const linii_ = (id: string): number[] => linii.flatMap((l, i) => (l.startsWith(`(${id}: `) ? [i] : []));
+      // Pe tăietură (felia 28.9↑g-8): toate etichetele tăieturii din gaură, înaintea primei etichete a găurii.
+      for (const [id, gauri] of cuprind) for (const g of gauri) {
+        const a = linii_(id), b = linii_(g.idLume);
+        if (a.length === 0 || b.length === 0 || Math.max(...a) > Math.min(...b)) rele.push(`${x0.familie} ${x0.nume}: ${id} (liniile ${a.join(', ')}) nu se taie înaintea găurii ${g.idLume} (linia ${b[0] ?? -1})`);
       }
       const stoc = x0.doc.foi[0]!.stoc;
       const ctx: ContextPoarta = {
@@ -168,7 +177,7 @@ test('lipire: programele fără combinație (doar intrări, doar rampă, niciuna
   }
   console.log(`intrări pe bucle cu urechi, fără rampă: ${iu} documente, ${schimbate} programe schimbate față de 6c4d131, ${puntiFaraRampa} punți de urechi întregi`);
   if (puntiFaraRampa < 200) rele.push(`doar ${puntiFaraRampa} punți judecate`);
-  if (inGauri !== 21 || inGauriOk !== 18) rele.push(`piese în găuri: ${inGauri} documente (cerute 21), ${inGauriOk} programe (cerute 18)`);
+  if (inGauri !== 105 || inGauriOk !== 57) rele.push(`piese în găuri: ${inGauri} documente (cerute 105), ${inGauriOk} programe (cerute 57)`);
   if (iu !== INAINTE_URECHI.length || schimbate !== SCHIMBATE_URECHI) rele.push(`intrări pe bucle cu urechi: ${iu} documente (înainte ${INAINTE_URECHI.length}), ${schimbate} programe schimbate (cerute ${SCHIMBATE_URECHI})`);
   for (const [familie, [n, h, ok]] of Object.entries(AMPRENTE_INAINTE)) {
     const f = pe.get(familie);

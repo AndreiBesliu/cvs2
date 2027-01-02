@@ -186,7 +186,7 @@ export function Paleta({ elemente, tasta, onAlege, onInchide }: Props) {
                     data-icona={e.id}
                     className="paleta-optiune"
                     onPointerMove={() => { if (e !== curent) setActiv(lista.indexOf(e)); }}
-                    onClick={() => { alege(e, 'maus'); }}
+                    onClick={(ev) => { alege(e, ev.detail === 0 ? 'tastatura' : 'maus'); }}
                   >
                     <span className="paleta-nume">{numeleLui(e)}</span>
                     {gest ? <span className="paleta-motiv">{t(gest)}</span>

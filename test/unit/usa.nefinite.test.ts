@@ -62,3 +62,11 @@ test('oracolul documentului (independent) judecă la fel cazurile pe hârtie ale
   // Și prin ușa întreagă a oracolului (lanțul de migrări), nu doar pe contractul versiunii.
   for (const { nume, doc: x, categorie } of CAZURI_0155) assert.equal(verificaO(x).length === 0, categorie === 'v', `verificaO: ${nume}`);
 });
+
+test('o listă de sute de mii de numere într-un câmp necunoscut: oracolul judecă, nu cade (felia 3.Bv-3)', () => {
+  const x = { ...doc, nota: new Array<number>(300_000).fill(1) };
+  assert.ok(incarcaCurent(x)?.ok);
+  assert.deepEqual(verificaO(x), []);
+  x.nota[299_999] = Infinity;
+  assert.deepEqual(verificaO(x), ['[finit] un număr nefinit în document']);
+});

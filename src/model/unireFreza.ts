@@ -12,8 +12,8 @@ import { gauriCareCuprind } from './pieseInGauri.ts';
  * niciodată înaintea operațiilor piesei ei deja puse: unirea nu duce un exterior înaintea unei tăieturi din interiorul
  * piesei. Una care n-are altă operație cu aceeași freză în clasa ei rămâne după vecina ei de dinainte (și după piesa ei).
  * Dacă ordinea nouă nu are mai puține schimbări de sculă decât cea de acum, traseele sunt deja unite: nu se scrie nimic. Nici
- * una care ar tăia o piesă după gaura prin foaie a altei piese care o cuprinde, dacă ordinea de acum n-o tăia așa (felia
- * 28.9↑g-7, ADR 0133, precizarea din 27.12): piesa s-ar decupa dintr-o bucată deja eliberată.
+ * una care ar tăia o tăietură după gaura prin foaie care o cuprinde, dacă ordinea de acum n-o tăia așa (feliile 28.9↑g-7 și
+ * 28.9↑g-8, ADR 0133, precizările din 27.12 și din 02.01): piesa s-ar decupa dintr-o bucată deja eliberată.
  */
 
 export type MotivUnire = 'unire-fara-taieturi' | 'unire-singura' | 'unire-deja' | 'unire-gaura';
@@ -84,20 +84,19 @@ export function unesteCuFreza(doc: Document, indexFoaie: number, instanta: strin
   // „Deja unită” (ADR 0183 §3): unirea nu câștigă nicio schimbare de sculă. Altfel ar scrie rangurile de mână pe toată foaia
   // fără niciun folos (de pildă, două găuri cu aceeași freză care stau deja una lângă alta, doar în altă ordine).
   if (schimbari(noua, despre) >= schimbari(chei, despre)) return { ok: false, motiv: 'unire-deja' };
-  // Piesele din găuri (felia 28.9↑g-7): fiecare operație a unei piese dintr-o gaură prin foaie, înaintea găurii.
+  // Piesele din găuri (feliile 28.9↑g-7 și 28.9↑g-8): fiecare tăietură dintr-o gaură prin foaie, înaintea găurii; judecată pe
+  // tăietură (punctul conturului ei), deci și elementul din gaură al unei piese cu mai multe elemente, și insula aceleiași piese.
   const grosime = foaie?.stoc.grosime ?? Number.POSITIVE_INFINITY;
   const { cuprinse } = gauriCareCuprind(ordine, grosime);
   if (cuprinse.size > 0) {
-    const piesaInst = new Map(ordine.map((t) => [t.instanta, t.piesa] as const));
     const incalcari = (l: readonly string[]): Set<string> => {
       const loc = new Map(l.map((k, i) => [k, i] as const));
       const rez = new Set<string>();
-      for (const [inst, gauri] of cuprinse) {
-        const p = piesaInst.get(inst);
+      for (const [t, gauri] of cuprinse) {
+        const k = cheieOperatie(t.piesa, t.operatie);
         for (const g of gauri) {
-          const lg = loc.get(cheieOperatie(g.piesa, g.operatie));
-          if (lg === undefined) continue;
-          for (const [k, d] of despre) if (d.piesa === p && (loc.get(k) ?? -1) > lg) rez.add(`${k}>${cheieOperatie(g.piesa, g.operatie)}`);
+          const kg = cheieOperatie(g.piesa, g.operatie);
+          if (k !== kg && (loc.get(k) ?? -1) > (loc.get(kg) ?? Number.POSITIVE_INFINITY)) rez.add(`${k}>${kg}`);
         }
       }
       return rez;

@@ -111,22 +111,52 @@ eliberează bucata, deci piesa se decupa dintr-o bucată desprinsă: o greșeal�
   riscurile pot lipsi. Bugetul ordinii automate e același; peste el, cuibăririle rămase nu se mai caută (practic de neatins: o
   foaie cu sute de piese și sute de găuri, după filtrul cutiilor).
 
+## Precizarea din 02.01 (felia 28.9↑g-8)
+
+Dubla recenzie a lui 28.9↑g-7 (Opus 5.5 și Opus 5.6) a găsit, măsurat pe G-code, trei cazuri în care promisiunea de mai sus nu
+ținea, fără ca poarta să spună ceva: piesa cu mai multe elemente (primul afară, al doilea în gaură), insula din gaura aceleiași
+piese (un import DXF: rama, gaura și insula, o singură piesă) și gruparea pe freză, care muta o tăietură peste granița
+nivelurilor. Plus bugetul, care se termina fără semn, și pragul „prin foaie”, diferit în cod, în fereastră și în poartă.
+
+- **Nivelul, pe tăietură**: unde stă o tăietură o spune primul punct al conturului ei, nu al instanței; găurile care o cuprind
+  pot fi ale oricărei instanțe, și ale aceleiași (insula), afară de gaura pe același element. Un profil are nivelul lui; o
+  operație care sapă o regiune (buzunarul, V-carve-ul, teșirea, textura, găurirea) ia nivelul cel mai mare al tăieturilor ei și
+  rămâne întreagă. La fel în oracol (`gauriCareCuprindO`, pe `idLume`), în „Unește cu freza lui” (o încălcare e o pereche
+  tăietură – gaură) și în fereastră (fiecare contur își dă punctul; aceeași instanță intră și ea; exteriorul unei insule din gaura
+  propriei piese nu e exteriorul piesei: `insule`).
+- **Gruparea pe freză** (`grupeazaPeScula`, mutată din `lume.ts` în `ordineTaieturi.ts`, deci în afara pornirii) grupează pe
+  bucăți de aceeași clasă și același nivel.
+- **Bugetul ordinii automate**: 50 000 000 de vârfuri ale găurilor (sub o secundă; cu 28.9↑g-7, 5 000 000, prea puțin pentru o
+  gaură de 25 000 de vârfuri cu 300 de piese). Peste el, exportul spune printre avertismente că ordinea pieselor din găuri nu s-a
+  putut socoti toată. Nu e un refuz: o foaie cu găuri de sute de mii de vârfuri s-ar putea altfel exporta doar fără găuri.
+- **Pragul „prin foaie”** e al postului: adâncimea pe care postul o scrie cât foaia la a treia zecimală (cel mult 0,0005 sub
+  grosime; `PRAG_PRIN_FOAIE`, `src/model/pragPrinFoaie.ts`), în ordine și în riscul ferestrei; oracolul îl are scris din ADR.
+- **Pe corpusurile de lipire** se mai schimbă 28 de programe din 338 în fiecare din cele patru familii (insula din gaura aceleiași
+  piese); celelalte 304, octet cu octet ca pe 83a007ce0. Pe documentele fără combinație ale intrărilor cu rampă, oracolul vede 105
+  documente cu tăieturi în găuri, 57 de programe; restul, refuzate de regiune, ca înainte (insula prea aproape de gaură pentru
+  freză).
+
 ## Limitele
 
-- **Vectorii dintr-o operație** se taie în ordinea operației (ADR 0025). Ordinea lor de mână vine la cerere.
+- **Vectorii dintr-o operație** se taie în ordinea operației (ADR 0025), afară de cei din găuri, aduși înaintea găurilor (precizarea
+  din 02.01). Ordinea lor de mână vine la cerere.
+- **O operație cu tăieturi pe mai multe niveluri** (rama și insula din gaura ei în aceeași operație) are un singur loc în „A
+  mea”, deci orice ordine de mână are un risc, spus de fereastră; ordinea automată le taie pe rând, pe tăietură.
 - **Doar prima foaie** are program (ADR 0024). Pe mai multe foi, rangul e al operației, deci același pe fiecare foaie.
 - **Insula unui buzunar** nu e marcată în listă. Locul ei nu schimbă nimic, fiindcă n-are traseu.
 - **Ordinea automată arătată** e cea de la deschidere. Valorile schimbate în fereastră o refac abia la export.
 - **Cuprinderea** se judecă pe toate instanțele pieselor de pe foaie (felia 28.9↑g-6, `cuprinseFoaie`; înainte, doar pe prima,
-  deci un cerc din a doua copie a unei plăci scăpa), și ale pieselor comune, după primul punct al operației: o formă care doar
-  intersectează exteriorul poate scăpa. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și
+  deci un cerc din a doua copie a unei plăci scăpa), și ale pieselor comune, după primul punct al fiecărui contur al operației
+  (precizarea din 02.01; înainte, doar al primului): o formă care doar intersectează exteriorul poate scăpa. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și
   rămâne riscul pe aceeași piesă.
 - **Un exterior tăiat înaintea exteriorului unei piese din el** fără o gaură prin foaie între ele (o piesă așezată peste
   lemnul altei piese, de exemplu o gravură pusă ca piesă separată) nu e judecat: exteriorul nu eliberează ce stă pe lemnul
   piesei lui decât odată cu ea. Cazul care contează, piesa din gaura prin foaie a altei piese, e reparat în ordinea automată
   (precizarea din 27.12): limita scrisă aici pe 26.12 îl numea greșit.
-- **O piesă care doar atinge sau intersectează marginea găurii** e judecată după primul ei punct, ca la cuprindere: dacă punctul
-  cade afară, piesa nu e mutată (regiunea refuză oricum contururile care se ating).
+- **O tăietură care doar atinge sau intersectează marginea găurii** e judecată după primul punct al conturului ei: dacă punctul
+  cade afară, tăietura nu e mutată (regiunea refuză oricum contururile care se ating).
+- **Un exterior din interiorul altui exterior** (o insulă tăiată după exteriorul ramei, o piesă peste lemnul alteia) nu e judecat
+  ca risc în fereastră: în ordinea ramei, gaura dintre ele îl prinde.
 
 ## Respinse
 

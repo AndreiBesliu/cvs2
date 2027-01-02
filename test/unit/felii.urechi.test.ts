@@ -26,14 +26,17 @@ const CM = 0.5;
 const AMPRENTA_INEL_26 = '22178cadbb922e47';
 /**
  * Amprenta aceluiași program cu 21.C↑j (urechea tăiată la golul dintre insule), cu marginea insulei tăiată exact la cilindru
- * (21.C↑j-2): programul de azi, fără zonă, pe care îl țin octet cu octet și probele zonelor (ADR 0350).
+ * (21.C↑j-2): programul de azi, fără zonă, pe care îl țin octet cu octet și probele zonelor (ADR 0350). Din 28.9↑g-8 (ADR 0133,
+ * precizarea din 02.01), cupola, insula din golul inelului, se taie înaintea golului: aceleași blocuri, octet cu octet, doar în
+ * altă ordine (socotit față de 83a007ce0).
  */
-const AMPRENTA_INEL_26_J = '58f4842f95a2ca0d';
+const AMPRENTA_INEL_26_J = 'b7c2cf03b3014be0';
 /**
  * Amprentele martorilor (degroșarea Ø10), luate pe codul de dinaintea lui 21.C↑j: inelul de la 27 (discul urechilor se oprește
  * la 26,5), inelul de la 32 și insula de lângă culoar. Pe ele, discul nu intră în altă insulă: programul rămâne octet cu octet.
+ * Inelele, din 28.9↑g-8 cu cupola tăiată înaintea golului (aceleași blocuri, în altă ordine, ca mai sus).
  */
-const AMPRENTA_INEL_27 = '9ea288ffb0e0898d', AMPRENTA_INEL_32 = '8efa4df3d6a291aa', AMPRENTA_INSULA = '4110a0e60ed79680';
+const AMPRENTA_INEL_27 = 'b70c40663331d5cc', AMPRENTA_INEL_32 = '8a13063efed49742', AMPRENTA_INSULA = '4110a0e60ed79680';
 
 const plata = (diametru: number): Liber => ({ numar: 1, nume: `plata ${diametru}`, diametru });
 const bila = { numar: 2, nume: 'freza bila', diametru: 6, forma: { tip: 'bila' } };

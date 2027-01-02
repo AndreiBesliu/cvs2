@@ -196,10 +196,12 @@ function randuriFoii(
   // Ce stă în interiorul fiecărui rând (ADR 0133 §3), pe toate instanțele pieselor de pe foaie (felia 28.9↑g-6), nu doar pe
   // prima: riscul îl judecă dialogul, după latura aleasă acolo.
   let cuprindereIncompleta = false;
-  const inauntru = cuprinseFoaie(doc, new Set(lista.map((x) => x.piesa.id)), dupaIdLume, undefined, () => { cuprindereIncompleta = true; });
+  const insule = new Map<string, string[]>();
+  const inauntru = cuprinseFoaie(doc, new Set(lista.map((x) => x.piesa.id)), dupaIdLume, undefined, () => { cuprindereIncompleta = true; }, insule);
   const randuriOp: OperatieExport[] = lista.flatMap(({ piesa, instanta: inst }) => piesa.operatii.filter(peRand).map((o) => {
     const e = dupaIdLume.get(`${inst}/${o.noduri[0] ?? ''}`);
     const cuprinseOp = inauntru.get(`${piesa.id}/${o.id}`);
+    const insuleOp = insule.get(`${piesa.id}/${o.id}`);
     const baza = e ? descriere(e) : (piesa.nume ?? piesa.id);
     return {
       cheie: `${piesa.id}/${o.id}`,
@@ -230,6 +232,7 @@ function randuriFoii(
       // Locul în ordinea de mână (ADR 0133), dacă documentul îl are, și rândurile din interiorul formelor ei.
       ...(o.rang !== undefined ? { rang: o.rang } : {}),
       ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),
+      ...(insuleOp ? { insule: insuleOp } : {}),
       valori: {
         scula: {
           numar: o.scula.numar, diametru: o.scula.diametru, ...formaRand(o.scula.forma),
@@ -508,6 +511,7 @@ export function ExportConectat({
           chei: toateCheile.filter((c) => proprii.has(alPiesei(c))),
           randuri: toateCheile.map((c) => (proprii.has(alPiesei(c)) ? c : cheieComuna(c, g.k))),
           inauntru: new Map(r.randuri.map((o) => [o.cheie, o.inauntru ?? []] as const)),
+          insule: new Map(r.randuri.map((o) => [o.cheie, o.insule ?? []] as const)),
           ...(r.cuprindereIncompleta ? { cuprindereIncompleta: true } : {}),
           comune: g.comune.map((c) => ({ foaie: nume[c.k] ?? '', operatii: c.piese.reduce((n, id) => n + cuRand(id), 0) })).filter((c) => c.operatii > 0),
           goala: g.goala,

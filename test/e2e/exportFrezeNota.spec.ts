@@ -54,7 +54,7 @@ test('o freză schimbată în bibliotecă: nota pe rând, „Ia valorile noi” 
   await exporta(page);
   await inBiblioteca(page, 'Plată Ø6', { avans: '1400' });
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(schimbata(e1)).toContainText('În bibliotecă, „Plată Ø6” are acum avansul 1.400 (aici 1.000).');
+  await expect(schimbata(e1)).toContainText('În bibliotecă, „Plată Ø6” are acum avansul 1400 (aici 1000).');
   await expect(schimbata(e1).locator('[data-buton="ia-valorile-noi-toate"]')).toHaveText('Pe toate (2)');
   // Pe rând: doar e1 le ia; pe e2 nota rămâne, fără „Pe toate” (e singura).
   await schimbata(e1).locator('[data-buton="ia-valorile-noi"]').click();
@@ -70,7 +70,7 @@ test('o freză schimbată în bibliotecă: nota pe rând, „Ia valorile noi” 
   // Încă o schimbare (turația și tăișul): „Pe toate (2)” le schimbă deodată pe amândouă, iar Exportă le scrie.
   await inBiblioteca(page, 'Plată Ø6', { turatie: '16000', tais: '20' });
   await page.locator('[data-actiune="export.gcode"]').click();
-  await expect(schimbata(e1)).toContainText('turația 16.000 (aici 18.000)');
+  await expect(schimbata(e1)).toContainText('turația 16000 (aici 18000)');
   await expect(schimbata(e1)).toContainText('tăișul 20 (aici 22)');
   await schimbata(e1).locator('[data-buton="ia-valorile-noi-toate"]').click();
   await expect(page.locator('[data-nota="biblioteca-schimbata"]')).toHaveCount(0);
@@ -118,7 +118,7 @@ test('frezele în plus: nota pe fundul plat și pe o freză de rest; recunoaște
   await page.locator('[data-actiune="export.gcode"]').click();
   // Nota fundului, sub lista lui; nota frezei de rest, pe rândul ei din tabel.
   const grupFund = e1.locator('[data-grup="fund"]');
-  await expect(grupFund.locator('.campuri-fund > [data-nota="biblioteca-schimbata"]')).toContainText('avansul 1.200 (aici 1.000)');
+  await expect(grupFund.locator('.campuri-fund > [data-nota="biblioteca-schimbata"]')).toContainText('avansul 1200 (aici 1000)');
   await expect(r0.locator('[data-nota="biblioteca-schimbata"]')).toContainText('plonjarea 250 (aici 300)');
   await r0.locator('[data-buton="ia-valorile-noi"]').click();
   await expect(r0.locator('[data-nota="biblioteca-schimbata"]')).toHaveCount(0);

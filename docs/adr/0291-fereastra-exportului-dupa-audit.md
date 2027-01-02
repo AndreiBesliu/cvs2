@@ -696,6 +696,40 @@ reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (
   rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
 
+## Implementarea 28.9↑h-2 (26.12): avertismentele pe înțeles și numele frezei
+
+Din auditul din 26.12 (R6, M9; decizia 5a). Avertismentele din Rezultat trec prin `motivPeInteles`, ca refuzurile: numele
+elementelor în locul id-urilor din lume, la cele care vorbesc pe operație (piesă/operație) numele rândului, și „Du-mă la …”
+unde lucrul numit are un rând. În română, numerele lucrării primesc virgula zecimală în fereastră (lista
+avertismentelor rămâne cum o scrie lucrarea, contractul oracolelor); al pieselor desprinse, deja în limba omului
+(`traduse`), nu se atinge. Numele implicit al
+frezei („freza plata”) rămâne ASCII în document și în G-code; pe ecran și pe fișa de lucru se arată în limba omului, cu
+diacritice (`src/ui/numeFreza.ts`), iar numele date de om, cum sunt. Limba refuzurilor din CAM rămâne româna (golul din
+ADR 0026).
+
+## Implementarea 28.9↑h-3 (26.12): textele la zi
+
+Din auditul din 26.12 (R7, M3, M5, M6, M14). „Ce mai scrie programul” și manualul spun ce e azi (turația, avansul și
+plonjarea ale fiecărei freze; Z-ul sigur din „Mașina și fișierul”; `$$`-ul dă timpul și pragurile turației mici și ale
+vitezei). Pe RichAuto, nota numelui numește fișierele pe freză (`CV1T….NC, CV2T….NC`) sau arhiva foilor. Pasul aliniat al
+reliefului spune „mărit la o celulă”, nimic sau „rotunjit în jos” (`felPasAliniat`, `src/cam/celuleAliniate.ts`). Găurirea
+numai pe elice își explică elicea. Pragul: rândurile timpului și simulării, la zi.
+
+## Implementarea 28.9↑h-4 (26.12): numerele și literele
+
+Din auditul din 26.12 (M7, M8, M10). Un singur fel de a scrie numerele în fereastră și pe fișa de lucru: fără separator de
+mii (câmpurile refuză „18.000”, ADR 0291 §2a și 28.9↑f, deci nici afișarea nu-l folosește), cu cel mult trei zecimale pentru
+diametre, în ambele tabele ale fișei, din valoarea citită, nu din textul tastat. Greșeala din antetul tabelului straturilor
+(laser, „Personalizat”) nu moștenește majusculele antetului.
+
+## Implementarea 28.9↑h-5 (26.12): tastatura și ecranele mici
+
+Din auditul din 26.12 (M11, M12, M13). Un mod al pânzei pornit din fereastră (urechile alese, încrucișările) ia focusul pe
+banda lui și îl dă înapoi pe butonul din fișă. Pe atingere (`pointer: coarse`), ținta de 44 px (decizia 6a) e a câmpurilor,
+listelor, bifelor și rezumatului setărilor, la orice densitate; la densitatea mare rămâne 56 px. Pe un ecran scund, cartonașele
+formatelor care nu încap lângă titlu trec pe rândul al doilea (schimbă „titlul și formatele pe un singur rând” de la 28.8↑l); o
+listă lungă dintr-un rând se strânge în fișă, în loc să iasă din ea.
+
 ## Implementarea 28.9↑g (26.12): „Toate foile” și ordinea
 
 Felia 1 din al doilea audit al ferestrei (26.12, constatările R1, R2 și M1), pornită la „Da, toate 8 (Recommended)” al
@@ -903,6 +937,16 @@ foile” și în greșelile urechilor:
 - **Otrăvurile:** `28.9g-6.py`, cu cele două scăpate din recenzie (M03, `alte` pe locurile ordinii reale; M07, urechile judecate
   de două ori pe aceeași grosime), acum prinse.
 
+## Recenzia lui 28.9↑h și locul în pornire (27.12)
+
+- **Numerele:** și laturile ieșirii din foaie, și rezultatul simulării sunt fără separator de mii (`numarSimulare`).
+- **Avertismentele:** numele foilor, puse de „Toate foile” la începutul lor, rămân cum le-a scris omul
+  (`avertismentPeInteles`, `src/ui/motivCalcul.ts`); cele deja traduse nu trec prin virgulă.
+- **Probe:** rezumatul dopului pe dialectul fiecărui post; întoarcerea la scula de la pornire e o oprire.
+- **Pornirea:** timpul de lângă traseu (`urmaresteTimpTraseu`), bucățile stratului (`pregatesteTraseu`), căutarea clicului
+  (`instantaPeTraseu`) și „Gata” al urechilor alese au trecut în bucățile lor, aduse la cerere. Nimic din ele nu rulează înaintea
+  primei randări, iar bucățile sunt aceleași de până acum (niciun nume nou în lista de preîncărcare).
+
 ## Implementarea 28.9↑g-7 (27.12): piesa din gaură, „A mea” nemutată, foile stricate, conflictul pe scurt
 
 Dubla recenzie a lui 28.9↑g-6 (Opus 5.5 și Opus 5.6) a găsit o greșeală de siguranță în ordinea automată a lucrării și câteva
@@ -937,3 +981,28 @@ Dubla recenzie a lui 28.9↑g-6 (Opus 5.5 și Opus 5.6) a găsit o greșeală de
   legătura la egalitate o hotărăște oricum.
 - **Otrăvurile:** `28.9g-7.py`; ancorele rămase fără țintă în `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py` și `28.9g-6.py`,
   mutate pe codul de azi.
+
+## Implementarea 28.9↑g-8 (02.01): nivelul pe tăietură, gruparea pe niveluri, bugetul spus, pragul postului
+
+Dubla recenzie a lui 28.9↑g-7 (Opus 5.5 și Opus 5.6) a găsit patru lucruri importante, toate de siguranță, și câteva mai mici:
+
+- **Nivelul, pe tăietură** (mișcă mașina): o piesă cu mai multe elemente (primul afară, al doilea în gaură) și insula din gaura
+  aceleiași piese se tăiau după gaură, iar poarta tăcea (judeca și ea pe instanță). Acum nivelul e al fiecărei tăieturi, în cod,
+  în fereastră și în oracol (ADR 0133, precizarea din 02.01). În fereastră, fiecare contur al unei operații își dă punctul, aceeași
+  instanță intră în cuprinderi (afară de același element), iar exteriorul insulei din gaura propriei piese nu mai e exteriorul
+  piesei (`insule` pe rând): pe ordinea automată, insula tăiată înaintea găurii nu mai e un risc fals, iar gaura înaintea insulei
+  e riscul `gaura`. O operație care ține și rama, și insula are un singur loc, deci orice ordine de mână are un risc (spus).
+- **Gruparea pe freză** nu mai trece granița nivelurilor (grupează pe clasă și nivel).
+- **Bugetul ordinii automate** (50 000 000 de vârfuri) nu se mai termină fără semn: exportul o spune printre avertismente.
+- **Pragul „prin foaie”**, unul singur, al postului (cel mult 0,0005 sub grosime, cât se scrie cât foaia la a treia zecimală): în
+  ordine, în riscul ferestrei (`adancimePrinFoaie`) și în poartă. Pe 17,9996 din 18, gaura se scrie `Z-18.000`; cu 28.9↑g-7, nici
+  codul, nici poarta n-o vedeau gaură.
+- **„A mea” nemutată și piesele comune** (îndreptare a celor scrise aici pe 27.12): fără mutare, „A mea” nu aduce conflict, dar
+  poate aduce un risc pe care „Automată” nu-l are. Cu o piesă comună în gaura alteia pe o foaie și alături pe alta, rangul e al
+  piesei, deci o singură listă taie piesa după gaură pe una dintre foi; ordinea globală nu alege după risc. Fereastra spune riscul
+  și cere bifa (proba, în `pieseInGauri.g8.test.ts`); „Automată” rămâne sigură, fiecare foaie cu ordinea ei.
+- **`ceDifera` pe o ordine identică** nu mai dă bucata „de la n + 1 la n”, ci nicio bucată (`de` și `pana` 0).
+- **Probele octeților** (`poarta-cale.octeti`, `intrari-rampa.octeti`) cer acum toate etichetele tăieturii din gaură înaintea
+  primei etichete a găurii, nu doar începutul piesei, iar un refuz e verificat după motiv (doar al regiunii).
+- **Pornirea:** `grupeazaPeScula` a plecat din `lume.ts` (pachetul de pornire) în `ordineTaieturi.ts`.
+- **Otrăvurile:** `28.9g-8.py`; ancorele rămase fără țintă în listele de dinainte, mutate pe codul de azi.
