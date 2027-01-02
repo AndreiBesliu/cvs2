@@ -681,6 +681,10 @@
       "ro": "Relieful la 4000²: măsurătorile",
       "en": "Relief at 4000²: the measurements"
     },
+    "103f2b38149b3603": {
+      "ro": "**Recenzia comună a lui 3.Bx-5 și 3.Bx-6** (fără mașină; ADR 0157, „Recenzia comună”): albul drumului rapid al imaginii în linie și jetoanele refuzate se plătesc; la reconstruire, „N G obj” din obiecte închise nu mai face obiecte fantomă, iar valorile neînchise au o limită ieftină fără să taie valorile cerute; workerul spune „gata”, deci scriptul lipsă dă „nu s-a putut încărca”; regulile de import strânse",
+      "en": ""
+    },
     "1048f62a748ee3ca": {
       "ro": "Utilizarea aplicației: pașii dinaintea unei erori",
       "en": "App usage: the steps before an error"
@@ -3324,6 +3328,10 @@
     "4c993fa1be94690a": {
       "ro": "**„Toate foile” și ordinea** (mișcă mașina; ADR 0291, „Implementarea 28.9↑g”; felia 1 din al doilea audit al ferestrei exportului, din 26.12, la „Da, toate 8 (Recommended)” al owner-ului, cu răspunsul 2a, adusă de sesiunea principală). Ordinea „A mea” a foii active trece în „Toate foile” și înapoi, deci arhiva taie foaia în ordinea omului (înainte, pornea din ranguri și o pierdea fără niciun cuvânt); bifa „Taie în ordinea mea” ține riscurile văzute, deci un risc apărut după ea o scoate; cu mai multe foi, „Deschide în Mașina” și „Trimite la mașină” spun foaia activă, iar cu „Toate foile” programul ei din Mașina are numele ei din arhivă. Probele întâi, văzute căzând; programul citit din arhivă și judecat de poartă. Otrăvurile `28.9g.py`, iar cinci ancore vechi (5.9, 11.4c, 11.5, 28.8n) mutate și rulate din nou. Fără schemă; pornirea neschimbată. Completed",
       "en": "**“All sheets” and the order** (moves the machine; ADR 0291, “Implementation 28.9↑g”; slice 1 of the second audit of the export window, of 26.12, at the owner's “Yes, all 8 (Recommended)”, with answer 2a, brought by the main session). The “Mine” order of the active sheet carries over to “All sheets” and back, so the archive cuts the sheet in the person's order (before, it started from the ranks and lost it without a word); the “Cut in my order” tick holds the risks seen, so a risk that appears after it clears it; with several sheets, “Open in Machine” and “Send to machine” name the active sheet, and with “All sheets” its program in the Machine has its name from the archive. Tests first, seen failing; the program read from the archive and judged by the gate. Poisons `28.9g.py`, and five old anchors (5.9, 11.4c, 11.5, 28.8n) moved and run again. No new schema; startup unchanged. Completed"
+    },
+    "4c9ee7552e221f33": {
+      "ro": "Recenzia comună a lui 3.Bx-5 și 3.Bx-6",
+      "en": ""
     },
     "4cb38eebf1441147": {
       "ro": "Urechea conturului feliei, cel puțin Ø + 2",

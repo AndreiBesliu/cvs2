@@ -137,9 +137,17 @@ module.exports = {
       name: 'calculul-importului-doar-usile',
       severity: 'error',
       comment: 'Calculul din workerul importului (ADR 0157, felia 3.Bx-6) citește prin ușile 2D (src/io), deci are voie '
-        + 'doar la ele, la geometrie, la model și la jobs: nu la interfață, pânză, mașină sau nor.',
+        + 'doar la cei trei cititori ai lui (PDF, EPS, DXF), nu la alte uși sau la altceva din aplicație.',
       from: { path: '^(src/jobs/calculImport\\.ts|test/capcane/calcul-import/)' },
-      to: { path: '^src/', pathNot: '^src/(jobs|io|geom|model)/' },
+      to: { path: '^src/', pathNot: '^src/io/(pdf|eps|dxf)\\.ts$' },
+    },
+    {
+      name: 'calculul-importului-doar-din-lucrator',
+      severity: 'error',
+      comment: 'Calculul importului aduce cititorii 2D: din jobs îl cer doar workerul lui și bazinul (în Node, în proces). '
+        + 'Altfel, cititorii ar ajunge și în alte workere.',
+      from: { path: modul('jobs'), pathNot: '^src/jobs/(lucratorImport|bazinImport)\\.ts$' },
+      to: { path: '^src/jobs/calculImport\\.ts$' },
     },
     {
       name: 'cam-fara-cote',

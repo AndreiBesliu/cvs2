@@ -65,10 +65,11 @@ alb; un offset dintr-un flux de obiecte se parsează o dată; un OCMD se judecă
 `h` pe una goală nu face nimic; fluxurile de conținut se lipesc eliberând bucățile (unul singur, deloc); octeții decodați
 pleacă fără bufferul de lucru; un flux de nedecodat se numără o dată. `/W` cu toate lățimile 0 (ciclu nesfârșit) e refuzat.
 
-**Măsurat** (nodul 26, container de 4 nuclee, load ~40): cele mai scumpe pagini la buget plin țin până la ~8 s de procesor
-(~28 s de ceas la load 40; subcăile fără vârfuri, operatorii) și memoria crește cu până la ~630 MB (subcăile fără vârfuri;
-~440 MB cu șirurile mici din tablouri). Înainte: OOM sau minute. Peste acestea nu e o garanție, ci o măsurătoare; garanția
-o dă workerul cu termen (felia următoare).
+**Măsurat, ca exemple, nu ca margine** (nodul 26, container de 4 nuclee, load ~40): paginile scumpe din probe, la buget
+plin, au ținut până la ~8 s de procesor (~28 s de ceas; subcăile fără vârfuri, operatorii), iar memoria a crescut cu până
+la ~630 MB (subcăile fără vârfuri; ~440 MB cu șirurile mici din tablouri). Înainte: OOM sau minute. Alte fișiere pot
+cere mai mult: bugetul numără unități, nu secunde (recenzia lui 3.Bx-5 a găsit 7–11 s la 12 000 de obiecte neînchise;
+reparat în 3.Bx-7). Timpul îl mărginește workerul cu termen (3.Bx-6); memoria, doar plafoanele.
 
 **Apărarea a doua** (workerul cu termen): felia 3.Bx-6, mai jos.
 
@@ -76,7 +77,7 @@ o dă workerul cu termen (felia următoare).
 
 - Octeții căutați și săriți de o imagine inline (`BI … EI`) se plătesc: fără `EI`, într-o formă reluată, costau nimic.
 - Reconstruirea nu mai taie valorile la următorul „N G obj” (un șir cu acest text strica desenul pe tăcute); bugetul
-  mărginește citirea valorilor neînchise.
+  mărginește citirea valorilor neînchise (din 3.Bx-7, cu limita de mai jos).
 - Un obiect necerut, stricat sau peste un plafon de structură, nu refuză fișierul: la reconstruire e sărit, iar obiectele
   unui flux de obiecte se parsează abia când sunt cerute.
 - Un flux pus de mai multe ori în `/Contents` se decodează o dată; conținutul lipit al paginii are plafonul unui flux.
@@ -92,10 +93,13 @@ Plafoanele și bugetul rămân. Sub ele, ușile PDF / AI, EPS și DXF citesc fi�
 
 - la răspuns (câte un worker pe citire, fără stare între cereri);
 - la anulare (o citire nouă, fișierul următor, închiderea ferestrei);
-- la **termen: 60 s**. Cele mai scumpe fișiere pe care plafoanele le lasă să treacă țin ~8 s de procesor; termenul lasă
-  loc unui calculator de atelier lent. O gaură a contabilității nu mai poate ține fila: omul primește refuzul „Fișierul
-  cere prea mult ca să-l citesc (nu s-a terminat în timp util sau n-a încăput în memorie)”. Același refuz la un worker
-  căzut (de obicei fără memorie) sau care trimite un mesaj necitibil.
+- la **termen: 60 s**. Cele mai scumpe fișiere din probe țin ~8 s de procesor (un exemplu, nu o margine); termenul lasă
+  loc unui calculator de atelier lent. Un calcul care ar scăpa de contabilitate nu mai ține fila: omul primește refuzul
+  „Fișierul cere prea mult ca să-l citesc (nu s-a terminat în timp util sau n-a încăput în memorie)”. Același refuz la un
+  worker pornit care cade sau trimite un mesaj necitibil.
+- Workerul spune „gata” la pornire. Unul care n-a pornit (scriptul n-a venit, de pildă după o publicare, fără rețea) dă
+  „nu s-a putut încărca”, cu reîncărcarea, ca ușa.
+- Un răspuns care nu se poate trimite devine refuz; o greșeală a cititorului vine cu stiva ei din worker.
 
 Alegeri:
 
@@ -103,12 +107,25 @@ Alegeri:
   piesa și textele rămân pe firul principal, cu plafoanele lor. SVG-ul (parserul browserului) și WMF-ul rămân și ele pe
   firul principal; trasarea și modelele 3D au deja workerele lor.
 - **Regula de import:** `src/jobs` nu importă ușile (`bazinul-fara-interfata`); calculul importului are regula lui,
-  `calculul-importului-doar-usile` (ușile, geometria, modelul), cu capcana ei.
+  `calculul-importului-doar-usile` (doar `pdf.ts`, `eps.ts`, `dxf.ts`), iar din `src/jobs` îl cer doar workerul lui și
+  bazinul (`calculul-importului-doar-din-lucrator`), cu capcanele lor.
 - **În Node (testele), fără `Worker`,** același cod rulează în proces, prin `structuredClone`; în codul construit ramura
   aceea dispare.
 - **Costul:** totalul 1 267,7 → 1 285,4 kB (+17,7, sub estimarea de 30–40), pornirea neschimbată (117,4 kB). Cititorii au
   ieșit din bucata importului de pe firul principal (−29 kB); în worker intră ei și copia geometriei (47,8 kB).
   Mai ieftin s-ar putea doar cu workerele construite ca module ES, care ar împărți bucățile cu firul principal: o
   schimbare a tuturor workerelor, în afara feliei.
-- **Ce nu face:** termenul nu limitează memoria; un fișier care umple memoria înaintea termenului face workerul să cadă,
-  iar browserul poate închide fila dacă toată mașina rămâne fără memorie. Plafoanele rămân prima apărare.
+- **Ce nu face: termenul și workerul nu apără de lipsa memoriei.** În Edge 159, un worker care își umple heap-ul a
+  dărâmat toată pagina, fără niciun `error` pe `Worker` (recenzia lui 3.Bx-6, cu `--max-old-space-size=512`). La memorie
+  apără doar plafoanele și bugetul.
+
+## Recenzia comună a lui 3.Bx-5 și 3.Bx-6 (3.Bx-7, 02.01.2027)
+
+- **Imaginea în linie, drumul rapid:** dacă „EI” nu e la locul socotit din /W, /H, albul sărit până acolo se plătește
+  (3.Bx-5 scosese rândul; un PDF de 9 KB ținea secunde).
+- **Un jeton refuzat se plătește** (un șir peste plafonul jetonului își parcursese octeții gratis).
+- **Reconstruirea, obiectele fantomă:** candidații „N G obj” din interiorul unui obiect **închis** (cu „endobj” după
+  valoare, sau un flux cu „endstream” după date) nu contează; ca la pdf.js. Un obiect neînchis nu ascunde nimic.
+- **Reconstruirea, limita ieftină:** citirea care n-a găsit un obiect închis și a trecut mult de „N G obj” următor
+  (peste 4 × distanța + 4 096) se adună; după 16 MiB de unități, tipul celorlalte obiecte și „trailer”-ele se citesc doar
+  până la următorul. Valorile cerute se citesc întregi. 12 000 de valori neînchise: sub 1 s de procesor în probe.

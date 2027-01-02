@@ -417,3 +417,77 @@ test('grupurile unui OCMD se plătesc, la fiecare OCMD care le are', async () =>
   ]);
   assert.equal(await verdict(b), 'plafon decodare');
 });
+
+/* ── Recenzia comună a lui 3.Bx-5 și 3.Bx-6 (felia 3.Bx-7) ──────────────────────────────────────────────────────────── */
+
+test('pe drumul rapid al imaginii în linie (fără filtru, cu /W și /H), albul sărit până unde „EI” nu e se plătește', async () => {
+  // 600 de imagini a căror lungime socotită cade în același bloc de 1 MiB de alb; „EI”-ul lor adevărat e imediat după date.
+  const K = 600, W = 1 << 20;
+  const un = (L: number): string => `BI /W 1 /H ${String(L).padStart(9, '0')} /BPC 8 /CS /G ID X EI\n`;
+  const S = un(0).length, idx = un(0).indexOf('X');
+  let forma = '';
+  for (let k = 0; k < K; k++) forma += un(K * S - (k * S + idx));
+  forma += `${' '.repeat(W)}${LINIE}\n`;
+  const b = pagina('/F Do', '/Resources << /XObject << /F 5 0 R >> >>', [
+    flux('/Type /XObject /Subtype /Form /BBox [0 0 72 72] /Filter /FlateDecode', deflateSync(forma)),
+  ]);
+  assert.equal(await verdict(b), 'plafon decodare');
+});
+
+test('un șir refuzat de plafonul jetonului își plătește octeții', () => {
+  const n = 2 * PLAFON_STRUCTURA.jeton;
+  // Șir literal simplu, literal cu paranteze, hexazecimal, nume: toate peste plafon.
+  for (const text of [`(${'a'.repeat(n)}`, `(()${'a'.repeat(n)}`, `<${'41'.repeat(n)}`, `/${'a'.repeat(n)}`]) {
+    let u = 0;
+    const lex = new Lexer(B(text), 0, { consuma: (x) => { u += x; } });
+    assert.throws(() => lex.jeton(), PdfPestePlafon);
+    assert.ok(u > PLAFON_STRUCTURA.jeton, `${text.slice(0, 3)} ${u}`);
+  }
+});
+
+/** Obiectele 10, 11… într-un flux de obiecte, găsite la reconstruire. */
+const cuFluxObiecte = (valori: readonly string[]): Buffer => {
+  let off = 0;
+  const antet = valori.map((v, i) => { const t = `${10 + i} ${off}`; off += v.length + 1; return t; }).join(' ') + ' ';
+  return stricat(pdf(['<< /Type /Catalog >>', flux(`/Type /ObjStm /N ${valori.length} /First ${antet.length}`, `${antet}${valori.join(' ')}`)]));
+};
+
+test('un obiect dintr-un flux de obiecte se plătește ca obiect', async () => {
+  const d = await DocumentPdf.deschide(cuFluxObiecte(['1', '2']));
+  await d.obiect(10);
+  const u = d.folosit;
+  assert.equal(await d.obiect(11), 2);
+  assert.ok(d.folosit - u >= COST_PDF.obiect, String(d.folosit - u));
+});
+
+test('la reconstruire, un „N G obj” dintr-un obiect închis nu e obiect (șir, conținut, formă)', async () => {
+  const drept = '10 10 100 100 re f';
+  const baza = (paginaDict: string, obiecte: ReadonlyArray<string | Buffer>): Buffer => stricat(pdf(['<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 720 720] ${paginaDict} >>`, ...obiecte]));
+  const cai = async (b: Buffer): Promise<number> => {
+    const r = await citestePdf(b);
+    assert.ok(r.ok, r.ok ? '' : `${r.cod} ${r.detaliu ?? ''}`);
+    assert.equal(r.avertismente['xref-reconstruit'], 1);
+    return r.cai.length;
+  };
+  assert.equal(await cai(baza('/Contents 4 0 R', [flux('', drept), '<< /Title (vezi 1 0 obj) >>'])), 1);
+  assert.equal(await cai(baza('/Contents 4 0 R', [flux('', `% 2 0 obj\n${drept}`)])), 1);
+  assert.equal(await cai(baza('/Resources << /XObject << /F 5 0 R >> >> /Contents 4 0 R',
+    [flux('', '/F Do'), flux('/Type /XObject /Subtype /Form /BBox [0 0 720 720]', `${drept}\n% 3 0 obj <<`)])), 1);
+});
+
+test('la reconstruire, un obiect neînchis (fără „endobj” sau „endstream”) nu le ascunde pe cele de după el', async () => {
+  const obiecte = '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [] /Count 0 >> endobj\n';
+  for (const inainte of ['5 0 obj << /X 1\n', '5 0 obj (neînchis\n', '5 0 obj << >> stream\nxxx\n', '5 0 obj 7\n']) {
+    assert.equal(await verdict(B(`%PDF-1.7\n${inainte}${obiecte}`)), 'pdf nicio pagină', inainte);
+  }
+});
+
+test('la reconstruire, după prea multă citire fără obiect închis, valorile neînchise nu mai refuză fișierul', async () => {
+  // 12 000 de valori neînchise după obiectele paginii, fiecare citită până la sfârșit: fără limită, bugetul s-ar termina.
+  const b = stricat(comprimata(LINIE));
+  for (const obiect of ['(aaaaaaaaaaaaaaaaaaaa', 'trailer << /x ']) {
+    const coada = Buffer.concat([b, B(Array.from({ length: 12_000 }, (_, i) => `\n${10 + i} 0 obj ${obiect}`).join(''))]);
+    assert.equal(await verdict(coada), 'ok', obiect);
+  }
+});

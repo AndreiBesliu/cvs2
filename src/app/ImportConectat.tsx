@@ -158,8 +158,8 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
   const cerere = useRef(0);
   /**
    * Oprirea citirii în curs (ADR 0220): o citire nouă, fișierul următor și demontarea o opresc; închiderea (Renunță,
-   * Escape) demontează dialogul, deci o oprește tot de acolo. Trasarea unei imagini își oprește workerul; celelalte uși
-   * citesc pe loc și doar își aruncă rezultatul.
+   * Escape) demontează dialogul, deci o oprește tot de acolo. Trasarea unei imagini, PDF-ul, EPS-ul și DXF-ul își opresc workerul;
+   * SVG-ul și WMF-ul citesc pe loc și doar își aruncă rezultatul.
    */
   const oprire = useRef<AbortController | null>(null);
   const opresteCitirea = (): void => {
@@ -293,7 +293,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
     setImagineInLucru(true);
     setMotivImagine(null);
     const pune = async (): Promise<CheieSimpla | null> => {
-      const im = await pregatesteImagineaFoii(f, { trasare: dialog.trasare ?? TRASARE_IMPLICITA, pagina: dialog.pagina });
+      const im = await pregatesteImagineaFoii(f, { trasare: dialog.trasare ?? TRASARE_IMPLICITA, pagina: dialog.pagina, semnal: oprire.current?.signal });
       if (c !== cerere.current) return null;
       if (!im) return 'import.imagine-foaie.nepusa';
       const sursa = await pastreaza(new Uint8Array(await im.octeti.arrayBuffer()), im.tip, im.latimePx, im.inaltimePx);

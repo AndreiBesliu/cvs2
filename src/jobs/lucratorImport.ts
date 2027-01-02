@@ -9,10 +9,27 @@ const lucrator = self as unknown as {
   postMessage(m: unknown): void;
 };
 
+const refuz = (err: unknown): unknown => ({
+  ok: false,
+  motiv: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+  stiva: err instanceof Error ? err.stack : undefined,
+});
+
+/** Un răspuns care nu se poate trimite (DataCloneError) devine refuz: altfel fereastra ar aștepta termenul degeaba. */
+function trimite(m: unknown): void {
+  try {
+    lucrator.postMessage(m);
+  } catch (err) {
+    lucrator.postMessage(refuz(err));
+  }
+}
+
 lucrator.onmessage = (e) => {
   raspundeImport(e.data).then((raspuns) => {
-    lucrator.postMessage({ ok: true, raspuns });
+    trimite({ ok: true, raspuns });
   }, (err: unknown) => {
-    lucrator.postMessage({ ok: false, motiv: err instanceof Error ? err.message : String(err) });
+    trimite(refuz(err));
   });
 };
+// Scriptul a venit și a pornit: de aici, o cădere e a citirii, nu a încărcării.
+lucrator.postMessage({ gata: true });

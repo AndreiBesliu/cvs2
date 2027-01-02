@@ -11,7 +11,10 @@ const eps = (corp: string): Uint8Array => Uint8Array.from(
 const PATRAT = '0 0 moveto 10 0 lineto 10 10 lineto closepath stroke';
 
 function verdict(corp: string): string {
+  const t = performance.now();
   const r = citesteEps(eps(corp));
+  // O margine de timp largă, pentru o mașină încărcată: plafoanele sunt pe unități, nu pe ceas.
+  assert.ok(performance.now() - t < 60_000);
   return r.ok ? 'ok' : `${r.cod} ${r.detaliu ?? ''}`.trim();
 }
 const repeta = (s: string, n: number): string => `${s} `.repeat(n);

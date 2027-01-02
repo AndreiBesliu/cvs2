@@ -136,8 +136,8 @@ o('G06', PD, "if (filtre.length > PLAFON_STRUCTURA.filtre)", "if (filtre.length 
 o('G07', PF, "        if (operanzi.length >= PLAFON_STRUCTURA.operanzi) throw new PdfPestePlafon('prea mulți operanzi', 'structura');\n", '', 'clasa', 'operanzii fără plafon')
 o('G08', PD, "    if (cate >= PLAFON_STRUCTURA.elemente) throw new PdfPestePlafon('un tablou sau un dicționar prea mare', 'structura');\n", '', 'clasa', 'tablou fără plafon')
 o('G09', PD, "    if (this.pos - start > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'cuvânt fără plafon')
-o('G10', PD, "      if (z - this.pos > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'șir simplu fără plafon')
-o('G11', PD, "    if (n > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'șir hex fără plafon')
+o('G10', PD, "z - this.pos > PLAFON_STRUCTURA.jeton", "z - this.pos > Infinity", 'clasa', 'șir simplu fără plafon')
+o('G11', PD, "    if (n > PLAFON_STRUCTURA.jeton) {", "    if (n > Infinity) {", 'clasa', 'șir hex fără plafon')
 o('G12', L, "  if (la - de > JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');\n", '', 'clasa', 'jeton EPS fără plafon')
 o('G13', L, "      if (this.n >= JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');\n", '', 'clasa', 'șir EPS fără plafon')
 o('G14', PF, "if (curenta && curenta.desenate === 0) curenta = subcai[subcai.length - 1] = goala(p);\n    else curenta", "curenta", 'clasa', 'un m după m adună subcăi')
@@ -156,7 +156,7 @@ o('G04', PD, "    this.lex.buget?.consuma(COST_PDF.element + (alocat ? COST_PDF.
 o('G17', PD, "    let x = f.citite.get(off);", "    let x: Val | undefined = undefined;", 'clasa', 'offsetul repetat se citește de fiecare dată')
 o('G21', PF, "        doc.marcheazaStricat(f);\n      }\n      decodate.set", "      }\n      decodate.set", 'clasa', 'fluxul de conținut stricat nu se numără')
 o('N01', PF, "  lex.buget?.consuma(lex.pos - date);\n", '', 'clasa', 'căutarea lui EI nu costă')
-o('N02', PD, "        if (!necerut(e)) throw e;\n        continue;", "        throw e;", 'clasa', 'un obiect necerut stricat oprește reconstruirea')
+o('N02', PD, "        if (!necerut(e)) throw e;\n      }\n      if (o?.sfarsit", "        throw e;\n      }\n      if (o?.sfarsit", 'clasa', 'un obiect necerut stricat oprește reconstruirea')
 o('N03', PD, " || (e instanceof PdfPestePlafon && e.detaliu === 'structura')", '', 'clasa', 'plafonul de structură al unui obiect necerut refuză fișierul')
 o('N05', PD, "      this.consuma(COST_PDF.treapta + date.length);\n      switch", "      this.consuma(COST_PDF.treapta);\n      switch", 'clasa', 'intrarea treptei nu se plătește')
 o('N06', PD, "alocare: 256,", "alocare: 0,", 'clasa', 'alocările gratis')
@@ -179,10 +179,39 @@ o('K01', BZ, "const termen = setTimeout(() => { cade(", "const termen = setTimeo
 o('K02', BZ, "    semnal?.addEventListener('abort', anuleaza);\n", '', 'bazin', 'anularea ignorată')
 o('K03', BZ, "  if (o.semnal?.aborted) return Promise.reject(new ImportAnulat());\n", '', 'bazin', 'o cerere anulată pornește workerul')
 o('K04', BZ, "      w.terminate();\n", '', 'bazin', 'workerul rămâne viu')
-o('K05', BZ, "cade(new ImportOprit(`workerul citirii a căzut", "cade(new Error(`workerul citirii a căzut", 'bazin', 'căderea ca greșeală obișnuită')
+o('K05', BZ, "cade(oprit(`workerul citirii a căzut", "cade(new Error(`workerul citirii a căzut", 'bazin', 'căderea ca greșeală obișnuită')
 o('K06', AC, "    if (e instanceof ImportOprit) return { oprit: { ok: false, cod: 'plafon', detaliu: 'termen' } };\n", '', 'bazin', 'termenul fără refuz spus omului')
 
+# ── 3.Bx-7: recenzia comună a lui 3.Bx-5 și 3.Bx-6 ─────────────────────────
+LU = 'src/jobs/lucratorImport.ts'
+o('J01', PF, "    if (p > lex.pos + lungime) lex.buget?.consuma(p - lex.pos - lungime);\n", '', 'clasa', 'albul drumului rapid gratis')
+o('J02', PD, "    try {\n      return this.citeste();\n    } finally {\n      this.buget?.consuma(COST_PDF.jeton + this.pos - de);\n    }", "    const t = this.citeste();\n    this.buget?.consuma(COST_PDF.jeton + this.pos - de);\n    return t;", 'clasa', 'jetonul refuzat gratis')
+o('J03', PD, "        this.pos = z;\n        throw new PdfPestePlafon", "        throw new PdfPestePlafon", 'clasa', 'șirul literal refuzat fără octeții lui')
+o('J04', PD, "      this.pos = z;\n      throw new PdfPestePlafon", "      throw new PdfPestePlafon", 'clasa', 'șirul hex refuzat fără octeții lui')
+o('J05', PD, "      if (c.pos < pana) continue;\n", '', 'clasa', 'obiecte fantomă din obiectele închise')
+o('J06', PD, "t.v === 'endobj' ? { sfarsit: lex.pos }", "t.v === 'endobj' ? {}", 'clasa', 'obiectul cu endobj nu ascunde')
+o('J07', PD, "...(recon ? this.sfarsitFlux(flux) : {}) };", "};", 'clasa', 'fluxul închis nu ascunde')
+o('J08', PD, "return s >= 0 && s - capat <= 34 ? { sfarsit: s + ENDSTREAM.length } : {};", "return { sfarsit: s >= 0 ? s + ENDSTREAM.length : this.b.length };", 'clasa', 'fluxul fără endstream ascunde restul')
+o('J09', PD, "const inchis = recon && t instanceof Cuvant && t.v === 'endobj' ?", "const inchis = recon ?", 'clasa', 'fără endobj ascunde')
+o('J10', PD, "pana: risipa > RISIPA_RECONSTRUIRE ? urm : b.length", "pana: b.length", 'clasa', 'obiectele neînchise citite fără limită')
+o('J11', PD, "risipa > RISIPA_RECONSTRUIRE ? b.subarray(0, urm) : b,", "b,", 'clasa', 'trailerele citite fără limită')
+o('J12', PD, "      else if (this.decodati - inainte > 4 * (urm - c.pos) + 4096) risipa += this.decodati - inainte;\n", '', 'clasa', 'risipa obiectelor neadunată')
+o('J13', BZ, "(pornit ? new ImportOprit(motiv) : new ImportNeincarcat(motiv))", "new ImportOprit(motiv)", 'bazin', 'scriptul lipsă spus ca termen')
+o('J14', BZ, "      if (m.stiva) greseala.stack = m.stiva;\n", '', 'bazin', 'stiva pierdută')
+o('J15', LU, "    lucrator.postMessage(refuz(err));", "    throw err;", 'lucrator', 'DataCloneError lasă fereastra să aștepte')
+o('J16', AC, "    if (e instanceof ImportNeincarcat) return { oprit: { ok: false, cod: 'neincarcat' } };\n", '', 'bazin', 'neîncărcarea aruncată')
+o('J17', AC, "? previzualizareEps(f, o.semnal)", "? previzualizareEps(f)", 'bazin', 'EPS fără semnalul anulării')
+o('J18', AC, "return previzualizareDxf(f, o.unitate, o.semnal);", "return previzualizareDxf(f, o.unitate);", 'bazin', 'DXF fără semnalul anulării')
+o('J19', AC, "const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina }, o.semnal);", "const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina });", 'bazin', 'imaginea paginii fără semnal')
+o('J20', AC, "const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina: o.pagina }, o.semnal);", "const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina: o.pagina });", 'bazin', 'imaginea foii fără semnal')
+o('J21', AC, "    if (e instanceof ImportAnulat) return { oprit: { ok: false, cod: 'anulat' } };\n", '', 'bazin', 'anularea aruncată mai departe')
+o('J22', BZ, "export const TERMEN_IMPORT_MS = 60_000;", "export const TERMEN_IMPORT_MS = 3_600_000;", 'bazin', 'termen de o oră')
+o('J23', BZ, "await raspundeImport(structuredClone(cerere));", "await raspundeImport(cerere);", 'bazin', 'în proces, fără copia cererii')
+o('J24', PD, "    if (x === undefined) {\n      this.consuma(COST_PDF.obiect);", "    if (x === undefined) {", 'clasa', 'obiectele din fluxul de obiecte gratis')
+o('J25', LU, "lucrator.postMessage({ gata: true });\n", '', 'lucrator', 'fără „gata”')
+
 SETURI = {
+    'lucrator': ['test/unit/import.lucrator.test.ts'],
     'bazin': ['test/unit/import.bazin.test.ts'],
     'leg': ['test/unit/capete.test.ts', 'test/unit/legare.rozeta.test.ts', 'test/unit/legare.import.test.ts', 'test/unit/dxf.test.ts'],
     'pdf': ['test/unit/pdf.plafon.test.ts', 'test/unit/pdf.obiecte.test.ts'],

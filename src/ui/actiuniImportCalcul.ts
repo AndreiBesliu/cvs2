@@ -11,7 +11,7 @@ import { REZOLUTIE } from '../geom/toleranta.ts';
 import { praf, preaDeparte } from '../io/caleImport.ts';
 import { dpiImagine, formatFoaie, TRASARE_IMPLICITA, type AlegeriTrasare } from '../io/imagine.ts';
 import type { CerereImport, RaspunsImport } from '../jobs/calculImport.ts';
-import { importInBazin, ImportAnulat, ImportOprit } from '../jobs/bazinImport.ts';
+import { importInBazin, ImportAnulat, ImportNeincarcat, ImportOprit } from '../jobs/bazinImport.ts';
 import { imagineaFoiiInBazin, trasareInBazin, TrasareAnulata, TrasareCazuta } from '../jobs/bazinTrasare.ts';
 import type { CerereTrasare, RaspunsTrasare, ZonaTrasare } from '../jobs/calculTrasare.ts';
 import type { CaiTrasate } from '../trasare/trasare.ts';
@@ -37,7 +37,7 @@ export type OptiuniPrevizualizare = {
 };
 
 /** Citirea oprită de o alta mai nouă, sau de termen: refuzul ei. */
-type Oprit = { readonly oprit: { readonly ok: false; readonly cod: 'anulat' | 'plafon'; readonly detaliu?: 'termen' } };
+type Oprit = { readonly oprit: { readonly ok: false; readonly cod: 'anulat' | 'neincarcat' | 'plafon'; readonly detaliu?: 'termen' } };
 
 /** PDF, EPS și DXF se citesc în workerul importului (ADR 0157, felia 3.Bx-6), cu termen. */
 async function citit<F extends CerereImport['fel']>(cerere: CerereImport & { readonly fel: F }, semnal?: AbortSignal): Promise<RaspunsImport[F] | Oprit> {
@@ -45,6 +45,7 @@ async function citit<F extends CerereImport['fel']>(cerere: CerereImport & { rea
     return await importInBazin<F>(cerere, { semnal });
   } catch (e) {
     if (e instanceof ImportAnulat) return { oprit: { ok: false, cod: 'anulat' } };
+    if (e instanceof ImportNeincarcat) return { oprit: { ok: false, cod: 'neincarcat' } };
     if (e instanceof ImportOprit) return { oprit: { ok: false, cod: 'plafon', detaliu: 'termen' } };
     throw e;
   }
@@ -402,14 +403,14 @@ export function asezareInPagina(latimePx: number, inaltimePx: number, mmPePx: nu
  * Imaginea pentru foaie (ADR 0272): aceeași cerere ca previzualizarea de pe ecran (alegerile ferestrei, pagina unui TIFF,
  * imaginea paginii unui PDF), fără trasare, în workerul trasării; null dacă imaginea nu se poate citi.
  */
-export async function imagineaPentruFoaie(f: FisierImport, o: Pick<OptiuniPrevizualizare, 'trasare' | 'pagina'>): Promise<ImagineDeImport | null> {
+export async function imagineaPentruFoaie(f: FisierImport, o: Pick<OptiuniPrevizualizare, 'trasare' | 'pagina' | 'semnal'>): Promise<ImagineDeImport | null> {
   const t = o.trasare ?? TRASARE_IMPLICITA;
   const format = formatImport(f.nume, '') ?? formatDupaAntet(f.octeti);
   let cerere: CerereTrasare;
   if (format === 'imagine') cerere = cerereTrasare(f, t, o.pagina);
   else if (format === 'pdf') {
     // Imaginea paginii (ADR 0270), cu DPI-ul și orientarea așezării ei, ca la previzualizare.
-    const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina: o.pagina });
+    const im = await citit({ fel: 'imagine-pdf', octeti: f.octeti, pagina: o.pagina }, o.semnal);
     if ('oprit' in im || !im.ok) return null;
     cerere = cerereTrasare({ nume: f.nume, octeti: im.fisier.octeti }, t, undefined, { dpi: im.dpi, orientare: im.orientare });
   } else return null;

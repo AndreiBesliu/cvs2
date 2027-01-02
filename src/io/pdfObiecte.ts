@@ -111,9 +111,12 @@ export class Lexer {
   /** Jetonul următor, sau null la sfârșit. Plătește jetonul și octeții parcurși (albul, comentariile, el însuși). */
   jeton(): Jeton {
     const de = this.pos;
-    const t = this.citeste();
-    this.buget?.consuma(COST_PDF.jeton + this.pos - de);
-    return t;
+    // Și un jeton refuzat (un șir peste plafon) se plătește: octeții lui au fost parcurși.
+    try {
+      return this.citeste();
+    } finally {
+      this.buget?.consuma(COST_PDF.jeton + this.pos - de);
+    }
   }
 
   private citeste(): Jeton {
@@ -212,7 +215,10 @@ export class Lexer {
     let z = this.pos;
     while (z < b.length && b[z] !== 0x29 && b[z] !== 0x28 && b[z] !== 0x5c && b[z] !== 13) z++;
     if (z >= b.length || b[z] === 0x29) {
-      if (z - this.pos > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');
+      if (z - this.pos > PLAFON_STRUCTURA.jeton) {
+        this.pos = z;
+        throw new PdfPestePlafon('un jeton prea lung', 'structura');
+      }
       const sir = z === this.pos ? GOL : b.slice(this.pos, z);
       this.pos = Math.min(b.length, z + 1);
       return sir;
@@ -259,7 +265,10 @@ export class Lexer {
     let z = this.pos, cifre = 0;
     for (; z < b.length && b[z] !== 0x3e; z++) if (hex(b[z] as number) >= 0) cifre++;
     const n = (cifre + 1) >> 1;
-    if (n > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');
+    if (n > PLAFON_STRUCTURA.jeton) {
+      this.pos = z;
+      throw new PdfPestePlafon('un jeton prea lung', 'structura');
+    }
     const out = n === 0 ? GOL : new Uint8Array(n);
     let k = 0, jum = -1;
     for (let p = this.pos; p < z; p++) {
@@ -406,6 +415,12 @@ type FluxObiecte = {
 
 /** O greșeală a unui obiect pe care nu-l cere nimeni încă: stricat, sau peste un plafon de structură. */
 const necerut = (e: unknown): boolean => e instanceof PdfStricat || (e instanceof PdfPestePlafon && e.detaliu === 'structura');
+
+/** Un obiect găsit la reconstruire: locul, generația, /Type-ul lui și, la un /XRef cu /Root, dicționarul. */
+type Gasit = { readonly pos: number; readonly g: number; tip: string | null; trailer: Dict | null };
+
+/** Citirea fără obiect închis după care reconstruirea mai citește doar până la „N G obj” următor (unități de buget). */
+const RISIPA_RECONSTRUIRE = 16 * 1024 * 1024;
 
 type Intrare = { readonly tip: 0 } | { readonly tip: 1; readonly pos: number; readonly g: number } | { readonly tip: 2; readonly flux: number; readonly index: number };
 
@@ -584,44 +599,70 @@ export class DocumentPdf {
     const text = latin1(b);
     // Cifrele și albul au margini: fără ele, un șir lung de cifre ar face căutarea pătratică.
     const re = /(\d{1,20})[\0\t\n\f\r ]{1,32}(\d{1,10})[\0\t\n\f\r ]{1,32}obj\b/g;
-    const pozitii = new Map<number, { pos: number; g: number }>();
+    let risipa = 0;
+    const candidati: { n: number; pos: number; g: number }[] = [];
     for (let m = re.exec(text); m; m = re.exec(text)) {
       const pre = m.index > 0 ? (b[m.index - 1] as number) : 32;
       if (!ALB[pre] && !DELIM[pre]) continue;
       this.consuma(COST_PDF.obiect);
-      pozitii.set(Number(m[1]), { pos: m.index, g: Number(m[2]) });
+      candidati.push({ n: Number(m[1]), pos: m.index, g: Number(m[2]) });
     }
+    // Lungimile indirecte au nevoie de locurile numerelor în timp ce obiectele se citesc.
+    for (const c of candidati) this.intrari.set(c.n, { tip: 1, pos: c.pos, g: c.g });
+    // Obiectele, în ordinea din fișier: un „N G obj” dintr-un obiect închis (un șir, un flux, un comentariu de-al lui) nu e
+    // un obiect (felia 3.Bx-7). Cel din urmă câștigă.
+    const pozitii = new Map<number, Gasit>();
+    let pana = 0;
+    for (let i = 0; i < candidati.length; i++) {
+      const c = candidati[i] as (typeof candidati)[number];
+      if (c.pos < pana) continue;
+      const urm = candidati[i + 1]?.pos ?? b.length;
+      const g: Gasit = { pos: c.pos, g: c.g, tip: null, trailer: null };
+      pozitii.set(c.n, g);
+      const inainte = this.decodati;
+      let o: ReturnType<DocumentPdf['obiectLa']> = null;
+      try {
+        // După prea multă citire fără obiect închis (valori neînchise, fiecare până la sfârșit), tipul se mai caută doar
+        // până la „N G obj” următor. Obiectul cerut se citește oricum întreg.
+        o = this.obiectLa(c.pos, { pana: risipa > RISIPA_RECONSTRUIRE ? urm : b.length });
+      } catch (e) {
+        // Un obiect stricat sau prea mare, necerut de nimeni încă, nu oprește reconstruirea (felia 3.Bx-5).
+        if (!necerut(e)) throw e;
+      }
+      if (o?.sfarsit !== undefined) pana = o.sfarsit;
+      else if (this.decodati - inainte > 4 * (urm - c.pos) + 4096) risipa += this.decodati - inainte;
+      if (!o) continue;
+      const d = o.val instanceof Flux ? o.val.dict : esteDict(o.val) ? o.val : null;
+      if (!d) continue;
+      g.tip = numeDin(d.get('Type'));
+      if (g.tip === 'XRef' && d.has('Root')) g.trailer = d;
+    }
+    this.intrari = new Map();
     for (const [n, x] of pozitii) this.intrari.set(n, { tip: 1, pos: x.pos, g: x.g });
     this.trailer = new Map();
     const tr = /trailer[\0\t\n\f\r ]{0,32}<</g;
     let ultim: Dict | null = null;
-    for (let m = tr.exec(text); m; m = tr.exec(text)) {
+    const trailere: number[] = [];
+    for (let m = tr.exec(text); m; m = tr.exec(text)) trailere.push(m.index);
+    for (let i = 0; i < trailere.length; i++) {
+      const de = (trailere[i] as number) + 7, urm = trailere[i + 1] ?? b.length;
+      const inainte = this.decodati;
       try {
-        const v = new Cititor(new Lexer(b, m.index + 7, this)).valoare();
+        // Ca la obiecte: după prea multă citire fără capăt, dicționarul se citește doar până la „trailer”-ul următor.
+        const v = new Cititor(new Lexer(risipa > RISIPA_RECONSTRUIRE ? b.subarray(0, urm) : b, de, this)).valoare();
         if (esteDict(v as Val) && (v as Dict).has('Root')) ultim = v as Dict;
       } catch (e) {
         // Un trailer stricat sau uriaș: următorul.
         if (!necerut(e)) throw e;
       }
+      if (this.decodati - inainte > 4 * (urm - de) + 4096) risipa += this.decodati - inainte;
     }
     const fluxuriObiecte: number[] = [];
     let catalog: Ref | null = null;
     for (const [n, x] of pozitii) {
-      let o: ReturnType<DocumentPdf['obiectLa']>;
-      try {
-        o = this.obiectLa(x.pos);
-      } catch (e) {
-        // Un obiect stricat sau prea mare, necerut de nimeni încă, nu oprește reconstruirea (felia 3.Bx-5).
-        if (!necerut(e)) throw e;
-        continue;
-      }
-      if (!o) continue;
-      const d = o.val instanceof Flux ? o.val.dict : esteDict(o.val) ? o.val : null;
-      if (!d) continue;
-      const tip = numeDin(d.get('Type'));
-      if (tip === 'XRef' && d.has('Root') && !ultim) ultim = d;
-      if (tip === 'ObjStm') fluxuriObiecte.push(n);
-      if (tip === 'Catalog') catalog = new Ref(n, x.g);
+      if (x.trailer && !ultim) ultim = x.trailer;
+      if (x.tip === 'ObjStm') fluxuriObiecte.push(n);
+      if (x.tip === 'Catalog') catalog = new Ref(n, x.g);
     }
     for (const n of fluxuriObiecte) {
       try {
@@ -640,21 +681,37 @@ export class DocumentPdf {
   /* ── Obiectele ── */
 
   /** Obiectul indirect de la `pos`: „N G obj valoare [stream … endstream] endobj”, sau null dacă nu e acolo. */
-  obiectLa(pos: number): { readonly n: number; readonly g: number; readonly val: Val } | null {
+  obiectLa(pos: number, recon?: { readonly pana: number }): { readonly n: number; readonly g: number; readonly val: Val; readonly sfarsit?: number } | null {
     this.consuma(COST_PDF.obiect);
-    const c = new Cititor(new Lexer(this.b, pos, this));
+    const c = new Cititor(new Lexer(recon && recon.pana < this.b.length ? this.b.subarray(0, recon.pana) : this.b, pos, this));
     const n = c.jeton(), g = c.jeton(), o = c.jeton();
     if (typeof n !== 'number' || typeof g !== 'number' || !(o instanceof Cuvant) || o.v !== 'obj') return null;
     const v = c.valoare();
     if (v instanceof Cuvant || typeof v === 'string') return { n, g, val: null };
-    if (esteDict(v)) {
-      const lex = c.lex;
-      const inainte = lex.pos;
-      const t = c.jeton();
-      if (t instanceof Cuvant && t.v === 'stream') return { n, g, val: this.fluxDupa(v, lex.pos) };
-      lex.pos = inainte;
+    const lex = c.lex;
+    const inainte = lex.pos;
+    if (!esteDict(v) && !recon) return { n, g, val: v };
+    // Ce vine după valoare: la un dicționar, poate „stream”; la reconstruire, „endobj” spune unde se închide obiectul.
+    let t: Jeton = null;
+    try {
+      t = c.jeton();
+    } catch (e) {
+      if (!necerut(e)) throw e;
     }
-    return { n, g, val: v };
+    if (esteDict(v) && t instanceof Cuvant && t.v === 'stream') {
+      const flux = this.fluxDupa(v, lex.pos);
+      return { n, g, val: flux, ...(recon ? this.sfarsitFlux(flux) : {}) };
+    }
+    const inchis = recon && t instanceof Cuvant && t.v === 'endobj' ? { sfarsit: lex.pos } : {};
+    lex.pos = inainte;
+    return { n, g, val: v, ...inchis };
+  }
+
+  /** Unde se închide un flux găsit cu „endstream” după datele lui (altfel, nimic: datele lui pot fi tot restul fișierului). */
+  private sfarsitFlux(f: Flux): { readonly sfarsit?: number } {
+    const capat = f.date.byteOffset - this.b.byteOffset + f.date.length;
+    const s = this.sfarsitDupa(capat);
+    return s >= 0 && s - capat <= 34 ? { sfarsit: s + ENDSTREAM.length } : {};
   }
 
   /** Datele unui flux care încep după cuvântul `stream` (de la `pos`): /Length, verificat cu `endstream`, altfel căutat. */

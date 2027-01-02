@@ -29,6 +29,8 @@ const ASTEPTATE: ReadonlyArray<readonly [string, string]> = [
   ['sim-doar-ir', 'test/capcane/sim/importa-app.ts'],
   ['bazinul-fara-interfata', 'test/capcane/jobs/importa-ui.ts'],
   ['calculul-importului-doar-usile', 'test/capcane/calcul-import/importa-ui.ts'],
+  ['calculul-importului-doar-usile', 'test/capcane/calcul-import/importa-alta-usa.ts'],
+  ['calculul-importului-doar-din-lucrator', 'test/capcane/jobs/importa-calcul-import.ts'],
   ['cam-fara-cote', 'test/capcane/jobs/importa-cote.ts'],
   ['trasare-izolat', 'test/capcane/trasare/importa-ui.ts'],
   ['relief-doar-model-geom', 'test/capcane/relief/importa-ui.ts'],

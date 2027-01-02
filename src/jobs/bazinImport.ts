@@ -1,7 +1,7 @@
 /**
  * Bazinul citirii importului (ADR 0157, felia 3.Bx-6, după cel al trasării): fiecare citire are workerul ei, oprit la
- * răspuns, la anulare sau la termen. Plafoanele cititorilor rămân; termenul e plasa pentru ce ar scăpa de ele, ca fila să
- * nu înghețe niciodată. În Node (testele, fără `Worker`), același calcul rulează în proces, prin aceeași graniță
+ * răspuns, la anulare sau la termen. Plafoanele cititorilor rămân; termenul e plasa pentru timp (un calcul care ar scăpa
+ * de ele nu ține fila). Pentru memorie nu e o plasă: un worker care își umple memoria poate dărâma toată pagina. În Node (testele, fără `Worker`), același calcul rulează în proces, prin aceeași graniță
  * (`structuredClone`); în codul construit ramura aceea nu există (`__CNCVS2_CONSTRUIT__`).
  */
 import type { CerereImport, RaspunsImport } from './calculImport.ts';
@@ -12,9 +12,14 @@ export class ImportAnulat extends Error {
   constructor() { super('citirea a fost anulată'); }
 }
 
-/** Workerul a tăcut peste termen sau a căzut (de obicei fără memorie): fișierul cere prea mult. */
+/** Workerul pornit a tăcut peste termen sau a căzut: fișierul cere prea mult. */
 export class ImportOprit extends Error {
   override readonly name = 'ImportOprit';
+}
+
+/** Workerul n-a pornit (scriptul n-a venit, de pildă după o publicare, fără rețea): fereastra oferă reîncărcarea. */
+export class ImportNeincarcat extends Error {
+  override readonly name = 'ImportNeincarcat';
 }
 
 /**
@@ -23,14 +28,17 @@ export class ImportOprit extends Error {
  */
 export const TERMEN_IMPORT_MS = 60_000;
 
-type Raspuns<R> = { readonly ok: true; readonly raspuns: R } | { readonly ok: false; readonly motiv: string };
+type Mesaj<R> = { readonly gata: true }
+  | { readonly ok: true; readonly raspuns: R }
+  | { readonly ok: false; readonly motiv: string; readonly stiva?: string | undefined };
 
 function inWorker<R>(cerere: CerereImport, semnal: AbortSignal | undefined, termenMs: number): Promise<R> {
   return new Promise((rezolva, respinge) => {
-    let gata = false;
+    let gata = false, pornit = false;
+    const oprit = (motiv: string): Error => (pornit ? new ImportOprit(motiv) : new ImportNeincarcat(motiv));
     const w = new Worker(new URL('./lucratorImport.ts', import.meta.url), { type: 'module', name: 'import' });
     const anuleaza = (): void => { cade(new ImportAnulat()); };
-    const termen = setTimeout(() => { cade(new ImportOprit(`citirea n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);
+    const termen = setTimeout(() => { cade(oprit(`citirea n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);
     function termina(): void {
       gata = true;
       clearTimeout(termen);
@@ -43,14 +51,24 @@ function inWorker<R>(cerere: CerereImport, semnal: AbortSignal | undefined, term
       respinge(e);
     }
     semnal?.addEventListener('abort', anuleaza);
-    w.onmessage = (e: MessageEvent<Raspuns<R>>) => {
+    w.onmessage = (e: MessageEvent<Mesaj<R>>) => {
       if (gata) return;
+      const m = e.data;
+      if ('gata' in m) {
+        pornit = true;
+        return;
+      }
       termina();
-      if (e.data.ok) rezolva(e.data.raspuns);
-      else respinge(new Error(e.data.motiv));
+      if (m.ok) {
+        rezolva(m.raspuns);
+        return;
+      }
+      const greseala = new Error(m.motiv);
+      if (m.stiva) greseala.stack = m.stiva;
+      respinge(greseala);
     };
-    w.onerror = (e) => { e.preventDefault(); cade(new ImportOprit(`workerul citirii a căzut: ${e.message || 'fără mesaj'}`)); };
-    w.onmessageerror = () => { cade(new ImportOprit('workerul citirii a trimis un mesaj necitibil')); };
+    w.onerror = (e) => { e.preventDefault(); cade(oprit(`workerul citirii a căzut: ${e.message || 'fără mesaj'}`)); };
+    w.onmessageerror = () => { cade(oprit('workerul citirii a trimis un mesaj necitibil')); };
     w.postMessage(cerere);
   });
 }

@@ -560,6 +560,8 @@ function sareDatele(lex: Lexer, d: ReadonlyMap<string, Val>): void {
       lex.pos = p + 2;
       return;
     }
+    // „EI” nu e la locul socotit: albul sărit se plătește aici (căutarea de mai jos pornește iar de la date).
+    if (p > lex.pos + lungime) lex.buget?.consuma(p - lex.pos - lungime);
   }
   for (let p = lex.pos; p + 1 < b.length; p++) {
     if (b[p] === 0x45 && b[p + 1] === 0x49 && alb(b[p - 1]) && alb(b[p + 2])) {

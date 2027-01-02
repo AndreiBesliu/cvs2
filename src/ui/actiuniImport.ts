@@ -25,7 +25,7 @@ async function previzualizeaza(f: FisierImport, o: OptiuniPrevizualizare): Promi
  * Imaginea pentru foaie (ADR 0272), din ușa adusă la cerere, cu alegerile ferestrei; null dacă imaginea nu se poate citi
  * ori ușa nu se poate aduce.
  */
-export async function pregatesteImagineaFoii(f: FisierImport, o: Pick<OptiuniPrevizualizare, 'trasare' | 'pagina'>): Promise<ImagineDeImport | null> {
+export async function pregatesteImagineaFoii(f: FisierImport, o: Pick<OptiuniPrevizualizare, 'trasare' | 'pagina' | 'semnal'>): Promise<ImagineDeImport | null> {
   let modul: Awaited<ReturnType<typeof calcul>>;
   try {
     modul = await calcul();
