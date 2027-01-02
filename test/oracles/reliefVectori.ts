@@ -81,9 +81,12 @@ function capatO(b: BucataO, sfarsit: boolean): { x: number; y: number; t: PunctO
  */
 function apropiatO(b: BucataO, px: number, py: number): { x: number; y: number; t: PunctO; d: number; capat: -1 | 0 | 1 } {
   if (!b.arc) {
-    const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy), t0 = ((px - b.ax) * dx + (py - b.ay) * dy) / (L * L);
-    const t = Math.min(1, Math.max(0, t0)), x = b.ax + t * dx, y = b.ay + t * dy;
-    return { x, y, t: [dx / L, dy / L], d: Math.hypot(px - x, py - y), capat: t0 > 1 ? 1 : t0 < 0 ? -1 : 0 };
+    // Cât e punctul dincolo de început (sa) și de capăt (sb), în lungul laturii, fiecare din capătul lui; piciorul, din capătul
+    // mai apropiat (la o latură lungă, socotit din capătul îndepărtat, greșește cu mai mult decât rotunjirea celulei: 21.E↑-6).
+    const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy), tx = dx / L, ty = dy / L;
+    const sa = (px - b.ax) * tx + (py - b.ay) * ty, sb = (px - b.bx) * tx + (py - b.by) * ty;
+    const [x, y] = sb > 0 ? [b.bx, b.by] : sa < 0 ? [b.ax, b.ay] : -sb < sa ? [b.bx + sb * tx, b.by + sb * ty] : [b.ax + sa * tx, b.ay + sa * ty];
+    return { x, y, t: [tx, ty], d: Math.hypot(px - x, py - y), capat: sb > 0 ? 1 : sa < 0 ? -1 : 0 };
   }
   const { cx, cy, r, a0, sw } = b.arc, phi = Math.atan2(py - cy, px - cx);
   // Cât s-a mers pe arc, în sensul lui, de la start până la direcția punctului (în [0, 2π)).

@@ -454,13 +454,14 @@ function extrudare(
             }
             laSfarsit = laCapatArc(l, true, x, y);
           } else {
-            // La o latură, tangenta e aceeași la capete (TIX, TIY).
-            const px = x - AX[li]!, py = y - AY[li]!, t = (px * DX[li]! + py * DY[li]!) * IL2[li]!, cr = ix * py - iy * px, acr = cr < 0 ? -cr : cr;
+            // La o latură, tangenta e aceeași la capete (TIX, TIY). Cât e celula dincolo de începutul laturii (sa, în lungul ei) și
+            // dincolo de capăt (sb): fiecare din capătul lui, nu din t socotit din început (la o latură lungă, cu capătul lângă
+            // originea grilei, (t − 1) · L greșea cu câteva rotunjiri ale celulei: 21.E↑-6).
+            const px = x - AX[li]!, py = y - AY[li]!, sa = px * ix + py * iy, sb = ex * ix + ey * iy, cr = ix * py - iy * px, acr = cr < 0 ? -cr : cr;
             if (acr > peste) continue;
-            // Regula vecinei doar dincolo de rotunjire: o celulă chiar pe normala unui capăt (t = 1, calculat 1 ± ulp) e a benzii.
-            const tt = ovl * ILUNG[li]!, tz = zero * ILUNG[li]!;
-            if (t >= -tt && t <= 1 + tt && !(t > 1 + tz ? gresit(li + 1, x, y) : t < -tz && gresit(li - 1, x, y))) parte(acr, cr, 3 * li);
-            laSfarsit = t >= 1 - tt;
+            // Regula vecinei doar dincolo de rotunjire: o celulă chiar pe normala unui capăt (sb = 0, calculat ± rotunjire) e a benzii.
+            if (sa >= -ovl && sb <= ovl && !(sb > zero ? gresit(li + 1, x, y) : sa < -zero && gresit(li - 1, x, y))) parte(acr, cr, 3 * li);
+            laSfarsit = sb >= -ovl;
           }
           // Vârful de la capătul bucății (cu bucata următoare) sau capătul căii deschise.
           if (laSfarsit) {
