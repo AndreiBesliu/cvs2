@@ -3526,12 +3526,14 @@ fiecăruia), iar starea din colț o spune.
   ca mai jos, cu [finisarea](#relief) reliefului, dacă o are. Un **model 3D** pus pe foaie apare tot aici, ca un relief:
   desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
   micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
-  bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
+  bloc. Dacă rețeaua lui lipsește din browser, starea o spune. Un relief sau un model care nu s-a putut încărca se încearcă
+  din nou la prima schimbare a documentului sau la redeschiderea vederii (nu și când comuți vederea).
 - **Cu placa / Doar piesa**: pe o foaie cu reliefuri sau modele 3D, sub ele. **Cu placa** (implicit) arată piesa în blocul din
   placă, cum iese din freză: vezi ce material rămâne în jur. **Doar piesa** ascunde tot ce e în afara conturului piesei,
   văzut de sus: la un model 3D, silueta lui; la un relief, tot chenarul lui. Marginea are pereți până jos (pe **Modelul**, până
   la baza piesei; pe **Tăiat**, până la fundul plăcii). Dacă rețeaua unui model lipsește din browser (ori nu poate fi citită),
-  pe **Tăiat** rămâne lemnul din tot chenarul lui, iar starea o spune. Merge pe **Modelul** și pe **Tăiat** (pe foaie, nu pe un dop), iar celelalte piese de pe foaie se ascund
+  pe **Tăiat** rămâne lemnul din tot chenarul lui, pe **Modelul** chenarul lui la fața plăcii (la fel un relief care nu poate fi
+  citit), iar starea o spune. Merge pe **Modelul** și pe **Tăiat** (pe foaie, nu pe un dop), iar celelalte piese de pe foaie se ascund
   odată cu placa. Alegerea rămâne după reîncărcare. E doar vedere: programul nu se schimbă. Vederea 3D nu se deschide cât alegi
   locurile urechilor sau încrucișările, calibrezi ori trasezi o imagine de pe foaie sau folosești bagheta: termină întâi (butonul
   spune de ce).

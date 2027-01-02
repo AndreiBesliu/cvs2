@@ -25561,3 +25561,14 @@ vede pe „Modelul”, reîncercarea reliefului și cutia rotită fără probă,
 
 **Completed:** 02.01. Toate, cu probele întâi; memoria câmpurilor e limită scrisă în ADR 0350, nu eliberare.
 
+## 2027-01-02 — Felia 20.1↑l-6: a cincea recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „Felia 20.1↑l-6. Recenzia lui 20.1↑l-5 (0566dfaf7) spune „se poate uni” […]”: eroarea
+reliefului vechi păstrat pierdută la comutare; goluri de probă (chenarul mutat și rotit, al unui model fără rețea, relieful
+văzut după reîncercare); mărunțișuri (jurnalul, elementul reparat între timp, `esuat` după anulare, scara).
+
+**Started:** 02.01.
+
+**Completed:** 02.01. Toate, cu probele întâi (roșii: relieful vechi păstrat, jurnalul). Reîncercarea rămâne la fiecare
+editare; jurnalul primește o intrare pe element și motiv.
+

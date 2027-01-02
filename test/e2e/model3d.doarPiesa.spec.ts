@@ -507,6 +507,48 @@ async function cuRelief(page: Page): Promise<void> {
   });
 }
 const citiri = (page: Page) => page.evaluate(() => (window as unknown as { __citiri: number }).__citiri);
+const numarul = async (page: Page, camp: string): Promise<number> => Number((await page.locator(`[data-camp="${camp}"]`).inputValue()).replace(',', '.'));
+async function pune(page: Page, camp: string, v: number): Promise<void> {
+  await page.locator(`[data-camp="${camp}"]`).fill(String(v));
+  await page.locator(`[data-camp="${camp}"]`).press('Enter');
+}
+const lumina = (c: Punct): number => 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];
+/**
+ * Chenarul pe cutia [x, x + w] × [y, y + h] a foii: centrul lui e desenat, în afara cutiei e fundalul, iar colțurile cutiei
+ * (4 mm spre interior) sunt fundal doar la o piesă rotită oblic.
+ */
+async function chenarPe(page: Page, x: number, y: number, w: number, h: number, oblic: boolean): Promise<void> {
+  // Se așteaptă toate punctele deodată: după o editare, cadrul de dinainte mai e pe pânză o clipă.
+  const puncte: [number, number, boolean][] = [
+    [x + w / 2, y + h / 2, false],
+    [x - 4, y + h / 2, true], [x + w + 4, y + h / 2, true], [x + w / 2, y - 4, true], [x + w / 2, y + h + 4, true],
+    [x + 4, y + 4, oblic], [x + w - 4, y + 4, oblic], [x + 4, y + h - 4, oblic], [x + w - 4, y + h - 4, oblic],
+  ];
+  await expect.poll(async () => {
+    const f = await fundal(page), rele: string[] = [];
+    for (const [px, py, gol] of puncte) {
+      const d = departe(await culoareLa(page, [px, py, 0]), f);
+      if (gol ? d > 2 : d <= 8) rele.push(`(${px.toFixed(1)}, ${py.toFixed(1)}) ${gol ? 'nu e' : 'e'} fundal`);
+    }
+    return rele;
+  }, { timeout: 15_000 }).toEqual([]);
+}
+async function golesteRetelele(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, er) => {
+      const r = indexedDB.open('cncvs2-modele');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { er(r.error); };
+    });
+    await new Promise<void>((ok, er) => {
+      const tx = db.transaction([...db.objectStoreNames], 'readwrite');
+      for (const n of db.objectStoreNames) tx.objectStore(n).clear();
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { er(tx.error); };
+    });
+    db.close();
+  });
+}
 /** De câte ori a fost raportată căderea reliefului. */
 const numara = (page: Page) => page.evaluate(() => (window as unknown as { __caderi: number }).__caderi);
 const cuCaderi = (page: Page) => page.addInitScript(() => {
@@ -542,14 +584,22 @@ test('un relief căzut nu se recitește la comutări; după o editare se încear
   await comutari(page);
   await page.waitForTimeout(1500);
   expect([await citiri(page), await numara(page)], 'fără editare, nicio recitire').toEqual([c0, e0]);
-  // Baza se repară, iar documentul se schimbă: relieful se încearcă din nou.
+  // O editare cu baza tot stricată: se încearcă din nou, dar aceeași cădere a aceluiași element nu se mai raportează.
+  const x = await numarul(page, 'pozitie-x'), y = await numarul(page, 'pozitie-y');
+  await pune(page, 'pozitie-x', x + 1);
+  await expect.poll(() => citiri(page)).toBeGreaterThan(c0);
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'eroare', { timeout: 30_000 });
+  expect(await numara(page), 'aceeași cădere, o singură intrare în jurnal').toBe(e0);
+  const c1 = await citiri(page);
+  // Baza se repară, iar documentul se schimbă: relieful se încearcă din nou, și se vede.
   await page.evaluate(() => { (window as unknown as { __strica: boolean }).__strica = false; });
-  const x = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
-  await page.locator('[data-camp="pozitie-x"]').fill(String(x + 1));
-  await page.locator('[data-camp="pozitie-x"]').press('Enter');
+  await pune(page, 'pozitie-x', x + 2);
   await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
   await expect(page.getByTestId('stare-3d-text')).not.toContainText('relief stricat');
-  expect(await citiri(page)).toBeGreaterThan(c0);
+  expect(await citiri(page)).toBeGreaterThan(c1);
+  // Jumătatea neagră a reliefului, la 5 mm sub fața plăcii: în gol, mai închisă decât fața (nedesenată, ar fi fața plăcii).
+  await expect.poll(async () => lumina(await culoareLa(page, [150, 150, 0])) - lumina(await culoareLa(page, [x + 2 + 48, y + 16, -5])))
+    .toBeGreaterThan(25);
 });
 
 test('un model cu câmpul căzut nu se reface la comutări; după o editare, da', async ({ page }) => {
@@ -583,18 +633,68 @@ test('un model cu câmpul căzut nu se reface la comutări; după o editare, da'
   expect(await imparte(page)).toBe(n0 + 1);
 });
 
-test('un relief căzut se vede ca chenar pe „Modelul” cu „Doar piesa”', async ({ page }) => {
-  test.setTimeout(90_000);
+test('un relief căzut se vede ca chenar pe „Modelul” cu „Doar piesa”, la locul și cu rotirea lui', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto('/');
-  await importaRelief(page);
-  const x = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
-  const y = Number((await page.locator('[data-camp="pozitie-y"]').inputValue()).replace(',', '.'));
+  // 64 × 32 mm din 128 de pixeli: celula de 0,5 mm, ca latura chenarului să nu fie numărul celulelor.
+  await importaRelief(page, 64, 128);
+  await pune(page, 'pozitie-x', 60);
+  await pune(page, 'pozitie-y', 60);
+  await pune(page, 'rotire', 30);
+  await page.locator('[data-oglindeste="orizontal"]').click();
   await cuRelief(page);
   await page.locator('[data-editare="vedere-3d"]').click();
   await expect(page.getByTestId('stare-3d-text')).toContainText('relief stricat', { timeout: 30_000 });
   await page.locator('[data-3d-placa="doar"]').click();
   await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
-  await nuEFundal(page, [x + 16, y + 8, 0], 'chenarul reliefului');
-  await nuEFundal(page, [x + 48, y + 24, 0], 'chenarul reliefului, colțul opus');
-  await eFundal(page, [x + 80, y + 16, 0], 'lângă chenar');
+  // Rotirea și oglindirea sunt în jurul centrului, care rămâne (92, 76).
+  const c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6);
+  const w = 64 * c + 32 * s, h = 64 * s + 32 * c;
+  await chenarPe(page, 92 - w / 2, 76 - h / 2, w, h, true);
+  // O altă rotire, cu vederea deschisă: oglindită, piesa stă la 150° pe foaie; câmpul la 150 o duce la 270°, dreaptă.
+  await pune(page, 'rotire', 150);
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'eroare', { timeout: 30_000 });
+  await chenarPe(page, 92 - 16, 76 - 32, 32, 64, false);
+});
+
+// 2b: chenarul unui model fără rețea.
+test('un model cu rețeaua lipsă se vede ca chenar pe „Modelul” cu „Doar piesa”', async ({ page }) => {
+  test.setTimeout(90_000);
+  await importaPrisma(page);
+  const x = await numarul(page, 'pozitie-x'), y = await numarul(page, 'pozitie-y');
+  await golesteRetelele(page);
+  await page.reload();
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'lipsa', { timeout: 30_000 });
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
+  // Chenarul de 40 × 40: și colțul de dincolo de ipotenuză; în afara lui, fundalul.
+  await nuEFundal(page, [x + 8, y + 8, 0], 'chenarul modelului');
+  await nuEFundal(page, [x + 32, y + 32, 0], 'chenarul modelului, colțul opus');
+  await eFundal(page, [x + 60, y + 20, 0], 'lângă chenar');
+});
+
+// 1: relieful vechi păstrat după o formă nouă căzută.
+test('relieful vechi păstrat după o formă nouă căzută își ține eroarea la comutări; anulată forma, o pierde', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto('/');
+  await importaRelief(page);
+  await cuRelief(page);
+  await page.evaluate(() => { (window as unknown as { __strica: boolean }).__strica = false; });
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await page.evaluate(() => { (window as unknown as { __strica: boolean }).__strica = true; });
+  await page.locator('[data-camp="strat-mod"]').first().selectOption('scade');
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'eroare', { timeout: 30_000 });
+  await page.locator('[data-3d-vedere="taiat"]').click();
+  await page.locator('[data-3d-vedere="model"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'eroare');
+  await expect(page.getByTestId('stare-3d-text')).toContainText('relief stricat');
+  await page.locator('[data-3d-placa="doar"]').click();
+  await page.locator('[data-3d-placa="cu"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'eroare');
+  // Înapoi la forma încărcată: nu mai e nimic căzut.
+  await page.locator('[data-actiune="istoric.anuleaza"]').first().click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.getByTestId('stare-3d-text')).not.toContainText('relief stricat');
 });

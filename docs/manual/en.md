@@ -3669,13 +3669,15 @@ blocks (the deepest point of each), and the status in the corner says so.
   whole there. **Cut** simulates the sheet, as below, with the relief's [finishing](#relief) if it has one. A **3D model**
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
-  more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
+  more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so. A relief or a
+  model that could not be loaded is tried again at the next change to the document or when you reopen the view (not when you
+  switch the view).
 - **With stock / Piece only**: on a sheet with reliefs or 3D models, below them. **With stock** (the default) shows the piece
   inside its block of stock, as the cutter leaves it: you see what material stays around it. **Piece only** hides everything
   outside the piece's outline seen from above: for a 3D model, its silhouette; for a relief, its whole frame. The edge has
   walls down to the bottom (on **Model**, down to the base of the piece; on **Cut**, down to the bottom of the stock). If a
-  model's mesh is missing from the browser (or can't be read), on **Cut** the wood of its whole frame stays, and the status says
-  so. It works on **Model** and on **Cut** (on the sheet,
+  model's mesh is missing from the browser (or can't be read), on **Cut** the wood of its whole frame stays, on **Model** its frame at the sheet's face
+  (the same for a relief that can't be read), and the status says so. It works on **Model** and on **Cut** (on the sheet,
   not on a plug), and the other pieces on the sheet are hidden along with the stock. The choice stays after a reload. It is
   only a view: the program does not change. The 3D view does not open while you choose tab places or crossings, calibrate or
   trace an image on the sheet, or use the magic wand: finish first (the button says why).

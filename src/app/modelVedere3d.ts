@@ -75,6 +75,8 @@ export function deIncarcat(
 ): string[] {
   return [...forme].filter(([k, r]) => {
     const m = tinute.get(k);
+    // Scara: practic de neatins (o altă scară vine dintr-o altă matrice, deci dintr-un alt document), dar o scară nouă
+    // cere mereu un câmp nou, deci rămâne în regulă.
     if (m?.esuat && m.esuat.forma === r.forma && m.esuat.la === acum && m.s === (r.s ?? 1)) return false;
     if (!m || m.forma !== r.forma) return true;
     return r.fel === 'model' && (m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined)

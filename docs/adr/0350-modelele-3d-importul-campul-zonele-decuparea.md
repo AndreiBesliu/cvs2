@@ -987,3 +987,15 @@ A patra recenzie a comutatorului. Regulile, de acum:
   CAM-ul (export, traseu, simulare), iar o anulare („Anulează” după ștergere) o refolosește fără calcul. Costul: cel mult
   320 MiB ținuți până la reîncărcarea paginii.
 
+## Completare din 02.01.2027 (felia 20.1↑l-6)
+
+A cincea recenzie:
+
+- **Eroarea unui relief vechi păstrat** (după o formă nouă care n-a putut fi citită) se ține în căderea lui, iar starea o
+  arată și după comutări. O anulare până la forma încărcată șterge căderea.
+- **O cădere se raportează în jurnal o dată pe element și motiv.** Reîncercarea la fiecare editare rămâne (e singurul
+  mod în care un element reparat între timp apare fără redeschidere), dar nu mai adaugă o intrare la fiecare editare. O
+  încărcare reușită face o cădere următoare iar nouă.
+- **Limită știută:** un element reparat între timp (rețeaua pusă înapoi în bază) nu apare la comutări; apare la prima
+  schimbare a documentului sau la redeschiderea vederii.
+

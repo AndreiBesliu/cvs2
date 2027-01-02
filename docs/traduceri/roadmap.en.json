@@ -1721,6 +1721,10 @@
       "ro": "Forma „cale”",
       "en": "The “path” shape"
     },
+    "279b20cb730d989c": {
+      "ro": "A cincea recenzie a lui „Doar piesa”",
+      "en": "The fifth review of “Piece only”"
+    },
     "27aa6b1bd144a03d": {
       "ro": "Reparațiile recenziei duble a lui 28.9↑g-5",
       "en": "The fixes from the double review of 28.9↑g-5"
@@ -6040,6 +6044,10 @@
     "8f70e8f713e43d92": {
       "ro": "Gărzile offsetului",
       "en": "Offset guards"
+    },
+    "8faea5c83548f321": {
+      "ro": "**A cincea recenzie a lui „Doar piesa”** (fără mașină, fără schemă; ADR 0350 §8, „Completare din 02.01.2027 (felia 20.1↑l-6)”). Relieful vechi păstrat își pierdea eroarea la comutări; o cădere se raportează acum o dată pe element și motiv; probe pentru chenarul mutat și rotit, al unui model fără rețea și pentru relieful văzut după reîncercare.",
+      "en": "**The fifth review of “Piece only”** (no machine, no schema; ADR 0350 §8, “Completion of 02.01.2027 (slice 20.1↑l-6)”). The old relief kept after a new shape failed lost its error on view switches; a failure is now reported once per element and reason; tests for the moved and rotated outline, for the outline of a model with a missing mesh and for the relief shown after a retry."
     },
     "8fc854811b7683a5": {
       "ro": "**Utilizarea aplicației: fluxurile** (felia A.10 din ADR 0262; fără mașină; a treisprezecea felie a liniei adminului, `3.Am` în fișă; aceeași ramură, `wip/A.1-admin`, peste A.9b, încă neunită; lucrată într-o sesiune cloud). Jobul de noapte scrie acum și fluxurile zilei. **Secvențele:** ce acțiuni fac oamenii una după alta (câte 3 și câte 4 la rând, doar cele reușite, cu repetările lipite, fără selecție și navigare), în câte sesiuni apare fiecare; pe zi se păstrează cele mai dese 150. **Drumul principal, ca pâlnie:** deschiderea, desenul sau importul, rolul de tăiere, exportul G-code (cel reușit), lucrarea pornită pe mașină; o sesiune ajunge până la pasul cel mai departe pe care l-a făcut, deci una care exportă un proiect salvat trece și de desen și de rol. În fila Utilizare, secțiunea **Fluxurile**: pâlnia ca bare, cu sesiunile, oamenii și câte se opresc la fiecare pas, și secvențele cele mai dese, cu numele acțiunilor. Plus cifra care lipsea din A.9b, **durata unei sesiuni** (mediana); barele filei stau acum pe o grilă comună, ca lungimile să se poată compara. Fără reguli, permisiuni, indexuri sau funcții noi (la unire, jobul se publică odată cu A.9a). **Probele:** 3 unitare noi ale sumelor (ordinea după timp peste loturi, buclele, păstrarea celor mai dese, pâlnia), 1 a perioadei; 1 a jobului pe emulator (cheile cu puncte și „>” ajung întregi în Firestore); proba filei pe emulatoare are pâlnia, o secvență și durata. **Otrăvurile:** 23 / 23 (19 unitare, 4 pe emulatoare), fiecare pe aserțiunea ei. **Mărimea:** pornirea și totalul neschimbate (109,4 / 115; 799,6 / 900); `/admin` 133,2 → 133,7 / 200; fila 3,8 → 4,4 / 25 kB.",
