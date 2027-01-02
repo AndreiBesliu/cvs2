@@ -971,3 +971,19 @@ relief sau a unui model (ADR 0394), golul zonei se citește din câmpul întreg,
   exactă pe rețea lângă pereți, cu oracolul ei;
 - câmpul unui model obișnuit (1 M de triunghiuri, 4000²) trece de 10 s pe calculatorul owner-ului, măsurat;
 - un fișier real al owner-ului nu se citește: cititorul primește cazul lui în corpus.
+
+## Completare din 02.01.2027 (felia 20.1↑l-5)
+
+A patra recenzie a comutatorului. Regulile, de acum:
+
+- **O cădere e ținută pe documentul încercării.** Un element căzut (un model fără rețea sau cu câmpul refuzat, un relief
+  care n-a putut fi citit, și cel vechi păstrat după o formă nouă căzută) nu se reia cât documentul e același, oricâte
+  comutări ale vederii rulează efectul de încărcare. La o schimbare a documentului se încearcă o singură dată. Înainte
+  (20.1↑l-4), „Cu placa” ↔ „Doar piesa” pe „Tăiat” și „Modelul” ↔ „Tăiat” reluau singure citirea și raportarea.
+- **Un element fără înălțimi rămâne chenar și pe „Modelul”, cu „Doar piesa”:** dreptunghiul lui, la fața plăcii, ca pe
+  „Tăiat”.
+- **Limită știută: memoria câmpurilor modelelor** (`src/app/campuriModel.ts`) nu se golește la închiderea vederii, la
+  schimbarea foii sau la ștergerea modelului, ci doar când trece de 320 MiB (cele mai vechi pleacă întâi). E comună cu
+  CAM-ul (export, traseu, simulare), iar o anulare („Anulează” după ștergere) o refolosește fără calcul. Costul: cel mult
+  320 MiB ținuți până la reîncărcarea paginii.
+

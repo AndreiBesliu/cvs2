@@ -487,3 +487,114 @@ test('câmpul pornit pe „Modelul”, lăsat pe „Tăiat”, se termină și n
   await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 60_000 });
   expect(await imparte(page)).toBe(1);
 });
+
+// ---- Felia 20.1↑l-5: un element căzut se reîncearcă doar la o schimbare a documentului, nu la comutări ----
+
+/** Baza reliefurilor: numără citirile și, cât `__strica`, aruncă (un relief stricat, de probă). */
+async function cuRelief(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __citiri: number; __strica: boolean };
+    w.__citiri = 0;
+    w.__strica = true;
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (this: IDBObjectStore, ...a: Parameters<typeof get>) {
+      if (this.transaction.db.name === 'cncvs2-relief') {
+        w.__citiri += 1;
+        if (w.__strica) throw new Error('relief stricat, de probă');
+      }
+      return get.apply(this, a);
+    };
+  });
+}
+const citiri = (page: Page) => page.evaluate(() => (window as unknown as { __citiri: number }).__citiri);
+/** De câte ori a fost raportată căderea reliefului. */
+const numara = (page: Page) => page.evaluate(() => (window as unknown as { __caderi: number }).__caderi);
+const cuCaderi = (page: Page) => page.addInitScript(() => {
+  const w = window as unknown as { __caderi: number };
+  w.__caderi = 0;
+  window.addEventListener('error', (e) => { if (e.message.includes('vederea 3D, modelul')) w.__caderi += 1; });
+});
+
+/** Câte 3 treceri prin comutatoare: „Cu placa” ↔ „Doar piesa” pe „Tăiat”, apoi „Modelul” ↔ „Tăiat”. */
+async function comutari(page: Page): Promise<void> {
+  await page.locator('[data-3d-vedere="taiat"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', /^(gata|eroare|lipsa|refuz)$/, { timeout: 60_000 });
+  for (let i = 0; i < 3; i++) {
+    await page.locator('[data-3d-placa="doar"]').click();
+    await page.locator('[data-3d-placa="cu"]').click();
+  }
+  for (let i = 0; i < 3; i++) {
+    await page.locator('[data-3d-vedere="model"]').click();
+    await page.locator('[data-3d-vedere="taiat"]').click();
+  }
+  await page.locator('[data-3d-vedere="model"]').click();
+}
+
+test('un relief căzut nu se recitește la comutări; după o editare se încearcă din nou, și se vede', async ({ page }) => {
+  test.setTimeout(150_000);
+  await cuCaderi(page);
+  await page.goto('/');
+  await importaRelief(page);
+  await cuRelief(page);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(page.getByTestId('stare-3d-text')).toContainText('relief stricat', { timeout: 30_000 });
+  const c0 = await citiri(page), e0 = await numara(page);
+  await comutari(page);
+  await page.waitForTimeout(1500);
+  expect([await citiri(page), await numara(page)], 'fără editare, nicio recitire').toEqual([c0, e0]);
+  // Baza se repară, iar documentul se schimbă: relieful se încearcă din nou.
+  await page.evaluate(() => { (window as unknown as { __strica: boolean }).__strica = false; });
+  const x = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  await page.locator('[data-camp="pozitie-x"]').fill(String(x + 1));
+  await page.locator('[data-camp="pozitie-x"]').press('Enter');
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.getByTestId('stare-3d-text')).not.toContainText('relief stricat');
+  expect(await citiri(page)).toBeGreaterThan(c0);
+});
+
+test('un model cu câmpul căzut nu se reface la comutări; după o editare, da', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __imparte: number; __strica: boolean };
+    w.__imparte = 0;
+    w.__strica = false;
+    const orig = Worker.prototype.postMessage as (...a: unknown[]) => void;
+    Worker.prototype.postMessage = function (this: Worker, m: unknown, t?: unknown): void {
+      if ((m as { tip?: string } | null)?.tip === 'imparte') {
+        w.__imparte += 1;
+        if (w.__strica) { orig.call(this, { ...(m as object), celula: -1 }); return; }
+      }
+      orig.call(this, m, t);
+    } as typeof Worker.prototype.postMessage;
+  });
+  await importaPrisma(page);
+  await page.evaluate(() => { const w = window as unknown as { __imparte: number; __strica: boolean }; w.__imparte = 0; w.__strica = true; });
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'eroare', { timeout: 60_000 });
+  const n0 = await imparte(page);
+  await comutari(page);
+  await page.waitForTimeout(1500);
+  expect(await imparte(page), 'fără editare, niciun câmp nou').toBe(n0);
+  const x = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  await page.evaluate(() => { (window as unknown as { __strica: boolean }).__strica = false; });
+  await page.locator('[data-camp="pozitie-x"]').fill(String(x + 1));
+  await page.locator('[data-camp="pozitie-x"]').press('Enter');
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+  expect(await imparte(page)).toBe(n0 + 1);
+});
+
+test('un relief căzut se vede ca chenar pe „Modelul” cu „Doar piesa”', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  const x = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  const y = Number((await page.locator('[data-camp="pozitie-y"]').inputValue()).replace(',', '.'));
+  await cuRelief(page);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(page.getByTestId('stare-3d-text')).toContainText('relief stricat', { timeout: 30_000 });
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
+  await nuEFundal(page, [x + 16, y + 8, 0], 'chenarul reliefului');
+  await nuEFundal(page, [x + 48, y + 24, 0], 'chenarul reliefului, colțul opus');
+  await eFundal(page, [x + 80, y + 16, 0], 'lângă chenar');
+});

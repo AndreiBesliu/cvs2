@@ -106,6 +106,8 @@ type SlotModel = {
   z: Float32Array; min: Float32Array; max: Float32Array; varf: number; adanc: number; tex: WebGLTexture | null;
   /** Masca modelului 3D, la mărimea texturii (w × h), și textura ei; null la un relief (tot chenarul e piesa). */
   masca: Uint8Array<ArrayBuffer> | null; texM: WebGLTexture | null;
+  /** Forma a cărei încărcare a căzut și documentul de atunci: nu se reia până nu se schimbă documentul (felia 20.1↑l-5). */
+  esuat?: { readonly forma: FormaRelief | FormaModel; readonly la: Document | null } | undefined;
 };
 type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel: 'eroare'; readonly motiv: string };
 /**
@@ -693,6 +695,15 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       }
       gl.uniform1i(u.harta, 0);
       gl.uniform1i(u.inacc, 0);
+      // Un element fără înălțimi (căzut, ori cu straturile sau rețeaua lipsă) ar dispărea cu placa: pe „Doar piesa”
+      // rămâne chenarul lui, la fața plăcii, ca pe „Tăiat”.
+      if (cuDoar) {
+        for (const r of acum.current.reliefuri) {
+          if (lista.some((x) => x.r === r)) continue;
+          const [l, h] = r.fel === 'relief' ? [r.forma.nx * r.forma.celula, r.forma.ny * r.forma.celula] : r.forma.marime;
+          grila(plan, [1, 1], [0, 0, l, h], 0, { mt: r.matrice, exact: true });
+        }
+      }
       c.dataset.harta = an.harta;
       c.dataset.inaccesibil = String(cuMasca);
       c.dataset.prag = JSON.stringify(lista.map(({ r }) => pragRelief(an, r)));
@@ -976,7 +987,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       ms.delete(k);
       versiune.current += 1;
     }
-    const alese = new Set(deIncarcat(forme, ms)), deFacut = [...forme].filter(([k]) => alese.has(k));
+    const alese = new Set(deIncarcat(forme, ms, acum.current.doc)), deFacut = [...forme].filter(([k]) => alese.has(k));
     if (deFacut.length === 0) {
       setStareModel(stareDin());
       cere();
@@ -995,6 +1006,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
             const c = await campModelVedere(x.forma, ctl.signal);
             if (ctl.signal.aborted) return;
             aplicaCampModel(k, x.forma, x.s, c);
+            if (c === null || 'motivCamp' in c) insemneazaCazut(k, x.forma);
             continue;
           }
           const f = x.forma, v = ms.get(k);
@@ -1010,6 +1022,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
           // dinainte rămâne (imaginea veche e mai bună decât nimic).
           if (x.fel === 'model') aplicaCampModel(k, x.forma, x.s, { motivCamp: cazut });
           else if (!ms.has(k)) reliefCazut(k, x.forma, cazut);
+          insemneazaCazut(k, x.forma);
         }
       }
       incarcInCurs.current = false;
@@ -1035,8 +1048,10 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       mastiInCurs.current.add(m);
       void campModelVedere(f, semnal).then((c) => {
         if (semnal.aborted || modele.current.get(k) !== m) return;
-        if (c === null || 'motivCamp' in c) aplicaCampModel(k, f, m.s, c);
-        else {
+        if (c === null || 'motivCamp' in c) {
+          aplicaCampModel(k, f, m.s, c);
+          insemneazaCazut(k, f);
+        } else {
           const g = gpu.current;
           m.masca = mascaCamp(c.camp, f.felie, m.k).m;
           m.texM = g ? texturaMasca(g, m.w, m.h, m.masca) : null;
@@ -1049,6 +1064,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
         const motiv = e instanceof Error ? e.message : String(e);
         reportError(new Error(`vederea 3D, masca: ${motiv}`));
         aplicaCampModel(k, f, m.s, { motivCamp: motiv });
+        insemneazaCazut(k, f);
         setStareModel(stareDin());
         cere();
       }).finally(() => { mastiInCurs.current.delete(m); });
@@ -1064,9 +1080,15 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
     if (areCazut()) setReincercare((n) => n + 1);
   }, [doc, seIncarca]);
 
-  /** Un model 3D căzut pe foaie (rețeaua lipsă sau un motiv), de încercat din nou. */
+  /** O cădere pe foaie (un model fără rețea sau cu motiv, un relief care n-a putut fi citit), de încercat din nou. */
   function areCazut(): boolean {
-    return [...modele.current.values()].some((m) => m.forma.tip === 'model' && (m.lipsa || m.motiv !== undefined));
+    return [...modele.current.values()].some((m) => m.esuat !== undefined);
+  }
+
+  /** Căderea, ținută pe documentul încercării: o comutare a vederii nu o reia (felia 20.1↑l-5). */
+  function insemneazaCazut(slot: string, forma: FormaRelief | FormaModel): void {
+    const m = modele.current.get(slot);
+    if (m) m.esuat = { forma, la: incercatLa.current };
   }
 
   /** Un model încărcat, pus în textura lui: refăcută întreagă (alt factor, altă grilă, prima dată) sau doar dalele lui noi. */
@@ -1096,6 +1118,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
     for (const d of r.dale) punDala(g, m, d);
     urcate.current += r.dale.length;
     m.forma = f;
+    m.esuat = undefined;
     m.chei = r.chei;
     m.varf = m.max.reduce((a, b) => Math.max(a, b), -Infinity);
     m.adanc = m.varf - m.min.reduce((a, b) => Math.min(a, b), Infinity);

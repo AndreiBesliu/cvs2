@@ -60,13 +60,22 @@ export function aceleasiModele(a: readonly ModelDeIncarcat[], b: readonly ModelD
  * Locurile de încărcat (felia 20.1↑d-4): unul nou, cu altă formă sau altă scară, ori un model 3D al cărui câmp n-a ieșit
  * (rețeaua lipsă sau un motiv): acela se încearcă din nou, ca în CAM (un câmp căzut nu rămâne în memorie). La fel un relief
  * a cărui încărcare a căzut (motivul). Un relief cu straturile lipsă rămâne cum e până i se schimbă forma.
+ *
+ * O cădere e ținută pe document (`esuat.la`, felia 20.1↑l-5): cât documentul e același (`acum`), aceeași formă la aceeași
+ * scară nu se reia, chiar dacă efectul rulează din nou (o comutare a vederii). La fel un relief vechi păstrat după o formă
+ * nouă căzută.
  */
 export function deIncarcat(
   forme: ReadonlyMap<string, Omit<ModelDeIncarcat, 'slot'>>,
-  tinute: ReadonlyMap<string, { readonly forma: object; readonly s: number; readonly lipsa: boolean; readonly motiv?: string | undefined }>,
+  tinute: ReadonlyMap<string, {
+    readonly forma: object; readonly s: number; readonly lipsa: boolean; readonly motiv?: string | undefined;
+    readonly esuat?: { readonly forma: object; readonly la: object | null } | undefined;
+  }>,
+  acum?: object,
 ): string[] {
   return [...forme].filter(([k, r]) => {
     const m = tinute.get(k);
+    if (m?.esuat && m.esuat.forma === r.forma && m.esuat.la === acum && m.s === (r.s ?? 1)) return false;
     if (!m || m.forma !== r.forma) return true;
     return r.fel === 'model' && (m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined)
       || (r.fel === 'relief' && m.motiv !== undefined);
