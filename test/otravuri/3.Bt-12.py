@@ -45,10 +45,12 @@ o('H02', CN, '    if (l > 1e-12) alte.push({ x: q.x + (rho * (f.x - q.x)) / l, y
 o('H03', CN, '  const pana = perete + rho;', '  const pana = perete - 1;', 'n',
   'niciun perete în raza căutării: punctele spre pereți lipsesc')
 # ── Locurile judecate înainte de unire ─────────────────────────────────────────────────────────────────────────────
-o('H04', CN, '  const netaiate = locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t));', '  const netaiate = locuri;', 'n',
+# H04 mutată în 3.Bt-14: netăiatele merg direct la unirea malurilor.
+o('H04', CN, 'unesteMalurile(locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t)), pereti)', 'unesteMalurile(locuri, pereti)', 'n',
   'niciun loc judecat: canalele scoase de rest sau de o legătură au și ele avertisment')
-# H05 mutată în 3.Bt-13: netăiatele se unesc doar pe maluri (`MALURI`).
-o('H05', CN, 'grupe(netaiate, MALURI, (a, b) => (a.raza === b.raza ? Math.min(MALURI, a.raza) : -1))', 'grupe(netaiate, 10, () => 10)', 'n',
+# H05 mutată în 3.Bt-13: netăiatele se unesc doar pe maluri (`MALURI`); din 3.Bt-14, grila și pragul vin din `pragMaluri`.
+o('H05', CN, 'const pragMaluri = (raza: number): number => Math.min(2 * DEPARTE, 2 * (raza - EPS_LEGATURA));',
+  'const pragMaluri = (raza: number): number => 10 + 0 * raza;', 'n',
   'netăiatele unite la 10 mm (grila și pragul): canalele celor două insule mici, la 8,5 mm, ies un singur avertisment')
 # ── Eșantioanele: doar câteva distanțe socotite ────────────────────────────────────────────────────────────────────
 o('H06', CN, 'dPrec - (k - kPrec) * h - MARJA_LIPSCHITZ > DEPARTE', 'dPrec - MARJA_LIPSCHITZ > DEPARTE', 'n',
@@ -85,10 +87,10 @@ o('H16', OB, '        } else if (m[0].length >= LINIA_POST && RE_ETICHETA_FARA_D
   'eticheta tăiată înainte de descriere lasă deschisă secțiunea de dinainte: deschiderea e judecată ca nivelul de sus')
 
 SETURI = {
-    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts'],
+    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts', 'test/unit/buzunar.canale.maluri.test.ts'],
     'o': ['test/unit/incrustatieDreapta.oracol.buzunar.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
     'g': ['test/unit/geom.offset.garzi.test.ts', 'test/unit/buzunar.canale.general.test.ts'],
     # Aceleași fișiere, cu termenul de 1500 s (`doua`): pe un container încărcat, setul `n` ține aproape de cele 300 s ale lui `id`.
-    'n2': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts'],
+    'n2': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts', 'test/unit/buzunar.canale.maluri.test.ts'],
 }
 E2E = []

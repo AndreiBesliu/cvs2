@@ -217,10 +217,13 @@ o('L16', BZ, 'Math.max(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), 0)', 'Mat
 o('M01', CN, 'const DEPARTE = 0.05;', 'const DEPARTE = 1e9;', 'n',
   'niciun punct nu e destul de departe de rădăcini: canalul de 6,000 mm dintre camere rămâne netăiat fără avertisment')
 # M02 mutată în 3.Bt-11: înjumătățirea pe diferența distanțelor a plecat, locul e punctul cel mai depărtat, prin secțiunea de aur.
-o('M02', CN, '      locuri.push(f(u) >= dMax ? la(u) : la((P * cel) / n));', '      locuri.push(la((P * cel) / n));', 'n',
+# M02 mutată în 3.Bt-14: locul vine cu bucata lui.
+o('M02', CN, 'uq = f(u) >= dMax ? u : (P * cel) / n', 'uq = (P * cel) / n', 'n',
   'fără secțiunea de aur: locul e eșantionul cel mai depărtat, până la 0,05 mm alături de mijlocul canalului')
-# M03 mutată în 3.Bt-12: locurile netăiate se unesc abia după judecată, la cel mult raza frezei; din 3.Bt-13, doar malurile.
-o('M03', CN, '(a.raza === b.raza ? Math.min(MALURI, a.raza) : -1)', '(a.raza === b.raza ? 0 : -1)', 'n',
+# M03 mutată în 3.Bt-12: locurile netăiate se unesc abia după judecată, la cel mult raza frezei; din 3.Bt-13, doar malurile;
+# din 3.Bt-14, malurile după bucățile lor (`pragMaluri`).
+o('M03', CN, 'const pragMaluri = (raza: number): number => Math.min(2 * DEPARTE, 2 * (raza - EPS_LEGATURA));',
+  'const pragMaluri = (raza: number): number => 0 * raza;', 'n',
   'punctele aceluiași canal nu se adună: un avertisment pe fiecare mal al culoarului')
 # M04 mutată în 3.Bt-11: tăierile apropiate vin din index, cu raza lor.
 o('M04', CN, '  return puncte.every((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', '  return puncte.some((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', 'n',
@@ -230,11 +233,11 @@ o('M05', CN, 'const PERETE_LIBER = 0.05;', 'const PERETE_LIBER = 3;', 'n',
 # M06 și M07 mutate în 3.Bt-11: locul „(x, y)”, lățimea în desen.
 o('M06', CN, "  return `canalul de lângă (${mm(q.x)}, ${mm(q.y)}) e cât freza", "  return `canalul de lângă (${mm(q.x)}, ${mm(q.x)}) e cât freza", 'n',
   'locul din avertisment cu x în loc de y')
-o('M07', CN, '    + `lărgește-l în desen la cel puțin ${mm(latime)} mm sau alege o freză mai mică`;', '    + `lărgește-l cu 0.001 mm sau alege o freză mai mică`;', 'n',
+o('M07', CN, '    + `lărgește-l în desen la cel puțin ${mm(latimeDesen(raza, nivel))} mm sau alege o freză mai mică`;', '    + `lărgește-l cu 0.001 mm sau alege o freză mai mică`;', 'n',
   'sfatul „lărgește-l cu 0,001 mm”: fals pentru un canal de 5,995 mm')
 # M08 mutată în 3.Bt-11: rădăcinile nu mai vin din `job.ts`; canalele se caută la raza fiecărei freze a operației. Mutată din nou
 # în 3.Bt-12: locurile tuturor razelor, pe un singur rând, se judecă abia după.
-o('M08', CN, '  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) for', '  for (const raza of [taieturi[0]!.raza]) for', 'n',
+o('M08', CN, '  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) {', '  for (const raza of [taieturi[0]!.raza]) {', 'n',
   'canalele se caută doar la raza frezei buzunarului: canalul lat exact cât freza de rest (3,000 mm cu Ø3) tace')
 o('M09', JB, "          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });\n", '', 'n',
   'frezele de rest nu se socotesc: canalul scos de restul Ø3 e spus netăiat')
@@ -284,7 +287,7 @@ o('P05', CN, '          cutii.push({ minX: c.x - rc, minY: c.y - rc, maxX: c.x +
 o('P06', CN, '  t.index.vizita({ minX: p.x - rho, minY: p.y - rho, maxX: p.x + rho, maxY: p.y + rho }, (i) => {',
   '  t.index.vizita({ minX: p.x, minY: p.y, maxX: p.x, maxY: p.y }, (i) => {', 'n',
   'discul caută tăierile doar în centrul lui: cele care-i scot marginea lipsesc, deci avertismente false')
-o('P07', CN, '  const latime = Math.max(0.001, 2 * raza + 0.001 - 2 * (nivel?.delta ?? 0));', '  const latime = Math.max(0.001, 2 * raza + 0.001 + 2 * (nivel?.delta ?? 0));', 'n',
+o('P07', CN, 'Math.max(0.001, 2 * raza + 0.001 - 2 * (nivel?.delta ?? 0))', 'Math.max(0.001, 2 * raza + 0.001 + 2 * (nivel?.delta ?? 0))', 'n',
   'lățimea în desen cu semnul greșit: deschiderea cere 0,001 mm, nu 12,001')
 o('P08', JB, '              lat !== undefined && !spreExterior ? { delta: -lat, unde: `în deschiderea de sub umăr (desenul micșorat cu ${lat} mm)` } : undefined);',
   '              undefined);', 'n',
@@ -373,7 +376,7 @@ SETURI = {
     'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts', 'test/unit/buzunar.legare.test.ts',
           'test/unit/buzunar.legareTrecere.test.ts', 'test/unit/buzunar.numaratori.test.ts'],
     't': ['test/unit/buzunar.treceri.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
-    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts'],
+    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts', 'test/unit/buzunar.canale.maluri.test.ts'],
     'o': ['test/unit/incrustatieDreapta.oracol.buzunar.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
     'r': ['test/unit/buzunar.oracol.rest.test.ts', 'test/unit/incrustatieDreapta.oracol.buzunar.test.ts'],
     'i': ['test/unit/incrustatieDreapta.refuzuri.test.ts', 'test/unit/incrustatieDreapta.dop.test.ts', 'test/unit/incrustatieDreapta.potrivire.test.ts'],

@@ -170,8 +170,10 @@ test('verificarea ieșirii: două contururi care se ating doar la marginea cutii
   assert.ok(o1.ok && o2.ok);
   if (!o1.ok || !o2.ok) return;
   assert.match(verificaIesire([c1, c2], 1, [...o1.contururi, ...o2.contururi]) ?? '', /se ating/);
-  // La 5·10⁻⁷ mm (sub toleranța atingerii, 10⁻⁶) se ating și ele, deși cutiile exacte nu se mai ating: de aici marja cutiilor.
-  const lipit = inchis(v(12.0000005, 0), v(22, 0), v(22, 10), v(12.0000005, 10)), l = offsetInchis(lipit, 1);
+  // La 9,99·10⁻⁷ mm (sub toleranța atingerii, 10⁻⁶) se ating și ele, deși cutiile exacte nu se mai ating: de aici marja cutiilor,
+  // care trebuie să fie cel puțin jumătate din toleranță, 5·10⁻⁷. Golul stă lângă toleranță (recenzia lui 3.Bt-13: la 5·10⁻⁷, o
+  // marjă de 3·10⁻⁷ trecea proba; recenziile lui 3.Bt-14: la 9·10⁻⁷, una sub 4,5·10⁻⁷, deci o marjă de 4,6·10⁻⁷ trecea și ea).
+  const lipit = inchis(v(12.000000999, 0), v(22, 0), v(22, 10), v(12.000000999, 10)), l = offsetInchis(lipit, 1);
   assert.ok(l.ok);
   if (!l.ok) return;
   assert.match(verificaIesire([stanga, lipit], 1, [...a.contururi, ...l.contururi]) ?? '', /se ating/);

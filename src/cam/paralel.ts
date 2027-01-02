@@ -16,7 +16,7 @@ import type { Contur, Punct } from '../geom/conturBaza.ts';
 import { inverseaza } from '../geom/contur.ts';
 import { offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
-import { legaturaLibera, marginea } from './buzunar.ts';
+import { legaturaLibera, marginea, refuzLaRaza, type DesenSant } from './buzunar.ts';
 import { lungimeBucla, parcurge } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
 import { puncteBucla } from './rest.ts';
@@ -61,15 +61,16 @@ export function liniiParalele(bucle: readonly Contur[], u: number, s: number): S
 
 /**
  * Traseul paralel al buzunarului (conturul cu insulele lui): pe fiecare trecere, liniile în zigzag (legate la adâncime spre
- * linia vecină, altfel cu ridicare), apoi trecerea de profil pe fiecare buclă a zonei centrului, în sensul operației.
+ * linia vecină, altfel cu ridicare), apoi trecerea de profil pe fiecare buclă a zonei centrului, în sensul operației. `desen`:
+ * cât e conturul față de desen, pentru sfatul refuzului (`refuzLaRaza`).
  */
-export function traseuParalel(contur: Contur, p: ParametriParalel, insule: readonly Contur[] = []): RezultatParalel {
+export function traseuParalel(contur: Contur, p: ParametriParalel, insule: readonly Contur[] = [], desen?: DesenSant): RezultatParalel {
   if (!(p.pasLateral > 0 && p.pasLateral <= p.raza)) {
     return { ok: false, motiv: `pasul lateral de ${p.pasLateral} mm trebuie să fie în (0, ${p.raza}] (raza frezei): altfel rămâne material între linii` };
   }
   if (!(p.unghi >= 0 && p.unghi < 180)) return { ok: false, motiv: `unghiul liniilor, ${p.unghi}°, trebuie să fie în [0°, 180°)` };
   const o = offsetRegiune(contur, insule, -p.raza);
-  if (!o.ok) return { ok: false, motiv: o.motiv.startsWith('scula nu încape') ? `freza (Ø${2 * p.raza}) nu încape în buzunar` : o.motiv };
+  if (!o.ok) return { ok: false, motiv: o.motiv.startsWith('scula nu încape') ? `freza (Ø${2 * p.raza}) nu încape în buzunar` : refuzLaRaza(contur, insule, p.raza, o.motiv, desen) };
   const u = (p.unghi * Math.PI) / 180;
   const zone = o.regiuni.map((r) => [r.exterior, ...r.gauri]);
   const linii = zone.map((b) => liniiParalele(b, u, p.pasLateral));

@@ -14,63 +14,9 @@ import { discTaiat, numaratoareCanale, taieriFrezelor } from '../../src/cam/cana
 import type { Miscare } from '../../src/ir/ir.ts';
 import { programDinDocument } from '../../src/cam/job.ts';
 import { booleanContururi } from '../../src/geom/offset.ts';
-import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
 import { incarca } from '../../src/model/incarcare.ts';
-import { textProgram } from '../../src/post/octeti.ts';
-import { judecaBuzunarele, type DocumentOracol } from '../oracles/buzunar.ts';
 import { docCaz, type Caz, type Liber, type Varfuri } from './ajutor-buzunar-legare.ts';
-
-const L: Liber = { tip: 'L' };
-/** Elementul stă la (E, F) pe foaie: locurile din avertismente sunt pe foaie. */
-const E = 20, F = 20;
-const P = (pts: ReadonlyArray<readonly [number, number]>): Varfuri => pts.map(([x, y]) => [x, y, L] as const);
-const dr = (x0: number, y0: number, x1: number, y1: number): Varfuri => P([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
-const caz = (nume: string, varfuri: Varfuri, insule: readonly Varfuri[] = [], foaie: readonly [number, number] = [200, 150]): Caz =>
-  ({ nume, varfuri, insule, cercuri: [], e: E, f: F, foaie, elice: 3 });
-
-/** Două camere de 30 × 30, legate de un canal lat de w, lung de `lung`, la y 15. */
-function camere(w: number, lung = 10): Varfuri {
-  const y0 = 15 - w / 2, y1 = 15 + w / 2, a = 30, b = 30 + lung;
-  return P([[0, 0], [a, 0], [a, y0], [b, y0], [b, 0], [b + 30, 0], [b + 30, 30], [b, 30], [b, y1], [a, y1], [a, 30], [0, 30]]);
-}
-
-const PLONJARE: Liber = { fel: 'plonjare' };
-const RAMPA: Liber = { fel: 'rampa', unghi: 3 };
-const F3 = { numar: 2, nume: 'freza plata', diametru: 3 };
-
-/** `diametru`: freza buzunarului (cu pasul lateral 0,4·D, adâncimea 1 mm în pași de 0,5; oracolul, cu celula D / 20). */
-type Optiuni = { readonly rest?: boolean; readonly paralel?: number; readonly diametru?: number };
-
-/** Avertismentele canalului din exportul cazului și dacă oracolul buzunarului vede lemn netăiat. */
-async function exporta(c: Caz, coborare: Liber, o: Optiuni = {}): Promise<{ readonly canale: readonly string[]; readonly acoperire: boolean }> {
-  const doc = docCaz(c, 0, coborare) as { piese: Array<{ operatii: Liber[] }> };
-  const op = doc.piese[0]!.operatii[0]!;
-  if (o.rest) op['rest'] = [{ scula: F3, pasLateral: 1.2 }];
-  if (o.paralel !== undefined) op['strategie'] = { fel: 'paralel', unghi: o.paralel };
-  if (o.diametru !== undefined) Object.assign(op, { scula: { numar: 1, nume: 'f', diametru: o.diametru }, pasLateral: 0.4 * o.diametru, adancime: 1, pas: 0.5 });
-  const r = incarca(doc);
-  if (!r.ok) assert.fail(r.motiv);
-  const j = programDinDocument(r.doc);
-  if (!j.ok) assert.fail(`${c.nume}: ${j.motiv}`);
-  const canale = j.avertismente.filter((a) => /canal/.test(a));
-  const e = await calculeazaExportul(r.doc, { origine: 'stanga-jos', z0: 'sus' });
-  if (!e.ok) assert.fail(e.motiv);
-  const v = judecaBuzunarele({
-    document: r.doc as unknown as DocumentOracol, program: textProgram(e.program), montaj: { origine: 'stanga-jos', z0: 'sus' },
-    ...(o.diametru !== undefined ? { celulaAcoperire: o.diametru / 20 } : {}),
-  });
-  assert.deepEqual(v.refuz, []);
-  return { canale, acoperire: v.probleme.some((p) => p.fel === 'acoperire') };
-}
-
-/** Locul din avertisment, citit din „(x, y)”. */
-function locul(a: string): { readonly x: number; readonly y: number } {
-  const m = /canalul de lângă \((-?\d+\.\d{3}), (-?\d+\.\d{3})\)/.exec(a);
-  assert.ok(m, a);
-  return { x: Number(m[1]), y: Number(m[2]) };
-}
-const aproape = (q: { readonly x: number; readonly y: number }, x: number, y: number, tol = 0.0005): boolean =>
-  Math.abs(q.x - x) <= tol && Math.abs(q.y - y) <= tol;
+import { aproape, camere, caz, dr, E, exporta, F, L, lant, locul, P, PLONJARE, RAMPA } from './ajutor-canale.ts';
 
 test('canalele cu ambele capete în aceeași rădăcină: insula la 6,000 mm de perete, două insule la 6,000 mm, o insulă cu 6,000 sus și 7 jos', async () => {
   const cazuri: ReadonlyArray<readonly [Caz, number, number]> = [
@@ -335,18 +281,6 @@ test('canalul scurt (1,8 mm) rotit cu un unghi care nu e multiplu de 15°: avert
   }
 });
 
-/** Două camere de 20 × 20 legate de N canale late de w, lungi de a, despărțite de lărgiri late de wb, lungi de b (y = 10). */
-function lant(N: number, a: number, b: number, wb: number, w: number): Varfuri {
-  const y = 10, sus: Array<readonly [number, number]> = [], jos: Array<readonly [number, number]> = [];
-  let x = 20;
-  for (let i = 0; i < N; i++) {
-    sus.push([x, y + w / 2], [x + a, y + w / 2]); jos.push([x, y - w / 2], [x + a, y - w / 2]);
-    x += a;
-    if (i < N - 1) { sus.push([x, y + wb / 2], [x + b, y + wb / 2]); jos.push([x, y - wb / 2], [x + b, y - wb / 2]); x += b; }
-  }
-  return P([[0, 0], [20, 0], ...jos, [x, 0], [x + 20, 0], [x + 20, 20], [x, 20], ...sus.reverse(), [20, 20], [0, 20]]);
-}
-
 test('canale scurte apropiate, cu freze mici (Ø1, Ø3, Ø0,4): fiecare loc e judecat înainte să se unească, deci avertismentul', async () => {
   // Recenzia lui 3.Bt-11: locurile la cel mult 1 mm se uneau pe lanț, iar discul se judeca doar în media lor; două canale de
   // 0,8 mm despărțite de o lărgire de 0,1 mm lăsau lemn pe pereți fără avertisment (Ø1: 28 de celule, Ø0,4: 403).
@@ -371,26 +305,5 @@ test('canalul de 0,8 mm cu Ø1: fâșia de pe perete (0,14 mm) cere avertismentu
     assert.ok(v.acoperire, JSON.stringify(cob));
     assert.equal(v.canale.length, 1, `${JSON.stringify(cob)}: ${JSON.stringify(v.canale)}`);
     assert.ok(aproape(locul(v.canale[0]!), E + 20.4, F + 10, 0.002), v.canale[0]!);
-  }
-});
-
-test('lanțul de canale netăiate, cu lărgiri între ele: un avertisment pe fiecare canal, în mijlocul lui (nu unite pe lanț)', async () => {
-  // Recenziile lui 3.Bt-12: netăiatele se uneau pe lanț la cel mult raza frezei, deci canalele la 2 mm unul de altul ieșeau un
-  // singur avertisment, în media lor, pe o lărgire tăiată. Strategia paralelă la 0°, cu plonjarea: niciun canal nu se taie. Cu
-  // Ø0,4, canalele stau la 0,75 mm unul de altul (sub raza Ø6, peste pragul malurilor, 0,1 mm).
-  const cazuri: ReadonlyArray<readonly [number, number, number, number, number]> = [
-    [6, 1.5, 0.5, 6.004, 6], [5, 2, 0.5, 6.5, 6], [2, 2, 0.5, 6.5, 6], [3, 0.65, 0.1, 0.5, 0.4],
-  ];
-  for (const [N, a, b, wb, d] of cazuri) {
-    const v = await exporta(caz(`lanț de ${N} canale de ${d} × ${a}`, lant(N, a, b, wb, d), [], [200, 100]), PLONJARE, { paralel: 0, diametru: d });
-    assert.ok(v.acoperire, `${N} × ${a}: oracolul vede lemn`);
-    // Cel mult cinci locuri, apoi „încă un canal” (șase canale: cinci locuri și unul numărat).
-    assert.equal(v.canale.length, N, `${N} × ${a}: ${JSON.stringify(v.canale)}`);
-    const spuse = v.canale.filter((c) => /canalul de lângă/.test(c));
-    assert.equal(spuse.length, Math.min(N, 5), `${N} × ${a}: ${JSON.stringify(v.canale)}`);
-    if (N > 5) assert.match(v.canale[5]!, /^i\/e: încă un canal cât freza sau mai îngust nu se taie/);
-    const centre = Array.from({ length: N }, (_, i) => E + 20 + a / 2 + i * (a + b));
-    const gasite = new Set(spuse.map(locul).map((q) => centre.findIndex((x) => aproape(q, x, F + 10, 0.002))));
-    assert.ok(!gasite.has(-1) && gasite.size === spuse.length, `${N} × ${a}: fiecare loc în mijlocul altui canal: ${JSON.stringify(spuse.map(locul))}`);
   }
 });

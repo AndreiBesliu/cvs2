@@ -24,7 +24,7 @@ import { traseuBanca } from './bancaTraseu.ts';
 import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
 import { faraDubluri, insuleDinAfaraInelului } from './insuleUrechi.ts';
-import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
+import { ineleBuzunar, ordineInele, traseuBuzunar, type DesenSant } from './buzunar.ts';
 import { avertismenteCanale, canaleNetaiate, type NivelCanal, type TaieturaFrezei } from './canale.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
@@ -71,6 +71,9 @@ import {
 } from './urechi.ts';
 import { centrePeLaturi } from './urechiLaturi.ts';
 import { urechiLemnBucla, type FundLemn, type LaturaLemn } from './urechiLemn.ts';
+
+/** Buzunarul desenat, nemutat: sfatul refuzului unui șanț cât freza spune lățimea din desen (`refuzLaRaza`, felia 3.Bt-15). */
+const DESEN: DesenSant = { delta: 0 };
 
 /**
  * Raza drumului unei tăieturi: raza frezei; pe o parte, cu profilul desenat, fundul plat al siluetei r(0) (marginea profilată,
@@ -1439,10 +1442,10 @@ export function programDinDocument(
         if (paralel && op?.coborare && op.coborare.fel !== 'plonjare') return 'strategia paralelă coboară prin plonjare; rampa, zigzagul și elicea sunt ale inelelor';
         let tb: { readonly ok: true; readonly miscari: readonly Miscare[]; readonly avertismente: readonly string[] } | { readonly ok: false; readonly motiv: string };
         if (paralel) {
-          const tp = traseuParalel(contur, { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, pasLateral, unghi: paralel.unghi, adancimi }, ci);
+          const tp = traseuParalel(contur, { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, pasLateral, unghi: paralel.unghi, adancimi }, ci, nivel ?? DESEN);
           tb = tp.ok ? { ok: true, miscari: tp.miscari, avertismente: [] } : tp;
         } else {
-          const inele = ineleBuzunar(contur, R, pasLateral, ci);
+          const inele = ineleBuzunar(contur, R, pasLateral, ci, nivel ?? DESEN);
           if (!inele.ok) return inele.motiv;
           // Coborârea (ADR 0076): a operației; lipsă, plonjarea dreaptă.
           tb = traseuBuzunar(contur, ordineInele(inele.radacini), { ...regimFrezei(t.scula, regim), sens: t.sens, raza: R, adancimi, ...(op?.coborare ? { coborare: op.coborare } : {}),
