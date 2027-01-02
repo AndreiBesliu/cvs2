@@ -336,15 +336,43 @@ test('o cale închisă (un cerc, o cale închisă cu „Închide”) e o tură �
   assert.ok(a.ok && Math.abs(pline(a.valori) / ((Math.PI * 300) / 0.25) - 1) < 0.01, `anvelopa, cercurile închise: ${a.ok ? pline(a.valori) : a.motiv}`);
 });
 
-test('capătul dus puțin peste început (până la pragul turii): tura întreagă, plină; peste prag, refuzul suprapunerii (22.B↑-6)', () => {
+test('capătul dus puțin peste început (până la pragul turii): tura întreagă, plină, cu stratul întins pe tura adevărată; peste prag, refuzul suprapunerii (22.B↑-6)', () => {
+  // Stratul e x (0,25 … 19,75 pe centrele celulelor), deci pe tură celula de la unghiul θ de la început ia 20 · θ / 2π. Ca o cale
+  // deschisă (capătul trecut rămas), stratul s-ar întinde pe tura plus bucata trecută: 20 · θ · R / (2πR + δ), cu 0,05 mai puțin
+  // la δ = 0,15, pe la jumătatea turii. La δ = 0,24, la unele unghiuri ultimul vârf rămas dinaintea începutului e la câteva
+  // sutimi de el, deci tura tot se pliază lângă cusătură: atunci calea deschisă, ca pe `main` (stratul întins și pe bucata trecută).
   const { g: gg, v } = pe(80, 0.5, 20, 4), aria = (Math.PI * (7 * 7 - 3 * 3)) / 0.25;
   for (const [peste, primita] of [[0.05, true], [0.15, true], [0.24, true], [0.4, false]] as const) {
     for (let k = 0; k < 12; k++) {
       const a0 = (2 * Math.PI * k) / 12 + 0.0137, c = arcuri(40, 40, 5, a0, a0 + 2 * Math.PI + peste / 5, 4);
       const r = peVectorStrat(v, gg, c, false);
-      if (primita) assert.ok(r.ok && Math.abs(pline(r.valori) / aria - 1) < 0.02, `trecut cu ${peste}, ${k}: ${r.ok ? pline(r.valori) : r.motiv}`);
-      else assert.ok(!r.ok && /de două ori/.test(r.motiv), `trecut cu ${peste}, ${k}: ${r.ok ? 'primit' : r.motiv}`);
+      if (!primita) { assert.ok(!r.ok && /de două ori/.test(r.motiv), `trecut cu ${peste}, ${k}: ${r.ok ? 'primit' : r.motiv}`); continue; }
+      assert.ok(r.ok && Math.abs(pline(r.valori) / aria - 1) < 0.02, `trecut cu ${peste}, ${k}: ${r.ok ? pline(r.valori) : r.motiv}`);
+      if (peste > 0.2) continue;
+      let rea = 0, judecate = 0;
+      for (let j = 0; j < gg.ny; j++) {
+        for (let i = 0; i < gg.nx; i++) {
+          const x = (i + 0.5) * 0.5 - 40, y = (j + 0.5) * 0.5 - 40, raza = Math.hypot(x, y);
+          if (raza < 4 || raza > 6) continue;
+          let th = Math.atan2(y, x) - a0;
+          th -= 2 * Math.PI * Math.floor(th / (2 * Math.PI));
+          if (th < 1 || th > 2 * Math.PI - 1) continue;
+          judecate++;
+          if (!(Math.abs(r.valori[j * gg.nx + i]! - (20 * th) / (2 * Math.PI)) < 0.03)) rea++;
+        }
+      }
+      assert.ok(judecate > 100 && rea === 0, `trecut cu ${peste}, ${k}: ${rea} din ${judecate} celule nu iau stratul pe tura adevărată`);
     }
+  }
+});
+
+test('o cale închisă cu vârfuri lipite de început la cusătură (un capăt dublat la închidere): pleacă, iar tura e plină (22.B↑-6)', () => {
+  const sq: [number, number][] = [[30, 30], [50, 30], [50, 50], [30, 50]];
+  for (const lipite of [[[30.0004, 29.9997]], [[30.0003, 30.0004], [30.0006, 29.9998]]] as [number, number][][]) {
+    const r = peVectorStrat(src10, g, { inchis: true, varfuri: linie([...sq, ...lipite]).varfuri }, false);
+    assert.ok(r.ok && pline(r.valori) === 3200, `capătul ${JSON.stringify(lipite)}: ${r.ok ? pline(r.valori) : r.motiv}`);
+    const d = peVectorStrat(src10, g, { inchis: true, varfuri: linie([sq[0]!, ...lipite.slice().reverse(), ...sq.slice(1)]).varfuri }, false);
+    assert.ok(d.ok && pline(d.valori) === 3200, `după început ${JSON.stringify(lipite)}: ${d.ok ? pline(d.valori) : d.motiv}`);
   }
 });
 

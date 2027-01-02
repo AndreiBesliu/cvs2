@@ -399,7 +399,12 @@ cu probele întâi (roșii pe `c537d7761`):
 - **Capătul dus peste început** cu mai mult de o latură, până la prag: vârfurile lui trecute de început pleacă (în sensul primei
   laturi), deci tura e plină (pe `c537d7761`, cercul R 5 dus cu 0,15 și 0,24 mm peste început, cu banda 4 ori 6, dădea pliul; pe
   `main`, primit; sonda recenziei avea banda 10, la care marginea dinăuntru a cercului R 5 e un punct, deci pliul e adevărat).
-  Peste prag (0,4 mm), refuzul suprapunerii; pe `main`, primit cu banda peste ea însăși, fără regula din -2.
+  Când ultimul vârf rămas dinaintea începutului e la câteva sutimi de el (la 0,24 mm, la unele unghiuri), tura se pliază lângă
+  cusătură ca la banda lată, iar treptele duc la calea deschisă, ca pe `main` (stratul întins și pe bucata trecută). Proba cere
+  la 0,05 și 0,15 mm stratul întins pe tura adevărată, celulă cu celulă. Peste prag (0,4 mm), refuzul suprapunerii; pe `main`,
+  primit cu banda peste ea însăși, fără regula din -2.
+- **O cale închisă cu vârfuri lipite de început** (un capăt dublat la închidere, la câteva zecimi de micron): pleacă, ca la o tură
+  deschisă; proba, cu unul și cu două vârfuri, înaintea capătului și după început.
 - **O cubică cu controalele coliniare dincolo de coardă** se aplatiza la o linie din 2 puncte (distanța măsurată la dreapta
   corzii, nu la coardă): geometria se pierdea pe tăcute. Acum distanța e la coardă (segmentul), deci cubica merge până la
   controale și înapoi, iar pe vector banda se pliază, cu motivul.
