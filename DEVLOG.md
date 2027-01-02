@@ -25505,3 +25505,19 @@ scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
 unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
 Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
 
+
+## 2027-01-02 — Felia 22.B↑-7: sensul desenat pe treapta a treia și pe inelele aproape închise, treptele căii închise cu latura scurtă (agent, pe `wip/22.B-imbinari-7`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.B↑-7: recenzia lui 22.B↑-6 (7816e2363) spune „nu încă”; fă reparațiile de mai jos din
+7816e2363, cu `main` adus (acum b62300565). […] **Importante** 1. Pe treapta a treia, banda iese întoarsă la jumătate din
+unghiurile de pornire […] Aceeași cauză, dinainte: anvelopa pe inele deschise cu golul 0,3–0,9 se pliază la k = 0 și 12 din 24
+[…] 2. „Închide” rămâne un drum mort la benzile late, cu golul între pragul turii și 1 mm […] **Mărunțișuri** […] proba negativă
+pentru treapta 3 […] numărătoarea panoului nu se potrivește cu `caiAlese` […] `MOTIV_CAPETE` scrie 1 mm fix […] cubica cu
+controalele la 1e12 mm […]”.
+
+**Started:** 02.01, 13:35 UTC.
+
+**Completed:** 02.01. ADR 0382, „Recenzia lui 22.B↑-6 și 22.B↑-7”: treapta a treia în sensul desenat; căile aproape închise (capătul
+la cel mult 1 mm) în sensul desenat, iar jos-ul inelelor după arie; căile închise cu latura de închidere scurtă prin treptele
+turii; motivul capetelor cinstit, fără cifră; panoul numără căile ca cererea. Probele întâi, roșii pe `7816e2363`. Otrăvurile
+B124–B144.

@@ -1412,14 +1412,18 @@ e gol, iar celălalt nu, golul se ia ca planul zero. Celălalt strat rămâne cu
 cale; jos e cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
 lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,
 peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi alese (deschise ori închise): lățimea lui pe
-lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga);
+lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga; o
+cale care aproape se închide, cu capetele la cel mult 1 mm, în sensul desenat);
 **Păstrează proporțiile** mărește și banda cât lungimea. O cale închisă (un cerc, un dreptunghi, o cale închisă cu „Închide”)
 e o tură întreagă: banda merge pe toată tura, oriunde ar fi începutul, în sensul în care a fost desenată calea. La fel o cale
 deschisă care se întoarce în începutul ei, până la jumătate de celulă a reliefului, dar nu mai puțin de 0,01 mm (un cerc
-deschis cu foarfeca, un cerc importat cu un gol mic; capătul dus puțin peste început se scurtează). La anvelopă, două ghiduri închise, desenate în același sens,
+deschis cu foarfeca, un cerc importat cu un gol mic; capătul dus puțin peste început se scurtează). O cale închisă pornită
+aproape de un colț (latura de închidere, o linie, sub 1 mm), pe care banda s-ar plia, se încearcă și fără latura aceea. La
+anvelopă, două ghiduri închise (ori aproape închise), desenate în același sens,
 dau fâșia pe toată tura, cu partea de jos a stratului pe ghidul din dreapta sensului desenat; tăiate în locuri prea depărtate,
-se refuză. O cale care aproape se închide, cu golul peste acest prag și capetele benzii suprapuse, se refuză și ea: cu capetele
-la cel mult 1 mm, închide-o din **Verifică vectorii** („Închide”), apoi încearcă din nou. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+se refuză. O cale care aproape se închide, cu golul peste acest prag și capetele benzii suprapuse, se refuză și ea: dacă,
+închisă, ar încăpea, motivul cere s-o închizi din **Verifică vectorii** („Închide”), apoi să încerci din nou; altfel spune că
+nici închisă nu încape (depărtează-i capetele ori îngustează banda). Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
 Ghidurile care se încrucișează, o curbă mai strânsă decât jumătatea benzii, o latură mai scurtă decât jumătatea benzii lângă un
 colț (de pildă începutul pus aproape de un colț) sau o fâșie care trece de două ori peste același loc (un vector care se
 încrucișează cu el însuși, ghiduri de peste o tură) se refuză, cu motivul.

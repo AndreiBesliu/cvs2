@@ -1245,6 +1245,10 @@
       "ro": "Biarcele",
       "en": "Biarcs"
     },
+    "1c21f7bc85f1f987": {
+      "ro": "**Sensul desenat pe treapta a treia și pe inelele aproape închise, treptele căii închise cu latura scurtă** (ADR 0382, „Recenzia lui 22.B↑-6 și 22.B↑-7”): treapta a treia (calea deschisă după o tură care se pliază) merge în sensul desenat (ieșea întoarsă la jumătate din unghiuri); o cale deschisă care aproape se închide (capătul la cel mult 1 mm) își păstrează sensul desenat, iar la anvelopă două inele își aleg jos-ul după arie, deci inelele deschise cu golul 0,3–0,9 nu se mai pliază la 0° și 180°; o cale închisă cu latura de închidere (o linie) sub pragul lui „Închide” trece prin treptele turii, deci „Închide” nu mai e o fundătură la benzile late; motivul capetelor trimite la „Închide” doar dacă închisă calea ar fi primită, fără cifra pragului; panoul numără căile ca cererea (un model 3D, un text din mai multe contururi nu sunt căi). Probele întâi, roșii pe `7816e2363`; lacrima ascuțită, proba negativă a treptei a treia. Otrăvurile B124–B144 (cu W2, W3, W5, W11, W13 ale recenziei). Documentul rămâne v47.",
+      "en": "**The drawn direction on the third step and on almost-closed rings, the turn's steps for a closed path with a short closing side** (ADR 0382, “Review of 22.B↑-6 and 22.B↑-7”): the third step (the open path after a turn that folds) goes in the drawn direction (it came out reversed at half the angles); an open path that almost closes (its end at most 1 mm away) keeps its drawn direction, and in the envelope two rings choose their bottom by area, so open rings with a 0.3–0.9 gap no longer fold at 0° and 180°; a closed path whose closing side (a line) is under the “Close” threshold goes through the turn's steps, so “Close” is no longer a dead end on wide bands; the ends' reason points to “Close” only if the closed path would be accepted, without the threshold's number; the panel counts paths as the request does (a 3D model or a text of several outlines is not a path). Probes first, red on `7816e2363`; the sharp teardrop, the negative probe of the third step. Poisons B124–B144 (with the review's W2, W3, W5, W11, W13). The document stays v47."
+    },
     "1c3343bd394f8dd2": {
       "ro": "Tăișul operațiilor 3D scutite, judecat și când judecata coliziunii nu se poate face",
       "en": "The cutting length of exempt 3D operations, judged even when the collision judgement cannot run"
@@ -7004,6 +7008,10 @@
     "a78e46713968f496": {
       "ro": "Căderea trage după ea piesele care se țin de piesa care cade",
       "en": "A fall pulls down the pieces that hold on to the falling piece"
+    },
+    "a7d6255ca1d5815b": {
+      "ro": "Sensul desenat pe treapta a treia și pe inelele aproape închise, treptele căii închise cu…",
+      "en": "The drawn direction on the third step and on almost-closed rings, the turn's steps for a closed path with…"
     },
     "a7ffdc26f934662f": {
       "ro": "Palparea cu raportarea în inch și portul serial",

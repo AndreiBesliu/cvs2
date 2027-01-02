@@ -94,10 +94,15 @@ pe unul rotit, axele lui.
   geometrie (22.B↑-4): primul și ultimul patrulater nu au voie să se suprapună cu arie (testul axelor despărțitoare pe laturile
   amândurora, peste 10⁻⁷ mm), afară de o tură întreagă; altfel refuzul: cu capetele căii aproape (mijloacele laturilor de capăt,
   pe vector chiar capetele căii, la cel mult 1 mm, pragul implicit al lui „Închide”, 22.B↑-6), motivul capetelor, care trimite
-  la „Închide” din Verifică vectorii, iar calea închisă se primește direct; altfel, al suprapunerii. Așa, o cale aproape închisă
-  e primită ori refuzată după geometrie, nu după cum cad centrele celulelor.
+  la „Închide” din Verifică vectorii doar dacă, închisă cu linia dintre capăt și început, calea (ori ghidurile aproape închise)
+  ar fi primită; altfel spune că nici închisă nu încape (22.B↑-7); capete mai depărtate, al suprapunerii. Așa, o cale aproape
+  închisă e primită ori refuzată după geometrie, nu după cum cad centrele celulelor.
 - **O cale închisă** (un cerc, un dreptunghi, o cale închisă cu „Închide”) e o tură întreagă, cu segmentul ultimului vârf dus în
   primul (22.B↑-6). Înainte se primeau doar căile deschise: „Închide”, spus de motivul capetelor, ducea la refuzul ghidurilor.
+  Pe vector, una cu **latura de închidere** (segmentul ultimului vârf, o linie) **sub pragul implicit al lui „Închide”**, care
+  se pliază așa cum e desenată, se încearcă fără latură: tura cu capătul mutat în început, apoi calea deschisă (treptele turii,
+  22.B↑-7); doar pentru un inel (calea se depărtează de început mai mult de două ori cât latura), iar un arc desenat ca latură
+  de închidere rămâne.
 - **O tură întreagă** (22.B↑-3, pragul din 22.B↑-4, lipirea din 22.B↑-5): un ghid deschis al cărui capăt stă la cel mult
   **jumătate de celulă** a reliefului de început (dar nu sub golul pe care îl închide importul, `REZOLUTIE`, 0,01 mm), iar calea
   se depărtează de început mai mult de o celulă (un inel deschis cu foarfeca, un arc cu capetele din cos / sin la a₀ și a₀ + 2π, un
@@ -106,10 +111,12 @@ pe unul rotit, axele lui.
   început, pleacă (deci și un vârf final dublat până la zgomot), ca și vârfurile de la capăt trecute de început, până la prag, în
   sensul primei laturi (capătul dus puțin peste început, 22.B↑-6); un vârf nelipit dinaintea începutului, chiar sub prag, e
   geometrie și rămâne (pe un cerc aplatizat, laturile de lângă tăietură au ~0,25 mm). Sensul rămâne cel desenat („capătul cu x
-  mai mic” ar ieși din zgomotul de rotunjire, iar două ghiduri cu sensuri diferite ar da pliul). **Pe vector, o tură deschisă
+  mai mic” ar ieși din zgomotul de rotunjire, iar două ghiduri cu sensuri diferite ar da pliul). La fel, **o cale deschisă care
+  aproape se închide** (capătul la cel mult 1 mm de început, departe de el mai mult de 2 mm), fără să fie o tură, merge în sensul
+  desenat (22.B↑-7). **Pe vector, o tură deschisă
   care se pliază** (banda atât de lată încât marginea dinăuntru aproape se strânge într-un punct) se încearcă închisă cu linia
-  dintre capăt și început, ca de „Închide”, apoi ca o cale deschisă, cum era înainte de tură (22.B↑-6). Două
-  inele desenate în același sens dau fâșia de pe toată tura, cu cusătura pe latura comună a primului și ultimului patrulater;
+  dintre capăt și început, ca de „Închide”, apoi ca o cale deschisă, cum era înainte de tură (22.B↑-6), în sensul desenat
+  (22.B↑-7). Două inele (ture ori căi aproape închise, 22.B↑-7) desenate în același sens dau fâșia de pe toată tura, cu cusătura pe latura comună a primului și ultimului patrulater;
   **jos e inelul din dreapta sensului desenat** (ca pe vector: exteriorul la sensul trigonometric, interiorul la cel orar), nu cel
   cu media lui y mai mică, egală la inelele concentrice. Desenate în sensuri opuse, pliul; tăiate în locuri prea depărtate (harta
   pe lungime leagă tăietură de tăietură, deci segmentele J(u) S(u) se strâmbă și se încrucișează, pe la 60° și peste), refuzul
@@ -365,7 +372,8 @@ Recenzia lui 22.B↑-4 a spus „nu încă”: vârful dublat (B) era reparat (1
 
 Recenzia lui 22.B↑-5 (`c537d7761`) a spus „nu încă, aproape”: regresia principală a lui -4 e reparată, măsurat. Făcut în 22.B↑-6,
 cu probele întâi (roșii pe `c537d7761`):
-- **„Închide” nu mai e o fundătură.** Motivul capetelor, manualul și ADR-ul trimiteau la „Închide”, dar „Închide” face calea
+- **„Închide” nu mai e o fundătură la benzile obișnuite** (la benzile late, cu golul între pragul turii și 1 mm, rămăsese una:
+  reparat în 22.B↑-7, mai jos). Motivul capetelor, manualul și ADR-ul trimiteau la „Închide”, dar „Închide” face calea
   închisă, iar relieful pe vector și anvelopa primeau doar căi deschise (`caiDeschise`, `!c.inchis`): cercul cu golul de 0,05 era
   primit, același cerc închis dădea refuzul ghidurilor. Acum o cale închisă e o tură întreagă, pe vector și la anvelopă
   (`polilinie`, `caiAlese`, panoul numără și căile închise); și cercurile și dreptunghiurile desenate sunt acum vectori și
@@ -395,7 +403,8 @@ cu probele întâi (roșii pe `c537d7761`):
   R14, trei vârfuri lipite la capăt, pe direcții diferite; R3, R4, R17, R18, pragul dintre motivul capetelor și al suprapunerii,
   acum 1 mm (d de 0,5 și 0,9: capetele; 1,2 și 3: suprapunerea).
 - **„Aproape se ating”** nu mai numește capete depărtate cu jumătate de bandă (5 mm la banda 10), pe care „Închide” (1 mm) nu le
-  închide: pragul e acum pragul implicit al lui „Închide” (`PRAG_INCHIDERE`), spus în motiv.
+  închide: pragul e acum pragul implicit al lui „Închide” (`PRAG_INCHIDERE`); din 22.B↑-7, fără cifra lui în motiv (pragul lui
+  „Închide” se alege în Verifică vectorii, de la 0,001 la 10 mm).
 - **Capătul dus peste început** cu mai mult de o latură, până la prag: vârfurile lui trecute de început pleacă (în sensul primei
   laturi), deci tura e plină (pe `c537d7761`, cercul R 5 dus cu 0,15 și 0,24 mm peste început, cu banda 4 ori 6, dădea pliul; pe
   `main`, primit; sonda recenziei avea banda 10, la care marginea dinăuntru a cercului R 5 e un punct, deci pliul e adevărat).
@@ -413,9 +422,50 @@ cu probele întâi (roșii pe `c537d7761`):
   omul.
 - **Limite rămase, ca pe `main`:** la anvelopă, un inel închis (ori tură) și unul deschis, cu golul peste prag, se pliază la
   jumătate din unghiuri (inelul deschis pornește din capătul cu x mai mic, deci în sens opus la jumătate din tăieturi, iar jos se
-  alege după media lui y, egală): închide-le pe amândouă.
+  alege după media lui y, egală): închide-le pe amândouă. (Din 22.B↑-7, doar cu golul inelului deschis peste 1 mm.)
 - Antetul lui `anvelopaRelief.ts`, manualul (pragul nu coboară sub 0,01 mm; capetele la cel mult 1 mm; căile închise) și acest
   ADR, la zi.
+
+## Recenzia lui 22.B↑-6 și 22.B↑-7 (02.01.2027)
+
+Recenzia lui 22.B↑-6 (`7816e2363`) a spus „nu încă”. Făcut în 22.B↑-7, cu probele întâi (roșii pe `7816e2363`, cinci; proba
+negativă a lacrimei și cea a laturii de închidere desenate ca arc sunt verzi și înainte):
+- **Treapta a treia ieșea întoarsă la jumătate din unghiurile de pornire.** Calea deschisă a treptei (`polilinie` fără pragul
+  turii) nu mai era o tură, deci pornea din capătul cu x mai mic, nu în sensul desenat, cum spun treptele 1–2, manualul și
+  panoul: pe cercurile deschise la 12 unghiuri (R 20, c 0,5, banda 36, golul 0,2), la unghiurile 6…11 sus ieșea afară, iar
+  banda mergea invers; la fel o bandă obișnuită cu capătul dus 0,22–0,24 mm peste început. Acum calea deschisă a treptei se
+  întoarce după primul ei vârf (reparația recenziei). **Aceeași cauză, dinainte:** la anvelopă, inelele deschise cu golul 0,3–0,9
+  (peste pragul turii) se pliau la 0° și 180° (două inele la aceeași tăietură, primul pornit invers față de celălalt), iar jos-ul
+  se alegea după media lui y, egală pe inelele concentrice. Regula, comună: **o cale deschisă care aproape se închide** (capătul
+  la cel mult 1 mm, pragul implicit al lui „Închide”, departe de el mai mult de 2 mm) își păstrează sensul desenat, ca o tură; la
+  anvelopă, două inele în același sens (ture ori căi aproape închise) își aleg jos-ul după arie (cel din dreapta sensului). Așa,
+  și limita din 22.B↑-6 (un inel închis și unul deschis) rămâne doar cu golul peste 1 mm. Probele: stratul care variază de-a
+  curmezișul benzii (sus la stânga căii) și de-a lungul ei (la 90° de început un sfert din drum), la 12 unghiuri, pe ambele
+  sensuri; la celula de 3,25 mm (pragul turii 1,625), golul de 1,3 mm, peste 1 mm (doar întoarcerea după primul vârf îl prinde);
+  inelele deschise ale anvelopei la 24 de unghiuri, în ambele sensuri, oricum ar fi alese.
+- **„Închide” rămânea o fundătură la benzile late**, cu golul între pragul turii și 1 mm (R 20, c 0,5, banda 34–36, golul
+  0,5–1): calea deschisă dădea motivul capetelor, care trimite la „Închide”, iar aceeași cale închisă se plia la toate
+  unghiurile; invers la banda 30, golul 0,8–1 (deschisă primită, închisă refuzată). Cauza: latura scurtă de închidere pliază
+  banda, ca mutarea capătului, iar o cale închisă n-avea treptele. Acum o cale închisă cu latura de închidere o linie sub pragul
+  implicit al lui „Închide” trece prin treptele turii, fără latură: tura cu capătul mutat în început, apoi calea deschisă. Doar
+  pentru un inel (un triunghi cu laturile sub 1 mm nu-și pierde latura), iar un arc desenat ca latură de închidere (o buclă la
+  cusătură) rămâne geometrie. Pe tabelul recenziei (R 20 cu benzile 30–36, R 5 cu banda 9, R 2 cu banda 3, golurile 0,3–1, la
+  12 unghiuri), închisă e primită peste tot; pătratul închis pornit la 0,002–0,9 mm după un colț, primit (la 3 mm, pliul, cu
+  motivul laturii scurte). **Motivul capetelor** trimite la „Închide” doar dacă, închisă cu linia, calea (la anvelopă, ghidurile
+  aproape închise) ar fi primită; altfel spune că nici închisă nu încape (lacrima cu vârful de 20° și 30°: închisă, vârful se
+  pliază). Pragul „aproape” e cel implicit al lui „Închide”, cu zgomotul de rotunjire al unei coarde de exact 1 mm (10⁻⁹ mm).
+- **Proba negativă a treptei a treia:** lacrima cu vârful de 20–36° și golul 0,02 / 0,1 se refuză (fereastra cusăturii nu
+  primește o fâșie care trece de două ori; W3 al recenziei, fereastra cât toată calea, o primea).
+- **Numărătoarea panoului** era a frunzelor (un model 3D și fiecare contur al unui text „închise”), nu a căilor: „Alese acum: 1”
+  cu „Aplică” pornit, apoi refuzul ghidurilor. Acum panoul numără ca cererea (`caiAlese`): instanțele, afară de cea a reliefului,
+  cu exact un element cu contur; proba, pe toate cele 64 de alegeri ale unei foi cu un cerc, o cale, un „text” din trei
+  trăsături, o piesă cu o cale și un pătrat, un model singur și un model cu o cale.
+- **Motivul capetelor** nu mai scrie „1 mm”: pragul lui „Închide” se alege în Verifică vectorii (0,001 … 10 mm).
+- **Coordonatele uriașe, doar scris:** o cubică cu controalele la 10¹² mm se aplatizează în 16,7 milioane de puncte (43 s), dar
+  ușa documentului ține orice punct (vârfurile și controalele) la cel mult 10⁷ mm (`PLAFON.translatie`, `coordonata` din
+  `schemaDocument.ts`): acolo, 131 de mii de puncte, 0,37 s; `finita` refuză doar ce nu e finit.
+- **Limită rămasă:** la anvelopă, un inel închis și unul deschis cu golul peste 1 mm se pliază la jumătate din unghiuri, ca pe
+  `main`; la fel două inele deschise, peste 1 mm (nu mai sunt „aproape închise”): închide-le.
 
 ## Se redeschide dacă
 
