@@ -25520,4 +25520,4 @@ controalele la 1e12 mm […]”.
 **Completed:** 02.01. ADR 0382, „Recenzia lui 22.B↑-6 și 22.B↑-7”: treapta a treia în sensul desenat; căile aproape închise (capătul
 la cel mult 1 mm) în sensul desenat, iar jos-ul inelelor după arie; căile închise cu latura de închidere scurtă prin treptele
 turii; motivul capetelor cinstit, fără cifră; panoul numără căile ca cererea. Probele întâi, roșii pe `7816e2363`. Otrăvurile
-B124–B144.
+B124–B142.

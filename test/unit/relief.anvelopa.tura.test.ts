@@ -520,6 +520,20 @@ test('anvelopa pe inele deschise, cu golul peste pragul turii (0,3 … 0,9 mm): 
       }
     }
   }
+  // Inele mici departe de originea grilei (la ~190 mm): aria unui inel deschis se socotește închis cu latura dintre capăt și
+  // început; fără ea, termenul lipsă (de ordinul distanței la origine · golul) întoarce semnul ori ordinea ariilor.
+  const N = 400, g4 = { nx: N, ny: N, celula: 0.5 }, v4 = new Float32Array(N * N).fill(NaN);
+  for (let j = 0; j < 20; j++) for (let i = 0; i < 40; i++) v4[j * N + i] = (j + 0.5) * 0.5;
+  for (const [r1, r2, gol, cx] of [[3, 6, 0.8, 180], [2, 5, 0.9, 190], [4, 7, 0.6, 150]] as const) {
+    for (const sens of [1, -1] as const) {
+      for (let k = 0; k < 24; k++) {
+        const a0 = (2 * Math.PI * k) / 24 + 0.0137, r = anvelopaPeStrat(v4, g4, cerc(cx, cx, r1, a0, gol, sens), cerc(cx, cx, r2, a0, gol, sens), 'lungime');
+        if (!r.ok) { abateri.push(`${r1}/${r2} la ${cx}, sensul ${sens}, ${k}: ${r.motiv}`); continue; }
+        const x = cx + (r1 + 0.7) * Math.cos(a0 + Math.PI), y = cx + (r1 + 0.7) * Math.sin(a0 + Math.PI), z = r.valori[Math.floor(y / 0.5) * N + Math.floor(x / 0.5)]!;
+        if (sens === 1 ? !(z > 5) : !(z < 5)) abateri.push(`${r1}/${r2} la ${cx}, sensul ${sens}, ${k}: lângă inelul mic ${z}`);
+      }
+    }
+  }
   assert.deepEqual(abateri.slice(0, 6), [], `${abateri.length} abateri`);
 });
 

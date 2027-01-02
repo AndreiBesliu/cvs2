@@ -464,6 +464,11 @@ negativă a lacrimei și cea a laturii de închidere desenate ca arc sunt verzi 
 - **Coordonatele uriașe, doar scris:** o cubică cu controalele la 10¹² mm se aplatizează în 16,7 milioane de puncte (43 s), dar
   ușa documentului ține orice punct (vârfurile și controalele) la cel mult 10⁷ mm (`PLAFON.translatie`, `coordonata` din
   `schemaDocument.ts`): acolo, 131 de mii de puncte, 0,37 s; `finita` refuză doar ce nu e finit.
+- **Otrăvurile recenziei:** W3 (fereastra cusăturii cât toată calea) și W5 (treapta a treia întoarsă mereu) sunt prinse; W2
+  (fereastra de cinci ori mai îngustă), W11 (fereastra măsurată la capătul patrulaterului) și W13 (doar celulele luate strict) sunt
+  practic echivalente: pe treapta a treia, capetele fâșiei se suprapun doar între primul și ultimul patrulater, pe 0,07–0,23 mm
+  la marginea dinăuntru, cu celulele strict înăuntrul lor (căutat pe 2 880 de căi: cercuri aplatizate și poligoane cu 6–24 de
+  laturi, deschise și închise; nicio diferență).
 - **Limită rămasă:** la anvelopă, un inel închis și unul deschis cu golul peste 1 mm se pliază la jumătate din unghiuri, ca pe
   `main`; la fel două inele deschise, peste 1 mm (nu mai sunt „aproape închise”): închide-le.
 

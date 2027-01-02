@@ -218,14 +218,10 @@ o('B129', A, "  if (rt.ok) return rt;\n  return treaptaDeschisa(v, g, k, deschis
   'calea închisă fără treapta căii deschise')
 o('B130', A, "vs.length >= 3 && z.s.tip === 'L'", "vs.length >= 2", 'anvelopa',
   'latura de închidere scoasă și când e un arc desenat (o buclă la cusătură)')
-o('B131', A, "  if (!t || !inchisa(t)) return r;\n", "  if (!t) return r;\n", 'anvelopa',
-  'treptele și pentru o formă mică, nu doar pentru un inel')
 o('B132', A, "  if (r.motiv === MOTIV_CAPETE) return !cale.inchis && capeteAproape(cale) && inchisaPeVector(v, g, k, cuLinieDeInchidere(cale), proportii).ok ? r : { ok: false, motiv: MOTIV_CAPETE_FARA };", "  if (r.motiv === MOTIV_CAPETE) return r;", 'anvelopa',
   'pe vector, motivul capetelor trimite la „Închide” și când închisă calea se pliază (lacrima ascuțită)')
 o('B133', A, "  if (r.ok || r.motiv !== MOTIV_CAPETE) return r;\n", "  return r;\n", 'anvelopa',
   'la anvelopă, motivul capetelor trimite la „Închide” și când închise ghidurile nu încap')
-o('B134', A, "  return !!a && !!z && c.varfuri.length >= 3 && lung(a.x, a.y, z.x, z.y) <= PRAG_APROAPE;", "  return !!a && !!z && c.varfuri.length >= 3;", 'anvelopa',
-  'orice cale deschisă „aproape” închisă, oricât de departe i-ar fi capetele')
 o('B135', A, "const PRAG_APROAPE = PRAG_INCHIDERE + 1e-9;", "const PRAG_APROAPE = PRAG_INCHIDERE;", 'anvelopa',
   'pragul fără zgomotul de rotunjire: golul de exact 1 mm, la unele unghiuri dincolo de el')
 o('B136', A, "  for (let k = 0; k < p.length; k++) { const a = p[k]!, b = p[(k + 1) % p.length]!; s += cruce(a.x, a.y, b.x, b.y); }", "  for (let k = 0; k + 1 < p.length; k++) { const a = p[k]!, b = p[k + 1]!; s += cruce(a.x, a.y, b.x, b.y); }", 'anvelopa',
@@ -236,14 +232,18 @@ o('B138', 'src/model/stratForma.ts', "  const cai = oCale.filter((id) => id !== 
   'panoul numără și instanța reliefului, când ea are un contur')
 o('B139', 'src/model/stratForma.ts', "    if (cuContur === 1) oCale.push(i.id);", "    if (cuContur >= 1) oCale.push(i.id);", 'aplicatie',
   'panoul numără ca o cale un text din mai multe contururi (ori o piesă cu două)')
-# Otrăvurile recenzentului lui 22.B↑-6 (W2, W3, W5, W11, W13), pe codul de acum.
-o('B140', A, "deschisa ? h / Lt : undefined", "deschisa ? 0.2 * h / Lt : undefined", 'anvelopa', 'W2: fereastra cusăturii de cinci ori mai îngustă')
+# Otrăvurile recenzentului lui 22.B↑-6 (W2, W3, W5, W11, W13), pe codul de acum: W3 e B141, W5 e B142. W2 (fereastra cusăturii de
+# cinci ori mai îngustă), W11 (fereastra măsurată la capătul patrulaterului, nu la începutul lui) și W13 (doar celulele luate strict)
+# sunt practic echivalente: pe treapta a treia, capetele fâșiei se suprapun doar între primul și ultimul patrulater, pe 0,07–0,23 mm
+# la marginea dinăuntru, cu celulele strict înăuntrul lor; căutat pe 2 880 de căi (cercuri aplatizate și poligoane cu 6–24 de
+# laturi, deschise și închise, razele 2–20, benzile 0,6–0,95 · 2R, golurile sub pragul turii): nicio diferență. Nu le-am pus pe
+# listă. La fel, fără otrava lor: garda inelului la treptele căii închise (`!inchisa(t)`: apără doar o formă mai mică decât două
+# praguri, pe care orice bandă care se pliază desenată se pliază și deschisă; aceleași 2 880 de căi, nicio diferență) și distanța
+# din `capeteAproape` (pe vector, motivul capetelor vine doar cu capetele la cel mult pragul; la anvelopă, căutat pe 1 728 de perechi
+# de inele cu golurile și capetele trecute de ±0,3 … ±1,5 mm: nicio diferență).
 o('B141', A, "deschisa ? h / Lt : undefined", "deschisa ? 1 : undefined", 'anvelopa', 'W3: fereastra cusăturii cât toată calea (lacrima trece)')
 o('B142', A, "  const ro = peVector(v, g, k, d, proportii, true);", "  const ro = peVector(v, g, k, d.slice().reverse(), proportii, true);", 'anvelopa',
   'W5: treapta a treia întoarsă mereu')
-o('B143', A, "1 - F.u[q]! <= cusatura) continue;", "1 - F.u[q + 1]! <= cusatura) continue;", 'anvelopa', 'W11: fereastra pe capătul patrulaterului')
-o('B144', A, "        if (l !== 0 && cusatura !== undefined && F.u[l > 0 ? l : -l]! <= cusatura", "        if (l > 0 && cusatura !== undefined && F.u[l > 0 ? l : -l]! <= cusatura", 'anvelopa',
-  'W13: fereastra doar pe celulele strict luate')
 # R6 al recenziei lui 22.B↑-4 (tura cere un vârf mai departe de prag, nu de 2 · prag) e practic echivalent: diferă doar pe o cale
 # aflată toată la cel mult o celulă de început, iar pe ea orice bandă, cel puțin cât o celulă (cutia stratului), se pliază și
 # deschisă, și închisă.
