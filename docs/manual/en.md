@@ -3289,8 +3289,10 @@ column, most urgent first.
 - **The job indicator** sits in the application menu once the Machine window has been opened, and shows from any window:
   “Machine connected”, “Running 42%” (green, with **Pause** next to it), “Paused 42%” (orange, with **Resume**), “Stopped at
   M6”, “Stopped at line …” or “Stopped on an error” (orange), “Alarm” or “Job interrupted” (red), “Job done”. Clicking it opens
-  the Machine window. **Stop** stays only in the window: a reset pressed by mistake loses the position. While the job runs, the
-  browser tab's title starts with the percentage.
+  the Machine window. While the machine is moving (a job, a jog, homing, a probe, the spindle on), **Stop** sits next to it too,
+  in red, in any window (Design, Printer, an extension's window): the same stop as in the Machine window (the reset; the position
+  is lost, but the movement stops at once). With the machine stopped it is not shown. On a phone, while it is there, the tabs
+  show only their icons, so Pause and Stop fit. While the job runs, the browser tab's title starts with the percentage.
 - **With a job running**, closing or reloading the page first asks for the browser's confirmation: the connection would be cut
   and the job would stop halfway. Meanwhile “New version ready” shows **Reload after the job**, disabled, until it ends.
 
@@ -4022,17 +4024,23 @@ it, and the app’s interface stays the same.
   a phone, the band is a single button, “N extension requests”, which opens the list above it, without covering **Stop**,
   **Pause** or the connect buttons (the list stays between them and the bottom bar, or above them); Escape or a click outside
   closes it. The drawing and the file stay in the band after the extension closes; the job, the confirmation, the question and
-  the notice go with it, and its parts too, with a notice: the extension has closed, so the parts never reached the printer
-  (**Got it**; open it again and send them once more). A request the app can no longer open when you click it (for example, the proposed drawing, with
+  the request to show it go with it, and its parts too, with a notice: the extension has closed, so the parts never reached
+  the printer (**Got it**; open it again and send them once more). When the extension starts again (it asks for that, or you
+  install a new version over it), the notice says it “started again”. Notices stay one per extension, side by side, until you
+  close them. A request the app can no longer open when you click it (for example, the proposed drawing, with
   the tab switched to read-only in the meantime) goes away with nothing else. Parts sent to the printer while another dialog
   is open wait in the band too, so they aren't lost. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
   gets “busy”), and **No** and Escape always close it, also while the files are being checked. A program an extension sends
   over another one is read only when you click **See the request**; while the machine is moving, one put into an empty sender
-  is refused (“in-miscare”), and if you start the machine while it is being read or checked, it is not loaded; over another
-  one, the request goes back to the band. A click on **See the request** while the machine is moving takes it on, up to the
-  confirmation (you asked for it, over the movement); a click while the machine is stopped sends it back to the band if you
-  start the machine while the program is being read or checked. While a job runs, the click no longer reads the program: the
-  extension gets “in-lucru”. Right after a command, the
+  is refused (“in-miscare”), and if you start the machine while it is being read or checked, it is not loaded. A click on
+  **See the request** (or on **Open Printer**) only starts reading and checking the program (or the meshes): while that
+  lasts, the button says “Getting ready…”, and the check does not freeze the page. When it ends, if the machine is still, the
+  confirmation (or the Printer window) opens by itself; if it is moving, or not yet known to be still (right after a command),
+  the request stays in the band, ready, and the next click opens it at once. Every window opened from the band (the
+  confirmation, the incoming job, the closing question, **Import**, the installation, the library, “From Easy 3Draw”) has
+  **Stop** at the top, in red, while the machine is moving: the same stop as in the Machine window; Escape stays **No** (or
+  closing the window), and the focus stays on **No**. While a job runs, the click no longer reads the program: the extension
+  gets “in-lucru”. Right after a command, the
   request waits up to a second for the machine's next status. A program you load with **File…** while the extension is reading its program stays yours: the
   extension's request is refused (“schimbat”), and if it sends it again, it asks you first. Likewise, the meshes sent to the
   printer are read only when the request opens, and the Printer window opens by itself only if the machine is still stopped

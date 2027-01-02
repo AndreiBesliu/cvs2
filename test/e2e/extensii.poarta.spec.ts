@@ -312,10 +312,11 @@ test('după închiderea extensiei, piesele ei pleacă din bandă, cu o veste; du
   await expect(banda(page, 'imprimanta')).toHaveCount(0);
   await expect(banda(page, 'lucrare')).toHaveCount(0);
   await expect(page.getByTestId('extensii-semn-imprimanta')).toHaveCount(0);
-  await expect(banda(page, 'extensie')).toContainText('Proba rea (extensie) s-a închis, deci piesele ei n-au mai ajuns la imprimantă.');
-  await expect(banda(page, 'extensie').locator('[data-extensii="banda-deschide"]')).toHaveText('Am înțeles');
-  await banda(page, 'extensie').locator('[data-extensii="banda-deschide"]').click();
-  await expect(banda(page, 'extensie')).toHaveCount(0);
+  // Vestea extensiei (felia 3.Bu-16: câte una pe extensie, felul ei, `veste`).
+  await expect(banda(page, 'veste')).toContainText('Proba rea (extensie) s-a închis, deci piesele ei n-au mai ajuns la imprimantă.');
+  await expect(banda(page, 'veste').locator('[data-extensii="banda-deschide"]')).toHaveText('Am înțeles');
+  await banda(page, 'veste').locator('[data-extensii="banda-deschide"]').click();
+  await expect(banda(page, 'veste')).toHaveCount(0);
   await page.locator('[data-actiune="vedere.masina"]').click();
   // Cu lucrarea oprită, o trimitere nouă trece direct (dialogul, cu piesa ei), iar banda veche pleacă cu semnul ei.
   await page.locator('[data-masina="opreste"]').click();

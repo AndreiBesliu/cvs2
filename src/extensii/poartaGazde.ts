@@ -50,8 +50,9 @@ export type GazdePazite = {
 export function gazdePrinPoarta(p: Poarta, deLa: ExtensieCerere, c: CarcasaExtensii): GazdePazite {
   const asteptate = cereriImprimanta();
   const arataExtensia = (): void => { usa(p, 'extensie', deLa)(c.arataExtensia); };
-  // Plasele stricate, găsite abia după ușă (felia 3.Bu-14): o veste în bandă, cu „Arată extensia”, și cu mașina oprită.
-  const stricate = (): void => { usa(p, 'extensie', deLa, { ce: 'stricate' })(c.arataExtensia, undefined, true); };
+  // Plasele stricate, găsite abia după ușă (felia 3.Bu-14): o veste a ei în bandă (felia 3.Bu-16: câte una pe extensie), cu
+  // „Arată extensia”, și cu mașina oprită.
+  const stricate = (): void => { usa(p, 'veste', deLa, { ce: 'stricate' })(c.arataExtensia, undefined, true); };
   const trimitePiese: TrimiteImprimanta = laImprimanta(c.imprimanta, usa(p, 'imprimanta', deLa), stricate);
   return {
     propune: (f, de) => c.propune(f, de, usa(p, 'import', deLa, { fisier: f.name })),

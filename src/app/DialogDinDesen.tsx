@@ -16,7 +16,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { limba, t } from '../i18n/t.ts';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import type { Document } from '../model/document.ts';
 import { CAMPURI_AVANSATE, cuCalitate, cuMaterial, cuTemperatura, type CampAvansat } from '../cam/feliere/campuri.ts';
 import {
@@ -394,6 +394,7 @@ export function DialogDinDesen({ sursa, versiune = '', easy3draw = null, model, 
   return (
     <div className="imprimanta-dialog imprimanta-felie" role="dialog" aria-labelledby="imprimanta-felie-titlu" data-testid="imprimanta-felie"
       data-stare={lucreaza ? 'lucreaza' : g === null ? 'gol' : 'gata'} ref={cutie} tabIndex={-1}>
+      <OpresteMasina />
       <h3 id="imprimanta-felie-titlu">{t(easy3draw === null ? 'imprimanta.felie.titlu' : 'imprimanta.felie.titlu.e3d')}</h3>
       <div className="imprimanta-felie-corp">
         <div className="imprimanta-felie-setari">

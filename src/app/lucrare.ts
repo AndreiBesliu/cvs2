@@ -13,15 +13,17 @@ export const lucrarePornita = semnal(false);
  * deschide dialogul (pe loc cât mașina stă, altfel la clicul omului pe banda extensiilor); `renunta` (dacă cine a cerut așteaptă un
  * răspuns), când cererea nu mai așteaptă (înlocuită, „Renunță”, extensia oprită), îi răspunde „renunțat”. Carcasa face prin ea, nu direct,
  * orice schimbare cerută de o extensie. `inBanda` (felia 3.Bu-12): în bandă oricum, și cu mașina oprită (piesele cerute de om,
- * sosite cât e deschis un dialog, nu se pierd).
+ * sosite cât e deschis un dialog, nu se pierd); o funcție se judecă din nou la capătul pregătirii.
  *
- * Regula drumurilor cu așteptări (felia 3.Bu-14): `fa` primește `deOm`, adevărat când ușa a deschis-o clicul omului pe bandă cu
- * mașina în mișcare (felia 3.Bu-15), fals când s-a deschis pe loc ori la un clic dat cu mașina oprită. O cerere care, după ușă,
- * mai așteaptă ceva (citirea datelor, verificarea lor) trece pasul următor tot prin ușă, cu `deOm` de la pasul dinainte: adevărat,
- * pasul merge pe loc (omul a cerut-o peste mișcare); fals, poarta întreabă din nou, deci cu mașina pornită între timp pasul
- * așteaptă în bandă, până la clicul omului. Judecata e sincronă cu pasul: nimic nu se strecoară între ele.
+ * Fără niciun permis purtat peste o așteptare (felia 3.Bu-16, decizia owner-ului din 02.01.2027, „Oprește peste tot”): ce are
+ * de așteptat înaintea deschiderii (citirea datelor, verificarea lor) e `pregateste`, pornită pe loc cu mașina oprită, ori de
+ * clicul omului în bandă. Când se termină, poarta judecă sincron: mașina oprită (după un raport proaspăt), `fa` pe loc; altfel
+ * cererea rămâne în bandă, gata, iar `fa` vine abia la un clic, în chiar pasul clicului. `pregateste` întoarce `false` când cererea
+ * nu mai merge (cine a cerut și-a primit răspunsul); semnalul o oprește (cererea înlocuită, „Renunță”, extensia oprită). `fa`
+ * întoarce `false` când nu poate deschide acum (un dialog deschis): cererea rămâne în bandă, gata.
  */
-export type PoartaUi = (fa: (deOm: boolean) => void, renunta?: () => void, inBanda?: boolean, deOm?: boolean) => void;
+export type PoartaUi = (fa: () => boolean | void, renunta?: () => void, inBanda?: boolean | (() => boolean),
+  pregateste?: (semnal: AbortSignal) => Promise<boolean>) => void;
 
 /** Starea mașinii, cum o vede o extensie (ADR 0160 §B): forma din `HostApi`, fără poziție, jurnal sau setări. */
 export type StareMasinaExtensie = StareMasina;

@@ -85,6 +85,7 @@ export const enMasina = {
   'masina.continua': 'Continue',
   'masina.opreste': 'Stop',
   'masina.opreste.titlu': 'Soft reset (Ctrl-X): the machine stops at once and the job cannot be resumed.',
+  'masina.oprire.dialog': 'The machine is moving.',
   'masina.deblocheaza': 'Unlock ($X)',
   'masina.comanda': 'Command',
   'masina.comanda.trimite': 'Send',

@@ -8,7 +8,7 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../i18n/t.ts';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import type { ProgramIncarcat } from '../machine/program.ts';
 
 /** O cerere care așteaptă omul; `raspunde` o închide (o singură dată). */
@@ -68,6 +68,7 @@ export function ConfirmareMasina({ cerere: c }: { readonly cerere: CerereConfirm
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="confirmare-masina-titlu" data-testid="confirmare-masina"
       data-fel={c.fel} onKeyDown={tasta}>
       <div className="dialog-cutie">
+        <OpresteMasina />
         <h2 id="confirmare-masina-titlu">{t(titlu)}</h2>
         {/* Semnul extensiilor (piesa de puzzle de pe butonul Extensii, nu semnul ales de extensie) și „(extensie)” lângă nume:
             cererea vine de la o extensie, nu de la cvs2 (felia 3.Bu-11). */}

@@ -182,9 +182,15 @@ test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra
   await expect(buton).toHaveText('Deschide Imprimanta');
   expect(await buton.evaluate((b) => getComputedStyle(b).borderTopWidth)).toBe('1px');
   expect(await buton.evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
-  // „Deschide Imprimanta”: fereastra și dialogul, cu piesele trimise; banda și semnul pleacă.
+  // „Deschide Imprimanta”: primul clic pregătește piesele (le citește și le verifică; felia 3.Bu-16, fără niciun permis purtat
+  // peste așteptare), iar cât mașina se mișcă cererea rămâne în bandă, gata; clicul următor deschide fereastra și dialogul, cu
+  // piesele trimise, în chiar pasul lui (cu Oprește în dialog); banda și semnul pleacă.
+  await buton.click();
+  await expect(banda).toHaveAttribute('data-stare', 'gata', { timeout: 10_000 });
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
   await buton.click();
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'imprimanta');
+  await expect(page.locator('[data-masina="opreste-dialog"]')).toBeVisible();
   const d = page.getByTestId('imprimanta-felie');
   await expect(d.locator('h3')).toHaveText('Din Easy 3Draw');
   await expect(page.getByTestId('imprimanta-e3d').locator('li')).toHaveCount(2);

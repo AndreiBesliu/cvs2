@@ -88,6 +88,7 @@ export const roMasina = {
   'masina.continua': 'Continuă',
   'masina.opreste': 'Oprește',
   'masina.opreste.titlu': 'Repornirea (Ctrl-X): mașina se oprește pe loc, iar lucrarea nu se mai poate relua.',
+  'masina.oprire.dialog': 'Mașina se mișcă.',
   'masina.deblocheaza': 'Deblochează ($X)',
   'masina.comanda': 'Comanda',
   'masina.comanda.trimite': 'Trimite',

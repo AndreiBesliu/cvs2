@@ -45,14 +45,14 @@ import { ascultaTelefon, peTelefon } from '../app/pornireTelefon.ts';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, t } from '../i18n/t.ts';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../../shared/biblioteca.ts';
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
 import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
 import { numeCurat } from './descarcari.ts';
-import { creeazaPoarta, usa as usaPoartii, type ElementBanda, type FelBanda } from './poarta.ts';
+import { creeazaPoarta, motivOprire, usa as usaPoartii, type ElementBanda, type FelBanda } from './poarta.ts';
 import { intrebareaInchiderii } from './poartaGazde.ts';
 
 /** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
@@ -479,9 +479,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       // Repornirea la versiunea nouă se judecă și ea din nou (felia 3.Bu-13): cu o lucrare pornită între timp, extensia rămâne pe
       // versiunea veche (salvările și întrebarea ei ar veni peste lucrare) și se deschide pe cea nouă data viitoare.
       if (masinaInMiscare()) return;
-      // După „Închide oricum”, omul a hotărât deja; altfel, ce s-a mai schimbat cât a durat instalarea se salvează întâi.
+      // După „Închide oricum”, omul a hotărât deja; altfel, ce s-a mai schimbat cât a durat instalarea se salvează întâi. După
+      // salvările ei (până la 5 s), mașina se judecă din nou (felia 3.Bu-16): cu o mișcare pornită între timp, extensia rămâne pe
+      // versiunea veche.
       if (a?.id === id && a.oricum) setDeschisa(noua);
-      else inchideCuGrija(() => { setDeschisa(noua); });
+      else inchideCuGrija(() => { if (!masinaInMiscare()) setDeschisa(noua); });
     }, (e: unknown) => { if (!(e instanceof FaraStocare)) jurnal.adauga('fereastra', e); });
   };
   // „Rămân”: întrebarea pleacă și aplicația nu mai e inertă în aceeași randare (a clicului), apoi focusul înapoi la ×.
@@ -565,7 +567,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
     if (cerutaImprimanta.current !== deschisa?.id) cerutaImprimanta.current = null;
     if (!deschisa || !container) return;
     let oprit = false;
-    let oprire: (() => void) | null = null;
+    let oprire: CadruPornit['opreste'] | null = null;
     setStare({ fel: 'porneste' });
     const raporteaza = (mesaj: string, stiva?: string): void => {
       const e = new Error(`extensia ${deschisa.id}: ${mesaj}`);
@@ -612,7 +614,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       laRamas.current = () => {};
       f();
       setIntrebare(false);
-      oprire?.();
+      // Aceeași extensie pornește din nou (`host.reporneste()`, o versiune nouă peste ea): piesele ei rămase în bandă au o veste
+      // „a pornit din nou”, nu „s-a închis” (felia 3.Bu-16). `deschisaRef` e deja cea de după.
+      oprire?.(motivOprire(deschisa.id, deschisaRef.current?.id ?? null));
     };
     // Doar la altă extensie: limba, tema și contul noi trec prin `trimiteContext`, fără repornire.
   }, [deschisa, pornire]);
@@ -759,6 +763,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   const intrebarea = intrebare && deschisa && (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="extensii-inchidere-titlu" data-testid="extensii-inchidere">
       <div className="dialog-cutie">
+        <OpresteMasina />
         <h2 id="extensii-inchidere-titlu">{t('extensii.inchidere.titlu', { nume: deschisa.manifest.nume })}</h2>
         <p>{t('extensii.inchidere.text', { nume: deschisa.manifest.nume })}</p>
         <div className="butoane">
@@ -775,10 +780,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   const locBanda = banda.length > 0 ? document.getElementById('loc-banda-extensii') : null;
   const cuPiese = banda.some((e) => e.fel === 'imprimanta');
   const locSemnImprimanta = cuPiese ? document.getElementById('loc-semn-imprimanta') : null;
-  // Fiecare fel își ține elementul (cheia e felul, nu numărul cererii): o cerere nouă de același fel îi schimbă doar textul, deci
-  // un clic pornit pe el nu se pierde, iar cititorul de ecran nu-l anunță ca pe unul nou (felia 3.Bu-10).
-  const elementeBanda = banda.map((e) => <ElementulBenzii key={e.fel} e={e} instalata={lista.find((x) => x.id === e.extensie.id) ?? null}
-    onDeschide={() => { setBandaDeschisa(false); poarta.deschide(e.fel); }} onRenunta={() => { poarta.renunta(e.fel); }} />);
+  // Fiecare fel își ține elementul (cheia e felul, iar la o veste și extensia, nu numărul cererii): o cerere nouă de același fel îi
+  // schimbă doar textul, deci un clic pornit pe el nu se pierde, iar cititorul de ecran nu-l anunță ca pe unul nou (felia 3.Bu-10).
+  // Pregătirea pornită de clic (felia 3.Bu-16) lasă elementul în bandă; doar o cerere gata închide lista la clic.
+  const elementeBanda = banda.map((e) => <ElementulBenzii key={e.cheie} e={e} instalata={lista.find((x) => x.id === e.extensie.id) ?? null}
+    onDeschide={() => { if (e.stare === 'gata') setBandaDeschisa(false); poarta.deschide(e.cheie); }} onRenunta={() => { poarta.renunta(e.cheie); }} />);
   const bandaExtensii = banda.length > 0 && (
     <div ref={bandaRef} className="banda-extensii" role="region" aria-label={t('extensii.banda')} data-testid="extensii-banda"
       data-stransa={bandaStransa ? '' : undefined}>
@@ -865,8 +871,9 @@ function textBanda(e: ElementBanda, nume: string): string {
     }
     case 'inchidere': return t('extensii.banda.inchidere', { nume: n });
     case 'descarcare': return t(e.dinNou ? 'extensii.banda.descarcare.din-nou' : 'extensii.banda.descarcare', { nume: n, fisier });
-    case 'extensie': return e.detaliu?.ce === 'stricate' ? t('extensii.banda.extensie.stricate', { nume: n })
-      : e.detaliu?.ce === 'inchisa' ? t('extensii.banda.extensie.inchisa', { nume: n }) : t('extensii.banda.extensie', { nume: n });
+    case 'extensie': return t('extensii.banda.extensie', { nume: n });
+    case 'veste': return e.detaliu?.ce === 'stricate' ? t('extensii.banda.extensie.stricate', { nume: n })
+      : e.detaliu?.ce === 'repornita' ? t('extensii.banda.extensie.repornita', { nume: n }) : t('extensii.banda.extensie.inchisa', { nume: n });
     case 'link': {
       const ce = e.detaliu?.ce;
       return ce === 'instalare' ? t('extensii.banda.link.instalare', { fisier })
@@ -877,12 +884,12 @@ function textBanda(e: ElementBanda, nume: string): string {
 const DESCHIDE_BANDA = {
   imprimanta: 'extensii.banda.deschide.imprimanta', import: 'extensii.banda.deschide.import', lucrare: 'extensii.banda.deschide.lucrare',
   confirmare: 'extensii.banda.deschide.confirmare', inchidere: 'extensii.banda.deschide.inchidere', descarcare: 'extensii.banda.deschide.descarcare',
-  extensie: 'extensii.banda.deschide.extensie', link: 'extensii.banda.deschide.link',
+  extensie: 'extensii.banda.deschide.extensie', link: 'extensii.banda.deschide.link', veste: 'extensii.banda.deschide.inchisa',
 } as const satisfies Record<FelBanda, string>;
 const RENUNTA_BANDA = {
   imprimanta: 'extensii.banda.renunta.imprimanta', import: 'extensii.banda.renunta.import', lucrare: 'extensii.banda.renunta.lucrare',
   confirmare: 'extensii.banda.renunta.confirmare', inchidere: 'extensii.banda.renunta.inchidere', descarcare: 'extensii.banda.renunta.descarcare',
-  extensie: 'extensii.banda.renunta.extensie', link: 'extensii.banda.renunta.link',
+  extensie: 'extensii.banda.renunta.extensie', link: 'extensii.banda.renunta.link', veste: 'extensii.banda.renunta.extensie',
 } as const satisfies Record<FelBanda, string>;
 
 /**
@@ -901,17 +908,23 @@ function ElementulBenzii({ e, instalata, onDeschide, onRenunta }: {
   // Cine a cerut stă înaintea textului, întreg (felia 3.Bu-12): un nume lung taie doar textul, nu „Extensie”, „Aplicație” sau
   // „Link”, și nici acțiunea; textul întreg e în sfat.
   const cine = e.extensie.link ? 'link' : e.extensie.aplicatie ? 'aplicatie' : 'extensie';
+  // Sfatul, după felul elementului (felia 3.Bu-16): o veste nu „a venit cât mașina se mișca”, ci spune ce s-a întâmplat.
+  const deCe = t(e.fel === 'veste' ? 'extensii.banda.de-ce.veste' : 'extensii.banda.de-ce');
+  // Vestea pieselor stricate arată extensia; celelalte vesti doar se iau la cunoștință.
+  const deschide = e.stare === 'pregatire' ? 'extensii.banda.pregatire'
+    : e.fel === 'veste' && e.detaliu?.ce === 'stricate' ? 'extensii.banda.deschide.extensie' : DESCHIDE_BANDA[e.fel];
   return (
-    <div className="element-banda" role="status" data-banda={e.fel} data-nr={e.nr} data-extensie={e.extensie.id}
-      title={`${text}\n${t('extensii.banda.de-ce')}`}>
+    <div className="element-banda" role="status" data-banda={e.fel} data-nr={e.nr} data-extensie={e.extensie.id} data-stare={e.stare}
+      title={`${text}\n${deCe}`}>
       <span className="element-banda-cine" data-cine={cine}>
         {instalata ? <SemnInstalat extensie={instalata} marime={20} /> : <span className="element-banda-semn" aria-hidden="true" />}
         <span>{t(`extensii.banda.cine.${cine}`)}</span>
       </span>
       <span className="element-banda-text" translate="no">{text}</span>
-      <button type="button" className="banda-deschide" data-extensii="banda-deschide" data-fel={e.fel} onClick={onDeschide}>
-        {/* Vestea unei extensii închise (felia 3.Bu-15): nimic de arătat, doar de luat la cunoștință. */}
-        {t(e.fel === 'extensie' && e.detaliu?.ce === 'inchisa' ? 'extensii.banda.deschide.inchisa' : DESCHIDE_BANDA[e.fel])}
+      {/* Cât se pregătește (citirea și verificarea, pornite de clic; felia 3.Bu-16), butonul e oprit: la capăt, cererea se deschide
+          singură doar cu mașina oprită, altfel așteaptă aici un clic. */}
+      <button type="button" className="banda-deschide" data-extensii="banda-deschide" data-fel={e.fel} disabled={e.stare === 'pregatire'} onClick={onDeschide}>
+        {t(deschide)}
       </button>
       <button type="button" className="banda-renunta" data-extensii="banda-renunta" data-fel={e.fel} aria-label={renunta} title={renunta} onClick={onRenunta}>
         <span aria-hidden="true">×</span>

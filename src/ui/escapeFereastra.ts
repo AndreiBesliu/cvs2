@@ -15,7 +15,9 @@
  *   cele care se văd (captura mărită peste bibliotecă). Pe `document`, ascultătorii pornesc în ordinea în care s-au pus,
  *   deci fără stivă l-ar lua cea de dedesubt.
  */
-import { useLayoutEffect, useRef } from 'react';
+import { createElement, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { masinaPentruExtensii } from '../app/lucrare.ts';
+import { t } from '../i18n/t.ts';
 
 type Cutie = { readonly current: HTMLElement | null };
 type Deschisa = { readonly cutie: Cutie | undefined };
@@ -51,4 +53,26 @@ export function useEscapeFereastra(laEscape: () => void, activ = true, cutie?: C
       if (k >= 0) deschise.splice(k, 1);
     };
   }, [activ, cutie]);
+}
+
+const faraAbonare = (): (() => void) => () => {};
+
+/**
+ * Oprește, în orice fereastră deschisă prin poarta extensiilor (felia 3.Bu-16, decizia owner-ului din 02.01.2027, „Oprește
+ * peste tot”; ADR 0154, ADR 0132): confirmarea cerută de o extensie, lucrarea primită, întrebarea de la închiderea unei
+ * extensii, fereastra Importă, ferestrele instalării și ale bibliotecii, „Din Easy 3Draw” la imprimantă. Cât mașina se mișcă
+ * (o lucrare, un jog, homing-ul, o procedură, axul pornit, ori cât starea ei nu se știe), butonul stă sus, la vedere, cu aceeași
+ * acțiune ca Oprește din fereastra Mașina (resetul). Nu ia focusul și nu e pe Escape: Escape rămâne „Nu” / închiderea ferestrei.
+ * Stă aici, în bucata comună a ferestrelor, ca să nu facă o bucată nouă la cerere (și nimic în pornire).
+ */
+export function OpresteMasina(): ReactNode {
+  const m = useSyncExternalStore(masinaPentruExtensii.asculta, masinaPentruExtensii.citeste);
+  const misca = useSyncExternalStore(m ? m.aboneaza : faraAbonare, () => m?.seMisca() ?? false);
+  if (!m || !misca) return null;
+  return createElement('div', { className: 'dialog-oprire', role: 'group', 'aria-label': t('masina.oprire.dialog'), 'data-testid': 'oprire-dialog' },
+    createElement('span', null, t('masina.oprire.dialog')),
+    createElement('button', {
+      type: 'button', className: 'masina-opreste', 'data-masina': 'opreste-dialog', title: t('masina.opreste.titlu'),
+      onClick: () => { m.opreste(); },
+    }, t('masina.opreste')));
 }

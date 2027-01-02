@@ -4,7 +4,7 @@
  * (`Instalare.tsx`) și fereastra bibliotecii (`Biblioteca.tsx`); vin la cerere, odată cu ele.
  */
 import { useState, type ReactNode } from 'react';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import { ADRESA_CATALOG, type NoutateBiblioteca } from '../../shared/biblioteca.ts';
@@ -39,6 +39,7 @@ export function Fereastra({ titlu, test, onEscape, cap, children }: {
   return (
     <div className="dialog dialog-extensii" role="dialog" aria-modal="true" aria-labelledby={`${test}-titlu`} data-testid={test}>
       <div className="dialog-cutie">
+        <OpresteMasina />
         {cap ? (
           <div className="confirmare-cap">
             <Semn adresa={cap.semn} marime={48} />

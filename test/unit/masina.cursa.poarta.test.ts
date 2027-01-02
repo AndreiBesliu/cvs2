@@ -145,21 +145,17 @@ test('peste programul omului: un jog pornit cât se calculează amprenta; confir
   assert.deepEqual(await cerere, { ok: false, cod: 'renuntat' });
 });
 
-test('peste programul omului: cu mașina pornită cât se citesc datele, verificarea (partea sincronă) nu se face pe loc, ci la clicul omului', async () => {
+test('peste programul omului: cu mașina pornită cât se citesc datele, verificarea (în worker, felia 3.Bu-16) merge mai departe; un refuz nu deschide nimic și nu așteaptă clicul', async () => {
   const { w, m, poarta, u } = await pesteAlOmului();
-  // Un program pe care verificarea îl refuză (nu se termină cu `\n`): refuzul ar veni pe loc dacă verificarea ar rula.
+  // Un program pe care verificarea îl refuză (nu se termină cu `\n`).
   const c = tinuta('G54\nG0 X1');
   const cerere = m.incarca('ext.nc', c.date, 'Ext', 'ext', u);
-  let gata = false;
-  void cerere.then(() => { gata = true; });
   await clipa();
   w.schimba({ raport: raport('Jog'), proaspat: true });
   c.elibereaza();
-  await clipa(50);
-  assert.equal(gata, false, 'verificarea așteaptă clicul');
-  assert.equal(poarta.elemente().length, 1);
-  poarta.deschide('confirmare');
-  assert.deepEqual(await cerere, { ok: false, cod: 'program:fara-final:2' });
+  assert.deepEqual(await pana(cerere), { ok: false, cod: 'program:fara-final:2' });
+  assert.equal(poarta.elemente().length, 0);
+  assert.equal(w.confirmari.length, 0);
 });
 
 // `deOm` e adevărat doar dacă mașina se mișca în clipa clicului (felia 3.Bu-15; recenziile lui 3.Bu-14): omul care dă clic cu
@@ -287,8 +283,11 @@ test('cât cererea așteaptă în bandă după citire, locul extensiei e liber: 
   const aDoua = m.incarca('ext2.nc', oct('G54\nG0 X2\n'), 'Ext', 'ext', u);
   assert.deepEqual(await pana(prima), { ok: false, cod: 'renuntat' }, 'cererea veche din bandă e înlocuită');
   assert.deepEqual(poarta.elemente().map((e) => e.dinNou), [true]);
+  // Clicul pornește pregătirea cererii noi; cu mașina încă în mișcare, rămâne gata, iar clicul următor o deschide (felia 3.Bu-16).
   poarta.deschide('confirmare');
   await clipa(50);
+  assert.deepEqual(poarta.elemente().map((e) => e.stare), ['gata']);
+  poarta.deschide('confirmare');
   assert.equal(w.confirmari.at(-1)?.nume, 'ext2.nc');
   w.confirmari.at(-1)?.raspunde(true);
   assert.equal((await aDoua).ok, true);

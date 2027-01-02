@@ -25048,6 +25048,25 @@ imprimantă” („Am înțeles”); inventarul cu `extensie` la `imprimanta.tri
 poartă. ADR 0154 („A paisprezecea recenzie”, regula și limitele îndreptate, cifra 10 din 12), `lucrare.ts`, manualul în ambele
 limbi, fișa, otrăvurile V170–V179 (V149, V151, V155, Z06 mutate; poarta: 0 VOID). Pornirea neschimbată.
 
+## 2027-01-02 — Felia 3.Bu-16: Oprește peste tot, fără niciun permis purtat peste o așteptare (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bu-16: decizia owner-ului, după a cincisprezecea rundă, e să schimbăm modelul, nu să mai cârpim („Oprește peste
+tot”, 02.01.2027). […] Fă 3.Bu-16 din 2b077fa23, cu `main` adus (acum 570b90d8b), pe ramura ta. Modelul nou: […]” (Oprește în
+fiecare fereastră a porții și în indicator, fără `deOm`, verificarea într-un worker, vestile, inventarul, actualizarea din meniu,
+probele, pornirea net zero, manualul).
+
+**Started:** 02.01, 17:33.
+
+**Completed:** 02.01, 20:37. `main` adus (`6d5596ae1`). Oprește (`OpresteMasina`) sus, lipit, în fiecare fereastră a porții,
+cât mașina se mișcă; în indicator, lângă Pauză / Reia, în orice fereastră (pe telefon, filele doar cu iconița atunci). `deOm` a
+plecat: clicul pe bandă pornește pregătirea („Se pregătește…”), iar la capăt poarta judecă sincron (oprită, se deschide; altfel
+gata, iar clicul următor o deschide în pasul lui). Verificarea programului într-un worker, oprită la program schimbat, lucrare
+pornită, extensia oprită; locul extensiei ținut pe toată pregătirea. Vestile câte una pe extensie, „a pornit din nou” la o
+repornire, sfatul după fel, inventarul cu vestile opririi, actualizarea din meniu judecată din nou. Probele întâi
+(`masina.permis.test.ts`, 20, 18 roșii pe codul de dinainte; `extensii.oprire.spec.ts`), probele vechi la regula nouă. ADR 0154 și
+ADR 0132 (decizia owner-ului), manualul în ambele limbi, fișa, otrăvurile (`3.Bu` mutate și noi, `3.Bu-16`; poarta: 0 VOID).
+Pornirea neschimbată (cu Atelierul 124,6 / 125), totalul ~+2,5 kB.
+
 ## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenziile stivei 10.9↑g-7…g-9: relieful cu „trece” la colț (2R nu ajunge: R(1 + √2)),

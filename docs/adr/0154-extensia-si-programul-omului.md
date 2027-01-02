@@ -490,7 +490,8 @@ dată, înaintea citirii; dacă omul pornea un jog, un homing, o palpare sau un 
 modală) se deschidea peste ea, iar la imprimantă fereastra se schimba după `await piese()` (o regresie a lui 3.Bu-13: pe
 `ade4f2ed5`, schimbarea era sincronă în ușă).
 
-**Regula, una singură pentru toate drumurile cu așteptări după ușă** (`deOm` din `PoartaUi`, judecat în `usa`, `src/extensii/poarta.ts`):
+**Regula, una singură pentru toate drumurile cu așteptări după ușă** (`deOm` din `PoartaUi`, judecat în `usa`, `src/extensii/poarta.ts`;
+**înlocuită în felia 3.Bu-16**: `deOm` a plecat, vezi „A cincisprezecea recenzie”):
 ușa îi spune pasului dacă a deschis-o omul, din bandă (`fa(deOm)`), ori poarta, pe loc. După fiecare așteptare, pasul următor
 trece iar prin ușă, cu `deOm` de la pasul dinainte: deschisă de om cu mașina în mișcare, merge (omul a cerut-o peste mișcare);
 deschisă pe loc, poarta judecă din nou, sincron cu pasul, deci cu mașina pornită între timp pasul așteaptă în bandă, până la
@@ -562,6 +563,67 @@ următor, iar confirmarea modală se deschidea peste mișcare, ori fereastra Imp
   (`mergi(false)` doar oprește citirea), deci ramura nu mai există.
 - **Cifra:** `masina.cursa.poarta.test.ts` avea 12 probe la 3.Bu-14, iar pe `0d43950e5` cad 10 din 12 (nu „9 din 11”).
 
+**A cincisprezecea recenzie (02.01.2027, felia 3.Bu-16): Oprește peste tot și niciun permis purtat peste o așteptare.** Ambele
+recenzii ale lui 3.Bu-15 (`2b077fa23`) au găsit iar aceeași familie: (a) un clic dat pe un raport vechi (un `Idle` venit înaintea
+ultimului `ok`, un `$G` în drum la capătul lucrării) dădea `deOm`, deci confirmarea sau fereastra Imprimanta se deschidea peste un
+jog pornit cât se citea ori se verifica; (b) permisul dat de un clic în mișcare ținea și peste o mișcare nouă (RA, RB, RC). Fiecare
+rundă închidea un caz și recenzia găsea altul, deci **owner-ul a schimbat modelul, nu încă o cârpeală** („Oprește peste tot”,
+02.01.2027; schimbă și ADR 0132 §5):
+
+1. **Oprește în fiecare fereastră deschisă prin poartă.** Confirmarea (`ConfirmareMasina`), fereastra „Din Easy 3Draw” a
+   imprimantei, dialogul primirii unei lucrări, fereastra Importă, fereastra instalării și a bibliotecii unei extensii (un link
+   al lor) și întrebarea de la închiderea extensiei au sus o bandă roșie cu **Oprește** (`OpresteMasina`, în
+   `src/ui/escapeFereastra.ts`, bucata comună a ferestrelor, deci fără bucată nouă), cât mașina se mișcă (`seMisca` al senderului
+   extensiilor: lucrare, jog, homing, procedură, ax pornit), cu acțiunea lui Oprește din fereastra Mașina. Banda e lipită sus
+   (`sticky`), deci rămâne întreagă în ecran și într-o fereastră derulată, la 360 × 640. Escape rămâne „Nu” și focusul rămâne pe
+   „Nu”: Oprește nu e pe Escape și nu primește focusul.
+2. **Oprește în indicatorul lucrării** (meniul de sus), lângă Pauză / Reia, cât mașina se mișcă, în orice fereastră; cu mașina
+   oprită nu apare. Pe telefon, cât e acolo, filele rămân doar cu iconița, ca butoanele să încapă (ADR 0132, „Schimbarea din
+   02.01.2027”). Asta închide și RB (fereastra Imprimanta schimbată cu mașina în mișcare: de acum, Oprește e în meniul ei).
+3. **Niciun permis purtat peste o așteptare; `deOm` a plecat cu totul.** O cerere cu ceva de pregătit (programul de citit și de
+   verificat, plasele imprimantei) are `pregateste(semnal)` în `CerereBanda`. Clicul omului în bandă doar **pornește
+   pregătirea** (cererea arată „Se pregătește…”, cu butonul oprit); cu mașina oprită și nimic deasupra, pregătirea pornește pe loc.
+   La capătul ei, poarta judecă **sincron**: mașina oprită (după un raport proaspăt) și nimic deasupra, fereastra se deschide;
+   mașina în mișcare sau starea neștiută (un raport vechi, un `$G` în drum, niciun raport), cererea rămâne în bandă ca **gata**, iar
+   deschiderea ei peste mișcare cere un clic chiar atunci: clicul pe o cerere gata deschide fereastra în același pas, sincron
+   (`deschide`, `src/extensii/poarta.ts`). Stările benzii: `asteapta`, `pregatire`, `gata` (`data-stare`). `fa()` poate întoarce
+   `false` („nu se poate acum”, de pildă fereastra Imprimanta ocupată de un dialog): cererea rămâne în bandă, gata. O cerere nouă
+   de aceeași cheie oprește pregătirea celei vechi (`AbortSignal`), și una pornită pe loc (`peLoc`); închiderea extensiei le
+   oprește pe toate ale ei.
+4. **Verificarea programului, într-un worker** (`src/machine/verificareProgram.ts`, `src/machine/lucratorProgram.ts`;
+   `verificaProgram`, cu termenul de 60 s): nu mai blochează firul principal (Oprește, trimiterea liniilor) ~3 s la 32 MB. Se
+   oprește din mijloc (workerul se închide) când programul de acum se schimbă (`schimbat`), o lucrare pornește (`in-lucru`),
+   extensia se oprește (`anuleaza`) ori cererea pleacă din bandă; locul extensiei (`citesc`) e ținut pe toată pregătirea (R6), deci
+   o a doua cerere a ei primește „ocupat”. Judecata porții se face după citire, înaintea verificării (deci verificarea nu rulează
+   cu programul schimbat sau cu o lucrare pornită: otrava P2 / W3, `mergi(true)`, e prinsă), și din nou după ea. Verificarea
+   plaselor imprimantei rămâne pe firul principal (~260 ms la 64 MB), dar tot în pregătire, înaintea ferestrei.
+5. **Vestile:** câte una pe extensie (cheia `veste:<id>`, felul nou `veste`, ultimul în `FELURI_BANDA`), deci vestea unei extensii
+   nu o mai înlocuiește pe a alteia fără urmă. La o **repornire** a extensiei (`host.reporneste()`, o versiune nouă peste ea
+   deschisă) nu mai apare „s-a închis”: piesele pierdute primesc „a pornit din nou, deci piesele trimise înainte n-au mai
+   ajuns la imprimantă”, iar fără piese nu apare nimic (`MotivOprire`, `opresteExtensia(id, motiv)`; `OPRIRI_EXTENSIE` spune motivul fiecărei opriri, iar
+   `motivOprire` îl alege la demontarea ferestrei). Sfatul de lângă element e potrivit felului: o veste „rămâne aici până o citești
+   și o închizi” (`extensii.banda.de-ce.veste`), o cerere „așteaptă aici până o deschizi sau renunți la ea; o fereastră deschisă
+   de aici are Oprește” (`extensii.banda.de-ce`).
+6. **Inventarul:** vestea pusă de `opresteExtensia` direct în bandă intră în inventar (`mesaj:inchide`: fereastra ei și `veste`;
+   `mesaj:reporneste`: `veste`; `mesaj:imprimanta-piese` și `serviciu:imprimanta.trimite`: și `veste`), cu proba fiecărei intrări.
+7. **Actualizarea din meniu** (`dupaInlocuire`, `Extensii.tsx`): după `await h.cereInchiderea()` se judecă din nou mișcarea, înaintea
+   lui `setDeschisa(noua)`.
+
+Probele, scrise întâi: `test/unit/masina.permis.test.ts` (20: scenariile R1 din amândouă recenziile, pe citire și pe amprentă, cu
+un `Idle` vechi și cu `$G` în drum; R2, R3, R4, R5, R6; RA, RB, RC; P2 / W3, verificarea nerulată cu programul schimbat sau cu o
+lucrare pornită; workerul închis la program schimbat, la o lucrare pornită și la `anuleaza`; vestea la repornire; o probă pe
+interclasări la întâmplare, 60 × 40 de pași: clic, citire gata, verificare gata, mișcare pornită și oprită, rapoarte vechi, program
+schimbat; ori de câte ori o fereastră a porții e deschisă cu mașina în mișcare, a deschis-o un clic în același pas). Pe codul de
+dinainte (`2b077fa23`, cu `main` adus), 18 din 20 cad (trec R6 și „programul schimbat între citire și verificare”, care păzesc ce
+era deja bun; proba la întâmplare găsește o fereastră deschisă peste mișcare fără clic). În
+browser, `test/e2e/extensii.oprire.spec.ts`: Oprește în fiecare fereastră a porții și în indicator, întreg în ecran și primind
+clicul, la 1280 și la 360 × 640 cu fontul lat, oprește emulatorul; indicatorul fără Oprește cu mașina oprită. Probele vechi ale
+porții, la regula nouă (două clicuri unde e de pregătit, cheile vestilor, `fereastra.spec.ts` cu trei butoane în indicator).
+
+**Mărimea:** pornirea neschimbată (117,2 kB; cu ușa 124,1, cu Clasicul 124,5, cu Atelierul 124,6 / 125): Oprește din indicator e
+în bucata ferestrei Mașina, iar `OpresteMasina` în bucata comună a ferestrelor, amândouă aduse în fundal, nu în pornire. Totalul
+crește cu ~2,5 kB (workerul verificării și pregătirea).
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -596,8 +658,8 @@ următor, iar confirmarea modală se deschidea peste mișcare, ori fereastra Imp
   nu ține atunci mașina „în mișcare”.
 - Închisă de om (×) cât rulează o lucrare, fereastra extensiei lasă locul Proiectării, ca înainte; doar `host.inchide` duce în
   Mașina.
-- Programul trimis de o extensie se citește tot pe firul principal (felia 3.Bu-12), doar după judecata porții și câte unul pe
-  extensie; citirea într-un worker, ca la import, rămâne o felie a ei.
+- Programul trimis de o extensie se citește pe firul principal (`Blob.arrayBuffer`, asincron), doar după judecata porții și câte
+  unul pe extensie; din 3.Bu-16, verificarea lui (partea grea) rulează într-un worker.
 - „Biblioteca extensiilor” cerută din paleta de comenzi trece prin aceeași ancoră (`#biblioteca`), deci cât mașina se mișcă
   așteaptă și ea în bandă, ca un link (felia 3.Bu-12).
 - O scriere a extensiei în IndexedDB se oprește la Renunță (felia 3.Bu-13), dar nu și după `commit`: în fereastra dintre
@@ -610,8 +672,7 @@ următor, iar confirmarea modală se deschidea peste mișcare, ori fereastra Imp
   aduce același dialog, peste Oprește (`opener:inchidere`, neacoperită).
 - O cerere repusă în bandă după o citire (felia 3.Bu-14) trece prin poartă ca o cerere nouă: în bandă, ia locul celei de același
   fel a altei extensii, care primește „renunțat” (banda ține câte o cerere de fiecare fel); deschisă iar pe loc, când mașina s-a
-  oprit între timp, una de același fel care aștepta în bandă pleacă. La fel vestea pieselor unei extensii închise (3.Bu-15): ia
-  locul vestei altei extensii.
+  oprit între timp, una de același fel care aștepta în bandă pleacă. Vestile nu (din 3.Bu-16): câte una pe extensie.
 - O fereastră adusă la cerere (bucata ei încă neadusă) se arată după încărcarea bucății; poarta a judecat în clipa ușii. Bucățile
   ferestrelor vin în fundal după pornire, deci fereastra e de obicei pe loc.
 - Ciclul `StrictMode` al semnalului ferestrelor e probat pe funcția lui (montarea, demontarea, montarea), nu în aplicație: probele
@@ -622,8 +683,13 @@ următor, iar confirmarea modală se deschidea peste mișcare, ori fereastra Imp
   unitar, pe sesiune.
 - Vestea pieselor unei extensii închise (felia 3.Bu-15) e probată unitar, pe poartă; butonul ei din bandă („Am înțeles”) n-are
   probă în browser.
-- `deOm` e judecat în clipa clicului (felia 3.Bu-15): un clic dat cu mașina în mișcare lasă cererea să meargă până la capăt,
-  și dacă între timp mașina s-a oprit și a pornit din nou (omul a cerut-o peste mișcare).
+- (Până la 3.Bu-16, `deOm` era judecat în clipa clicului: un clic dat cu mașina în mișcare lăsa cererea să meargă până la capăt,
+  și peste o mișcare nouă. Acum nu mai e niciun permis: fereastra peste mișcare cere un clic chiar atunci.)
+- Fereastra de salvare a browserului (o descărcare cerută de extensie, „Salvează ca…”) e a sistemului, deci n-are Oprește; vine
+  și ea doar la clicul omului în bandă, iar Oprește din indicator rămâne la vedere sub ea doar dacă browserul nu o face modală.
+- O pregătire pornită pe loc, cu mașina oprită, nu se oprește dacă mașina pornește cât pregătește: merge până la capăt, iar
+  fereastra se judecă abia atunci (cu mașina în mișcare, cererea rămâne în bandă, gata). Citirea și verificarea nu mișcă nimic.
+- Verificarea plaselor imprimantei rămâne pe firul principal (~260 ms la 64 MB); un worker al ei ar fi o felie a ei.
 
 ## Se redeschide dacă
 

@@ -93,8 +93,8 @@ test('piesele din bandă ale unei extensii care se închide pleacă, cu o veste:
   assert.deepEqual(poarta.elemente().map((e) => e.fel), ['imprimanta']);
   oprita = true;
   poarta.opresteExtensia('ext');
-  assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.detaliu?.ce}:${e.extensie.id}`), ['extensie:inchisa:ext'], 'vestea ține locul pieselor');
-  poarta.deschide('extensie');
+  assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.detaliu?.ce}:${e.extensie.id}`), ['veste:inchisa:ext'], 'vestea ține locul pieselor');
+  poarta.deschide('veste:ext');
   await clipa(30);
   assert.deepEqual([k.aratate.length, aratata, poarta.elemente().length], [0, 0, 0], 'vestea se închide; nicio fereastră, nicio extensie arătată');
 });
@@ -135,9 +135,13 @@ test('piese în bandă după citire: o trimitere nouă a aceleiași extensii le 
     { ok: true, rezultat: 'deschis' });
   await clipa(30);
   assert.deepEqual(poarta.elemente().map((e) => e.dinNou), [true], 'cererea nouă a luat locul celei vechi');
-  // Clicul omului deschide cererea nouă (venită cât mașina se mișca): plasele ei se citesc abia acum.
+  // Clicul omului pornește citirea plaselor cererii noi (venită cât mașina se mișca); mașina se mișcă și la capătul ei, deci
+  // piesele rămân gata în bandă, iar fereastra vine abia la clicul următor, în pasul lui (felia 3.Bu-16).
   poarta.deschide('imprimanta');
   await clipa(30);
+  assert.deepEqual(poarta.elemente().map((e) => e.stare), ['gata']);
+  assert.deepEqual(k.aratate, []);
+  poarta.deschide('imprimanta');
   assert.deepEqual((k.aratate as (readonly PiesaTrimisa[])[]).map((p) => p[0]?.nume), ['nou']);
 });
 
@@ -164,9 +168,9 @@ test('plasele stricate (un număr nefinit, ori o plasă care nu se mai poate cit
       { ok: true, rezultat: 'deschis' });
     await clipa(30);
     assert.deepEqual(k.aratate, [], fel);
-    assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.detaliu?.ce}`), ['extensie:stricate'], fel);
+    assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.detaliu?.ce}`), ['veste:stricate'], fel);
     assert.equal(aratata, 0, 'o veste, nu fereastra extensiei peste om');
-    poarta.deschide('extensie');
+    poarta.deschide('veste:ext');
     assert.equal(aratata, 1, '„Arată extensia”');
   }
 });

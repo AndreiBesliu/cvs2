@@ -20,7 +20,7 @@ import { depozitDate, type ExtensieInstalata } from './depozit.ts';
 import { servesteFormele, type PropuneFormeCarcasa } from './forme.ts';
 import { servesteImprimanta, type ImprimantaCarcasa } from './imprimanta.ts';
 import { FARA_MASINA, servesteMasina, type ServiciiMasina } from './masina.ts';
-import { esteMesajCadru, type Poarta } from './poarta.ts';
+import { esteMesajCadru, type MotivOprire, type Poarta } from './poarta.ts';
 import { gazdePrinPoarta } from './poartaGazde.ts';
 import { servesteStocarea, type RaspunsServiciu } from './stocare.ts';
 
@@ -115,8 +115,11 @@ export type CadruPornit = {
    * timp. Lucrul nesalvat de după (`nesalvat()`) spune dacă omul trebuie întrebat.
    */
   readonly cereInchiderea: (ms?: number) => Promise<boolean>;
-  /** Cadrul scos, portul închis. */
-  readonly opreste: () => void;
+  /**
+   * Cadrul scos, portul închis. `motiv` (felia 3.Bu-16): `inchisa` (implicit) sau `repornita` (aceeași extensie pornește din nou),
+   * după care se scrie vestea pieselor ei rămase în bandă.
+   */
+  readonly opreste: (motiv?: MotivOprire) => void;
 };
 
 /** Pornește extensia în `container`; tot ce face ea în interfață trece prin `poarta`. */
@@ -249,7 +252,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       laInchidereGata.set(id, () => { gata(true); });
       port.postMessage({ tip: 'inchidere', id });
     }),
-    opreste: () => {
+    opreste: (motiv = 'inchisa') => {
       opresteStarea();
       // O confirmare cerută de extensia oprită nu mai are cui răspunde: se închide, ca „Nu”. După id, nu după nume (felia 3.Bu-3):
       // alta cu același nume nu închide cererea celei care a cerut. O cerere încă în drum se termină refuzată: în serviciu
@@ -257,9 +260,9 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       // în fereastră (`anuleaza`, cât se citește programul).
       oprita = true;
       masinaPentruExtensii.citeste()?.anuleaza(ext.id);
-      // Cererile ei care așteptau un răspuns în banda extensiilor pleacă (felia 3.Bu-9); piesele ei, cu o veste (felia 3.Bu-15);
-      // desenul trimis rămâne.
-      poarta.opresteExtensia(ext.id);
+      // Cererile ei care așteptau un răspuns în banda extensiilor pleacă (felia 3.Bu-9); piesele ei, cu o veste (felia 3.Bu-15),
+      // „s-a închis” ori, la o repornire, „a pornit din nou” (felia 3.Bu-16); desenul trimis rămâne.
+      poarta.opresteExtensia(ext.id, motiv);
       port.close();
       f.remove();
     },

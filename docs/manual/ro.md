@@ -3153,8 +3153,10 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
 - **Indicatorul lucrării** stă în meniul aplicației, după prima deschidere a Mașinii, și se vede din orice fereastră: „Mașina
   conectată”, „Rulează 42 %” (verde, cu **Pauză** alături), „Pauză 42 %” (portocaliu, cu **Reia**), „Oprită la M6”, „Oprită la
   linia …” sau „Oprită pe o eroare” (portocaliu), „Alarmă” sau „Lucrare întreruptă” (roșu), „Lucrare gata”. Un clic pe el
-  deschide Mașina. **Oprește** rămâne doar în fereastră: o repornire apăsată din greșeală pierde poziția. Cât rulează
-  lucrarea, titlul filei browserului începe cu procentul.
+  deschide Mașina. Cât mașina se mișcă (o lucrare, un jog, homing-ul, o palpare, axul pornit), lângă el stă și **Oprește**,
+  roșu, în orice fereastră (Proiectarea, Imprimanta, fereastra unei extensii): aceeași oprire ca în fereastra Mașina (resetul;
+  poziția se pierde, dar mișcarea se oprește pe loc). Cu mașina oprită nu se vede. Pe telefon, cât e acolo, filele rămân doar
+  cu iconița, ca Pauză și Oprește să încapă. Cât rulează lucrarea, titlul filei browserului începe cu procentul.
 - **Cu o lucrare pornită**, închiderea sau reîncărcarea paginii cere întâi confirmarea browserului: legătura s-ar tăia, iar
   lucrarea s-ar opri la mijloc. Tot atunci, „Versiune nouă gata” arată **Reîncarcă după lucrare**, dezactivat, până se termină.
 
@@ -3870,18 +3872,24 @@ tu, iar interfața aplicației rămâne aceeași.
   acoperă nimic din fereastra Mașina: cu o cerere, textul ei e tăiat cu „…” (întreg când ții mausul pe el); de la două cereri,
   sau pe telefon, banda e un singur buton, „N cereri ale extensiilor”, care desface lista deasupra, fără să acopere
   **Oprește**, **Pauza** sau butoanele conectării (lista stă între ele și bara de jos, ori deasupra lor); Escape sau un clic în
-  afară o strâng. Desenul și fișierul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea și vestea
-  pleacă odată cu ea, iar piesele ei, cu o veste: extensia s-a închis, deci piesele n-au mai ajuns la imprimantă (**Am
-  înțeles**; deschide-o din nou și trimite-le încă o dată). O cerere pe care aplicația n-o mai poate deschide la clicul tău (de exemplu, desenul propus,
+  afară o strâng. Desenul și fișierul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea și
+  cererea de a o arăta pleacă odată cu ea, iar piesele ei, cu o veste: extensia s-a închis, deci piesele n-au mai ajuns la
+  imprimantă (**Am înțeles**; deschide-o din nou și trimite-le încă o dată). Când extensia pornește din nou (cere ea asta, ori
+  instalezi o versiune nouă peste ea), vestea spune „a pornit din nou”. Vestile stau câte una pe extensie, una lângă alta, și
+  rămân până le închizi. O cerere pe care aplicația n-o mai poate deschide la clicul tău (de exemplu, desenul propus,
   cu fila trecută între timp doar pe citire) pleacă fără nimic altceva. Piesele trimise la imprimantă cât e deschis un alt
   dialog așteaptă și ele în bandă, ca să nu se piardă. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
   „ocupat”), iar **Nu** și Escape îl închid oricum, și cât se verifică fișierele. Un program trimis de o extensie peste altul se
   citește abia la clicul tău pe **Vezi cererea**; cât mașina se mișcă, unul pus într-un sender gol se refuză („in-miscare”),
-  iar dacă pornești mașina cât se citește ori cât se verifică, nu se mai pune; peste altul, cererea se întoarce în bandă. Un
-  clic pe **Vezi cererea** dat cu mașina în mișcare o duce mai departe, până la confirmare (ai cerut-o tu, peste mișcare); dat
-  cu mașina oprită, dacă o pornești cât se citește ori cât se verifică programul, cererea se întoarce iar în bandă. Cât rulează
-  o lucrare, clicul nu mai citește programul: extensia primește „in-lucru”. Imediat după o comandă, cererea așteaptă cel mult o secundă starea următoare a
-  mașinii.
+  iar dacă pornești mașina cât se citește ori cât se verifică, nu se mai pune. Clicul pe **Vezi cererea** (ori pe **Deschide
+  Imprimanta**) pornește doar citirea și verificarea programului (ori a plaselor): cât durează, butonul spune „Se pregătește…”,
+  iar verificarea nu ține pagina blocată. La capăt, dacă mașina stă, confirmarea (ori fereastra Imprimanta) se deschide
+  singură; dacă se mișcă, ori nu se știe încă dacă stă (imediat după o comandă), cererea rămâne în bandă, gata, iar clicul
+  următor o deschide pe loc. Orice fereastră deschisă din bandă (confirmarea, lucrarea primită, întrebarea de la închidere,
+  **Importă**, instalarea, biblioteca, „Din Easy 3Draw”) are sus, cât mașina se mișcă, **Oprește**, roșu: aceeași oprire ca în
+  fereastra Mașina; Escape rămâne **Nu** (ori închiderea ferestrei), iar focusul stă tot pe **Nu**. Cât rulează o lucrare,
+  clicul nu mai citește programul: extensia primește „in-lucru”. Imediat după o comandă, cererea așteaptă cel mult o secundă
+  starea următoare a mașinii.
   Un program pe care tu îl încarci cu **Fișier…** cât extensia își citește programul rămâne al tău: cererea extensiei se
   refuză („schimbat”), iar dacă o trimite din nou, îți cere voie. La fel, plasele trimise la imprimantă se citesc abia când
   cererea se deschide, iar fereastra Imprimanta se deschide singură doar dacă mașina stă încă și după citire; altfel piesele

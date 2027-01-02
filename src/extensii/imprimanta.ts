@@ -8,7 +8,8 @@
  *
  * Poarta întâi, citirea după (felia 3.Bu-13): înaintea ușii se judecă doar antetul fiecărei plase (opt octeți: formatul, numărul
  * triunghiurilor față de mărime); plasele întregi (~260 ms pe firul principal la 64 MB) se citesc abia când ușa se deschide (pe
- * loc cu mașina oprită, ori la clicul omului în bandă). O singură citire în curs pe extensie (`ocupat`), ca la `masina.incarca`.
+ * loc cu mașina oprită, ori la clicul omului în bandă: pregătirea cererii, felia 3.Bu-16). O singură citire în curs pe extensie
+ * (`ocupat`), ca la `masina.incarca`; verificarea plaselor (~260 ms la 64 MB) rămâne pe firul principal (ADR 0154, „Ce nu s-a făcut”).
  */
 import type { PoartaUi } from '../app/lucrare.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
@@ -19,14 +20,11 @@ import type { RaspunsServiciu } from './stocare.ts';
 export type PiesaTrimisa = { readonly nume: string; readonly bucati: number; readonly plasa: Float64Array<ArrayBuffer> };
 
 /**
- * Citirea plaselor, abia când e nevoie de ele (după ușă): piesele; `stricate` (o plasă cu un număr nefinit, ori care nu se mai
- * poate citi); null (extensia s-a oprit între timp, ori cererea a plecat din bandă). `intre` (felia 3.Bu-14): între citirea
- * octeților (asincronă) și verificarea lor (sincronă, ~260 ms la 64 MB), poarta se întreabă din nou; `mergi` face verificarea pe
- * loc, în pasul porții, și dă piesele, deci cine arată fereastra o face în același pas. `elibereaza`: locul extensiei (o citire în
- * curs), lăsat cât cererea așteaptă în bandă, ca o cerere nouă a ei s-o înlocuiască acolo.
+ * Citirea plaselor, abia când e nevoie de ele (după ușă; felia 3.Bu-16: pregătirea cererii): piesele; `stricate` (o plasă cu un
+ * număr nefinit, ori care nu se mai poate citi); null (extensia s-a oprit între timp, ori cererea a plecat din bandă: semnalul).
+ * Locul extensiei (o citire în curs) e ținut pe toată citirea.
  */
-export type CitirePiese = (intre?: (mergi: (da: boolean) => readonly PiesaTrimisa[] | 'stricate' | null, elibereaza: () => void) => void)
-  => Promise<readonly PiesaTrimisa[] | 'stricate' | null>;
+export type CitirePiese = (semnal?: AbortSignal) => Promise<readonly PiesaTrimisa[] | 'stricate' | null>;
 
 /**
  * Ce face aplicația cu piesele: null dacă le-a primit (fereastra Imprimanta se deschide după citire), altfel codul refuzului
@@ -100,11 +98,11 @@ export async function servesteImprimanta(permisiuni: readonly string[], numeExte
   if (citesc.has(id)) return refuz('ocupat');
   // Plasele întregi, abia după ușă; o extensie oprită înaintea sau în timpul citirii nu mai deschide fereastra Imprimanta. O plasă
   // care nu se mai poate citi (un Blob închis) e `stricate`, nu o respingere netratată.
-  const citeste: CitirePiese = async (intre = (mergi) => { mergi(true); }) => {
-    if (oprita() || citesc.has(id)) return null;
+  const citeste: CitirePiese = async (semnal) => {
+    // Extensia oprită ori cererea plecată din bandă (semnalul), întrebat după fiecare așteptare.
+    const oprit = (): boolean => oprita() || (semnal?.aborted ?? false);
+    if (oprit() || citesc.has(id)) return null;
     citesc.add(id);
-    let tine = true;
-    const elibereaza = (): void => { if (tine) { tine = false; citesc.delete(id); } };
     try {
       const brute: Uint8Array[] = [];
       for (const x of intrari) {
@@ -112,16 +110,10 @@ export async function servesteImprimanta(permisiuni: readonly string[], numeExte
         if (o === null) return 'stricate';
         brute.push(new Uint8Array(o));
       }
-      if (oprita()) return null;
-      return await new Promise<readonly PiesaTrimisa[] | 'stricate' | null>((gata) => {
-        intre((da) => {
-          const r = !da || oprita() ? null : verifica(brute);
-          gata(r);
-          return r;
-        }, elibereaza);
-      });
+      if (oprit()) return null;
+      return verifica(brute);
     } finally {
-      elibereaza();
+      citesc.delete(id);
     }
   };
   /** Plasele citite, verificate (sincron): piesele, ori `stricate` la prima plasă cu un număr nefinit. */
@@ -139,35 +131,29 @@ export async function servesteImprimanta(permisiuni: readonly string[], numeExte
 }
 
 /**
- * Piesele trimise, de la ușă la fereastră (felia 3.Bu-14): ușa porții (cât mașina se mișcă, ori cât un dialog e deschis, piesele
- * așteaptă în bandă), citirea plaselor după ea, apoi fereastra Imprimanta. După fiecare așteptare (citirea octeților, verificarea)
- * pasul următor trece iar prin ușă (`deOm` din `PoartaUi`): deschisă pe loc ori de un clic dat cu mașina oprită (felia 3.Bu-15),
- * cu mașina pornită între timp ori cu un dialog deschis între timp, piesele se repun în bandă; deschisă de un clic dat cu mașina
- * în mișcare, merg mai departe. Plasele stricate, găsite abia după ușă, se spun omului în bandă (`stricate`): extensia primise
- * deja `deschis`.
+ * Piesele trimise, de la ușă la fereastră (felia 3.Bu-14; felia 3.Bu-16, fără permis purtat peste o așteptare): citirea plaselor
+ * e pregătirea cererii, pornită pe loc cu mașina oprită și niciun dialog deschis, altfel de clicul omului în bandă. La capătul
+ * ei, poarta judecă sincron: mașina oprită și niciun dialog deschis, fereastra Imprimanta se deschide; altfel piesele rămân în
+ * bandă, gata, iar fereastra vine abia la un clic, în chiar pasul lui (un dialog deschis atunci le lasă tot în bandă). Plasele
+ * stricate, găsite abia după ușă, se spun omului în bandă (o veste, `stricate`): extensia primise deja `deschis`.
  */
 export function laImprimanta(c: ImprimantaCarcasa, usa: PoartaUi, stricate: () => void): TrimiteImprimanta {
   return (piese, de) => {
     if (c === null) return 'indisponibila';
-    const arata = (citite: readonly PiesaTrimisa[]): void => {
-      // Un dialog deschis între timp (ori chiar la clicul din bandă): piesele rămân în bandă, nu se pierd.
-      if (c.ocupata()) { usa(() => { arata(citite); }, undefined, true); return; }
-      c.arata(citite, de);
+    let citite: readonly PiesaTrimisa[] | null = null;
+    const pregateste = async (semnal: AbortSignal): Promise<boolean> => {
+      const r = await piese(semnal).catch((): 'stricate' => 'stricate');
+      if (r === 'stricate') { if (!semnal.aborted) stricate(); return false; }
+      if (r === null) return false;
+      citite = r;
+      return true;
     };
-    usa((deOm) => {
-      let inPas = false;
-      void piese((mergi, elibereaza) => {
-        inPas = true;
-        let peLoc = false;
-        usa(() => {
-          peLoc = true;
-          const citite = mergi(true);
-          if (citite === 'stricate') stricate();
-          else if (citite !== null) arata(citite);
-        }, () => { mergi(false); }, c.ocupata(), deOm);
-        if (!peLoc) elibereaza();
-      }).then((r) => { if (!inPas && r === 'stricate') stricate(); }, () => { stricate(); });
-    }, undefined, c.ocupata());
+    usa(() => {
+      if (citite === null) return;
+      // Un dialog deschis (ori chiar la clicul din bandă): piesele rămân în bandă, nu se pierd.
+      if (c.ocupata()) return false;
+      c.arata(citite, de);
+    }, undefined, c.ocupata, pregateste);
     return null;
   };
 }

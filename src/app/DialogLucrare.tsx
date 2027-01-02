@@ -12,7 +12,7 @@
  * dialogul rămânea pe cea veche, fără „Renunță” care să-l închidă: aplicația stătea inertă, cu Oprește sub ea.
  */
 import { useState, type ReactNode } from 'react';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import '../i18n/masina.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
@@ -75,6 +75,7 @@ export function DialogLucrare({ cerere, onPrimita, onInchide }: {
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="lucrare-titlu" data-testid="dialog-lucrare">
       <div className="dialog-cutie">
+        <OpresteMasina />
         <h2 id="lucrare-titlu">{t('masina.lucrare.titlu')}</h2>
         <p data-testid="lucrare-de-la">
           {t('masina.lucrare.de-la', { aplicatie, titlu: l.titlu || '—', origine: deUnde(origine) })}

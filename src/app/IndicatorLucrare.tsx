@@ -1,7 +1,9 @@
 /**
  * Indicatorul lucrării din meniul global (ADR 0132 §5): starea mașinii și a lucrării, de oriunde, pusă de fereastra Mașina în
- * locul ei din meniu (`#loc-lucrare`), printr-un portal. Un clic pe el deschide Mașina; lângă el stă doar Pauză (cât rulează)
- * sau Reia (cât stă în Hold): Oprește rămâne în fereastră, fiindcă o repornire în mișcare pierde poziția. Tot el ține titlul
+ * locul ei din meniu (`#loc-lucrare`), printr-un portal. Un clic pe el deschide Mașina; lângă el stau Pauză (cât rulează) sau
+ * Reia (cât stă în Hold) și, din felia 3.Bu-16 (decizia owner-ului din 02.01.2027, „Oprește peste tot”), Oprește, cât mașina se
+ * mișcă, în orice fereastră (Proiectarea, Imprimanta, fereastra unei extensii): aceeași acțiune ca Oprește din fereastra Mașina
+ * (resetul; poziția se pierde, dar mișcarea se oprește). Cu mașina oprită, nu se vede. Tot el ține titlul
  * filei browserului: procentul cât rulează lucrarea, starea cât e oprită. Pe telefon rămân punctul colorat, procentul și
  * iconițele (numele întreg stă în eticheta accesibilă). Din 3.6s (ADR 0194), titlul trece prin `titluFila.ts`, ca partea
  * imprimantei să nu-l șteargă pe al mașinii (și invers).
@@ -14,6 +16,7 @@ import type { SesiuneMasina, StareSesiune } from '../machine/sesiune.ts';
 import { parteTitlu } from './titluFila.ts';
 import { utilizarea } from './utilizare.ts';
 import { evenimenteMasina } from './utilizareMasina.ts';
+import { masinaSeMisca } from './masinaExtensii.ts';
 
 /** Cuvântul stării, în limba omului (fără procent: acela vine separat, ca pe telefon să rămână doar el). */
 function cuvant(i: Indicator): string {
@@ -79,6 +82,10 @@ export function IndicatorLucrare({ s, st, onDeschide }: {
       {i.buton === 'reia' && (
         <button type="button" className="cu-eticheta" data-icona="indicator.reia" data-masina="indicator-reia" title={t('masina.eliberare')}
           onClick={() => { s.eveniment({ tip: 'eliberare' }); }}><span className="eticheta">{t('masina.eliberare')}</span></button>
+      )}
+      {masinaSeMisca(st) && (
+        <button type="button" className="cu-eticheta masina-opreste indicator-opreste" data-icona="indicator.opreste" data-masina="indicator-opreste"
+          title={t('masina.opreste.titlu')} onClick={() => { s.eveniment({ tip: 'opreste' }); }}><span className="eticheta">{t('masina.opreste')}</span></button>
       )}
     </span>,
     loc,

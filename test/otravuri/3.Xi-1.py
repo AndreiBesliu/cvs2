@@ -82,7 +82,8 @@ o('C02', CS, "  box-shadow: var(--umbra-1);\n  transform: translate(-50%, -50%);
   'starea nu mai stă la mijlocul ferestrei')
 
 # --- e2e: versiunea nouă peste extensia deschisă ---
-o('E10', EX, "      else inchideCuGrija(() => { setDeschisa(noua); });", "      else inchideCuGrija();", 'e2e',
+# E10, mutată în 3.Bu-16: după așteptarea salvării, redeschiderea judecă din nou mișcarea.
+o('E10', EX, "      else inchideCuGrija(() => { if (!masinaInMiscare()) setDeschisa(noua); });", "      else inchideCuGrija();", 'e2e',
   'după o versiune nouă, extensia deschisă se închide în loc să se redeschidă')
 o('E11', EX, "if (a?.id === id && a.oricum) setDeschisa(noua);", "if (a?.id === id && !a.oricum) setDeschisa(noua);", 'e2e',
   'după „Închide oricum”, redeschiderea mai întreabă o dată')

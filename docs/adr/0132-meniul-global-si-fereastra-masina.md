@@ -53,8 +53,10 @@ a paginii (ADR 0081): Proiectarea se deschide oricând, iar lucrarea continuă.
 - „Alarmă” sau „Întreruptă” (roșu);
 - „Gata”, după ultima linie.
 
-Un clic pe el deschide Mașina. **Oprește** rămâne doar în fereastră: o repornire în mișcare pierde poziția. Titlul filei
-browserului spune procentul cât rulează lucrarea și starea cât e oprită.
+Un clic pe el deschide Mașina. **Oprește** stă și în indicator, lângă Pauză / Reia, cât mașina se mișcă (o lucrare, un jog, un
+homing, o procedură, axul pornit), în orice fereastră: schimbat pe 02.01.2027, prin decizia owner-ului („Oprește peste tot”,
+mai jos); până atunci, Oprește rămânea doar în fereastră. Titlul filei browserului spune procentul cât rulează lucrarea și
+starea cât e oprită.
 
 **6. O lucrare începută** (fazele `trimite`, `suspendat`, `golire`, `bariera`, `terminare`):
 - închiderea sau reîncărcarea paginii cere confirmarea browserului (`beforeunload`);
@@ -132,10 +134,32 @@ ca admin”, cu o captură a meniului și un chenar la mijlocul lui).
 ## Respinse
 
 - **Meniuri Fișier / Editare acum:** dublau bara de desen și paleta; vin cu șablonul clasic.
-- **Oprește în indicator:** o repornire apăsată din greșeală, din altă fereastră, pierde poziția; Pauză se poate relua.
+- ~~**Oprește în indicator:** o repornire apăsată din greșeală, din altă fereastră, pierde poziția; Pauză se poate relua.~~
+  Schimbat pe 02.01.2027 (mai jos).
 - **Escape ca oprire sau ca ieșire din Mașina:** Escape se apasă din reflex, ca să închizi ceva.
 - **Mașina ca panou mare peste pânză sau ca dialog:** o lucrare durează ore, iar desenul trebuie să rămână la un clic.
 - **Proiectarea demontată în Mașina:** ar pierde butonul Cont (pus de modulul editării), starea uneltelor și vederea pânzei.
 - **O tastă pentru ferestre:** `Ctrl+1` / `Ctrl+2` sunt ale browserului; paleta (`Ctrl+K` → „Mașina”) ajunge acolo.
 - **Pe telefon, filele derulate în lățime (13.A↑c):** tăiau chiar fila deschisă („Mașin…”).
 - **Pe telefon, numele tuturor filelor tăiate cu „…” (varianta A):** cu trei file, una ajungea „P”.
+
+## Schimbarea din 02.01.2027: Oprește și în indicator (felia 3.Bu-16)
+
+**Decizia owner-ului, „Oprește peste tot”**, după a cincisprezecea rundă de recenzie a extensiilor (ADR 0154): o fereastră a
+porții extensiilor se putea deschide peste o mașină pornită între clicul omului și capătul citirii, iar fiecare rundă închidea un
+caz și găsea altul. Deci, pe lângă modelul nou al porții (fără niciun permis purtat peste o așteptare), Oprește trebuie să stea la
+vedere oriunde ar fi omul: în fiecare fereastră deschisă prin poartă și **în indicatorul lucrării**, din meniul de sus.
+
+- Butonul stă lângă Pauză / Reia doar cât mașina se mișcă (`masinaSeMisca`: o lucrare, un jog, un homing, o procedură în curs,
+  axul pornit), în orice fereastră (Proiectare, Mașina, Imprimanta, fereastra unei extensii); cu mașina oprită nu apare.
+- Face ce face Oprește din fereastra Mașina (evenimentul `opreste` al sesiunii: repornirea controlerului, Ctrl-X), fără
+  întrebare, roșu, cu același sfat. Riscul de dinainte (o repornire apăsată din greșeală pierde poziția) rămâne; owner-ul l-a
+  cântărit față de o fereastră deschisă peste o mașină în mișcare, fără oprire la îndemână.
+- Pe telefon (sub 40 rem), cât e Oprește în indicator, filele rămân doar cu iconița (și cea deschisă), ca Pauză / Reia și
+  Oprește să încapă întregi pe rândul lor și la 320 px, cu fila unei extensii și cu fontul lat; numele filei rămâne pentru
+  cititorul de ecran și în sfat.
+- Indicatorul e în bucata ferestrei Mașina (adusă în fundal după pornire), deci butonul nu adaugă nimic în pornire.
+- Probele: `test/e2e/extensii.oprire.spec.ts` (indicatorul fără Oprește cu mașina oprită; cu lucrarea pornită, întreg în ecran
+  în Mașina, în Imprimanta și în fereastra extensiei, la 1280 și la 360 × 640 cu fontul lat; apăsat din Proiectare, emulatorul
+  se oprește) și `test/e2e/fereastra.spec.ts` (trei butoane cât rulează lucrarea; pe telefon, la 390 și la 320 px).
+

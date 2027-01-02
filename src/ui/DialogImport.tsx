@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useEscapeFereastra } from './escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from './escapeFereastra.ts';
 import '../i18n/import.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { CODURI_AVERTISMENT_DXF, UNITATI_DXF } from '../io/dxfCoduri.ts';
@@ -440,6 +440,7 @@ export function DialogImport({
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="import-titlu">
       <div className={imagine ? 'dialog-cutie dialog-trasare' : 'dialog-cutie'} ref={cutie} tabIndex={-1}>
+        <OpresteMasina />
         <h2 id="import-titlu">
           {t('import.titlu', { nume })}
           {coada && <span data-testid="import-coada">{' '}{t('import.coada', { k: coada.k, n: coada.n })}</span>}

@@ -44,7 +44,10 @@ export type ServiciiMasina = {
 };
 
 /** Fără poartă: pe loc (probele unui serviciu fără carcasă). */
-const PE_LOC: PoartaUi = (fa) => { fa(false); };
+const PE_LOC: PoartaUi = (fa, _renunta, _inBanda, pregateste) => {
+  if (!pregateste) { fa(); return; }
+  void pregateste(new AbortController().signal).then((bun) => { if (bun) fa(); }, () => {});
+};
 
 const refuz = (cod: string): RaspunsServiciu => ({ ok: false, eroare: `masina:${cod}` });
 const din = (r: RezultatMasina): RaspunsServiciu => (r.ok ? { ok: true, rezultat: r.rezultat } : refuz(r.cod));

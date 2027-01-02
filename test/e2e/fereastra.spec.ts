@@ -129,8 +129,10 @@ test('indicatorul lucrării: rulează cu procentul și Pauză, pauza cu Reia, di
   expect(await intreabaLaIesire(page)).toBe(true);
   await ind.locator('[data-masina="indicator-reia"]').click();
   await expect(ind).toHaveAttribute('data-fel', 'ruleaza');
-  // Oprește nu stă în indicator.
-  await expect(ind.locator('button')).toHaveCount(2);
+  // Cât mașina se mișcă, indicatorul are și Oprește (felia 3.Bu-16, decizia owner-ului din 02.01.2027: „Oprește peste tot”);
+  // butonul ferestrei Mașina rămâne al ei.
+  await expect(ind.locator('button')).toHaveCount(3);
+  await expect(ind.locator('[data-masina="indicator-opreste"]')).toBeVisible();
   await expect(ind.locator('[data-masina="opreste"]')).toHaveCount(0);
 
   // Un clic pe indicator deschide Mașina; Oprește de acolo întrerupe lucrarea: roșu, iar pagina se închide fără întrebare.
@@ -258,6 +260,15 @@ test('ecranul lat: trei coloane (mașina, lucrarea, consola); telefonul: meniul 
   await page.locator('[data-masina="viteza"]').selectOption('1');
   await page.locator('[data-masina="start"]').click();
   await peRandulFilelor();
+  // Cât mașina se mișcă, indicatorul are și Oprește (3.Bu-16): filele rămân doar cu iconița, iar Pauză și Oprește încap întregi
+  // pe rândul lor, și la 320 px.
+  await expect(page.locator('[data-masina="indicator-opreste"]')).toBeInViewport({ ratio: 1 });
+  expect((await fila(page, 'masina').locator('.eticheta').boundingBox())!.width).toBeLessThanOrEqual(1);
+  await expect(fila(page, 'masina')).toHaveAccessibleName('Mașina');
+  await page.setViewportSize({ width: 320, height: 700 });
+  await peRandulFilelor(320);
+  await expect(page.locator('[data-masina="indicator-opreste"]')).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('[data-masina="opreste"]').click();
   expect(await page.locator('.fereastra-masina').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
 });

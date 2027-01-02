@@ -223,6 +223,8 @@ const CONTROALE_MASINA: Readonly<Record<string, string | null>> = {
   primit: 'masina.primit.incarca',
   // Indicatorul lucrării din meniul global (ADR 0132, `IndicatorLucrare.tsx`): pastila și butonul de lângă ea.
   indicator: 'masina.indicator.titlu', 'indicator-pauza': 'masina.pauza', 'indicator-reia': 'masina.eliberare',
+  // Oprește, în indicator și în ferestrele deschise prin poarta extensiilor (felia 3.Bu-16, „Oprește peste tot”).
+  'indicator-opreste': 'masina.opreste', 'opreste-dialog': 'masina.opreste',
   // Confirmarea unei porniri sau reluări cerute de o extensie (ADR 0160 §B, `ConfirmareMasina.tsx`).
   confirma: 'masina.start', 'confirma-renunta': 'masina.confirmare.nu', 'confirma-oprirea': 'masina.confirma-oprirea', 'fara-plan': null, abonament: 'masina.abonament',
 };
@@ -236,7 +238,10 @@ ${citeste('src/app/ConfirmareMasina.tsx')}
 ${citeste('src/app/ConectareWifi.tsx')}`;
   // Un `data-masina` calculat (`={…}`) ar ocoli proba: fiecare control își scrie numele.
   assert.doesNotMatch(sursa, /data-masina=\{/);
-  const controale = [...new Set([...sursa.matchAll(/data-masina="([a-z0-9-]+)"/g)].map((x) => x[1]!))].sort();
+  // Oprește din ferestrele porții (`OpresteMasina`, scris cu `createElement`).
+  const oprire = [...citeste('src/ui/escapeFereastra.ts').matchAll(/'data-masina': '([a-z0-9-]+)'/g)].map((x) => x[1]!);
+  assert.deepEqual(oprire, ['opreste-dialog']);
+  const controale = [...new Set([...[...sursa.matchAll(/data-masina="([a-z0-9-]+)"/g)].map((x) => x[1]!), ...oprire])].sort();
   assert.ok(controale.length >= 33, `${controale.length} controale`);
   for (const m of manuale()) {
     const cap = m.capitole.find((c) => c.id === 'masina');

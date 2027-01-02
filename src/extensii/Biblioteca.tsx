@@ -26,7 +26,7 @@ import type { Limba } from '../i18n/tipuri.ts';
 import type { CatalogBiblioteca, CategorieBiblioteca, RandBiblioteca } from '../../shared/biblioteca.ts';
 import { instaleazaDinBiblioteca, noutatiDupa, stareRand, type StareRand } from './biblioteca.ts';
 import { CapturaMarita } from './CapturaMarita.tsx';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
+import { OpresteMasina, useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { categoriiPrezente, cauta, cuvinteCautate } from './cautare.ts';
 import { FaraStocare, octetiDate, Renuntata, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { textMarime } from './marimeText.ts';
@@ -356,6 +356,7 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
         {...(ales !== null ? { 'data-ales': '' } : {})} {...(acoperita || deScos ? { inert: true } : {})} onKeyDown={tasta}
         onFocus={(e) => { ultimul.current = e.target as HTMLElement; }}>
         <div className="dialog-cutie">
+          <OpresteMasina />
           <div className="bib-cap">
             <button type="button" className="bib-inapoi" data-extensii="inapoi-lista" aria-label={t('extensii.biblioteca.inapoi')} title={t('extensii.biblioteca.inapoi')}
               onClick={() => { setAles(null); }}>

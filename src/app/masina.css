@@ -550,6 +550,44 @@
   --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M9 6v12M15 6v12'/%3E%3C/svg%3E");
 }
 
+[data-icona='indicator.opreste'] {
+  --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Crect x='6.5' y='6.5' width='11' height='11' rx='1.5'/%3E%3C/svg%3E");
+}
+
+/* Oprește în indicator (felia 3.Bu-16): roșu, ca în fereastra Mașina. */
+.indicator-lucrare .indicator-opreste {
+  color: var(--rosu);
+  border-color: var(--rosu);
+  font-weight: 600;
+}
+
+/*
+ * Oprește într-o fereastră deschisă prin poarta extensiilor (felia 3.Bu-16, `OpresteMasina`): o bandă sus în cutie, cât mașina se
+ * mișcă, lipită sus cât fereastra (ori pagina de sub ea) se derulează, ca butonul să rămână la vedere oricât de lungă ar fi.
+ */
+.dialog-oprire {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--s-panou);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--rosu);
+  border-radius: var(--r-1);
+  color: var(--rosu);
+  font-weight: 600;
+}
+
+.dialog-oprire .masina-opreste {
+  min-height: var(--tinta);
+  background: var(--s-panou);
+}
+
 [data-icona='indicator.reia'] {
   --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E");
 }
@@ -596,5 +634,18 @@
   .indicator-cuvant {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /*
+   * Cât mașina se mișcă, indicatorul are și Oprește (felia 3.Bu-16): filele rămân doar cu iconița (și cea deschisă, și a unei
+   * extensii), ca Pauză / Reia și Oprește să încapă întregi pe rândul lor, oricât de lung ar fi numele filei deschise. Numele
+   * rămâne pentru cititorul de ecran și în sfat.
+   */
+  .meniu-global:has(.indicator-opreste) .ferestre .fila > .eticheta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

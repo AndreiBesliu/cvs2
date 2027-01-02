@@ -56,7 +56,7 @@ export function ascultaPrimirea(w: FereastraPrimire, laCerere: (c: CerereLucrare
  * extensia oprită îi răspund „renuntat”. Poarta stă înaintea dialogului (felia 3.Bu-10): cererea devine cea al cărei dialog e
  * deschis doar când el se deschide, deci o lucrare venită cât așteaptă în bandă nu atinge dialogul altei cereri.
  */
-export function cereDeLaExtensie(x: unknown, nume: string, laCerere: (c: CerereLucrare) => void, usa: PoartaUi = (fa) => { fa(false); }): Promise<unknown> {
+export function cereDeLaExtensie(x: unknown, nume: string, laCerere: (c: CerereLucrare) => void, usa: PoartaUi = (fa) => { fa(); }): Promise<unknown> {
   const r = citesteLucrare(x);
   if (!r.ok) return Promise.resolve(null);
   return new Promise((raspunde) => {

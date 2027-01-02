@@ -210,8 +210,10 @@ test('senderul: încărcarea verificată; pornirea și reluarea confirmate de om
   // dar nu e proaspăt: după banner sesiunea trimite `$G`, iar `ok`-ul lui face raportul vechi până la următorul, deci poarta se
   // deschide abia la ~400 ms. Cererea extensiei așteaptă raportul următor (cel mult o secundă; felia 3.Bu-13), deci trece din
   // prima, fără reluare.
+  // Verificarea programului rulează într-un worker (felia 3.Bu-16), deci răspunsul poate întârzia cât pornește workerul: o
+  // reluare ar fi alt text (un refuz), nu doar mai târziu.
   await apasa(page, 'incarca');
-  await expect(rezultat(page, 'incarca')).toHaveText('incarca: ["proba.nc",48]', { timeout: 2000 });
+  await expect(rezultat(page, 'incarca')).toHaveText('incarca: ["proba.nc",48]', { timeout: 10_000 });
   await expect(stare(page)).toHaveAttribute('data-faza', 'pregatit');
   // După Oprește, pornirea așteaptă bannerul resetului și un Idle proaspăt (ADR 0151, regula 12): butonul Pornește al
   // ferestrei Mașina (montată, ascunsă) spune când se poate; altfel extensia primește „fara-idle”, fără nicio întrebare.

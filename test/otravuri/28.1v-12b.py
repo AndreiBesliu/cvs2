@@ -15,7 +15,9 @@ ESC = 'src/ui/escapeFereastra.ts'
 F = 'src/ui/focusInapoi.ts'
 E2E = ['test/e2e/escape.spec.ts', 'test/e2e/freze.spec.ts']
 
-o('H14', ESC, "import { useLayoutEffect, useRef } from 'react';", "import { useEffect as useLayoutEffect, useRef } from 'react';", 'e2e',
+# H14, mutată în 3.Bu-16: importul are și `createElement`, `useSyncExternalStore` (Oprește din ferestrele porții).
+o('H14', ESC, "import { createElement, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';",
+  "import { createElement, useEffect as useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';", 'e2e',
   'ascultătorul pus după desen: Escape-ul apăsat chiar în clipa deschiderii se pierde, fereastra rămâne')
 o('H15', F, "    if (ultima !== undefined && gestul.has(ultima)) dinTastatura = gestul.get(ultima) === true;\n", "", 'e2e',
   'fără gestul ținut cu fereastra: manualul deschis cu F1 din „Frezele mele” (deschise cu mausul) dă focusul pe Cont la închidere')
