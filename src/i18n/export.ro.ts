@@ -638,6 +638,10 @@ export const roExport = {
     other: 'Cu {n} de operații ale pieselor de pe {foaie}, marcate în listă (le schimbi acolo); se taie aici unde stau în listă.',
   },
   'export.foi.comuna.rand': 'fișa pe {foaie}',
+  // Refuzurile „Toate foile” (felia 28.9↑h-6): în limba ferestrei.
+  'export.foi.refuz.iese': 'freza iese din foaie; exportă foaia singură, cu confirmarea ei',
+  'export.foi.refuz.coliziune': 'coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde',
+  'export.foi.refuz.nimic': 'nicio foaie n-are ce tăia',
   'export.foi.conflict': 'Nu se poate tăia în ordinea arătată: piesele comune stau pe altă foaie în altă ordine.',
   'export.foi.simulare': 'Simularea e a foii active: {foaie}.',
   'export.foi.goala': 'Fără piese: nu intră în arhivă.',

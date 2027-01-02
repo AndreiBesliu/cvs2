@@ -1006,3 +1006,14 @@ Dubla recenzie a lui 28.9↑g-7 (Opus 5.5 și Opus 5.6) a găsit patru lucruri i
   primei etichete a găurii, nu doar începutul piesei, iar un refuz e verificat după motiv (doar al regiunii).
 - **Pornirea:** `grupeazaPeScula` a plecat din `lume.ts` (pachetul de pornire) în `ordineTaieturi.ts`.
 - **Otrăvurile:** `28.9g-8.py`; ancorele rămase fără țintă în listele de dinainte, mutate pe codul de azi.
+
+## Implementarea 28.9↑h-6 (27.12): mărunțișurile recenziei lui 28.9↑h
+
+- **Refuzurile „Toate foile”** (ieșirea din foaie, coada sau mandrina, nimic de tăiat) sunt în textele exportului, în limba
+  ferestrei; `motivPeInteles` primește numele foilor și la refuz, deci „Raft 1.2” rămâne cum l-a scris omul.
+- **„Alege pe desen…”** trimite modului numărul scris în rând (`numarUrechiScris`, aceeași regulă ca Exportă: cel scris, cât
+  se citește; altfel al operației, ori 4). **„Gata” scrie în operație numărul, lungimea și grosimea din rând**, și peste
+  urechile pe care le avea: locurile au fost judecate cu lungimea din rând.
+- **Probele** pentru ce scăpa (otrăvurile recenziei): banda modurilor spune piesa pe nume, forma rampei încrucișărilor ajunge
+  în proiect, urmărirea lui `$$` se oprește când traseul se schimbă sau se ascunde, traseul peste buget se spune rărit.
+- **Testul incrustației** așteaptă un export cu dop 30 s (pe o mașină încărcată, 6–9 s).

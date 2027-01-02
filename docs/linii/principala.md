@@ -166,6 +166,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 02.01.2027, după-amiaza (după unirea 387)
+
+- **În `main`:** unirile 382–387 (`4d514bdc5`): 3.Bt-10…13, 3.Bw-13…14, 28.9↑h-6, 10.9↑g-13…15, 20.1↑l-4. Pe test, `5e800161d` (383); stiva pleacă acum.
+- **La recenzie:** 3.Bu-15 (două), 3.By-7, 3.Bx-5 + 3.Bx-6.
+- **La agenți și linii:** 3.Bt-15, 3.Bv-6, 20.2↑a-4, 20.1↑l-5, 21.E↑-5, 22.A↑-5, 22.B↑-7, 28.9↑h-7, 28.9↑g-8 (apoi s-6, S2, S3), 28.1↑v-14.
+- **La owner:** cheia `cvs2-github-actions`; probele în aer; pornirea la plafon; 0 urechi pe decupare („Exportă oricum”, recomandat); „unde ține” 2D fără lățime minimă a lemnului legat.
+
 ## Starea pe 02.01.2027, dimineața (după unirea 381)
 
 - **În `main`:** unirile 374–381 (`62d816458`): 28.9↑g-6, 3.Bw-12, 21.E↑…-3, 28.1↑v-12…13, 28.9↑h…h-5, 3.Bv-3…4, 20.1↑l…l-3, 3.By-4…6. Pe test, `62d816458` (publica.yml 53276524766, verificat pe adresă).

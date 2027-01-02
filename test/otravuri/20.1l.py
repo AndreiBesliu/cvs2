@@ -14,6 +14,7 @@ V = 'src/app/Vedere3D.tsx'
 CSS = 'src/app/vedere3d.css'
 E = 'src/app/Editare.tsx'
 A = 'src/app/App.tsx'
+W = 'src/app/modelVedere3d.ts'
 
 o('M00', C, "  const r = new Uint8Array(g.w * g.h);", "  const r  = new Uint8Array(g.w * g.h);", 'unit', 'martorul: un spațiu (trebuie să scape)')
 o('M01', C, "  const prag = felie ? felie.jos + EPS_FELIE : -Infinity;", "  const prag = -Infinity;", 'unit', 'felia: celulele de la fundul ei rămân în piesă')
@@ -39,7 +40,7 @@ o('V06', V, "        if (p) { margine(p, r.matrice); varfuriPereti += p.n; }", "
 o('V07', V, "        if (p) { margine(p, IDENTITATE); varfuriPereti += p.n; }", "        if (p) { varfuriPereti += p.n; }", 'e2e', 'pe „Tăiat”, piesa n-are pereți')
 o('V08', V, "  if (u_doar == 1 && texelFetch(u_forma, ivec2(i, j), 0).r < 0.5) {", "  if (u_doar == 7) {", 'e2e', 'marginea nu mai ridică vecinele din afară (shader)')
 o('V09', V, "    const masca = acum.current.doar ? mascaCamp(c.camp, f.felie, x.k).m : null;", "    const masca = acum.current.doar ? new Uint8Array(x.w * x.h).fill(255) : null;", 'e2e', 'masca modelului e tot chenarul')
-o('V10', V, "  const seIncarca = vedere === 'model' || aVrutDoar.current;", "  const seIncarca = vedere === 'model';", 'e2e', 'pe „Tăiat”, măștile nu se încarcă')
+o('V10', V, "  const seIncarca = vedere === 'model' || doar || incarcInCurs.current;", "  const seIncarca = vedere === 'model' || incarcInCurs.current;", 'e2e', 'pe „Tăiat”, măștile nu se încarcă')
 o('V11', V, "        {reliefuri.length > 0 && (!taiat || alegere === 'foaie') ? (\n          <span className=\"alegere-3d\" role=\"group\" aria-label={t('editare.3d.placa')}",
   "        {(!taiat || alegere === 'foaie') ? (\n          <span className=\"alegere-3d\" role=\"group\" aria-label={t('editare.3d.placa')}", 'e2e',
   'comutatorul apare și fără relief sau model')
@@ -64,7 +65,7 @@ o('N14', C, "export const IN = 255;", "export const IN = 1;", 'e2e', 'masca pe u
 
 o('N02', C, "  return doar && deAratat(m) === 'asteapta';", "  return deAratat(m) === 'asteapta';", 'unit', 'masca se cere și pe „Cu placa”')
 o('N03', C, "  if (m.lipsa || m.motiv !== undefined) return 'chenar';", "  if (m.lipsa) return 'chenar';", 'unit', 'un câmp căzut se așteaptă la nesfârșit')
-o('N05', V, "    if (!doar || incarcInCurs.current) return;", "    return;", 'e2e', 'masca aleasă după încărcare nu se mai face')
+o('N05', V, "    if (!doar || incarcInCurs.current || !semnal) return;", "    return;", 'e2e', 'masca aleasă după încărcare nu se mai face')
 o('N06', V, "  }, [seIncarca, pentruIncarcare, reincercare]);", "  }, [seIncarca, doar, pentruIncarcare, reincercare]);", 'e2e',
   'comutatorul reia încărcarea (și o anulează pe cea din mers)')
 o('N07', V, "      if (cum === 'chenar') {\n        r.push(", "      if (cum === 'chenar') {\n        continue;\n        r.push(", 'e2e',
@@ -81,13 +82,23 @@ o('N17', V, "          reportError(new Error(`vederea 3D, modelul: ${cazut}`));\
   'eroarea unui element oprește încărcarea celorlalte')
 o('N18', V, "        return !!sm && (r.fel === 'relief' || deAratat(sm) !== 'asteapta');", "        return !sm || r.fel === 'relief' || deAratat(sm) !== 'asteapta';", 'e2e',
   'placa dispare cât se face câmpul')
-o('N19', V, "  const seIncarca = vedere === 'model' || aVrutDoar.current;", "  const seIncarca = vedere === 'model' || doar;", 'e2e',
-  '„Doar piesa” lăsat pe „Tăiat” anulează încărcarea')
+o('N19', V, "  const seIncarca = vedere === 'model' || doar || incarcInCurs.current;", "  const seIncarca = vedere === 'model' || doar;", 'e2e',
+  'trecerea pe „Tăiat” anulează încărcarea')
+
+# Felia 20.1↑l-4.
+o('M11', C, "k.m[Math.min(k.h - 1, Math.floor(v / k.pas)) * k.w", "k.m[(k.h - 1 - Math.min(k.h - 1, Math.floor(v / k.pas))) * k.w", 'unit', 'rândurile măștii inversate')
+o('N20', V, "    const c = new AbortController();\n    mastiAnulare.current = c;", "    const c = mastiAnulare.current ?? new AbortController();\n    mastiAnulare.current = c;", 'e2e',
+  'sub StrictMode, controlerul anulat e refolosit')
+o('N21', V, "          else if (!ms.has(k)) reliefCazut(k, x.forma, cazut);\n", "", 'e2e', 'un relief căzut rămâne „se încarcă”')
+o('N22', W, "\n      || (r.fel === 'relief' && m.motiv !== undefined);", ";", 'unit', 'un relief căzut nu se mai încearcă')
+o('N23', V, "  }, [doar, stareModel]);", "  }, [doar]);", 'e2e', 'masca cerută înaintea capătului încărcării nu se mai face')
+o('N24', V, "        return !!sm && (r.fel === 'relief' || deAratat(sm) !== 'asteapta');", "        return !!sm && (r.fel === 'relief' || sm.masca !== null);", 'e2e',
+  'un model căzut lasă comutatorul fără efect pe „Modelul”')
 
 # ---- Seturile ----
 SETURI = {
     'unit': ['test/unit/vedere3d.doarPiesa.test.ts'],
 }
 E2E = ['--project=edge', '--trace', 'off', 'test/e2e/model3d.doarPiesa.spec.ts', 'test/e2e/vedere3d.suprapuneri.spec.ts',
-       'test/e2e/relief.contur.spec.ts', 'test/e2e/imagini-foaie.spec.ts', '--grep',
-       'Doar|Tăiat|marginea piesei|amprenta plină|relief cu bază|foaie schimbată|comenzile de sub foi|semnele urechilor|banda pieselor|nu se deschide cât|cât se face câmpul|eroarea unui relief']
+       'test/e2e/relief.contur.spec.ts', 'test/e2e/imagini-foaie.spec.ts', 'test/e2e/vedere3d.dezvoltare.spec.ts', '--grep',
+       'Doar|Tăiat|marginea piesei|amprenta plină|relief cu bază|foaie schimbată|comenzile de sub foi|semnele urechilor|banda pieselor|nu se deschide cât|cât se face câmpul|eroarea unui relief|montate de două ori|două modele|nu așteaptă la nesfârșit|se termină și nu se face']

@@ -26,6 +26,7 @@ import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
 import { faraDubluri, insuleDinAfaraInelului } from './insuleUrechi.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
+import { avertismenteCanale, canaleNetaiate, type NivelCanal, type TaieturaFrezei } from './canale.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
 import { traseuGaurire } from './gaurire.ts';
@@ -870,18 +871,54 @@ export function programDinDocument(
    */
   const pragIntre = (iu: number, ib: number): number => (diametruDe(iu) + diametruDe(ib)) / 2 + MARJA_SCHELET;
   /**
-   * Cât ies intrările și ieșirile unui profil peste bucla lui (ADR 0030 §2, feliile 10.9↑g-10 și g-11): sferturi de cerc de
-   * rază ρ pornite de pe buclă, spre deșeu, deci capătul lor e la ρ√2 de punctul de pornire și la cel mult ρ√2 de buclă (la un
+   * Cât ies intrările și ieșirile unui profil peste bucla lui (ADR 0030 §2, feliile 10.9↑g-10…g-13): sferturi de cerc de rază
+   * ρ pornite de pe buclă, spre deșeu, deci capătul lor e la ρ√2 de punctul de pornire și la cel mult ρ√2 de buclă (la un
    * colț convex al buclei, aproape atât: √((R_v + ρ)² + ρ²) − R_v); ρ e raza cerută (cea mai mare încercată). Locul lor se
-   * alege abia la program, deci o degajare a altei tăieturi ține și de ele: pragul față de o vecină cu intrări e prag + ρ√2,
-   * oricare ar fi frezele, și cu aceeași freză (felia 10.9↑g-12, decizia owner-ului: până atunci, cu freze egale rămânea
-   * D + 1, iar intrarea vecinei putea tăia până la ρ√2 în fanta degajării). Proba e măsura programului exportat
-   * (`cam.degajari.masura.test.ts`, `cam.degajari.masura.egale.test.ts`), nu formula.
+   * alege abia la program, deci o degajare a altei tăieturi ține și de ele: pragul față de bucla jb a unei vecine cu intrări e
+   * prag + ρ√2, oricare ar fi frezele (felia g-12). Felia g-13: doar când drumul degajării (Q sau E) stă de partea deșeului
+   * buclei. Intrările stau mereu acolo (discul lor iese din regiunea păstrată), deci de partea cealaltă orice segment de la
+   * drum la o intrare taie bucla, iar distanța e cel puțin pragul fără ρ. Partea deșeului e cea fără elementul vecinei:
+   * par-impar pe buclă, comparat cu un vârf al conturului ei (înăuntru la o gaură, afară la o piesă, înăuntru la buzunarul
+   * închis al unei piese în C). Pe o buclă deschisă sau pe o tăietură fără parte (pe linie), ρ√2 rămâne mereu. Proba e
+   * măsura programului exportat (`cam.degajari.masura*.test.ts`, `cam.degajari.g13.test.ts`, `cam.degajari.g14.*.test.ts`, `cam.degajari.g15.afara.test.ts`), nu
+   * formula. Limita (felia g-14): intrarea vecinei e verificată la R − `EPS_REGIUNE`, deci poate trece peste propria buclă cu
+   * cel mult ε = 0,005 mm; de partea păstrată garanția e 1 mm − ε (măsurat: 0,995), sub orice toleranță de prelucrare.
+   * `pragCuIntrariMaxim`: pragul cel mai mare (cu ρ√2), pentru filtrul pe cutii.
    */
-  const pragCuIntrari = (iu: number, ib: number): number => {
+  const pragCuIntrariMaxim = (iu: number, ib: number): number => {
+    const u = taieturi[ib];
+    return ib !== iu && u?.tip === 'profil' && u.intrari ? pragIntre(iu, ib) + u.intrari.raza * Math.SQRT2 : pragIntre(iu, ib);
+  };
+  // De ce parte a buclei jb a tăieturii ib stă elementul ei (`inRegiune` al unui vârf al conturului): o dată pe buclă (felia
+  // 10.9↑g-14), nu pe fiecare candidat; null pe o buclă fără parte (deschisă, sau o tăietură pe linie): acolo, ρ√2 mereu.
+  const parteaBuclei: Array<Array<boolean | null | undefined>> = taieturi.map(() => []);
+  const parteaDe = (ib: number, jb: number): boolean | null => {
+    const tinut = parteaBuclei[ib]![jb];
+    if (tinut !== undefined) return tinut;
+    const u = taieturi[ib]!, bucla = bucleToate[ib]?.[jb];
+    const vecin = conturDe(u).varfuri[0]?.p;
+    const rez = !bucla?.inchis || !vecin || (u.latura !== 'interior' && u.latura !== 'exterior') ? null : inRegiune(vecin, [bucla]);
+    parteaBuclei[ib]![jb] = rez;
+    return rez;
+  };
+  const pragCuIntrari = (iu: number, ib: number, jb: number, q: Punct, e: Punct): number => {
     const p = pragIntre(iu, ib), u = taieturi[ib];
-    const rho = ib !== iu && u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;
-    return p + rho * Math.SQRT2;
+    if (ib === iu || u?.tip !== 'profil' || !u.intrari) return p;
+    const bucla = bucleToate[ib]![jb]!;
+    const partea = parteaDe(ib, jb);
+    if (partea === null) return p + u.intrari.raza * Math.SQRT2;
+    const deseu = (x: Punct): boolean => inRegiune(x, [bucla]) !== partea;
+    return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;
+  };
+  /**
+   * `departeDeBucla` cu pragul cu intrări (felia 10.9↑g-14): cutiile se judecă întâi cu pragul cel mai mare (cu ρ√2), deci o
+   * buclă departe se sare fără `inRegiune`; răspunsul e același ca cu pragul exact (cutia departe de cel mai mare e departe și
+   * de cel exact, iar altfel `departeDeBucla` îl primește întreg).
+   */
+  const departeDeBuclaCuIntrari = (x: Contur, cx: Cutie, iu: number, ib: number, jb: number, q: Punct, e: Punct): boolean => {
+    const cb = cutiiBucle[ib]?.[jb];
+    if (!cb || !bucleToate[ib]?.[jb] || distantaCutii(cx, cb) >= pragCuIntrariMaxim(iu, ib)) return true;
+    return departeDeBucla(x, cx, ib, jb, pragCuIntrari(iu, ib, jb, q, e));
   };
   // Incrustațiile cu pereți drepți (ADR 0171): o regiune pe piesă, instanță și valori, tăiată odată (mai jos, la program).
   const cheieDreapta = (u: Taietura): string => {
@@ -1005,7 +1042,7 @@ export function programDinDocument(
       // ea de fapt.
       const departe = bucleToate.every((bb, ib) => (neprofil[ib]
         ? departeDeNeprofil(drum, cutie, iu, ib)
-        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragCuIntrari(iu, ib)))))
+        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBuclaCuIntrari(drum, cutie, iu, ib, jb, d.q, d.e))))
         && vecineRelief.every((n) => departeDe(drum, cutie, iu, n));
       segmente ??= segmenteCuCutii(element);
       rez.push({ d, j, drum, cutie, departe, pereti: departeDePereti(element, u.latura, R, d, MARJA_SCHELET, segmente) });
@@ -1395,11 +1432,12 @@ export function programDinDocument(
        * Buzunarul unei regiuni (exteriorul și insulele ei), cu inelele sau liniile, coborârea și frezele de rest ale operației;
        * motivul unui refuz (fără element), sau null.
        */
-      const taieBuzunar = (contur: Contur, ci: readonly Contur[], eticheta: string, treceri?: readonly number[] | string, start?: number): string | null => {
+      const taieBuzunar = (contur: Contur, ci: readonly Contur[], eticheta: string, treceri?: readonly number[] | string, start?: number, nivel?: NivelCanal): string | null => {
         const pasLateral = op?.pasLateral;
         if (pasLateral === undefined) return 'buzunarul n-are pasul lateral';
         // `treceri`: adâncimile trecerilor, dacă nu sunt cele ale tăieturii (nivelurile incrustației în trepte, ADR 0175);
-        // `start`: de unde începe materialul (deschiderea de sub umăr, de la d; felia 3.Bt-9).
+        // `start`: de unde începe materialul (deschiderea de sub umăr, de la d; felia 3.Bt-9); `nivel`: cât e mutat nivelul față de
+        // desen, pentru lățimea din avertismentul canalelor (felia 3.Bt-11).
         const adancimi = treceri ?? adancimiTreceri(t.adancime, t.pas);
         if (typeof adancimi === 'string') return adancimi;
         // Strategia paralelă (ADR 0094): liniile, apoi trecerea de profil; coborârea, doar prin plonjare.
@@ -1426,6 +1464,7 @@ export function programDinDocument(
         const rest = op?.rest ?? [];
         const lant = bucatiRestInLant(contur, ci, R, rest.map((r) => ({ diametru: r.scula.diametru, pasLateral: r.pasLateral })), t.sens);
         if (!lant.ok) return `freza de rest T${rest[lant.freza]?.scula.numar}: ${lant.motiv}`;
+        const taieturiFrezelor: TaieturaFrezei[] = [{ miscari: tb.miscari, raza: R }];
         for (const [k, r] of rest.entries()) {
           const b = { bucati: lant.bucati[k] ?? [] };
           if (b.bucati.length === 0) {
@@ -1436,7 +1475,11 @@ export function programDinDocument(
           monteaza(r.scula);
           miscari.push({ tip: 'eticheta', text: `${t.idLume}: buzunar, restul cu T${r.scula.numar} Ø${r.scula.diametru}`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
           for (const m of tr.miscari) miscari.push(m);
+          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });
         }
+        // Un canal cât una dintre freze, pe care nu-l scoate nicio freză a operației (ADR 0153 §5, varianta (a), aleasă de owner pe
+        // 26.12; regula generală, felia 3.Bt-11): programul rămâne același, iar exportul spune unde e.
+        for (const a of avertismenteCanale(canaleNetaiate(contur, ci, taieturiFrezelor), nivel)) avertismente.push(`${t.idLume}: ${a}`);
         return null;
       };
       // Incrustația cu pereți drepți (ADR 0171): contururile regiunii (operațiile piesei din instanță cu aceleași valori), închise
@@ -1452,12 +1495,15 @@ export function programDinDocument(
         // de sub umăr: deasupra, nivelul de sus e deja scos, deci și coborârea ei pornește de la d, ca fiecare trecere să aibă
         // aceeași coborâre; felia 3.Bt-9, ADR 0153 §4).
         const d = op.incrustatie.treapta?.adancime;
+        // Lățimea treptei și partea ei: nivelul care nu urmează desenul e mutat cu ea (avertismentul canalelor, felia 3.Bt-11).
+        const lat = op.incrustatie.treapta?.latime, spreExterior = op.incrustatie.treapta?.spre === 'exterior';
         const jos = f.figura.jos;
         const sus = jos && d !== undefined ? adancimiTreceri(d, t.pas) : undefined;
         for (const r of f.figura.locas) {
           const cuInsule = r.gauri.length > 0 ? `, insule: ${r.gauri.length}` : '';
           const cat = sus ? `umărul, ${d} mm` : `${t.adancime} mm`;
-          const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, buzunar, ${cat}${cuInsule}`, sus);
+          const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, buzunar, ${cat}${cuInsule}`, sus, undefined, sus && lat !== undefined && spreExterior
+            ? { delta: lat, unde: `pe nivelul de sus al umărului (desenul lărgit cu ${lat} mm)` } : undefined);
           if (e) return { ok: false, motiv: `${t.idLume}: ${e}` };
         }
         if (jos && d !== undefined) {
@@ -1465,7 +1511,8 @@ export function programDinDocument(
           const treceri = typeof sub === 'string' ? sub : sub.map((x) => d + x);
           for (const r of jos.locas) {
             const cuInsule = r.gauri.length > 0 ? `, insule: ${r.gauri.length}` : '';
-            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);
+            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: deschiderea de sub umăr, incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d,
+              lat !== undefined && !spreExterior ? { delta: -lat, unde: `în deschiderea de sub umăr (desenul micșorat cu ${lat} mm)` } : undefined);
             if (e) return { ok: false, motiv: `${t.idLume}: ${e}` };
           }
         }

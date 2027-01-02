@@ -3,7 +3,10 @@
  * trece cu frezele propuse. Lucrarea nu se schimbă: `dopDrept.ts` ia aceeași trecere (0,5) din model. Proba, pe corpusul dopurilor
  * decupate (`incrustatieDreapta.cazuri.ts`, `incrustatieDreapta.trepte.cazuri.ts`):
  * - cu marginea scrisă (5 sau 8, ca până acum), programul locașului și al dopului, octet cu octet ca pe `92672917d` (amprentele de
- *   mai jos, scrise de pe baza feliei);
+ *   mai jos, scrise de pe baza feliei); la incrustațiile în trepte, locașul diferă de `92672917d` doar prin comentariul
+ *   deschiderii de sub umăr, „deschiderea de sub umăr, incrustație cu pereți drepți…” (felia 3.Bt-10, ADR 0153: ca secțiunea să
+ *   rămână recunoscută de oracol când linia postului taie eticheta), cu aceleași mutări (amprenta fără comentarii, `mutari`,
+ *   scrisă pe `92672917d`, la fel pentru toate cazurile);
  * - cu marginea propusă de fereastră pornind de la una prea mică (0,5, refuzată de lucrare), exportul trece; locașul, aceiași
  *   octeți; dopul, aceleași linii, doar mutate cu Δ = marginea propusă − cea scrisă pe X și pe Y (I și J, Z, avansurile neschimbate),
  *   iar semifabricatul din antet, mai lat și mai înalt cu 2·Δ. Deci diferența vine doar din margine.
@@ -19,13 +22,16 @@ import { CAZURI_DREAPTA, type FrezaPlataCaz } from '../oracles/incrustatieDreapt
 import { CAZURI_TREPTE } from '../oracles/incrustatieDreapta.trepte.cazuri.ts';
 import { documentDrept, documentTrepte } from './ajutor-incrustatie.ts';
 
-/** Primii 16 hexa ai SHA-256 ai programului locașului și ai dopului, pe `92672917d`, cu marginea scrisă a fiecărui caz. */
-const AMPRENTE: Readonly<Record<string, { readonly locas: string; readonly dop: string }>> = {
-  decupat: { locas: 'ee480e52c505ec39', dop: 'edcb1d69c98fb1f7' },
-  'decupat-rest': { locas: 'e04945ccdd02e013', dop: '9918b0272decc085' },
-  'dreptunghi-decupat': { locas: '8777b300c7f4b264', dop: '5036686a1d2da136' },
-  'L-decupat-rest': { locas: 'bcca4993fa00fe8c', dop: '1759237fdd7300e1' },
-  'gaura-exterior': { locas: 'f1a1fb997f44a76f', dop: 'eb1aa0811e0e617b' },
+/**
+ * Primii 16 hexa ai SHA-256 ai programului locașului și ai dopului, cu marginea scrisă a fiecărui caz (pe `92672917d`; locașul
+ * celor în trepte, cu eticheta deschiderii din 3.Bt-10), și ai mutărilor locașului (liniile fără comentarii), pe `92672917d`.
+ */
+const AMPRENTE: Readonly<Record<string, { readonly locas: string; readonly dop: string; readonly mutari: string }>> = {
+  decupat: { locas: 'ee480e52c505ec39', dop: 'edcb1d69c98fb1f7', mutari: 'b580ab7e3cfc95d5' },
+  'decupat-rest': { locas: 'e04945ccdd02e013', dop: '9918b0272decc085', mutari: '4567b1cde545f4cb' },
+  'dreptunghi-decupat': { locas: '8cc185ed1af710cd', dop: '5036686a1d2da136', mutari: '27e8afbf824369b2' },
+  'L-decupat-rest': { locas: '9168339c1346185e', dop: '1759237fdd7300e1', mutari: '02c1daf071164536' },
+  'gaura-exterior': { locas: 'efddfdf9b9ad79a7', dop: 'eb1aa0811e0e617b', mutari: '927d37947c233b59' },
 };
 
 type Caz = { readonly id: string; readonly margine: number; readonly locas: readonly FrezaPlataCaz[]; readonly trepte: false | 'interior' | 'exterior'; readonly doc: (m: number) => unknown };
@@ -34,7 +40,9 @@ const CAZURI: readonly Caz[] = [
   ...CAZURI_TREPTE.filter((c) => c.dop === 'decupat').map((c) => ({ id: c.id, margine: c.margine, locas: c.locas, trepte: c.spre, doc: (m: number) => documentTrepte({ ...c, margine: m }) })),
 ];
 
-const sha = (b: Uint8Array): string => createHash('sha256').update(b).digest('hex').slice(0, 16);
+const sha = (b: Uint8Array | string): string => createHash('sha256').update(b).digest('hex').slice(0, 16);
+/** Mutările programului: liniile fără comentarii. */
+const mutari = (text: string): string => sha(text.split('\n').filter((l) => !l.startsWith('(')).join('\n'));
 
 async function exporta(d: unknown) {
   const r = incarca(d);
@@ -85,7 +93,10 @@ for (const c of CAZURI) {
     const scris = await exporta(c.doc(c.margine));
     if (!scris.ok) assert.fail(`${c.id}: ${scris.motiv}`);
     assert.equal(scris.dopuri.length, 1, `${c.id}: un singur dop`);
-    assert.deepEqual({ locas: sha(scris.program.octeti), dop: sha(scris.dopuri[0]!.program.octeti) }, AMPRENTE[c.id], `${c.id}: amprentele de pe 92672917d`);
+    assert.deepEqual(
+      { locas: sha(scris.program.octeti), dop: sha(scris.dopuri[0]!.program.octeti), mutari: mutari(textProgram(scris.program)) }, AMPRENTE[c.id],
+      `${c.id}: amprentele de pe 92672917d (locașul în trepte, cu eticheta deschiderii din 3.Bt-10)`,
+    );
     // Marginea scrisă trece: fereastra n-o schimbă.
     assert.equal(propusa(c, String(c.margine)), null, `${c.id}: marginea scrisă trece`);
     // 0,5 e prea mică: lucrarea o refuză, fereastra propune una care trece.

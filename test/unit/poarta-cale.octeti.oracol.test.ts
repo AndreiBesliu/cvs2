@@ -4,21 +4,19 @@
  * oracolelor de dinainte: regiunea (2.3a), urechile (2.4), rampa (2.5a), intrările (2.5b), intrările cu rampă (2.5c),
  * degajările (2.6: corpusul CU degajări și cazurile §8 pe 4 montaje), plus placa 1 pe 8 montaje. Măsurate în sesiunea
  * oracolului pe un instantaneu al aplicației de DINAINTE de felia 2.7b (417570d, rulat, necitit), cu aceleași documente
- * (v4–v8; ușa de acum le aduce la v9, doar numărul): trebuie să fie exact cele de acum. Felia 10.9↑g-12 scoate din
- * corpusul degajărilor cele 5 programe schimbate intenționat (amprenta celorlalte 105, socotită pe g-11, unde corpusul întreg
- * avea încă amprenta de pe 417570d). Felia 28.9↑g-7 (ADR 0133, precizarea din 27.12) scoate din corpusurile intrărilor, ale
- * intrărilor cu rampă, ale rampei și ale urechilor cele 6 programe cu o piesă în gaura prin foaie a alteia (`PIESE_IN_GAURI`),
- * schimbate intenționat (piesa din gaură se taie acum întâi); amprenta celorlalte 332, socotită pe 8b5897f85, unde corpusul
- * întreg avea încă amprenta de pe 417570d; cele 6 au proba lor, mai jos. Al șaptelea document cu o piesă în gaură (#275) e
- * refuzat de regiune (două contururi se ating), cu același motiv ca înainte, deci rămâne în amprentă. Felia 28.9↑g-8 (ADR 0133,
- * precizarea din 02.01) scoate încă 28 (`INSULE_G8`): insula din gaura prin foaie a aceleiași piese se taie acum înaintea găurii;
- * amprenta celorlalte 304, socotită pe 83a007ce0 (g-7), unde cele 332 aveau amprenta de pe 417570d; cele 28 au proba lor, mai jos.
- * Familie → [câte programe, sha256 al șirului de sha256 ale programelor, unul pe rând].
+ * (v4–v8; ușa de acum le aduce la v9, doar numărul): trebuie să fie exact cele de acum. Felia 28.9↑g-7 (ADR 0133, precizarea
+ * din 27.12) scoate din corpusurile intrărilor, ale intrărilor cu rampă, ale rampei și ale urechilor cele 6 programe cu o piesă în
+ * gaura prin foaie a alteia (`PIESE_IN_GAURI`), schimbate intenționat (piesa din gaură se taie acum întâi); amprenta celorlalte
+ * 332, socotită pe 8b5897f85, unde corpusul întreg avea încă amprenta de pe 417570d; cele 6 au proba lor, mai jos. Al șaptelea
+ * document cu o piesă în gaură (#275) e refuzat de regiune (două contururi se ating), cu același motiv ca înainte, deci rămâne în
+ * amprentă. Felia 28.9↑g-8 (ADR 0133, precizarea din 02.01) scoate încă 28 (`INSULE_G8`): insula din gaura prin foaie a aceleiași
+ * piese se taie acum înaintea găurii; amprenta celorlalte 304, socotită pe 83a007ce0 (g-7), unde cele 332 aveau amprenta de pe
+ * 417570d; cele 28 au proba lor, mai jos. Familie → [câte programe, sha256 al șirului de sha256 ale programelor, unul pe rând].
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programulAplicatiei } from './ajutor-lipire.ts';
-import { PROGRAME_SCHIMBATE_G12, SCHEMA, sha } from './ajutor-degajari.ts';
+import { SCHEMA, sha } from './ajutor-degajari.ts';
 import { corpusDegajari, CAZURI_DEG } from '../oracles/degajari.cazuri.ts';
 import { corpusIntrariRampa } from '../oracles/intrari-rampa.cazuri.ts';
 import { corpusIntrari } from '../oracles/intrari.cazuri.ts';
@@ -46,7 +44,7 @@ const FAMILII_G7 = new Set(['intrariRampa', 'intrari', 'rampa', 'urechi']);
 const INSULE_G8 = [101, 104, 105, 108, 112, 113, 116, 117, 120, 124, 125, 128, 132, 133, 136, 229, 230, 231, 232, 234, 235, 236, 238, 239, 240, 242, 244, 245] as const;
 
 const AMPRENTE_417570D: Readonly<Record<string, readonly [number, string]>> = {
-  degajari: [105, '4091a32443804df70418c04d73bcd12e8f53a551ba28b53e8ac8741c808b2dbe'],
+  degajari: [110, '132c4202e4a27a18ba871581617e5bc3b2e947e1a4830ed003c60c50dd09f879'],
   cazuriDeg: [104, 'ab9440463e1eeba9b65d4951b2cee9ba163aaadc73081c896015691371743edd'],
   intrariRampa: [304, 'd6f2337db81ab5549cb4cd3661216e527e59582b2012e3cdf6b233844a75a1ab'],
   intrari: [304, '8df49789ce7c740034a7467762032431358a3dde6edad028d8ecc0ee33dfd5fd'],
@@ -67,8 +65,7 @@ test('lipire: programele documentelor fără căi (toate corpusurile de lipire 2
     if (r.ok) trecute++;
     (fam[f] ??= []).push(sha(r.ok ? r.text : `REFUZ: ${r.motiv}`));
   };
-  // Felia 10.9↑g-12: programele schimbate intenționat (colțuri omise acum) au proba lor (`cam.degajari.g12.corpus.test.ts`).
-  for (const [k, c] of corpusDegajari(0x2600, 110).entries()) if (!PROGRAME_SCHIMBATE_G12.includes(k)) await pune('degajari', c.doc, c.origine, c.z0);
+  for (const c of corpusDegajari(0x2600, 110)) await pune('degajari', c.doc, c.origine, c.z0);
   for (const c of CAZURI_DEG) for (const [k, o] of ORIGINI.entries()) await pune('cazuriDeg', c.doc, o, k % 2 ? 'jos' : 'sus');
   for (const [k, c] of corpusIntrariRampa().entries()) await pune('intrariRampa', c.doc, c.origine, c.z0, k);
   for (const [k, c] of corpusIntrari().entries()) await pune('intrari', c.doc, c.origine, c.z0, k);

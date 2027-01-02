@@ -130,3 +130,35 @@ test('adâncimea de pornire: prima trecere coboară întâi până la ea, apoi t
     assert.match(r.motiv, /adâncimea de pornire/);
   }
 });
+
+test('cu adâncimea de pornire, coborârea primei treceri are lungimea pentru d₁ − start (rampa și elicea: (6 − 3) / tan θ), nu pentru d₁', () => {
+  const c = contur(DREPTUNGHI);
+  const ib = ineleBuzunar(c, 3, 2.4, []);
+  assert.ok(ib.ok);
+  const ord = ordineInele(ib.radacini);
+  for (const cob of [{ fel: 'rampa', unghi: 3 }, { fel: 'rampa', unghi: 10 }, { fel: 'elice', unghi: 3, raza: 0.5 }, { fel: 'elice', unghi: 10, raza: 0.5 }]) {
+    const t = traseuBuzunar(c, ord, { zSigur: 5, avans: 1000, avansPlonjare: 300, sens: 'urcare', raza: 3, adancimi: [6, 9], adancimeStart: 3, coborare: cob as never });
+    assert.ok(t.ok, `${JSON.stringify(cob)}: ${t.ok ? '' : t.motiv}`);
+    // Drumul în plan de la coborârea verticală la −3 până la prima mutare care ajunge la −6.
+    let p = { x: Number.NaN, y: Number.NaN, z: 5 }, dupa = false, lungime = 0;
+    for (const m of t.miscari) {
+      if (m.tip !== 'rapida' && m.tip !== 'taiere' && m.tip !== 'arc') continue;
+      const q = { x: m.la.X ?? p.x, y: m.la.Y ?? p.y, z: m.la.Z ?? p.z };
+      if (dupa) {
+        let l = Math.hypot(q.x - p.x, q.y - p.y);
+        if (m.tip === 'arc') {
+          const r = Math.hypot(p.x - m.centru.x, p.y - m.centru.y);
+          let u = Math.atan2(q.y - m.centru.y, q.x - m.centru.x) - Math.atan2(p.y - m.centru.y, p.x - m.centru.x);
+          if (m.sens === 'trigonometric') { while (u <= 1e-12) u += 2 * Math.PI; } else { while (u >= -1e-12) u -= 2 * Math.PI; }
+          l = Math.abs(u) * r;
+        }
+        lungime += l;
+        if (q.z <= -6 + 1e-9) break;
+      } else if (m.tip === 'taiere' && m.la.X === undefined && m.la.Y === undefined && m.la.Z === -3) dupa = true;
+      p = q;
+    }
+    const asteptat = 3 / Math.tan((cob.unghi * Math.PI) / 180);
+    assert.ok(dupa, `${JSON.stringify(cob)}: coborârea verticală la −3`);
+    assert.ok(Math.abs(lungime - asteptat) <= 1e-6, `${JSON.stringify(cob)}: drumul coborârii ${lungime} mm, pe hârtie 3 / tan ${cob.unghi}° = ${asteptat}`);
+  }
+});

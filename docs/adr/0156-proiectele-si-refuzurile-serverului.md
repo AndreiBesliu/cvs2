@@ -92,11 +92,13 @@ site-ul. **Indexuri** (3.Bw-9): o excepție pe `urcariProiecte.scrieri` (harta m
   Pe calea strâmtă (versiunea întreagă n-ar mai încăpea), `incepe` citește documentele fișierelor de două ori, până la
   2 × 50 000, plus o tranzacție.
 - **O scriere începută nu se poate opri din cod** (3.Bw-12, măsurat pe emulator): `File.save` / `createWriteStream` din
-  `@google-cloud/storage` 8.4.0 nu primesc un semnal, `timeout`-ul lor nu ajunge la cerere (node-fetch 3 nu-l are), iar
-  `destroy()` pe flux nu oprește obiectul să fie scris. Marcajul de 10 minute se sprijină deci pe termenul funcției (300 s)
-  și pe bugetul `trimite` (nu pornește scrieri peste 240 s), nu pe un termen al scrierii. Ce rămâne: o funcție ținută în
-  viață după termen ar putea termina o scriere târzie; ea lasă cel mult un obiect orfan în Storage, pe care curățarea de
-  noapte îl scoate.
+  `@google-cloud/storage` 8.4.0 nu primesc un semnal, `timeout`-ul lor nu ajunge la cerere (node-fetch 3.3.2 nu-l are), iar
+  `destroy()` pe flux nu oprește obiectul să fie scris. Iar platforma răspunde 504 la termenul funcției, dar nu oprește codul.
+  Deci cele 10 minute ale marcajului nu sunt o garanție: o scriere agățată n-are margine (bugetul oprește doar pornirea
+  scrierilor noi, peste 240 s). Ce acoperă totuși (3.Bw-13): un client cinstit rescrie aceiași octeți pe aceeași cale; o
+  scriere târzie, după ce curățarea a scos urcarea, o șterge `finally`-ul lui `trimite`; un obiect rămas după o funcție moartă
+  între punere și `finally` îl scoate doar o curățare cerută mai târziu pe acel cont (o altă salvare ori o ștergere a
+  omului), deci „curățarea de noapte îl scoate” e adevărat doar atunci. Costul e doar în Storage, nu în spațiul omului.
 - **Listele și `scoase` (3.Bw-10):** curățarea șterge din `scoase` doar părțile. Acolo ajunge și o urcare care a pus o
   versiune (o parte întârziată cu ștergerea căzută; o expirare în cursă cu `incheie`), iar lista ei e a versiunii. Listele
   nenumite pleacă la pasul 4, pe instantaneu. Dacă o listă de versiune lipsește totuși din Storage, curățarea o spune în
