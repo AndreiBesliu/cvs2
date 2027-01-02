@@ -53,5 +53,5 @@ o('U11', OT, "const CHEILE = new Set<string>(Object.values(CHEI));", "const CHEI
 o('U12', OT, "  if (acum) return acum;\n  ascultaFilele();\n", "  if (acum) return acum;\n", 'unit',
   'tăierea ascultă filele celelalte abia la prima scriere, nu la prima citire')
 
-SETURI = {'unit': ['test/unit/optiuni.file.test.ts']}
+SETURI = {'unit': ['test/unit/cutitCalcul.test.ts']}
 E2E = ['test/e2e/optiuni.file.spec.ts']

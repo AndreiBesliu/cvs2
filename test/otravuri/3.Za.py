@@ -57,5 +57,5 @@ o('U09', PZ, "  if (acum !== null) return acum;\n  ascultaFilele();\n", "  if (a
 o('U10', PZ, "  if (e.key !== CHEIE_PRAG_ZOOM_COTE && e.key !== null) return;", "  if (e.key !== CHEIE_PRAG_ZOOM_COTE) return;", 'unit',
   'stocarea golită în altă filă (`key: null`) nu aduce pragul implicit')
 
-SETURI = {'unit': ['test/unit/setari.file.test.ts']}
+SETURI = {'unit': ['test/unit/setari.panza.test.ts']}
 E2E = ['test/e2e/setari.file.spec.ts']

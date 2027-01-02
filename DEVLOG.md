@@ -25493,3 +25493,18 @@ way?” (`optiuniTaiere.ts` și `optiuniLegare.ts`, rămase fără ascultătorul
 (3.Za-2)”); câmpurile numerice ale panoului legării iau valoarea nouă. Probele, roșii înainte: `optiuni.file.spec.ts`,
 `optiuni.file.test.ts`. Otrăvurile: `test/otravuri/3.Za-2.py`; H08 din `10.3h.py` și U03 din `10.3o.py`, mutate. Pornirea
 neschimbată (aceeași bucată, octet cu octet, măsurată în același dosar), totalul +0,3 kB.
+
+## 2027-01-02 — Felia 3.Za-3: probele unitare ale lui 3.Za și 3.Za-2, în fișiere care existau (Model: Claude Opus 5.5)
+
+**Prompt:** niciunul nou: reparația PR-ului `AndreiBesliu/cvs2#234`, după ce felia 1 a rulării rapide a fost oprită la limita
+de 15 minute de patru ori din șase pe ramură (pe `main` trece).
+
+**Started:** 02.01, 18:00 (ora României).
+
+**Completed:** 02.01. Rularea rapidă își împarte fișierele de probe pe felii după loc (`--test-shard`), iar cele două fișiere
+noi (`setari.file.test.ts`, `optiuni.file.test.ts`) mutaseră în felia 1 probe de peste un minut: 2 045 de probe și 10,5 minute
+pe un runner rapid, față de 1 879 și 8–11 minute pe `main`; fișierele intrate țineau, măsurate aici, ~1 050 s față de ~354 s
+ale celor ieșite. Probele stau acum, neschimbate, în `setari.panza.test.ts` și `cutitCalcul.test.ts`, deci ramura are aceleași
+980 de fișiere de probe ca `main` și aceleași felii. Otrăvurile unitare ale lui 3.Za și 3.Za-2, 22 / 22 pe locurile noi.
+ADR 0330 și ADR 0180, la zi. Rămâne la sesiunea principală: împărțirea după loc e fragilă la fiecare fișier nou, iar câteva
+probe de peste un minut (`rampa.oracol`, `trenulet.sabloane.cabina`, `reliefFinisare`) nu sunt încă împărțite pe părți.

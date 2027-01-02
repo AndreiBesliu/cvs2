@@ -291,9 +291,9 @@ pasul, înălțimea și raza vechi peste cele noi (îmbinarea stă într-o singu
   filă le-a scris deja); o cheie străină nu contează; stocarea golită dă implicitele; aceleași opțiuni nu redesenează nimic.
 - **Probele**, scrise întâi și căzute pe codul de dinainte: `optiuni.file.spec.ts` (două file: îmbinarea aleasă într-o filă
   se vede în cealaltă, înălțimea schimbată acolo nu întoarce pasul, „Închide bucățile” scoasă acolo se vede aici; aceeași
-  probă pentru legare, ADR 0182) și `optiuni.file.test.ts` (fereastra și stocarea imitate). Otrăvurile:
-  `test/otravuri/3.Za-2.py`; ancora H08 din `10.3h.py`, dublată de ascultătorul nou, lungită. Programul, documentul
-  proiectului și pornirea nu se schimbă.
+  probă pentru legare, ADR 0182) și proba unitară cu fereastra și stocarea imitate (din 3.Za-3, în `cutitCalcul.test.ts`:
+  un fișier de probe nou mută împărțirea rapidului pe felii). Otrăvurile: `test/otravuri/3.Za-2.py`; ancora H08 din
+  `10.3h.py`, dublată de ascultătorul nou, lungită. Programul, documentul proiectului și pornirea nu se schimbă.
 
 ## Se redeschide dacă
 

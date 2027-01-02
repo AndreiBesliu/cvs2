@@ -1136,6 +1136,7 @@ schimbarea marjei, deci coliziunea judecată cu mașina veche).
   felie a lor, la cuvântul owner-ului. Opțiunile tăierii și ale legării au venit în 3.Za-2 (ADR 0180 și ADR 0182, „Mai multe
   file”).
 - **Probele**, scrise întâi și căzute pe codul de dinainte: `setari.file.spec.ts` (două file, câte una pe secțiune: a doua
-  vede schimbarea primei fără reîncărcare, iar schimbarea ei pe alt câmp n-o întoarce) și `setari.file.test.ts` (fereastra
-  imitată, pe toate cinci). Otrăvurile: `test/otravuri/3.Za.py`, 17 / 17; ancora U13 din `10.4l.py`, dublată de ascultătorul
-  nou, lungită și prinsă din nou. Serverul, documentul proiectului și pornirea nu se schimbă.
+  vede schimbarea primei fără reîncărcare, iar schimbarea ei pe alt câmp n-o întoarce) și proba unitară cu fereastra
+  imitată, pe toate cinci (din 3.Za-3, în `setari.panza.test.ts`: un fișier de probe nou mută împărțirea rapidului pe
+  felii). Otrăvurile: `test/otravuri/3.Za.py`, 17 / 17; ancora U13 din `10.4l.py`, dublată de ascultătorul nou, lungită și
+  prinsă din nou. Serverul, documentul proiectului și pornirea nu se schimbă.
