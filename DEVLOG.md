@@ -25475,3 +25475,20 @@ scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
 unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
 Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
 
+
+## 2027-01-02 — Felia 20.2↑a-4: lemnul gros, partea peretelui, refuzul și confirmarea urechilor decupării (linia „Decupare 3D”, `wip/20.2-decupare-3d`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, după ambele recenzii ale lui 20.2↑a-3 (`18bdd2f17`, „nu se unește încă”): „fă
+reparațiile de mai jos pe ramura ta, din vârful ei, cu `main` adus (acum b62300565)”: W = D pe decupare (0 urechi, motivul
+greșit), lemnul legat fără grosime (gura unui inel, inelul lângă marginea foii), partea peretelui (piciorul perpendicularei),
+probele slabe (O1, O3, O8, R5) și mărunțișurile (49 / 43 din 49, prima trecere față de program, urechile copiilor diferite,
+alarma falsă a regulii (c)); „Otrăvurile pe tot ce schimbi (poarta la 0 VOID), probele întâi”.
+
+**Started:** 02.01.2027, după resetarea limitei săptămânale.
+
+**Completed:** 02.01.2027. `fundDecupare` (deschiderea cu discul de rază D / 2, doar pe decupare), `parte` (piciorul
+perpendicularei, bisectoarea la vârf), refuzul urechilor sub D + 0,5 mm (lucrarea și fișa), confirmarea unei bucle fără
+urechi („Exportă oricum”, lucrarea, calculul, fereastra), motivul avertismentului (locul, lemnul, puntea), oracolul cu placa
+gros legată; ADR 0352 §3, §6 și „Implementarea (20.2↑a-4)”, limita 2D în ADR 0211 (felia propusă 11.3↑g). Probele întâi, pe
+codul de dinainte sau pe otrava care îl reface. Documentul rămâne v48. Otrăvurile: `test/otravuri/20.2.py` D69–D93, plus
+șase mutate (11.3e J04, 16.A-b1 C14, 28.9g-3 U10, 28.9g-6 M07, 20.2 D50, D58).

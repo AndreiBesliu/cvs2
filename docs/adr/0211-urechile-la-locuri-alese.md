@@ -251,3 +251,16 @@ se mută în piesă, urechile ei se mută odată cu ea, în loc să rămână î
 - **Porțile** (în CI, pe `6291784c`): unitarele 9 836 / 0 (12 sărite); e2e 600 / 600; pe emulatoare 104 / 104 (funcțiile și
   regulile) și 36 / 36 (paginile). Mărimea: pornirea 107,9 kB (cu ușa 112,3 / 115), totalul 763,9 / 800 kB (+0,8 față de
   `main` `c010e3d1`), `/admin` 124,1 / 200.
+
+## Limita știută pe 2D (găsită la 20.2↑a-4, 02.01.2027)
+
+Recenzia decupării 3D (ADR 0352, felia 20.2↑a-3) a găsit că fundul foii (`fundFoii`, `src/sim/desprinse.ts`) socotește lemn
+legat orice lemn nestrăpuns care ajunge, din vecin în vecin, la marginea foii, oricât de îngust ar fi drumul. Două treceri care
+lasă între ele o fâșie de 0,5 mm (gura unei piese în formă de inel, cu o insulă în cavitate; o piesă la 6,5 mm de marginea
+foii, cu freza Ø6) fac din insulă sau din fâșie „lemn legat”, iar o ureche „unde ține” se poate pune acolo: ar ține de o așchie.
+Pe decuparea 3D, legătura trece doar prin lemn gros cel puțin cât freza (`fundDecupare`, ADR 0352 §3). **Pe 2D nu se schimbă
+nimic în 20.2↑a-4:** profilele desenate cu urechi „unde ține” rămân pe fundul de azi, octet cu octet (placa 11 și corpusul).
+Felia propusă, **11.3↑g**, la cuvântul owner-ului: aceeași regulă a lemnului gros și pe 2D (`fundDecupare` dat lui
+`urechiLemnBucla`), cu probele inelului și ale marginii foii pe un profil desenat, placa 11 judecată din nou (programele „unde
+ține” se pot schimba unde azi o fâșie subțire ține o ureche) și otrăvurile ei. Proba urechilor la export (11.3↑c) nu o vede:
+pentru ea, fâșia leagă insula de margine.

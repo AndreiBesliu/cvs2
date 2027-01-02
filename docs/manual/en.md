@@ -1565,7 +1565,13 @@ board, not from the relief), in the roughing passes, with the export window's **
 held in the board. On a cut-out, **tabs are placed where they hold by themselves**: on export, on every copy, as many as the
 number asks, as far apart as possible, only on wood joined to the board (not in the narrow slot of a U, where the other wall
 removes the wood, not on the island inside a cavity), each with its whole bridge, not joined to its neighbour's; where they
-don't all fit, fewer, with a warning. Show them with **Show toolpath**. On a cut-out, tabs are not picked on the drawing and
+don't all fit, fewer, with a warning. The wood they hold on to must be joined to the board through wood at least as thick as
+the cutter: a narrower strip (between the passes in the mouth of a cavity, between the cut and the sheet edge) does not hold.
+On a cut-out, tabs are at least 0.5 mm longer than the cutter diameter (otherwise the export refuses them, and the window says
+so next to the field). If a copy is left without any tab, the export stops and says which; with the **Export anyway: I hold
+the part another way…** box ticked, the program comes out without tabs on it (the part comes loose on the last pass: hold it
+with screws, double-sided tape or vacuum, or move it away from the edge and from other parts). Show them with **Show
+toolpath**. On a cut-out, tabs are not picked on the drawing and
 not placed on sides (the outline is not a drawn contour); ramps and lead-ins work as on any profile. The cut-out is cut after
 finishing. The export refuses it, with the reason, on a slice, on an outline made of
 several separate pieces (each piece as a part of its own) and with corner relief. Holes in the outline are not cut. Tabs can

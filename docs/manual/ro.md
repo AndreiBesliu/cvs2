@@ -1522,7 +1522,12 @@ adâncimea e grosimea foii (de la fața plăcii, nu de la relief), pe trecerile 
 (4 × 8 × 2 mm), ca piesa să rămână prinsă de placă. Pe decupare, **urechile se pun singure unde țin**: la export, pe
 fiecare copie, câte cere numărul, cât mai departe una de alta, doar pe lemnul legat de placă (nu în fanta îngustă a unui U,
 unde celălalt perete scoate lemnul, nu pe insula dintr-o cavitate), fiecare cu puntea întreagă, care nu se unește cu a
-vecinei; unde nu încap toate, mai puține, cu avertismentul spus. Le vezi cu **Arată traseul**. Pe decupare, urechile nu se
+vecinei; unde nu încap toate, mai puține, cu avertismentul spus. Lemnul de care se țin trebuie să fie legat de placă prin lemn
+gros cel puțin cât freza: o fâșie mai îngustă (între trecerile din gura unei cavități, între tăietură și marginea foii) nu
+ține. Pe decupare, urechile sunt cu cel puțin 0,5 mm mai lungi decât diametrul frezei (altfel exportul le refuză, iar
+fereastra o spune lângă câmp). Dacă o copie rămâne fără nicio ureche, exportul se oprește și spune care; cu bifa **Exportă
+oricum: prind piesa altfel…** iese programul fără urechi pe ea (piesa se desprinde la ultima trecere: prinde-o cu șuruburi,
+bandă dublu adezivă sau vacuum, ori depărteaz-o de margine și de alte piese). Le vezi cu **Arată traseul**. Pe decupare, urechile nu se
 aleg pe desen și nu se pun pe laturi (silueta nu e un contur desenat); rampa și intrările merg ca la orice profil. Decuparea
 se taie după finisare. Exportul o refuză, cu motivul, pe o felie, pe o siluetă
 din mai multe bucăți separate (fiecare bucată, ca piesă a ei) și cu degajări. Golurile siluetei rămân netăiate. Urechile pot

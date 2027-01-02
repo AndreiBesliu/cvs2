@@ -71,19 +71,37 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
   (`fundFoii`) spune lemnul legat de marginea plăcii; apoi urechile, câte cere numărul, pe locurile bune
   (`src/cam/urechiDecupare.ts`). **Ce garantează fiecare ureche pusă:**
   - palierul ei, dus cât freza spre deșeu, cade tot pe lemn legat de marginea plăcii (ca la 2D; o insulă rămasă într-o
-    cavitate sau lemnul dintr-o fantă scos de celălalt perete nu e lemn legat);
+    cavitate sau lemnul dintr-o fantă scos de celălalt perete nu e lemn legat), iar legătura trece doar prin **lemn gros cel
+    puțin cât freza** (felia 20.2↑a-4, `fundDecupare`): miezul lemnului legat (celulele în care discul de rază D / 2 nu atinge
+    nicio celulă tăiată), umplut din marginea foii, apoi lărgit înapoi cu D / 2. O fâșie mai îngustă decât freza (între cele
+    două treceri din gura unui inel, între tăietură și marginea foii) nu ține o insulă, iar un colț ascuțit al lemnului, în
+    care discul nu încape, nu ține o ureche (de partea sigură: doar mai puține locuri bune). Marginea foii ține ca lemnul (de
+    ea se prinde foaia); doar tăieturile subțiază. Pe 2D, fundul de azi (ADR 0211, limita știută din 20.2↑a-4);
   - **puntea la grosimea plină** (punctele la cel mult R de palier și la mai mult de R de orice poziție sub vârf, flancurile
     și drumul de jos ale tuturor urechilor) are o bucată legată care atinge ambii pereți ai tăieturii, cu cel puțin jumătate
-    din aria de pe o latură dreaptă, (2RW − πR²) / 2 (la Ø6, W = 8: ~9,9 mm²);
+    din aria de pe o latură dreaptă, (2RW − πR²) / 2 (la Ø6, W = 8: ~9,9 mm²). De care parte a tăieturii e un punct o spune
+    piciorul perpendicularei pe cel mai apropiat segment al drumului, iar la un vârf, bisectoarea celor două segmente (felia
+    20.2↑a-4; înainte, partea se socotea față de dreapta segmentului celui mai apropiat, prin mijlocul porțiunii lui: lângă un
+    vârf, un punct de dincolo de capătul segmentului ieșea de partea cealaltă, deci o punte care atingea un singur perete
+    trecea drept punte întreagă);
   - **nu se unește cu alta:** lemnul nestrăpuns din banda ei (la cel mult R de zona ei, palierul cu flancurile, fără niciun
     punct la cel mult R de drumul de jos) nu ajunge, din vecin în vecin, în banda altei urechi. Pe o latură dreaptă, drumul
     de jos dintre două zone vecine le desparte mereu; la gura unei fante, la un colț concav sau într-o cavitate, nu.
   Locurile: întâi cele la distanțe egale (toate bune: modul „egale”, ca la 2D, octet cu octet); apoi `alegeIndici` (cât mai
   multe, cât mai departe pe buclă); dacă vreuna nu trece, **cele mai depărtate în plan** dintre locurile bune (prima, cea mai
   depărtată de mijlocul buclei; apoi, pe rând, cea mai depărtată de cele alese), cu golul pe buclă de cel puțin W / 0,9 și
-  fiecare judecată când se adaugă; rămâne setul cu mai multe urechi. Unde nu încap toate, mai puține, cu avertismentul „unde
-  ține” (nimic nu se micșorează pe tăcute). Cu intrări, la fel (fără locurile la distanțe egale, care s-ar număra de la
-  pornirea intrării).
+  fiecare judecată când se adaugă; rămâne setul cu mai multe urechi. Unde nu încap toate, mai puține, cu avertismentul
+  decupării (nimic nu se micșorează pe tăcute), care spune motivul adevărat (felia 20.2↑a-4): lemnul gros legat de placă
+  lipsește sau, unde el este, puntea urechii s-ar tăia ori s-ar uni cu a altei urechi. Cu intrări, la fel (fără locurile la
+  distanțe egale, care s-ar număra de la pornirea intrării).
+- **Urechile mai scurte de D + 0,5 mm se refuză pe decupare** (felia 20.2↑a-4, `PUNTE_MIN_DECUPARE`; în fereastra exportului,
+  aceeași margine, lângă câmp): cu W = D, puntea ar ține grosimea doar pe W − D = 0 de-a lungul drumului, deci ar exista doar
+  din aliasul grilei, iar judecata n-ar găsi niciun loc bun (0 urechi, cu piesa căzută). Pe 2D rămâne pragul de azi (W ≥ D).
+- **O buclă a decupării rămasă fără nicio ureche oprește exportul**, cu confirmarea omului (felia 20.2↑a-4): fereastra spune
+  buclele, iar „Exportă oricum” (bifa „Am înțeles…”) trimite confirmarea, ca la coliziune (ADR 0392): o confirmare veche, pe
+  alte bucle, nu trece. **Abaterea de la ADR 0211 b** (acolo, 0 urechi e doar un avertisment): pe decupare, piesa sculptată
+  cade la ultima trecere, iar o piesă căzută lângă o freză care se rotește e o pagubă, nu o neplăcere; o hotărâre de adus
+  owner-ului (recomandarea: confirmarea, aplicată; alternativa: avertismentul, ca la 2D).
 - **Modurile pe laturi și alese pe desen** (ADR 0211) se refuză pe decupare, cu motivul (silueta, din treptele grilei, n-are
   laturi desenate și nu se alege pe desen); în fereastra exportului, rândul decupării n-are cartonașele locurilor, ci nota
   „se pun singure unde țin”, iar un mod pe laturi sau ales venit din document se scrie înapoi ca cel implicit. Rolul dat din
@@ -154,6 +172,23 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
   judecată a lor în export cere ce lasă degroșarea pe drum (vine cu „De la Z”, 20.2↑b).
 - **Subtăierile modelului** (un model mai lat jos decât sus) nu contează: silueta văzută de sus le cuprinde.
 - **Felia** se decupează pe conturul ei (ADR 0394), nu aici.
+- **Prima trecere nu e chiar programul** (felia 20.2↑a-4): cu intrări, pornirea buclei se mută după urechi (în cel mai lung
+  gol), deci intrarea taie din fundul pe care prima trecere l-a socotit lemn legat (20–67 mm² pe probele recenziei). Nicio
+  ureche nu se pierde cât raza intrării e cel mult R: intrarea ține drumul la cel puțin D de coloana punții fiecărei urechi
+  (ADR 0030 §3 c), iar sfertul ei de cerc, cu discul frezei, taie lemnul doar până la r + R ≤ 2R = D de drum, sub miezul
+  lemnului gros (care începe la D de drum): legătura plăcii prin lemn gros e aceeași în prima trecere și în program. Cu o
+  rază mai mare decât R, intrarea poate tăia din miez; dacă acolo e singurul drum gros al lemnului unei urechi spre placă,
+  urechea rămâne legată doar în prima trecere. Nejudecat azi (proba urechilor la export, 11.3↑c, simulează programul
+  întreg, dar spune piesa desprinsă doar dacă n-o mai ține niciun lemn, oricât de subțire); o felie a ei, dacă apare pe o
+  placă (sau intrarea limitată la R pe decupare).
+- **Urechile copiilor diferite** se judecă pe bucle separate (unirea se caută doar printre urechile aceleiași bucle). O unire
+  peste copii ar cere ca drumurile a două copii să fie la cel mult D unul de altul (benzile au raza R); atunci tăieturile lor
+  acoperă tot lemnul dintre ele, iar în fundul primei treceri (cu toate copiile tăiate) acolo nu e lemn gros legat: nicio
+  ureche nu se pune. Pe grila recenziei (nouă pătrate de 10 mm, la 8 mm: înainte 16 urechi și 12 punți), nicio ureche între
+  copii, iar copia din mijloc rămâne fără urechi, cu confirmarea (`decupare3d.urechi.gros2.test.ts`).
+- **Rezoluția judecății:** grila punții și a unirii are 0,25 mm. O unire printr-o fâșie mai îngustă decât o celulă (de pildă
+  la fundul unei fante de 12,2 mm) nu se vede; o așa fâșie, la grosimea plină, nu ține nimic, deci cele două urechi au fiecare
+  puntea ei.
 
 ## Proba (oracolul întâi)
 
@@ -168,7 +203,8 @@ oracolul a fost scris întâi; proba owner-ului pe mașină, întâi în aer.
 4. **străpunsă:** coloanele tăiate până la fund stau toate lângă drumul de jos al decupării, niciuna în amprentă;
 5. **urechile:** sub drumul decupării, punțile de lemn dintre piesă și placa legată de marginea ferestrei (nu o insulă) au
    cel puțin grosimea cerută și, cerută, aria la grosimea plină (20.2↑a-3), iar piesa e legată de marginea ferestrei prin
-   lemnul de la fund (nu cade).
+   lemnul de la fund (nu cade). Din 20.2↑a-4, placa e legată de marginea ferestrei doar prin lemn gros cel puțin cât freza
+   (o fâșie mai îngustă nu ține o insulă), iar piesa, doar prin placă, urechi și ea însăși.
 
 Pe un dreptunghi la 0° și la 30°, pe o semisferă (cu degroșare și finisare înainte) și pe un relief rotit cu 20°. Probele
 lucrării (`decupare3d.program.test.ts`), ale rolului, ale fișei exportului, ale ușii v48 și una în browser (un model STL pus
@@ -262,20 +298,71 @@ probele întâi, văzute căzând pe `87e22cf10`.
   mult R√2 + marja de drumul de jos (un pătrat cu o latură netăiată pe trecerea de jos trecea); **placa e lemnul legat de
   marginea ferestrei**, prin coloanele cu lemn, fără partea piesei (o insulă dintr-o cavitate nu mai ține o ureche); **aria
   fiecărei urechi la grosimea plină**, cerută cu `ariaMin`.
-- **Probele** (`decupare3d.urechi.test.ts`, 50, pe programul exportat, judecate de oracol, cu aria cel puțin 9 mm²): U-urile cu
+- **Probele** (`decupare3d.urechi.test.ts`, 49, pe programul exportat, judecate de oracol, cu aria cel puțin 9 mm²): U-urile cu
   fanta de 8, 7,5, 7 și 6,75 mm și C-ul, cu 4 și 5 urechi, drepte, rotite cu 17° și oglindite rotite cu 33°; L-ul cu 2, 3 și 6
   urechi; pieptenele cu trei fante, 6 urechi, drept și oglindit; furca rotită cu 80°, 3 urechi; C-inelele cu gura de 7, 10 și
   11 mm, rotite cu 0°, 17° și 45°; intrările; mai puține urechi când nu încap (12 cerute pe un pătrat de 10 mm) și când lemnul
-  lipsește (două piese la 8 mm), cu avertismentul; refuzul modurilor pe laturi și alese. Pe `87e22cf10`: 43 din 50 cad.
+  lipsește (două piese la 8 mm), cu avertismentul; refuzul modurilor pe laturi și alese. Pe `87e22cf10`: 43 din 49 cad.
   Oracolul: acoperirea, insula, aria (cad pe oracolul de dinainte). Rolul (freza în V sau profilată înlocuită, bila păstrată,
   modurile scoase), lista Tăierii (`frezePotrivitePiese`), proba din browser (fără cartonașele locurilor, cu nota; „Din frezele
   mele” fără rotunjire pe rândul decupării). Judecata punții, singură, pe un fund tot legat: `urechiDecupare.test.ts` (nicio
   ureche în fanta unui U, golurile cel puțin W / 0,9, 2–6 urechi, cercul din două arce) și `urechiDecupare.punte.test.ts` (puntea
   fiecărei urechi socotită independent pe o grilă de 0,1 mm, pe un L și un pieptene cu 8–20 de urechi cerute: atinge ambii
   pereți, cu aria (2RW − πR²) / 2; golul dintre urechile vecine cel puțin W / 0,9).
-- **Otrăvurile** (`test/otravuri/20.2.py`, D49–D68): toate prinse, afară de D53 (fără aria minimă a punții), practic
-  echivalentă: o punte care atinge ambii pereți, lângă un drum care nu-i taie palierul, are oricum aria cerută; pe 192 de
-  cazuri (fante și crestături de 4–12 mm, triunghiuri ascuțite, 4–20 de urechi, egale și ocolite), aceleași urechi, la
-  0,001 mm. Paza rămâne.
+- **Otrăvurile** (`test/otravuri/20.2.py`, D49–D68): toate prinse, afară de D53 (fără aria minimă a punții), socotită atunci
+  practic echivalentă, pe 192 de cazuri (fante și crestături de 4–12 mm, triunghiuri ascuțite, 4–20 de urechi, egale și
+  ocolite). **Îndreptat în 20.2↑a-4:** fraza „o punte care atinge ambii pereți are oricum aria cerută” era falsă. Pe grila
+  de 0,25 mm, un șir de celule poate atinge ambii pereți doar din aliasul grilei (o punte de un rând, sub un colț concav);
+  pragul ariei e cel care o refuză. Pieptenele rotit al recenziei (dinții de 2,1–5,4 mm, fantele de 6,1–11,4 mm, rotit cu
+  −22°) o prinde acum (`urechiDecupare.punte.test.ts`).
 - **Viteza:** o buclă de 42 m (un pieptene de 300 de dinți) cu 60 de urechi: ~2,4–4,4 s cu toate judecățile și ocolișul în plan
   (20.2↑a-2: 119 s pe 40 m). Pe piesele probelor, sub o secundă de piesă.
+
+## Implementarea (20.2↑a-4): lemnul gros, partea peretelui, refuzul, confirmarea
+
+Gata pe 02.01.2027, pe aceeași ramură (cu `main` `b62300565` adus), din cele două recenzii ale lui 20.2↑a-3 (`18bdd2f17`),
+înaintea unirii. Mișcă mașina: probele întâi, văzute căzând (pe codul de dinainte sau cu otrava care îl reface).
+
+- **Lemnul gros** (`fundDecupare`, în `src/cam/urechiDecupare.ts`): pe decupare, fundul primei treceri trece prin deschiderea
+  cu discul de rază D / 2 (distanța euclidiană exactă pe grilă, Felzenszwalb–Huttenlocher, apoi umplerea miezului din marginea
+  grilei și lărgirea înapoi, doar pe lemnul legat de dinainte), ținut în memorie pe fund și pe freză. Gura unui inel de
+  12,75–14 mm (fâșia de 0,5–1,6 mm dintre treceri) nu mai ține insula din cavitate: la trei urechi, una cădea acolo, la toate
+  rotirile (12,75 / 13 / 13,5 mm). Un inel la 6,5 mm de marginea foii (0,5 mm până la margine) rămâne fără urechi. Pe 2D,
+  nimic schimbat: limita știută și felia propusă (11.3↑g) sunt în ADR 0211.
+- **Partea peretelui** (`parte`): piciorul perpendicularei pe cel mai apropiat segment, cu bisectoarea la vârf (§3). Pe
+  pieptenele rotit al recenziei (dinții de 2,1–5,4 mm, fantele de 6,1–11,4 mm, rotit cu −22°, 10 urechi) partea de
+  dinainte alegea s = 111,48, unde puntea atingea un singur perete; la fel pe siluetele k17 și k29.
+- **Refuzul urechilor sub D + 0,5 mm** și **confirmarea buclei fără urechi** (§3): `PUNTE_MIN_DECUPARE` în lucrare și
+  `PUNTE_MIN_DECUPARE_RAND` în fișă (o probă le ține egale); `faraUrechi` pe rezultatul lucrării, cererea
+  `confirmareFaraUrechi` și refuzul cu lista în calcul (`jobs/calculCam.ts`), fereastra cu lista, textul și bifa „Exportă
+  oricum: prind piesa altfel…” (`ui/DialogExport.tsx`); la „Toate foile”, refuzul spune foaia și cere exportul ei singure.
+- **Motivul avertismentului** (§3): pe buclă nu încap mai multe (`incap`, golul dintre urechi; „(nu încap mai multe)” pe
+  buclă), lipsește lemnul gros legat sau, unde el este, puntea cade (`respinse`, locurile cu lemn legat respinse la judecata
+  punții). Înainte, avertismentul spunea lemnul și când urechile nu încăpeau pe buclă (12 cerute pe un pătrat de 10 mm) și
+  când urechile erau prea scurte (W = D).
+- **Oracolul** (`test/oracles/decupare3d.ts`): placa gros legată (miezul pe discul de rază D / 2, pe grilă, prin forță brută;
+  în afara ferestrei, lemn), piesa ținută doar prin placă, urechi și ea; nota alarmei false a regulii (c) pe o crestătură
+  puțin mai lată decât freza (6–6,7 mm cu Ø6).
+- **Probele:** `fundDecupare.test.ts` (10: insula prin gâtul de 0,5 / 0,75 / 2 / 5,5 mm, nelegată, și de 6,5 / 8 mm, legată,
+  cu colțurile ascuțite nelegate; fâșia de lângă marginea foii; tăietura dreaptă; 40 de grile din sămânță față de forța
+  brută; memoria); `urechiDecupare.punte.test.ts` (pieptenele rotit, k17, k29, fanta U de 11 mm cu 4 / 8 / 14 urechi,
+  pieptenele cazului 26 cu unirea judecată independent, motivul: locul și puntea); `urechiDecupare.test.ts` (U-ul cu fanta de
+  12,1 mm, 24 și 40 mm lung, 6 / 8 / 10 urechi: nicio pereche față în față peste fantă); `decupare3d.urechi.gros.test.ts`
+  (inelele cu gura de 12,5 / 12,75 / 13,5 / 14 mm, la 0°, 90°, 180°, 270°, 3 urechi: niciuna în cavitate, oracolul);
+  `decupare3d.urechi.gros2.test.ts` (C-ul lung cu gura de 12,75 mm la opt așezări; inelul lângă marginea foii, cu confirmarea
+  și motivul; W = 6 și 6,25 refuzate, 6,5 primit; grila de nouă copii la 8 mm); `decupare3d.oracol.gros.test.ts` (o ureche
+  pusă de mână în cavitate nu e ureche pentru oracol); `export.urechiDecupare.test.ts` (fișa, la prag); proba din browser
+  (foaia strânsă în jurul piesei: fereastra cere confirmarea, Exportă oprit până la bifă, programul fără urechi). Căzute pe
+  codul de dinainte: pieptenele, k17, k29 (partea peretelui); fanta de 11 mm și pieptenele (O1); cazul 26 (O8); U-ul de
+  12,1 mm (R5); inelele (fundul de dinainte, D74); restul, pe otrăvuri.
+- **Otrăvurile** (`test/otravuri/20.2.py`, D69–D93, pe seturi strânse: „f”, „pu”, „g”, „g2”, „ex”, „og”, „u”, „e2e”): prinse
+  toate, afară de D90 (O3: puntea căutată până la 1,5 R de palier), echivalentă: o celulă din banda urechii (la cel mult R
+  de palierul sau de flancurile ei) care nu e la cel mult R de nicio poziție sub vârf (flancurile și drumul de jos, ale
+  tuturor urechilor) e la cel mult R de palier, deci pragul `dP > R2` nu mai scoate nicio celulă. Păstrat ca pază. Locurile respinse la punte se numără într-un singur loc
+  (`judecata`), prins de D93. Mutate pe codul de azi, rulate din nou și prinse: 11.3e J04, 16.A-b1 C14, 28.9g-3 U10, 28.9g-6
+  M07, 20.2 D50 și D58 (J04, U10, D58 și D53 pe fișierul sau testul țintă: seturile lor întregi trec, sub încărcare, de
+  termenul uneltei, 300 s); D53 (fără aria minimă) e prinsă acum de pieptenele rotit.
+- **Mărimea** (gzip -9, față de 20.2↑a-3 cu același `main`): totalul +1,4 kB (workerul CAM +1,16, fereastra exportului +0,23),
+  pornirea +0 (117,1 kB; cu ușa 124,0, cu Atelierul 124,5 / 125); totalul 1 291,7 / 1 400 kB.
+- **Îndreptările din 20.2↑a-3** (mărunțișurile recenziei): `decupare3d.urechi.test.ts` are 49 de probe, nu 50, iar pe
+  `87e22cf10` cad 43 din 49; fraza despre D53 era falsă (mai sus, la „Otrăvurile” lui 20.2↑a-3).
