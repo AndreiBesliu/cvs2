@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import '../i18n/export.ts';
 import { t } from '../i18n/t.ts';
-import { celuleAliniate } from './actiuniExportTipuri.ts';
+import { celuleAliniate, felPasAliniat } from './actiuniExportTipuri.ts';
 import { Cartonase } from './exportPoze.tsx';
 import { DesenAdaosRelief, DesenFreza, DesenLiniiRelief, DesenMargineRelief, DesenPodeaRelief, type DesenComun } from './exportDesene.tsx';
 import { liniiReliefDesen, treceriPodeaRelief } from './exportDeseneCalcul.ts';
@@ -82,6 +82,12 @@ function Intrare({ 'data-camp': dc, eticheta, titlu, valoare, oprit, rau, mod = 
       <input type="text" inputMode={mod} value={valoare} data-camp={dc} disabled={oprit} aria-invalid={rau} onChange={(ev) => { onText(ev.target.value); }} />
     </label>
   );
+}
+
+/** Nota pasului folosit (ADR 0314 §2; felia 28.9↑h-3, M5): mărit la o celulă, un număr întreg de celule, sau rotunjit în jos. */
+function notaPas(n: number, mm: string, c: string, fel: 'marit' | 'exact' | 'jos'): string {
+  if (fel === 'marit') return t('export.relief.pas-folosit.marit', { mm, c });
+  return t(fel === 'exact' ? 'export.relief.pas-folosit.exact' : 'export.relief.pas-folosit', { n, mm, c });
 }
 
 export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit = false, onSchimba }: {
@@ -169,7 +175,7 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
           ]} />
         )}
         {k !== null && folosit !== null && celula !== undefined && (
-          <p className="nota" data-nota="relief-pas-folosit">{t('export.relief.pas-folosit', { n: k, mm: f(folosit), c: f(celula) })}</p>
+          <p className="nota" data-nota="relief-pas-folosit">{notaPas(k, f(folosit), f(celula), felPasAliniat(s!, celula))}</p>
         )}
         {creasta !== undefined && <p className="nota" data-finisare="creasta">{creasta === null ? t('export.finisare.creasta.prea-mare')
           : t('export.relief.creasta', { mm: f(Math.round(creasta * 1e4) / 1e4) })}</p>}

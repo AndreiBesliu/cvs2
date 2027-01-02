@@ -54,7 +54,8 @@ feliei; ele fac parte din contract):
    (`compune(M, nod)`). Rotirea care nu e multiplu de 90° folosește `cos(r·π/180)` și `sin(r·π/180)`, cu `r` adus în
    [0, 360).
 4. **Mărimile** sunt strict pozitive (laturile, raza, stocul), iar `razaColt` ≥ 0, ca în v1, și cel mult jumătate din
-   latura mai mică a dreptunghiului. `rev` e un întreg sigur (0 … `Number.MAX_SAFE_INTEGER`). `nume` are cel mult 200 de
+   latura mai mică a dreptunghiului. `rev` e un întreg sigur (0 … `Number.MAX_SAFE_INTEGER`)
+   **(Schimbat de ADR 0155: 0 … 2⁵².)**. `nume` are cel mult 200 de
    caractere; `campuri` are cel mult 200 de chei, fiecare cheie cel mult 200 de caractere, fiecare valoare cel mult
    10 000.
 5. **Lumea e mărginită**, ca nimic să nu ajungă Infinity sau NaN pe pânză ori în CAM:

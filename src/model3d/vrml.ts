@@ -11,11 +11,15 @@
  * Plafoanele (ADR 0158, felia 3.By și recenziile ei). Un nod refolosit cu `USE` se plimbă de fiecare dată, deci câteva mii de
  * octeți pot cere miliarde de vizite fără nicio față, pe care plafonul triunghiurilor nu le vede. Se numără fiecare nod
  * vizitat, fiecare intrare din `coordIndex` citită și fiecare nod dintr-o listă (sau de sub un câmp) parcurs; un `Transform`
- * vizitat din nou, care își reface matricele, cântărește cât 64 de noduri. Peste 8 × triunghiurile maxime, `prea-repetat`.
- * La parsare, fiecare nod și fiecare câmp țin memorie, deci au plafonul lor (`prea-mare`). Punctele se transformă abia când
+ * vizitat din nou, care își reface matricele, cântărește cât 64 de noduri, din care fiecare triunghi cu arie dat scade 32
+ * (lucrul adevărat al unei piese refolosite se vede în triunghiuri; feliile 3.By-4 și 3.By-5: unul degenerat, pe care
+ * `strange` îl scoate, nu scade nimic). Factorii matricei unui `Transform` refolosit se țin pe nod. Peste 8 × triunghiurile
+ * maxime, `prea-repetat`.
+ * La parsare, fiecare nod, câmp și element de listă țin memorie, deci au plafonul lor (`prea-mare`). Intrările matricelor sub
+ * 1e-300 sunt 0 (denormalele costă de zeci de ori mai mult). Punctele se transformă abia când
  * ajung într-un triunghi, deci o listă mare de puncte refolosită nu costă.
  */
-import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { CUVANT_MAXIM, numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 type Valoare = number[] | Nod | Nod[];
@@ -30,8 +34,17 @@ const ADANCIME = 200;
 const LUCRU_PE_TRIUNGHI = 8;
 /** Cât cântărește un `Transform` vizitat din nou (6 produse de matrice, 3 rotiri): prima vizită e plătită de parsare. */
 const LUCRU_TRANSFORM = 64;
+/** Cât scade fiecare triunghi cu arie din suprataxa vizitelor repetate: 2 triunghiuri pe `Transform` o anulează. */
+const CREDIT_TRIUNGHI = 32;
+/**
+ * Elementele listelor (numere, noduri, referințe `USE`) și numerele câmpurilor, pe tot fișierul: 60 de milioane de numere luau
+ * 1,57 GB, iar un tablou de peste ~112 milioane arunca `RangeError`. O rețea de 5 milioane de triunghiuri cere ~28 de milioane.
+ */
+export const ELEMENTE_MAXIME = 40_000_000;
 /** Nodurile parsate (~260 de octeți fiecare): cel mult ~1 GB; 560 000 de piese mici au ~2 milioane. */
 const NODURI_MAXIME = 4_000_000;
+/** Câte noduri `Transform` refolosite își țin factorii matricei (~0,6 kB fiecare, deci cel mult ~2,5 MB). */
+const FACTORI_MAXIMI = 4096;
 /** Câmpurile distincte ale nodurilor parsate (~100 de octeți fiecare). */
 const CAMPURI_MAXIME = 12_000_000;
 const GRUPURI = new Set(['Group', 'Anchor', 'Billboard', 'Collision', 'Transform']);
@@ -39,11 +52,14 @@ const SARITE = new Set(['Box', 'Sphere', 'Cylinder', 'Cone', 'ElevationGrid', 'E
 
 class Stricat extends Error {}
 
+/** Sub 1e-300, o intrare de matrice e 0: un produs de denormale costă de zeci de ori mai mult, iar ieșirea e Float32. */
+const curat = (v: number): number => (v !== 0 && Math.abs(v) < 1e-300 ? 0 : v);
+
 /** Matricea `a·b`, ambele afine (3 × 4, pe rânduri). */
 function ori(a: M, b: M): M {
   const r: M = [];
   for (let i = 0; i < 3; i++) {
-    for (let j = 0; j < 4; j++) r.push(a[4 * i]! * b[j]! + a[4 * i + 1]! * b[4 + j]! + a[4 * i + 2]! * b[8 + j]! + (j === 3 ? a[4 * i + 3]! : 0));
+    for (let j = 0; j < 4; j++) r.push(curat(a[4 * i]! * b[j]! + a[4 * i + 1]! * b[4 + j]! + a[4 * i + 2]! * b[8 + j]! + (j === 3 ? a[4 * i + 3]! : 0)));
   }
   return r;
 }
@@ -60,12 +76,21 @@ function rotire(v: number[] | undefined): M {
     t * a * c - s * b, t * b * c + s * a, t * c * c + co, 0];
 }
 
+/** Triunghiul de la `o` rămâne după `strange` (numere finite, arie nenulă). */
+function areArie(T: Float32Array, o: number): boolean {
+  for (let q = 0; q < 9; q++) if (!Number.isFinite(T[o + q]!)) return false;
+  const ux = T[o + 3]! - T[o]!, uy = T[o + 4]! - T[o + 1]!, uz = T[o + 5]! - T[o + 2]!;
+  const wx = T[o + 6]! - T[o]!, wy = T[o + 7]! - T[o + 1]!, wz = T[o + 8]! - T[o + 2]!;
+  return !(uy * wz - uz * wy === 0 && uz * wx - ux * wz === 0 && ux * wy - uy * wx === 0);
+}
+
 /** Rețeaua canonică a unui fișier VRML 2.0, sau motivul refuzului. */
 export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): ModelCitit {
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
   const lucruMaxim = plafoane.lucruMaxim ?? LUCRU_PE_TRIUNGHI * maxim;
   const noduriMaxime = plafoane.noduriMaxime ?? NODURI_MAXIME, campuriMaxime = plafoane.campuriMaxime ?? CAMPURI_MAXIME;
-  let noduri = 0, campuri = 0, preaMare = false;
+  const elementeMaxime = plafoane.elementeMaxime ?? ELEMENTE_MAXIME;
+  let noduri = 0, campuri = 0, elemente = 0, preaMare = false;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
@@ -90,7 +115,15 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     while (i < o.length && o[i]! > 0x20 && o[i] !== 0x2c && o[i] !== 0x23 && o[i] !== 0x7b && o[i] !== 0x7d && o[i] !== 0x5b && o[i] !== 0x5d && o[i] !== 0x22) i++;
     return (la = i, 1);
   };
-  const cuvant = (): string => { let s = ''; for (let k = de; k < la; k++) s += String.fromCharCode(o[k]!); return s; };
+  // Cuvântul dintr-o bucată, cu plafonul lui: făcut caracter cu caracter, un cuvânt de sute de MB cerea zeci de GB.
+  const cuvant = (): string => {
+    if (la - de > CUVANT_MAXIM) throw new Stricat();
+    // Caracter cu caracter: `apply` pune argumentele pe stivă, iar a unui worker din browser are ~500 kB.
+    let r = '';
+    for (let k = de; k < la; k++) r += String.fromCharCode(o[k]!);
+    return r;
+  };
+  const element = (): void => { if (++elemente > elementeMaxime) { preaMare = true; throw new Stricat(); } };
   const priveste = (): number => { const p = i, r = urmator(); i = p; return r; };
   const numit = new Map<string, Nod>();
 
@@ -143,8 +176,8 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
         if (q === 0x22) continue;
         if (q !== 1) throw new Stricat();
         const x = numarZecimal(cuvant());
-        if (!Number.isNaN(x)) nr.push(x);
-        else { const n = nod(adanc + 1); if (n) noduri.push(n); }
+        if (!Number.isNaN(x)) { element(); nr.push(x); }
+        else { const n = nod(adanc + 1); if (n) { element(); noduri.push(n); } }
       }
       return noduri.length > 0 ? noduri : nr;
     }
@@ -154,18 +187,23 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     if (w === 'TRUE' || w === 'FALSE') return [w === 'TRUE' ? 1 : 0];
     const x = numarZecimal(w);
     if (Number.isNaN(x)) return nod(adanc + 1) ?? [];
+    element();
     const nr = [x];
     while (priveste() === 1) {
       const p = i; urmator();
       const y = numarZecimal(cuvant());
       if (Number.isNaN(y)) { i = p; break; }
+      element();
       nr.push(y);
     }
     return nr;
   };
 
-  let T = new Float32Array(9 * 1024), n = 0, sarite = 0, lucru = 0, preaRepetat = false;
-  const muncit = (k: number): void => { lucru += k; if (lucru > lucruMaxim) { preaRepetat = true; throw new Stricat(); } };
+  let T = new Float32Array(9 * 1024), n = 0, cuArie = 0, sarite = 0, lucru = 0, suprataxa = 0, preaRepetat = false;
+  const muncit = (k: number, peste = 0): void => {
+    lucru += k; suprataxa += peste;
+    if (lucru + Math.max(0, suprataxa - CREDIT_TRIUNGHI * cuArie) > lucruMaxim) { preaRepetat = true; throw new Stricat(); }
+  };
   const numere = (n: Nod, c: string): number[] | undefined => { const v = n.f.get(c); return Array.isArray(v) && (v.length === 0 || typeof v[0] === 'number') ? v as number[] : undefined; };
   const copii = (n: Nod, c: string): Nod[] => { const v = n.f.get(c); if (v !== undefined) muncit(Array.isArray(v) ? v.length : 1); return v === undefined ? [] : Array.isArray(v) ? v.filter((x): x is Nod => typeof x !== 'number') : [v]; };
 
@@ -191,23 +229,34 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
           const x = p[3 * v]!, y = p[3 * v + 1]!, z = p[3 * v + 2]!;
           for (let r = 0; r < 3; r++) T[b + s + r] = m[4 * r]! * x + m[4 * r + 1]! * y + m[4 * r + 2]! * z + m[4 * r + 3]!;
         }
+        if (areArie(T, b)) cuArie++;
       }
       a = k + 1;
     }
   };
 
-  const vizitate = new Set<Nod>();
+  const vizitate = new Set<Nod>(), tinute = new Map<Nod, readonly M[]>();
+  /** Factorii matricei unui `Transform`, în ordinea în care se înmulțesc (vezi `umbla`). */
+  const factori = (x: Nod): readonly M[] => {
+    const t = numere(x, 'translation') ?? [0, 0, 0], c = numere(x, 'center') ?? [0, 0, 0], s = numere(x, 'scale') ?? [1, 1, 1];
+    const so = numere(x, 'scaleOrientation');
+    return [mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!), rotire(numere(x, 'rotation')), rotire(so),
+      [s[0]!, 0, 0, 0, 0, s[1]!, 0, 0, 0, 0, s[2]!, 0], rotire([...(so ?? [0, 0, 1, 0]).slice(0, 3), -(so?.[3] ?? 0)]),
+      mutare(-c[0]!, -c[1]!, -c[2]!)].map((a) => a.map(curat));
+  };
   const umbla = (lista: Nod[], m: M, adanc: number): void => {
     if (adanc > ADANCIME) throw new Stricat();
     for (const x of lista) {
       muncit(1);
       if (x.t === 'Transform') {
-        if (vizitate.has(x)) muncit(LUCRU_TRANSFORM - 1); else vizitate.add(x);
-        const t = numere(x, 'translation') ?? [0, 0, 0], c = numere(x, 'center') ?? [0, 0, 0], s = numere(x, 'scale') ?? [1, 1, 1];
-        const so = rotire(numere(x, 'scaleOrientation')), soI = rotire([...(numere(x, 'scaleOrientation') ?? [0, 0, 1, 0]).slice(0, 3), -(numere(x, 'scaleOrientation')?.[3] ?? 0)]);
-        let r = ori(m, mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!));
-        r = ori(ori(ori(ori(r, rotire(numere(x, 'rotation'))), so), [s[0]!, 0, 0, 0, 0, s[1]!, 0, 0, 0, 0, s[2]!, 0]), soI);
-        umbla(copii(x, 'children'), ori(r, mutare(-c[0]!, -c[1]!, -c[2]!)), adanc + 1);
+        let f = tinute.get(x);
+        if (vizitate.has(x)) {
+          muncit(0, LUCRU_TRANSFORM - 1);
+          if (!f) { f = factori(x); if (tinute.size < FACTORI_MAXIMI) tinute.set(x, f); }
+        } else { vizitate.add(x); f = factori(x); }
+        let r = m;
+        for (let k = 0; k < 5; k++) r = ori(r, f[k]!);
+        umbla(copii(x, 'children'), ori(r, f[5]!), adanc + 1);
       } else if (GRUPURI.has(x.t)) umbla(copii(x, 'children'), m, adanc + 1);
       else if (x.t === 'LOD') umbla(copii(x, 'level').slice(0, 1), m, adanc + 1);
       else if (x.t === 'Switch') { const w = numere(x, 'whichChoice')?.[0] ?? -1; umbla(w >= 0 ? copii(x, 'choice').slice(w, w + 1) : [], m, adanc + 1); }

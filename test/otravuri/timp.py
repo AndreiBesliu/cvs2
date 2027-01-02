@@ -101,7 +101,7 @@ o('V04', APP, "        const timp = traseu.stare !== 'gata' || traseuVechi || !t
   'e2e', 'timpul rămâne lângă un traseu vechi')
 # 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae: `$$` stă în „Mașina mea”; efectul ascultă `cuSetariMasina`, nu mai depinde de
 # `setariMasina`): o schimbare de după prima citire e ignorată, timpul vechi rămâne.
-o('V05', APP, '        if (!prima) setTimpTraseu(null);', '        if (!prima) return;', 'e2e', '`$$` schimbat nu reface timpul traseului')
+o('V05', 'src/ui/actiuniExportCalcul.ts', '    if (!prima) pune(null);', '    if (!prima) return;', 'e2e', '`$$` schimbat nu reface timpul traseului')
 # 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae: `$$`-ul lipit îl pune fereastra exportului în cerere, în `ExportConectat.tsx`).
 o('V06', 'src/app/ExportConectat.tsx', "    const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;", '    const cuSetari = c;', 'e2e',
   'exportul nu mai primește `$$`-ul aplicației')

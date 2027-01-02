@@ -855,3 +855,13 @@ test('Ctrl+S cu relieful lipsă și din fișier întreabă; „Renunță” las�
   await expect(intreaba).toHaveCount(0);
   expect((await dinFisier(page, 'Proiect 1.cvs2')).document).toBe(await textTinut(page));
 });
+
+test('Ctrl+S cu fereastra „Proiectele” deschisă scrie fișierul legat, iar bara de jos o spune (felia 3.Bv-4)', async ({ page }) => {
+  await legatLaPornire(page);
+  await inchideFereastra(page);
+  await adauga(page, 'cerc');
+  await expect(randuri(page)).toHaveCount(2);
+  await deschideFereastra(page);
+  await page.keyboard.press('Control+s');
+  await expect(cip(page)).toHaveText('Salvat în „Proiect 1.cvs2”');
+});

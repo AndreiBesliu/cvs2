@@ -33,7 +33,7 @@ export type PngCitit = {
   readonly rgba: Float64Array;
   /** Valorile gri ale sursei (ADR 0311 §2), în grila cu j în sus, ca `gri(rgba, …)`, fără RGBA-ul întreg. */
   readonly gri: (sursa: Sursa) => Float64Array;
-  /** Blocurile `tEXt`, cheie → text. */
+  /** Metadatele aplicației (blocul `tEXt` cu cheia `cncvs2-relief`, cel mult 4 096 de octeți); restul nu se citesc. */
   readonly text: Readonly<Record<string, string>>;
   /** Pixelii pe metru din `pHYs` (în metri), dacă are. */
   readonly pixeliPeMetru: number | null;
@@ -48,6 +48,9 @@ export type EroarePng =
  * intră până la ~50 de milioane de pixeli.
  */
 export const OCTETI_DESFACUTI_MAXIMI = 8192 * (8192 * 6 + 1);
+/** Singurul bloc `tEXt` citit (metadatele aplicației) și cât poate avea; restul se sar fără să fie decodate. */
+const CHEIE_TEXT = 'cncvs2-relief';
+const TEXT_MAXIM = 4096;
 /** Cele mai multe blocuri ale unui PNG: un scriitor obișnuit pune IDAT-uri de 8 kB, deci sute de MB stau sub el. */
 export const BLOCURI_MAXIME = 200_000;
 
@@ -99,25 +102,29 @@ export async function citestePng(
   if (o.length < 8 || !SEMNATURA.every((b, k) => o[k] === b)) return { eroare: 'semnatura' };
   const v = new DataView(o.buffer, o.byteOffset, o.byteLength);
   let latime = 0, inaltime = 0, adancime = 0, tip = -1, intretesut = 0, ppm: number | null = null;
-  const idat: Uint8Array[] = [], text: Record<string, string> = {};
-  let blocuri = 0;
+  const idat: Uint8Array[] = [];
+  let valoare: Uint8Array | undefined;
+  let blocuri = 0, capete = 0;
   for (let i = 8; i + 12 <= o.length;) {
     if (++blocuri > (plafoane.blocuriMaxime ?? BLOCURI_MAXIME)) return { eroare: 'prea-multe-blocuri' };
     const n = v.getUint32(i), t = latin1(o.subarray(i + 4, i + 8));
     if (i + 12 + n > o.length) return { eroare: 'stricat' };
     const d = o.subarray(i + 8, i + 8 + n);
     if (t === 'IHDR') {
+      // Un PNG are un singur IHDR; al doilea ar ocoli verificarea din antet a reliefului (felia 3.By-5).
+      if (++capete > 1) return { eroare: 'stricat' };
       latime = v.getUint32(i + 8); inaltime = v.getUint32(i + 12);
       adancime = d[8] ?? 0; tip = d[9] ?? -1; intretesut = d[12] ?? 0;
     } else if (t === 'IDAT') { if (n > 0) idat.push(d); }
     else if (t === 'tEXt') {
-      const z = d.indexOf(0);
-      if (z > 0) text[latin1(d.subarray(0, z))] = latin1(d.subarray(z + 1));
+      const z = CHEIE_TEXT.length;
+      if (d[z] === 0 && latin1(d.subarray(0, z)) === CHEIE_TEXT && d.length - z - 1 <= TEXT_MAXIM) valoare = d.subarray(z + 1);
     } else if (t === 'pHYs' && n === 9 && d[8] === 1) ppm = v.getUint32(i + 8);
     else if (t === 'IEND') break;
     i += 12 + n;
   }
   if (!(latime > 0 && inaltime > 0)) return { eroare: 'stricat' };
+  const text: Record<string, string> = valoare ? { [CHEIE_TEXT]: latin1(valoare) } : {};
   const latura = plafoane.laturaMaxima ?? Infinity;
   if (latime > latura || inaltime > latura) return { eroare: 'prea-mare', latime, inaltime };
   if (intretesut !== 0) return { eroare: 'intretesut' };
