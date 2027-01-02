@@ -151,3 +151,29 @@ test('relieful pe vector: linia de la (0, H / 2) la (W / 2, H / 2) a grilei, pus
     assert.ok(!r.ok && r.fel === 'ghiduri', JSON.stringify(r));
   }
 });
+
+test('căile închise sunt vectori și ghiduri (felia 22.B↑-6): un cerc și o cale închisă cu „Închide”, pe vector; două cercuri, la anvelopă', async () => {
+  // Stratul: banda de jos a grilei, 4 rânduri (2 mm ai grilei; 3 mm pe foaie, la scara 1,5). Inelul de pe foaie, de rază 6 din
+  // centrul grilei, are aria 6π · 6 mm², adică 6π · 6 / 0,75² celule.
+  const A = await strat(Float64Array.from({ length: NX * NY }, (_, k) => (Math.floor(k / NX) < 4 ? 1 + 0.1 * (k % NX) : NaN)), NX, NY);
+  const B = await strat(plin(() => 0), NX, NY), m0 = matrice(document(A.amprenta, B.amprenta)), [cx, cy] = aplica(m0, W / 2, H / 2);
+  const inel = (6 * Math.PI * 6) / (0.75 * 0.75), pline = (v: Float32Array): number => v.reduce((n, z) => (z === z ? n + 1 : n), 0);
+  const poligon = (R: number, n: number): (readonly [number, number])[] => Array.from({ length: n }, (_, k) => [cx + R * Math.cos((2 * Math.PI * k) / n), cy + R * Math.sin((2 * Math.PI * k) / n)] as const);
+  const inchisa = (id: string, puncte: readonly (readonly [number, number])[]): [Piesa, Instanta] => {
+    const [p, i] = cale(id, puncte);
+    return [{ ...p, radacina: { ...(p.radacina as object), forma: { tip: 'cale', inchis: true, varfuri: puncte.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' } })) } } }, i];
+  };
+  const cazuri: [string, [Piesa, Instanta]][] = [['cercul', cerc('v', cx, cy, 6)], ['calea închisă (64 de laturi)', inchisa('v', poligon(6, 64))]];
+  for (const [ce, [p, i]] of cazuri) {
+    const d = document(A.amprenta, B.amprenta, [p], [i]);
+    const v = await prinAplicatie(d, ['ir', 'v'], { fel: 'pe-vector', proportii: false }, A);
+    assert.ok(Math.abs(pline(v) / inel - 1) < 0.04, `pe vector, ${ce}: ${pline(v)} celule, inelul ${inel.toFixed(0)}`);
+  }
+  // La anvelopă: cercurile R4 și R8, închise, în același sens: jos e cel din dreapta sensului (cel mare, la sensul trigonometric).
+  const [p1, i1] = cerc('v', cx, cy, 4), [p2, i2] = cerc('w', cx, cy, 8), d = document(A.amprenta, B.amprenta, [p1, p2], [i1, i2]);
+  const c = cerereImbinare(d, null, 'ir', 'r', ['ir', 'v', 'w'], 's1', { fel: 'anvelopa', ghidare: 'lungime' });
+  assert.ok(c.ok, JSON.stringify(c));
+  const v = await prinAplicatie(d, ['ir', 'v', 'w'], { fel: 'anvelopa', ghidare: 'lungime' }, A);
+  const coroana = (Math.PI * (64 - 16)) / (0.75 * 0.75);
+  assert.ok(Math.abs(pline(v) / coroana - 1) < 0.04, `anvelopa: ${pline(v)} celule, coroana ${coroana.toFixed(0)}`);
+});

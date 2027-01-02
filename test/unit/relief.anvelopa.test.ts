@@ -94,7 +94,8 @@ test('aplatizarea: linia rămâne, arcul și cubica stau sub toleranță; capăt
     }
     assert.ok(d <= TOLERANTA_GHID + 1e-12, `cubica la ${s / 1000}: ${d}`);
   }
-  assert.equal(polilinie({ inchis: true, varfuri: linie([[0, 0], [1, 0], [1, 1]]).varfuri }, TOLERANTA_GHID), null, 'o cale închisă nu e ghid');
+  // O cale închisă e o tură întreagă, în sensul desenat, cu segmentul ultimului vârf dus în primul (felia 22.B↑-6).
+  assert.deepEqual(polilinie({ inchis: true, varfuri: linie([[0, 0], [1, 0], [1, 1]]).varfuri }, TOLERANTA_GHID), [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 0 }], 'o cale închisă e o tură');
 });
 
 test('două linii pe marginile cutiei: identitatea, celulă cu celulă (și cu ghidurile alese invers, scrise invers)', () => {

@@ -276,3 +276,132 @@ test('capetele fâșiei, pe geometrie, și la trei patrulatere; și când doar u
     assert.equal(la(s1.valori) === la(s1.valori), tura, `${gol}: celula din pană, ${tura ? 'plină' : 'goală'}`);
   }
 });
+
+// ---- Felia 22.B↑-6 ----
+
+test('banda lată pe un cerc cu golul de la o zecime până la pragul turii: primită și plină, nu pliată (22.B↑-6: reluată cu linia de închidere, apoi ca o cale deschisă)', () => {
+  // La R 20 cu banda 36, marginea dinăuntru are raza 2: mutarea capătului în început strâmbă colțul de lângă cusătură și pliază
+  // banda. Reluată închisă cu linia dintre capăt și început (ca de „Închide”): inelul plin, fără nicio celulă goală înăuntru;
+  // unde și aceea se pliază, ca o cale deschisă, cum era înainte de tură: cu pana golului goală (cel mult de trei ori pana de pe
+  // hârtie, g / R · ((R + h / 2)² − (R − h / 2)²) / 2, în celule, plus câteva pe margini).
+  // [raza, celula, banda, golurile închise cu linia, golurile rămase deschise]
+  const cazuri: [number, number, number, number[], number[]][] = [[20, 0.5, 34, [0.1, 0.2, 0.24], []], [20, 0.5, 36, [0.1, 0.24], [0.2]],
+    [20, 0.5, 38, [0.24], [0.1, 0.2]], [5, 0.25, 9, [0.12], [0.06]], [2, 0.5, 3, [0.2], [0.24]]];
+  for (const [R, c, h, cuLinie, deschise] of cazuri) {
+    const L = Math.max(2 * (R + h / 2) + 4, 24), o = L / 2, { g: gg, v } = pe(L, c, 20, h), aria = (Math.PI * ((R + h / 2) ** 2 - (R - h / 2) ** 2)) / (c * c);
+    const goale = (z: Float32Array): number => {
+      let n = 0;
+      for (let j = 0; j < gg.ny; j++) {
+        for (let i = 0; i < gg.nx; i++) {
+          const r = Math.hypot((i + 0.5) * c - o, (j + 0.5) * c - o);
+          if (r > R - h / 2 + c && r < R + h / 2 - c && z[j * gg.nx + i] !== z[j * gg.nx + i]) n++;
+        }
+      }
+      return n;
+    };
+    for (const gol of [...cuLinie, ...deschise]) {
+      const pana = ((gol / R) * ((R + h / 2) ** 2 - (R - h / 2) ** 2)) / 2 / (c * c);
+      for (let k = 0; k < 12; k++) {
+        // Ultimul vârf poartă un arc (nefolosit de o cale deschisă): linia de închidere e o linie, nu arcul lui.
+        const cc = cerc(o, o, R, (2 * Math.PI * k) / 12 + 0.0137, gol), z = cc.varfuri[cc.varfuri.length - 1]!;
+        const r = peVectorStrat(v, gg, { ...cc, varfuri: [...cc.varfuri.slice(0, -1), { ...z, s: { tip: 'A', bulge: 1 } }] }, false);
+        assert.ok(r.ok, `R ${R}, c ${c}, banda ${h}, golul ${gol}, unghiul ${k}: ${r.ok ? '' : r.motiv}`);
+        assert.ok(Math.abs(pline(r.valori) / aria - 1) < 0.025, `R ${R}, banda ${h}, golul ${gol}: ${pline(r.valori)} celule, inelul ${aria.toFixed(0)}`);
+        const n = goale(r.valori);
+        if (cuLinie.includes(gol)) assert.equal(n, 0, `R ${R}, banda ${h}, golul ${gol}, ${k}: ${n} celule goale în inel`);
+        else assert.ok(n <= 3 * pana + 4, `R ${R}, banda ${h}, golul ${gol}, ${k}: ${n} celule goale, pana ${pana.toFixed(1)}`);
+      }
+    }
+  }
+});
+
+test('o cale închisă (un cerc, o cale închisă cu „Închide”) e o tură întreagă, pe vector și la anvelopă (22.B↑-6)', () => {
+  const inchis = (c: Contur): Contur => ({ inchis: true, varfuri: c.varfuri.slice(0, -1) });
+  // Cercul din două arce, închis (fără vârful de capăt), și pătratul închis: ca o tură întreagă, plini.
+  for (let k = 0; k < 12; k++) {
+    const c = inchis(cerc(40, 40, 15, (2 * Math.PI * k) / 12 + 0.0137, 0));
+    const r = peVectorStrat(src10, g, c, false), aria = (Math.PI * (20 * 20 - 10 * 10)) / 0.25;
+    assert.ok(r.ok && Math.abs(pline(r.valori) / aria - 1) < 0.01, `cercul închis, ${k}: ${r.ok ? pline(r.valori) : r.motiv}`);
+  }
+  const p = polilinie({ inchis: true, varfuri: linie([[30, 30], [50, 30], [50, 50], [30, 50]]).varfuri }, TOLERANTA_GHID);
+  assert.deepEqual(p, [{ x: 30, y: 30 }, { x: 50, y: 30 }, { x: 50, y: 50 }, { x: 30, y: 50 }, { x: 30, y: 30 }]);
+  const q = peVectorStrat(src10, g, { inchis: true, varfuri: linie([[30, 30], [50, 30], [50, 50], [30, 50]]).varfuri }, false);
+  assert.ok(q.ok && pline(q.valori) === 80 * 10 * 4, `pătratul închis: ${q.ok ? pline(q.valori) : q.motiv}`);
+  // „Închide” din Verifică vectorii, cu golul peste toleranța lui: ultimul vârf rămâne, iar segmentul lui e linia de închidere.
+  const deschis = cerc(40, 40, 15, 0.3, 0.2), cuInchide: Contur = { inchis: true, varfuri: [...deschis.varfuri.slice(0, -1), { ...deschis.varfuri[deschis.varfuri.length - 1]!, s: { tip: 'L' } }] };
+  const ri = peVectorStrat(src10, g, cuInchide, false);
+  assert.ok(ri.ok && Math.abs(pline(ri.valori) / ((Math.PI * 300) / 0.25) - 1) < 0.01, `calea închisă cu „Închide”: ${ri.ok ? pline(ri.valori) : ri.motiv}`);
+  // La anvelopă: două cercuri închise, concentrice, în același sens: jos e cel din dreapta sensului (cel mare, trigonometric).
+  const a = anvelopaPeStrat(src10, g, inchis(cerc(40, 40, 10, 0.2, 0)), inchis(cerc(40, 40, 20, 0.2, 0)), 'lungime');
+  assert.ok(a.ok && Math.abs(pline(a.valori) / ((Math.PI * 300) / 0.25) - 1) < 0.01, `anvelopa, cercurile închise: ${a.ok ? pline(a.valori) : a.motiv}`);
+});
+
+test('capătul dus puțin peste început (până la pragul turii): tura întreagă, plină; peste prag, refuzul suprapunerii (22.B↑-6)', () => {
+  const { g: gg, v } = pe(80, 0.5, 20, 4), aria = (Math.PI * (7 * 7 - 3 * 3)) / 0.25;
+  for (const [peste, primita] of [[0.05, true], [0.15, true], [0.24, true], [0.4, false]] as const) {
+    for (let k = 0; k < 12; k++) {
+      const a0 = (2 * Math.PI * k) / 12 + 0.0137, c = arcuri(40, 40, 5, a0, a0 + 2 * Math.PI + peste / 5, 4);
+      const r = peVectorStrat(v, gg, c, false);
+      if (primita) assert.ok(r.ok && Math.abs(pline(r.valori) / aria - 1) < 0.02, `trecut cu ${peste}, ${k}: ${r.ok ? pline(r.valori) : r.motiv}`);
+      else assert.ok(!r.ok && /de două ori/.test(r.motiv), `trecut cu ${peste}, ${k}: ${r.ok ? 'primit' : r.motiv}`);
+    }
+  }
+});
+
+test('motivul capetelor doar cu capetele căii la cel mult pragul lui „Închide” (1 mm); mai departe, al suprapunerii (22.B↑-6)', () => {
+  // Pătratul cu capătul pe latura de început, la d de el: capetele benzii (banda 10) se suprapun la fiecare d de mai jos.
+  for (const [d, motiv] of [[0.5, /^capetele căii/], [0.9, /^capetele căii/], [1.2, /^fâșia trece de două ori/], [3, /^fâșia trece de două ori/]] as const) {
+    const r = peVectorStrat(src10, g, linie([[30, 30], [60, 30], [60, 60], [30, 60], [30, 30 + d]]), false);
+    assert.ok(!r.ok && motiv.test(r.motiv), `d ${d}: ${r.ok ? 'primit' : r.motiv}`);
+  }
+});
+
+test('pragul turii nu coboară sub 0,01 mm, golul închis de import: la celula de 0,01, golul 0,009 e o tură plină, 0,018 nu (22.B↑-6)', () => {
+  // R 1, banda 0,1: capetele benzii unei căi deschise nu se ating (se depărtează), deci calea e primită, cu pana golului goală.
+  const { g: gg, v } = pe(3, 0.01, 1, 0.1);
+  for (const [gol, plinaPana] of [[0.009, true], [0.018, false]] as const) {
+    for (const a0 of [0.3, 1.9, 4.1]) {
+      const r = peVectorStrat(v, gg, cerc(1.5, 1.5, 1, a0, gol), false);
+      assert.ok(r.ok, `golul ${gol}, ${a0}: ${r.ok ? '' : r.motiv}`);
+      // Celula de pe cerc, la mijlocul golului (dinaintea începutului, pe unghiul a0 − gol / 2).
+      const x = 1.5 + Math.cos(a0 - gol / 2), y = 1.5 + Math.sin(a0 - gol / 2), z = r.valori[Math.floor(y / 0.01) * gg.nx + Math.floor(x / 0.01)]!;
+      assert.equal(z === z, plinaPana, `golul ${gol}, ${a0}: celula din pană ${z}`);
+    }
+  }
+});
+
+test('trei vârfuri lipite de început la capăt, pe direcții diferite: pleacă toate, iar tura e plină (22.B↑-6)', () => {
+  const r = peVectorStrat(src10, g, linie([[30, 30], [50, 30], [50, 50], [30, 50], [30, 30], [30.0008, 30.0003], [30.0004, 29.9999], [30.0002, 30.0001]]), false);
+  assert.ok(r.ok && pline(r.valori) === 3200, `trei vârfuri lipite: ${r.ok ? pline(r.valori) : r.motiv}`);
+});
+
+test('controlul c2 nefinit al unei cubice: refuzul pe loc, nu secunde și gigaocteți (22.B↑-6)', () => {
+  for (const rau of [NaN, Infinity]) {
+    for (const c2 of [{ x: 40, y: rau }, { x: rau, y: 50 }]) {
+      const t0 = performance.now();
+      const r = peVectorStrat(src10, g, { inchis: false, varfuri: [{ p: { x: 20, y: 40 }, s: { tip: 'C', c1: { x: 30, y: 50 }, c2 } }, { p: { x: 60, y: 40 }, s: { tip: 'L' } }] }, false);
+      assert.ok(!r.ok && /nefinit/.test(r.motiv), `c2 ${JSON.stringify(c2)}: ${r.ok ? 'primit' : r.motiv}`);
+      assert.ok(performance.now() - t0 < 500, `${(performance.now() - t0).toFixed(0)} ms`);
+    }
+  }
+});
+
+test('o cubică cu controalele coliniare dincolo de coardă se aplatizează până la ele și înapoi: nu o linie de 2 puncte; pe vector, pliul (22.B↑-6)', () => {
+  // x(t) = 20 (1 − t)³ + 70 · 3t (1 − t)² + 80 · 3t² (1 − t) + 60 t³, pe y = 40: merge până la x ≈ 70,5, apoi se întoarce la 60.
+  const c: Contur = { inchis: false, varfuri: [{ p: { x: 20, y: 40 }, s: { tip: 'C', c1: { x: 70, y: 40 }, c2: { x: 80, y: 40 } } }, { p: { x: 60, y: 40 }, s: { tip: 'L' } }] };
+  const p = polilinie(c, TOLERANTA_GHID);
+  if (!p) assert.fail('cubica');
+  let xm = -Infinity;
+  for (let s = 0; s <= 100000; s++) { const t = s / 100000, u = 1 - t; xm = Math.max(xm, 20 * u * u * u + 210 * t * u * u + 240 * t * t * u + 60 * t * t * t); }
+  const xp = Math.max(...p.map((q) => q.x));
+  assert.ok(p.length > 2 && Math.abs(xp - xm) <= TOLERANTA_GHID, `polilinia: ${p.length} puncte, x maxim ${xp}, pe hârtie ${xm}`);
+  const r = peVectorStrat(src10, g, c, false);
+  assert.ok(!r.ok && /se pliază/.test(r.motiv), `pe vector: ${r.ok ? 'primit' : r.motiv}`);
+});
+
+test('pătratul pornit la d după un colț, cu banda mai lată decât 2 · d: motivul pliului spune latura scurtă de lângă colț (22.B↑-6)', () => {
+  for (const d of [0.002, 0.1, 3]) {
+    const r = peVectorStrat(src10, g, linie([[30 + d, 30], [50, 30], [50, 50], [30, 50], [30, 30], [30 + d, 30]]), false);
+    assert.ok(!r.ok && /latură de lângă un colț/.test(r.motiv), `d ${d}: ${r.ok ? 'primit' : r.motiv}`);
+  }
+});

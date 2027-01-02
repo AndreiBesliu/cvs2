@@ -177,8 +177,8 @@ test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghi
     imbinare: { fel: 'anvelopa', ghiduri: [gr.contururi[0]!, gr.contururi[1]!], ghidare: 'lungime' },
   }));
   expect(s4.dale, 'anvelopa: harta din browser = harta din Node').toBe(nod);
-  // O piesă cu o cale deschisă și un pătrat (un singur DXF): panoul numără două căi deschise (JOS și linia ei), dar ghidul
-  // trebuie să fie o singură cale, deci anvelopa se refuză cu motivul ghidurilor, nu în worker.
+  // O piesă cu o cale deschisă și un pătrat (un singur DXF): panoul numără trei căi (JOS, linia piesei și pătratul ei: din
+  // felia 22.B↑-6, și o cale închisă e un ghid), deci „Aplică” e oprit, cu nota roșie; ghidul trebuie să fie o singură cale.
   const mix = lwpolilinie([[20, 35], [140, 35]], false, { strat: 'MIX' }) + lwpolilinie([[145, 30], [155, 30], [155, 40], [145, 40]], true, { strat: 'MIX' });
   await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf('MIX.dxf', dxf({ antet: [['$INSUNITS', 70, 4]], entitati: mix })));
   await page.click('[data-buton="importa"]');
@@ -188,9 +188,8 @@ test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghi
   await shiftClic(100, 10);
   await shiftClic(100, 35);
   await imb.locator('[data-camp="relief-imb-fel"]').selectOption('anvelopa');
-  await expect(page.getByTestId('relief-imb-cai')).toContainText('Alese acum: 2');
-  await imb.locator('[data-buton="relief-imb-aplica"]').click();
-  await expect(stare).toHaveAttribute('data-stare', 'ghiduri', { timeout: 30_000 });
-  await expect(stare).toContainText('fiecare o singură cale');
+  await expect(page.getByTestId('relief-imb-cai')).toContainText('Alese acum: 3');
+  await expect(page.getByTestId('relief-imb-cai')).toHaveClass(/camp-motiv/);
+  await expect(imb.locator('[data-buton="relief-imb-aplica"]')).toBeDisabled();
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

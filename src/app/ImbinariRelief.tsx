@@ -2,8 +2,8 @@
  * „Îmbinări și deformări” în panoul Proprietăți (ADR 0382): pe un strat al reliefului ales (implicit cel de sus), oglindirea
  * (jumătatea aleasă peste cealaltă, față de mijlocul grilei), decuparea după vectorii închiși aleși alături (marginea dreaptă sau
  * teșită cu un unghi), îmbinarea spre contur (banda, înălțimea conturului, profilul), trecerea spre alt strat (ponderea ca la
- * estompare, cu reperele implicite, ori între contururi; liniar sau lin), anvelopa între cele două căi deschise
- * alese alături (pe lungime sau pe X) și relieful lipit pe calea deschisă aleasă (proporțiile). Câmpurile se citesc la „Aplică”, cu
+ * estompare, cu reperele implicite, ori între contururi; liniar sau lin), anvelopa între cele două căi alese alături (deschise
+ * ori închise, pe lungime sau pe X) și relieful lipit pe calea aleasă (proporțiile). Câmpurile se citesc la „Aplică”, cu
  * greșeala spusă înaintea calculului. Un strat cu rețetă devine copt, spus înainte. Calculul e adus la primul clic
  * (`reliefImbinari.ts`, workerul reliefului), iar forma nouă trece prin registru (un pas de anulare).
  */
@@ -22,7 +22,7 @@ type Pondere = (typeof PONDERI)[number];
 type Fel = (typeof FELURI)[number];
 /** Îmbinările care cer vectori închiși alături (regiunea). */
 const CU_REGIUNE: ReadonlySet<Fel> = new Set(['decupare', 'contur']);
-/** Câte căi deschise cer anvelopa (ghidurile) și relieful pe vector. */
+/** Câte căi cer anvelopa (ghidurile) și relieful pe vector: deschise ori închise (o cale închisă e o tură, felia 22.B↑-6). */
 const CAI: Partial<Record<Fel, number>> = { anvelopa: 2, 'pe-vector': 1 };
 
 /** Câmpurile scrise de om, ținute cât stă modulul încărcat. */
@@ -50,7 +50,7 @@ type Props = {
   readonly instanta: string;
   readonly nod: string;
   readonly forma: FormaRelief;
-  /** Vectorii aleși alături: cei închiși (regiunea) și cei deschiși (ghidurile). */
+  /** Vectorii aleși alături: cei închiși (regiunea) și cei deschiși; ghidurile (ori vectorul) pot fi oricare. */
   readonly inchise: number;
   readonly deschise: number;
   readonly dezactivat: boolean;
@@ -93,7 +93,7 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
   const schimba = (x: Partial<Campuri>): void => { const n = { ...c, ...x }; tinute = n; setC(n); };
   const strat = (ales !== null ? f.straturi.find((x) => x.id === ales) : undefined) ?? sus[0];
   const nume = strat ? strat.nume ?? strat.id : '';
-  const lipsaRegiune = CU_REGIUNE.has(c.fel) && inchise === 0, cai = CAI[c.fel], lipsaCai = cai !== undefined && deschise !== cai;
+  const lipsaRegiune = CU_REGIUNE.has(c.fel) && inchise === 0, cai = CAI[c.fel], lipsaCai = cai !== undefined && inchise + deschise !== cai;
   // Trecerea: al doilea strat, cât omul n-a ales, e cel de sub stratul ales (ori, pentru cel de jos, cel de deasupra lui).
   const altele = sus.filter((x) => x.id !== strat?.id), iStrat = strat ? sus.indexOf(strat) : -1;
   const cu = (c.cu !== null ? altele.find((x) => x.id === c.cu) : undefined) ?? sus[iStrat + 1] ?? sus[iStrat - 1];
@@ -226,7 +226,7 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
       )}
       {cai !== undefined && (
         <p className={lipsaCai ? 'camp-motiv' : 'prop-nota-piesa'} data-testid="relief-imb-cai">
-          {t(c.fel === 'anvelopa' ? 'prop.relief.imb.ghiduri.nota' : 'prop.relief.imb.vector.nota', { n: deschise })}
+          {t(c.fel === 'anvelopa' ? 'prop.relief.imb.ghiduri.nota' : 'prop.relief.imb.vector.nota', { n: inchise + deschise })}
         </p>
       )}
       {CU_REGIUNE.has(c.fel) && (

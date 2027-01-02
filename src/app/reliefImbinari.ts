@@ -38,15 +38,16 @@ export type ImbinareFacuta =
   | { readonly ok: false; readonly fel: 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'fara-forme' | 'neuniform' | 'ghiduri' | 'strat2' | 'contururi'; readonly motiv?: string };
 
 /**
- * Căile deschise dintre vectorii aleși (fiecare instanță: o singură formă cu contur, deschisă), în ordinea alegerii, pe foaie:
- * ghidurile anvelopei, ori vectorul pe care se lipește relieful.
+ * Căile dintre vectorii aleși (fiecare instanță: o singură formă cu contur, deschisă ori închisă), în ordinea alegerii, pe
+ * foaie: ghidurile anvelopei, ori vectorul pe care se lipește relieful. O cale închisă (un cerc, o cale închisă cu „Închide” din
+ * Verifică vectorii) e o tură întreagă (felia 22.B↑-6; până atunci, doar căile deschise).
  */
-export function caiDeschise(lume: readonly ElementLume[], alese: readonly string[], relief: string): Contur[] {
+export function caiAlese(lume: readonly ElementLume[], alese: readonly string[], relief: string): Contur[] {
   const out: Contur[] = [];
   for (const id of alese) {
     if (id === relief) continue;
     const c = conturGhid(lume.filter((e) => e.instanta === id));
-    if (c && !c.inchis) out.push(c);
+    if (c) out.push(c);
   }
   return out;
 }
@@ -101,8 +102,8 @@ export function cerereImbinare(
     imb = { fel: 'trecere', pondere, profil: o.profil };
   }
   else if (o.fel === 'anvelopa' || o.fel === 'pe-vector') {
-    // Ghidurile (sau vectorul): căile deschise alese alături, în grila reliefului la scara foii.
-    const cai = caiDeschise(lume, alese, instanta);
+    // Ghidurile (sau vectorul): căile alese alături (deschise ori închise), în grila reliefului la scara foii.
+    const cai = caiAlese(lume, alese, instanta);
     if (cai.length !== (o.fel === 'anvelopa' ? 2 : 1)) return { ok: false, fel: 'ghiduri' };
     const g = contururiPeGrila(cai, el.matrice);
     if (!g.ok) return { ok: false, fel: 'neuniform' };
