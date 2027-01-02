@@ -1432,10 +1432,15 @@ când ridici butonul se pune în relief, ca **un pas de anulare** (Ctrl+Z); isto
 făcut dintr-o formă, sculptat, își pierde rețeta (se coace), iar banda o spune înainte. Un strat ascuns nu se sculptează (în
 listă scrie „(ascuns)”): arată-l întâi. O tușă care nu schimbă relieful (sub pasul lui) nu face niciun pas. Cu modul pornit, `[`
 și `]` micșorează și măresc raza, spațiul ținut mută foaia, iar **Gata** sau Escape ies, după ce se pun tușele încă la rând
-(cât se așteaptă, **Renunță la tușele de la rând** iese pe loc, fără ele). Vederea 3D, fereastra Mașina sau „Sculptează…” pe alt
-relief nu pierd nicio tușă trimisă: se pun întâi. Dacă relieful nu mai e pe foaia activă, tușele de la rând nu se mai pun, iar
-bara de jos spune câte. După un șir de tușe, banda spune câte s-au pus și câte n-au schimbat nimic. Ce se taie urmează relieful
-sculptat, ca pe orice strat.
+(cât se așteaptă, **Renunță la tușele de la rând** iese pe loc, fără ele). Vederea 3D, fereastra Mașina, un dialog deschis
+(Setări, Exportă…), **Bagheta…** sau „Sculptează…” pe alt relief nu pierd nicio tușă trimisă: se pun întâi, la nevoie după ce închizi
+dialogul; Escape închide întâi dialogul de deasupra. Dacă relieful nu mai e pe foaia activă, tușele de la rând nu se mai pun,
+iar bara de jos spune câte, când se vede din nou. Ctrl+Z cât o tușă e încă la rând anulează tușa de dinainte, iar cea de la
+rând nu se mai pune (fusese socotită peste cea anulată): banda spune câte tușe n-au fost puse. La fel o tușă pe care o tragi
+cât relieful se schimbă (o anulare în timpul tragerii): nu se pune, iar banda o spune. Tușa trasă dincolo de relief se taie la
+marginea lui, cu același drum pe relief. În aranjamentul Clasic, un relief pe un strat blocat sau ascuns (în fila Vectori) nu se
+sculptează. După un șir de tușe, banda spune câte s-au pus și câte n-au schimbat nimic. Ce se taie urmează relieful sculptat, ca
+pe orice strat.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

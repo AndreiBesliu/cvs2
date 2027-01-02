@@ -24799,3 +24799,20 @@ marginea razei în lanțul egalității, punctele tușei mărginite la grilă pl
 stabilă, cel care pleacă își pune tușele, fereastra Mașina doar îl oprește, mesajele în bara de jos, „Renunță la tușele de la
 rând”, rezultatul șirului, ieșirea o singură dată, StrictMode, efectul semnului de așezare. ADR 0381 la zi. Probele întâi,
 roșii; otrăvurile părții noi, toate prinse.
+
+## 2026-12-27 — Felia 22.A↑-4: reparațiile recenziei lui 22.A↑-3 (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 22.A↑-3 (6c285bfdd) zice „nu încă”. Partea pură e bună (dus-întors = dus,
+bit cu bit, pe 9 600 de cazuri; determinismul; NaN și ±∞; instanțele). Dar felia și manualul (`docs/manual/ro.md:1435`) promit
+„nicio tușă pierdută pe tăcute”, iar recenzentul a găsit în browser trei drumuri pe care o tușă trimisă se pierde fără mesaj.
+Fă te rog 22.A↑-4, pe ramura ta, peste 6c285bfdd.” (1: un dialog deschis cât tușa e la rând o pierde; 2: mesajele de după
+ieșirea în 3D sau după „Sculptează…” pe alt relief nu se văd; 3: o tușă trasă cât relieful se schimbă dispare; plus
+mărunțișurile: tăierea segmentului, lacătul stratului, Escape sub un dialog, cursorul, bagheta, textul ADR, numărarea, Ctrl+Z,
+proba lui „revine”, oracolul.)
+
+**Started:** 27.12, 04:50 UTC.
+
+**Completed:** 27.12. Tușele așteaptă și cât e deschis un dialog; Escape e al dialogului; mesajele de după ieșire așteaptă bara
+de jos; tragerea pierdută se spune; oprirea numără; tușa trasă dincolo de relief se taie pe segment, la grila plus 2R;
+lacătul stratului de pe ecran, bagheta, cursorul. ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-4)”), manualul în ambele
+limbi. Probele întâi, roșii pe 6c285bfdd; otrăvurile părții noi.

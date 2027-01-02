@@ -1472,10 +1472,15 @@ stays untouched). The stroke shows on the sheet while you drag, and when you rel
 recipe (it is baked), and the band says so beforehand. A hidden layer is not sculpted (the list says “(hidden)”): show it first.
 A stroke that does not change the relief (below its step) makes no undo step. With the mode on, `[` and `]` shrink and grow the
 radius, holding the space bar moves the sheet, and **Done** or Escape leave, once the strokes still queued are applied (while
-waiting, **Drop the queued strokes** leaves at once, without them). The 3D view, the Machine window or “Sculpt…” on another
-relief lose no stroke already sent: they are applied first. If the relief is no longer on the active sheet, the queued strokes
-are not applied, and the bottom bar says how many. After a series of strokes, the band says how many were applied and how many
-changed nothing. What is cut follows the sculpted relief, as on any layer.
+waiting, **Drop the queued strokes** leaves at once, without them). The 3D view, the Machine window, an open dialog (Settings,
+Export…), **Wand…** or “Sculpt…” on another relief lose no stroke already sent: they are applied first, if needed once you
+close the dialog; Escape closes the dialog on top first. If the relief is no longer on the active sheet, the queued strokes are
+not applied, and the bottom bar says how many, once it shows again. Ctrl+Z while a stroke is still queued undoes the stroke
+before it, and the queued one is not applied (it was worked out on top of the undone one): the band says how many strokes were
+not applied. The same goes for a stroke you drag while the relief changes (an undo during the drag): it is not applied, and the
+band says so. A stroke dragged past the relief is cut at its edge, with the same path on the relief. In the Classic layout, a
+relief on a locked or hidden layer (in the Vectors tab) is not sculpted. After a series of strokes, the band says how many were
+applied and how many changed nothing. What is cut follows the sculpted relief, as on any layer.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
