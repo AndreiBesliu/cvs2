@@ -25246,3 +25246,31 @@ efect, golurile din probe, câmpul plătit de două ori, jobul de mască bănuit
 
 **Completed:** 27.12, 06:11 (UTC). Toate, cu probele întâi (roșii: dezvoltare, relief, câmp de două ori). Jobul de mască: ținut
 după slot; la o schimbare a foii merge până la capăt, iar rezultatul se aruncă.
+
+## 2026-12-26 — Felia 3.By-4: a treia recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-4. Recenzia lui 3.By-3 (`1a1b1f884`) n-a găsit nimic adus de felie […]” (grupul
+cinstit refuzat, cuvântul lung, banda Deflate a TIFF-ului, mărunțișurile).
+
+**Started:** 26.12, 18:05.
+
+**Completed:** 26.12. Cu probele întâi; banda TIFF era deja închisă de 3.Bx. Otrăvurile: `test/otravuri/3.By-4.py`.
+
+## 2026-12-26 — Felia 3.By-5: a patra recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-5: recenzia lui 3.By-4 (fcb9fa56c) cere două reparații înaintea unirii, apoi
+mărunțișurile” (creditul cumpărat cu triunghiuri degenerate, `apply` pe stiva workerului, mesajele, al doilea `IHDR`).
+
+**Started:** 26.12, 21:00.
+
+**Completed:** 26.12. Cu probele întâi; atacul degenerat de la ~12 s la ~2 s CPU, scena cinstită la plafon de la ~8 s la ~5 s;
+fixturile VRML identice. Otrăvurile: `test/otravuri/3.By-5.py`.
+
+## 2026-12-27 — Felia 3.By-6: a cincea recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-6: recenzia lui 3.By-5 (37a32ba81) recomandă să nu unim așa” (numele lungi care
+blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișurile).
+
+**Started:** 27.12, 00:05.
+
+**Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
