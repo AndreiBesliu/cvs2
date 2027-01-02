@@ -3,7 +3,7 @@
  * începe cu „solid”); altfel ASCII, dacă începe cu „solid” și rândurile `vertex x y z` sunt un multiplu de 3. Normalele și
  * atributul nu se citesc. ASCII-ul se parcurge pe octeți, rând cu rând, fără un text cât fișierul.
  */
-import { OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME, type Retea } from './retea.ts';
+import { CUVANT_MAXIM, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME, type Retea } from './retea.ts';
 
 export type MotivStl = 'format' | 'prea-mare' | 'prea-repetat' | 'fara-triunghiuri';
 
@@ -20,7 +20,7 @@ export type ModelCitit =
   | { readonly ok: false; readonly motiv: MotivStl; readonly triunghiuri?: number };
 export type StlCitit = ModelCitit;
 
-export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number; readonly lucruMaxim?: number; readonly noduriMaxime?: number; readonly campuriMaxime?: number };
+export type PlafoaneModel = { readonly triunghiuriMaxime?: number; readonly octetiMaximi?: number; readonly lucruMaxim?: number; readonly noduriMaxime?: number; readonly campuriMaxime?: number; readonly elementeMaxime?: number; readonly varfuriMaxime?: number };
 export type PlafoaneStl = PlafoaneModel;
 
 const SPATIU = (b: number): boolean => b === 0x20 || (b >= 0x09 && b <= 0x0d);
@@ -69,6 +69,7 @@ function ascii(o: Uint8Array, maxim: number): StlCitit {
           T = mare;
         }
         for (let q = 0; q < 3; q++) {
+          if (coada[q]! - cap[q]! > CUVANT_MAXIM) return { ok: false, motiv: 'format' };
           let s = '';
           for (let k = cap[q]!; k < coada[q]!; k++) s += String.fromCharCode(o[k]!);
           T[numere++] = Number(s);

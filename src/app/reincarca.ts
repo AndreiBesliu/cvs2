@@ -6,8 +6,6 @@
 import { t } from '../i18n/t.ts';
 
 const ASTEPTARE_MS = 3000;
-/** Cât are reîncărcarea să înceapă; dacă pagina e tot aici după, acordul de plecare se ia înapoi. */
-const PLECARE_MS = 5000;
 let inCurs = false;
 
 export function reincarca(
@@ -20,7 +18,11 @@ export function reincarca(
     // Omul pleacă știind ce se pierde: browserul nu mai întreabă a doua oară.
     if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;
     aplica();
-    // Alt `beforeunload` (o extensie) poate opri reîncărcarea: fila rămâne, deci întreabă din nou.
-    setTimeout(() => { plecare.current = false; }, PLECARE_MS);
+    // Acordul se consumă la plecare (`App`). Dacă reîncărcarea nu pornește, primul gest al omului pe pagină (dialogul
+    // browserului nu lasă niciunul) spune că fila a rămas, deci întreabă din nou.
+    const ramas = new AbortController();
+    for (const tip of ['pointerdown', 'keydown']) {
+      addEventListener(tip, () => { ramas.abort(); plecare.current = false; }, { capture: true, signal: ramas.signal });
+    }
   });
 }

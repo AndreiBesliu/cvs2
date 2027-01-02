@@ -194,3 +194,9 @@ export function bucatiDinSiruri(siruri: readonly Sir[]): Bucata[] {
   }
   return rez;
 }
+
+/** Bucățile stratului traseului: la treapta de zoom și sub buget; `rarit` când n-au încăput toate punctele. */
+export function pregatesteTraseu(miscari: readonly Miscare[], treapta: number, buget: number): { readonly bucati: readonly Bucata[]; readonly rarit: boolean } {
+  const r = siruriInBuget(miscari, tolerantaDinTreapta(treapta), buget);
+  return { bucati: bucatiDinSiruri(r.siruri), rarit: r.rarit || r.pesteBuget };
+}

@@ -1156,7 +1156,7 @@ export type CerereExport = ParametriExport & {
  */
 export type StareExport =
   | {
-    readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[];
+    readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[]; readonly traduse?: readonly string[];
     /** Cu fișiere separate pe sculă (ADR 0084): fiecare fișier descărcat, cu liniile și amprenta lui. */
     readonly fisiere?: readonly { readonly nume: string; readonly linii: number; readonly sha256: string }[];
     /** Cu un singur fișier: numele lui, cum s-a descărcat (ADR 0291 §5: baza aleasă de om, sau cea de azi). */
@@ -1198,12 +1198,17 @@ export const LATURI_FOAIE: ReadonlyArray<readonly [keyof Depasire, CheieSimpla]>
   ['stanga', 'export.iesire.stanga'], ['dreapta', 'export.iesire.dreapta'], ['jos', 'export.iesire.jos'], ['sus', 'export.iesire.sus'],
 ];
 
+/** Numerele simulării (celulele, volumul, timpul ei), cu `zecimale` zecimale și fără separator de mii, ca restul ferestrei. */
+export function numarSimulare(limba: string, zecimale: number): Intl.NumberFormat {
+  return new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: zecimale, maximumFractionDigits: zecimale, useGrouping: false });
+}
+
 /**
  * Laturile pe care freza iese din foaie, cu cât, în cuvinte. Cu 3 zecimale, ca în antet, dar scrise după limbă: în română
  * punctul ar citi „26.000 mm” ca douăzeci și șase de mii.
  */
 export function laturi(d: Depasire, limba: string): string {
-  const f = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const f = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false });
   return LATURI_FOAIE.filter(([k]) => d[k] > 0).map(([k, cheie]) => t(cheie, { mm: f.format(d[k]) })).join(', ');
 }
 
