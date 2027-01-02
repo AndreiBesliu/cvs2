@@ -73,10 +73,20 @@ golește ce acoperă o parte mai depărtată. La o cale închisă, partea e regi
 prima parte, în ordinea bucăților (banda, vârful de la capătul ei, apoi capătul de început): la o întoarcere completă, unde
 două bucăți se suprapun, banda celei dinainte.
 
-**Granițele.** Domeniile vecine se suprapun cu 1e-9 relativ (pe latură, pe unghiul arcului), deci o celulă chiar pe granița
-dintre o bandă și un vârf nu scapă din amândouă. O distanță în rotunjirea coordonatelor (1e-12 · (1 + |x| + |y|)) e 0: celula e
-pe cale, deci la u = 0, oricare ar fi semnul rotunjirii; o celulă chiar pe linia care desparte părțile unei părți (prelungirea
-căii în spatele unui capăt rotunjit, dreapta unei întoarceri complete) ia partea așezării: banda pe o parte e închisă.
+**Granițele (îndreptate în 21.E↑-4).** Rotunjirea coordonatelor unei celule e zero = 1e-12 · (1 + |x| + |y|). Domeniile vecine
+se suprapun cu **4 · zero, ca distanță** (pe latură, de la raza capătului unui arc, la distanța față de un capăt), deci o celulă
+chiar pe granița dintre o bandă și un vârf nu scapă din amândouă, iar dincolo de suprapunere granița e exactă. (În 21.E↑-3,
+suprapunerea era 1e-9 relativ la lungimea laturii: la o latură de 7 990 mm, 8e-6 mm, de o mie de ori peste rotunjire, deci o
+coloană de celule chiar lângă un vârf se umplea dincolo de el.) O distanță sub zero e 0: celula e pe cale, deci la u = 0,
+oricare ar fi semnul rotunjirii; o celulă chiar pe linia care desparte părțile unei părți (prelungirea căii în spatele unui
+capăt rotunjit, dreapta unei întoarceri complete) ia partea așezării: banda pe o parte e închisă. **Pe o parte, la o cale
+deschisă, în suprapunerea de dincolo de capătul unei bucăți** (mai departe de normala capătului decât zero), banda ei nu
+umple o celulă aflată strict (peste zero) de partea greșită a bucății vecine (dreapta laturii, cercul arcului): altfel, la un
+colț întors spre partea așezării, banda primei bucăți ar pune un perete lat de o celulă, lung cât lățimea profilului, dincolo
+de dreapta celei de-a doua (unde punctul cel mai apropiat e banda acesteia, de partea greșită, deci gol). **O celulă chiar pe
+normala capătului** (în zero de ea: t = 1 calculat 1 ± ulp, ori chiar pe raza capătului unui arc) rămâne a benzii: domeniul ei
+e închis (21.E↑-5, după a doua recenzie a lui 21.E↑-4). Centrat sau la o cale închisă nu e nevoie de regulă: acolo bucata vecină e mai
+aproape și acoperă ea celula.
 
 **Prima formă a precizării (21.E↑-2)** dădea vârfului rotunjit și capătului rotunjit **tot planul**, cu partea după suma
 produselor (la capăt, după tangenta lui): la o așezare pe o parte, un vârf sau un capăt câștiga celule de **partea greșită** a
@@ -85,9 +95,15 @@ capete rotunjite, 15 mm² în afara arcului). Unghiul din afară e exact locul u
 bucăți, deci nu lasă goluri, iar partea lui e una singură.
 
 **Pe o parte, unde calea se întoarce aproape de ea însăși** (un ac de păr, mai strâmt decât lățimea), banda unei bucăți trece și
-dincolo de bucata vecină: e unirea benzilor, ca un profil tras de-a lungul fiecărei bucăți. Cealaltă cale, banda tăiată la
-mijlocul dintre bucăți (punctul cel mai apropiat de toată calea), ar goli ce acoperă bucata mai depărtată; rămâne o opțiune, dacă
-se cere.
+dincolo de bucata vecină, pe partea cealaltă a ei: e unirea benzilor, ca un profil tras de-a lungul fiecărei bucăți. **Exemplul**
+(măsurat la recenzia lui 21.E↑-3): calea (5; 20) → (30; 20) → (5; 22), un ac de păr de 2 mm, cu profilul de 8 mm la stânga.
+La stânga, cele două benzi merg una spre alta: banda primei laturi (în sus, 8 mm) trece peste latura de întoarcere și umple
+deasupra ei, iar banda laturii de întoarcere (care merge înapoi, deci stânga ei e în jos) trece peste prima latură și umple sub
+ea. Împreună, ~350 mm² stau la **dreapta** laturii celei mai apropiate (pe hârtie, 175 mm² din banda primei laturi și ≈ 175,4 din a
+laturii de întoarcere; măsurat pe celule la a doua recenzie a lui 21.E↑-4, 350,5), deși profilul e „la stânga”. La dreapta, benzile merg
+în afară (prima în jos, a doua în sus) și nimic nu trece. Cine vrea profilul doar de partea fiecărei laturi cea mai apropiată
+desenează acul mai larg decât lățimea (sau alege „centrat”). Cealaltă cale, banda tăiată la mijlocul dintre bucăți (punctul cel mai apropiat de toată
+calea), ar goli ce acoperă bucata mai depărtată; rămâne o opțiune, dacă se cere.
 
 **Așezarea profilului față de cale:**
 - **centrat** (implicit): mijlocul profilului pe cale, u = W/2 − s; privind în sensul căii, profilul se vede ca pe foaie (la o
@@ -200,7 +216,8 @@ vine după, cu un câmp nou al documentului, cerut sesiunii principale.
 
 ## Se redeschide dacă
 
-- calculul pe 4000² trece de ~2 s într-un worker (ca la stratul din formă): se măsoară și se propune alt algoritm, aici;
+- calculul pe 4000² trece de ~2 s într-un worker (ca la stratul din formă): se măsoară și se propune alt algoritm, aici (la
+  21.E↑-4: zigzagul de 5 000 de laturi „în colț”, la stânga, e la prag; vezi acolo măsurătoarea și algoritmul propus);
 - owner-ul vrea rețeta editabilă mai devreme (întrebarea 8, b).
 
 ## Implementarea 21.E↑a (partea pură și workerul)
@@ -328,3 +345,91 @@ Recenzia (pe `7be934a10`) a găsit două lucruri importante, unul mediu și cât
   F01–F08 8 / 8 și E09, E11–E14 5 / 5, martorii scăpați. Poarta: 0 VOID.
 - **Mărimea:** pornirea neschimbată (codul e în workerul reliefului); totalul +1,1 kB (extrudarea, minificată și gzip: 3,45 →
   4,56 kB), 1 269,0 / 1 400 kB cu `main` adus.
+
+## Implementarea 21.E↑-4 (după recenzia lui 21.E↑-3)
+
+Recenzia (pe `154a8a493`) a spus că se poate uni (partea, viteza și crăpăturile, reparate; codul și oracolul, nicio celulă
+diferită pe 1 578 de combinații); linia a intrat în `main` ca unirea 376. A găsit un lucru important, rar, și cinci
+mărunțișuri:
+- **Suprapunerea domeniilor** (important, rar): banda unei laturi era lungită cu 1e-9 · L (la arc, 1e-9 rad), mult peste
+  rotunjirea coordonatelor; la un colț întors spre partea așezării, banda primei laturi trecea dincolo de dreapta celei de-a
+  doua și umplea, cu toată înălțimea profilului, o coloană de celule de partea greșită (la 8 000 mm, cu vârful la 4e-6 … 1e-8
+  mm de centrul coloanei: 0,25 … 2,00 în loc de gol; la 100 mm, cu vârful la 5e-8 mm; simetric, banda celei de-a doua, lungită
+  înapoi, punea un rând sub prima). Acum suprapunerea e **4 · zero**, ca distanță (pe latură, de la raza capătului unui arc, la
+  domeniul unui capăt), iar în suprapunerea de dincolo de un capăt, **pe o parte, banda nu umple o celulă strict de partea
+  greșită a bucății vecine** (§2, granițele). Vârful și capătul de început se judecă cu t-ul benzii bucății (la o latură,
+  aceeași formulă), deci între ele nu rămâne crăpătură. Probele, roșii întâi: reproducerile recenziei (în cod și în oracol),
+  o întoarcere ascuțită de 150°, chiar în suprapunere (vârful la 2,5 rotunjiri de centrul celulei: latură → latură, înapoi,
+  latură → arc, arc → latură, începutul arcului; roșie fără regula vecinei), capătul drept la 5,5 rotunjiri (roșie cu 6 · zero
+  și cu 1e-9 · L). Pe corpusul de crăpături al recenziei (1 248 de extrudări cu vârfuri pe grilă, la 8 192 de celule), nicio
+  nepotrivire și nicio gaură, iar celulele iertate pe discontinuități scad de la 988 la 226.
+- **Oracolul par-impar** (mărunțiș 1): la arce, ambele capete se numărau, iar laturile sunt semideschise, deci un rând care
+  trece printr-un capăt de arc se număra de două ori (3 312 diferențe pe 60 de căi față de poligonul eșantionat, codul niciuna).
+  Acum arcul se desparte în bucăți monotone pe Y (la punctele lui cel mai de sus și cel mai de jos), cu capetele lui chiar
+  vârfurile căii, numărate ca laturile. Probe: înăuntrul oracolului ca al poligonului eșantionat, pe rândurile prin vârfuri, 60
+  de căi închise cu arce; codul și oracolul pe exemplul recenziei și pe cazurile 40 și 66 ale corpusului ei.
+- **G21 și G22** (mărunțiș 2) nu sunt practic echivalente (cum scria 21.E↑-3): lângă un arc mic la capătul unei căi deschise,
+  pe o parte, cu capete rotunjite și W mult mai mare decât calea, banda arcului nu ține blocul pierdut de semiplanul îngustat
+  (72 din 5 984 de extrudări la recenzie). Proba nouă (260 de căi din sămânță, arce la capete, ambele părți, ambele feluri de
+  colțuri) le prinde pe amândouă; în listă, setul lor o are.
+- **Acul de păr** (mărunțiș 3), mai strâmt decât W, pe o parte: banda fiecărei laturi trece peste cealaltă (~350 mm² la
+  dreapta laturii celei mai apropiate, la stânga: 175 + ≈ 175,4 pe hârtie; nimic la dreapta; îndreptat la a doua recenzie, scria
+  330,5, din celulele numărate cu o margine). E decizia din §2 (unirea benzilor), scrisă acum cu
+  exemplul, și în manual.
+- **Două șine la coordonate mari** (mărunțiș 4): proba pusă înapoi, ca pază (trecea și pe codul dinainte).
+- **Costul** (mărunțiș 5). Arborele dădea banda unui arc oricărui bloc de lângă cercul lui, și unde domeniul arcului (între
+  razele capetelor) nu-l atinge; acum doar blocurilor care îl ating. Pe o spirală de 4 000 de arce dese (~740 de spire): 416 →
+  100 de laturi pe celulă (400², centrat), 3,6–4,8 s → 0,16–0,19 s CPU (1 000², centrat; la stânga, 0,8–1,1 s → 0,33–0,41 s).
+  Candidații unui bloc se sortează cu sortarea numerică a motorului (`ordineDupaMargine`: marginea, cu numărul în biții de jos ai
+  mantisei), nu prin inserție (cât pătratul lor: 150 pe bloc la zigzag), iar bucla pe celule citește tablouri de numere.
+  Oprirea pe celulă (marginea minus distanța la centrul blocului) a rămas: blocuri mai mici, până la 2 × 2, coborau arcele dese
+  la ~20 de laturi pe celulă, dar arborele costa mai mult decât câștiga (0,55 s față de 0,23 s; la zigzag, de 1,5 ori mai
+  încet). **Pe 4000² (c 0,05, W 10, semicercul), cronometrat** (cel mai bun din 3, pe aceeași mașină încărcată, load ~20 pe 4
+  nuclee, deci cu zgomot), față de 21.E↑-3: cercul de 2 000 de laturi 0,41–0,76 s (0,51–0,63 s); zigzagul de 5 000, centrat
+  rotunjit 0,70–0,98 s (0,66–0,94 s), centrat în colț 1,4–1,9 s (1,5–2,7 s), **la stânga în colț 1,9–2,5 s (2,4–3,9 s)**.
+  Ultimul e la pragul din „Se redeschide dacă”: ~4,3 M celule pline în coroanele colțurilor, ~5 laturi judecate pe celulă,
+  arborele ~22 % din timp. **Algoritmul propus**, dacă trece de prag pe calculatorul owner-ului: fiecare parte își umple direct
+  domeniul (fâșia benzii, unghiul din afară, semiplanul capătului), cu distanța și u, într-o hartă a celei mai apropiate părți
+  (ca un z-buffer), apoi o singură trecere pe celule; costul e suma ariilor domeniilor, fără arbore și fără sortare.
+- **Otrăvurile** (`test/otravuri/21.E-4.py`, rulate într-o clonă pe codul final, după baza verde): 21, cu martorul; cele 20
+  prinse (H12, cuvântul de jos al cheii luat greșit, scăpase la prima rulare: oprirea are marjă, iar probele pe hărți n-o simt;
+  prinsă de proba ordinii, adăugată), martorul scăpat. Cele rămase fără țintă în `21.E-2.py` și `21.E-3.py`, mutate cu același
+  înțeles și rulate din nou: F02–F04, G01, G02, G06–G08, G11, G25 prinse, martorii F00 și G00 scăpați; G21 și G22, pe setul cu
+  proba capetelor, prinse. Poarta: 0 VOID.
+- **Mărimea**: pornirea neschimbată (117,5 kB; cu ușa 124,4, cu Atelierul 124,8 / 125), totalul +0,4 kB (workerul
+  reliefului +0,3, bucata reliefului din vectori +0,05), 1 275,9 / 1 400. Documentul rămâne v47.
+
+## Implementarea 21.E↑-5 (a doua recenzie a lui 21.E↑-4, pe `7dd705a0c`)
+
+Recenzia: „nu așa, dar reparația e mică și verificată”. Regula vecinei face ce promite în suprapunere, iar căile centrate și
+cele închise n-au niciun perete (77 592 de celule). Dar:
+- **Regresia pe normala exactă a unui capăt** (important, măsurat): regula vecinei se aplica și unei celule chiar pe normala
+  capătului (t = 1, calculat 1 + ulp) sau chiar pe raza capătului unui arc; acolo banda era sărită, vârful nu acoperă (e de
+  partea dinăuntru a întoarcerii), iar banda vecinei e de partea greșită: celula rămânea goală sau lua o parte mai depărtată.
+  Main o acoperea mereu (domeniul închis). Apare la direcții oblice raționale (45°) cu vârfuri pe grilă: pe calea (20; 20) →
+  (30; 30) → (10; 30), cu rampa de 8 mm la stânga, 38 din cele 57 de celule de pe normala din (30; 30) erau goale; (7,55; 6,65)
+  după latura (4; 6) → (7; 5) și un arc orar lua 0,838 în loc de 0,435. **Acum regula vecinei se aplică doar dincolo de
+  rotunjire** (la latură, t > 1 + zero / L sau t < −zero / L; la arc, direcția în afara domeniului lui chiar cu toleranța zero);
+  oracolul, la fel (|(p − P) · t| > zero). Pe corpusul recenziei (3 × 200 de căi cu vârfuri pe grilă și arce, ~6 100 de
+  extrudări), aceleași celule ca main. Probele, roșii întâi: cele două reproduceri, cu h pe hârtie, și corpusul pe normalele
+  capetelor, fără iertare (16 celule altfel).
+- **Otrăvurile scăpate, dovedite neechivalente**, prinse acum: Q06 (partea față de arcul vecin fără sensul lui: cu un arc vecin
+  orar, peretele revine, 19 celule) și Q08 (zona arcului mai mare de 180° cu capetele inversate: un asemenea arc care se termină
+  în suprapunere) de cazurile noi din proba „chiar în suprapunere”; Q01 (suprapunerea cât o rotunjire), legată și de jos:
+  capătul drept la 2,5 rotunjiri, plin (cea de sus, la 5,5, gol); Q05 și Q11 (banda și capătul arcului fără suprapunere) de un
+  corpus cu vârfurile în centrele celulelor, pe 8 direcții, cu arce de 53°–254°, pe razele capetelor de arc, fără iertare (afară
+  de celulele chiar la marginea profilului, u = 0 sau W, numărate: cel mult 1 %).
+- **Acul de păr**: ~350 mm² (175 + ≈ 175,4 pe hârtie), nu 330,5 (numărat cu o margine); îndreptat în §2 și în manual.
+- **Costul pe formele simple** (dreptunghiul de 4000²: 2,01 → 2,29 s la recenzie, în zgomot): până la 8 candidați, ordinea se
+  face prin inserție (fără `subarray().sort()`), iar suprapunerea celulei se socotește pe loc din zero, nu într-o a doua variabilă
+  a închiderii scrisă la fiecare celulă (un număr alocat pe celulă: colectorul, 18 % → 8 % din timpul extrudării). Cronometrat
+  pe mașina încărcată (load ~40 pe 4 nuclee; cel mai bun din 6, alternate): dreptunghiul 1,99 s (main), 2,47 s (`7dd705a0c`),
+  2,51 s (acum); rama cu colțuri-arc 3,91 / 3,01 / 2,83 s; cercul din două arce 5,79 / 4,35 / 3,74 s. Pe dreptunghi, profilul
+  arată aceleași linii fierbinți ca main, iar o buclă identică în amândouă (numărarea celulelor pline) ia cu ~17 % mai multe
+  eșantioane în rularea nouă: diferența rămasă e în zgomot. Lăsat așa, cu cifrele.
+- **`ordineDupaMargine` cu −0**: nu schimbă rezultatul (aceeași margine); notă în cod.
+- **Otrăvurile** (`21.E-4.py`, H30–H41: pragul nou la latură și la arc, în cod și în oracol, în ambele sensuri; Q01, Q05, Q06,
+  Q08, Q11; inserția descrescătoare) și ancorele mutate în `21.E-2.py`, `21.E-3.py` și `21.E-4.py` (F03, F04, G06, G07, G25,
+  H03, H04, H20), rulate într-o clonă pe codul final, după baza verde: toate prinse, martorii scăpați. Poarta: 0 VOID.
+  Pornirea, neschimbată; documentul rămâne v47.
+
