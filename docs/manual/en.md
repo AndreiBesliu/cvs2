@@ -2982,10 +2982,13 @@ anything in the project.
 
 The **Cutting order** sits in the list, above the operations. The operations appear in the order they are cut, with their place
 on the left (the card says “N of M in cutting order”):
-- **Automatic** (the default): insides first, then lines, outsides and sheet separations last; in each, grouped by bit. A part
-  placed in another part's through hole (a small plate in the opening of a frame) is cut whole before the hole, on any number
-  of levels: cut after it, it would be cut out of a piece already set free. A side or a bit changed in the window redoes the
-  order on export;
+- **Automatic** (the default): insides first, then lines, outsides and sheet separations last; in each, grouped by bit. Whatever
+  sits in a part's through hole (a small plate in the opening of a frame, the island in the hole of the same part, or just the
+  portion of a part that reaches into the hole) is cut before the hole, on any number of levels: cut after it, it would be cut out
+  of a piece already set free. A hole goes through the sheet when the program writes it as deep as the sheet (to the third
+  decimal). Grouping by bit never moves a cut past a hole that contains it. On a sheet with holes of a great many vertices, the
+  search stops at a limit, and the export says so among the warnings. A side or a bit changed in the window redoes the order on
+  export;
 - **Mine**: cut from top to bottom. You move an operation by dragging its handle (the six dots) or with the **↑** / **↓** arrows. The
   list starts from the automatic order, and **Back to the automatic order** brings it back. The order is written in the project
   on **Export**: the window shows it when reopened, and the toolpath, the time, the animation and the 3D view follow it. A new
@@ -2996,9 +2999,11 @@ The V-carves of the same piece, with the same values (the bit, the depth, the st
 carved as a single region: in the list, the operations after the first show **with N**, meaning they are carved together with
 place N. Pockets are
 not merged: each one is cut at its own place. If in your order the outside of a piece comes before another operation of the
-same piece or of a shape inside it (a circle drawn in a rectangle), a through hole before a part that sits in it, or a sheet
-separation before another operation, the piece may come loose before it is done: the window names the operations, and
-**Export** asks for the **Cut in my order** tick. On a sheet with a great many shapes, the search for what sits inside what
+same piece or of a shape inside it (a circle drawn in a rectangle), a through hole before an operation that sits in it (the
+island of the same part too), or a sheet separation before another operation, the piece may come loose before it is done: the
+window names the operations, and **Export** asks for the **Cut in my order** tick. An operation that holds both the frame and the
+island in its hole has a single place, so any order of yours carries a risk: keep the automatic order, which cuts them one by
+one. On a sheet with a great many shapes, the search for what sits inside what
 stops at a limit, and the window says next to the order that risks may be missing. The
 risk names every operation at risk (“before rows 2 and 3”). The tick belongs to the risks you have seen: any move clears it, and
 so does a new risk (say, a side switched to outside after you ticked) or one more operation put at risk by the same outside (a

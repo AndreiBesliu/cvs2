@@ -11,6 +11,8 @@ export { pasLateralImplicit, UNGHI_V_IMPLICIT } from '../model/document.ts';
 export { ADAOS_IMPLICIT } from '../model/document.ts';
 // Valorile implicite ale texturii (ADR 0307, felia 17.A↑d), comune ferestrei exportului și rolului din panou.
 export { ADANCIME_TEXTURA, pasLateralTextura, samantaUrmatoare, texturaImplicita } from '../model/texturaDoc.ts';
+// Pragul „prin foaie” al găurilor (felia 28.9↑g-8): același în ordinea lucrării și în riscul găurii din fereastră.
+export { prinFoaie as adancimePrinFoaie } from '../model/pragPrinFoaie.ts';
 // Câte celule are pasul lateral al liniilor aliniate (ADR 0314): aceeași regulă ca lucrarea, pentru nota pasului folosit.
 export { celuleAliniate, felPasAliniat } from '../cam/celuleAliniate.ts';
 // Implicitele incrustațiilor (ADR 0170 în V, ADR 0171 cu pereți drepți), pentru rândurile lor din fereastra exportului.

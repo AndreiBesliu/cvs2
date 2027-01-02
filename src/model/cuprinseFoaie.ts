@@ -13,12 +13,15 @@ import { cuprinse, type FormeRand } from './ordine.ts';
 
 /**
  * Cuprinderile rândurilor pieselor `piese` de pe foaia documentului `doc` (un document doar cu ea, `doarFoaia`), cu elementele
- * foii din lume (`dupaIdLume`, cheia `<instanță>/<nod>`): fiecare instanță a fiecărei piese își dă contururile și primul ei punct.
+ * foii din lume (`dupaIdLume`, cheia `<instanță>/<nod>`): fiecare instanță a fiecărei piese își dă contururile, cu punctul
+ * fiecăruia (felia 28.9↑g-8: o piesă cu mai multe elemente e înăuntru prin oricare dintre ele), iar aceeași instanță intră și ea,
+ * afară de același element; `insule` primește operațiile aceleiași instanțe stând toate într-un contur al unei operații.
  * O finisare a reliefului (ADR 0312 §7) sau o operație pe un model 3D (ADR 0350 §4) n-are contururi de cuprins, dar stă în
  * interiorul plăcii decupate: punctul ei e centrul chenarului primului element.
  */
 export function cuprinseFoaie(
   doc: Document, piese: ReadonlySet<string>, dupaIdLume: ReadonlyMap<string, ElementLume>, buget?: number, laDepasire?: () => void,
+  insule?: Map<string, string[]>,
 ): Map<string, string[]> {
   const dupaId = new Map(doc.piese.map((p) => [p.id, p] as const));
   const centru = (inst: string, o: Operatie): { readonly x: number; readonly y: number } | null => {
@@ -34,16 +37,17 @@ export function cuprinseFoaie(
     for (const o of p.operatii) {
       const cheie = `${p.id}/${o.id}`;
       if (operatieCuRandRelief(o)) {
-        forme.push({ cheie, piesa: p.id, contururi: [], punct: centru(i.id, o) });
+        forme.push({ cheie, piesa: p.id, instanta: i.id, contururi: [], elemente: [], punct: centru(i.id, o) });
         continue;
       }
       if (!operatieCuRand(o)) continue;
-      const contururi = o.noduri.flatMap((n) => {
+      const cu = o.noduri.flatMap((n) => {
         const e = dupaIdLume.get(`${i.id}/${n}`);
-        return e && esteContur(e) ? [conturElement(e)] : [];
+        return e && esteContur(e) ? [{ contur: conturElement(e), element: n }] : [];
       });
-      forme.push({ cheie, piesa: p.id, contururi, punct: contururi[0]?.varfuri[0]?.p ?? null });
+      const contururi = cu.map((x) => x.contur);
+      forme.push({ cheie, piesa: p.id, instanta: i.id, contururi, elemente: cu.map((x) => x.element), punct: contururi[0]?.varfuri[0]?.p ?? null });
     }
   }
-  return cuprinse(forme, buget, laDepasire);
+  return cuprinse(forme, buget, laDepasire, insule);
 }

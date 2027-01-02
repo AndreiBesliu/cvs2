@@ -25284,3 +25284,24 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2027-01-02 — Felia 28.9↑g-8: nivelul cuibăririi pe tăietură; reparațiile dublei recenzii a lui 28.9↑g-7 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 28.9↑g-7: „28.9↑g-8, cu prioritate înaintea lui S3 […]. Fă g-8 pe o
+ramură nouă peste 83a007ce0 (adu main 62d816458)”: piesa cu mai multe elemente („nivelul cuibăririi socotit pe fiecare tăietură
+(punctul conturului ei), nu pe instanță, în cod, în fereastră și în oracol”), insula din gaura aceleiași piese („probează-l”),
+bugetul care se termină fără semn, gruparea pe freză peste granița nivelurilor („Grupează pe (nivel, clasă), cu probă”), plus
+mărunțișurile (pragul unic al postului, rama cu două găuri, refuzul verificat în `intrari-rampa.octeti`, „A mea” nemutată,
+proba celor 6 documente, `ceDifera`, limitele din ADR 0133 și 0291).
+
+**Started:** 02.01, 10:05 UTC.
+
+**Completed:** 02.01. ADR 0133, „Precizarea din 02.01”; ADR 0291, „Implementarea 28.9↑g-8”. `niveluri` (`src/model/pieseInGauri.ts`)
+dă nivelul fiecărei tăieturi, cu găurile oricărei instanțe, afară de același element; o operație care sapă o regiune ia maximul.
+`grupeazaPeScula` stă în `ordineTaieturi.ts` și grupează pe clasă și nivel; `BUGET_CUPRINDERI` 50 M, iar lucrarea spune
+depășirea (`laDepasire`, avertismentul exportului); `PRAG_PRIN_FOAIE` (0,0005, rotunjirea postului) în `src/model/pragPrinFoaie.ts`,
+folosit și de fereastră (`adancimePrinFoaie`). Fereastra: `cuprinse` ia punctul fiecărui contur și aceeași instanță (afară de
+același element) și dă `insule`; `riscuri` nu socotește exteriorul insulei drept exteriorul piesei. „Unește cu freza lui” judecă
+perechea tăietură – gaură. Oracolul `gauri.ts` pe `idLume`, cu pragul postului. Programele: fără tăieturi în găuri, octet cu
+octet; 28 de programe în plus schimbate (insula), scoase din amprentele `poarta-cale.octeti` și `intrari-rampa.octeti` (celelalte
+socotite pe 83a007ce0) și judecate separat, pe toate etichetele. În `felii.urechi.test.ts`, trei amprente (cupola, insula din golul inelului, tăiată întâi: aceleași blocuri, octet cu octet, în altă ordine; socotit față de 83a007ce0), găsite de rapidul ramurii. Pornirea 116 499 octeți față de 116 625 (−126).

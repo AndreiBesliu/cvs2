@@ -7,7 +7,7 @@ import { t, type CheieSimpla } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
-  PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, pragTuratieMica, propunereNume, turatieMaximaDin, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
+  PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, pragTuratieMica, adancimePrinFoaie, propunereNume, turatieMaximaDin, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
   PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, TURATIE_IMPLICITA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
   type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
 } from './actiuniExportTipuri.ts';
@@ -240,6 +240,8 @@ export type FoaieFereastra = {
   readonly randuri: readonly string[];
   /** Ce stă în interiorul fiecărui rând al foii, pe geometria ei, cu piesele comune (cheile operațiilor; `cuprinse`). */
   readonly inauntru: ReadonlyMap<string, readonly string[]>;
+  /** Insulele fiecărui rând al foii (felia 28.9↑g-8, `cuprinse`): rândurile aceleiași instanțe stând tot într-un contur al lui. */
+  readonly insule?: ReadonlyMap<string, readonly string[]>;
   readonly comune: readonly { readonly foaie: string; readonly operatii: number }[];
   readonly goala: boolean;
   /** Bugetul cuprinderilor s-a terminat pe foaie (felia 28.9↑g-7): riscurile ordinii ei pot lipsi. */
@@ -1529,12 +1531,13 @@ export function DialogExport(
     ].join('|');
     // Buzunarul, găurirea și V-carve-ul se scriu pe interior (`operatieDinDialog`), oricare ar fi latura rămasă în rând.
     const profil = p.tip === 'profil';
-    // O gaură prin foaie (felia 28.9↑g-7): profilul pe interior, cel puțin cât foaia rândului; ce stă în ea se taie înaintea ei.
+    // O gaură prin foaie (felia 28.9↑g-7): profilul pe interior, cel puțin cât foaia rândului la rotunjirea postului (felia
+    // 28.9↑g-8, `adancimePrinFoaie`); ce stă în ea se taie înaintea ei.
     const g = o.grosime, adancime = citesteNumar(p.adancime);
-    const prin = profil && p.latura === 'interior' && g !== undefined && adancime !== null && adancime >= g - 1e-9;
+    const prin = profil && p.latura === 'interior' && g !== undefined && adancime !== null && adancimePrinFoaie(adancime, g);
     return [[o.cheie, {
       piesa: o.cheie.slice(0, o.cheie.indexOf('/')), latura: profil ? p.latura : 'interior', despartire: profil && p.despartire, vcarve: vcarve ?? dreapta,
-      ...(o.inauntru ? { inauntru: o.inauntru } : {}), ...(prin ? { prin: true } : {}),
+      ...(o.inauntru ? { inauntru: o.inauntru } : {}), ...(o.insule ? { insule: o.insule } : {}), ...(prin ? { prin: true } : {}),
     }]];
   }));
   // Finisarea reliefului (ADR 0312 §7): un rând pe linie al piesei ei, deci exteriorul piesei (sau al plăcii care o cuprinde, prin
@@ -1551,7 +1554,7 @@ export function DialogExport(
    */
   const bazeFoi = dateToate ? grupe.map((g) => g.map(cheieDeBaza)) : null;
   const toateOrdine = dateToate && bazeFoi && ordineMea !== null
-    ? riscuriToate(bazeFoi, (k) => new Map((bazeFoi[k] ?? []).flatMap((c) => ((r) => (r ? [[c, { ...r, inauntru: dateToate.foi[k]?.inauntru.get(c) ?? [] }] as const] : []))(randuriOrdine.get(c)))))
+    ? riscuriToate(bazeFoi, (k) => new Map((bazeFoi[k] ?? []).flatMap((c) => ((r) => (r ? [[c, { ...r, inauntru: dateToate.foi[k]?.inauntru.get(c) ?? [], insule: dateToate.foi[k]?.insule?.get(c) ?? [] }] as const] : []))(randuriOrdine.get(c)))))
     : null;
   const riscuriOrdine: readonly RiscArata[] = ordineMea === null ? [] : toateOrdine && dateToate
     ? toateOrdine.riscuri.map(({ foaie: k, ...r }) => ({ ...r, k, foaie: dateToate.foi[k]?.nume ?? '' }))

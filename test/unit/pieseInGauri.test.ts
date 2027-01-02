@@ -123,7 +123,7 @@ test('o gaură care nu trece prin foaie nu eliberează nimic: ordinea de azi, ac
   const d = doc([Pmic, M], [{ id: 'p1', piesa: 'P', x: 200, y: 150 }, { id: 'm1', piesa: 'M', x: 200, y: 150 }]);
   const azi = taieturiFoaie(d);
   assert.equal(cuibariri(azi, 18).adancimi.size, 0);
-  assert.deepEqual(cuPieseleInainteaGaurilor(azi, 18, () => false), azi);
+  assert.deepEqual(cuPieseleInainteaGaurilor(azi, 18, () => false).taieturi, azi);
   assert.deepEqual(ordineTaieturi(d).map((t) => `${t.piesa}/${t.operatie}`), ['P/gaura', 'P/ext', 'M/ext']);
 });
 
@@ -169,7 +169,7 @@ test('pe proprietăți (400 de foi, fără piese în găuri): ordinea automată 
     }
     const d = doc(piese, instante);
     const azi = taieturiFoaie(d);
-    assert.deepEqual(cuPieseleInainteaGaurilor(azi, 18, () => false), azi, `cazul ${caz}`);
+    assert.deepEqual(cuPieseleInainteaGaurilor(azi, 18, () => false).taieturi, azi, `cazul ${caz}`);
   }
 });
 

@@ -2864,9 +2864,11 @@ de mână (ca „…”)**, fără să schimbe nimic în proiect.
 **Ordinea tăierii** stă în listă, deasupra operațiilor. Operațiile apar în ordinea în care se taie, cu locul lor în stânga (fișa
 spune „locul N din M”):
 - **Automată** (implicit): interioarele întâi, apoi liniile, la urmă exterioarele și despărțirile foii; în fiecare, grupate pe
-  freză. O piesă pusă în gaura prin foaie a altei piese (o placă mică în golul unei rame) se taie toată înaintea găurii, pe
-  oricâte niveluri: tăiată după, s-ar decupa dintr-o bucată deja eliberată. O latură sau o freză schimbată în fereastră reface
-  ordinea la export;
+  freză. Tot ce stă în gaura prin foaie a unei piese (o placă mică în golul unei rame, insula din gaura aceleiași piese, ori
+  doar acea parte a unei piese care intră în gaură) se taie înaintea găurii, pe oricâte niveluri: tăiat după, s-ar decupa dintr-o
+  bucată deja eliberată. Gaura e prin foaie când programul o scrie cât foaia (la a treia zecimală). Gruparea pe freză nu mută o
+  tăietură peste o gaură care o cuprinde. Pe o foaie cu găuri de foarte multe vârfuri, căutarea se oprește la un prag, iar
+  exportul o spune printre avertismente. O latură sau o freză schimbată în fereastră reface ordinea la export;
 - **A mea**: se taie de sus în jos. Muți o operație trăgând de mânerul ei (cele șase puncte) sau cu săgețile **↑** / **↓**. Lista
   pornește din ordinea automată, iar **Înapoi la ordinea automată** o readuce. Ordinea se scrie în proiect la **Exportă**:
   fereastra redeschisă o arată, iar traseul, timpul, animația și vederea 3D o urmează. O operație nouă (o formă desenată, un
@@ -2875,9 +2877,10 @@ spune „locul N din M”):
 V-carve-urile aceleiași piese, cu aceleași valori (freza, adâncimea, pasul, sensul, fundul plat), se sapă ca o singură
 regiune: în listă, operația de după prima arată **cu N**, adică se sapă odată cu locul N. Buzunarele nu se unesc: fiecare se taie la
 locul lui. Dacă în ordinea ta exteriorul unei piese vine înaintea altei operații a ei sau a unei forme din interiorul ei (un
-cerc desenat în dreptunghi), o gaură prin foaie înaintea unei piese care stă în ea, sau o despărțire a foii înaintea altei
-operații, piesa se poate desprinde înainte să fie gata: fereastra numește operațiile, iar **Exportă** cere bifa **Taie în
-ordinea mea**. Pe o foaie cu foarte multe forme, căutarea a ceea ce stă în ce se oprește la un prag, iar fereastra spune lângă
+cerc desenat în dreptunghi), o gaură prin foaie înaintea unei operații care stă în ea (și insula aceleiași piese), sau o
+despărțire a foii înaintea altei operații, piesa se poate desprinde înainte să fie gata: fereastra numește operațiile, iar
+**Exportă** cere bifa **Taie în ordinea mea**. O operație care ține și rama, și insula din gaura ei are un singur loc, deci orice
+ordine a ta are un risc: lasă ordinea automată, care le taie pe rând. Pe o foaie cu foarte multe forme, căutarea a ceea ce stă în ce se oprește la un prag, iar fereastra spune lângă
 ordine că riscurile pot lipsi. Riscul numește fiecare operație pusă în pericol
 („înaintea rândurilor 2 și 3”). Bifa e a riscurilor pe care le-ai văzut: orice mutare o șterge, la fel un risc nou (de pildă o
 latură trecută pe exterior după ce ai bifat) sau încă o operație pusă în pericol de același exterior (un cerc trecut de pe

@@ -981,3 +981,28 @@ Dubla recenzie a lui 28.9↑g-6 (Opus 5.5 și Opus 5.6) a găsit o greșeală de
   legătura la egalitate o hotărăște oricum.
 - **Otrăvurile:** `28.9g-7.py`; ancorele rămase fără țintă în `5.9.py`, `18.1c.py`, `28.9g.py`, `28.9g-5.py` și `28.9g-6.py`,
   mutate pe codul de azi.
+
+## Implementarea 28.9↑g-8 (02.01): nivelul pe tăietură, gruparea pe niveluri, bugetul spus, pragul postului
+
+Dubla recenzie a lui 28.9↑g-7 (Opus 5.5 și Opus 5.6) a găsit patru lucruri importante, toate de siguranță, și câteva mai mici:
+
+- **Nivelul, pe tăietură** (mișcă mașina): o piesă cu mai multe elemente (primul afară, al doilea în gaură) și insula din gaura
+  aceleiași piese se tăiau după gaură, iar poarta tăcea (judeca și ea pe instanță). Acum nivelul e al fiecărei tăieturi, în cod,
+  în fereastră și în oracol (ADR 0133, precizarea din 02.01). În fereastră, fiecare contur al unei operații își dă punctul, aceeași
+  instanță intră în cuprinderi (afară de același element), iar exteriorul insulei din gaura propriei piese nu mai e exteriorul
+  piesei (`insule` pe rând): pe ordinea automată, insula tăiată înaintea găurii nu mai e un risc fals, iar gaura înaintea insulei
+  e riscul `gaura`. O operație care ține și rama, și insula are un singur loc, deci orice ordine de mână are un risc (spus).
+- **Gruparea pe freză** nu mai trece granița nivelurilor (grupează pe clasă și nivel).
+- **Bugetul ordinii automate** (50 000 000 de vârfuri) nu se mai termină fără semn: exportul o spune printre avertismente.
+- **Pragul „prin foaie”**, unul singur, al postului (cel mult 0,0005 sub grosime, cât se scrie cât foaia la a treia zecimală): în
+  ordine, în riscul ferestrei (`adancimePrinFoaie`) și în poartă. Pe 17,9996 din 18, gaura se scrie `Z-18.000`; cu 28.9↑g-7, nici
+  codul, nici poarta n-o vedeau gaură.
+- **„A mea” nemutată și piesele comune** (îndreptare a celor scrise aici pe 27.12): fără mutare, „A mea” nu aduce conflict, dar
+  poate aduce un risc pe care „Automată” nu-l are. Cu o piesă comună în gaura alteia pe o foaie și alături pe alta, rangul e al
+  piesei, deci o singură listă taie piesa după gaură pe una dintre foi; ordinea globală nu alege după risc. Fereastra spune riscul
+  și cere bifa (proba, în `pieseInGauri.g8.test.ts`); „Automată” rămâne sigură, fiecare foaie cu ordinea ei.
+- **`ceDifera` pe o ordine identică** nu mai dă bucata „de la n + 1 la n”, ci nicio bucată (`de` și `pana` 0).
+- **Probele octeților** (`poarta-cale.octeti`, `intrari-rampa.octeti`) cer acum toate etichetele tăieturii din gaură înaintea
+  primei etichete a găurii, nu doar începutul piesei, iar un refuz e verificat după motiv (doar al regiunii).
+- **Pornirea:** `grupeazaPeScula` a plecat din `lume.ts` (pachetul de pornire) în `ordineTaieturi.ts`.
+- **Otrăvurile:** `28.9g-8.py`; ancorele rămase fără țintă în listele de dinainte, mutate pe codul de azi.

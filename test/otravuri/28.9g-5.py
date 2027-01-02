@@ -55,7 +55,8 @@ o('E01', DE, "    ordine: toateOrdine ? toateOrdine.ordine : ordineMea, ...(toat
   'rangurile scrise foaie după foaie: pe foaia 2, piesa comună se taie înaintea cercului din ea')
 o('E02', EC, "          randuri: toateCheile.map((c) => (proprii.has(alPiesei(c)) ? c : cheieComuna(c, g.k))),", "          randuri: toateCheile.filter((c) => proprii.has(alPiesei(c))),", 'e2e',
   'rândul piesei comune lipsește de pe foile de după cea de început')
-o('E03', DE, "(r) => (r ? [[c, { ...r, inauntru: dateToate.foi[k]?.inauntru.get(c) ?? [] }] as const] : [])", "(r) => (r ? [[c, r] as const] : [])", 'e2e',
+# 28.9↑g-8 (02.01): mutată pe codul de azi (insulele rândului, lângă ce stă în interior).
+o('E03', DE, "(r) => (r ? [[c, { ...r, inauntru: dateToate.foi[k]?.inauntru.get(c) ?? [], insule: dateToate.foi[k]?.insule?.get(c) ?? [] }] as const] : [])", "(r) => (r ? [[c, r] as const] : [])", 'e2e',
   'ce stă în interior, socotit pe foaia de început: cercul din piesa comună, doar pe foaia 2, nu e un risc')
 o('E04', DE, "{...(conflicte.has(k) ? { 'data-conflict': '' } : {})}", "{...{}}", 'e2e', 'conflictul nespus pe capul foii')
 o('E05', DE, "iesireToate(o == null ? null : activaDin(o, d), automataFoii);", "iesireToate(o == null ? null : o.map(cheieDeBaza), automataFoii);", 'e2e',

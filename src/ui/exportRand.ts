@@ -1016,6 +1016,8 @@ export type OperatieExport = {
   readonly rang?: number;
   /** Rândurile altor piese din interiorul formelor ei (ADR 0133 §3, `cuprinse`): riscul unui exterior tăiat înaintea lor. */
   readonly inauntru?: readonly string[];
+  /** Rândurile aceleiași instanțe stând tot într-un contur al ei (felia 28.9↑g-8, `cuprinse`): insulele, când e o gaură prin foaie. */
+  readonly insule?: readonly string[];
   /**
    * Grosimea foii rândului: cu „Toate foile” (ADR 0291, 7a), rândul unei alte foi se socotește pe hârtie cu grosimea ei. Dată
    * pe fiecare rând (felia 28.9↑f-9), ca un apelant care o uită să cadă la tipuri, nu să deseneze cu grosimea altei foi.

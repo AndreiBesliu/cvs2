@@ -23,7 +23,8 @@ o('U01', OR, "    if (gasite.size > 0) rez.set(r.cheie, [...new Set([...(rez.get
 o('U02', CF, "    const p = piese.has(i.piesa) ? dupaId.get(i.piesa) : undefined;",
   "    const p = piese.has(i.piesa) && (doc.foi[0]?.instante ?? []).find((x) => x.piesa === i.piesa) === i ? dupaId.get(i.piesa) : undefined;", 'unit',
   'doar prima instanță a fiecărei piese: cercul din a doua copie a plăcii nu e cuprins')
-o('U03', CF, "        forme.push({ cheie, piesa: p.id, contururi: [], punct: centru(i.id, o) });", "        forme.push({ cheie, piesa: p.id, contururi: [], punct: null });", 'unit',
+# 28.9↑g-8 (02.01): mutată pe codul de azi (instanța și elementele rândului).
+o('U03', CF, "        forme.push({ cheie, piesa: p.id, instanta: i.id, contururi: [], elemente: [], punct: centru(i.id, o) });", "        forme.push({ cheie, piesa: p.id, instanta: i.id, contururi: [], elemente: [], punct: null });", 'unit',
   'finisarea reliefului fără punct: nu stă în placa care o cuprinde')
 o('U04', CF, "    return { x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) / 2 };", "    return { x: k.minX, y: k.minY };", 'unit',
   'punctul reliefului în colțul chenarului, nu în centru (în afara plăcii)')
