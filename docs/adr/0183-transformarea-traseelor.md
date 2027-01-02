@@ -204,3 +204,16 @@ păstrată, nu oglinda literală). Din 10.5↑b-2: „niciodată sub țintă” 
 toată foaia; nicio coborâre mai repede decât plonjarea (300); timpul fișei, 4 min 12 s, egal cu estimarea pe GRBL 1.1h din
 fabrică (acolo viteza maximă e 500 mm/min, deci avansul de 1 000 nu se vede în timp: cronometrul owner-ului se compară cu
 estimarea pe `$$`-ul lui). Restul plăcii etapei 10 (curba în arce, decuparea) se adaugă în aceeași fișă, cu feliile lor.
+
+## Precizarea din 02.01 (felia 28.9↑g-9)
+
+Dubla recenzie a lui 28.9↑g-8 a găsit că „Unește cu freza lui” putea face nesigură o ordine automată sigură, fără să refuze:
+rangurile țin toate tăieturile unei operații împreună, deci o operație cu tăieturi pe mai multe niveluri (rolul „exterior” pe o
+ramă și pe insula din gaura ei, o gaură a ramei și gaura insulei în aceeași operație) își pierdea nivelurile, iar judecata, pe
+operații, vedea încălcarea ca „existentă”. Acum unirea cere ordinea programului cu rangurile noi (`ordineTaieturi` pe documentul
+nou) și o judecă **pe tăieturi**, față de ordinea de acum: refuză dacă aduce o tăietură nouă după gaura prin foaie care o
+cuprinde (`unire-gaura`) sau un exterior nou înaintea unei alte tăieturi a aceleiași instanțe (`unire-exterior`). Judecata e pe
+ordinile reale, deci ține și dacă ele s-au socotit cu niveluri lipsă; ce trebuie complet sunt cuprinderile ei. Cu bugetul cuprinderilor (ADR 0133) sau al perechilor (50 000 000 de comparații) terminat, nu
+scrie nimic (`unire-nejudecata`). Alternativa, refuzul oricărei operații cu tăieturi pe niveluri diferite, e mai aspră decât
+trebuie (o unire care ține ordinea sigură pe tăieturi ar fi refuzată), deci n-a fost aleasă. Probele: `test/unit/pieseInGauri.g9.test.ts`
+(reproducerile recenziei, cu programul scris și poarta, și martorul unei uniri sigure care se face).

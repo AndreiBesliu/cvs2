@@ -52,7 +52,11 @@ export function taieturiAutomate(doc: Document, indexFoaie = 0, laDepasire?: () 
  * ordinea automată.
  */
 export function ordineTaieturi(doc: Document, indexFoaie = 0, laDepasire?: () => void): Taietura[] {
-  const automata = taieturiAutomate(doc, indexFoaie, laDepasire);
+  return dupaRang(taieturiAutomate(doc, indexFoaie, laDepasire));
+}
+
+/** Ordinea automată dată (`taieturiAutomate`), sortată stabil după rang, ca în `ordineTaieturi` (lucrarea o socotește o dată). */
+export function dupaRang(automata: Taietura[]): Taietura[] {
   if (!automata.some((t) => t.rang !== undefined)) return automata;
   const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;
   return automata.map((t, i) => ({ t, i })).sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i : loc(a.t) < loc(b.t) ? -1 : 1)).map((x) => x.t);

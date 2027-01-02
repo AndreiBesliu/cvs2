@@ -2690,8 +2690,11 @@ relief cuts). **Mirroring keeps the cutting direction**: climb stays climb, so t
 image of the old one (the order around the loop and the lead-ins are placed again). **Join with its tool** moves the part's
 toolpaths, in the [cut order](#export), right after the others cut with the same tool, with no tool change between them; the
 order becomes “Mine”. An operation only moves among those of its kind (inside cuts, on-line, outside cuts), so an outside cut
-never goes before a hole inside it; nor does it cut a part after the through hole it sits in, if the current order did not
-(then the join is refused, with the reason). In the automatic order, toolpaths with the same tool are already together. What was joined, or why not, shows at
+never goes before a hole inside it; nor does it cut a part after the through hole it sits in, nor a part's outside before
+another cut of the same part, if the current order did not (then the join is refused, with the reason). The cuts are judged,
+not the operations: with a hand order, all the cuts of an operation stay together, so an operation spread over a frame and
+the island in its hole (the role on the whole part) can no longer be joined without breaking the order, and the join is
+refused. In the automatic order, toolpaths with the same tool are already together. What was joined, or why not, shows at
 the bottom middle of the canvas (a join, with **Undo** next to it). Copies that
 touch and copies that leave the sheet are reported as before: the toolpath note at the bottom and the off-sheet warning.
 
@@ -2993,7 +2996,8 @@ on the left (the card says “N of M in cutting order”):
 - **Automatic** (the default): insides first, then lines, outsides and sheet separations last; in each, grouped by bit. Whatever
   sits in a part's through hole (a small plate in the opening of a frame, the island in the hole of the same part, or just the
   portion of a part that reaches into the hole) is cut before the hole, on any number of levels: cut after it, it would be cut out
-  of a piece already set free. A hole goes through the sheet when the program writes it as deep as the sheet (to the third
+  of a piece already set free. An open line (an engraving) that reaches into the hole, even with just a part of it, is also cut
+  before the hole. A hole goes through the sheet when the program writes it as deep as the sheet (to the third
   decimal). Grouping by bit never moves a cut past a hole that contains it. On a sheet with holes of a great many vertices, the
   search stops at a limit, and the export says so among the warnings. A side or a bit changed in the window redoes the order on
   export;

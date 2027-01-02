@@ -8,8 +8,8 @@ import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMarg
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { valoriVcarve, type Taietura } from '../model/lume.ts';
-import { ordineTaieturi } from '../model/ordineTaieturi.ts';
-import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
+import { dupaRang, taieturiAutomate } from '../model/ordineTaieturi.ts';
+import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasiDin, type FinisareFoaie } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { MOTIV_PODEA_LA_FATA, podeaOperatiei, reliefElement } from './reliefElement.ts';
 import { cuNivelulDinJur, zonaOperatiei, type GrilaZona } from './zonaOperatie.ts';
@@ -591,12 +591,14 @@ export function programDinDocument(
   // Ordinea contractului, grupată pe sculă în fiecare clasă (ADR 0084), sau ordinea de mână a omului (ADR 0133).
   // Piesele din găuri (felia 28.9↑g-8): peste bugetul cuprinderilor, ordinea nu le-a putut căuta pe toate; se spune la export.
   let gauriIncomplete = false;
-  const taieturi = ordineTaieturi(doc, 0, () => { gauriIncomplete = true; });
+  // Cuprinderile se socotesc o dată (felia 28.9↑g-9): ordinea programului și a pașilor reliefului, din aceeași ordine automată.
+  const automate = taieturiAutomate(doc, 0, () => { gauriIncomplete = true; });
+  const taieturi = dupaRang(automate);
   // Operațiile reliefului (degroșarea, ADR 0313; finisarea, ADR 0312) și locul lor în ordinea foii (`ordinePasi`, §7):
   // automat întâi, cât placa e întreagă, degroșarea înaintea finisării; cu ranguri, unde le-a pus omul. `finisariLa[k]` se fac
   // înaintea tăieturii k (la capăt, k = numărul tăieturilor).
   const finisari = [...degrosariFoaie(doc, 0), ...finisariFoaie(doc, 0)];
-  const pasi = ordinePasi(doc, 0);
+  const pasi = ordinePasiDin(doc, 0, automate);
   const finisariLa = new Map<number, FinisareFoaie[]>();
   let inainte = 0;
   for (const p of pasi) {

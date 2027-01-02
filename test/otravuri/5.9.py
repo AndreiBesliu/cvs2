@@ -77,7 +77,8 @@ o('E02', EC, 'const loc = c.ordine ? new Map(c.ordine.map((k, i) => [k, i])) : n
 o('E03', EC, '        const { rang: _rang, ...faraRang } = operatieDinDialog(o, v, v?.scula ?? sculaRand(o.scula));\n        void _rang;\n', '        const faraRang = operatieDinDialog(o, v, v?.scula ?? sculaRand(o.scula));\n', 'e2e',
   'Automată nu scoate rangurile vechi')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('E04', EC, 'automata: [...new Set(ordinePasi(faraRanguri(doc), 0).map(cheiePas))],', 'automata: [],', 'e2e',
+# 28.9↑g-9 (02.01): mutată pe codul de azi (ordinea automată spune și ea bugetul terminat).
+o('E04', EC, 'automata: [...new Set(ordinePasi(faraRanguri(doc), 0, () => { cuprindereIncompleta = true; }).map(cheiePas))],', 'automata: [],', 'e2e',
   'ordinea automată arătată e cea a listei, nu a lucrării')
 o('E05', EC, '      ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),\n      ', '', 'e2e', 'cuprinderea nu ajunge în fereastră')
 # 28.9↑g (26.12): mutată pe codul de azi (bifa ține riscurile văzute, `setRiscuriVazute`).

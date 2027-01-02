@@ -115,9 +115,10 @@ DE = 'src/ui/DialogExport.tsx'
 # O01 mutată la 18.1↑d (26.11): locul fără rang e −∞ pentru orice pas al reliefului (degroșarea și finisarea).
 o('O01', FN, "rangPas(p) ?? (p.fel === 'taietura' ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY)", 'rangPas(p) ?? Number.POSITIVE_INFINITY',
   'program', 'o finisare fără rang ajunge după tăierea de contur')
-# 28.9↑g-7 (27.12): mutată pe codul de azi (tăieturile din `taieturiAutomate`, cu piesele din găuri întâi).
+# 28.9↑g-7 (27.12): mutată pe codul de azi (tăieturile din `taieturiAutomate`, cu piesele din găuri întâi); 28.9↑g-9 (02.01):
+# tăieturile vin date (`ordinePasiDin`, `automate`), ca lucrarea să nu le socotească de două ori.
 o('O02', FN, """    ...finisariFoaie(doc, indexFoaie).map((f): PasProgram => ({ fel: 'finisare', f })),
-    ...taieturiAutomate(doc, indexFoaie).map((t): PasProgram => ({ fel: 'taietura', t })),""", """    ...taieturiAutomate(doc, indexFoaie).map((t): PasProgram => ({ fel: 'taietura', t })),
+    ...automate.map((t): PasProgram => ({ fel: 'taietura', t })),""", """    ...automate.map((t): PasProgram => ({ fel: 'taietura', t })),
     ...finisariFoaie(doc, indexFoaie).map((f): PasProgram => ({ fel: 'finisare', f })),""", 'program', 'finisarea după tăieturi în ordinea automată')
 o('O03', JB, "    if (p.fel === 'taietura') inainte++;\n    else finisariLa", "    inainte++;\n    if (p.fel === 'finisare') finisariLa", 'program',
   'finisarea pusă cu un loc mai târziu în program')

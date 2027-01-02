@@ -371,7 +371,8 @@ function randuriFoii(
     finisari,
     // Ordinea automată a rândurilor (ADR 0133 §3, ADR 0312 §7): primul pas al fiecărei operații în ordinea lucrării fără ranguri
     // (finisările întâi).
-    automata: [...new Set(ordinePasi(faraRanguri(doc), 0).map(cheiePas))],
+    // Bugetul cuprinderilor (felia 28.9↑g-9): și ordinea automată îl spune, ca riscurile.
+    automata: [...new Set(ordinePasi(faraRanguri(doc), 0, () => { cuprindereIncompleta = true; }).map(cheiePas))],
     // Fiecare element al foii, cu prima operație de pe rând care îl taie (ADR 0291, felia 28.8↑j): „Du-mă la …” lângă un refuz al
     // calculului, care vorbește cu id-urile din lume, în orice instanță a piesei.
     operatiiLume: new Map((doc.foi[0]?.instante ?? []).flatMap((i) => (piese.get(i.piesa)?.operatii.filter(peRand) ?? [])

@@ -80,11 +80,19 @@ const rangPas = (p: PasProgram): number | undefined => (p.fel === 'taietura' ? p
  * vine la capăt, ca până acum. O operație a reliefului fără rang rămâne în față, la locul ei automat: nu ajunge pe tăcute
  * după tăierea de contur. Tăieturile rămân în ordinea lui `ordineTaieturi`.
  */
-export function ordinePasi(doc: Document, indexFoaie = 0): PasProgram[] {
+export function ordinePasi(doc: Document, indexFoaie = 0, laDepasire?: () => void): PasProgram[] {
+  return ordinePasiDin(doc, indexFoaie, taieturiAutomate(doc, indexFoaie, laDepasire));
+}
+
+/**
+ * `ordinePasi` cu tăieturile în ordinea automată date (`taieturiAutomate` pe aceeași foaie), ca lucrarea să nu socotească
+ * cuprinderile de două ori (felia 28.9↑g-9).
+ */
+export function ordinePasiDin(doc: Document, indexFoaie: number, automate: readonly Taietura[]): PasProgram[] {
   const automata: PasProgram[] = [
     ...degrosariFoaie(doc, indexFoaie).map((f): PasProgram => ({ fel: 'degrosare', f })),
     ...finisariFoaie(doc, indexFoaie).map((f): PasProgram => ({ fel: 'finisare', f })),
-    ...taieturiAutomate(doc, indexFoaie).map((t): PasProgram => ({ fel: 'taietura', t })),
+    ...automate.map((t): PasProgram => ({ fel: 'taietura', t })),
   ];
   if (!automata.some((p) => rangPas(p) !== undefined)) return automata;
   const loc = (p: PasProgram): number => rangPas(p) ?? (p.fel === 'taietura' ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);

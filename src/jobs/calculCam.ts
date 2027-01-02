@@ -169,7 +169,9 @@ function desprinseFoii(doc: Document, simulare: ProgramSimulat): ParteDesprinsa[
 /**
  * Dopurile incrustațiilor foii (ADR 0170, ADR 0171), câte unul pe regiune: întâi cele în V, apoi cele cu pereți drepți; numerele
  * fișierelor exportului și „Dopul N” din vederea 3D (ADR 0178) le urmează. Decupările lor trec de placă cu `supracursa`
- * (ADR 0176). O singură funcție, a exportului și a vederii 3D; sau motivul primului dop care nu se poate tăia.
+ * (ADR 0176). O singură funcție, a exportului și a vederii 3D; sau motivul primului dop care nu se poate tăia. Numerele urmează
+ * ordinea lucrării pe același document, cu același buget al cuprinderilor (ADR 0133, felia 28.9↑g-9): peste buget, exportul spune
+ * avertismentul programului foii, iar numerele sunt aceleași în fișiere și în vederea 3D.
  */
 export function dopurileFoii(
   doc: Document, supracursa: number, regim: Regim = REGIM_IMPLICIT,

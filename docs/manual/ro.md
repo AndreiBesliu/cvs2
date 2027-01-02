@@ -2594,8 +2594,10 @@ lui**. Fiecare schimbă piesa, iar traseul se calculează din nou, exact, cu toa
 (ordinea pe buclă și intrările se pun din nou). **Unește cu freza lui** trece traseele piesei, în [ordinea tăierii](#export),
 imediat după celelalte tăiate cu aceeași freză, fără o schimbare a sculei între ele; ordinea devine „A mea”. O operație se
 mută doar printre cele de felul ei (interioarele, pe linie, exterioarele), deci un exterior nu trece înaintea unei găuri din
-el; nici nu taie o piesă după gaura prin foaie în care stă, dacă ordinea de acum n-o tăia așa (atunci unirea se refuză, cu
-motivul). În ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
+el; nici nu taie o piesă după gaura prin foaie în care stă, nici exteriorul unei piese înaintea altei tăieturi a ei, dacă ordinea
+de acum n-o tăia așa (atunci unirea se refuză, cu motivul). Se judecă tăieturile, nu operațiile: cu ordinea de mână, toate
+tăieturile unei operații stau împreună, deci o operație întinsă pe o ramă și pe insula din gaura ei (rolul pe toată piesa)
+nu se mai poate uni fără să strice ordinea, iar unirea se refuză. În ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
 mijlocul pânzei (o unire, cu **Anulează** alături). Copiile care se ating și cele care ies din foaie se spun
 ca până acum: semnul traseului, de jos, și avertismentul ieșirii din foaie.
 
@@ -2874,7 +2876,7 @@ spune „locul N din M”):
 - **Automată** (implicit): interioarele întâi, apoi liniile, la urmă exterioarele și despărțirile foii; în fiecare, grupate pe
   freză. Tot ce stă în gaura prin foaie a unei piese (o placă mică în golul unei rame, insula din gaura aceleiași piese, ori
   doar acea parte a unei piese care intră în gaură) se taie înaintea găurii, pe oricâte niveluri: tăiat după, s-ar decupa dintr-o
-  bucată deja eliberată. Gaura e prin foaie când programul o scrie cât foaia (la a treia zecimală). Gruparea pe freză nu mută o
+  bucată deja eliberată. O linie deschisă (o gravură) care intră în gaură, chiar doar cu o parte, se taie și ea înaintea găurii. Gaura e prin foaie când programul o scrie cât foaia (la a treia zecimală). Gruparea pe freză nu mută o
   tăietură peste o gaură care o cuprinde. Pe o foaie cu găuri de foarte multe vârfuri, căutarea se oprește la un prag, iar
   exportul o spune printre avertismente. O latură sau o freză schimbată în fereastră reface ordinea la export;
 - **A mea**: se taie de sus în jos. Muți o operație trăgând de mânerul ei (cele șase puncte) sau cu săgețile **↑** / **↓**. Lista

@@ -31,16 +31,17 @@ o('S03', PG, "t.latura === 'interior' && prinFoaie(t.adancime, grosime)) gauri.p
 o('S04', PG, "t.tip === 'profil' && t.latura === 'interior' && prinFoaie(t.adancime, grosime)) gauri.push(",
   "t.tip === 'profil' && prinFoaie(t.adancime, grosime)) gauri.push(", 'gauri',
   'și exteriorul unei piese e socotit gaură: piesa de lângă rama ei e mutată înaintea ei')
-o('S05', PG, "      if (g.t.idLume === t.idLume || p.x < g.cutie.minX", "      if (p.x < g.cutie.minX", 'gauri',
+# 28.9↑g-9 (02.01): S05, S06, S08, W01 și W02, mutate pe codul de azi (cuprinderile baleiate după x, unirea judecată pe tăieturi).
+o('S05', PG, "      if (g.t.idLume === t.idLume || p.y < g.cutie.minY", "      if (p.y < g.cutie.minY", 'gauri',
   'o gaură e socotită în ea însăși: nivelul ei crește cu unu, ca al piesei din ea')
-o('S06', PG, "p.x > g.cutie.maxX", "p.x > g.cutie.minX", 'gauri', 'cutia găurii tăiată la stânga: nicio piesă găsită în ea')
+o('S06', PG, "      if (g.cutie.maxX < p.x) continue;", "      if (g.cutie.minX < p.x) continue;", 'gauri', 'cutia găurii tăiată la stânga: nicio piesă găsită în ea')
 o('S07', PG, "(laUrma(t) ? Number.NEGATIVE_INFINITY : n[i] ?? 0)", "(n[i] ?? 0)", 'gauri',
   'despărțirile foii mutate și ele după cuibărire')
-o('S08', PG, "      if (ramas < 0) return { cuprinse, complet: false };", "      if (ramas < 0) return { cuprinse, complet: true };", 'gauri',
+o('S08', PG, "      if (++cost > buget) return gata(false);", "      if (++cost > buget) return gata(true);", 'gauri',
   'bugetul depășit, spus „complet”')
-o('W01', UF, "    if ([...incalcari(noua)].some((x) => !acum.has(x))) return { ok: false, motiv: 'unire-gaura' };", "", 'gauri',
+o('W01', UF, "      if (dupa(noua2) && !dupa(acum)) return { ok: false, motiv: 'unire-gaura' };\n", "", 'gauri',
   '„Unește cu freza lui” taie piesa din gaură după gaura ei')
-o('W02', UF, "(loc.get(k) ?? -1) > (loc.get(kg) ?? Number.POSITIVE_INFINITY)", "(loc.get(k) ?? -1) < (loc.get(kg) ?? Number.POSITIVE_INFINITY)", 'gauri',
+o('W02', UF, "(l.ultim[it] as number) > (l.prim[ig] as number)", "(l.ultim[it] as number) < (l.prim[ig] as number)", 'gauri',
   'încălcarea socotită invers: unirea refuzată pe rama ei')
 
 # Oracolul (poarta 15 și §8 amendat).

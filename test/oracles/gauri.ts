@@ -6,6 +6,9 @@
  * - o tăietură (un element al unei instanțe, `idLume`) stă într-o gaură dacă punctul conturului ei (`Contur.punct`) e strict
  *   înăuntrul găurii, oricare ar fi instanța găurii, și aceeași (insula din gaura propriei piese), afară de gaura pe același
  *   element; nivelul ei = în câte asemenea găuri stă;
+ * - o cale deschisă (felia 28.9↑g-9; ADR 0133, precizarea din 02.01) stă într-o gaură dacă ORICARE punct al ei e în gaură: se
+ *   judecă pe punctele primitivelor ei, la cel mult `PAS_CALE_O` de-a lungul lor (o gravură care pleacă de pe ramă și intră în
+ *   gaură e în gaură);
  * - 15 (NOUĂ): după eticheta unei găuri prin foaie, nicio etichetă a unei tăieturi pe care gaura o cuprinde (piesa s-ar decupa
  *   dintr-o bucată deja eliberată); câte o încălcare pe pereche (tăietura, gaura);
  * - §8 (ADR 0037, amendat): ordinea așteptată e cea a claselor, cu tăieturile cele mai adânc cuibărite întâi (nivelul,
@@ -14,7 +17,7 @@
  * V-carve-ul: o regiune, nu un contur al unui element) nu sunt judecate aici.
  */
 import type { EtichetaActiva } from './sens.ts';
-import type { Contur, Pt, Regiune } from './regiune.ts';
+import { lungime, punctLa, type Contur, type Pt, type Regiune } from './regiune.ts';
 import type { TaieturaV10O } from './document.v10.ts';
 
 /** O gaură prin foaie: elementul ei, instanța și conturul, în lume. */
@@ -35,10 +38,23 @@ export function gauriPrinFoaieO(reg: Regiune, grosime: number): GauraPrinO[] {
   return rez;
 }
 
-/** Punctul fiecărei tăieturi (al conturului elementului ei), în ordinea regiunii. */
-function puncteO(reg: Regiune): Map<string, Pt> {
-  const rez = new Map<string, Pt>();
-  for (const [idLume, t] of reg.taieturi) if (t.contur) rez.set(idLume, t.contur.punct);
+/** Pasul punctelor pe primitivele unei căi deschise (mai mic decât al aplicației, 0,5 mm: nicio trecere reală nu-l scapă). */
+const PAS_CALE_O = 0.25;
+
+/** Punctele fiecărei tăieturi, în ordinea regiunii: al unui contur închis, punctul lui; al unei căi deschise, toate punctele ei. */
+function puncteO(reg: Regiune): Map<string, Pt[]> {
+  const rez = new Map<string, Pt[]>();
+  for (const [idLume, t] of reg.taieturi) {
+    if (!t.contur) continue;
+    if (!t.contur.deschis) { rez.set(idLume, [t.contur.punct]); continue; }
+    const ps: Pt[] = [t.contur.punct];
+    for (const q of t.contur.primitive) {
+      const L = lungime(q);
+      const n = Math.max(1, Math.ceil(L / PAS_CALE_O));
+      for (let k = 1; k <= n; k++) ps.push(punctLa(q, (L * k) / n));
+    }
+    rez.set(idLume, ps);
+  }
   return rez;
 }
 
@@ -46,8 +62,8 @@ function puncteO(reg: Regiune): Map<string, Pt> {
 export function gauriCareCuprindO(reg: Regiune, grosime: number): Map<string, GauraPrinO[]> {
   const gauri = gauriPrinFoaieO(reg, grosime);
   const rez = new Map<string, GauraPrinO[]>();
-  for (const [idLume, p] of puncteO(reg)) {
-    const aici = gauri.filter((g) => g.idLume !== idLume && g.contur.contine(p));
+  for (const [idLume, ps] of puncteO(reg)) {
+    const aici = gauri.filter((g) => g.idLume !== idLume && ps.some((p) => g.contur.contine(p)));
     if (aici.length > 0) rez.set(idLume, aici);
   }
   return rez;

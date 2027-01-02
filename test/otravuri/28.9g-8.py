@@ -23,9 +23,11 @@ EC = 'src/app/ExportConectat.tsx'
 GA = 'test/oracles/gauri.ts'
 
 # Ordinea lucrării (programul): nivelul pe tăietură.
-o('P01', PG, "      if (g.t.idLume === t.idLume || p.x < g.cutie.minX", "      if (g.t.instanta === t.instanta || p.x < g.cutie.minX", 'g8',
+# 28.9↑g-9 (02.01): P01, P02, P08, O04, O06 și F03, mutate pe codul de azi; W03 scoasă (judecata pe operații nu mai există:
+# otrăvurile unirii pe tăieturi stau în `28.9g-9.py`).
+o('P01', PG, "      if (g.t.idLume === t.idLume || p.y < g.cutie.minY", "      if (g.t.instanta === t.instanta || p.y < g.cutie.minY", 'g8',
   'gaura aceleiași instanțe nu cuprinde nimic: insula din gaura piesei se taie după gaură')
-o('P02', PG, "    if (p) puncte.push({ t, p });", "    if (p && !puncte.some((x) => x.t.instanta === t.instanta)) puncte.push({ t, p });", 'g8',
+o('P02', PG, "    for (const p of puncteContur(c)) puncte.push({ k, p });", "    if (!puncte.some((x) => (taieturi[x.k] as X).instanta === t.instanta)) for (const p of puncteContur(c)) puncte.push({ k, p });", 'g8',
   'un singur punct pe instanță (ca 28.9↑g-7): elementul din gaură al unei piese cu mai multe elemente rămâne după gaură')
 o('P03', PG, "  return taieturi.map((t, i) => (t.tip !== 'profil' ? maxim.get(cheie(t)) ?? 0 : nivel[i] ?? 0));", "  return nivel;", 'g8',
   'buzunarul rupt în două: doar tăietura din gaură urcă, restul rămâne după gaură')
@@ -36,7 +38,7 @@ o('P05', PG, "export const BUGET_CUPRINDERI = 50_000_000;", "export const BUGET_
   'bugetul de dinainte: o gaură de 25 000 de vârfuri cu 300 de piese lasă piese după gaură')
 o('P06', JO, "  if (gauriIncomplete) {", "  if (false) {", 'g8', 'bugetul terminat nu se spune la export')
 o('P07', PG, "  if (!complet) laDepasire?.();\n", "", 'g8', 'nivelurile nu spun bugetul terminat')
-o('P08', OT, "  const automata = taieturiAutomate(doc, indexFoaie, laDepasire);", "  const automata = taieturiAutomate(doc, indexFoaie);", 'g8',
+o('P08', OT, "  return dupaRang(taieturiAutomate(doc, indexFoaie, laDepasire));", "  return dupaRang(taieturiAutomate(doc, indexFoaie));", 'g8',
   'ordinea programului nu dă mai departe depășirea: exportul tace')
 o('P09', PF, "export const prinFoaie = (adancime: number, grosime: number): boolean => adancime >= grosime - PRAG_PRIN_FOAIE;",
   "export const prinFoaie = (adancime: number, grosime: number): boolean => adancime >= grosime - 1e-9;", 'g8',
@@ -48,18 +50,15 @@ o('P11', PG, "  const nivel = (t: X, i: number): number => (laUrma(t) ? Number.N
   'lista nesortată cât o tăietură e la nivelul 0: piesa din gaură rămâne după gaură')
 
 # „Unește cu freza lui”: încălcarea e a perechii tăietură – gaură.
-o('W03', UF, "      for (const [t, gauri] of cuprinse) {\n        const k = cheieOperatie(t.piesa, t.operatie);",
-  "      for (const [t, gauri] of cuprinse) {\n        const k = cheieOperatie(t.piesa, gauri[0]?.operatie ?? t.operatie);", 'g8',
-  'încălcarea pusă pe operația găurii: unirea taie elementul din gaură după gaură')
 
 # Oracolul (poarta 15 și §8 amendat), pe tăietură.
-o('O04', GA, "    const aici = gauri.filter((g) => g.idLume !== idLume && g.contur.contine(p));",
-  "    const aici = gauri.filter((g) => g.instanta !== instantaDe(idLume) && g.contur.contine(p));", 'g8',
+o('O04', GA, "    const aici = gauri.filter((g) => g.idLume !== idLume && ps.some((p) => g.contur.contine(p)));",
+  "    const aici = gauri.filter((g) => g.instanta !== instantaDe(idLume) && ps.some((p) => g.contur.contine(p)));", 'g8',
   'oracolul pe instanță: insula din gaura aceleiași piese, tăiată după gaură, trece de poartă')
 o('O05', GA, "const TOL_GROSIME = 5e-4;", "const TOL_GROSIME = 1e-6;", 'g8',
   'pragul de dinainte al porții: gaura scrisă Z-18.000 din 17,9996 nu e judecată')
-o('O06', GA, "  for (const [idLume, t] of reg.taieturi) if (t.contur) rez.set(idLume, t.contur.punct);",
-  "  for (const [idLume, t] of reg.taieturi) if (t.contur && ![...rez.keys()].some((k) => instantaDe(k) === instantaDe(idLume))) rez.set(idLume, t.contur.punct);", 'g8',
+o('O06', GA, "    if (!t.contur) continue;\n    if (!t.contur.deschis) {",
+  "    if (!t.contur || [...rez.keys()].some((k) => instantaDe(k) === instantaDe(idLume))) continue;\n    if (!t.contur.deschis) {", 'g8',
   'oracolul cu un singur punct pe instanță: elementul din gaură al unei piese cu mai multe elemente nu e judecat')
 o('O07', GA, "-(cuprind.get(t.idLume)?.length ?? 0)", "-(cuprind.get(t.instanta)?.length ?? 0)", 'gauri',
   '§8 pe instanță: programul corect (piesa din gaură întâi) judecat greșit pe o foaie cu o cale deschisă')
@@ -70,7 +69,7 @@ o('F01', OR, "    const proprii: P[] = r.elemente\n",
   'un singur punct pe operație: piesa cu mai multe elemente nu e în gaură prin al doilea')
 o('F02', OR, "        if (instanta ? x.element !== undefined && x.element === el : ", "        if (instanta ? true : ", 'g8',
   'aceeași instanță nu intră în cuprinderi: gaura înaintea insulei aceleiași piese nu e un risc')
-o('F03', OR, "      for (const [yi, n] of aceeasi) if (n === cate[yi])", "      for (const [yi, n] of aceeasi) if (n > 0)", 'g8',
+o('F03', OR, "    for (const [yi, s] of aceeasi) if (s.size === cate[yi])", "    for (const [yi, s] of aceeasi) if (s.size > 0)", 'g8',
   'operația amestecată (rama și insula) luată drept insulă: exteriorul ei nu mai e un risc')
 o('F04', OE, "      if (!insule.has(c) && !exterior.has(r.piesa)) exterior.set(r.piesa, loc);", "      if (!exterior.has(r.piesa)) exterior.set(r.piesa, loc);", 'g8',
   'insula luată drept exteriorul piesei: ordinea automată arată un risc fals')

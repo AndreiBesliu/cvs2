@@ -1663,6 +1663,8 @@ export const roEditare = {
   'editare.traseu.motiv.unire-singura': 'Nicio altă tăietură a foii nu folosește freza ei.',
   'editare.traseu.motiv.unire-deja': 'Traseele ei sunt deja lângă cele cu aceeași freză.',
   'editare.traseu.motiv.unire-gaura': 'Unirea ar tăia o piesă după gaura prin foaie în care stă: s-ar decupa dintr-o bucată deja eliberată.',
+  'editare.traseu.motiv.unire-exterior': 'Unirea ar tăia exteriorul piesei înaintea unei alte tăieturi a ei: tăietura s-ar face pe o piesă deja desprinsă.',
+  'editare.traseu.motiv.unire-nejudecata': 'Ordinea pieselor din găuri nu s-a putut judeca toată (găurile au prea multe vârfuri de măsurat): unirea nu se face; pune ordinea de mână, în fereastra exportului.',
   'clasic.context': 'Transformarea',
   'clasic.context.latime': 'Lățimea (mm)',
   'clasic.context.inaltime': 'Înălțimea (mm)',

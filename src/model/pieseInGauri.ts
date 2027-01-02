@@ -8,7 +8,8 @@
  *
  * O gaură e o tăietură de profil pe interior, pe un contur închis, cel puțin cât grosimea foii la rotunjirea postului
  * (`prinFoaie`). Nivelul se socotește pe fiecare tăietură, nu pe instanță (felia 28.9↑g-8): unde stă o tăietură o spune primul
- * punct al conturului ei, iar găurile care o cuprind pot fi ale oricărei instanțe, și ale aceleiași (o insulă din gaura propriei
+ * punct al conturului ei (al unei căi deschise, fiecare punct al ei, felia 28.9↑g-9: o gravură care trece marginea unei găuri
+ * e în gaură), iar găurile care o cuprind pot fi ale oricărei instanțe, și ale aceleiași (o insulă din gaura propriei
  * piese), afară de tăieturile pe același element (un contur nu stă în el însuși). Un profil are nivelul lui; o operație care
  * sapă o regiune (buzunarul, V-carve-ul, teșirea, textura, găurirea) ia nivelul cel mai mare al tăieturilor ei, deci rămâne
  * întreagă, înaintea oricărei găuri care cuprinde o parte din ea.
@@ -20,6 +21,7 @@ import type { Matrice } from '../geom/matrice.ts';
 import type { FormaDoc, Operatie } from './document.ts';
 import { conturElement, esteContur } from './forme.ts';
 import { prinFoaie } from './pragPrinFoaie.ts';
+import { puncteContur } from './puncteContur.ts';
 
 /** Ce citește regula dintr-o tăietură a foii (`Taietura`, în `lume.ts`). */
 export type TaieturaGaura = {
@@ -28,42 +30,65 @@ export type TaieturaGaura = {
 };
 
 /**
- * Câte vârfuri ale găurilor se măsoară cel mult (felia 28.9↑g-8: 50 M, sub o secundă; cu 28.9↑g-7 era 5 M, prea puțin pentru o
- * gaură de 25 000 de vârfuri cu 300 de piese în ea). Peste el, cuprinderile rămase nu se mai caută, iar `complet` e fals:
- * lucrarea o spune la export (`laDepasire`), nu tace.
+ * Cât se măsoară cel mult (felia 28.9↑g-8: 50 M, sub o secundă; cu 28.9↑g-7 era 5 M, prea puțin pentru o gaură de 25 000 de
+ * vârfuri cu 300 de piese în ea): fiecare punct comparat cu cutia unei găuri costă 1, fiecare punct judecat în conturul ei, câte
+ * vârfuri are (felia 28.9↑g-9: înainte, comparațiile cu cutiile nu se numărau, iar fiecare punct trecea prin toate găurile).
+ * Peste el, cuprinderile rămase nu se mai caută, iar `complet` e fals: lucrarea o spune la export (`laDepasire`), nu tace.
  */
 export const BUGET_CUPRINDERI = 50_000_000;
 
 /**
- * Găurile prin foaie care cuprind fiecare tăietură (lipsă = niciuna), ca tăieturi. Bugetul (vârfurile găurilor măsurate)
- * oprește cazurile patologice: peste el, cuprinderile rămase nu se mai caută, iar `complet` e fals.
+ * Găurile prin foaie care cuprind fiecare tăietură (lipsă = niciuna), ca tăieturi, în ordinea lor în listă. O tăietură e cuprinsă
+ * de o gaură dacă un punct al ei (`puncteContur`: primul vârf al unui contur închis; vârfurile și punctele de pe segmentele unei
+ * căi deschise) e în gaură. Punctele și găurile se baleiază după x (felia 28.9↑g-9): un punct se compară doar cu găurile a căror
+ * cutie îi cuprinde x-ul. `cost` e cât s-a măsurat (aceeași unitate ca bugetul); peste buget, cuprinderile rămase nu se mai
+ * caută, iar `complet` e fals.
  */
 export function gauriCareCuprind<X extends TaieturaGaura>(
   taieturi: readonly X[], grosime: number, buget = BUGET_CUPRINDERI,
-): { readonly cuprinse: ReadonlyMap<X, readonly X[]>; readonly complet: boolean } {
+): { readonly cuprinse: ReadonlyMap<X, readonly X[]>; readonly complet: boolean; readonly cost: number } {
   const gauri: Array<{ readonly t: X; readonly contur: ReturnType<typeof conturElement>; readonly cutie: Cutie }> = [];
-  const puncte: Array<{ readonly t: X; readonly p: Punct }> = [];
-  for (const t of taieturi) {
-    if (!esteContur(t)) continue;
+  const puncte: Array<{ readonly k: number; readonly p: Punct }> = [];
+  taieturi.forEach((t, k) => {
+    if (!esteContur(t)) return;
     const c = conturElement(t);
-    const p = c.varfuri[0]?.p;
-    if (p) puncte.push({ t, p });
+    for (const p of puncteContur(c)) puncte.push({ k, p });
     if (c.inchis && t.tip === 'profil' && t.latura === 'interior' && prinFoaie(t.adancime, grosime)) gauri.push({ t, contur: c, cutie: cutieContur(c) });
-  }
+  });
   const cuprinse = new Map<X, X[]>();
-  if (gauri.length === 0) return { cuprinse, complet: true };
-  let ramas = buget;
-  for (const { t, p } of puncte) {
-    const aici: X[] = [];
-    for (const g of gauri) {
-      if (g.t.idLume === t.idLume || p.x < g.cutie.minX || p.x > g.cutie.maxX || p.y < g.cutie.minY || p.y > g.cutie.maxY) continue;
-      ramas -= g.contur.varfuri.length;
-      if (ramas < 0) return { cuprinse, complet: false };
-      if (inRegiune(p, [g.contur])) aici.push(g.t);
+  if (gauri.length === 0) return { cuprinse, complet: true, cost: 0 };
+  const ordG = gauri.map((_, j) => j).sort((a, b) => (gauri[a] as (typeof gauri)[number]).cutie.minX - (gauri[b] as (typeof gauri)[number]).cutie.minX);
+  const ordP = puncte.map((_, i) => i).sort((a, b) => (puncte[a] as (typeof puncte)[number]).p.x - (puncte[b] as (typeof puncte)[number]).p.x);
+  // Găurile pornite (marginea din stânga la cel mult x) și încă deschise (cea din dreapta cel puțin x), pentru punctul de acum.
+  const active: number[] = [];
+  const gasite = new Map<number, Set<number>>();
+  let urmatoarea = 0, cost = 0;
+  const gata = (complet: boolean): { readonly cuprinse: ReadonlyMap<X, readonly X[]>; readonly complet: boolean; readonly cost: number } => {
+    for (const [k, js] of [...gasite].sort((a, b) => a[0] - b[0])) cuprinse.set(taieturi[k] as X, [...js].sort((a, b) => a - b).map((j) => (gauri[j] as (typeof gauri)[number]).t));
+    return { cuprinse, complet, cost };
+  };
+  for (const pi of ordP) {
+    const { k, p } = puncte[pi] as (typeof puncte)[number];
+    const t = taieturi[k] as X;
+    while (urmatoarea < ordG.length && (gauri[ordG[urmatoarea] as number] as (typeof gauri)[number]).cutie.minX <= p.x) active.push(ordG[urmatoarea++] as number);
+    let scrie = 0;
+    for (let citeste = 0; citeste < active.length; citeste++) {
+      const j = active[citeste] as number;
+      const g = gauri[j] as (typeof gauri)[number];
+      if (++cost > buget) return gata(false);
+      if (g.cutie.maxX < p.x) continue;
+      active[scrie++] = j;
+      if (g.t.idLume === t.idLume || p.y < g.cutie.minY || p.y > g.cutie.maxY || gasite.get(k)?.has(j)) continue;
+      cost += g.contur.varfuri.length;
+      if (cost > buget) return gata(false);
+      if (!inRegiune(p, [g.contur])) continue;
+      const s = gasite.get(k);
+      if (s) s.add(j);
+      else gasite.set(k, new Set([j]));
     }
-    if (aici.length > 0) cuprinse.set(t, aici);
+    active.length = scrie;
   }
-  return { cuprinse, complet: true };
+  return gata(true);
 }
 
 /**

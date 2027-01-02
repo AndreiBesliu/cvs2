@@ -1007,6 +1007,23 @@ Dubla recenzie a lui 28.9↑g-7 (Opus 5.5 și Opus 5.6) a găsit patru lucruri i
 - **Pornirea:** `grupeazaPeScula` a plecat din `lume.ts` (pachetul de pornire) în `ordineTaieturi.ts`.
 - **Otrăvurile:** `28.9g-8.py`; ancorele rămase fără țintă în listele de dinainte, mutate pe codul de azi.
 
+## Implementarea 28.9↑g-9 (02.01): unirea pe tăieturi, baleierea cuprinderilor, căile deschise, insulele pe două găuri
+
+Dubla recenzie a lui 28.9↑g-8 a găsit două lucruri importante și câteva mai mici (ADR 0133, „Precizarea din 02.01,
+completată”):
+
+- **„Unește cu freza lui”** judecă ordinea reală a tăieturilor, cu rangurile noi (ADR 0183, „Precizarea din 02.01”): o operație pe
+  o ramă și pe insula din gaura ei nu se mai poate uni fără să strice ordinea, iar unirea se refuză, cu motivul; cu bugetul
+  terminat, nu scrie nimic.
+- **Cuprinderile** se baleiază după x, cu comparațiile cu cutiile în buget (mișcă mașina doar prin buget: aceleași cuprinderi).
+- **O cale deschisă** e în gaura în care intră oricare parte a ei: în ordine, în fereastră (rândul găurii o are înăuntru, deci
+  riscul ei se spune) și în oracol.
+- **Insulele întinse pe două găuri** ale aceluiași rând sunt insule: „A mea” nemutată nu mai cere bifa fără motiv.
+- **Bugetul ferestrei** (5 000 000) costă și punctele din fâșia cutiei, nu doar vârfurile judecate; ordinea automată a rândurilor îl
+  spune și ea (`cuprindereIncompleta`).
+- **Otrăvurile:** `28.9g-9.py`; ancorele rămase fără țintă în `18.1c.py`, `5.9.py`, `28.9g-7.py` și `28.9g-8.py`, mutate pe codul de
+  azi (W03 din `28.9g-8.py` scoasă: judecata pe operații nu mai există).
+
 ## Implementarea 28.9↑h-6 (27.12): mărunțișurile recenziei lui 28.9↑h
 
 - **Refuzurile „Toate foile”** (ieșirea din foaie, coada sau mandrina, nimic de tăiat) sunt în textele exportului, în limba

@@ -136,6 +136,34 @@ nivelurilor. Plus bugetul, care se termina fără semn, și pragul „prin foaie
   documente cu tăieturi în găuri, 57 de programe; restul, refuzate de regiune, ca înainte (insula prea aproape de gaură pentru
   freză).
 
+## Precizarea din 02.01, completată (felia 28.9↑g-9)
+
+Dubla recenzie a lui 28.9↑g-8 a găsit două lucruri importante și patru mai mici, toate reparate cu probele întâi
+(`test/unit/pieseInGauri.g9.test.ts`):
+
+- **„Unește cu freza lui” judecă ordinea reală, pe tăieturi** (ADR 0183, „Precizarea din 02.01”): cu rangurile noi, toate
+  tăieturile unei operații stau împreună, deci o operație pe mai multe niveluri își pierdea nivelurile, iar judecata, pe
+  operații, vedea încălcarea ca „existentă”. Se cere ordinea programului cu rangurile noi și se refuză o tăietură nouă după
+  gaura care o cuprinde (`unire-gaura`) sau un exterior nou înaintea altei tăieturi a aceleiași instanțe (`unire-exterior`); cu
+  un buget terminat, nimic nu se scrie (`unire-nejudecata`).
+- **Cuprinderile se baleiază după x** (`gauriCareCuprind`): un punct se compară doar cu găurile a căror cutie îi cuprinde x-ul,
+  iar fiecare comparație cu o cutie costă 1 în buget (înainte, fiecare punct trecea prin toate găurile și comparațiile nu se
+  numărau: o ramă cu 100 × 100 de găuri ținea 40 s, acum sub o secundă, cu costul sub 2 000 000).
+- **O cale deschisă e în gaura în care intră oricare parte a ei** (`puncteContur`): vârfurile ei și puncte pe fiecare segment, la
+  cel mult 0,5 mm; în ordine, în fereastră și în oracol (`gauriCareCuprindO`, la 0,25 mm). O gravură care pleacă de pe ramă și
+  intră în gaură se taie înaintea găurii (înainte, după primul ei punct, afară, se tăia după, peste miezul desprins).
+- **Insulele întinse pe mai multe găuri** ale aceleiași operații (`ins = [c1, c2]`, câte una în fiecare gaură a lui
+  `int = [b1, b2]`) sunt insule: fereastra le numără pe toate găurile rândului, nu pe fiecare, deci „A mea” nemutată nu mai cere
+  bifa fără motiv.
+- **Riscul insulei e al ei**: proba cere rândul care îl provoacă (otrava R7 a recenziei scăpa).
+- **Bugetele**: ordinea automată și „Unește cu freza lui”, 50 000 000 (comparațiile cu cutiile și vârfurile găurilor judecate;
+  la unire, și perechile exterior × tăietură); fereastra, 5 000 000 (aceeași unitate, `cuprinseFoaie`). Ordinea automată a
+  rândurilor din fereastră (`ordinePasi`) spune și ea bugetul terminat, ca riscurile. Lucrarea socotește ordinea automată o
+  singură dată (`taieturiAutomate`, apoi rangurile și pașii reliefului din ea). Dopurile incrustațiilor se numerotează în ordinea
+  lucrării pe același document, cu același buget: peste el, exportul spune avertismentul programului foii, iar numerele sunt
+  aceleași în fișiere și în vederea 3D.
+- PROGRAME_SCHIMBATE
+
 ## Limitele
 
 - **Vectorii dintr-o operație** se taie în ordinea operației (ADR 0025), afară de cei din găuri, aduși înaintea găurilor (precizarea
@@ -153,8 +181,21 @@ nivelurilor. Plus bugetul, care se termina fără semn, și pragul „prin foaie
   lemnul altei piese, de exemplu o gravură pusă ca piesă separată) nu e judecat: exteriorul nu eliberează ce stă pe lemnul
   piesei lui decât odată cu ea. Cazul care contează, piesa din gaura prin foaie a altei piese, e reparat în ordinea automată
   (precizarea din 27.12): limita scrisă aici pe 26.12 îl numea greșit.
-- **O tăietură care doar atinge sau intersectează marginea găurii** e judecată după primul punct al conturului ei: dacă punctul
-  cade afară, tăietura nu e mutată (regiunea refuză oricum contururile care se ating).
+- **Un contur închis care doar atinge sau intersectează marginea găurii** e judecat după primul lui punct: dacă punctul cade afară,
+  tăietura nu e mutată (regiunea refuză contururile închise care se ating). O cale deschisă, nu: e în gaura în care intră oricare
+  parte a ei (precizarea completată din 02.01); o trecere mai scurtă decât pasul punctelor (0,5 mm), peste colțul unei găuri,
+  poate scăpa.
+- **Un contur închis tăiat pe linie (sau pe o parte) prin foaie** eliberează ce e în el, dar nu e socotit gaură (doar profilul pe
+  interior): o piesă din el poate ieși tăiată după el; exportul avertizează deja la o tăietură pe linie prin foaie într-o piesă
+  (ADR 0037).
+- **Gruparea pe freză** (ADR 0084) poate pune gaura prin foaie înaintea altei tăieturi pe același element (un prag mai puțin adânc,
+  cu altă freză, pe conturul găurii): tăieturile pe același element nu se judecă între ele ca piesă în gaură; o ordine de mână o
+  poate schimba.
+- **O piesă pusă de mai multe ori pe niveluri diferite** (o copie în gaura ramei, alta alături) are un singur loc pe operație în
+  „A mea”, deci „A mea” nemutată poate fi nesigură (22 din 25 de cazuri la întâmplare ale recenziei); fereastra spune riscul de
+  fiecare dată și cere bifa.
+- **O piesă într-o gaură care nu trece prin foaie** (un interior sau un buzunar mai puțin adânc decât pragul „prin foaie”) nu e
+  mutată înaintea ei: gaura nu eliberează nimic, deci ordinea e cea a claselor.
 - **Un exterior din interiorul altui exterior** (o insulă tăiată după exteriorul ramei, o piesă peste lemnul alteia) nu e judecat
   ca risc în fereastră: în ordinea ramei, gaura dintre ele îl prinde.
 

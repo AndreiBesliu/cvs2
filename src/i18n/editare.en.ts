@@ -1595,6 +1595,8 @@ export const enEditare = {
   'editare.traseu.motiv.unire-singura': 'No other cut on the sheet uses its tool.',
   'editare.traseu.motiv.unire-deja': 'Its toolpaths are already next to those with the same tool.',
   'editare.traseu.motiv.unire-gaura': 'Joining would cut a part after the through hole it sits in: it would be cut from a piece already freed.',
+  'editare.traseu.motiv.unire-exterior': 'Joining would cut the part\'s outside before another cut of the same part: that cut would be made on a part already freed.',
+  'editare.traseu.motiv.unire-nejudecata': 'The order of the parts in holes could not be judged completely (the holes have too many vertices to measure): joining is not done; set the order by hand, in the export window.',
   'clasic.context': 'Transform',
   'clasic.context.latime': 'Width (mm)',
   'clasic.context.inaltime': 'Height (mm)',
