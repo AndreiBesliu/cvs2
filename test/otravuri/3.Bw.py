@@ -104,7 +104,7 @@ o('B01', A, "const pana = Date.now() + (l.bugetStergereMs ?? BUGET_STERGERE_MS);
 o('B02', A, "scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS, scoase.map((x) => x.id));", "scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS);", 'server',
   'urcările scoase nu trec în marcaj: ce nu încape în buget rămâne pentru totdeauna')
 o('B03', C3, "  for (const id of scoase) {\n", "  for (const id of scoase.slice(scoase.length)) {\n", 'server', 'curățarea nu termină ștergerea lăsată de incepe')
-o('B04', C3, "    if (faraLista || rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", "    if (faraLista || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", 'curatare', 'marcajul cu urcări noi în `scoase` se șterge')
+o('B04', C3, "    if (vazut.faraLista || rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", "    if (vazut.faraLista || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set", 'curatare', 'marcajul cu urcări noi în `scoase` se șterge')
 o('B05', A, "      await stergeScrise(db, f, uid, c.urcare, c.parti)", "      await Promise.resolve()", 'server', 'părțile în drum ale unei urcări scoase rămân orfane')
 o('B06', A, "    if (puse.get(p.sha256)?.get('prefix') !== prefix) await", "    await", 'server', 'se șterg și părțile unui fișier pus în cont')
 o('L01', A, "      folosit: s.folosit + listeSchimbare,\n", '', 'server', 'listele versiunilor nu intră în spațiu')
@@ -124,7 +124,7 @@ o('M05', A, "      tx.set(urcare, {", "      tx.create(urcare, {", 'server', 'o 
 # ── 3.Bw-10: lista unei versiuni nu se șterge prin `scoase`; o listă lipsă nu blochează curățarea ────────────────
 o('V01', C3, "id, pana, false))", "id, pana))", 'curatare', 'curățarea șterge lista unei urcări din `scoase`, care poate fi a unei versiuni')
 o('V02', A, "if (cuLista) await f.sterge(caleLista(uid, id));", "await f.sterge(caleLista(uid, id));", 'curatare', 'alegerea „fără listă” e ignorată')
-o('V03', C3, "      faraLista = true;\n", '', 'curatare', 'cu o listă lipsă, fișierele nenumite de rest se scot')
+o('V03', C3, "      vazut.faraLista = true;\n", '', 'curatare', 'cu o listă lipsă, fișierele nenumite de rest se scot')
 o('V04', C3, "      continue;\n    }\n    const l = JSON.parse", "    }\n    const l = JSON.parse", 'curatare', 'o listă lipsă oprește iar curățarea')
 
 SETURI = {

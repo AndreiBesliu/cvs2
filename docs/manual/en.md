@@ -2230,7 +2230,7 @@ Geometry) or with a result outside the limits, it says why and fills in nothing;
 
 **The standard bits** come by themselves: the first time the window or the properties panel opens, the library gets six common
 bits (flat Ø3.175, Ø6 and Ø12, V60 Ø6, V90 Ø12 and an engraving bit of 30° with a 0.2 tip and Ø3.175), with the app’s
-default values (18,000 rpm, a feed of 1,000 mm/min, a plunge of 300 mm/min). Change them afterwards to match your bits. They
+default values (18000 rpm, a feed of 1000 mm/min, a plunge of 300 mm/min). Change them afterwards to match your bits. They
 come only once: a deleted one does not come back by itself. With an empty library, **Add the standard bits** puts back the
 missing ones.
 
@@ -2425,6 +2425,14 @@ stay inside the pocket: on the ring, or on the helix's circle, in its piece. On 
 have the same length (the one for the deepest step down between passes), so every pass follows the same path, only deeper: no
 move cuts more than the step down. The opening under the shoulder of a stepped inlay first goes down to the shoulder.
 
+A channel as wide as the cutter (6.000 mm with a Ø6, or narrower by less than 0.01 mm: 5.9905 mm, yes; 5.990 mm, no) is not cut by any ring: between two
+chambers, between an island and the wall, between two islands or as a blind slot, the cutter goes through it only if a link
+crosses it. The same goes for a channel as wide as a rest cutter. When no cutter of the operation clears it, the program stays
+the same and the export says where the channel is (X and Y on the sheet) among the pocket's warnings, at most five places per
+cut, then how many more there are: widen it in the drawing beyond the cutter's diameter (to 6.001 mm with a Ø6; for the opening
+under the shoulder of a stepped inlay, add twice the shoulder width), add a smaller rest cutter or choose a smaller cutter. A
+very sharp point (under about 3°) is also a channel that narrows below the cutter.
+
 **Islands.** Pockets on the sheet with the same depth are one pocket, whatever their part: a shape with a pocket lying
 entirely inside another is an **island** (it stays standing and the cutter goes around it, cutting its wall like the
 pocket's), and one lying inside an island is a pocket again. For example, a rectangle and a text, both with a 3 mm pocket:
@@ -2500,11 +2508,12 @@ bit of at least 100°, see [Drilling](#export)), a V bit is refused, with the re
 **Smart engraving** is a V-carve with a flat bottom and an engraving bit: the straight bit clears the inside of the letters,
 then the V bit with a flat tip (usually 15° per flank, that is 30° as the V angle) cuts the sloped walls and rises into the
 corners to sharpen them. For example, a 20 mm square at 2 mm, with a Ø2 straight bit and a 30° engraving bit with a 0.25 mm
-tip: the walls come out at 15°, and the corners at the surface have a 0.13 mm radius (with Ø2 alone it would be 1 mm). For now
-a single straight bit clears the bottom; several, from the largest to the smallest, come with the pocket with several bits.
+tip: the walls come out at 15°, and the corners at the surface have a 0.13 mm radius (with Ø2 alone it would be 1 mm). Several
+straight bits can clear the bottom, from the largest to the smallest (rest bits).
 
-Each operation has its own cutter (see [Exporting G-code](#export)). The feeds and speeds are fixed for now: the spindle at 18,000 rpm (with a 3 s wait), feed 1,000 mm/min, plunge
-300 mm/min, safe Z 5 mm; insides are cut first.
+Each operation has its own cutter (see [Exporting G-code](#export)). With no values written on the cutter (spindle speed,
+feed and plunge), the spindle runs at 18000 rpm (with a 3 s wait), the feed is 1000 mm/min and the plunge 300 mm/min; the
+safe Z is 5 mm until you change it in **Machine and file**. Insides are cut first.
 
 ## The V inlay
 %% capitol: incrustatie
@@ -2716,7 +2725,8 @@ has three parts:
   are cut. An operation's row shows on its first line the piece's name, if you gave it one (an imported piece takes its name
   from the file), otherwise its shape and size; below, smaller, its place on the sheet; then what it cuts, the bit and the
   depth. The operation's card has the full name, with the place, as its title. After the export, also the **Result**, with the estimated time and how
-  many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, only when
+  many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, with element
+  names as in the list and, for those about an operation, **Take me to …**; only when
   there are some), **Files** (with **Open in Machine**, **Print the job sheet** and **the start of each file**: its first
   lines, as the controller reads them, up to the first cutting move, exactly as in the downloaded file, at most 40; one row
   per file, the first one open), **Job summary** and **Simulation**. **Print the job sheet** opens the browser's print
@@ -2964,7 +2974,7 @@ the stepover; **Export** writes it with its working values. A diameter changed b
 only.
 
 The project keeps a copy of each bit picked from the library. If the bit then changes in **My bits**, the row says what changed
-(for example “In the library, “Flat Ø6” now has the feed 1,400 (here 1,000).”), with **Take the new values** for that bit and, if
+(for example “In the library, “Flat Ø6” now has the feed 1400 (here 1000).”), with **Take the new values** for that bit and, if
 other bits in the window come from it too, **On all (N)**; the T number and the steps stay, and **Export** writes the new values.
 A bit deleted from the library stays in the project, with the note “is no longer in the library” and **Put it back in the
 library**: the bit goes back into **My bits** from the project's copy (the name, the T number, the diameter, the shape, the
@@ -3106,7 +3116,9 @@ the very file from the archive, with its name there (`cncvs2-stanga-jos-foaia-2.
 that sheet's file, `…-foaia-1-x2.nc`, with the same fingerprint as on the job sheet): the button and the Machine name the sheet. The plates the text comes
 out of are, here, those of all sheets: if you chose the confirmation in **From CSV…**, **Export** waits for the tick.
 
-The **job summary** shows the estimated time, per operation and per tool. For your machine's times, paste the controller's
+The **job summary** shows the estimated time, per operation and per tool, on every post: the program is read the way its
+controller reads it (on RichAuto, whose program carries no pause, the 3 s the controller waits for the spindle, from its
+setting, are counted). For your machine's times, paste the controller's
 answer to `$$` (from the sender's console) under “Machine settings”; the program does not change. With the GRBL factory
 settings, a feed above their maximum speed is told as a note; with your own `$$` pasted, as a warning: then it is your machine.
 
@@ -3609,6 +3621,7 @@ blocks (the deepest point of each), and the status in the corner says so.
 
 - **Drag** to rotate; the **right button** (or Shift + drag) pans the sheet; the **wheel** zooms towards the point under the
   cursor; a **double-click** or “Fit the sheet” puts it back in the window.
+- While the view is open, the row of commands under each sheet is not shown; it comes back when you close it.
 - From the keyboard: the arrow keys rotate, `+` and `-` zoom in and out, `0` fits.
 - **0.1 mm when zoomed in**: when you get close enough, the area around the centre (at most 204.8 × 204.8 mm) is simulated
   again at 0.1 mm and drawn over the sheet; the rest stays at 0.25 mm.
@@ -3647,6 +3660,15 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
+- **With stock / Piece only**: on a sheet with reliefs or 3D models, below them. **With stock** (the default) shows the piece
+  inside its block of stock, as the cutter leaves it: you see what material stays around it. **Piece only** hides everything
+  outside the piece's outline seen from above: for a 3D model, its silhouette; for a relief, its whole frame. The edge has
+  walls down to the bottom (on **Model**, down to the base of the piece; on **Cut**, down to the bottom of the stock). If a
+  model's mesh is missing from the browser (or can't be read), on **Cut** the wood of its whole frame stays, and the status says
+  so. It works on **Model** and on **Cut** (on the sheet,
+  not on a plug), and the other pieces on the sheet are hidden along with the stock. The choice stays after a reload. It is
+  only a view: the program does not change. The 3D view does not open while you choose tab places or crossings, calibrate or
+  trace an image on the sheet, or use the magic wand: finish first (the button says why).
 - **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter

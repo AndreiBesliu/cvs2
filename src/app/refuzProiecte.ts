@@ -34,6 +34,8 @@ export function refuzProiecte(e: unknown, nume: string, marime: (octeti: number)
     const octeti = (x: unknown): string => marime(typeof x === 'number' ? x : 0);
     return { cheie: CHEI[refuz], val: { nume, folosit: octeti(d!.folosit), spatiu: octeti(d!.spatiu), maxim: typeof d!.maxim === 'number' ? d!.maxim : 0 } };
   }
-  if (cod === 'functions/unavailable' || cod === 'functions/deadline-exceeded') return { cheie: 'proiecte.cont.refuz.retea' };
+  if (cod === 'functions/unavailable') return { cheie: 'proiecte.cont.refuz.retea' };
+  // Serverul agățat (504) ori un răspuns prea lent: nu e lipsa internetului.
+  if (cod === 'functions/deadline-exceeded') return { cheie: 'proiecte.cont.refuz.lent' };
   return { cheie: 'proiecte.cont.refuz.necunoscut' };
 }

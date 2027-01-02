@@ -19,16 +19,16 @@ PR = 'src/app/Proiectele.tsx'
 PB = 'src/app/proiecteBaza.ts'
 LG = 'src/app/proiectLegat.ts'
 OR = 'test/oracles/document.ts'
+TD = 'src/app/textDocument.ts'
 
-o('M01', PL, '  texte = new Map();\n', '', 't', 'textele se adună de la o salvare la alta: cresc cu istoricul de anulare')
-o('R01', PL, "  if (doc.rev > 2 ** 52) throw Error('rev');\n", '', 't', 'depozitul scrie o versiune pe care ușa n-o mai primește')
+o('M01', TD, '  texte = new Map();\n', '', 't', 'textele se adună de la o salvare la alta: cresc cu istoricul de anulare')
+o('R01', TD, '  if (doc.rev > 2 ** 52) {', '  if (false) {', 't', 'depozitul scrie o versiune pe care ușa n-o mai primește')
 o('F01', CU, '    cadere(e);\n    return;\n', '    throw e;\n', 'f', 'eroarea de mediu iese din curățare și ajunge la raportor')
 o('F02', CU, '    cadere(e);\n    return;\n', '    cadere(e);\n', 'f', 'cu versiunile necitite, curățarea șterge mai departe')
 o('P01', RE, '  if (inCurs) return;\n', '', 'e2e', 'fiecare clic pe „Reîncarcă” pune la coadă încă o întrebare')
 o('P02', RE, 'Promise.race([salvare, new Promise((gata) => { setTimeout(gata, ASTEPTARE_MS); })])', 'Promise.resolve(salvare)', 'e2e',
   'cu salvarea blocată, „Reîncarcă” nu mai răspunde')
-o('A01', PR, '                setTimeout(() => { plecare.current = false; }, 1000);\n', '', 'e2e',
-  'reîncărcarea oprită de altcineva: acordul rămâne, iar fila se închide apoi fără întrebare')
+# A01 (temporizatorul acordului din „Deschide oricum”) a plecat odată cu el, în 3.Bv-3: acordul e pentru o singură plecare.
 o('A02', PB, '    history.replaceState(history.state, \'\', `${location.pathname}${location.search}${inainte}`);\n', '', 'e2e',
   'fila rămâne pe proiectul vechi cu adresa celui nou')
 o('A03', PB, '    for (const p of laLoc) p();\n', '', 'e2e', 'proiectul ținut al filei rămâne cel nou după o reîncărcare oprită')

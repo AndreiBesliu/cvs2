@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PROFIL_GRBL_11H } from '../../src/ir/masini/grbl11h.ts';
 import { profilDinSetari } from '../../src/ir/masina.ts';
 import { estimeazaTimp } from '../../src/sim/timp.ts';
-import { adauga } from './ajutor-panza.ts';
+import { adauga, deschideMeniulContului } from './ajutor-panza.ts';
 
 /**
  * Rezumatul jobului în dialogul exportului (ADR 0046): timpul estimat al fișierului descărcat, pe operații și pe sculă, cu
@@ -43,8 +43,8 @@ test('rezumatul: timpul fișierului descărcat, pe implicitele GRBL 1.1h, cu fie
   await expect(rez.locator('[data-rezumat="limitat"]')).toHaveClass('nota');
   await expect(rez.locator('tr[data-operatie]')).toHaveCount(2);
   await expect(rez.locator('tr[data-rand="restul"] td[data-col="timp"]')).toHaveText(/\d+,\d s/);
-  await expect(rez.locator('tr[data-rand="total"] td[data-col="taiere"]')).toHaveText(new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(e.total.taiere));
-  await expect(rez.locator('[data-rezumat="scule"] tr[data-scula="1"] th')).toHaveText('T1 freza plata, Ø6');
+  await expect(rez.locator('tr[data-rand="total"] td[data-col="taiere"]')).toHaveText(new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0, useGrouping: false }).format(e.total.taiere));
+  await expect(rez.locator('[data-rezumat="scule"] tr[data-scula="1"] th')).toHaveText('T1 freză plată, Ø6');
   // Tabelele au nume, iar rândurile antet (cititorul de ecran spune operația lângă fiecare cifră).
   await expect(page.getByRole('table', { name: 'Timpul pe operații' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Total' })).toBeVisible();
@@ -70,7 +70,7 @@ test('`$$` lipit: rezumatul vechi dispare, exportul nou estimează pe mașina li
   expect(e.ok).toBe(true);
   if (!e.ok) return;
   await expect(rez.locator('[data-rezumat="masina"]')).toHaveAttribute('data-sursa', 'setari');
-  await expect(rez.locator('[data-rezumat="masina"]')).toContainText('viteza maximă X 5.000, Y 5.000, Z 1.000 mm/min');
+  await expect(rez.locator('[data-rezumat="masina"]')).toContainText('viteza maximă X 5000, Y 5000, Z 1000 mm/min');
   await expect(rez.locator('[data-rezumat="timp"]')).toHaveText(`Timpul estimat: ${e.total.secunde < 59.95 ? `${new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(e.total.secunde)} s` : minSec(e.total.secunde)}`);
   expect(await rez.locator('[data-rezumat="timp"]').textContent()).not.toBe(implicit);
   await expect(rez.locator('[data-rezumat="limitat"]')).toHaveCount(0);
@@ -146,4 +146,55 @@ test('timpul lângă traseu, cu un `$$` greșit: cipul spune linia, traseul răm
   await page.locator('[data-actiune="vedere.traseu"]').click();
   await expect(page.getByTestId('strat-traseu')).toHaveAttribute('data-varfuri', /^[1-9]/);
   await expect(page.getByTestId('traseu-timp')).toHaveText(/^Fără timpul jobului: setările \$\$ lipite, linia 2: \$120/);
+});
+
+/** Deschide Setările › Mașina mea, scrie `$$`-ul și închide cu Escape. */
+async function scrieSetari(page: Page, setari: string): Promise<void> {
+  await (await deschideMeniulContului(page)).locator('[data-meniu-cont="setari"]').click();
+  const d = page.getByTestId('dialog-setari');
+  await d.locator('[data-setari-sectiune="masina"]').click();
+  await d.locator('[data-setare="masina.setari"]').fill(setari);
+  await page.keyboard.press('Escape');
+  await expect(d).toHaveCount(0);
+}
+
+test('timpul de lângă traseu urmează `$$`-ul din Mașina mea, fără alt calcul al traseului', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="vedere.traseu"]').click();
+  const cip = page.getByTestId('traseu-timp');
+  await expect(cip).toHaveAttribute('data-sursa', 'implicit');
+  const vechi = await cip.textContent();
+  await scrieSetari(page, RAPID);
+  await expect(cip).toHaveAttribute('data-sursa', 'setari');
+  await expect(cip).not.toHaveText(vechi ?? '');
+  await scrieSetari(page, '');
+  await expect(cip).toHaveAttribute('data-sursa', 'implicit');
+  await expect(cip).toHaveText(vechi ?? '');
+});
+
+test('un traseu schimbat sau ascuns nu mai ascultă `$$`-ul: un singur calcul pe schimbare, apoi niciunul', async ({ page }) => {
+  let lucratori = 0;
+  page.on('worker', (w) => { if (w.url().includes('lucratorCam')) lucratori++; });
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="vedere.traseu"]').click();
+  const cip = page.getByTestId('traseu-timp');
+  await expect(cip).toHaveAttribute('data-sursa', 'implicit');
+  const vechi = await cip.textContent();
+  // Alt document: alt traseu, altă urmărire a lui `$$`.
+  await adauga(page, 'cerc');
+  await expect(cip).not.toHaveText(vechi ?? '');
+  const inainte = lucratori;
+  await scrieSetari(page, RAPID);
+  await expect(cip).toHaveAttribute('data-sursa', 'setari');
+  await page.waitForTimeout(1000);
+  expect(lucratori - inainte).toBe(1);
+  await page.locator('[data-actiune="vedere.traseu"]').click();
+  await expect(cip).toHaveCount(0);
+  const ascuns = lucratori;
+  await scrieSetari(page, '');
+  await page.waitForTimeout(1000);
+  expect(lucratori - ascuns).toBe(0);
 });

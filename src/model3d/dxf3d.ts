@@ -7,7 +7,7 @@
  * restul (liniile, arcele, textul) se ignoră. Unitatea, din `$INSUNITS` (țol, picior, mm, cm, m), se aplică; fără ea, se alege
  * în fereastră. Un DXF binar se refuză: primul lui rând nu e un cod.
  */
-import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { CUVANT_MAXIM, numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 const UNITATI: Readonly<Record<number, readonly [string, number]>> = { 1: ['inch', 25.4], 2: ['foot', 304.8], 4: ['millimeter', 1], 5: ['centimeter', 10], 6: ['meter', 1000] };
@@ -23,6 +23,7 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
 
+  let preaLung = false;
   /** Un rând, fără spațiile de la capete (doar ASCII contează: codurile, numele, numerele). */
   const rand = (): string | null => {
     if (i >= o.length) return null;
@@ -32,6 +33,7 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
     i = sf + 1;
     while (a < b && o[a]! <= 0x20) a++;
     while (b > a && o[b - 1]! <= 0x20) b--;
+    if (b - a > CUVANT_MAXIM) { preaLung = true; return null; }
     let s = '';
     for (let k = a; k < b; k++) s += String.fromCharCode(o[k]!);
     return s;
@@ -40,6 +42,7 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   const cod: number[] = [], val: string[] = [];
   for (;;) {
     const c = rand();
+    if (preaLung) return { ok: false, motiv: 'format' };
     if (c === null) break;
     const v = rand();
     const n = Number(c);

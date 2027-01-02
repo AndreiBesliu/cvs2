@@ -73,3 +73,11 @@ export function instantaElementului(element: string, instante: readonly string[]
   for (const i of instante) if (element.startsWith(`${i}/`) && (ales === null || i.length > ales.length)) ales = i;
   return ales;
 }
+
+/** Căutarea pentru pânză: instanța (dintre `ids`) mișcării de tăiere de lângă un punct (mm), sau null. */
+export function instantaPeTraseu(miscari: readonly Miscare[], ids: readonly string[]): (x: number, y: number, toleranta: number) => string | null {
+  return (x, y, toleranta) => {
+    const el = elementPeTraseu(miscari, x, y, toleranta);
+    return el === null ? null : instantaElementului(el, ids);
+  };
+}

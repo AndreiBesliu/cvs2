@@ -29,8 +29,8 @@ o('X09', P, "gris = canale <= 2", "gris = canale <= 1", 'g', 'gri cu alfa citit 
 o('X10', P, "  if (brut.length < inaltime * rand) return { eroare: 'stricat' };\n", "\n", 'p', 'un IDAT scurt citit cu zerouri')
 
 # ── VRML ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('V01', V, "if (vizitate.has(x)) muncit(LUCRU_TRANSFORM - 1); else vizitate.add(x);", "muncit(LUCRU_TRANSFORM - 1);", 'v', 'ponderea la fiecare Transform: fișierele cinstite refuzate')
-o('V02', V, "if (vizitate.has(x)) muncit(LUCRU_TRANSFORM - 1); else vizitate.add(x);", "vizitate.add(x);", 'v', 'nicio pondere')
+o('V01', V, "} else { vizitate.add(x); f = factori(x); }", "} else { muncit(0, LUCRU_TRANSFORM - 1); vizitate.add(x); f = factori(x); }", 'v', 'ponderea la fiecare Transform: fișierele cinstite refuzate')
+o('V02', V, "          muncit(0, LUCRU_TRANSFORM - 1);\n", "", 'v', 'nicio pondere')
 o('V03', V, "if (++noduri > noduriMaxime) {", "if (false) {", 'v', 'nodurile parsate fără plafon')
 o('V04', V, "if (++noduri > noduriMaxime) {", "if (++noduri >= noduriMaxime) {", 'v', 'chiar la plafonul nodurilor, refuzat')
 o('V05', V, "if (!n.f.has(camp) && ++campuri > campuriMaxime) {", "if (false) {", 'v', 'câmpurile parsate fără plafon')
