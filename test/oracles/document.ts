@@ -465,7 +465,7 @@ function areNefinitO(v: unknown): boolean {
   const stiva: unknown[] = [v];
   while (stiva.length > 0) {
     const x = stiva.pop();
-    if (typeof x === 'number') { if (!Number.isFinite(x)) return true; } else if (typeof x === 'object' && x !== null) stiva.push(...Object.values(x));
+    if (typeof x === 'number') { if (!Number.isFinite(x)) return true; } else if (typeof x === 'object' && x !== null) for (const y of Object.values(x)) stiva.push(y);
   }
   return false;
 }
@@ -1838,7 +1838,8 @@ export function verificaV1(doc: unknown): string[] {
   if (probleme.length > 0) return probleme;
   // Precizarea 5: „un document v1 cu valori peste aceste margini e refuzat la migrare”: se judecă documentul migrat,
   // apoi lanțul continuă la v3, la v4, la v5, la v6, la v7, la v8 și la v9.
-  return cuFinit(doc, verificaV2V9(migreazaV1O(doc as DocV1O)));
+  // Numerele nefinite le judecă verificaV2 (în lanț), pe documentul migrat, care păstrează câmpurile necunoscute.
+  return verificaV2V9(migreazaV1O(doc as DocV1O));
 }
 
 /**
@@ -1894,7 +1895,8 @@ export function verificaPanaLaV9O(doc: unknown): string[] {
   if (!esteObiect(doc)) return ['[schema] documentul nu e un obiect'];
   const s = doc['schema'];
   if (s === 1) return verificaV1(doc);
-  if (s === 2) return cuFinit(doc, verificaV2V9(doc));
+  if (s === 2) return verificaV2V9(doc);
+  // v3–v8 trec prin verificaArboreO, nu prin verificaV2…V9, deci regula numerelor nefinite se pune aici.
   if (s === 3) return cuFinit(doc, verificaV3V9(doc));
   if (s === 4) return cuFinit(doc, verificaV4V9(doc));
   if (s === 5) return cuFinit(doc, verificaV5V9(doc));

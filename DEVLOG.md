@@ -24687,6 +24687,57 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
 
+## 2026-12-26 — Felia 28.9↑h: timpul și fișa pe posturile atelierelor (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, reparațiile auditului ferestrei „Exportă” (a doua oară), aprobate de owner („Da,
+toate 8 (Recommended)”, „Da, cu recomandările (Recommended)”): „28.9↑h, felia 3, timpul și fișa pe posturile atelierelor:
+R4 (estimarea citește programul cu dialectul contractului postului, deci NcStudio, Syntec și Mach4 au timp, fără eroarea
+cititorului GRBL în Rezultat; „Tipărește fișa de lucru” și pe ele), M4 (întârzierea axului la RichAuto, în „Pornirea și
+finalul”). Proba pe corpusul CAM, pe toate posturile, cu cititorul dialectelor; programul nu se schimbă.”
+
+**Started:** 26.12, 13:30 UTC.
+
+**Completed:** 26.12. Toate cele opt posturi au timp; programul neschimbat.
+
+## 2026-12-26 — Felia 28.9↑h-2: avertismentele pe înțeles (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-2, felia 5, avertismentele pe înțeles: R6 (avertismentele din Rezultat trec
+prin `motivPeInteles`: numele elementelor în locul id-urilor, virgula în română), M9 (numele implicit al frezei, tradus la
+afișare; în engleză nu mai apare „freza plata”).”
+
+**Started:** 26.12, 13:56 UTC.
+
+**Completed:** 26.12.
+
+## 2026-12-26 — Felia 28.9↑h-3: textele la zi (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-3, felia 6, textele la zi: R7 („Axul, avansul și Z sigur sunt fixe
+deocamdată”, scos din fereastră și din manual, în ambele limbi), M3, M5, M6, M14 (rândurile 93 și 120 din prag: verifică
+întâi ramura `wip/roadmap-la-zi`, care a adus prag-ul la zi; nu repeta ce e acolo).”
+
+**Started:** 26.12, 15:00 UTC.
+
+**Completed:** 26.12. `wip/roadmap-la-zi` (unirea 362) nu atinsese rândurile 93 și 120.
+
+## 2026-12-26 — Felia 28.9↑h-4: numerele și literele (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-4, felia 7, numerele și literele: M7 (miile scrise într-un singur fel), M8
+(același diametru scris la fel pe fișă; numele frezei cu diacritice, 5a), M10.”
+
+**Started:** 26.12, 17:30 UTC.
+
+**Completed:** 26.12. Numele frezei cu diacritice (5a) era deja în 28.9↑h-2.
+
+## 2026-12-26 — Felia 28.9↑h-5: tastatura și ecranele mici (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-5, felia 8, tastatura și ecranele mici: M11 (modul urechilor alese nu pierde
+focusul), M12 (44 px pe atingere la orice densitate, 6a), M13 (la densitatea mare, pe ecrane mici, fereastra nu iese pe
+orizontală). Probele cu fontul lat, la 390, 640 × 360 și 1024 px.”
+
+**Started:** 26.12, 17:55 UTC.
+
+**Completed:** 26.12, 18:35 UTC.
+
 **Started:** 26.12, 12:10 UTC, 3.Bw-8 (Sonnet 5.6): „3.Bw-8 (de la sesiunea principală). […] contorul `scrieri` se poate
 bloca […] urcările în lucru nu se socotesc în spațiul din cont […] clientul renunță înaintea serverului la `incheie` […]
 mărunțișuri”.
@@ -24722,6 +24773,42 @@ pragul față de bucla unui profil cu intrări e max(P, min(P + ρ, D + 1)), în
 ale corpusului 2.6, cu o singură freză, ar fi omis colțuri pe care `main` le taie). Figura incrustației drepte o dată pe grup,
 vecinele doar pe o foaie cu degajări. Marginile oracolului pentru locaș: desenul lărgit cu s, desenul lărgit cu ρ + s. ADR 0032,
 completarea a doua, cu limitele. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
+
+## 2026-12-26 — Felia 21.E↑: relieful din vectori (extrudarea, Spin, Turn) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, la „Vreau sa avansam mai repede pa partea de 3d in general” al owner-ului, cu linia aleasă
+de el („Extrudare, Spin, Turn (Recommended)”) și întrebările de proiectare hotărâte dinainte („Cu recomandările”): felia 21.E↑,
+rândurile 64 și 65 din prag, ADR 0380, pe `wip/21.E-extrudare`: ADR-ul întâi, oracolul pe hârtie, codul cu probele întâi.
+
+**Started:** 26.12, 14:47 UTC.
+
+**Completed:** 26.12. ADR 0380 (propus, implementat cu recomandările); 21.E↑a (partea pură și workerul), 21.E↑b (secțiunea
+„Relief din vectori”) și 21.E↑c (două șine, Two Rail Sweep). Otrăvurile: `test/otravuri/21.E.py`, 34 cu martorul, rulate
+într-o clonă: la prima rulare 26 prinse și 8 scăpate (cu martorul); șase au primit câte o probă țintită și sunt prinse la a
+doua rulare (E10 colțul mai ascuțit decât limita, E24 suprapunerea secțiunilor, E25 profilul nesimetric între șine, E26 a doua
+șină închisă, E27 workerul pe un relief mărit, E33 o piesă cu relief și o linie). E06 (paza `h > 0 ? h : 0` din
+`inaltimeProfil` scoasă) e practic echivalentă. Plus trei otrăvuri ale panoului (E34–E36: șinele trimise invers, înălțimea
+ignorată, șinele care nu ajung la calcul), prinse de proba nouă din browser a celor două șine. Pe scurt: 37, dintre care 35
+prinse, martorul scăpat și E06 echivalentă. Despre E06: baza profilului e minimul tuturor bucăților și al vârfurilor, deci înălțimea
+citită e cel puțin 0 până la rotunjirea dublelor (~1e-15 mm), sub cuantizarea dalelor (~4,6e-5 mm la 3 mm de relief). Mărimea, din rapidul pe `463cad3b2` față de `main` `7f2d8d7d5`: totalul
+1 250,3 → 1 257,5 / 1 400 kB (+7,2), pornirea neschimbată (117,3 kB; cu ușa și cu Atelierul 124,6 / 125).
+
+## 2026-12-26 — Felia 21.E↑-2: reparațiile recenziei lui 21.E↑ (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „21.E↑-2: recenzia lui 21.E↑ (pe 880fc1db3) a găsit două lucruri importante, reproduse;
+repară-le în worktree-ul tău, pe aceeași ramură, apoi raportează un commit cu rapidul și completul verzi.” (celulele goale izolate
+în „Două șine”; groapa în spatele unui capăt drept, cu decizia: capătul drept golește o celulă doar când nicio altă parte a căii
+n-o acoperă, la fel cu colțurile rotunjite, precizată în ADR 0380 §2; plus mărunțișurile: oracolul „în colț” cu limita, capetele
+la „în colț”, șinele care se ating).
+
+**Started:** 26.12, 18:45 UTC.
+
+**Completed:** 26.12. Două șine: marja relativă a intervalului de celule (fără găuri: 0 din 600 de perechi, și la 2 000 mm);
+extrudarea ca unire a părților căii, cu „cea mai apropiată dintre părțile care acoperă celula”; oracolul la aceeași regulă, cu
+limita colțului; ADR 0380 §2 și §5 precizate. Otrăvurile: `test/otravuri/21.E-2.py`, 12 cu martorul, rulate într-o clonă după
+baza verde: 11 / 11 prinse, din prima, martorul scăpat; E09–E15 din `21.E.py`, mutate pe codul nou: 7 / 7 prinse. Probele, roșii
+pe `880fc1db3` (fără reparații): cazul recenziei, cele 600 de perechi, șinele încrucișate și atinse, rândul de pe o șină, groapa,
+comparațiile cu oracolul; verzi după. Pornirea neschimbată (codul e în workerul reliefului).
 
 ## 2026-12-26 — Felia 3.Bx: plafoanele ușilor de import 2D (Model: Claude Sonnet 5.6)
 
@@ -24815,6 +24902,18 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
 
+## 2026-12-26 — Felia 3.Bv-3: mărunțișurile recenziei lui 3.Bv-2 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: loc în pornire (textul salvat la cerere), oracolul care cade pe liste mari, proba de
+pe emulatoare a lacunei contului, temporizatoarele de 1 s și 5 s, jurnalul de N ori, motivul „rev”, `resurseDinCont`,
+documentele și lucrurile mai vechi (plafonul la „Deschide”, Ctrl+S cu fereastra deschisă, butoanele rămase oprite).
+
+**Started:** 26.12, 19:00.
+
+**Completed:** 26.12. Toate nouă (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 943 → 127 883 octeți
+(loc: 117). Proba de pe emulatoare, rulată local pe porturi mutate, cade cu otrava lacunei. Otrăvurile:
+`test/otravuri/3.Bv-3.py`, iar 7 vechi, mutate (una a plecat cu temporizatorul).
+
 ## 2026-12-26 — Felia 3.Bx-3: a doua recenzie a plafoanelor de import (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „3.Bx-3. Recenzia lui 3.Bx-2 (`a6c9b33d9`) n-a găsit nimic important adus de felie:
@@ -24880,6 +24979,18 @@ cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatur�
 **Completed:** 26.12. Gestul în `gest.acum` cât rulează acțiunea, cerut de deschizătorul ferestrei; întoarcerea în cadru
 nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
 `test/otravuri/28.1v-11.py`.
+
+## 2026-12-26 — Felia 28.1↑v-12: mărunțișurile recenziei lui 28.1↑v-7…v-11 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia independentă a lui 28.1↑v-7…v-11 (`6fa672480`), curată: șapte mărunțișuri
+(gestul lui Ctrl+S după alte gesturi, comentariile, deschizătorii fără probă, fereastra deschisă dinăuntrul alteia, clicul
+cu `detail` 0, manualul, fereastra de 50 ms a lui Tab).
+
+**Started:** 26.12, 20:30.
+
+**Completed:** 26.12. Toate șapte; în plus, apăsarea ascultată înaintea uneltelor desenului. Semnul lui Tab se șterge la focusul
+următor, nu cu `setTimeout` (completul căzuse la ciclurile cu Tab prin cadru). Escape ascultat din clipa în care fereastra se
+vede (`useLayoutEffect`; găsit sub încărcare). Gestul ținut cu fiecare fereastră (manualul din „Frezele mele”; găsit la porți). Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-12.py`, `28.1v-12b.py`.
 
 ## 2026-12-26 — 3.Bw-9: recenzia lui 3.Bw-8 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
 
@@ -24971,6 +25082,23 @@ ordinea globală prin sortarea topologică a listelor foilor (`ordineGlobala`), 
 otrăvurile `28.9g-5.py` și ancorele mutate în zece liste. Pornirea: bucata 116 504 → 116 551 B gzip (sub baza `92672917d`,
 116 758), aceleași 150 de nume în lista de preîncărcare.
 
+
+## 2026-12-27 — Felia 28.9↑g-6: reparațiile recenziei duble a lui 28.9↑g-5 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia dublă (Opus 5.5 și Opus 5.6) a lui 28.9↑g-5: „28.9↑g-6, înaintea lui S2 […] Fă g-6
+pe o ramură nouă, `wip/28.9g-6`, din `origin/unire-371` (97b37bca1)”: cuprinderea pe toate instanțele (cu probele recenzenților,
+întâi roșii), „A mea” fără nicio mutare din ordinea globală (REC-1), ruptura ciclului înăuntrul lui, ordinea reală pe o foaie cu
+conflict, urechile judecate o dată pe grosime, prea scurte fără numele altei foi, rangurile egale la deschidere; otrăvurile, cu M03
+și M07.
+
+**Started:** 26.12, 23:55 UTC.
+
+**Completed:** 27.12, 00:56 UTC. ADR 0291, „Implementarea 28.9↑g-6”; ADR 0133, „Limitele”. `cuprinseFoaie` (toate instanțele,
+`src/model/cuprinseFoaie.ts`), `cuprinse` adună aceeași cheie; `aliniatePeGlobal` (pornirea „A mea”, intrarea și rangurile
+egale); `ordineGlobala` rupe ciclul cu Tarjan, la sursa care strică cele mai puține foi; `riscuriToate` dă `reala` și `reale`,
+`alte` pe locurile listei, crescător; `legaturiPeOrdine`; `urechiGresitePeFoi`. Probele întâi, roșii pe `97b37bca1`; otrăvurile
+`28.9g-6.py` și ancorele mutate în trei liste.
+
 ## 2026-12-26 — Felia 10.9↑g-11: pragul față de intrările vecinei, măsurat pe program (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, dubla recenzie a lui 10.9↑g-10: intrarea iese la ρ√2 de buclă la un colț convex, nu la ρ;
@@ -24996,6 +25124,17 @@ perechile Ø12 / Ø12, Ø6 / Ø6, Ø3 / Ø3 (c din 0,5 în 0,5) cade pe g-11 (p�
 programe cu o singură freză omit câte două colțuri (C04, C54, C104, C107, C108), iar la C73 se schimbă doar motivul; restul
 corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat pe g-11: colțurile omise acum lăsau 1,19–5 mm.
 
+
+## 2026-12-27 — 28.9↑h: recenzia și loc în pornire (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „înainte de unire trebuie să-ți faci loc în pornire. `main` a urcat la 124,995 / 125 kB
+[…] Ținta: cel puțin ~0,3 kB liberi după felie”; apoi recenzia lui f84644594: M7 întreg, golurile de probă R04 și R01,
+avertismentele deja traduse și numele foilor, manualul.
+
+**Started:** 27.12, 00:55 UTC.
+
+**Completed:** 27.12.
+
 ## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
 
 **Started:** 26.12, 21:05 UTC: „3.Bw-11: recenzia lui 3.Bw-8…10 (feb79be6b) n-a găsit nimic important; felia e în unirea
@@ -25003,6 +25142,127 @@ corpusului, cazurile §8 și aurul plăcilor, octet cu octet. Costul, măsurat p
 
 **Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
 Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
+
+## 2026-12-27 — 3.Bw-12: recenzia lui 3.Bw-11 (agent, pe `wip/audit-7-cont-12`) (Model: Claude Sonnet 5.6)
+
+**Started:** 27.12, 00:41 UTC: „3.Bw-12: recenzia lui 3.Bw-11 (5c2da8b24) zice că se poate uni. Îl pun în unirea 373 […].
+Pornește 3.Bw-12 pe o ramură nouă, `wip/audit-7-cont-12`, din `origin/unire-373` […]”.
+
+**Completed:** 27.12. Urcarea cu o scriere din ultimele 10 minute rămâne proaspătă (`scrisLa`); scrierile fără termen (nu se
+pot opri din cod, măsurat), editorul 320 s la `trimite`; cod pentru peste 5 000 de părți; atenția din Diagnoză în fiecare
+noapte; marcajul stricat. ADR 0156 și 0371, „Precizările”.
+
+## 2026-12-26 — Felia 21.E↑-3: reparațiile recenziei lui 21.E↑-2 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „21.E↑-3: recenzia lui 21.E↑-2 (7be934a10) spune „nu se poate uni așa”. Repară, pe
+aceeași ramură, după ce aduci `origin/main` (f3981096f sau mai nou).” (partea greșită la vârful și capetele rotunjite, pe o
+parte, cu oracolul independent; costul „în colț”, cel mult ~1,5 × față de codul de dinainte, probat pe numărători; crăpăturile
+de pe granițele părților; mărunțișurile: arcul cu profil nesimetric, marjele „Două șine”, proba la coordonate mari, întoarcerea
+completă, faldurile).
+
+**Started:** 26.12, 23:00 UTC.
+
+**Completed:** 27.12. `origin/main` (`f3981096f`) adus. Extrudarea: domeniile după punctul cel mai apropiat (vârful în unghiul
+din afară, la ambele feluri de colțuri, cu partea din afara întoarcerii; capătul rotunjit în semiplanul din spatele lui),
+granițele închise (suprapunerea de 1e-9, distanța 0 pe cale, partea nedeslușită a așezării, egalitatea în 1e-12), arborele după
+domenii, cu margini de jos și oprirea în ordinea lor. Oracolul extrudării, scris din nou (punctul cel mai apropiat al fiecărei
+bucăți, arcele exacte, partea vârfului din sensul întoarcerii); pe codul de dinainte a făcut să cadă și 13 probe vechi din
+`relief.vectori.test.ts`. Probele noi (`relief.vectori.parte.test.ts`), roșii întâi: partea (cazurile recenziei), oracolul pe
+cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea completă, costul numărat. ADR 0380 §2 și §5 la zi. Otrăvurile, pe codul final:
+`21.E-3.py` 27 / 29 (G21, G22 practic echivalente, scrise), martorul scăpat; F01–F08 8 / 8, E09, E11–E14 5 / 5; poarta 0 VOID.
+Rapidul (52032399533) și completul (52032429080) verzi pe `154a8a493`. Totalul +1,1 kB (1 269,0 / 1 400 cu `main`), pornirea
+neschimbată.
+
+## 2026-12-27 — Felia 28.1↑v-13: rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-12 (`6fa672480..3bf129e0d`): „nu se poate uni încă”, o fereastră
+care își schimbă rădăcina `aria-modal` ia gestul clicului (importul, clic pe „Relief”); mărunțișurile: cererea veche a lui
+Ctrl+S după o a doua acțiune din paletă, tasta pe `document`, semnul lui Tab înaintea lui `focus()`, `useLayoutEffect` sub
+Suspense, otrava O8.
+
+**Started:** 27.12, 01:40.
+
+**Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
+pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.
+
+## 2026-12-27 — Felia 3.Bv-4: recenzia lui 3.Bv-3 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: două lucruri importante (acordul de plecare care trăiește după închiderea ferestrei;
+fila care preia scrierea fără bucata textului nu poate salva) și șapte mărunțișuri; pe `wip/audit-6-salvare-4`, cu `main`
+adus.
+
+**Started:** 26.12, 23:00.
+
+**Completed:** 27.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 950 → 127 963 octeți (margine
+37; pe `main`, înainte, 50). Otrăvurile: `test/otravuri/3.Bv-4.py`, iar 3 vechi din 3.Bv, mutate (D01, D02 din 3.Bv-3, înlocuite).
+
+## 2026-12-26 — Felia 20.1↑l: „Cu placa / Doar piesa” în vederea 3D, și nimic de pe pânză peste ea (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „Cererea owner-ului (26.12), cuvânt cu cuvânt: „Am importat un stl, am marit grosimea
+foii si am facut simularea 3d. Se pare ca a fost importat corect fisierul. Dar, la simulare se vedea piesa 3d ca si cum ar fi
+intr-un bloc de lemn. Este bine ca pot vedea ce material ramane in jurul piesei. Ce vreau este sa pot comuta intre piesa goala
+si cum apare acum.” La întrebarea „cum îl fac?”, owner-ul a ales: „Placa / Doar piesa (Recommended)””, cu proba întâi, partea
+pură separată de desen, manualul, mărimea, otrăvurile și porțile. Apoi, tot de la sesiunea principală: „Owner-ul (26.12):
+„hmm, inca ceva, in simularea 3d, se suprapunea meniul de la sheet. cel de sub foaie””.
+
+**Started:** 26.12.
+
+**Completed:** 26.12, 13:13 (UTC). Comutatorul pe „Modelul” și „Tăiat” (masca văzută de sus, pereți la margine,
+ținut în browser); comenzile de sub foi și semnele urechilor ascunse cât e deschisă vederea 3D. Programul, neatins. Probele
+întâi, roșii pe `cf559288b`. Pornirea 117,4 → 117,3 kB, totalul 1 249,9 → 1 252,4 kB. Otrăvurile: `test/otravuri/20.1l.py`.
+
+## 2026-12-26 — Felia 20.1↑l-2: reparațiile recenziei lui 20.1↑l (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „20.1↑l-2. Recenzia independentă a lui 20.1↑l (`e0f08083d`) a găsit **un lucru
+important** și câteva mărunțișuri. Lucrezi tot pe `wip/3d-piesa` […] cu proba întâi. Adu întâi `main`”. Important: pe
+„Modelul”, cu „Doar piesa”, pereții porneau de la cel mai jos punct al suprafeței, nu de la baza piesei. Mărunțișuri: banda
+pieselor legate peste vederea 3D; vederea deschisă într-un mod al pânzei; „Tăiat” gol fără rețea; costul măștii; pereți
+neșterși, textele engleze, proba de 120 s, ADR-ul, atributele de la ieșirile devreme, cadrul rămas la PgUp / PgDn.
+
+**Started:** 26.12.
+
+**Completed:** 26.12, 21:49 (UTC). Toate punctele, cu probele întâi roșii. Otrăvurile 39 / 39, plus martorul (N08 era
+întâi echivalentă: `hidden` nu ascunde un `.cip`; refăcută). Masca pe un octet (R8), făcută doar cu „Doar piesa”.
+Calculul marginii (`peretiPiesa`, `mascaGrila`) rămâne pe firul principal (propunere: în worker).
+
+## 2026-12-27 — Felia 20.1↑l-3: a doua recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „20.1↑l-3: recenzia lui 20.1↑l-2 (97636118d) zice „încă nu”, pentru un singur lucru
+important. […] **„Doar piesa” apăsat pe „Modelul” cât se face câmpul modelului oprește calculul și îl reia de la zero.**”
+Plus mărunțișurile: placa la prima încărcare, refuzul rămas după baghetă, R02, eroarea altui element din `catch`, engleza,
+nota, `aria-label`, două probe instabile.
+
+**Started:** 27.12.
+
+**Completed:** 27.12, 01:25 (UTC). Toate, cu probele întâi roșii.
+
+## 2026-12-26 — Felia 3.By-4: a treia recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-4. Recenzia lui 3.By-3 (`1a1b1f884`) n-a găsit nimic adus de felie […]” (grupul
+cinstit refuzat, cuvântul lung, banda Deflate a TIFF-ului, mărunțișurile).
+
+**Started:** 26.12, 18:05.
+
+**Completed:** 26.12. Cu probele întâi; banda TIFF era deja închisă de 3.Bx. Otrăvurile: `test/otravuri/3.By-4.py`.
+
+## 2026-12-26 — Felia 3.By-5: a patra recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-5: recenzia lui 3.By-4 (fcb9fa56c) cere două reparații înaintea unirii, apoi
+mărunțișurile” (creditul cumpărat cu triunghiuri degenerate, `apply` pe stiva workerului, mesajele, al doilea `IHDR`).
+
+**Started:** 26.12, 21:00.
+
+**Completed:** 26.12. Cu probele întâi; atacul degenerat de la ~12 s la ~2 s CPU, scena cinstită la plafon de la ~8 s la ~5 s;
+fixturile VRML identice. Otrăvurile: `test/otravuri/3.By-5.py`.
+
+## 2026-12-27 — Felia 3.By-6: a cincea recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-6: recenzia lui 3.By-5 (37a32ba81) recomandă să nu unim așa” (numele lungi care
+blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișurile).
+
+**Started:** 27.12, 00:05.
+
+**Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
 
 ## 2026-12-26 — Felia 22.B↑-2: recenzia îmbinărilor reliefului (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
 

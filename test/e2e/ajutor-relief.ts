@@ -3,10 +3,11 @@ import { expect, type Page } from '@playwright/test';
 /**
  * Relieful pe planșă, pentru probele care au nevoie de unul (ADR 0310, ADR 0312): o imagine de 64 × 32 px (sau `px` × `px` / 2),
  * jumătatea din stânga albă, cea din dreapta neagră, adusă prin „Importă…” ca relief, cu `latime` mm pe lățime (1 mm pe celulă
- * la 64), 5 mm înălțime (implicitul ferestrei). Pagina trebuie să fie deschisă; la capăt, piesa reliefului e aleasă și panoul
+ * la 64), 5 mm înălțime (implicitul ferestrei), cu `baza` mm
+ * sub suprafață, dacă e dată. Pagina trebuie să fie deschisă; la capăt, piesa reliefului e aleasă și panoul
  * arată secțiunea Relieful. Merge în orice limbă: butoanele se caută după `data-*`.
  */
-export async function importaRelief(page: Page, latime = 64, px = 64): Promise<void> {
+export async function importaRelief(page: Page, latime = 64, px = 64, baza?: number): Promise<void> {
   await expect(page.locator('[data-camp="fisier-svg"]')).toBeAttached();
   await page.evaluate(async (px) => {
     const c = new OffscreenCanvas(px, px / 2), g = c.getContext('2d');
@@ -27,6 +28,10 @@ export async function importaRelief(page: Page, latime = 64, px = 64): Promise<v
   await page.getByTestId('import-rezultat').locator('label').filter({ has: page.locator('[data-camp="import-rezultat-relief"]') }).click();
   await page.locator('[data-camp="relief-latime"]').fill(String(latime));
   await page.locator('[data-camp="relief-latime"]').press('Enter');
+  if (baza !== undefined) {
+    await page.locator('[data-camp="relief-baza"]').fill(String(baza));
+    await page.locator('[data-camp="relief-baza"]').press('Enter');
+  }
   await expect(page.getByTestId('relief-grila')).toBeVisible();
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

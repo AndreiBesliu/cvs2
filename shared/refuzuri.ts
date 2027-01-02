@@ -5,7 +5,7 @@
  */
 export type RefuzProiecte =
   | 'cont-neconfirmat' | 'fara-drept' | 'plin-spatiu' | 'plin-numar' | 'prea-des' | 'in-cos' | 'doar-din-cos'
-  | 'intrerupta' | 'fisier-stricat' | 'lipsa-din-cont';
+  | 'intrerupta' | 'fisier-stricat' | 'lipsa-din-cont' | 'prea-multe-parti';
 
 export type RefuzAbonament = 'fara-abonament' | 'email-neconfirmat' | 'cont-neconfirmat' | 'nivel-indisponibil' | 'plata-indisponibila' | 'alta-fereastra';
 

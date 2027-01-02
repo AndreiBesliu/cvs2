@@ -5,7 +5,7 @@ import { CALE_SETARI, COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import {
   CALE_SINCRON_PROIECTE, cerereProiecteDin, CERERE_OCTETI, COLECTIE_CURATARE_PROIECTE, COLECTIE_FISIERE_PROIECTE, COLECTIE_PROIECTE_CONT,
   COLECTIE_URCARI_PROIECTE, marimeParte, PREFIX_STORAGE_PROIECTE, PROIECTE_IN_CONT, partiFisier, spatiuDin, URCARE_VALABILA_MS,
-  URCARI_DESCHISE, URCARI_PE_ORA, VERSIUNI_IN_CONT, ZILE_COS_CONT,
+  URCARI_DESCHISE, URCARI_PE_ORA, PARTI_TRIMISE_MAX, VERSIUNI_IN_CONT, ZILE_COS_CONT,
   type CerereProiecte, type ConflictProiect, type FisierProiect, type ParteCeruta, type ParteTrimisa, type ProiectInCont,
   type RaspunsCos, type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte, type RaspunsTrimite,
   type VersiuneInCont,
@@ -58,13 +58,12 @@ export type LimiteProiecte = {
 };
 const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_IN_CONT, urcariPeOra: URCARI_PE_ORA, deschise: URCARI_DESCHISE };
 
-/** Cât poate încă rula un `trimite` care și-a lăsat marcajul: termenul funcției (300 s) cu o margine. */
-export const SCRIERE_MAX_MS = 10 * 60 * 1000;
 /**
- * Termenul unei cereri de scriere în Storage, sub `SCRIERE_MAX_MS`. `File.save` fără precondiție nu reia cererea (`maxRetries = 0`
- * în `@google-cloud/storage`), deci o scriere nu durează mai mult.
+ * Cât poate încă rula un `trimite` care și-a lăsat marcajul: de două ori termenul funcției (300 s). O scriere începută nu se
+ * poate opri din cod (`save` din `@google-cloud/storage` nu primește un semnal, iar `timeout`-ul lui nu ajunge la cerere), deci
+ * marginea se sprijină pe termenul funcției și pe bugetul de mai jos, care nu mai pornește scrieri peste 240 s.
  */
-const TERMEN_SCRIERE_MS = 100 * 1000;
+export const SCRIERE_MAX_MS = 10 * 60 * 1000;
 /** Cât ține cel mult ștergerea sincronă a părților urcărilor scoase; restul trece la curățarea de noapte. */
 const BUGET_STERGERE_MS = 15 * 1000;
 /**
@@ -125,8 +124,8 @@ async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: n
   const r = refCuratare(db, uid);
   const m = await tx.get(r);
   const d: unknown = m.get('dupa');
-  // Un marcaj fără `dupa` n-ar fi găsit de curățare (interogarea cere câmpul): ca unul care nu există.
-  const vechi = typeof d === 'number' ? d : Number.POSITIVE_INFINITY;
+  // Un marcaj fără `dupa` (ori cu unul stricat) n-ar fi găsit de curățare (interogarea cere câmpul): ca unul care nu există.
+  const vechi = typeof d === 'number' && Number.isFinite(d) && d >= 0 ? d : Number.POSITIVE_INFINITY;
   // `cereri` spune curățării în curs că s-a cerut ceva după instantaneul ei.
   return () => {
     tx.set(r, { dupa: Math.min(dupa, vechi), cereri: FieldValue.increment(1), ...(scoase.length > 0 ? { scoase: FieldValue.arrayUnion(...scoase) } : {}) }, { merge: true });
@@ -288,7 +287,7 @@ async function incepe(
       const rang = (d: DocumentSnapshot): number => {
         const incheiata = d.get('incheiere') === true;
         if (incheiata && acum - ms(d.get('incheiereLa')) >= SCRIERE_MAX_MS) return 0;
-        return incheiata || marcajeProaspete(d) ? 2 : 1;
+        return incheiata || acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS ? 2 : 1;
       };
       const deschise = vechi.filter((d) => intreg(d.get('expira')) >= acum).sort((a, b) => rang(a) - rang(b) || ms(a.get('creatLa')) - ms(b.get('creatLa')));
       const peste = deschise.slice(0, Math.max(0, deschise.length - (l.deschise ?? URCARI_DESCHISE) + 1));
@@ -405,13 +404,13 @@ async function trimite(
     const trimis = intreg(u.get('trimis'));
     if (trimis + octeti > 2 * intreg(u.get('nevoie'))) throw new HttpsError('resource-exhausted', 'salvarea a primit mai mult decât îi lipsea', codRefuz('intrerupta'));
     // Clipa marcajului e cea a tranzacției (ceasul cererii plus cât a trecut), nu cea de la intrarea cererii.
-    tx.update(ref, { trimis: trimis + octeti, [`scrieri.${scriere}`]: acum + (Date.now() - pornit) });
+    const clipa = acum + (Date.now() - pornit);
+    tx.update(ref, { trimis: trimis + octeti, scrisLa: clipa, [`scrieri.${scriere}`]: clipa });
   });
   try {
     for (const { p, o } of parti) {
-      const ramas = (l.bugetTrimiteMs ?? BUGET_TRIMITE_MS) - (Date.now() - pornit);
-      if (ramas <= 0) throw preaTarziu();
-      await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream', Math.min(TERMEN_SCRIERE_MS, ramas));
+      if (Date.now() - pornit >= (l.bugetTrimiteMs ?? BUGET_TRIMITE_MS)) throw preaTarziu();
+      await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream');
     }
   } finally {
     // Urcarea poate să nu mai existe (scoasă, expirată, încheiată): părțile tocmai scrise ar rămâne orfane, deci pleacă aici (sau,
@@ -651,7 +650,14 @@ export async function trateazaProiectele(
 ): Promise<RaspunsListaProiecte | RaspunsIncepe | RaspunsTrimite | RaspunsIncheie | RaspunsDescarca | RaspunsCos> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const c = cerereProiecteDin(data);
-  if (!c) throw new HttpsError('invalid-argument', 'cererea');
+  if (!c) {
+    // Peste plafonul părților pe cerere, omul primește motivul, nu „cererea”.
+    const d = data as { actiune?: unknown; parti?: unknown } | null;
+    if (d?.actiune === 'trimite' && Array.isArray(d.parti) && d.parti.length > PARTI_TRIMISE_MAX) {
+      throw new HttpsError('invalid-argument', 'salvarea a trimis prea multe părți deodată', codRefuz('prea-multe-parti'));
+    }
+    throw new HttpsError('invalid-argument', 'cererea');
+  }
   const t = acum.getTime();
   try {
     switch (c.actiune) {
