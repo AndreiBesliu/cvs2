@@ -94,14 +94,14 @@ export function SemneUrechiFoaie({ doc, indexFoaie, vedere, marime, lemn }: {
 
 /**
  * Locurile alese intră în operație, cu modul „alese” (ADR 0211, 3a); fără nicio ureche, operația rămâne „alese”, fără locuri.
- * Urechile operației, dacă documentul nu le are încă, sunt cele ale rândului ferestrei.
+ * Numărul, lungimea și grosimea sunt cele ale rândului ferestrei (cu ele s-au judecat locurile), și peste ale operației.
  */
 function cuUrechi(doc: Document, piesa: string, operatie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number },
   locuri: Locuri): readonly Operatie[] {
   const cuLocuri = Object.keys(locuri).length > 0;
   return (doc.piese.find((x) => x.id === piesa)?.operatii ?? []).map((o): Operatie => {
     if (o.id !== operatie) return o;
-    const { locuri: _vechi, ...baza } = o.urechi ?? { numar: urechi.numar, latime: urechi.latime, grosime: urechi.grosime };
+    const { locuri: _vechi, ...baza } = { ...o.urechi, numar: urechi.numar, latime: urechi.latime, grosime: urechi.grosime };
     void _vechi;
     // Copia pune cheile (un id poate fi „__proto__”): răspândirea le creează ca date.
     return { ...o, urechi: { ...baza, mod: 'alese', ...(cuLocuri ? { locuri: { ...locuri } as Record<string, LocUreche[]> } : {}) } };

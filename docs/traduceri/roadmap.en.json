@@ -7861,6 +7861,10 @@
       "ro": "„Trimite la imprimantă” din Easy 3Draw și „Din Easy 3Draw…” la imprimantă",
       "en": "“Send to printer” from Easy 3Draw and “From Easy 3Draw…” at the printer"
     },
+    "bbcc8c8c0eb40576": {
+      "ro": "**Mărunțișurile recenziei lui 28.9↑h** (ADR 0291, „Implementarea 28.9↑h-6”). Refuzurile „Toate foile” sunt în limba ferestrei, iar numele foii nu mai primește virgula. La „Alege pe desen…”, numărul urechilor e cel scris în rând, iar „Gata” scrie în proiect numărul, lungimea și grosimea din rând, peste cele ale operației. Probele care lipseau: banda modurilor pe nume, forma rampei încrucișărilor, `$$`-ul lângă traseu (schimbat, oprit), traseul peste buget. Exportul incrustației din probă așteaptă 30 s. Programul, neschimbat.",
+      "en": "**Small fixes from the 28.9↑h review** (ADR 0291, “Implementing 28.9↑h-6”). The refusals of “All sheets” are in the window's language, and the sheet name no longer gets a decimal comma. In “Choose on the drawing…”, the number of tabs is the one written in the row, and “Done” writes into the project the number, length and thickness from the row, over the operation's own. The missing tests: the mode banner by piece name, the ramp form of crossings, the `$$` next to the toolpath (changed, stopped), the toolpath over budget. The inlay export test waits 30 s. The program is unchanged."
+    },
     "bbceb2e225773791": {
       "ro": "Cele șase contestate, îndreptate",
       "en": "The six contested poisons, fixed"
@@ -8688,6 +8692,10 @@
     "d30ff102a8448021": {
       "ro": "Imaginea podului ESP3D",
       "en": "The ESP3D bridge image"
+    },
+    "d32198b3f5f16fd1": {
+      "ro": "Mărunțișurile recenziei lui 28.9↑h",
+      "en": "Small fixes from the 28.9↑h review"
     },
     "d33eb029eebd05ea": {
       "ro": "**Clasicul: Decupează, Copiază, Lipește** (ADR 0254 §3, răspunsurile 2a și 3a). Copiază ține piesele alese ca fragment de document (JSON canonic, versiunea curentă) în clipboardul aplicației (`localStorage`, văzut din toate filele aplicației); Lipește îl trece prin ușa documentului și pune piese noi și independente pe foaia activă, decalate ca la Ctrl+D (aceiași octeți, proba unitară), sau pe loc (Ctrl+Shift+V); Decupează = Copiază + Șterge, într-un singur pas de anulare. Tastele, din evenimentele `cut` / `copy` / `paste` (un câmp și un text ales rămân ale browserului); un SVG lipit din alt program deschide Importă. În meniul de clic dreapta și în paletă. Abateri: „Decupează” (nu „Taie”), fragmentul de altă versiune refuzat, cotele necopiate. **Mărimea:** pornirea 116,4 → 116,8 kB, cu ușa și cu Atelierul 124,0 / 125. **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5). **Otrăvurile:** 28.2-1, 18 / 18 (P06 și T05, practic echivalente, scoase).",

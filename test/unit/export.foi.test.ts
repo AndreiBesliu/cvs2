@@ -8,6 +8,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import './limbi.ts';
+import { adaugaMesaje } from '../../src/i18n/t.ts';
+import { enExport } from '../../src/i18n/export.en.ts';
+import { roExport } from '../../src/i18n/export.ro.ts';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { crc32 } from '../../src/io/crc32.ts';
 import { scrieZip } from '../../src/io/scrieZip.ts';
@@ -18,6 +21,8 @@ import { faraComentarii, faraComentariiOcteti, foiIdentice, numeInArhiva } from 
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { docDin, ID } from './ajutor-document.ts';
 
+// Refuzurile sunt în textele exportului (felia 28.9↑h-6).
+adaugaMesaje({ ro: roExport, en: enExport });
 const b = (s: string): Uint8Array => new TextEncoder().encode(s);
 const LIMITE = { fisiere: 1000, octetiFisier: 50_000_000, octetiTotal: 200_000_000 };
 
