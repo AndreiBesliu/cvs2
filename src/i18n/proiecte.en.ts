@@ -144,6 +144,7 @@ export const enProiecte = {
   'proiecte.cont.refuz.necunoscut': 'The request didn’t finish. Try again; if it keeps happening, reload the page.',
   'proiecte.cont.refuz.instanta': 'Accounts aren’t available on this instance.',
   'proiecte.cont.refuz.cos': '“{nume}” is in your account’s trash, so it can’t be saved there.',
+  'proiecte.cont.refuz.lent': 'Your account didn’t answer in time. Try again in a moment.',
   'proiecte.cont.refuz.retea': 'No connection to your account. Try again when you’re online.',
   'proiecte.cont.refuz.altul': 'The account open in this browser changed. Close this window and open it again.',
   'proiecte.cont.refuz.fisier': 'The project from your account couldn’t be opened: {detaliu}',

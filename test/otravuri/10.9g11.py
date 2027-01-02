@@ -11,13 +11,13 @@ def o(id, fis, vechi, nou, set, ce):
 J = 'src/cam/job.ts'
 D = 'test/oracles/degajari.ts'
 M = 'test/oracles/degajariMasura.ts'
-P = "    return p + rho * Math.SQRT2;"  # mutate la g-12 (excepția freze egale a plecat)
+P = "    return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;"  # mutate la g-13 (regula părții)
 
 # Aplicația.
-o('R01', J, P, "    return p + rho;", 'app', 'ρ în loc de ρ√2 (capătul sfertului la ρ, ca pe g-10)')
-o('R02', J, P, "    return Math.max(p, Math.min(p + rho * Math.SQRT2, pragDe(iu)));", 'app', 'plafonul D + 1 înapoi')
-o('R03', J, P, "    return diametruDe(ib) > diametruDe(iu) ? p : p + rho * Math.SQRT2;", 'app', 'freza vecinei mai groasă: ρ uitat (ramura D_v > D)')
-o('R04', J, P, "    return p + rho * Math.SQRT1_2;", 'app', 'ρ / √2')
+o('R01', J, P, "    return deseu(q) || deseu(e) ? p + u.intrari.raza : p;", 'app', 'ρ în loc de ρ√2 (capătul sfertului la ρ, ca pe g-10)')
+o('R02', J, P, "    return deseu(q) || deseu(e) ? Math.max(p, Math.min(p + u.intrari.raza * Math.SQRT2, pragDe(iu))) : p;", 'app', 'plafonul D + 1 înapoi')
+o('R03', J, P, "    return diametruDe(ib) <= diametruDe(iu) && (deseu(q) || deseu(e)) ? p + u.intrari.raza * Math.SQRT2 : p;", 'app', 'freza vecinei mai groasă: ρ uitat (ramura D_v > D)')
+o('R04', J, P, "    return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT1_2 : p;", 'app', 'ρ / √2')
 # Oracolul condițiilor.
 o('R05', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = P0 + rho;", 'oracol', 'oracolul: ρ în loc de ρ√2')
 o('R06', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = b.D > 2 * x.R ? P0 : P0 + rho * Math.SQRT2;", 'oracol', 'oracolul: ramura D_v > D uitată')
@@ -25,7 +25,7 @@ o('R06', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = b.D > 2 * x.R
 o('R07', M, "  return { material: best - (da + db) / 2, a: pa, b: pb };", "  return { material: raza - (da + db) / 2, a: pa, b: pb };", 'masura', 'măsura dezactivată (mereu „departe”)')
 o('R08', M, "    if (e.tip !== 'mutare' || e.m.cod === 0 || !e.m.startCunoscut) continue;", "    if (e.tip !== 'mutare' || e.m.cod !== 1 || !e.m.startCunoscut) continue;", 'masura', 'arcele (sferturile intrărilor) sărite')
 o('R09', M, "      if (z >= 0) continue;", "      if (z >= 1) continue;", 'masura', 'și mișcările de deasupra feței')
-o('R10', M, "    const m = /^\\s*T(\\d+)\\b.*M0?6\\b/.exec(l);", "    const m = /^\\s*T(\\d+)\\s+M7\\b/.exec(l);", 'masura', 'schimbarea sculei necitită (totul pe prima sculă)')
+o('R10', M, "  return t && /M0*6(?!\\d)/i.test(fara) ? Number(t[1]) : null;", "  return t && /M7/i.test(fara) ? Number(t[1]) : null;", 'masura', 'schimbarea sculei necitită (totul pe prima sculă)')
 o('R11', M, "  return cu.filter((p) => !f.has(cheie(p)));", "  return [...cu];", 'masura', 'drumul degajării = toată tăietura')
 o('R12', M, "  return { material: best - (da + db) / 2, a: pa, b: pb };", "  return { material: best - Math.max(da, db) / 2, a: pa, b: pb };", 'masura', 'o singură rază scăzută')
 

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { deIncarcat } from '../../src/app/modelVedere3d.ts';
 import { afisat, deAratat, IN, lipsesteMasca, mascaCamp, mascaGrila, peretiPiesa } from '../../src/app/doarPiesaCalcul.ts';
 
 /**
@@ -107,4 +108,37 @@ test('pe „Tăiat”, un model fără rețea sau cu câmpul căzut e tot chenar
   assert.equal(deAratat({ lipsa: false, motiv: 'fișier: x', masca: null }), 'chenar');
   assert.equal(deAratat({ lipsa: false, masca: null }), 'asteapta');
   assert.equal(deAratat({ lipsa: false, masca: new Uint8Array(1) }), 'masca');
+});
+
+test('masca pe grila foii, pe sute de cazuri cu rotiri și oglindiri: celula piesei dusă în lume cade unde e IN', () => {
+  let x = 12345;
+  const rnd = (): number => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  let verificate = 0;
+  for (let caz = 0; caz < 400; caz++) {
+    const w = 2 + Math.floor(rnd() * 6), h = 2 + Math.floor(rnd() * 6), pas = 2;
+    const m = new Uint8Array(w * h);
+    for (let i = 0; i < m.length; i++) m[i] = rnd() < 0.5 ? IN : 0;
+    const rot = Math.floor(rnd() * 4), ox = rnd() < 0.5 ? -1 : 1;
+    const c = [1, 0, -1, 0][rot]!, sn = [0, 1, 0, -1][rot]!;
+    const a = c * ox, b = sn * ox, cc = -sn, d = c, e = 30 + rnd() * 5, f = 30 + rnd() * 5;
+    const piesa = { matrice: { a, b, c: cc, d, e, f }, latime: w * pas, inaltime: h * pas, masca: { w, h, pas, m } };
+    const g = { x0: 0, y0: 0, pas: 0.25, w: 320, h: 320 };
+    const r = mascaGrila([piesa], g);
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const u = (i + 0.5) * pas, v = (j + 0.5) * pas, px = a * u + cc * v + e, py = b * u + d * v + f;
+        assert.equal(r[Math.floor(py / g.pas) * g.w + Math.floor(px / g.pas)]! > 0, m[j * w + i]! > 0, `caz ${caz}, celula ${i},${j}`);
+        verificate++;
+      }
+    }
+  }
+  assert.ok(verificate > 1000);
+});
+
+test('un relief a cărui încărcare a căzut se încearcă din nou; unul cu straturile lipsă rămâne', () => {
+  const forma = {};
+  const forme = new Map([['a', { fel: 'relief' as const, forma }]]);
+  const tinut = { forma, s: 1, lipsa: false };
+  assert.deepEqual(deIncarcat(forme as never, new Map([['a', { ...tinut, motiv: 'x' }]])), ['a']);
+  assert.deepEqual(deIncarcat(forme as never, new Map([['a', { ...tinut, lipsa: true }]])), []);
 });

@@ -43,8 +43,9 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * o urcare expirată, scoasă de curățare, nu mai pune fișiere: loturile de mai jos o citesc). Din clipa în care începe
  * încheierea, urcarea e marcată (`incheiere`), iar `trimite` o refuză; fiecare `trimite` își lasă un marcaj (`scrieri.{id}`, cu
  * clipa lui) și îl scoate după scriere, iar încheierea refuză cât un marcaj e mai nou de `SCRIERE_MAX_MS` (unul rămas de la o
- * funcție moartă nu blochează urcarea). Un cont are cel mult `URCARI_DESCHISE` urcări deodată: o începere peste plafon o
- * scoate întâi pe cele moarte, apoi pe cea mai veche, iar cele expirate pleacă la prima începere, cu părțile lor (afară de ale
+ * funcție moartă nu blochează urcarea). Un cont are cel mult `URCARI_DESCHISE` urcări deodată: o începere peste plafon
+ * scoate întâi cele moarte (o încheiere căzută), apoi cele inactive, la urmă cele proaspete (o încheiere sau o scriere de
+ * curând), în fiecare grupă cele mai vechi, iar cele expirate pleacă la prima începere, cu părțile lor (afară de ale
  * fișierelor puse deja în cont): sub un buget de timp, iar restul prin `curatareProiecte/{uid}.scoase`. O parte aflată în drum
  * când urcarea e scoasă se șterge de `trimite` însuși.
  * Spațiul se judecă înaintea scrierii (la începere și la încheiere), iar fișierele noi îl cresc când se pun;
@@ -59,9 +60,9 @@ export type LimiteProiecte = {
 const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_IN_CONT, urcariPeOra: URCARI_PE_ORA, deschise: URCARI_DESCHISE };
 
 /**
- * Cât poate încă rula un `trimite` care și-a lăsat marcajul: de două ori termenul funcției (300 s). O scriere începută nu se
- * poate opri din cod (`save` din `@google-cloud/storage` nu primește un semnal, iar `timeout`-ul lui nu ajunge la cerere), deci
- * marginea se sprijină pe termenul funcției și pe bugetul de mai jos, care nu mai pornește scrieri peste 240 s.
+ * Cât se ține viu marcajul unui `trimite`: de două ori termenul funcției (300 s). Nu e o garanție: platforma răspunde 504 la
+ * termen, dar nu oprește codul, iar o scriere începută nu se poate opri din cod (`save` din `@google-cloud/storage` nu
+ * primește un semnal, iar `timeout`-ul lui nu ajunge la cerere). Ce se întâmplă dacă o scriere întârzie, în ADR 0156.
  */
 export const SCRIERE_MAX_MS = 10 * 60 * 1000;
 /** Cât ține cel mult ștergerea sincronă a părților urcărilor scoase; restul trece la curățarea de noapte. */
@@ -125,7 +126,7 @@ async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: n
   const m = await tx.get(r);
   const d: unknown = m.get('dupa');
   // Un marcaj fără `dupa` (ori cu unul stricat) n-ar fi găsit de curățare (interogarea cere câmpul): ca unul care nu există.
-  const vechi = typeof d === 'number' && Number.isFinite(d) && d >= 0 ? d : Number.POSITIVE_INFINITY;
+  const vechi = typeof d === 'number' && d >= 0 ? d : Number.POSITIVE_INFINITY;
   // `cereri` spune curățării în curs că s-a cerut ceva după instantaneul ei.
   return () => {
     tx.set(r, { dupa: Math.min(dupa, vechi), cereri: FieldValue.increment(1), ...(scoase.length > 0 ? { scoase: FieldValue.arrayUnion(...scoase) } : {}) }, { merge: true });
@@ -283,11 +284,13 @@ async function incepe(
       const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum);
       // Întâi cele moarte (o încheiere căzută de peste 10 minute), apoi cele inactive, la urmă cele proaspete (o încheiere sau o
       // scriere din ultimele 10 minute); în fiecare grupă, cele mai vechi.
-      const marcajeProaspete = (d: DocumentSnapshot): boolean => Object.values((d.get('scrieri') ?? {}) as Record<string, unknown>).some((t) => acum - intreg(t) < SCRIERE_MAX_MS);
+      // Aceeași fereastră ca a încheierii (probele o schimbă o dată pentru amândouă).
+      const fereastra = l.scriereMaxMs ?? SCRIERE_MAX_MS;
+      const marcajeProaspete = (d: DocumentSnapshot): boolean => Object.values((d.get('scrieri') ?? {}) as Record<string, unknown>).some((t) => acum - intreg(t) < fereastra);
       const rang = (d: DocumentSnapshot): number => {
         const incheiata = d.get('incheiere') === true;
-        if (incheiata && acum - ms(d.get('incheiereLa')) >= SCRIERE_MAX_MS) return 0;
-        return incheiata || acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS ? 2 : 1;
+        if (incheiata && acum - ms(d.get('incheiereLa')) >= fereastra) return 0;
+        return incheiata || acum - intreg(d.get('scrisLa')) < fereastra ? 2 : 1;
       };
       const deschise = vechi.filter((d) => intreg(d.get('expira')) >= acum).sort((a, b) => rang(a) - rang(b) || ms(a.get('creatLa')) - ms(b.get('creatLa')));
       const peste = deschise.slice(0, Math.max(0, deschise.length - (l.deschise ?? URCARI_DESCHISE) + 1));
