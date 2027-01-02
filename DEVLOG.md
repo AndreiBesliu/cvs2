@@ -25468,3 +25468,16 @@ drum și la încheierea moartă), granița la 10:05, textele aliniate. Fără sc
 **Completed:** 02.01.2027. Cu probele întâi (pe baza `62d816458`: 17,7 s, 4,8 s, 3,2 s, 2,2 s; acum milisecunde); amprentele
 fixturilor și 3 000 de scene VRML la întâmplare, identice la bit. Oprit la limita săptămânală și reluat pe 02.01.
 Otrăvurile: `test/otravuri/3.By-7.py`.
+
+## 2027-01-02 — Felia 3.By-8: a șaptea recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-8: recenzia lui 3.By-7 (4f0e8b502) spune că codul nou e corect […], dar bugetul
+comun VRML refuză fișiere cinstite pe care `main` le primea. Fă 3.By-8 din 4f0e8b502, cu `main` adus (acum 97980e82e), pe ramura
+ta.” (bugetul ridicat și ponderat după memorie, textul refuzului, numele din `DEF`, DXF după perechi, probele scăpărilor,
+marginea absolută a timpului).
+
+**Started:** 02.01, 15:30.
+
+**Completed:** 02.01. Probele întâi (roșii pe codul de dinainte: bugetul, numele din `DEF`, 625 000 de piese la o sutime,
+textul); cele două fișiere ale recenziei (600 000 și 540 000 de piese) sunt citite din nou (~1,8 GB), iar 625 000 cu aspect
+încap (~1,9 GB). Otrăvurile: `test/otravuri/3.By-8.py` 14 / 14, mutate `3.By-6` (3 / 3) și `3.By-7` (5 / 5).

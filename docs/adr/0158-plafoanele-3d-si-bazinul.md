@@ -109,18 +109,38 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 3. **`trimf.ts`:** etichetele XML se citesc liniar, numele atributelor se încearcă doar de la început, iar o valoare numerică de
    peste 4 096 de caractere refuză fișierul.
 4. **VRML, memoria:** câmpurile necitite (normale, UV, culori, `Script` …) se parsează pentru `DEF`, dar nu se țin și nu se
-   numără; nodurile, câmpurile ținute și elementele lor au un **buget comun de 50 000 000** (nod 4, câmp 4, element 1), în locul
-   plafonului separat al elementelor. Plafoanele nodurilor (4 milioane) și ale câmpurilor (12 milioane) rămân.
+   numără; nodurile, câmpurile ținute și elementele lor au un **buget comun**, în locul plafonului separat al elementelor
+   (cifrele lui, schimbate în „A șaptea recenzie”). Plafoanele nodurilor (4 milioane) și ale câmpurilor (12 milioane) rămân.
 5. **DXF 3D:** perechile se țin în tablouri tipizate (codul și locul valorii), iar entitățile doar codurile citite (punctele și
    steagurile); o polilinie ține locul și steagul fiecărui vârf. 300 MB de perechi scurte: ~0,95 GB în loc de 4,5 GB.
-6. **Marginea de timp și de memorie** (Node, fișierul citit de pe disc, mașină de 4 nuclee; load ~2 la început, până la ~55 la
-   unele măsurători):
+6. **Marginea de timp și de memorie** (Node, fișierul citit de pe disc, mașină de 4 nuclee; load ~30 la măsurătorile de
+   memorie, deci timpul de perete e de 2–3 ori timpul de procesor):
    - un VRML cinstit de 5 milioane de triunghiuri (213 MB): ~9 s CPU, ~1,0 GB;
-   - 560 000 de piese mici cu aspect (1,12 milioane de triunghiuri): ~15 s CPU, ~1,2 GB (înainte ~21 s și 1,7 GB);
-   - ostil, la buget (4 milioane de noduri cu câmpuri citite): refuzat în ~9 s CPU, ~2,0 GB;
+   - fișierele cinstite cu multe piese cer **1,8–2,3 GB pe amândouă versiunile** (cu și fără buget): 600 000 de piese
+     (148 MB) ~1,8 GB și ~25 s CPU; 540 000 cu aspect (172 MB) ~1,8–2,3 GB și ~29 s CPU; 625 000 cu aspect (196 MB, chiar
+     plafonul de 5 milioane de triunghiuri) ~1,9 GB și ~31 s CPU;
+   - ostil, la bugetul de 300 000 000: 4 milioane de noduri cu un câmp și 23 de milioane de numere (130 MB): refuzat în
+     ~15 s CPU, ~2,6 GB (cel mai mult măsurat); 2,15 milioane de noduri cu trei câmpuri: ~13 s, ~2,2 GB; 100 de milioane de
+     numere într-o listă (200 MB): ~11 s, ~1,7 GB; 50 de milioane de `USE`: `prea-repetat`, ~1,1 GB;
+   - 300 MB de numere într-un câmp necitit: 18–22 s CPU (codul de dinainte refuza în 7–8 s, dar ținea totul în memorie);
    - ostil, cu unghiuri uriașe sau matrice denormală: 9–18 s CPU (cu mașina încărcată), sub termenul bazinului (60 s).
-   Deci un fișier ostil poate cere de două ori memoria unei rețele cinstite mari și ceva mai mult timp, fără a depăși ~2 GB
-   (se poate mări doar odată cu bugetul).
+   Deci un fișier ostil poate cere ~2,6 GB într-un worker (limita unui worker de browser e de ~4 GB) și ceva mai mult timp.
+
+## A șaptea recenzie (felia 3.By-8, 02.01.2027)
+
+Bugetul comun de 50 000 000 refuza fișiere cinstite pe care versiunea de dinainte le citea (600 000 de piese; 540 000 cu
+aspect). Decizie (aplicată cu recomandarea, spusă owner-ului): **un fișier cinstit primit înainte nu se refuză.**
+
+1. **Bugetul: 300 000 000 de unități de ~8 octeți**, cu ponderile după memoria măsurată: nod 16 (~130 de octeți), câmp
+   ținut 32 (primul câmp al unui nod, ~380 de octeți, cu harta lui; următoarele, ~220), element de listă sau număr 3 (26 de
+   octeți la vârf, cu creșterea tabloului), numele dintr-un `DEF` 8 + ⌈litere / 4⌉ (~225 de octeți la 36 de litere). O piesă
+   cinstită cu aspect costă ~450, deci 625 000 de piese (plafonul de 5 milioane de triunghiuri) încap în ~281 000 000.
+2. **Refuzul bugetului are motivul lui** (`prea-complex`) și textul lui: spune bugetul depășit, nu un număr de noduri și de
+   câmpuri pe care fișierul nu le are. `prea-mare` rămâne pentru plafoanele nodurilor și ale câmpurilor.
+3. **Numele din `DEF` intră în buget** (un fișier cu 4 milioane de nume de 36 de litere trecea cu 2,4 GB).
+4. **DXF 3D:** perechile se țin în bucăți de 2^14, făcute pe măsură, nu în tablouri dimensionate după numărul de rânduri
+   (un fișier de 300 MB numai din rânduri goale rezerva 2 × 600 MB înaintea refuzului). O scriere peste capătul unei bucăți e
+   o eroare, nu se pierde pe tăcute.
 
 **Ce rămâne.**
 
