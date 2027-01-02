@@ -760,7 +760,10 @@ Timpul pe pieptenele cu 30 de camere (canale de 6,000 × 4): `programDinDocument
   ale id-ului, mai sus, la a unsprezecea recenzie).
 - **„Octet cu octet” nu era exact** în două locuri: (1) în 3.Bt-10, eticheta deschiderii schimbată („deschiderea de sub umăr”)
   schimbă comentariul, deci amprenta SHA-256, fiecărui program cu o incrustație în trepte (16 în corpusul CAM), cu aceleași
-  mutări; (2) cheia regiunii din 3.Bt-11 (`valoriBuzunarDrept`) **mișcă mașina** când frezele de rest sau ale dopului diferă doar
+  mutări (găsit și la unirea 382: proba dopului decupat din `main`, `dopDrept.margine.octeti.test.ts`, felia 28.9↑g-3, avea
+  amprentele locașului scrise pe `92672917d`; pe cele trei cazuri în trepte, doar linia deschiderii diferă, iar oracolul
+  buzunarului e curat pe toate cinci; amprentele puse la zi în 3.Bt-14, cu amprenta mutărilor, fără comentarii, scrisă pe
+  `92672917d` și cerută la fel); (2) cheia regiunii din 3.Bt-11 (`valoriBuzunarDrept`) **mișcă mașina** când frezele de rest sau ale dopului diferă doar
   prin nume, regim sau origine (acum aceeași regiune, înainte două). Felia 3.Bt-12 însăși: corpusul CAM, cazurile oracolului și
   ale probelor lui 3.Bt (841 de programe), același G-code ca 3.Bt-11, octet cu octet, și aceleași avertismente; dar corpusul n-are
   niciun canal cât freza, deci „aceleași avertismente” nu spunea nimic despre canale: pe lanțurile de canale scurte, 3.Bt-12 le
