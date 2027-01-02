@@ -155,6 +155,35 @@ test('verificarea ieșirii prinde ce n-ar trebui să iasă niciodată din offset
   assert.match(verificaIesire(patrat, -1, [inchis(v(1, 1, { tip: 'C', c1: { x: 3, y: 1 }, c2: { x: 7, y: 1 } }), v(9, 1), v(9, 9), v(1, 9))]) ?? '', /cubică/);
 });
 
+test('verificarea ieșirii: două contururi care se ating doar la marginea cutiilor lor (pe o latură, într-un punct) sunt prinse', () => {
+  // Felia 3.Bt-13 (recenzia lui 3.Bt-12): perechile se caută pe cutiile lor; aici cutiile exacte doar se ating (x = 11, x = 5), deci
+  // o cutie micșorată sau exactă, nu lărgită, ar sări perechea. Două pătrate la 2 mm unul de altul, decalate cu 1 spre exterior:
+  // se ating pe latura x = 11. Două cercuri de rază 4 la 10 mm, decalate cu 1: se ating în (5, 0).
+  const stanga = patrat, dreapta = inchis(v(12, 0), v(22, 0), v(22, 10), v(12, 10));
+  const a = offsetInchis(stanga, 1), b = offsetInchis(dreapta, 1);
+  assert.ok(a.ok && b.ok);
+  if (!a.ok || !b.ok) return;
+  assert.equal(verificaIesire(stanga, 1, a.contururi), null);
+  assert.match(verificaIesire([stanga, dreapta], 1, [...a.contururi, ...b.contururi]) ?? '', /se ating/);
+  const c1 = conturCerc(0, 0, 4), c2 = conturCerc(10, 0, 4);
+  const o1 = offsetInchis(c1, 1), o2 = offsetInchis(c2, 1);
+  assert.ok(o1.ok && o2.ok);
+  if (!o1.ok || !o2.ok) return;
+  assert.match(verificaIesire([c1, c2], 1, [...o1.contururi, ...o2.contururi]) ?? '', /se ating/);
+  // La 5·10⁻⁷ mm (sub toleranța atingerii, 10⁻⁶) se ating și ele, deși cutiile exacte nu se mai ating: de aici marja cutiilor.
+  const lipit = inchis(v(12.0000005, 0), v(22, 0), v(22, 10), v(12.0000005, 10)), l = offsetInchis(lipit, 1);
+  assert.ok(l.ok);
+  if (!l.ok) return;
+  assert.match(verificaIesire([stanga, lipit], 1, [...a.contururi, ...l.contururi]) ?? '', /se ating/);
+  // Martorul: la 2,01 mm (pătratele) și 10,01 mm (cercurile), nimic.
+  const departe = inchis(v(12.01, 0), v(22.01, 0), v(22.01, 10), v(12.01, 10)), c3 = conturCerc(10.01, 0, 4);
+  const d = offsetInchis(departe, 1), o3 = offsetInchis(c3, 1);
+  assert.ok(d.ok && o3.ok);
+  if (!d.ok || !o3.ok) return;
+  assert.equal(verificaIesire([stanga, departe], 1, [...a.contururi, ...d.contururi]), null);
+  assert.equal(verificaIesire([c1, c3], 1, [...o1.contururi, ...o3.contururi]), null);
+});
+
 // Felia 21.C↑d-1 (găsit de fișa plăcii feliilor): o izolinie care trece aproape de un centru de celulă are segmente de 1–2 µm,
 // aproape coliniare cu vecinii; cavalier pune acolo un semicerc fals (bulge ~1), la o sutime de milimetru în afara curbei de
 // nivel, iar garda refuza offsetul. A treia încercare decalează intrarea fără vârfurile acelea și verifică ieșirea față de

@@ -3,6 +3,7 @@ import { cerculArcului, inverseaza, LINIE, numarSegmente, segment, type Contur, 
 import { cutieContur, largita, type Cutie } from '../geom/cutie.ts';
 import { distantaLaContur, inRegiune, peArc } from '../geom/distanta.ts';
 import { indexCutii, offsetRegiune } from '../geom/offset.ts';
+import { offsetRegiuneTinut } from './offsetTinut.ts';
 import type { Miscare } from '../ir/ir.ts';
 import { COBORARE_MINIME, type Coborare } from '../model/document.ts';
 import { bucataBuclei, capatBucata, incepeLa, lungimeBucla, punctLa } from './parcurgere.ts';
@@ -92,7 +93,8 @@ export function ineleBuzunar(contur: Contur, raza: number, pasLateral: number, i
   let numar = 0;
   const nuIncape = (o: ReturnType<typeof offsetRegiune>): boolean => !o.ok && o.motiv.startsWith('scula nu încape');
   for (let k = 0, d = raza; ; k++, d += pasLateral) {
-    let o = offsetRegiune(contur, insule, -d);
+    // Prima regiune (la R, rădăcinile) o cer și canalele cât freza și zona frezei dinainte a celei de rest: ținută (felia 3.Bt-12).
+    let o = k === 0 ? offsetRegiuneTinut(contur, insule, -d) : offsetRegiune(contur, insule, -d);
     // Pe un prag de topologie, inelul puțin mai aproape de contur (`APROPIERI`); peretele (k = 0) nu, ca la profil: acolo
     // freza ar intra în perete.
     for (const a of APROPIERI) {

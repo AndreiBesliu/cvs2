@@ -6,6 +6,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { adauga } from './ajutor-panza.ts';
 import { alege } from './ajutor-export.ts';
+import { scrieVersiune } from './ajutor-document.ts';
 
 test.use({ locale: 'ro-RO' });
 
@@ -87,3 +88,38 @@ test('„Toate foile”: numele foii rămâne cum l-a scris omul în avertisment
   await expect(avert).toContainText('1,243 mm');
   await expect(avert).not.toContainText('Raft 1,2');
 });
+
+/** Felia 28.9↑h-6: refuzul „Toate foile” e în limba ferestrei, iar numele foii rămâne cum l-a scris omul. */
+const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+const IESE = {
+  schema: 10, rev: 2,
+  piese: [{
+    id: 'p', radacina: { tip: 'element', id: 'r', forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 0 }, matrice: I },
+    operatii: [{
+      id: 'o1', tip: 'profil', noduri: ['r'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare',
+      adancime: 3, pas: 3, urechi: null, rampa: null, intrari: null, colturi: null,
+    }],
+  }],
+  // Prima foaie, piesa la 1 mm de margine: freza Ø6 pe afară iese din ea.
+  foi: [
+    { id: 'f1', nume: 'Raft 1.2', stoc: { latime: 300, inaltime: 250, grosime: 18 }, instante: [{ id: 'e1', piesa: 'p', x: 1, y: 20, rotire: 0 }] },
+    { id: 'f2', stoc: { latime: 300, inaltime: 250, grosime: 18 }, instante: [{ id: 'e2', piesa: 'p', x: 50, y: 50, rotire: 0 }] },
+  ],
+};
+for (const [limba, text] of [
+  ['ro-RO', 'Raft 1.2: freza iese din foaie; exportă foaia singură, cu confirmarea ei'],
+  ['en-US', 'Raft 1.2: the cutter goes off the sheet; export the sheet on its own, with its confirmation'],
+] as const) {
+  test.describe(limba, () => {
+    test.use({ locale: limba });
+    test(`refuzul „Toate foile” în limba ferestrei, cu numele foii neatins (${limba})`, async ({ page }) => {
+      await page.goto('/');
+      await scrieVersiune(page, IESE);
+      await page.reload();
+      await page.locator('[data-actiune="export.gcode"]').click();
+      await page.locator('[data-foi="toate"]').click();
+      await page.locator('[data-buton="exporta"]').click();
+      await expect(page.getByTestId('export-stare')).toContainText(text, { timeout: 30_000 });
+    });
+  });
+}

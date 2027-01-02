@@ -20,11 +20,11 @@ o('Q03', J, "      const g = fo.tip === 'model' ? grilaModel(fo.marime, fo.celul
 o('Q04', J, "    const fin = f.operatie.tip === 'degrosare' ? f.operatie.degrosare : f.operatie.finisare;\n    const R =", "    const fin = f.operatie.finisare;\n    const R =", 'app', 'marginea degroșării ignorată (mutația Ma)')
 o('Q05', J, "    return f.reliefuri.map((r) => {\n      const fo = r.forma;", "    return f.reliefuri.filter((r) => r.forma.tip !== 'model').map((r) => {\n      const fo = r.forma;", 'app', 'modelele scoase dintre vecine (mutația Mb)')
 o('Q06', J, "        const f = figuraGrupului(u, o);\n        const v =", "        const f = figuraDreapta([c], o);\n        const v =", 'app', 'locașul din conturul tăieturii, nu al grupului (mutația Md)')
-o('Q07', J, "    return p + rho * Math.SQRT2;", "    return p;", 'app', 'intrările vecinei profil uitate (regresia lui g-7)')
-o('Q11', J, "    return p + rho * Math.SQRT2;", "    return diametruDe(ib) === diametruDe(iu) ? p : p + rho * Math.SQRT2;", 'app', 'cu freze egale, fără ρ√2 (excepția lui g-11; întoarsă la g-12)')
+o('Q07', J, "    return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;", "    return p;", 'app', 'intrările vecinei profil uitate (regresia lui g-7)')
+o('Q11', J, "    return deseu(q) || deseu(e) ? p + u.intrari.raza * Math.SQRT2 : p;", "    return diametruDe(ib) !== diametruDe(iu) && (deseu(q) || deseu(e)) ? p + u.intrari.raza * Math.SQRT2 : p;", 'app', 'cu freze egale, fără ρ√2 (excepția lui g-11; întoarsă la g-12)')
 o('Q08', J, "  const cuDegajari = taieturi.some((u) => u.tip === 'profil' && u.colturi !== null && u.colturi !== undefined);", "  const cuDegajari = taieturi.some((u) => u.tip === 'buzunar');", 'app', 'vecinele socotite doar cu buzunare pe foaie')
 # Oracolul.
-o('Q09', D, "    const rho = reg.taieturi.get(b.id)?.intrari?.get(b.latura)?.[b.k]?.raza ?? 0;", "    const rho = 0;", 'oracol', 'oracolul: intrările buclei vecine uitate')
+o('Q09', D, "    const rho = rhoB > 0 && (inDeseu(x.c.Q) || inDeseu(x.c.E)) ? rhoB : 0;", "    const rho = 0;", 'oracol', 'oracolul: intrările buclei vecine uitate')
 o('Q12', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = b.D !== 2 * x.R ? P0 + rho * Math.SQRT2 : P0;", 'oracol', 'oracolul: cu freze egale, fără ρ√2 (excepția lui g-11; întoarsă la g-12)')
 o('Q10', R, "  return { jos: s, sus: rho + s };", "  return { jos: Math.max(0, s - 1.5), sus: rho + s };", 'oracol', 'oracolul: marginea de jos a tăieturii în locul celei a locașului')
 

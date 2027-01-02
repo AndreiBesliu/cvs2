@@ -50,7 +50,9 @@ class Oprit extends Error {}
 /** Cele `n` niveluri ale căii unui obiect de sub `proiecte/{uid}/`. */
 const nivele = (nume: string, uid: string): string[] => nume.slice(`${PREFIX_STORAGE_PROIECTE}/${uid}/`.length).split('/');
 
-async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, c: CarligeCuratare): Promise<{ proiecte: number; fisiere: number; octeti: number; faraLista: boolean }> {
+async function curataCont(
+  db: Firestore, f: Fisiere, uid: string, acum: number, c: CarligeCuratare, vazut: { faraLista: boolean },
+): Promise<{ proiecte: number; fisiere: number; octeti: number }> {
   // 1. Coșul vechi și urcările expirate.
   const cos = await colProiecte(db, uid).where('stersLa', '<=', Timestamp.fromMillis(acum - ZILE_COS_CONT * ZI_MS)).get();
   for (const d of cos.docs) {
@@ -98,14 +100,13 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
   }
   const urcariValabile = new Set(inst.urcari.map((u) => u.id));
   const folosite = new Set<string>();
-  let faraLista = false;
   for (const id of [...listeVersiuni, ...urcariValabile]) {
     const brut = await f.citeste(caleLista(uid, id));
     if (brut === null) {
       // O urcare valabilă își scrie lista înaintea documentului; una de versiune nu poate lipsi.
       if (urcariValabile.has(id)) continue;
       // Nu se știe ce folosește versiunea, deci niciun fișier nu se scoate; restul curățării merge mai departe.
-      faraLista = true;
+      vazut.faraLista = true;
       await logServerError('job:curataProiectele', new Error(`lista versiunii ${id} lipsește din Storage; fișierele contului rămân`), { uid }, db, new Date(acum));
       continue;
     }
@@ -123,7 +124,7 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
     if (dupa !== null) q = q.startAfter(dupa);
     const pag = await q.get();
     for (const d of pag.docs) {
-      if (faraLista || folosite.has(d.id)) pastrate.add(String(d.get('prefix')));
+      if (vazut.faraLista || folosite.has(d.id)) pastrate.add(String(d.get('prefix')));
       else deScos.push({ id: d.id, marime: intreg(d.get('marime')) });
     }
     if (pag.docs.length < 1000) break;
@@ -174,11 +175,11 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
     // pentru noaptea următoare.
     const rest = (marcaj.get('scoase') ?? []) as string[];
     // O listă lipsă se spune în Diagnoză în fiecare noapte până se rezolvă.
-    if (faraLista || rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set(refCuratare(db, uid), { dupa: acum }, { merge: true });
+    if (vazut.faraLista || rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set(refCuratare(db, uid), { dupa: acum }, { merge: true });
     else if (urmatoare.length === 0) tx.delete(refCuratare(db, uid));
     else tx.set(refCuratare(db, uid), { dupa: Math.min(...urmatoare) }, { merge: true });
   });
-  return { proiecte: cos.docs.length, fisiere, octeti, faraLista };
+  return { proiecte: cos.docs.length, fisiere, octeti };
 }
 
 /** Jobul de noapte: fiecare cont cu marcajul trecut; o eroare pe un cont trece în jurnal, iar celelalte se curăță mai departe. */
@@ -187,17 +188,20 @@ export async function curataProiectele(db: Firestore, f: Fisiere, acum: Date = n
   let conturi = 0, oprite = 0, proiecte = 0, fisiere = 0, octeti = 0, faraLista = 0;
   let eroare: unknown = null;
   for (const m of marcaje.docs) {
+    // Lista lipsă se numără și într-o noapte oprită de o urcare (Diagnoza o arată în fiecare noapte).
+    const vazut = { faraLista: false };
     try {
-      const r = await curataCont(db, f, m.id, acum.getTime(), c);
+      const r = await curataCont(db, f, m.id, acum.getTime(), c, vazut);
       conturi++;
       proiecte += r.proiecte;
       fisiere += r.fisiere;
       octeti += r.octeti;
-      if (r.faraLista) faraLista++;
     } catch (e) {
       if (e instanceof Oprit) { oprite++; continue; }
       eroare ??= e;
       await logServerError('job:curataProiectele', e, { uid: m.id }, db, acum);
+    } finally {
+      if (vazut.faraLista) faraLista++;
     }
   }
   // Un cont căzut nu oprește celelalte, dar jobul se încheie cu eroare (marcajul de rulare o arată în Diagnoza).
