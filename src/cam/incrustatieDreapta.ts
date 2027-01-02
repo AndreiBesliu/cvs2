@@ -247,12 +247,18 @@ export function figuraDreapta(desen: readonly Contur[], op: Operatie): { readonl
 /**
  * Cheia regiunii unei incrustații cu pereți drepți (ca la V-carve, ADR 0170): operațiile aceleiași piese dintr-o instanță cu
  * aceleași valori (freza, adâncimea, pasul, sensul, pasul lateral, frezele de rest, strategia, coborârea, incrustația) se taie
- * ca o singură figură, cu golurile ei: un text cu operațiile importului (exteriorul, golurile) rămâne o literă cu goluri.
+ * ca o singură figură, cu golurile ei: un text cu operațiile importului (exteriorul, golurile) rămâne o literă cu goluri. O
+ * freză (și una de rest sau a dopului) intră în cheie doar cu ce taie: numărul, diametrul, forma, pasul lateral; numele, regimul,
+ * originea din bibliotecă nu despart regiunea (felia 3.Bt-11: cu alt nume al frezei de rest, gaura și litera se tăiau ca două
+ * buzunare, iar insula literei se scotea).
  */
 export function valoriBuzunarDrept(op: Operatie): string {
+  const taie = (r: { readonly scula: Scula; readonly pasLateral: number }): Record<string, unknown> =>
+    ({ scula: { numar: r.scula.numar, diametru: r.scula.diametru, ...(r.scula.forma ? { forma: r.scula.forma } : {}) }, pasLateral: r.pasLateral });
+  const inc = op.incrustatie;
   return jsonCanonic({
     scula: { numar: op.scula.numar, diametru: op.scula.diametru }, adancime: op.adancime, pas: op.pas, sens: op.sens,
-    pasLateral: op.pasLateral ?? null, rest: op.rest ?? null, strategie: op.strategie ?? null, coborare: op.coborare ?? null,
-    incrustatie: op.incrustatie ?? null,
+    pasLateral: op.pasLateral ?? null, rest: op.rest?.map(taie) ?? null, strategie: op.strategie ?? null, coborare: op.coborare ?? null,
+    incrustatie: inc && inc.fel === 'drept' && inc.frezeDop ? { ...inc, frezeDop: inc.frezeDop.map(taie) } : inc ?? null,
   });
 }
