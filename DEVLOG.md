@@ -24868,6 +24868,23 @@ Mașina și manualul îndreptate. Completul de pe `0ca06eee6` a găsit rândul P
 otrăvurile V149–V169 (și cele vechi mutate; V101 și V144 scoase, practic echivalente; poarta: 0 VOID). Pornirea nu crește (bucata
 de pornire −12 B gzip față de unirea `6f216569c`).
 
+## 2027-01-02 — Felia 3.Bu-15: `deOm` doar cu mașina în mișcare la clic (Model: Claude Opus 5.5)
+
+**Prompt:** „De la sesiunea principală: cele două recenzii ale lui 3.Bu-14 (22865d5b4). […] **`deOm` e un permis pe toată
+cererea, oricum ar fi stat mașina la clic.** […] Fă **3.Bu-15** pe aceeași ramură, din 22865d5b4” (`deschide` cu `fa(seMisca())`,
+verificarea degeaba, piesele unei extensii oprite, repunerea în bandă, inventarul, textul lui `ImprimantaCarcasa.ocupata`,
+otrăvurile R11 și R13, cifra din ADR).
+
+**Started:** 02.01, 13:59.
+
+**Completed:** 02.01, 15:18. `deschide` dă `fa(seMisca())`: un clic dat cu mașina oprită e ca o ușă deschisă pe loc, deci pasul de
+după o așteptare se judecă din nou (R1 / A, A2, R2 / B cădeau pe `22865d5b4`). `ocupat()` înaintea citirii, iar programul schimbat
+și `ocupat()` înaintea verificării; motivul dintre citire și verificare îl ține cine judecă (ramura `in-miscare` a confirmării,
+cod mort, a ieșit). Piesele unei extensii închise pleacă din bandă, cu vestea „… s-a închis, deci piesele ei n-au mai ajuns la
+imprimantă” („Am înțeles”); inventarul cu `extensie` la `imprimanta.trimite` și proba care compară felurile puse de fapt prin
+poartă. ADR 0154 („A paisprezecea recenzie”, regula și limitele îndreptate, cifra 10 din 12), `lucrare.ts`, manualul în ambele
+limbi, fișa, otrăvurile V170–V179 (V149, V151, V155, Z06 mutate; poarta: 0 VOID). Pornirea neschimbată.
+
 ## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenziile stivei 10.9↑g-7…g-9: relieful cu „trece” la colț (2R nu ajunge: R(1 + √2)),

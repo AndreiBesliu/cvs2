@@ -257,7 +257,8 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       // în fereastră (`anuleaza`, cât se citește programul).
       oprita = true;
       masinaPentruExtensii.citeste()?.anuleaza(ext.id);
-      // Cererile ei care așteptau un răspuns în banda extensiilor pleacă (piesele și desenul trimis rămân; felia 3.Bu-9).
+      // Cererile ei care așteptau un răspuns în banda extensiilor pleacă (felia 3.Bu-9); piesele ei, cu o veste (felia 3.Bu-15);
+      // desenul trimis rămâne.
       poarta.opresteExtensia(ext.id);
       port.close();
       f.remove();

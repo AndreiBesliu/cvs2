@@ -60,6 +60,45 @@ test('ușa deschisă pe loc, un jog pornit cât se citesc plasele: fereastra Imp
   assert.equal(stricate, 0);
 });
 
+test('clic pe bandă cu mașina oprită, jog pornit cât se citesc plasele: fereastra Imprimanta nu se deschide; piesele se întorc în bandă (felia 3.Bu-15)', async () => {
+  const w = lume();
+  const poarta = creeazaPoarta(() => masinaSeMisca(w.stare()));
+  const k = carcasa();
+  const trimite = laImprimanta(k.c, usa(poarta, 'imprimanta', { id: 'ext', nume: 'Ext' }), () => {});
+  w.schimba({ raport: raport('Jog'), proaspat: true });
+  const t = plasaTinuta();
+  await servesteImprimanta(['imprimanta'], 'Ext', 'trimite', [[{ nume: 'mare', bucati: 1, date: t.date }]], trimite, () => false, 'ext');
+  assert.deepEqual(poarta.elemente().map((e) => e.fel), ['imprimanta']);
+  w.schimba({ raport: raport('Idle'), proaspat: true });
+  poarta.deschide('imprimanta');
+  await clipa();
+  w.schimba({ raport: raport('Jog'), proaspat: true });
+  t.elibereaza();
+  await clipa(30);
+  assert.deepEqual(k.aratate, [], 'clicul s-a dat cu mașina oprită: nicio fereastră peste jog-ul pornit după el');
+  assert.deepEqual(poarta.elemente().map((e) => e.fel), ['imprimanta']);
+  poarta.deschide('imprimanta');
+  assert.equal(k.aratate.length, 1, 'al doilea clic, cu mașina în mișcare: omul cere fereastra');
+});
+
+test('piesele din bandă ale unei extensii care se închide pleacă, cu o veste: „… s-a închis; piesele n-au mai fost trimise” (felia 3.Bu-15)', async () => {
+  const w = lume({ raport: raport('Jog') });
+  const poarta = creeazaPoarta(() => masinaSeMisca(w.stare()));
+  const k = carcasa();
+  let aratata = 0;
+  const c: CarcasaExtensii = { propune: () => null, imprimanta: k.c, arataExtensia: () => { aratata++; }, descarca: () => {} };
+  const g = gazdePrinPoarta(poarta, { id: 'ext', nume: 'Ext' }, c);
+  let oprita = false;
+  await servesteImprimanta(['imprimanta'], 'Ext', 'trimite', [[{ nume: 'p', bucati: 1, date: cvd(PLASA) }]], g.trimitePiese, () => oprita, 'ext');
+  assert.deepEqual(poarta.elemente().map((e) => e.fel), ['imprimanta']);
+  oprita = true;
+  poarta.opresteExtensia('ext');
+  assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.detaliu?.ce}:${e.extensie.id}`), ['extensie:inchisa:ext'], 'vestea ține locul pieselor');
+  poarta.deschide('extensie');
+  await clipa(30);
+  assert.deepEqual([k.aratate.length, aratata, poarta.elemente().length], [0, 0, 0], 'vestea se închide; nicio fereastră, nicio extensie arătată');
+});
+
 test('un dialog deschis cât se citesc plasele: piesele așteaptă în bandă (nu se pierd); după dialog, clicul le arată', async () => {
   const w = lume();
   const poarta = creeazaPoarta(() => masinaSeMisca(w.stare()));

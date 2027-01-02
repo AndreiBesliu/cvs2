@@ -25,11 +25,12 @@ export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inch
 /**
  * Ce mai spune o cerere în bandă: fișierul propus sau încărcat (la un link, adresa pachetului sau id-ul extensiei), ce cere
  * confirmarea sau linkul. `stricate` (felia 3.Bu-14): vestea pieselor trimise la imprimantă care, citite după ușă, nu se pot
- * citi (o plasă cu un număr nefinit, ori care nu se mai poate citi).
+ * citi (o plasă cu un număr nefinit, ori care nu se mai poate citi). `inchisa` (felia 3.Bu-15): vestea pieselor din bandă ale
+ * unei extensii care s-a închis: nu se mai citesc (o extensie oprită nu mai trimite nimic), deci n-au mai fost trimise.
  */
 export type DetaliuBanda = {
   readonly fisier?: string;
-  readonly ce?: 'porneste' | 'reia' | 'incarca' | 'instalare' | 'biblioteca' | 'fereastra' | 'stricate';
+  readonly ce?: 'porneste' | 'reia' | 'incarca' | 'instalare' | 'biblioteca' | 'fereastra' | 'stricate' | 'inchisa';
 };
 
 /**
@@ -43,7 +44,11 @@ export type CerereBanda = {
   readonly fel: FelBanda;
   readonly extensie: ExtensieCerere;
   readonly detaliu?: DetaliuBanda;
-  /** Ce face cererea în interfață: pe loc cât mașina stă (`deOm` false), altfel la clicul omului pe bandă (`deOm` true). */
+  /**
+   * Ce face cererea în interfață: pe loc cât mașina stă (`deOm` false), altfel la clicul omului pe bandă. `deOm` e adevărat
+   * doar dacă mașina se mișca în clipa clicului (felia 3.Bu-15): atunci omul a cerut-o peste mișcare; un clic dat cu mașina
+   * oprită e ca o ușă deschisă pe loc, iar pasul de după o așteptare se judecă din nou.
+   */
   readonly fa: (deOm: boolean) => void;
   /** Cererea nu mai așteaptă (înlocuită, „Renunță”, extensia oprită): cine a cerut primește „renunțat”. */
   readonly renunta: () => void;
@@ -67,14 +72,18 @@ export interface Poarta {
    * oricum (de pildă piesele cerute de om, sosite cât e deschis un dialog: nu se pierd, așteaptă clicul).
    */
   treci(c: CerereBanda, inBanda?: boolean): 'acum' | 'banda';
-  /** Clicul omului pe butonul cererii din bandă: cererea pleacă din bandă și se face. */
+  /**
+   * Clicul omului pe butonul cererii din bandă: cererea pleacă din bandă și se face, cu `deOm` = mașina se mișcă acum (felia
+   * 3.Bu-15).
+   */
   deschide(fel: FelBanda): void;
   /** „Renunță” din bandă: cererea pleacă, iar cine a cerut primește „renunțat”. */
   renunta(fel: FelBanda): void;
   /**
    * Extensia s-a oprit: cererile ei care așteaptă un răspuns (confirmarea, lucrarea, întrebarea închiderii, fereastra ei) pleacă,
-   * cu „renunțat”; piesele
-   * și desenul trimis rămân, cu numele ei (au ajuns la aplicație, ca înainte de poartă).
+   * cu „renunțat”. Piesele ei trimise la imprimantă pleacă și ele (se citesc abia după ușă, iar o extensie oprită nu mai trimite
+   * nimic), iar în locul lor rămâne o veste: „… s-a închis; piesele n-au mai fost trimise” (felia 3.Bu-15). Desenul trimis
+   * rămâne, cu numele ei (a ajuns la aplicație, ca înainte de poartă).
    */
   opresteExtensia(id: string): void;
   elemente(): readonly ElementBanda[];
@@ -116,14 +125,25 @@ export function creeazaPoarta(seMisca: () => boolean): Poarta {
       vechi?.renunta();
       return 'banda';
     },
-    deschide: (fel) => { scoate(fel)?.fa(true); },
+    deschide: (fel) => {
+      // `deOm` doar dacă mașina se mișcă acum: altfel pasul de după o așteptare se judecă din nou (felia 3.Bu-15).
+      const misca = seMisca();
+      scoate(fel)?.fa(misca);
+    },
     renunta: (fel) => { scoate(fel)?.renunta(); },
     opresteExtensia: (id) => {
-      const plecate = [...banda.values()].filter((c) => c.extensie.id === id && CU_EXTENSIA.has(c.fel));
+      const plecate = [...banda.values()].filter((c) => c.extensie.id === id && (CU_EXTENSIA.has(c.fel) || c.fel === 'imprimanta'));
       if (plecate.length === 0) return;
       for (const c of plecate) banda.delete(c.fel);
+      // Piesele n-au mai fost trimise: vestea ține locul lor (în locul vestei altei extensii, ca orice cerere de același fel).
+      const piese = plecate.find((c) => c.fel === 'imprimanta');
+      const inlocuita = piese ? banda.get('extensie') : undefined;
+      if (piese) {
+        banda.set('extensie', { fel: 'extensie', extensie: piese.extensie, detaliu: { ce: 'inchisa' }, fa: () => {}, renunta: () => {}, dinNou: false, nr: ++nr });
+      }
       publica();
       for (const c of plecate) c.renunta();
+      inlocuita?.renunta();
     },
     elemente: () => lista,
     asculta: (f) => { ascultatori.add(f); return () => { ascultatori.delete(f); }; },
@@ -158,7 +178,7 @@ export const INTRARI_EXTENSIE = {
   'serviciu:masina.reia': ['confirmare'],
   'serviciu:masina.trimite': ['lucrare'],
   'serviciu:forme.propune': ['import'],
-  'serviciu:imprimanta.trimite': ['imprimanta'],
+  'serviciu:imprimanta.trimite': ['imprimanta', 'extensie'],
   'mesaj:cerere': 'nimic',
   'mesaj:imprimanta-piese': ['imprimanta', 'extensie'],
   'mesaj:inchide': 'fereastra-ei',

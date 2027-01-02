@@ -291,7 +291,7 @@ test('răspunsul gol întârziat la „Din Easy 3Draw…”, cu omul trecut înt
   await page.locator('[data-masina="opreste"]').click();
 });
 
-test('banda rămâne după închiderea extensiei, cu numele ei; după capătul lucrării, piesele trimise trec direct și golesc banda (probele G, P4)', async ({ page }) => {
+test('după închiderea extensiei, piesele ei pleacă din bandă, cu o veste; după capătul lucrării, piesele trimise trec direct și golesc banda (probele G, P4; felia 3.Bu-15)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
   await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
@@ -303,19 +303,23 @@ test('banda rămâne după închiderea extensiei, cu numele ei; după capătul l
   await expect(banda(page, 'imprimanta')).toContainText('Proba rea (extensie) a trimis piese la imprimantă.');
   await expect(banda(page, 'lucrare')).toContainText('Proba rea (extensie) a trimis o lucrare.');
   await expect(page.getByTestId('extensii-semn-imprimanta')).toBeAttached();
-  // Extensia închisă de om: piesele rămân în bandă, cu numele extensiei instalate și „(extensie)”; lucrarea, al cărei răspuns
-  // era al extensiei, pleacă odată cu ea.
+  // Extensia închisă de om: lucrarea, al cărei răspuns era al extensiei, pleacă odată cu ea; piesele (se citesc abia după ușă,
+  // iar o extensie oprită nu mai trimite nimic) pleacă și ele, iar în locul lor banda spune, cu numele extensiei instalate și
+  // „(extensie)”, că n-au mai ajuns la imprimantă (felia 3.Bu-15).
   await page.locator('[data-extensii="fila"]').click();
   await page.locator('[data-extensii="inchide-fereastra"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toHaveCount(0);
-  await expect(banda(page, 'imprimanta')).toContainText('Proba rea (extensie) a trimis piese la imprimantă.');
+  await expect(banda(page, 'imprimanta')).toHaveCount(0);
   await expect(banda(page, 'lucrare')).toHaveCount(0);
-  await expect(banda(page, 'imprimanta').locator('[data-extensii="banda-deschide"]')).toHaveText('Deschide Imprimanta');
+  await expect(page.getByTestId('extensii-semn-imprimanta')).toHaveCount(0);
+  await expect(banda(page, 'extensie')).toContainText('Proba rea (extensie) s-a închis, deci piesele ei n-au mai ajuns la imprimantă.');
+  await expect(banda(page, 'extensie').locator('[data-extensii="banda-deschide"]')).toHaveText('Am înțeles');
+  await banda(page, 'extensie').locator('[data-extensii="banda-deschide"]').click();
+  await expect(banda(page, 'extensie')).toHaveCount(0);
   await page.locator('[data-actiune="vedere.masina"]').click();
   // Cu lucrarea oprită, o trimitere nouă trece direct (dialogul, cu piesa ei), iar banda veche pleacă cu semnul ei.
   await page.locator('[data-masina="opreste"]').click();
   await expect(page.getByTestId('masina-faza')).not.toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/, { timeout: 10_000 });
-  await expect(banda(page, 'imprimanta')).not.toContainText('Cât rulează');
   await page.locator('[data-extensii="buton"]').click();
   await page.getByTestId('meniu-extensii').locator('[data-extensii="deschide"][data-id="proba-rea"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toHaveAttribute('data-stare', 'pornit', { timeout: 15_000 });

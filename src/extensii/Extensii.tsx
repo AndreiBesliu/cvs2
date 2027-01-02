@@ -865,7 +865,8 @@ function textBanda(e: ElementBanda, nume: string): string {
     }
     case 'inchidere': return t('extensii.banda.inchidere', { nume: n });
     case 'descarcare': return t(e.dinNou ? 'extensii.banda.descarcare.din-nou' : 'extensii.banda.descarcare', { nume: n, fisier });
-    case 'extensie': return e.detaliu?.ce === 'stricate' ? t('extensii.banda.extensie.stricate', { nume: n }) : t('extensii.banda.extensie', { nume: n });
+    case 'extensie': return e.detaliu?.ce === 'stricate' ? t('extensii.banda.extensie.stricate', { nume: n })
+      : e.detaliu?.ce === 'inchisa' ? t('extensii.banda.extensie.inchisa', { nume: n }) : t('extensii.banda.extensie', { nume: n });
     case 'link': {
       const ce = e.detaliu?.ce;
       return ce === 'instalare' ? t('extensii.banda.link.instalare', { fisier })
@@ -908,7 +909,10 @@ function ElementulBenzii({ e, instalata, onDeschide, onRenunta }: {
         <span>{t(`extensii.banda.cine.${cine}`)}</span>
       </span>
       <span className="element-banda-text" translate="no">{text}</span>
-      <button type="button" className="banda-deschide" data-extensii="banda-deschide" data-fel={e.fel} onClick={onDeschide}>{t(DESCHIDE_BANDA[e.fel])}</button>
+      <button type="button" className="banda-deschide" data-extensii="banda-deschide" data-fel={e.fel} onClick={onDeschide}>
+        {/* Vestea unei extensii închise (felia 3.Bu-15): nimic de arătat, doar de luat la cunoștință. */}
+        {t(e.fel === 'extensie' && e.detaliu?.ce === 'inchisa' ? 'extensii.banda.deschide.inchisa' : DESCHIDE_BANDA[e.fel])}
+      </button>
       <button type="button" className="banda-renunta" data-extensii="banda-renunta" data-fel={e.fel} aria-label={renunta} title={renunta} onClick={onRenunta}>
         <span aria-hidden="true">×</span>
       </button>

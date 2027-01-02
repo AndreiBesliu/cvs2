@@ -162,6 +162,94 @@ test('peste programul omului: cu mașina pornită cât se citesc datele, verific
   assert.deepEqual(await cerere, { ok: false, cod: 'program:fara-final:2' });
 });
 
+// `deOm` e adevărat doar dacă mașina se mișca în clipa clicului (felia 3.Bu-15; recenziile lui 3.Bu-14): omul care dă clic cu
+// mașina oprită n-a cerut nimic peste o mișcare, deci pasul următor se judecă din nou, ca o ușă deschisă pe loc. Probele
+// recenzenților (R1 / A, R2 / B, A2), aduse în repo.
+for (const clipaJogului of ['citire', 'amprenta'] as const) {
+  test(`clic pe bandă cu mașina oprită (cererea rămasă de la o lucrare), jog pornit cât se ${clipaJogului === 'citire' ? 'citesc datele' : 'calculează amprenta'}: confirmarea nu se deschide, cererea se întoarce în bandă`, async (t) => {
+    const { w, m, poarta, u } = await pesteAlOmului();
+    w.schimba({ raport: raport('Jog'), proaspat: true });
+    const c = tinuta('G54\nG0 X1\n');
+    const a = clipaJogului === 'amprenta' ? amprentaTinuta(t) : null;
+    const cerere = m.incarca('ext.nc', c.date, 'Ext', 'ext', u);
+    await clipa();
+    assert.equal(poarta.elemente().length, 1, 'în bandă');
+    w.schimba({ raport: raport('Idle'), proaspat: true });
+    assert.equal(masinaSeMisca(w.stare()), false, 'mașina stă la clic');
+    poarta.deschide('confirmare');
+    if (a) {
+      c.elibereaza();
+      for (let i = 0; i < 50 && !a.ceruta(); i++) await clipa(2);
+      assert.ok(a.ceruta());
+    } else await clipa();
+    w.schimba({ raport: raport('Jog'), proaspat: true });
+    if (a) a.elibereaza();
+    else c.elibereaza();
+    await clipa(50);
+    assert.equal(w.confirmari.filter((x) => x !== null).length, 0, 'nicio confirmare (modală) peste jog-ul pornit după clic');
+    assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.detaliu?.ce}`), ['confirmare:incarca'], 'cererea așteaptă iar în bandă');
+    // Al doilea clic, cu mașina în mișcare: omul cere confirmarea peste mișcare; se arată.
+    poarta.deschide('confirmare');
+    await clipa(50);
+    assert.equal(w.confirmari.filter((x) => x !== null).length, 1);
+    w.confirmari.at(-1)?.raspunde(false);
+    assert.deepEqual(await pana(cerere), { ok: false, cod: 'renuntat' });
+  });
+}
+
+test('clic pe bandă cât rulează o lucrare: „in-lucru” pe loc, fără să citească și să verifice programul', async () => {
+  const { w, m, poarta, u } = await pesteAlOmului();
+  w.schimba({ raport: raport('Jog'), proaspat: true });
+  let citiri = 0;
+  const cerere = m.incarca('ext.nc', async () => { citiri++; return oct('G54\nG0 X1\n'); }, 'Ext', 'ext', u);
+  await clipa();
+  assert.equal(poarta.elemente().length, 1);
+  w.schimba({ faza: 'trimite', raport: raport('Run'), proaspat: true });
+  poarta.deschide('confirmare');
+  assert.deepEqual(await pana(cerere), { ok: false, cod: 'in-lucru' });
+  assert.equal(citiri, 0, 'programul nu se citește (~3 s la 32 MB, cu Oprește blocat): răspunsul era oricum „in-lucru”');
+});
+
+test('după citire, un program schimbat de om ori o lucrare pornită se spun înaintea verificării, nu după ea', async () => {
+  // Un program pe care verificarea îl refuză (nu se termină cu `\n`): dacă verificarea ar rula, refuzul ei ar veni întâi.
+  {
+    const { w, m, u } = await pesteAlOmului();
+    const c = tinuta('G54\nG0 X1');
+    const cerere = m.incarca('ext.nc', c.date, 'Ext', 'ext', u);
+    await clipa();
+    w.s.eveniment({ tip: 'incarca', program: await alOmului('G54\nG0 X7\n') });
+    c.elibereaza();
+    assert.deepEqual(await pana(cerere), { ok: false, cod: 'schimbat' });
+  }
+  {
+    // Clicul cu mașina în mișcare (omul a cerut-o), apoi o lucrare pornită cât se citește.
+    const { w, m, poarta, u } = await pesteAlOmului();
+    w.schimba({ raport: raport('Jog'), proaspat: true });
+    const c = tinuta('G54\nG0 X1');
+    const cerere = m.incarca('ext.nc', c.date, 'Ext', 'ext', u);
+    await clipa();
+    poarta.deschide('confirmare');
+    await clipa();
+    w.schimba({ faza: 'trimite', raport: raport('Run'), proaspat: true });
+    c.elibereaza();
+    assert.deepEqual(await pana(cerere), { ok: false, cod: 'in-lucru' });
+  }
+});
+
+test('locul extensiei e ținut cât se calculează amprenta programului arătat spre confirmare: a doua cerere a ei primește „ocupat”', async (t) => {
+  const { w, m, u } = await pesteAlOmului();
+  const a = amprentaTinuta(t);
+  const prima = m.incarca('ext.nc', oct('G54\nG0 X1\n'), 'Ext', 'ext', u);
+  for (let i = 0; i < 50 && !a.ceruta(); i++) await clipa(2);
+  assert.ok(a.ceruta());
+  assert.deepEqual(await pana(m.incarca('ext2.nc', oct('G54\nG0 X2\n'), 'Ext', 'ext', u), 300), { ok: false, cod: 'ocupat' });
+  a.elibereaza();
+  await clipa(50);
+  assert.equal(w.confirmari.filter((x) => x !== null).length, 1);
+  w.confirmari.at(-1)?.raspunde(false);
+  assert.deepEqual(await pana(prima), { ok: false, cod: 'renuntat' });
+});
+
 test('confirmarea: programul schimbat de om cât se citește (T05) dă „schimbat”, fără să se arate confirmarea', async () => {
   const { w, m, u } = await pesteAlOmului();
   const c = tinuta('G54\nG0 X1\n');

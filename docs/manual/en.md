@@ -3966,14 +3966,18 @@ it, and the app’s interface stays the same.
   the Machine window: with one request, its text is cut with “…” (whole when you hold the mouse on it); from two requests, or on
   a phone, the band is a single button, “N extension requests”, which opens the list above it, without covering **Stop**,
   **Pause** or the connect buttons (the list stays between them and the bottom bar, or above them); Escape or a click outside
-  closes it. The parts, the drawing and the file stay in the band after the extension closes; the job, the confirmation, the question
-  and the notice go with it. A request the app can no longer open when you click it (for example, the proposed drawing, with
+  closes it. The drawing and the file stay in the band after the extension closes; the job, the confirmation, the question and
+  the notice go with it, and its parts too, with a notice: the extension has closed, so the parts never reached the printer
+  (**Got it**; open it again and send them once more). A request the app can no longer open when you click it (for example, the proposed drawing, with
   the tab switched to read-only in the meantime) goes away with nothing else. Parts sent to the printer while another dialog
   is open wait in the band too, so they aren't lost. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
   gets “busy”), and **No** and Escape always close it, also while the files are being checked. A program an extension sends
   over another one is read only when you click **See the request**; while the machine is moving, one put into an empty sender
   is refused (“in-miscare”), and if you start the machine while it is being read or checked, it is not loaded; over another
-  one, the request goes back to the band and asks for your confirmation only when you click it. Right after a command, the
+  one, the request goes back to the band. A click on **See the request** while the machine is moving takes it on, up to the
+  confirmation (you asked for it, over the movement); a click while the machine is stopped sends it back to the band if you
+  start the machine while the program is being read or checked. While a job runs, the click no longer reads the program: the
+  extension gets “in-lucru”. Right after a command, the
   request waits up to a second for the machine's next status. A program you load with **File…** while the extension is reading its program stays yours: the
   extension's request is refused (“schimbat”), and if it sends it again, it asks you first. Likewise, the meshes sent to the
   printer are read only when the request opens, and the Printer window opens by itself only if the machine is still stopped

@@ -278,8 +278,9 @@ principale, de spus owner-ului):
   Clasic și pe telefon). Fiecare cerere arată numele extensiei instalate, cu semnul ei, și „(extensie)” (nume din manifest de
   rezervă), ca o extensie să nu vorbească în numele aplicației; butonul acțiunii („Deschide Imprimanta”, „Deschide Importul”,
   „Vezi lucrarea primită”, „Vezi cererea”, „Arată extensia”), cu marginea și fondul butoanelor benzilor, și × („Renunță la
-  piese”…). Piesele și desenul rămân în bandă după închiderea extensiei (au ajuns la aplicație); confirmarea, lucrarea și vestea
-  pleacă cu ea (`opresteExtensia`). Textul spune ce s-a întâmplat, la timpul trecut, deci e adevărat și după capătul lucrării.
+  piese”…). Desenul rămâne în bandă după închiderea extensiei (a ajuns la aplicație); piesele pleacă, cu vestea „… s-a închis,
+  deci piesele ei n-au mai ajuns la imprimantă” (din 3.Bu-15: plasele se citesc abia după ușă, iar o extensie oprită nu mai
+  trimite nimic); confirmarea, lucrarea și vestea pleacă cu ea (`opresteExtensia`). Textul spune ce s-a întâmplat, la timpul trecut, deci e adevărat și după capătul lucrării.
   Semnul de pe fila Imprimanta n-are lățime, ca meniul să nu treacă pe alt rând.
 - **Cât se încarcă un program** (amprenta SHA-256 se socotește), Pornește, Reia, celelalte încărcări („Ultimul export”,
   „Fișier…”, „Încarcă lucrarea”, „Deschide în Mașina”, rândurile din paletă) și „Pornește oricum” stau oprite, cu motivul „Se
@@ -491,8 +492,10 @@ modală) se deschidea peste ea, iar la imprimantă fereastra se schimba după `a
 
 **Regula, una singură pentru toate drumurile cu așteptări după ușă** (`deOm` din `PoartaUi`, judecat în `usa`, `src/extensii/poarta.ts`):
 ușa îi spune pasului dacă a deschis-o omul, din bandă (`fa(deOm)`), ori poarta, pe loc. După fiecare așteptare, pasul următor
-trece iar prin ușă, cu `deOm` de la pasul dinainte: deschisă de om, merge (omul a cerut-o cât mașina se mișcă); deschisă pe loc,
-poarta judecă din nou, sincron cu pasul, deci cu mașina pornită între timp pasul așteaptă în bandă, până la clicul omului. Pe drumul direct (fără ușă), aceeași judecată dă
+trece iar prin ușă, cu `deOm` de la pasul dinainte: deschisă de om cu mașina în mișcare, merge (omul a cerut-o peste mișcare);
+deschisă pe loc, poarta judecă din nou, sincron cu pasul, deci cu mașina pornită între timp pasul așteaptă în bandă, până la
+clicul omului. (Îndreptată în 3.Bu-15: până atunci, orice clic pe bandă dădea `deOm`, și unul dat cu mașina oprită; vezi „A
+paisprezecea recenzie”.) Pe drumul direct (fără ușă), aceeași judecată dă
 `in-miscare`: după citirea datelor (înaintea verificării, a cărei parte sincronă ține ~3 s la 32 MB) și înaintea programului pus.
 La confirmare și la imprimantă, regula se aplică de două ori: înaintea verificării (pentru imprimantă, a plaselor) și înaintea
 ferestrei; verificarea și fereastra încep chiar în pasul porții. Cât o cerere citită așteaptă în bandă, locul extensiei (o citire
@@ -520,7 +523,7 @@ Mărunțișurile:
   exact.
 
 Probele, scrise întâi: ale recenzenților, puse în repo (`masina.cursa.poarta.test.ts`: cursa porții și sonda T1, T2, T6; pe
-`0d43950e5`, 9 din 11 cad; `extensii.imprimanta.usa.test.ts`, pe `laImprimanta`, cu proba recenzentului, care copia logica din
+`0d43950e5`, 10 din 12 cad; `extensii.imprimanta.usa.test.ts`, pe `laImprimanta`, cu proba recenzentului, care copia logica din
 `App.tsx`, căzută pe `0d43950e5`); golurile lor (R06: `[GC:…]` fără M3 / M4 / M5 e nespus; T05; I02; I03; R10: zgomotul publicărilor
 nu încheie așteptarea); ciclul `StrictMode` (`extensii.semnalFerestrei.test.ts`), plus o pagină cu `StrictMode`, în afara repo-ului:
 semnalul oprit la montare cu tiparul vechi, viu cu cel nou.
@@ -531,6 +534,32 @@ semnalul oprit la montare cu tiparul vechi, viu cu cel nou.
 uneori. Acum, cât se încarcă un program, motivul e încărcarea (`incarcaAcum`, înaintea refuzului fluxului), ca la buton. Proba,
 cu ordinea rea forțată: niciun program încă, iar amprenta celui ales ține la poartă (pe codul de dinainte, rândul spunea „Încarcă
 întâi un program”).
+
+**A paisprezecea recenzie (02.01.2027, felia 3.Bu-15): `deOm` doar cu mașina în mișcare la clic.** Cele două recenzii ale lui
+3.Bu-14 (`22865d5b4`) au măsurat același lucru, mai vechi decât felia, dar scris în ea ca regulă: `deOm` era un permis pe toată
+cererea, oricum ar fi stat mașina la clic (`deschide` dădea mereu `fa(true)`). Cazul realist: o cerere rămasă în bandă după o
+lucrare; omul dă clic cu mașina oprită; în fereastra citirii (110–150 ms la 32 MB) ori în cele ~3 s ale verificării, clicurile lui
+de jog, homing sau palpare (ori mișcarea cerută de alt client al controlerului, ESP3D, FluidNC) se procesează înaintea pasului
+următor, iar confirmarea modală se deschidea peste mișcare, ori fereastra Imprimanta se schimba cu mașina în mișcare.
+
+- **`deschide` dă `fa(seMisca())`:** `deOm` e adevărat doar dacă mașina se mișca în clipa clicului; un clic dat cu mașina oprită
+  e ca o ușă deschisă pe loc, deci pasul de după o așteptare se judecă din nou. Probele recenzenților (R1 / A, A2, R2 / B), aduse
+  în repo, cădeau pe `22865d5b4`.
+- **Verificarea degeaba:** un clic pe bandă cât rulează o lucrare citea și verifica programul (~3 s la 32 MB, cu Oprește și
+  trimiterea liniilor blocate), deși răspunsul era oricum `in-lucru`. Acum `ocupat()` se judecă în primul pas al ușii, înaintea
+  citirii, iar după citire, înaintea verificării, programul schimbat (`schimbat`) și `ocupat()`, nu abia în `confirma`.
+- **Piesele unei extensii închise** se pierdeau fără nimic la clic (ADR-ul spunea că „rămân”): la `opresteExtensia`, piesele ei
+  pleacă din bandă, iar în locul lor vine o veste, „… s-a închis, deci piesele ei n-au mai ajuns la imprimantă. Deschide-o din
+  nou și trimite-le încă o dată.”, cu „Am înțeles”.
+- **Inventarul:** `serviciu:imprimanta.trimite` pune în bandă și vestea `extensie` (plasele stricate); proba fiecărei intrări
+  compară acum și felurile prin care a trecut de fapt prin poartă cu valorile inventarului, nu doar cheile.
+- **Textul tipului `ImprimantaCarcasa.ocupata`** spunea „ori fila doar citește”; carcasa judecă doar un dialog deschis (ori
+  fișierele Importului în coadă).
+- **Otrăvurile scăpate ale recenzentului:** R11 (locul extensiei eliberat mereu pe drumul confirmării) are proba lui (a doua cerere
+  a aceleiași extensii, cât se calculează amprenta programului arătat spre confirmare, primește „ocupat”); R13 (ramura
+  `in-miscare` a drumului confirmării) era cod mort: judecata dintre citire și verificare ține acum motivul la cine judecă
+  (`mergi(false)` doar oprește citirea), deci ramura nu mai există.
+- **Cifra:** `masina.cursa.poarta.test.ts` avea 12 probe la 3.Bu-14, iar pe `0d43950e5` cad 10 din 12 (nu „9 din 11”).
 
 ## Ce nu s-a făcut
 
@@ -552,8 +581,9 @@ cu ordinea rea forțată: niciun program încă, iar amprenta celui ales ține l
   ea, „Pornește din nou” după o pornire grea): e tot a deschiderii pentru care a fost făcută. După o pornire eșuată se uită
   (felia 3.Bu-7).
 - „Deschide în Mașina” refuzat nu se reia singur la capătul lucrării: programul se încarcă doar la cererea omului (felia 3.Bu-7).
-- Piesele care așteaptă în bandă (felia 3.Bu-8) rămân și după capătul lucrării și după închiderea extensiei care le-a trimis:
-  au ajuns deja la aplicație. O trimitere nouă o înlocuiește pe cea veche. Răspunsul gol la „Din Easy 3Draw…” (lista goală)
+- Piesele care așteaptă în bandă (felia 3.Bu-8) rămân și după capătul lucrării. La închiderea extensiei care le-a trimis pleacă,
+  cu o veste (din 3.Bu-15: plasele se citesc abia după ușă, din 3.Bu-13, iar o extensie oprită nu mai trimite nimic). O
+  trimitere nouă o înlocuiește pe cea veche. Răspunsul gol la „Din Easy 3Draw…” (lista goală)
   arăta extensia și cât rula o lucrare, ca „urmare a unei cereri a omului”; dar `laCerere` n-are termen, deci răspunsul poate
   veni oricând: din 3.Bu-9 trece și el prin poartă (vestea „n-a trimis nicio piesă”, cu „Arată extensia”).
 - O extensie instalată înainte de felia 3.Bu-11, cu un nume pe care citirea pachetului îl refuză acum, își păstrează numele
@@ -577,8 +607,10 @@ cu ordinea rea forțată: niciun program încă, iar amprenta celui ales ține l
   inventarul paginii ca intrare neacoperită (`INTRARI_NEACOPERITE`).
 - La fel `opener.close()` cerut de fila care a deschis aplicația (felia 3.Bu-14): închide fila noastră, iar cu o lucrare pornită
   aduce același dialog, peste Oprește (`opener:inchidere`, neacoperită).
-- O cerere repusă în bandă după o citire (felia 3.Bu-14), deschisă iar pe loc când mașina s-a oprit între timp, trece prin poartă ca
-  o cerere nouă: una de același fel care aștepta în bandă (de pildă a altei extensii) pleacă.
+- O cerere repusă în bandă după o citire (felia 3.Bu-14) trece prin poartă ca o cerere nouă: în bandă, ia locul celei de același
+  fel a altei extensii, care primește „renunțat” (banda ține câte o cerere de fiecare fel); deschisă iar pe loc, când mașina s-a
+  oprit între timp, una de același fel care aștepta în bandă pleacă. La fel vestea pieselor unei extensii închise (3.Bu-15): ia
+  locul vestei altei extensii.
 - O fereastră adusă la cerere (bucata ei încă neadusă) se arată după încărcarea bucății; poarta a judecat în clipa ușii. Bucățile
   ferestrelor vin în fundal după pornire, deci fereastra e de obicei pe loc.
 - Ciclul `StrictMode` al semnalului ferestrelor e probat pe funcția lui (montarea, demontarea, montarea), nu în aplicație: probele
@@ -587,6 +619,10 @@ cu ordinea rea forțată: niciun program încă, iar amprenta celui ales ține l
   brut; textele lor vin cu o versiune a pachetului, pe linia atelierului.
 - Fereastra Mașina legată cu semnul opririi neconfirmate pus (felia 3.Bu-13) n-are încă o probă în browser: regula e probată
   unitar, pe sesiune.
+- Vestea pieselor unei extensii închise (felia 3.Bu-15) e probată unitar, pe poartă; butonul ei din bandă („Am înțeles”) n-are
+  probă în browser.
+- `deOm` e judecat în clipa clicului (felia 3.Bu-15): un clic dat cu mașina în mișcare lasă cererea să meargă până la capăt,
+  și dacă între timp mașina s-a oprit și a pornit din nou (omul a cerut-o peste mișcare).
 
 ## Se redeschide dacă
 

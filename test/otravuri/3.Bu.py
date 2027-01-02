@@ -117,8 +117,8 @@ o('Z04', PM, "faraPlan: () => { setRefuz((x) => (x?.fel === 'cerere' ? x : null)
   'fereastra Mașina nu spune de ce n-a pornit nimic')
 o('Z05', PM, '  useEffect(() => { if (!conectat) setAvertismentWifi(false); }, [conectat]);\n', '', 'e2e',
   'avertismentul WiFi rămâne în stare după Deconectează și reapare singur la legătura următoare (cum era)')
-o('Z06', 'src/app/masinaExtensii.ts', "          if (octeti === null || anulata()) { gata(null); return; }\n          intre((cum) => {\n            if (cum === 'nu' || anulata()) { gata(null); return; }\n            if (cum === 'miscare') { gata('in-miscare'); return; }\n            gata(incarcaProgram(octeti, { sursa: 'fisier' }).then((rez) => (anulata() ? null : rez)));",
-  "          if (octeti === null) { gata(null); return; }\n          intre((cum) => {\n            if (cum === 'nu') { gata(null); return; }\n            if (cum === 'miscare') { gata('in-miscare'); return; }\n            gata(incarcaProgram(octeti, { sursa: 'fisier' }));", 'm',
+o('Z06', 'src/app/masinaExtensii.ts', "          if (octeti === null || anulata()) { gata(null); return; }\n          intre((da) => {\n            if (!da || anulata()) { gata(null); return; }\n            gata(incarcaProgram(octeti, { sursa: 'fisier' }).then((rez) => (anulata() ? null : rez)));",
+  "          if (octeti === null) { gata(null); return; }\n          intre((da) => {\n            if (!da) { gata(null); return; }\n            gata(incarcaProgram(octeti, { sursa: 'fisier' }));", 'm',
   'o încărcare pe drum a unei extensii anulate deschide fereastra de înlocuire sau pune programul (cum era)')
 o('Z07', MX, '      if (id !== undefined) anulari.set(id, (anulari.get(id) ?? 0) + 1);\n', '', 'm',
   'anularea nu se ține minte: încărcarea pe drum trece')
@@ -472,19 +472,19 @@ o('V147', 'src/extensii/Extensii.tsx', '(masinaInMiscare() ? Promise.reject(new 
   'actualizarea din meniu se scrie și după ce omul a pornit o lucrare')
 
 # ── 3.Bu-14: poarta din nou după fiecare așteptare; StrictMode; `$G` în drum; imprimanta după ușă; golurile probelor ───────────
-o('V149', MX, "        const rez = await citeste((mergi) => { mergi(masinaSeMisca(s.stare()) ? 'miscare' : 'da'); });",
-  "        const rez = await citeste((mergi) => { mergi('da'); });", 'cur', 'drumul direct: mașina pornită cât se citesc datele, verificarea și programul merg mai departe (cum era)')
+o('V149', MX, "        const rez = await citeste((mergi) => { judecata.miscare = masinaSeMisca(s.stare()); mergi(!judecata.miscare); });",
+  "        const rez = await citeste((mergi) => { mergi(true); });", 'cur', 'drumul direct: mașina pornită cât se citesc datele, verificarea și programul merg mai departe (cum era)')
 o('V150', MX, "        if (s.stare().flux.program !== curent || deLaAcum()?.id !== al?.id) return { ok: false, cod: 'schimbat' };\n        if (masinaSeMisca(s.stare())) return { ok: false, cod: 'in-miscare' };\n",
   "        if (s.stare().flux.program !== curent || deLaAcum()?.id !== al?.id) return { ok: false, cod: 'schimbat' };\n", 'cur',
   'drumul direct: mașina pornită cât se calculează amprenta, programul se pune')
-o('V151', MX, "            poarta((d) => { peLoc = true; deOm = d; mergi('da'); }, () => { mergi('nu'); }, false, deOm);",
-  "            peLoc = true; mergi('da');", 'cur', 'confirmarea: verificarea rulează pe loc și cu mașina pornită cât se citeau datele')
+o('V151', MX, "            poarta((d) => {\n              peLoc = true;",
+  "            ((pas: (d: boolean) => void) => { pas(deOm); })((d) => {\n              peLoc = true;", 'cur', 'confirmarea: verificarea rulează pe loc și cu mașina pornită cât se citeau datele')
 o('V152', MX, "            poarta(() => { confirma(rez.program); }, renunta, false, deOm);", "            confirma(rez.program);", 'cur',
   'confirmarea (modală) se deschide peste o mașină pornită după ușă (cum era)')
 o('V153', 'src/extensii/poarta.ts', '    if (deOm && !inBanda) { fa(true); return; }', '    if (false) { fa(true); return; }', 'cur', 'deschisă de om din bandă, cererea se repune iar în bandă la fiecare pas')
 o('V154', MX, "            if (!peLoc) elibereaza();\n          }).then((rez) => {", "          }).then((rez) => {", 'cur',
   'cererea din bandă ține locul extensiei: una nouă primește „ocupat” în loc s-o înlocuiască')
-o('V155', 'src/extensii/poarta.ts', '    deschide: (fel) => { scoate(fel)?.fa(true); },', '    deschide: (fel) => { scoate(fel)?.fa(false); },', 'cur',
+o('V155', 'src/extensii/poarta.ts', '      scoate(fel)?.fa(misca);', '      scoate(fel)?.fa(false);', 'cur',
   'clicul omului pe bandă e luat drept deschidere pe loc')
 o('V156', MX, "const esteG = (id: string): boolean => id.startsWith('#G');", "const esteG = (id: string): boolean => id.startsWith('#Gx');", 'cur',
   '`$G`-ul sesiunii în drum nu e socotit raport vechi: refuz pe loc')
@@ -513,6 +513,30 @@ o('V168', 'src/extensii/poarta.ts', "export const INTRARI_NEACOPERITE: readonly 
 o('V169', 'src/app/PanouMasina.tsx', "incarcaAcum ? 'masina.program.se-incarca'\n          : rStart === 'fara-program' ? 'motiv.masina-fara-program' : rStart !== null ? 'motiv.masina-ocupata' : true),",
   "rStart === 'fara-program' ? 'motiv.masina-fara-program'\n          : rStart !== null ? 'motiv.masina-ocupata' : incarcaAcum ? 'masina.program.se-incarca' : true),", 'e2e',
   'rândul Pornește din paletă spune refuzul fluxului înaintea încărcării (cum era)')
+
+# ── 3.Bu-15: `deOm` doar cu mașina în mișcare la clic; verificarea degeaba; piesele unei extensii închise; inventarul ──────────
+o('V170', 'src/extensii/poarta.ts', '      scoate(fel)?.fa(misca);', '      scoate(fel)?.fa(true);', 'cur',
+  'clicul dat cu mașina oprită e un permis pe toată cererea (cum era pe 3.Bu-14)')
+o('V171', MX, '          if (inainteDeCitire) { rezolva(inainteDeCitire); return; }\n', '', 'cur',
+  'un clic pe bandă cât rulează o lucrare citește și verifică programul, deși răspunsul e oricum „in-lucru”')
+o('V172', MX, "              oprita = s.stare().flux.program !== curent ? { ok: false, cod: 'schimbat' } : ocupat();",
+  '              oprita = ocupat();', 'cur', 'programul schimbat de om se spune abia după verificare')
+o('V173', MX, "              oprita = s.stare().flux.program !== curent ? { ok: false, cod: 'schimbat' } : ocupat();",
+  "              oprita = s.stare().flux.program !== curent ? { ok: false, cod: 'schimbat' } : null;", 'cur',
+  'o lucrare pornită cât se citește se spune abia după verificare')
+o('V174', MX, "            if (!peLoc) elibereaza();\n          }).then((rez) => {\n            if (oprita)",
+  "            elibereaza();\n          }).then((rez) => {\n            if (oprita)", 'cur',
+  'locul extensiei e eliberat și cât se verifică programul arătat spre confirmare (R11)')
+o('V175', MX, "        if (rez === null) return { ok: false, cod: judecata.miscare && !anulata() ? 'in-miscare' : 'renuntat' };",
+  "        if (rez === null) return { ok: false, cod: 'renuntat' };", 'cur', 'drumul direct: mașina pornită cât se citește dă „renuntat”, nu „in-miscare”')
+o('V176', 'src/extensii/poarta.ts', "(CU_EXTENSIA.has(c.fel) || c.fel === 'imprimanta')", 'CU_EXTENSIA.has(c.fel)', 'impu',
+  'piesele unei extensii închise rămân în bandă și se pierd fără nimic la clic (cum era)')
+o('V177', 'src/extensii/poarta.ts',
+  "        banda.set('extensie', { fel: 'extensie', extensie: piese.extensie, detaliu: { ce: 'inchisa' }, fa: () => {}, renunta: () => {}, dinNou: false, nr: ++nr });\n",
+  '', 'impu', 'piesele unei extensii închise pleacă din bandă fără veste')
+o('V178', 'src/extensii/poarta.ts', '      inlocuita?.renunta();\n', '', 'poa', 'vestea extensiei închise ia locul vestei altei extensii fără „renunțat”')
+o('V179', 'src/extensii/poarta.ts', "  'serviciu:imprimanta.trimite': ['imprimanta', 'extensie'],", "  'serviciu:imprimanta.trimite': ['imprimanta'],", 'poa',
+  'inventarul nu spune vestea plaselor stricate a lui `imprimanta.trimite`')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],

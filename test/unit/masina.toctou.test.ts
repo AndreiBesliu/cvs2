@@ -25,7 +25,8 @@ for (const pesteAlEi of [false, true]) {
     assert.equal(confirmari.length, 0);
     // Cerut din nou, programul trece pe calea confirmării (e al omului acum).
     const din = m.incarca('ext.nc', oct('G54\nG0 X1\n'), 'Proba', 'proba');
-    await new Promise((r) => { setTimeout(r, 50); });
+    // Pe timp, nu pe o clipă fixă: amprenta SHA-256 ține mai mult pe o mașină încărcată.
+    for (const t0 = Date.now(); confirmari.length === 0 && Date.now() - t0 < 3000;) await new Promise((r) => { setTimeout(r, 5); });
     assert.equal(confirmari.length, 1);
     assert.equal(confirmari[0]?.fel, 'incarca');
     confirmari[0]?.raspunde(false);

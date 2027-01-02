@@ -15,11 +15,11 @@ export const lucrarePornita = semnal(false);
  * orice schimbare cerută de o extensie. `inBanda` (felia 3.Bu-12): în bandă oricum, și cu mașina oprită (piesele cerute de om,
  * sosite cât e deschis un dialog, nu se pierd).
  *
- * Regula drumurilor cu așteptări (felia 3.Bu-14): `fa` primește `deOm`, adevărat când ușa a deschis-o clicul omului pe bandă, fals
- * când s-a deschis pe loc. O cerere care, după ușă, mai așteaptă ceva (citirea datelor, verificarea lor) trece pasul următor tot
- * prin ușă, cu `deOm` de la pasul dinainte: deschisă de om, pasul merge pe loc (omul a cerut-o cât mașina se mișcă); deschisă pe
- * loc, poarta întreabă din nou, deci cu mașina pornită între timp pasul așteaptă în bandă, până la clicul omului. Judecata e
- * sincronă cu pasul: nimic nu se strecoară între ele.
+ * Regula drumurilor cu așteptări (felia 3.Bu-14): `fa` primește `deOm`, adevărat când ușa a deschis-o clicul omului pe bandă cu
+ * mașina în mișcare (felia 3.Bu-15), fals când s-a deschis pe loc ori la un clic dat cu mașina oprită. O cerere care, după ușă,
+ * mai așteaptă ceva (citirea datelor, verificarea lor) trece pasul următor tot prin ușă, cu `deOm` de la pasul dinainte: adevărat,
+ * pasul merge pe loc (omul a cerut-o peste mișcare); fals, poarta întreabă din nou, deci cu mașina pornită între timp pasul
+ * așteaptă în bandă, până la clicul omului. Judecata e sincronă cu pasul: nimic nu se strecoară între ele.
  */
 export type PoartaUi = (fa: (deOm: boolean) => void, renunta?: () => void, inBanda?: boolean, deOm?: boolean) => void;
 

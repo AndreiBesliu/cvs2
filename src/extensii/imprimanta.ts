@@ -39,7 +39,7 @@ export type TrimiteImprimanta = (piese: CitirePiese, de: string) => 'ocupat' | '
  * sunt ale cadrului (`laImprimanta`), deci nimic din ele în pornire. null: aplicația nu e gata (`indisponibila`).
  */
 export type ImprimantaCarcasa = {
-  /** Un dialog e deschis (fereastra Importă, un dialog modal), ori fila doar citește: piesele așteaptă în bandă. */
+  /** Un dialog e deschis (fereastra Importă, cu fișierele ei în coadă, ori un dialog modal): piesele așteaptă în bandă. */
   readonly ocupata: () => boolean;
   /** Fereastra Imprimanta, cu „Din Easy 3Draw” pe piese (o trimitere nouă îl redeschide pe ea). */
   readonly arata: (piese: readonly PiesaTrimisa[], de: string) => void;
@@ -141,9 +141,10 @@ export async function servesteImprimanta(permisiuni: readonly string[], numeExte
 /**
  * Piesele trimise, de la ușă la fereastră (felia 3.Bu-14): ușa porții (cât mașina se mișcă, ori cât un dialog e deschis, piesele
  * așteaptă în bandă), citirea plaselor după ea, apoi fereastra Imprimanta. După fiecare așteptare (citirea octeților, verificarea)
- * pasul următor trece iar prin ușă (`deOm` din `PoartaUi`): deschisă pe loc, cu mașina pornită între timp ori cu un dialog deschis
- * între timp, piesele se repun în bandă; deschisă de om, merg mai departe. Plasele stricate, găsite abia după ușă, se spun
- * omului în bandă (`stricate`): extensia primise deja `deschis`.
+ * pasul următor trece iar prin ușă (`deOm` din `PoartaUi`): deschisă pe loc ori de un clic dat cu mașina oprită (felia 3.Bu-15),
+ * cu mașina pornită între timp ori cu un dialog deschis între timp, piesele se repun în bandă; deschisă de un clic dat cu mașina
+ * în mișcare, merg mai departe. Plasele stricate, găsite abia după ușă, se spun omului în bandă (`stricate`): extensia primise
+ * deja `deschis`.
  */
 export function laImprimanta(c: ImprimantaCarcasa, usa: PoartaUi, stricate: () => void): TrimiteImprimanta {
   return (piese, de) => {

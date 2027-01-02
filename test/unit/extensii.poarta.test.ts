@@ -244,7 +244,7 @@ test('lucrările aplicației care a deschis fila trec prin poartă cât mașina 
   opreste();
 });
 
-test('poarta: extensia oprită își ia cererile care așteaptă un răspuns; piesele și desenul trimise rămân', TERMEN, () => {
+test('poarta: extensia oprită își ia cererile care așteaptă un răspuns și piesele (cu o veste); desenul trimis rămâne', TERMEN, () => {
   const p = creeazaPoarta(() => true);
   const cereri = (['confirmare', 'lucrare', 'imprimanta', 'import', 'extensie'] as const).map((f) => cerere(f, 'a'));
   for (const x of cereri) p.treci(x.c);
@@ -253,9 +253,24 @@ test('poarta: extensia oprită își ia cererile care așteaptă un răspuns; pi
   assert.equal(p.elemente().length, 5);
   p.treci(alta.c);
   p.opresteExtensia('a');
-  assert.deepEqual(p.elemente().map((e) => [e.fel, e.extensie.id]), [['lucrare', 'b'], ['imprimanta', 'a'], ['import', 'a']]);
-  assert.deepEqual(cereri.map((x) => x.u.renuntate), [1, 1, 0, 0, 1]);
+  // Piesele se citesc abia după ușă (felia 3.Bu-13), iar o extensie oprită nu mai trimite nimic: pleacă, iar în locul lor banda
+  // spune că extensia s-a închis (felia 3.Bu-15).
+  assert.deepEqual(p.elemente().map((e) => [e.fel, e.extensie.id, e.detaliu?.ce]), [['lucrare', 'b', undefined], ['import', 'a', undefined], ['extensie', 'a', 'inchisa']]);
+  assert.deepEqual(cereri.map((x) => x.u.renuntate), [1, 1, 1, 0, 1]);
   assert.deepEqual(cereri.map((x) => x.u.facute), [0, 0, 0, 0, 0]);
+  // Fără piese în bandă, nicio veste.
+  const q = creeazaPoarta(() => true);
+  q.treci(cerere('import', 'a').c);
+  q.opresteExtensia('a');
+  assert.deepEqual(q.elemente().map((e) => e.fel), ['import']);
+  // Vestea ia locul vestei altei extensii (banda ține câte una de fiecare fel), care primește „renunțat”.
+  const r = creeazaPoarta(() => true);
+  const vesteB = cerere('extensie', 'b');
+  r.treci(vesteB.c);
+  r.treci(cerere('imprimanta', 'a').c);
+  r.opresteExtensia('a');
+  assert.deepEqual(r.elemente().map((e) => [e.fel, e.extensie.id, e.detaliu?.ce]), [['extensie', 'a', 'inchisa']]);
+  assert.equal(vesteB.u.renuntate, 1);
 });
 
 test('răspunsurile „imprimanta-piese”: doar cât sunt cerute, câte unul pe cerere', TERMEN, () => {
@@ -293,6 +308,8 @@ async function panaCand(cond: () => boolean, ce: string): Promise<void> {
  * aplicație), gazdele cadrului (`gazdePrinPoarta`) și ce s-a schimbat în interfață (`ui`: confirmări arătate, ferestre deschise,
  * dialoguri).
  */
+/** Felurile prin care probele inventarului trec de fapt prin poartă (în bandă ori pe loc), strânse de `banc` (felia 3.Bu-15). */
+let feluriPuse: Set<FelBanda> | null = null;
 function banc(st0: StareSesiune) {
   let st = st0;
   const evenimente: string[] = [];
@@ -310,6 +327,8 @@ function banc(st0: StareSesiune) {
   };
   const m = invelisMasina(s, fi);
   const p: Poarta = creeazaPoarta(() => m.seMisca());
+  const treci = p.treci.bind(p);
+  p.treci = (c, inBanda) => { feluriPuse?.add(c.fel); return treci(c, inBanda); };
   const carcasa: CarcasaExtensii = {
     propune: (f, _de, usa) => { usa(() => { ui.push(`import:${f.name}`); }); return null; },
     // Plasele se citesc după ușă (felia 3.Bu-13; ușa, citirea și pașii de după ele sunt ale cadrului din 3.Bu-14): ce se vede e
@@ -403,6 +422,15 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
     // Plasele se citesc abia după ușă (felia 3.Bu-13).
     await panaCand(() => b.ui.length > 0, 'citite');
     assert.deepEqual(b.ui, ['imprimanta:1']);
+    // O plasă stricată, găsită abia după ușă: vestea în bandă, „Arată extensia” (felia 3.Bu-14), și cu mașina oprită.
+    const c = banc(sesiune(OPRITA()));
+    const rea = cvd(cutie(0, 0, 0, 20, 10, 2));
+    new DataView(rea.buffer).setFloat64(8 + 8 * 4, Number.NaN, true);
+    assert.deepEqual(await servesteImprimanta(EXT.permisiuni, EXT.nume, 'trimite', [[{ ...PIESA, date: rea }]], c.g.trimitePiese), { ok: true, rezultat: 'deschis' });
+    await panaCand(() => c.p.elemente().length > 0, 'vestea plasei stricate');
+    assert.deepEqual([c.ui, banda(c.p)], [[], ['extensie:stricate']]);
+    c.p.deschide('extensie');
+    assert.deepEqual(c.ui, ['extensie']);
   },
   'serviciu:descarcari.salveaza': async () => {
     // Fereastra „Salvează ca” a browserului blochează pagina (felia 3.Bu-11): cât mașina se mișcă, descărcarea așteaptă în bandă,
@@ -460,7 +488,17 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
   },
 };
 
-for (const [intrare, proba] of Object.entries(PROBE)) test(`inventarul: ${intrare} trece prin poartă`, TERMEN, proba);
+for (const [intrare, proba] of Object.entries(PROBE)) {
+  test(`inventarul: ${intrare} trece prin poartă, exact cu felurile din inventar`, TERMEN, async () => {
+    feluriPuse = new Set();
+    await proba();
+    const puse = [...feluriPuse].sort();
+    feluriPuse = null;
+    // Valorile inventarului, nu doar cheile (felia 3.Bu-15): felurile prin care intrarea a trecut de fapt prin poartă (în bandă
+    // ori pe loc) sunt exact cele scrise.
+    assert.deepEqual(puse, [...(INTRARI_EXTENSIE[intrare as CuPoarta] as readonly FelBanda[])].sort());
+  });
+}
 
 test('inventarul: fiecare intrare cu poartă are probă; mesajele cadrului și metodele Mașinii sunt exact cele din inventar', TERMEN, () => {
   const cuPoarta = Object.entries(INTRARI_EXTENSIE).filter(([, v]) => Array.isArray(v)).map(([k]) => k).sort();

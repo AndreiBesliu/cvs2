@@ -3817,14 +3817,17 @@ tu, iar interfața aplicației rămâne aceeași.
   acoperă nimic din fereastra Mașina: cu o cerere, textul ei e tăiat cu „…” (întreg când ții mausul pe el); de la două cereri,
   sau pe telefon, banda e un singur buton, „N cereri ale extensiilor”, care desface lista deasupra, fără să acopere
   **Oprește**, **Pauza** sau butoanele conectării (lista stă între ele și bara de jos, ori deasupra lor); Escape sau un clic în
-  afară o strâng. Piesele, desenul și fișierul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea
-  și vestea pleacă odată cu ea. O cerere pe care aplicația n-o mai poate deschide la clicul tău (de exemplu, desenul propus,
+  afară o strâng. Desenul și fișierul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea și vestea
+  pleacă odată cu ea, iar piesele ei, cu o veste: extensia s-a închis, deci piesele n-au mai ajuns la imprimantă (**Am
+  înțeles**; deschide-o din nou și trimite-le încă o dată). O cerere pe care aplicația n-o mai poate deschide la clicul tău (de exemplu, desenul propus,
   cu fila trecută între timp doar pe citire) pleacă fără nimic altceva. Piesele trimise la imprimantă cât e deschis un alt
   dialog așteaptă și ele în bandă, ca să nu se piardă. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
   „ocupat”), iar **Nu** și Escape îl închid oricum, și cât se verifică fișierele. Un program trimis de o extensie peste altul se
   citește abia la clicul tău pe **Vezi cererea**; cât mașina se mișcă, unul pus într-un sender gol se refuză („in-miscare”),
-  iar dacă pornești mașina cât se citește ori cât se verifică, nu se mai pune; peste altul, cererea se întoarce în bandă și
-  îți cere confirmarea doar la clicul tău. Imediat după o comandă, cererea așteaptă cel mult o secundă starea următoare a
+  iar dacă pornești mașina cât se citește ori cât se verifică, nu se mai pune; peste altul, cererea se întoarce în bandă. Un
+  clic pe **Vezi cererea** dat cu mașina în mișcare o duce mai departe, până la confirmare (ai cerut-o tu, peste mișcare); dat
+  cu mașina oprită, dacă o pornești cât se citește ori cât se verifică programul, cererea se întoarce iar în bandă. Cât rulează
+  o lucrare, clicul nu mai citește programul: extensia primește „in-lucru”. Imediat după o comandă, cererea așteaptă cel mult o secundă starea următoare a
   mașinii.
   Un program pe care tu îl încarci cu **Fișier…** cât extensia își citește programul rămâne al tău: cererea extensiei se
   refuză („schimbat”), iar dacă o trimite din nou, îți cere voie. La fel, plasele trimise la imprimantă se citesc abia când
