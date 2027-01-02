@@ -130,6 +130,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   'relief-varf-v': ['freza-relief'], 'relief-raza-colt': ['freza-relief'], 'relief-pas-lateral': ['linii'], 'relief-unghi': ['linii'], 'relief-aliniat': ['linii'], 'relief-adaos': ['adaos'],
   'relief-margine': ['margine'], 'relief-z': ['margine'], 'relief-plan-zero': ['margine'], 'relief-podea': ['podea'], 'relief-adancime': ['podea'], 'relief-pas': ['podea'],
   'confirma-iesire': [], 'confirma-coliziune': [], 'confirma-placute': [], 'confirma-ordine': [], 'confirma-turatie': [],
+  // Confirmarea unei decupări 3D fără nicio ureche (felia 20.2↑a-4): ca celelalte confirmări, în afara grupurilor.
+  'confirma-fara-urechi': [],
 };
 
 /** Verdictul fiecărei verificări a unui rând (`randBun` din fereastră): `false` = valoarea e greșită. */

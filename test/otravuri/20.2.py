@@ -12,7 +12,7 @@
 # `urechiDecupare.test.ts`, și puntea cu golul dintre urechi judecate independent, `urechiDecupare.punte.test.ts`: D53, D54, D58,
 # D59, D61, D63 scăpaseră din „u”), rolul, lista Tăierii și fișa exportului (D49–D68). D53 (fără aria minimă a punții), socotită
 # atunci practic echivalentă, e prinsă din 20.2↑a-4 de pieptenele rotit al recenziei (puntea ținută doar de aliasul grilei).
-# Din 20.2↑a-4 (D69–D93): lemnul gros (`fundDecupare`), partea peretelui (piciorul perpendicularei), refuzul urechilor sub
+# Din 20.2↑a-4 (D69–D94): lemnul gros (`fundDecupare`), partea peretelui (piciorul perpendicularei), refuzul urechilor sub
 # D + 0,5 mm, confirmarea unei bucle fără urechi (lucrarea, calculul, fișa, fereastra), motivul avertismentului, placa gros
 # legată a oracolului și probele slabe ale recenziei (O1, O3, O8, R5). Seturile noi: „f” (`fundDecupare`), „pu” (judecata
 # punții singură, pe un fund tot legat), „g” și „g2” (exportul, cu oracolul), „ex” (fișa exportului), „og” (oracolul, cu o
@@ -243,6 +243,8 @@ o('D92', J, 'loc: r.cate > 0 && r.cate >= (r.incap ?? Infinity) });', 'loc: fals
   'avertismentul nu spune că pe buclă nu încap mai multe')
 o('D93', D, '  if (!bun) r.n++;\n', '', 'pu',
   'locurile respinse la judecata punții, nenumărate: avertismentul nu spune puntea')
+o('D94', 'src/ui/exportGrupuri.ts', "  'confirma-fara-urechi': [],\n", '', 'gr',
+  'bifa confirmării unei decupări fără urechi, fără locul ei în harta grupurilor ferestrei')
 
 SETURI = {
     'p': ['test/unit/decupare3d.program.test.ts'],
@@ -262,6 +264,7 @@ SETURI = {
     'g2': ['test/unit/decupare3d.urechi.gros2.test.ts'],
     'ex': ['test/unit/export.urechiDecupare.test.ts'],
     'og': ['test/unit/decupare3d.oracol.gros.test.ts'],
+    'gr': ['test/unit/export.grupuri.test.ts'],
 }
 
 E2E = ['test/e2e/decupare3d.spec.ts']
