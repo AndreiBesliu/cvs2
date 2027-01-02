@@ -25450,3 +25450,13 @@ scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
 unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
 Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
 
+## 2027-01-02 — Felia 20.1↑l-5: a patra recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 20.1↑l-4 spune „se poate uni”, cu un lucru important pentru felia
+următoare. […] Fă 20.1↑l-5 pe o ramură nouă din origin/unire-386”: comutările reiau elementele căzute, relieful căzut nu se
+vede pe „Modelul”, reîncercarea reliefului și cutia rotită fără probă, proba de dezvoltare, memoria câmpurilor.
+
+**Started:** 02.01.
+
+**Completed:** 02.01. Toate, cu probele întâi; memoria câmpurilor e limită scrisă în ADR 0350, nu eliberare.
+

@@ -118,8 +118,9 @@ test('masca pe grila foii, pe sute de cazuri cu rotiri și oglindiri: celula pie
     const w = 2 + Math.floor(rnd() * 6), h = 2 + Math.floor(rnd() * 6), pas = 2;
     const m = new Uint8Array(w * h);
     for (let i = 0; i < m.length; i++) m[i] = rnd() < 0.5 ? IN : 0;
-    const rot = Math.floor(rnd() * 4), ox = rnd() < 0.5 ? -1 : 1;
-    const c = [1, 0, -1, 0][rot]!, sn = [0, 1, 0, -1][rot]!;
+    // Unghiuri drepte și oarecare (la cele drepte, trei colțuri ale cutiei ajung; la 30° trebuie toate patru).
+    const ox = rnd() < 0.5 ? -1 : 1, t = rnd() < 0.5 ? Math.floor(rnd() * 4) * (Math.PI / 2) : Math.PI / 6 + Math.floor(rnd() * 4) * (Math.PI / 2);
+    const c = Math.abs(Math.cos(t)) < 1e-12 ? 0 : Math.cos(t), sn = Math.abs(Math.sin(t)) < 1e-12 ? 0 : Math.sin(t);
     const a = c * ox, b = sn * ox, cc = -sn, d = c, e = 30 + rnd() * 5, f = 30 + rnd() * 5;
     const piesa = { matrice: { a, b, c: cc, d, e, f }, latime: w * pas, inaltime: h * pas, masca: { w, h, pas, m } };
     const g = { x0: 0, y0: 0, pas: 0.25, w: 320, h: 320 };
@@ -141,4 +142,21 @@ test('un relief a cărui încărcare a căzut se încearcă din nou; unul cu str
   const tinut = { forma, s: 1, lipsa: false };
   assert.deepEqual(deIncarcat(forme as never, new Map([['a', { ...tinut, motiv: 'x' }]])), ['a']);
   assert.deepEqual(deIncarcat(forme as never, new Map([['a', { ...tinut, lipsa: true }]])), []);
+});
+
+test('o cădere ținută pe documentul de acum nu se reia; pe alt document, da; o formă sau o scară nouă, mereu', () => {
+  const forma = {}, alta = {}, d1 = {}, d2 = {};
+  const tinut = { forma, s: 1, lipsa: false, motiv: 'x', esuat: { forma, la: d1 } };
+  const relief = new Map([['a', { fel: 'relief' as const, forma }]]);
+  assert.deepEqual(deIncarcat(relief, new Map([['a', tinut]]), d1), []);
+  assert.deepEqual(deIncarcat(relief, new Map([['a', tinut]]), d2), ['a']);
+  assert.deepEqual(deIncarcat(new Map([['a', { fel: 'relief' as const, forma: alta }]]), new Map([['a', tinut]]), d1), ['a']);
+  // Un relief vechi păstrat după o formă nouă căzută: forma ținută e cea veche, căderea e a celei noi.
+  const pastrat = new Map([['a', { forma, s: 1, lipsa: false, esuat: { forma: alta, la: d1 } }]]);
+  const nou = new Map([['a', { fel: 'relief' as const, forma: alta }]]);
+  assert.deepEqual(deIncarcat(nou, pastrat, d1), []);
+  assert.deepEqual(deIncarcat(nou, pastrat, d2), ['a']);
+  const model = { forma, s: 1, lipsa: true, esuat: { forma, la: d1 } };
+  assert.deepEqual(deIncarcat(new Map([['a', { fel: 'model' as const, forma, s: 1 }]]), new Map([['a', model]]), d1), []);
+  assert.deepEqual(deIncarcat(new Map([['a', { fel: 'model' as const, forma, s: 2 }]]), new Map([['a', model]]), d1), ['a']);
 });
