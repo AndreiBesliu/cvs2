@@ -89,6 +89,12 @@ export function reteaDinOcteti(o: Uint8Array): Retea | null {
   return T;
 }
 
+/**
+ * Cel mai lung cuvânt (nume, număr, rând) citit dintr-un model, în caractere (ADR 0158). Sub 16 384: peste, V8 dă șirurilor un
+ * hash făcut doar din lungime, deci un `Map` cu nume de aceeași lungime devine o listă, iar timpul, pătratic.
+ */
+export const CUVANT_MAXIM = 4096;
+
 const ZECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /**

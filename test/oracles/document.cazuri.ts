@@ -1749,7 +1749,7 @@ export const REFUZATE_V1: readonly Refuzat[] = [
   refuzat('R19 id cu spațiu', 'id', (d) => { el0(d).id = 'e 1'; }),
   refuzat('R20 foaia lipsă', 'schema', (d) => { delete (d as Liber)['foaie']; }),
   refuzat('R21 rev −1', 'schema', (d) => { d.rev = -1; }),
-  refuzat('R22 rev 2^53 (nu e întreg sigur)', 'schema', (d) => { d.rev = 2 ** 53; }),
+  refuzat('R22 rev 2^53 (peste plafonul 2⁵² din ADR 0155)', 'schema', (d) => { d.rev = 2 ** 53; }),
   refuzat('R23 cerc sub scalare neuniformă (fostul C09 s2; elipsa vine cu o schemă nouă)', 'forma', (d) => {
     (d.elemente[1] as ElementV1O).matrice = M(1e-3, 0, 0, 1e3, 0.1, 0.2);
   }),
@@ -1995,7 +1995,7 @@ export function otravuriArbore(versiune: 2 | 3 | 4): Otrava[] {
     }),
     otrava('O63 o cheie din campuri de 201 de caractere', 'plafon', (d) => { i0(d).campuri = { ['K'.repeat(201)]: 'v' }; }),
     otrava('O64 o valoare din campuri de 10 001 de caractere', 'plafon', (d) => { i0(d).campuri = { cod: 'v'.repeat(10_001) }; }),
-    otrava('O65 rev 2^53 (nu e întreg sigur)', 'schema', (d) => { d.rev = 2 ** 53; }),
+    otrava('O65 rev 2^53 (peste plafonul 2⁵² din ADR 0155)', 'schema', (d) => { d.rev = 2 ** 53; }),
     otrava('O66 rev 1,5', 'schema', (d) => { d.rev = 1.5; }),
     // Precizarea 5: forme pe care consumatorii nu le pot desena.
     otrava('O67 razaColt peste jumătate din latura mică (25,5 la 100 × 50)', 'forma', (d) => { e0(d).forma = dr(100, 50, 25.5); }),

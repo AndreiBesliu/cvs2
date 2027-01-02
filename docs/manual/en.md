@@ -1376,6 +1376,36 @@ thinner ones rise less. Unticked, you write the radius; the other profiles work 
 ones that are cut (with bold, italic, on a curve). The layer takes the text's name, and the radius used goes into its recipe. A
 text with a single-line (engraving) font has no region: it makes no relief, and the panel says why.
 
+**Relief from vectors:** a drawn profile (an open path) is carried along a path, stretched between two paths or spun. Select the relief, then, with Shift +
+click, the vectors, **the profile last**: the **Relief from vectors** section says what it took as the profile and as the path.
+The profile is read as you see it on the sheet: X is the width, from the left end to the right end; Y is the height, above its
+lowest point, in mm, 1:1 (a semicircle of radius 3 gives 3 mm). Each X has a single height: a vertical side is a step, and a
+profile that turns back in X is refused, with the reason. **Kind:**
+- **Extrude:** the profile along the path, the shape selected before it (open or closed). **Profile relative to the path:**
+  **Centred** (looking along the path, the profile appears as on the sheet; on a closed path, the left half of the profile is
+  inside) or on one side, **Left of the path** / **Right of the path** (on a closed path, **Inside** / **Outside**), with the
+  left end of the profile on the path. **Path corners:** **Mitred (like a frame)**, joined on the bisector (a corner sharper than
+  about 11° is rounded), or **Rounded**. **Path ends** (on an open path): **Square** or **Rounded**. A semicircle along a line
+  gives a lying cylinder; along a circle, the top half of a torus; a moulding profile along a rectangle, a frame. Where the
+  path comes close to itself, each spot takes the profile from the nearest part of the path that reaches it: a square end
+  does not cut into the profile of another side. On one side, a corner is rounded (or mitred) only on its outside, and a
+  rounded end only behind it: nothing crosses to the other side of the path.
+- **Spin:** the profile turned around a vertical axis through the left end of its base: a line from (0, H) to (R, 0) gives a
+  cone, a quarter circle a dome. **All 360°**, or, unticked, **From angle** / **To angle** (in degrees, from the sheet's X,
+  anticlockwise): only that sector.
+- **Turn:** the turned shape, lying on the board, with its axis along the profile's base: the profile is the outline of the top
+  half, so seen from above the shape is the profile and its mirror. A semicircle gives a sphere; a line with its ends brought
+  down to the axis, a lying cylinder.
+- **Two rails:** the profile stretched between two open paths, the **rails**, selected before it: at each step along them (by
+  the length travelled, the same fraction on both), the profile spans from the first rail to the second. The direction they
+  were drawn in does not matter. **Profile height:** **Scaled with the width between the rails** (the shape keeps its
+  proportions: where the rails spread apart, it grows) or **Kept**. Two parallel rails with a semicircle give a lying cylinder;
+  two concentric arcs, a piece of a torus.
+
+On top of the profile: **Start height**, **Scale** and **Limit**, as for a layer from shape; **How it combines** is the layer's
+mode. **Make the layer** adds a new visible layer on top of the others, named after the kind (“Extrusion”, “Spin”, “Turn”), in one
+undo step; outside it the layer is empty. The layer is baked: a change means a new layer.
+
 **Layer operations:** with a single relief selected, under the layers, the **Layer operations** section changes a chosen layer (the
 top one by default): **Scale the height** (by a factor, from the zero plane), **Negative** (the heights turned over: the “female”
 shape from the “male” one), **Limit** (at most one height, at least another, or both) and **Tilted plane**, added to the layer or
@@ -2219,7 +2249,7 @@ Geometry) or with a result outside the limits, it says why and fills in nothing;
 
 **The standard bits** come by themselves: the first time the window or the properties panel opens, the library gets six common
 bits (flat Ø3.175, Ø6 and Ø12, V60 Ø6, V90 Ø12 and an engraving bit of 30° with a 0.2 tip and Ø3.175), with the app’s
-default values (18,000 rpm, a feed of 1,000 mm/min, a plunge of 300 mm/min). Change them afterwards to match your bits. They
+default values (18000 rpm, a feed of 1000 mm/min, a plunge of 300 mm/min). Change them afterwards to match your bits. They
 come only once: a deleted one does not come back by itself. With an empty library, **Add the standard bits** puts back the
 missing ones.
 
@@ -2349,7 +2379,7 @@ all projects: another computer, another browser, or the test address versus the 
 | Cut | **outside** (the part stays inside), **inside** (a hole), **on the line** (the cutter on the outline), **pocket** (clears the outline, see below), **drilling** (only on an operation with nothing but circles), **V-carve** (carves the shape with the V bit, see below), **V inlay** (the pocket and its plug, see [The V inlay](#incrustatie)), **straight-walled inlay** (a pocket with its plug, see [The straight-walled inlay](#incrustatie-drept)); on an open path: on the line, **left** or **right** (the side the cutter runs on, looking along the arrow on the drawing) |
 | Direction | **climb**: the material that stays is on the right of the travel (M3 spindle); **conventional**: the opposite. It does not matter on the line; there, next to it, **Line direction**: **as drawn**, **reversed** or **shortest path** (an open path starts from the end nearer to where the bit was left; a closed loop stays as drawn) |
 | Depth, Step down | how deep it cuts and how far one pass goes down (mm) |
-| Tabs | bridges that hold the part in the sheet on the last passes: how many per loop, the length and the bridge thickness (from the bottom face); **Placement**: evenly spaced, picked on the drawing, where it holds or on the sides (see [Tabs picked on the drawing](#export)) |
+| Tabs | bridges that hold the part in the sheet on the last passes: how many per loop, the length and the bridge thickness (from the bottom face); **Placement**: evenly spaced, picked on the drawing, where it holds or on the sides (see [Tabs picked on the drawing](#export)). Tabs that would not exist (the cut does not reach their top, thicker than the sheet, shorter than the bit) show in their group, before Export |
 | Ramp | the cutter goes down along the loop, not straight into the material; the ramp length (at least 1 mm) |
 | Leads | the cutter enters and leaves the outline on a quarter circle, through the waste, so the part's wall keeps no mark |
 | Corners | relief for the corners the cutter cannot reach: **dog-bone** (on the diagonal) or **T-bone** (into the longer wall). A corner whose relief would leave less than 1 mm of material to another wall of the part, or to the relief of another corner (at the base of a thin tongue or finger), goes without it, with a warning. Corners with a curved side (a “D”, a round shoulder, a lens, an imported curve) get the relief too; where the cutter cannot reach the corner at all, a warning says so |
@@ -2489,11 +2519,12 @@ bit of at least 100°, see [Drilling](#export)), a V bit is refused, with the re
 **Smart engraving** is a V-carve with a flat bottom and an engraving bit: the straight bit clears the inside of the letters,
 then the V bit with a flat tip (usually 15° per flank, that is 30° as the V angle) cuts the sloped walls and rises into the
 corners to sharpen them. For example, a 20 mm square at 2 mm, with a Ø2 straight bit and a 30° engraving bit with a 0.25 mm
-tip: the walls come out at 15°, and the corners at the surface have a 0.13 mm radius (with Ø2 alone it would be 1 mm). For now
-a single straight bit clears the bottom; several, from the largest to the smallest, come with the pocket with several bits.
+tip: the walls come out at 15°, and the corners at the surface have a 0.13 mm radius (with Ø2 alone it would be 1 mm). Several
+straight bits can clear the bottom, from the largest to the smallest (rest bits).
 
-Each operation has its own cutter (see [Exporting G-code](#export)). The feeds and speeds are fixed for now: the spindle at 18,000 rpm (with a 3 s wait), feed 1,000 mm/min, plunge
-300 mm/min, safe Z 5 mm; insides are cut first.
+Each operation has its own cutter (see [Exporting G-code](#export)). With no values written on the cutter (spindle speed,
+feed and plunge), the spindle runs at 18000 rpm (with a 3 s wait), the feed is 1000 mm/min and the plunge 300 mm/min; the
+safe Z is 5 mm until you change it in **Machine and file**. Insides are cut first.
 
 ## The V inlay
 %% capitol: incrustatie
@@ -2613,7 +2644,9 @@ The inlay's values, in the panel (under Depth and Step down) and on its card in 
 - **Above the board** (cut-out plug; also H): the plug board is as thick as the depth plus H, and the part above the board is
   planed off after gluing.
 - **Plug margin** (default 5 mm): how much wood stays around the drawing on the plug blank; for a cut-out plug, at least its
-  bit diameter.
+  smallest bit diameter (stepped, the first bit plus 0.5 mm). When you choose the cut-out plug, the window raises a margin that is
+  too small to the smallest good one (with Ø6, 6 mm); one written too small afterwards shows in the Plug group, before Export. In
+  the properties panel, under **Plug margin**, a margin too small for the cut-out plug's bits is shown with the same rule.
 - **Tabs per loop**, **Tab width**, **Tab thickness** (in the export window only, for a cut-out plug; default 4, 4 mm and
   1 mm): like hold-down tabs; the thickness is measured from the bottom face of the plug board. A small loop (the dot of an
   “i”) gets fewer, with a warning. The defaults are not written into the project until you change them.
@@ -2642,7 +2675,7 @@ margin.
 **Refusals**, with the reason, on export: the inlay on anything but a pocket; a V bit for the plug; a side gap at least the
 radius of the pocket's smallest bit; on the face, a glue gap under 0.1 mm or at least the depth; a part of the drawing narrower
 than the bit; a cut-out plug margin smaller than its bit; tabs at least as thick as the plug board; a loop with no room for a
-single tab (the width plus the bit); for a hole, a raised plug resting on the floor (there is none). With a step: the plug on
+single tab (the width plus the bit); for a hole, a raised plug resting on the floor (there is none). The cut-out plug margin is already judged in the window, before the click. With a step: the plug on
 the face, or on the floor in a hole; the shoulder at the floor or lower (in a hole, at the bottom face); a shoulder no wider
 than the side gap; a gap g under 0.1 mm, on the shoulder at least D − d, on the floor at least d; an opening that vanishes
 under the shoulder (a part narrower than the bit, with its element); for a cut-out plug, a margin smaller than its first bit
@@ -2693,7 +2726,9 @@ active sheet (with several [sheets](#foile), the window's title says which). At 
 you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS**, or for the **Laser**
 ([vector export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
 in Export G-code” open it on G-code. From the palette, **Export vectors** opens it on vectors (on DXF), **Cut order** on G-code, with the list in cutting order, and **Open the program in Machine** takes the last
-export to the Machine window, without starting it. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
+export to the Machine window, without starting it. “Export” works with shapes on the sheet (on the active sheet or, for **All
+sheets**, on another); the vectors are the active sheet's, so on an active sheet with no shapes the window says so and writes no
+empty file. A G-code program also needs an operation and a
 plan that includes it: without them, with G-code chosen, the window says why, and vectors still work; when the reason is the plan,
 **Subscription…** opens the subscription panel. With G-code, the window
 has three parts:
@@ -2701,7 +2736,8 @@ has three parts:
   are cut. An operation's row shows on its first line the piece's name, if you gave it one (an imported piece takes its name
   from the file), otherwise its shape and size; below, smaller, its place on the sheet; then what it cuts, the bit and the
   depth. The operation's card has the full name, with the place, as its title. After the export, also the **Result**, with the estimated time and how
-  many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, only when
+  many warnings it has (a coloured dot, if any). Its card holds, in order: **Check before cutting** (the warnings, with element
+  names as in the list and, for those about an operation, **Take me to …**; only when
   there are some), **Files** (with **Open in Machine**, **Print the job sheet** and **the start of each file**: its first
   lines, as the controller reads them, up to the first cutting move, exactly as in the downloaded file, at most 40; one row
   per file, the first one open), **Job summary** and **Simulation**. **Print the job sheet** opens the browser's print
@@ -2949,7 +2985,7 @@ the stepover; **Export** writes it with its working values. A diameter changed b
 only.
 
 The project keeps a copy of each bit picked from the library. If the bit then changes in **My bits**, the row says what changed
-(for example “In the library, “Flat Ø6” now has the feed 1,400 (here 1,000).”), with **Take the new values** for that bit and, if
+(for example “In the library, “Flat Ø6” now has the feed 1400 (here 1000).”), with **Take the new values** for that bit and, if
 other bits in the window come from it too, **On all (N)**; the T number and the steps stay, and **Export** writes the new values.
 A bit deleted from the library stays in the project, with the note “is no longer in the library” and **Put it back in the
 library**: the bit goes back into **My bits** from the project's copy (the name, the T number, the diameter, the shape, the
@@ -2977,14 +3013,19 @@ carved as a single region: in the list, the operations after the first show **wi
 place N. Pockets are
 not merged: each one is cut at its own place. If in your order the outside of a piece comes before another operation of the
 same piece or of a shape inside it (a circle drawn in a rectangle), or a sheet separation before another operation, the piece
-may come loose before it is done: the window names the operations, and **Export** asks for the **Cut in my order** tick (any move
-clears it).
+may come loose before it is done: the window names the operations, and **Export** asks for the **Cut in my order** tick. The
+risk names every operation at risk (“before rows 2 and 3”). The tick belongs to the risks you have seen: any move clears it, and
+so does a new risk (say, a side switched to outside after you ticked) or one more operation put at risk by the same outside (a
+circle switched from outside to inside); a change that doesn't touch the risks (the depth) leaves it.
 
 The **Export** button downloads the file and shows how many lines it has and its SHA-256 fingerprint (with it you check that
-exactly this file reaches the machine). If the cutter would leave the sheet, the window says by how much and where, and the
+exactly this file reaches the machine). While the program is being computed, the window says “Computing the program…”,
+**Export** is off, and the previous export's result is no longer shown; a value changed during the computation stops it, and
+the window says “The export stopped at the change; press Export again.”: until then nothing is downloaded. If the cutter would leave the sheet, the window says by how much and where, and the
 export asks you to confirm that nothing is in the way there (clamps, screws); the confirmation is written in the program's
 header. After an export this app's sender sends (the GRBL family), **Open in Machine** closes the window and loads the program
-in [the Machine](#masina), without starting it.
+in [the Machine](#masina), without starting it. With several sheets, the button names the sheet whose program it loads (“Open
+in Machine: Sheet 2”), and so does **Send to machine** (“Send to machine: Sheet 2”).
 
 **The shank, collet or spindle that would touch the wood.** A bit that has its stick-out in the project (how far it sticks
 out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
@@ -3052,23 +3093,43 @@ straight sides (a circle), the tabs stay evenly spaced. On plaques laid out in r
 face the neighbours' tabs: even where neighbouring cuts merge, the plaques hold on to each other through them. With **Show
 toolpath**, the tabs placed by a rule show on the cutter path as small rings.
 
-**All sheets.** With several [sheets](#foile), the window asks **What to export: The active sheet / All sheets (N)**. **All
+**All sheets.** With several [sheets](#foile), the window asks **What to export: The active sheet / All sheets (N)**. If the
+active sheet has nothing to cut and other sheets do, **Export** in the bar works anyway and opens the window on **All sheets**:
+the window says the active sheet is empty and that the Machine gets no program (**Send to machine** doesn't send another sheet
+either); on **The active sheet**, **Export** is off, with the reason. **All
 sheets** makes one program per sheet, each exactly the one you would export from its sheet alone, and downloads them in a
 `.zip` archive (`cncvs2-stanga-jos-foile.zip`), with the sheet in each file's name (`cncvs2-stanga-jos-foaia-2.nc`); on
 RichAuto, `CNCVS2.ZIP`, with each sheet in its own folder (`F2/CNCVS2.NC`). Identical sheets (the same parts in the same
 places, with the same operations, as after “Duplicate the sheet with the same parts”) come out once, with ×N in the name
 (`…-foaia-1-x3.nc`: cut it three times), and a sheet with nothing to cut is left out. With **All sheets**, the list and the
 cards show the operations of each sheet, under its name, and you can change them here: **Export** writes them all. A part
-placed on several sheets (a linked copy, the plates from CSV) has the same operations on all of them, so its rows stand once,
-on the first sheet it is placed on; the other sheets say “Also N operations of the pieces on Sheet 1”. The order numbers
-start at 1 on each sheet, and in **Mine** a row moves only within its sheet (each sheet is a program of its own); a mistake on
-another sheet stops only **All sheets**. With **The active sheet**, the window shows, as before, only the active sheet. After
+placed on several sheets (a linked copy, the plates from CSV) has the same operations on all of them: its card stands once, on
+the first sheet it is placed on, and its row stands on each sheet, in its place, with “card on Sheet 1” (a click on it goes to
+the card); the sheet's header says “With N operations of the pieces on Sheet 1, marked in the list”. The order numbers start
+at 1 on each sheet, and in **Mine** a row moves only within its sheet (each sheet is a program of its own). Each sheet is cut in
+exactly the order shown, with the shared parts in their place, and the sheet's risk (an outside before an operation inside it)
+is worked out on it, with its shapes: a shared rectangle moved before the circle drawn in it only on Sheet 2 is a risk of Sheet
+2. A part has a single order, on all its sheets: if you put two shared parts in one order on a sheet and the opposite on
+another, the sheet that cannot be cut that way says “It cannot be cut in the order shown”, and **Export** asks for the tick;
+the risk also gives the order it is really cut in (the sheet's rows, for example “2, 1, 3”). The app then cuts in the order that
+breaks the fewest sheets, and on a tie in the order of the sheet above (the first sheet); put them in the same order. **Mine**
+starts from the order all the sheets can be cut in: where the automatic order puts the shared parts differently on two sheets,
+one of them shows them moved, as they are cut, with no conflict as long as you move nothing. The rows start from the order at
+opening: a bit changed in the window does not regroup them. The tabs of a shared part are checked on the thickness of each of its sheets: if they don't fit
+on one, the mistake names the sheet. A mistake on another sheet stops only **All sheets**. The **Mine** order of the active
+sheet carries over to **All sheets** and back: what you moved on it is cut that way in the archive too, and a move on another
+sheet doesn't touch it (it stays on **Automatic**, if it was). With **The active sheet**, the window shows, as before, only the
+active sheet. After
 the export, the window shows the sheets, the files and the time of each, then the time of all, and under the time the summary
 of each sheet (the active sheet's, open); the simulation is of the active sheet. A sheet the cutter leaves (other than the active one, whose confirmation you give here)
-is exported alone, with its own confirmation. **Open in Machine** loads the active sheet's program. The plates the text comes
+is exported alone, with its own confirmation. **Open in Machine** (and **Send to machine**) loads the active sheet's program,
+the very file from the archive, with its name there (`cncvs2-stanga-jos-foaia-2.nc`; a sheet identical to an earlier one gets
+that sheet's file, `…-foaia-1-x2.nc`, with the same fingerprint as on the job sheet): the button and the Machine name the sheet. The plates the text comes
 out of are, here, those of all sheets: if you chose the confirmation in **From CSV…**, **Export** waits for the tick.
 
-The **job summary** shows the estimated time, per operation and per tool. For your machine's times, paste the controller's
+The **job summary** shows the estimated time, per operation and per tool, on every post: the program is read the way its
+controller reads it (on RichAuto, whose program carries no pause, the 3 s the controller waits for the spindle, from its
+setting, are counted). For your machine's times, paste the controller's
 answer to `$$` (from the sender's console) under “Machine settings”; the program does not change. With the GRBL factory
 settings, a feed above their maximum speed is told as a note; with your own `$$` pasted, as a warning: then it is your machine.
 
@@ -3571,6 +3632,7 @@ blocks (the deepest point of each), and the status in the corner says so.
 
 - **Drag** to rotate; the **right button** (or Shift + drag) pans the sheet; the **wheel** zooms towards the point under the
   cursor; a **double-click** or “Fit the sheet” puts it back in the window.
+- While the view is open, the row of commands under each sheet is not shown; it comes back when you close it.
 - From the keyboard: the arrow keys rotate, `+` and `-` zoom in and out, `0` fits.
 - **0.1 mm when zoomed in**: when you get close enough, the area around the centre (at most 204.8 × 204.8 mm) is simulated
   again at 0.1 mm and drawn over the sheet; the rest stays at 0.25 mm.
@@ -3609,6 +3671,15 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
+- **With stock / Piece only**: on a sheet with reliefs or 3D models, below them. **With stock** (the default) shows the piece
+  inside its block of stock, as the cutter leaves it: you see what material stays around it. **Piece only** hides everything
+  outside the piece's outline seen from above: for a 3D model, its silhouette; for a relief, its whole frame. The edge has
+  walls down to the bottom (on **Model**, down to the base of the piece; on **Cut**, down to the bottom of the stock). If a
+  model's mesh is missing from the browser (or can't be read), on **Cut** the wood of its whole frame stays, and the status says
+  so. It works on **Model** and on **Cut** (on the sheet,
+  not on a plug), and the other pieces on the sheet are hidden along with the stock. The choice stays after a reload. It is
+  only a view: the program does not change. The 3D view does not open while you choose tab places or crossings, calibrate or
+  trace an image on the sheet, or use the magic wand: finish first (the button says why).
 - **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter
@@ -3933,6 +4004,10 @@ it, and the app’s interface stays the same.
 
 ## Keyboard shortcuts
 %% capitol: scurtaturi
+
+A window opened from the keyboard (a key, or Enter on a row of the palette or of a menu) returns focus, when it closes, to
+the button you opened it from, so Tab carries on from there. Opened with the mouse, it leaves focus on the page, so the
+drawing keys (R, the arrows) work at once.
 
 | Key | What it does |
 |---|---|

@@ -3,7 +3,7 @@ import { CUTIE_GOALA, uneste, type Cutie } from '../geom/cutie.ts';
 import { IDENTITATE, rotatie } from '../geom/matrice.ts';
 // Doar tipul: piesa importului o face modulul previzualizării, adus la cerere (`ImportPregatit.piesa`, felia 2.3c-3).
 import type { ImportPregatit } from '../io/piesa.ts';
-import { instantaPreaDeparte, noduriPiesa, numara, operatieImplicita, PLAFON, plafonDepasit, type Cota, type Document, type Foaie, type FormaDoc, type Ghidaj, type ImagineFoaie, type Instanta, type Nod, type Operatie, type Piesa, type Stoc, type TextePlacuta, VERSIUNE_SCHEMA } from '../model/document.ts';
+import { instantaPreaDeparte, noduriPiesa, numara, operatieImplicita, PLAFON, plafonDepasit, type Cota, type Document, type Foaie, type FormaDoc, type Ghidaj, type ImagineFoaie, type Instanta, type Nod, type Numaratoare, type Operatie, type Piesa, type Stoc, type TextePlacuta, VERSIUNE_SCHEMA } from '../model/document.ts';
 import type { Actiune, RezultatActiune } from './actiuni.ts';
 import { is } from 'valibot';
 import { operatieInMargini, problemaCote, SchemaDocument } from '../model/schemaDocument.ts';
@@ -51,11 +51,45 @@ import { optiuniTinute } from '../app/asezareTinuta.ts';
 import { comenziGhilotina, planGhilotina, type MotivGhilotina } from '../model/ghilotina.ts';
 import { alegereTinuta, type AlegereGrupare } from './grupareSurori.ts';
 import {
-  alesePreaDeparte, copieArbore, cresteCopia, DECALAJ_COPIE, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
+  alesePreaDeparte, copieArbore, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, pas, scrie,
   sculaFoii,
   type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
   type TaiereCalculata,
 } from './actiuniDocument.ts';
+
+/*
+ * Folosite doar de calculul de aici (Ctrl+D, lipirea, duplicarea foii, importul): stau aici, nu în registrul din pornire
+ * (`actiuniDocument.ts`), mutate neschimbate (felia 28.9↑g-4).
+ */
+
+/** Copia făcută cu Ctrl+D stă la 20 mm la dreapta și 20 mm mai jos (ADR 0024, ca în prototip). */
+export const DECALAJ_COPIE = { dx: 20, dy: -20 } as const;
+
+/** Cât adaugă o copie separată a fiecărei instanțe alese: piesa ei întreagă, cu operațiile ei, și o instanță. */
+export function cresteCopia(doc: Document, selectie: readonly string[], idFoaie: string | undefined): Numaratoare {
+  const alese = new Set(selectie);
+  const piese = new Map(doc.piese.map((p) => [p.id, p]));
+  const plus = { noduri: 0, instante: 0, elementeLume: 0, operatii: 0, taieturi: 0, varfuri: 0, varfuriLume: 0 };
+  for (const i of foaieCurenta(doc, idFoaie).instante) {
+    const p = alese.has(i.id) ? piese.get(i.piesa) : undefined;
+    if (!p) continue;
+    const noduri = noduriPiesa(p.radacina);
+    plus.noduri += noduri.length;
+    plus.instante += 1;
+    plus.elementeLume += noduri.filter((x) => x.nod.tip === 'element').length;
+    plus.operatii += p.operatii.length;
+    plus.taieturi += p.operatii.reduce((s, o) => s + o.noduri.length, 0);
+    // Vârfurile căilor (ADR 0034): copia are piesa ei, deci le adaugă și în piese, și în lume.
+    const varfuri = noduri.reduce((s, x) => s + (x.nod.tip === 'element' && x.nod.forma.tip === 'cale' ? x.nod.forma.varfuri.length : 0), 0);
+    plus.varfuri += varfuri;
+    plus.varfuriLume += varfuri;
+  }
+  return plus;
+}
+
+export function istoricDin(doc: Document): Istoric {
+  return { doc, trecut: [], viitor: [] };
+}
 
 /**
  * Calculul acțiunilor documentului pornite doar de ferestre și de panou (`actiuniDocument.ts`, `laCerere`): importul

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import '../i18n/simulare.ts';
 import { t } from '../i18n/t.ts';
 import type { SimulareExport } from './actiuniExportTipuri.ts';
+import { numarSimulare } from './exportRand.ts';
 
 /**
  * Simularea în dialogul exportului (ADR 0047 §5), până la afișarea pe WebGL2: harta adâncimilor pe toată foaia, în tonuri
@@ -54,8 +55,8 @@ export function PrevizualizareSimulare({ s, limba }: Props) {
   if (!s.ok) {
     return <p role="status" className="avertisment" data-testid="export-simulare">{t('simulare.eroare', { motiv: s.motiv })}</p>;
   }
-  const f = (zecimale: number) => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: zecimale, maximumFractionDigits: zecimale });
-  const nr = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 0 });
+  const f = (zecimale: number) => numarSimulare(limba, zecimale);
+  const nr = numarSimulare(limba, 0);
   return (
     <section
       className="simulare" data-testid="export-simulare" aria-labelledby="simulare-titlu"

@@ -301,3 +301,42 @@ din `test/e2e-emulator/proiecte.emulator.spec.ts` (un calculator și un telefon 
 
 Rămâne: salvarea singură în cont (e-6, întrebarea 1, doar dacă o cere owner-ul).
 
+
+## Precizările (3.Bw-11, 26.12.2026)
+
+După auditul din 21.12 (felia 3.Bw, ADR 0156) și recenziile ei.
+
+- **Termenele sunt pe ceasul nostru.** Platforma răspunde 504 la termenul funcției (300 s), dar nu oprește codul: fără un
+  termen al lor, `trimite` și `incheie` puteau continua mult după ce omul văzuse eroarea. `trimite` nu mai pornește scrieri
+  peste 240 s (o scriere deja începută nu se poate opri din cod; vezi ADR 0156);
+  `incheie` se oprește peste 280 s (înaintea fiecărei părți verificate, a fiecărui lot de fișiere și a versiunii), sub cele
+  320 s cât așteaptă clientul. **Ce rămâne după termen:** un răspuns `deadline-exceeded` („pornește din nou”); fără versiune;
+  fișierele puse deja în cont din loturile dinainte rămân (o salvare nouă nu le mai urcă; altfel pleacă la curățare); urcarea
+  rămâne marcată; dacă `incheie` a pornit, pleacă prima la plafon după 10 minute. Versiunea se poate pune doar dacă tranzacția ei a început înainte
+  de 280 s.
+- **La plafonul de 3 urcări** pleacă întâi cele moarte (încheiere de peste 10 minute), apoi cele inactive, la urmă cele
+  proaspete (o încheiere sau o scriere din ultimele 10 minute).
+- **Marcajul curățării** fără `dupa` se tratează ca inexistent (altfel contul n-ar mai fi găsit de interogare). Orice cerere
+  crește `cereri`; o cerere venită în timpul curățării (un proiect în coș sau șters de tot) lasă marcajul pentru noaptea
+  următoare, în loc să fie rescrisă de pasul 5.
+- **Pasul 1 are buget** (60 s pe cont) pentru părțile din `scoase`; ce nu încape rămâne acolo pentru noaptea următoare. Pasul
+  4 șterge însă, fără buget, tot ce nu mai e numit, pe rând: un cont cu zeci de mii de obiecte îl poate ține mult.
+- **O listă de versiune lipsă** din Storage: nu se scoate niciun fișier al contului (ADR 0156), eroarea e în jurnal, iar
+  jobul numără conturile (`faraLista`), arătate în Diagnoză ca „atenție”. Nu se repară singură la salvarea următoare: versiunea
+  stricată rămâne între cele păstrate până iese din ele (cel mult 10 salvări mai târziu) ori până se șterge proiectul.
+- **O cerere `trimite` duce cel mult 5 000 de părți**; editorul pune cel mult 1 000.
+
+## Precizările (3.Bw-12, 27.12.2026)
+
+După recenzia lui 3.Bw-11.
+
+- **Proaspătă la plafon** e urcarea cu o încheiere sau cu o scriere din ultimele 10 minute: fiecare `trimite` ține clipa ei
+  (`scrisLa`), deci și urcarea care trimite loturile pe rând, între ele, e proaspătă. Până acum se vedeau doar scrierile
+  încă în drum, iar o urcare activă era de regulă socotită inactivă.
+- **Fără termen pe scriere:** nu se poate opri din cod (ADR 0156). Editorul așteaptă 320 s și la `trimite`, peste termenul
+  funcției, ca răspunsul serverului să ajungă la om. Măsurat pe emulator: 1 000 de părți mici scrise pe rând, ~9 s
+  (~9 ms pe parte); un lot întreg rămâne mult sub cei 240 s.
+- **Peste 5 000 de părți** într-o cerere: refuz cu codul `prea-multe-parti`, cu textul lui.
+- **Lista lipsă rămâne în Diagnoză** în fiecare noapte, până se rezolvă: contul își păstrează marcajul de curățare.
+- **Un marcaj de curățare stricat** (`dupa` negativ ori NaN) se tratează ca inexistent.
+

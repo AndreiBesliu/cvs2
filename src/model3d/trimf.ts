@@ -14,7 +14,7 @@
  * articol) cu `p:path` (extensia de producție, ca la Bambu Studio și OrcaSlicer) ia obiectul din partea de model arătată, nu
  * din cea principală; numărul instanțelor are un plafon (`INSTANTE_MAXIME`).
  */
-import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { CUVANT_MAXIM, numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 /** Unitățile 3MF, în mm. */
@@ -35,11 +35,18 @@ type Parte = { readonly unitate: string; readonly obiecte: Map<string, Obiect>; 
 
 const ATRIBUT = /([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
+/**
+ * Id-urile obiectelor sunt numere întregi (specificația 3MF), deci scurte; numele atributelor și căile peste `CUVANT_MAXIM` nu
+ * ajung în niciun `Map` (ADR 0158: peste 16 383 de caractere, V8 le dă același hash).
+ */
+const ID_MAXIM = 256;
+
 function atribute(text: string): Map<string, string> {
   const a = new Map<string, string>();
   ATRIBUT.lastIndex = 0;
   for (let m = ATRIBUT.exec(text); m; m = ATRIBUT.exec(text)) {
     const nume = m[1]!, k = nume.indexOf(':');
+    if (nume.length > CUVANT_MAXIM) continue;
     a.set(k >= 0 ? nume.slice(k + 1) : nume, m[2] ?? m[3] ?? '');
   }
   return a;
@@ -72,6 +79,7 @@ function parteModel(octeti: Uint8Array, cale: string): Parte | 'format' {
   const TAG = /<\s*(\/?)\s*([A-Za-z_][\w.:-]*)([^>]*)>/g;
   const trimitere = (a: Map<string, string>): Trimitere | 'format' => {
     const id = a.get('objectid'), m = matrice(a.get('transform')), p = a.get('path');
+    if ((id?.length ?? 0) > ID_MAXIM || (p?.length ?? 0) > CUVANT_MAXIM) return 'format';
     return id === undefined || m === undefined ? 'format' : { cale: p === undefined ? cale : caleParte(p), id, m };
   };
   for (let m = TAG.exec(text); m; m = TAG.exec(text)) {
@@ -88,7 +96,7 @@ function parteModel(octeti: Uint8Array, cale: string): Parte | 'format' {
       unitate = atribute(m[3]!).get('unit') ?? 'millimeter';
     } else if (nume === 'object') {
       const a = atribute(m[3]!), id = a.get('id');
-      if (id === undefined || obiecte.has(id)) return 'format';
+      if (id === undefined || id.length > ID_MAXIM || obiecte.has(id)) return 'format';
       curent = { tip: a.get('type') ?? 'model', varfuri: [], triunghiuri: [], componente: [] };
       obiecte.set(id, curent);
       if (goala) curent = null;

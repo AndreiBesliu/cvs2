@@ -55,11 +55,11 @@ o('X02', OE, '  if (ranguri.size === 0) return null;', '  if (ranguri.size === 0
 o('X03', OE, '  rez.splice(la, 0, x as string);', '  rez.splice(de, 0, x as string);', 'ordine', 'mutarea pune rândul înapoi pe locul lui')
 o('X04', OE, '    const k = `${r.piesa}\\n${r.vcarve}`;', '    const k = r.vcarve;', 'ordine', 'V-carve-uri legate peste piese')
 o('X05', OE, '    if (p === undefined) primul.set(k, i + 1);', '    if (p === undefined) primul.set(k, i);', 'ordine', '„cu N” cu locul greșit')
-o('X06', OE, '    if (despartire !== null && !r.despartire && !despartireSpusa) {', '    if (false) {', 'ordine', 'despărțirea întâi nu e un risc')
+o('X06', OE, '    if (despartire !== null && !r.despartire) {', '    if (false) {', 'ordine', 'despărțirea întâi nu e un risc')
 o('X07', OE, '      if (!exterior.has(r.piesa)) exterior.set(r.piesa, loc);\n', '', 'ordine', 'exteriorul aceleiași piese nu e un risc')
 o('X08', OE, '      for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: r.piesa, loc }]);\n', '', 'ordine',
   'exteriorul altei piese, care cuprinde rândul, nu e un risc')
-o('X09', OE, '      if (spuse.has(s.piesa)) continue;\n', '', 'ordine', 'mai multe riscuri pe aceeași piesă')
+o('X09', OE, '      if (j !== undefined) { inca(j, loc); continue; }\n', '', 'ordine', 'mai multe riscuri pe aceeași piesă')
 o('X10', OR, 'if (x.piesa === r.piesa || gasite.has(x.cheie)', 'if (gasite.has(x.cheie)', 'ordine', 'cuprinderea numără și aceeași piesă')
 o('X11', OR, '        if (inRegiune(x.p, [c])) gasite.add(x.cheie);', '        if (inRegiune(x.p, r.contururi)) gasite.add(x.cheie);', 'ordine',
   'cuprinderea par-impar: ce stă într-o gaură nu e cuprins')
@@ -76,21 +76,25 @@ o('E03', EC, '        const { rang: _rang, ...faraRang } = operatieDinDialog(o, 
 o('E04', EC, 'automata: [...new Set(ordinePasi(faraRanguri(doc), 0).map(cheiePas))],', 'automata: [],', 'e2e',
   'ordinea automată arătată e cea a listei, nu a lucrării')
 o('E05', EC, '      ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),\n      ', '', 'e2e', 'cuprinderea nu ajunge în fereastră')
-o('E06', DE, '    setRiscAcceptat(false);\n    setOrdineMea(muta(ordineMea, de, la));', '    setOrdineMea(muta(ordineMea, de, la));', 'e2e',
+# 28.9↑g (26.12): mutată pe codul de azi (bifa ține riscurile văzute, `setRiscuriVazute`).
+o('E06', DE, '    setRiscuriVazute(null);\n    setOrdineMea(muta(ordineMea, de, la));', '    setOrdineMea(muta(ordineMea, de, la));', 'e2e',
   'mutarea nu șterge bifa riscului')
 # 3.Bs (23.12): mutată pe codul de azi (9d9b67733 și următoarele: plăcuțele, coliziunile și turația s-au adăugat în condiția
 # butonului, iar `data-buton` a trecut pe rândul următor); tot doar condiția `disabled`, garda din clic rămâne.
-o('E07', DE, ' || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}\n            data-buton="exporta"',
-  ' || placuteOprite || turatieOprita}\n            data-buton="exporta"', 'e2e', 'Exportă nu cere bifa riscului')
+# 28.9↑g (26.12): mutată pe codul de azi (condiția bifei e `riscOprit`).
+# 28.9↑g-2 (26.12): mutată din nou pe codul de azi (Exportă e oprit și cât se calculează, și pe o foaie activă goală).
+o('E07', DE, ' || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton="exporta"',
+  ' || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}\n            data-buton="exporta"', 'e2e', 'Exportă nu cere bifa riscului')
 o('E08', DE, "latura: profil ? p.latura : 'interior'", 'latura: p.latura', 'e2e', 'V-carve-ul pe un rând de exterior rămâne exterior')
 o('E09', DE, 'mutaRand(ordine.indexOf(tras), loc); setTras(null);', 'setTras(null);', 'e2e', 'lăsarea rândului tras nu mută nimic')
 # 3.Bs (23.12): mutată pe codul de azi (d1acd1827: cu „Toate foile”, ordinea foii active stă în `ordineFoaie`).
 o('E10', DE, 'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(dinRanguri);',
   'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(null);', 'e2e', 'fereastra redeschisă nu arată ordinea scrisă')
-o('E11', DE, 'setOrdineMea(aMea ? [...automata] : null);', 'setOrdineMea(aMea ? [...automata].reverse() : null);', 'e2e',
+# 28.9↑g-6 (27.12): E11 și E12 mutate pe codul de azi („A mea” pornește, cu „Toate foile”, din ordinea globală; „cu N” pe ordinea reală).
+o('E11', DE, '(dateToate ? pornireToate(dateToate) : [...automata])', '(dateToate ? pornireToate(dateToate) : [...automata].reverse())', 'e2e',
   '„A mea” nu pornește din ordinea automată')
 # 3.Bs (23.12): mutată pe codul de azi (d1acd1827: rândurile legate se socotesc pe fiecare foaie, `grupe`).
-o('E12', DE, 'const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randuriOrdine)]));', 'const legate = new Map<string, number>();',
+o('E12', DE, '    if (!reala) return [...legaturi(g, randAfisat(g))];', '    if (!reala) return [];',
   'e2e', '„cu N” lipsește')
 
 

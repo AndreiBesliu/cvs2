@@ -156,6 +156,8 @@ export type RaspunsDescarca = { readonly ok: true; readonly parti: readonly Part
 export type RaspunsCos = { readonly ok: true; readonly proiect: string; readonly stersLa: number | null; readonly sters: boolean };
 /** Câte părți se pot cere deodată la `descarca`. */
 export const PARTI_CERUTE = 1000;
+/** Cele mai multe părți într-o cerere `trimite`: editorul pune cel mult `PARTI_CERUTE`; marginea de peste e pentru un editor vechi. */
+export const PARTI_TRIMISE_MAX = 5000;
 
 const SHA = /^[0-9a-f]{64}$/;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -251,5 +253,5 @@ export function cerereProiecteDin(x: unknown): CerereProiecte | null {
     octeti += marimeParte(marime, n);
     parti.push({ sha256, marime, n, date });
   }
-  return octeti <= CERERE_OCTETI ? { actiune, urcare, parti } : null;
+  return octeti <= CERERE_OCTETI && parti.length <= PARTI_TRIMISE_MAX ? { actiune, urcare, parti } : null;
 }
