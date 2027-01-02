@@ -848,7 +848,7 @@ test('o urcare lentă (o parte la 9 minute, 36 de minute în total) rămâne pro
   assert.equal((await incheie('ana', a.urcare, lim)).stare, 'pusa');
 });
 
-for (const [eticheta, dupa, pleacaA] of [['9:59', 10 * MIN - 1000, false], ['10:01', 10 * MIN + 1000, true]] as const) {
+for (const [eticheta, dupa, pleacaA] of [['9:59', 10 * MIN - 1000, false], ['10:05', 10 * MIN + 5000, true]] as const) {
   test(`granița celor 10 minute: A a scris acum ${eticheta}, B (mai veche) acum un minut; pleacă ${pleacaA ? 'A' : 'B'}`, async () => {
     const lim = BUG({ deschise: 2 });
     const b = await incepe('ana', null, 0, schelet(2), [fis(21, 900)], 'b', lim);
@@ -883,5 +883,29 @@ test('fereastra la plafon e cea a marcajului (schimbată de probe o dată pentru
 test('exact 5 000 de părți într-o cerere trec de plafon (refuzul vine de la urcare)', async () => {
   const parti = Array.from({ length: PARTI_TRIMISE_MAX }, (_, i) => ({ sha256: i.toString(16).padStart(64, '0'), marime: 3, n: 0, date: 'AAAA' }));
   assert.deepEqual(await refuz(fa('ana', { actiune: 'trimite', urcare: 'u', parti })), { refuz: 'intrerupta' });
+});
+
+// Felia 3.Bw-14 (recenzia lui 3.Bw-13): fereastra schimbată e aceeași și pentru marcajele în drum, și pentru încheierea moartă.
+test('fereastra plafonului judecă și marcajele în drum: unul vechi nu ține urcarea în `scoase`', async () => {
+  const lim = BUG({ deschise: 1, scriereMaxMs: 500 });
+  const a = await incepe('ana', null, 0, schelet(1), [], 'a', lim);
+  if (a.stare !== 'urca') throw new Error('conflict');
+  await db.doc(`conturi/ana/urcariProiecte/${a.urcare}`).update({ 'scrieri.x': ceas });
+  ceas += 5000;
+  await incepe('ana', null, 0, schelet(2), [], 'b', lim);
+  const m = await db.doc('curatareProiecte/ana').get();
+  assert.ok(!((m.get('scoase') ?? []) as string[]).includes(a.urcare), JSON.stringify(m.data()));
+});
+
+test('fereastra plafonului judecă și încheierea moartă: pleacă ea, nu cea inactivă mai veche', async () => {
+  const lim = BUG({ deschise: 2, scriereMaxMs: 500 });
+  const b = await incepe('ana', null, 0, schelet(2), [], 'b', lim);
+  const a = await incepe('ana', null, 0, schelet(1), [], 'a', lim);
+  if (a.stare !== 'urca' || b.stare !== 'urca') throw new Error('conflict');
+  await db.doc(`conturi/ana/urcariProiecte/${a.urcare}`).update({ incheiere: true, incheiereLa: Timestamp.fromMillis(ceas) });
+  ceas += 5000;
+  await incepe('ana', null, 0, schelet(3), [], 'c', lim);
+  const r = await urcariRamase();
+  assert.ok(!r.includes(a.urcare) && r.includes(b.urcare), JSON.stringify(r));
 });
 

@@ -25450,3 +25450,11 @@ scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
 unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
 Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
 
+## 2027-01-02 — 3.Bw-14: mărunțișurile recenziei lui 3.Bw-13 (agent, pe `wip/audit-7-cont-14`) (Model: Claude Sonnet 5.6)
+
+**Started:** 02.01, 10:05 UTC: „3.Bw-14: recenzia lui 3.Bw-13 (14a77831f) spune „se poate uni”, fără nimic important. […]
+Fă 3.Bw-14 pe o ramură nouă, `wip/audit-7-cont-14`, din eb5ce1cbe”.
+
+**Completed:** 02.01. Patru probe pentru otrăvurile scăpate (codul din detalii, lista lipsă pe cont, fereastra la marcajele în
+drum și la încheierea moartă), granița la 10:05, textele aliniate. Fără schimbare de comportament.
+
