@@ -25503,6 +25503,6 @@ drum și la încheierea moartă), granița la 10:05, textele aliniate. Fără sc
 imaginilor în linie; cifra de procesor din ADR; workerul nu apără de memorie; obiectele fantomă la reconstruire.
 Mărunțișurile recenziei și otrăvurile scăpate.
 
-**Started:** 02.01, 13:50.
+**Started:** 02.01, 14:42.
 
-**Completed:** 02.01, END. ADR 0157, „Recenzia comună a lui 3.Bx-5 și 3.Bx-6”; `main` adus (570b90d8b).
+**Completed:** 02.01, 15:34. Otrăvurile J01–J25, G10, G11, N02, K01–K06: 34 / 34. ADR 0157, „Recenzia comună a lui 3.Bx-5 și 3.Bx-6”; `main` adus (570b90d8b).

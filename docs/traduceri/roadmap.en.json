@@ -683,7 +683,7 @@
     },
     "103f2b38149b3603": {
       "ro": "**Recenzia comună a lui 3.Bx-5 și 3.Bx-6** (fără mașină; ADR 0157, „Recenzia comună”): albul drumului rapid al imaginii în linie și jetoanele refuzate se plătesc; la reconstruire, „N G obj” din obiecte închise nu mai face obiecte fantomă, iar valorile neînchise au o limită ieftină fără să taie valorile cerute; workerul spune „gata”, deci scriptul lipsă dă „nu s-a putut încărca”; regulile de import strânse",
-      "en": ""
+      "en": "**Joint review of 3.Bx-5 and 3.Bx-6** (no machine; ADR 0157, “Joint review”): the whitespace on the fast path of an inline image and refused tokens are paid for; during reconstruction, “N G obj” inside closed objects no longer makes phantom objects, and unclosed values have a cheap limit without cutting requested values; the worker says “ready”, so a missing script gives “could not load”; the import rules are tightened"
     },
     "1048f62a748ee3ca": {
       "ro": "Utilizarea aplicației: pașii dinaintea unei erori",
@@ -3331,7 +3331,7 @@
     },
     "4c9ee7552e221f33": {
       "ro": "Recenzia comună a lui 3.Bx-5 și 3.Bx-6",
-      "en": ""
+      "en": "Joint review of 3.Bx-5 and 3.Bx-6"
     },
     "4cb38eebf1441147": {
       "ro": "Urechea conturului feliei, cel puțin Ø + 2",
