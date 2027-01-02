@@ -1408,19 +1408,21 @@ zero; mai sus ridică relieful spre contur; cel mult 1 000 mm, în sus sau în j
 la jumătatea laturii mai mici) sau **Între două contururi** (stratul ales pe vectorii închiși aleși alături, celălalt pe ultimul
 ales, Shift + clic). **Profilul** **Lin** pornește și se oprește fără muchie; **Întoarce** schimbă reperele între ele. Unde un strat
 e gol, iar celălalt nu, golul se ia ca planul zero. Celălalt strat rămâne cum era.
-**Anvelopa între două ghiduri** întinde stratul între două căi deschise alese alături de relief (fiecare o singură cale; jos e
-cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
+**Anvelopa între două ghiduri** întinde stratul între două căi alese alături de relief, deschise ori închise (fiecare o singură
+cale; jos e cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
 lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,
-peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi deschise alese: lățimea lui pe
+peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi alese (deschise ori închise): lățimea lui pe
 lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga);
-**Păstrează proporțiile** mărește și banda cât lungimea. O cale care se întoarce în începutul ei, până la jumătate de celulă
-a reliefului (un cerc deschis cu foarfeca, un cerc importat cu un gol mic), e o tură întreagă: banda merge pe toată tura,
-oriunde ar fi tăietura, în sensul în care a fost desenată calea. La anvelopă, două ghiduri închise, desenate în același sens,
+**Păstrează proporțiile** mărește și banda cât lungimea. O cale închisă (un cerc, un dreptunghi, o cale închisă cu „Închide”)
+e o tură întreagă: banda merge pe toată tura, oriunde ar fi începutul, în sensul în care a fost desenată calea. La fel o cale
+deschisă care se întoarce în începutul ei, până la jumătate de celulă a reliefului, dar nu mai puțin de 0,01 mm (un cerc
+deschis cu foarfeca, un cerc importat cu un gol mic; capătul dus puțin peste început se scurtează). La anvelopă, două ghiduri închise, desenate în același sens,
 dau fâșia pe toată tura, cu partea de jos a stratului pe ghidul din dreapta sensului desenat; tăiate în locuri prea depărtate,
-se refuză. O cale care aproape se închide, cu golul peste jumătate de celulă și capetele benzii suprapuse, se refuză și ea:
-închide-o din **Verifică vectorii** („Închide”), apoi încearcă din nou. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
-Ghidurile care se încrucișează, o curbă mai strânsă decât jumătatea benzii sau o fâșie care trece de două ori peste același loc
-(un vector care se încrucișează cu el însuși, ghiduri de peste o tură) se refuză, cu motivul.
+se refuză. O cale care aproape se închide, cu golul peste acest prag și capetele benzii suprapuse, se refuză și ea: cu capetele
+la cel mult 1 mm, închide-o din **Verifică vectorii** („Închide”), apoi încearcă din nou. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+Ghidurile care se încrucișează, o curbă mai strânsă decât jumătatea benzii, o latură mai scurtă decât jumătatea benzii lângă un
+colț (de pildă începutul pus aproape de un colț) sau o fâșie care trece de două ori peste același loc (un vector care se
+încrucișează cu el însuși, ghiduri de peste o tură) se refuză, cu motivul.
 
 **Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
 **Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**

@@ -133,7 +133,7 @@ test('oglindirea și decuparea teșită: hărțile din Node, compusul pe hârtie
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
-test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit; o piesă cu o cale și un pătrat, refuzul ghidurilor', async ({ page }) => {
+test('anvelopa între două linii dintr-un DXF: harta din Node; cu un singur ghid, butonul oprit; o piesă cu o cale și un pătrat, trei căi, butonul oprit (22.B↑-6)', async ({ page }) => {
   // Două importuri DXF, anvelopa în worker și un al treilea import: ~13 s singură, ~16 s sub încărcare.
   test.setTimeout(90_000);
   await page.goto('/');

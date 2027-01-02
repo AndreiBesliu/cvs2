@@ -1447,19 +1447,21 @@ it): the chosen layer stays full at the first mark, the other at the second, wit
 chosen next to the relief, the other on the last one chosen, Shift + click). The **Smooth** **Profile** starts and ends without an
 edge; **Reverse** swaps the marks. Where one layer is empty and the other is not, the gap counts as the zero plane. The other layer
 stays as it was.
-**Envelope between two guides** stretches the layer between two open paths chosen next to the relief (each a single path; the
-bottom one has the lower mean y), like the vector envelope: the box of the layer’s full cells ends up between the guides, with
+**Envelope between two guides** stretches the layer between two paths chosen next to the relief, open or closed (each a single
+path; the bottom one has the lower mean y), like the vector envelope: the box of the layer’s full cells ends up between the guides, with
 **Guiding** **Along the guides’ length** or **Along X** (each point moves up or down without moving on X; the guides must then go
-only to the right, across the whole width of the box). **Paste along a vector** stretches the layer along a single open path
-chosen: its width along the path’s length, its height across, centred on it, with the top on the path’s left (travelled from its
-left end); **Keep the proportions** widens the band with the length too. A path that comes back to its start, to within
-half a relief cell (a circle opened with the scissors, an imported circle with a small gap), is a full turn: the band goes all
-the way round, wherever the cut is, in the direction the path was drawn. In the envelope, two closed guides drawn in the same
+only to the right, across the whole width of the box). **Paste along a vector** stretches the layer along a single path
+chosen (open or closed): its width along the path’s length, its height across, centred on it, with the top on the path’s left (travelled from its
+left end); **Keep the proportions** widens the band with the length too. A closed path (a circle, a rectangle, a path closed with
+“Close”) is a full turn: the band goes all the way round, wherever the start is, in the direction the path was drawn. So is an
+open path that comes back to its start, to within half a relief cell but never less than 0.01 mm (a circle opened with the
+scissors, an imported circle with a small gap; an end carried slightly past the start is trimmed). In the envelope, two closed guides drawn in the same
 direction give the strip all the way round, with the bottom of the layer on the guide to the right of the drawing direction;
-cut at places too far apart, they are refused. A path that almost closes, with a gap of more than half a cell and the ends of
-the band overlapping, is refused too: close it with **Check vectors** (“Close”), then try again. All of it happens on the relief’s own axes; outside the
-strip, the layer is left empty. Guides that cross, a curve tighter than half the band, or a strip that passes twice over the same place (a vector that
-crosses itself, guides of more than a full turn) are refused, with the reason.
+cut at places too far apart, they are refused. A path that almost closes, with a gap above that threshold and the ends of the band
+overlapping, is refused too: with its ends at most 1 mm apart, close it with **Check vectors** (“Close”), then try again. All of it happens on the relief’s own axes; outside the
+strip, the layer is left empty. Guides that cross, a curve tighter than half the band, a side shorter than half the band next to a corner (the start put near a
+corner, say), or a strip that passes twice over the same place (a vector that crosses itself, guides of more than a full turn)
+are refused, with the reason.
 
 **Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
 **Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle

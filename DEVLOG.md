@@ -25316,3 +25316,16 @@ fine […] Spune-mi ce alegi și de ce. 3. NaN la capăt, aruncat pe tăcute [�
 **Completed:** 27.12. ADR 0382, „Recenzia lui 22.B↑-4 și 22.B↑-5”: la tură pleacă doar vârfurile lipite de început; pragul, jumătate
 de celulă cu podeaua `REZOLUTIE`; refuzul capetelor trimite la „Închide”; orice punct nefinit, refuzul pe loc; inelele opuse, pliul.
 Probele întâi, roșii pe `a859f6078`. Otrăvurile noi B93–B105.
+
+## 2027-01-02 — Felia 22.B↑-6: căile închise ca ture și treptele turii pe vector (agent, pe `wip/22.B-imbinari-6`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.B↑-6: recenzia lui 22.B↑-5 (c537d7761) spune „nu încă, aproape”. […] Fă 22.B↑-6 pe o
+ramură nouă, peste c537d7761. **Importante:** 1. „Închide” e o fundătură. […] 2. Banda lată pe un cerc cu golul între ~0,1 mm și
+pragul turii se refuză ca pliu; `main` o primește […] **Mărunțișuri:** […] **Mai vechi, identice pe main […]** **Și:** o cubică cu
+controalele coliniare dincolo de coardă se aplatizează la o linie din 2 puncte […]”.
+
+**Started:** 02.01, 09:55 UTC.
+
+**Completed:** 02.01. ADR 0382, „Recenzia lui 22.B↑-5 și 22.B↑-6”: căile închise, ture întregi; pe vector, treptele turii care se
+pliază (linia de închidere, apoi calea deschisă, ca pe `main`); capătul trecut, scurtat; motivul capetelor sub 1 mm; motivul
+pliului pe vector; cubica față de coardă. Probele întâi, roșii pe `c537d7761`. Otrăvurile noi B106–B123.
