@@ -873,7 +873,7 @@ export function programDinDocument(
    * drum la o intrare taie bucla, iar distanța e cel puțin pragul fără ρ. Partea deșeului e cea fără elementul vecinei:
    * par-impar pe buclă, comparat cu un vârf al conturului ei (înăuntru la o gaură, afară la o piesă, înăuntru la buzunarul
    * închis al unei piese în C). Pe o buclă deschisă sau pe o tăietură fără parte (pe linie), ρ√2 rămâne mereu. Proba e
-   * măsura programului exportat (`cam.degajari.masura*.test.ts`, `cam.degajari.g13.test.ts`, `cam.degajari.g14.test.ts`), nu
+   * măsura programului exportat (`cam.degajari.masura*.test.ts`, `cam.degajari.g13.test.ts`, `cam.degajari.g14.*.test.ts`, `cam.degajari.g15.afara.test.ts`), nu
    * formula. Limita (felia g-14): intrarea vecinei e verificată la R − `EPS_REGIUNE`, deci poate trece peste propria buclă cu
    * cel mult ε = 0,005 mm; de partea păstrată garanția e 1 mm − ε (măsurat: 0,995), sub orice toleranță de prelucrare.
    * `pragCuIntrariMaxim`: pragul cel mai mare (cu ρ√2), pentru filtrul pe cutii.

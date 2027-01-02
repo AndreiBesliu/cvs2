@@ -283,6 +283,12 @@ l-ar prinde singură și e felia ei.
   `cam.degajari.g14.pastrata.test.ts`). **Viteza:** partea elementului se socotește o dată pe buclă, iar filtrul pe cutii
   se judecă întâi cu pragul cel mai mare (cu ρ√2), deci `inRegiune` rulează doar pe buclele apropiate (256 de găuri cu
   dog-bone lângă 256 de vecine de 256 de vârfuri: 9,4 s pe g-13, 1,2 s acum); programul, octet cu octet.
+- **Bucla de afară a unei vecine cu două bucle (felia 10.9↑g-15, recenziile duble ale lui g-14).** La un C tăiat pe exterior,
+  cu gura mai îngustă decât freza, bucla din buzunar iese bucla 0, iar cu ρ√2 ≥ 2R_V + peretele cutia ei intră sub pragul
+  cel mai mare și partea ei se socotește întâi. O regulă care ar lua pentru bucla de afară partea ori cutia altei bucle trecea
+  de probele lui g-14 (măsurat de recenzii: până la −4,3 mm pe G-code). Acum degajarea stă și în afara C-ului, lângă bucla de
+  afară (un C subțire Ø3 cu ρ 5 și unul lat Ø6 cu ρ 8 și 10): pragul aplicației e p + ρ√2 de pe hârtie, la 0,003 mm, e omisă
+  sub el și are ≥ 1 mm măsurat peste; la fel cu A în buzunar (`cam.degajari.g15.afara.test.ts`); programul nu se schimbă.
 - **Față de `main`, schimbarea nu e doar de omiteri.** Unde vecina are freza mai subțire, pragul (D + D_vecinei) / 2 + 1 e
   mai mic decât D + 1 de pe `main`, deci lanțul g-7…g-13 păstrează degajări pe care `main` le omite (toate cu ≥ 1,004 mm de
   material măsurat de recenzii); unde vecina are intrări de partea degajării, le omite.

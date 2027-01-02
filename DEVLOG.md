@@ -25033,3 +25033,16 @@ ADR 0032 și în comentariu, fixată de probă; programul nu se schimbă. Partea
 cutii cu pragul cel mai mare (256 × 256: 9,4 s → 1,2 s), octet cu octet. Mărunțișurile: vecina fără centre cere
 `length > 0`, piesa plăcii 2 pe T2 în programul întreg, ADR la zi (5 e plafonul măsurii; trimiterea la proba ștearsă;
 limitele măsurii pe Mach și ale oracolului pe o cale), T04 echivalentă exact.
+
+## 2027-01-02 — Felia 10.9↑g-15: bucla de afară a unei vecine cu două bucle (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 10.9↑g-14 („se poate uni”, dar nota lui U08 e falsă): proba cu o
+vecină în C și degajarea în afara lui, lângă bucla de afară (cazurile recenzenților), U08 reluată, R1 și R7 în listă, nota
+scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
+
+**Started:** 02.01, 10:10.
+
+**Completed:** 02.01, 10:20. `cam.degajari.g15.afara.test.ts`: trei C-uri (subțire Ø3 ρ 5, lat Ø6 ρ 8 și 10) cu A afară și
+unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
+Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
+
