@@ -3977,6 +3977,10 @@
       "ro": "Piesele rotunde pe același ax în vederea „Modelul” a atelierului Easy 3Draw",
       "en": "Round pieces on the same axis in the “Model” view of the Easy 3Draw workshop"
     },
+    "5bea3edfb17562a3": {
+      "ro": "Mărunțișurile recenziei lui 3.Bw-12",
+      "en": "Minor items from the review of 3.Bw-12"
+    },
     "5bece914e15c12d9": {
       "ro": "Texturi; Export STL / OBJ; Clipart de relief; Laser",
       "en": "Textures; STL / OBJ export; Relief clipart; Laser"
@@ -8120,6 +8124,10 @@
     "c2459ab6df5ac4e6": {
       "ro": "Începutul programului, la vedere în fereastra exportului",
       "en": "The start of the program, in view in the export window"
+    },
+    "c26979fd4776f50b": {
+      "ro": "**Mărunțișurile recenziei lui 3.Bw-12** (ADR 0156, 0371): probe pentru fereastra de 10 minute și pentru reîmprospătarea între loturi; ADR-ul spune cinstit că o scriere agățată n-are margine; noaptea oprită numără lista lipsă; 504-ul are textul lui; fereastra plafonului e cea a încheierii; antetul și marcajul stricat curățate. Otrăvurile: `test/otravuri/3.Bw-13.py`.",
+      "en": "**Minor items from the review of 3.Bw-12** (ADR 0156, 0371): tests for the 10-minute window and for the refresh between batches; the ADR now says honestly that a stuck write has no bound; a night stopped by an upload still counts the missing list; the 504 has its own text; the cap window matches the finishing one; header and broken-marker cleanups. Mutations: `test/otravuri/3.Bw-13.py`."
     },
     "c2b203d1fb2b2273": {
       "ro": "Sfatul mai scurt",

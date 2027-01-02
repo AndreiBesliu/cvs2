@@ -22,13 +22,13 @@ C = 'functions/src/proiecte/curatare.ts'
 o('W01', A, "      if (Date.now() - pornit >= (l.bugetTrimiteMs ?? BUGET_TRIMITE_MS)) throw preaTarziu();\n", '', 'server', '`trimite` scrie și peste buget')
 # W02 (scrierea primește cel mult timpul rămas) a ieșit cu 3.Bw-12: scrierea nu are termen (`timeout` nu ajunge la cerere).
 o('W03', A, "const inTermen = (): void => { if", "const inTermen = (): void => { return; if", 'server', '`incheie` pune versiunea și peste buget')
-o('W04', A, "return incheiata || acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS ? 2 : 1;", "return 1;", 'server', 'o încheiere proaspătă pleacă înaintea celor inactive')
+o('W04', A, "return incheiata || acum - intreg(d.get('scrisLa')) < fereastra ? 2 : 1;", "return 1;", 'server', 'o încheiere proaspătă pleacă înaintea celor inactive')
 o('W05', A, "  return () => {\n    tx.set(r, { dupa: Math.min(dupa, vechi)", "  return () => {\n    if (dupa >= (m.exists ? intreg(d) : Number.POSITIVE_INFINITY) && scoase.length === 0) return;\n    tx.set(r, { dupa: Math.min(dupa, vechi)",
   'curatare', 'un marcaj fără `dupa` rămâne fără: contul nu se mai curăță niciodată')
 o('W06', A, "cereri: FieldValue.increment(1), ", "", 'curatare', 'cererile venite în timpul curățării nu se numără')
 o('W07', C, " || intreg(marcaj.get('cereri')) !== inst.cereri", "", 'curatare', 'pasul 5 rescrie marcajul peste o cerere nouă')
 o('W08', C, "c.bugetScoaseMs ?? BUGET_SCOASE_MS", "BUGET_SCOASE_MS", 'curatare', 'pasul 1 n-ascultă de buget')
-o('W09', C, "      if (r.faraLista) faraLista++;\n", '', 'curatare', 'conturile cu lista lipsă nu se numără')
+o('W09', C, "      if (vazut.faraLista) faraLista++;\n", '', 'curatare', 'conturile cu lista lipsă nu se numără')
 o('W10', 'src/admin/diagnoza/verificari.ts', "if (r.motiv === 'bine' && typeof faraLista === 'number' && faraLista > 0) {", "if (false) {", 'ui',
   'Diagnoza nu arată lista lipsă')
 o('W11', 'src/app/proiectContCalcul.ts', " || lot.length >= PARTI_CERUTE", "", 'ui', 'o cerere cu mii de părți mici')
