@@ -11,7 +11,7 @@ import { test, expect, type Page } from '@playwright/test';
 test.use({ locale: 'ro-RO' });
 
 const FORMAT_3MF = 'Fișierul nu e un 3MF citibil: arhiva e stricată sau n-are partea de model, ori modelul are un DTD, un număr stricat, o față '
-  + 'care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește sau e în altă unitate decât modelul.';
+  + 'care trimite la un vârf care nu există ori o piesă dintr-o parte a arhivei care lipsește sau e în altă unitate decât modelul. La fel un id de obiect de peste 256 de caractere sau un număr de peste 4 096.';
 
 async function deschide(page: Page, fisier: string): Promise<void> {
   await page.goto('/');
@@ -56,7 +56,7 @@ test('un 3MF: componentele cu transformările lor, în centimetri (citite în mm
 
 test('refuzurile spun formatul fișierului: un OBJ cu o față spre un vârf lipsă, un 3MF cu DTD, o arhivă stricată', async ({ page }) => {
   await deschide(page, 'refuzat-index.obj');
-  await expect(page.getByTestId('model-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat.');
+  await expect(page.getByTestId('model-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat. La fel un număr de peste 4 096 de caractere.');
   for (const f of ['refuzat-doctype.3mf', 'refuzat-nu-zip.3mf']) {
     await deschide(page, f);
     await expect(page.getByTestId('model-refuz'), f).toHaveText(FORMAT_3MF);

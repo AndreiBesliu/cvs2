@@ -119,7 +119,7 @@ test('un OBJ pe „Vectori”: unitatea la alegere; un 3MF: unitatea din fișier
 test('pe „Vectori”, refuzurile spun formatul: un OBJ cu un număr stricat, o arhivă 3MF stricată', async ({ page }) => {
   await alege(page, 'refuzat-numar.obj');
   await page.locator('[data-camp="import-model-ce-vectori"]').check();
-  await expect(page.getByTestId('vectori3d-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat.');
+  await expect(page.getByTestId('vectori3d-refuz')).toHaveText('Fișierul nu e un OBJ citibil: o față trimite la un vârf care nu există, ori un vârf are mai puțin de trei numere sau un număr stricat. La fel un număr de peste 4 096 de caractere.');
   await expect(page.locator('[data-buton="importa"]')).toBeDisabled();
   await page.keyboard.press('Escape');
   await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/refuzat-nu-zip.3mf');
