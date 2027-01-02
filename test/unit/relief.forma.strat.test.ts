@@ -19,6 +19,7 @@ import { elementeFoaie } from '../../src/model/lume.ts';
 import type { Document } from '../../src/model/document.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { tintaStratForma } from '../../src/model/stratForma.ts';
+import { caiAlese } from '../../src/app/reliefImbinari.ts';
 import { distantaCercO, inaltimeFormaO, type ProfilO } from '../oracles/relief.ts';
 import { IndexO, judecaTraseul, materialO } from '../oracles/relief3d.ts';
 import { concat, pasi, rama, triunghiuriLume } from './ajutor-relief-finisare.ts';
@@ -218,4 +219,11 @@ test('ținta: un singur relief printre cele alese, cu vectorii lui (închiși ș
   assert.ok(t2.fel === 'relief' && t2.inchise === 2 && t2.deschise === 1, JSON.stringify(t2));
   const t3 = tintaStratForma(d.doc, f, ['ir2']);
   assert.ok(t3.fel === 'relief' && t3.instanta === 'ir2' && t3.inchise === 0 && t3.deschise === 0, JSON.stringify(t3));
+  // Căile (ghidurile, vectorul; felia 22.B↑-7): ca cererea, fără instanța reliefului, deși cercul ei e un contur (o cale a ei).
+  const lume = elementeFoaie(d.doc, 0);
+  for (const [alese, n] of [[['ir'], 0], [['il', 'ic', 'ir'], 2], [['ir', 'il'], 1], [['ir2'], 0]] as const) {
+    const t = tintaStratForma(d.doc, f, alese);
+    const r = t.fel === 'relief' ? t.instanta : '';
+    assert.ok(t.fel === 'relief' && t.cai === n && t.cai === caiAlese(lume, alese, r).length, `${alese.join(',')}: ${JSON.stringify(t)}`);
+  }
 });

@@ -267,6 +267,8 @@ test('capetele fâșiei, pe geometrie, și la trei patrulatere; și când doar u
   const d = 0.3 / 25, deschis = arcuri(cx, cy, 25, Math.PI / 2, Math.PI / 2 - 2 * Math.PI - d, 4);
   const a = anvelopaPeStrat(src, g, inchis, deschis, 'lungime');
   assert.ok(!a.ok && /de două ori|capetele/.test(a.motiv), JSON.stringify(a.ok ? 'ok' : a.motiv));
+  // Închis cu linia, inelul trecut de tăietură s-ar întoarce pe el însuși: motivul nu trimite la „Închide” (felia 22.B↑-7).
+  assert.ok(!a.ok && !/Închide/.test(a.motiv), JSON.stringify(a.ok ? 'ok' : a.motiv));
   const opus = anvelopaPeStrat(src, g, inchis, arcuri(cx, cy, 25, Math.PI / 2, Math.PI / 2 + 2 * Math.PI + d, 4), 'lungime');
   assert.ok(!opus.ok && /^fâșia se pliază/.test(opus.motiv), JSON.stringify(opus.ok ? 'ok' : opus.motiv));
   // La anvelopă, pragul turii e tot jumătate de celulă: un inel pătrat (jos) cu golul de 0,24 face tura, cu 0,3 și 0,4 rămâne
@@ -476,6 +478,17 @@ test('treapta a treia (calea deschisă, după o tură care se pliază) și capă
       if (!(Math.abs(la(Math.PI / 2) - 5) < 1 && Math.abs(la((3 * Math.PI) / 2) - 15) < 1)) abateri.push(`${nume}: la 90° ${la(Math.PI / 2)}, la 270° ${la((3 * Math.PI) / 2)}`);
     }
   }
+  // La celula mare (3,25 mm: pragul turii 1,625), golul de 1,3 mm e tot o tură, dar peste pragul căii aproape închise (1 mm):
+  // calea deschisă a treptei a treia se întoarce în sensul desenat doar după primul ei vârf (cazul de la R 20, mărit de 6,5 ori).
+  {
+    const R = 130, c = 3.25, h = 234, L = 2 * (R + h / 2) + 26, o = L / 2, y = peF(L, c, 20, h, (_x, yy) => yy);
+    for (let k = 0; k < 12; k++) {
+      const r = peVectorStrat(y.v, y.g, cerc(o, o, R, (2 * Math.PI * k) / 12 + 0.0137, 1.3), false);
+      if (!r.ok) { abateri.push(`celula 3,25, ${k}: ${r.motiv}`); continue; }
+      const inauntru = media(r.valori, y.g, o, R - h / 4, false), afara = media(r.valori, y.g, o, R + h / 4, true);
+      if (!(inauntru > afara)) abateri.push(`celula 3,25, ${k}: înăuntru ${inauntru.toFixed(1)}, afară ${afara.toFixed(1)}`);
+    }
+  }
   // Capătul dus 0,22 … 0,24 peste început (R 5, banda 4): tura, ori, unde se pliază, calea deschisă; oricum, sus înăuntru.
   const y4 = peF(80, 0.5, 20, 4, (_x, yy) => yy);
   for (const peste of [0.2, 0.22, 0.24]) {
@@ -552,4 +565,26 @@ test('proba negativă a treptei a treia: lacrima cu vârful de 20 … 36° și g
       assert.equal(r.ok, primita, `vârful ${grade}°, golul ${gol}: ${r.ok ? `primită, ${pline(r.valori)} celule` : r.motiv}`);
     }
   }
+  // Cu golul peste pragul turii (0,3 … 1 mm), capetele benzii se suprapun. Motivul trimite la „Închide” doar unde, închisă cu
+  // linia, lacrima e primită (vârful de 40°, 60°); la vârful de 20° și 30°, închisă se pliază, deci motivul n-o mai cere.
+  const inchide = (c: Contur): Contur => ({ inchis: true, varfuri: [...c.varfuri.slice(0, -1), { ...c.varfuri[c.varfuri.length - 1]!, s: { tip: 'L' } }] });
+  for (const [grade, ajuta] of [[20, false], [30, false], [40, true], [60, true]] as const) {
+    for (const gol of [0.3, 0.5, 1]) {
+      const r = peVectorStrat(v, gg, lacrima(grade, gol), false), ri = peVectorStrat(v, gg, inchide(lacrima(grade, gol)), false);
+      assert.ok(!r.ok && /^capetele căii/.test(r.motiv) && /Închide/.test(r.motiv) === ajuta, `vârful ${grade}°, golul ${gol}: ${r.ok ? 'primită' : r.motiv}`);
+      assert.equal(ri.ok, ajuta, `vârful ${grade}°, golul ${gol}, închisă: ${ri.ok ? 'primită' : ri.motiv}`);
+    }
+  }
+});
+
+test('latura de închidere scoasă doar când e o linie (ca de „Închide”): o buclă mică desenată la cusătură (un semicerc) rămâne, deci banda se pliază (22.B↑-7)', () => {
+  // Cercul R 15 din (40, 40), din A (unghiul 0) aproape toată tura până la C (la 0,6 mm de A pe cerc), apoi închis cu un semicerc
+  // de diametru |CA|, spre afară. Fără el (cum ar fi o linie de închidere), tura ar fi primită; cu el, bucla de rază 0,3 pliază
+  // banda de 10.
+  const A = { x: 55, y: 40 }, t = -0.6 / 15, C = { x: 40 + 15 * Math.cos(t), y: 40 + 15 * Math.sin(t) }, th = 2 * Math.PI + t;
+  const c: Contur = { inchis: true, varfuri: [{ p: A, s: { tip: 'A', bulge: Math.tan(th / 4) } }, { p: C, s: { tip: 'A', bulge: -1 } }] };
+  const r = peVectorStrat(src10, g, c, false);
+  assert.ok(!r.ok && /se pliază/.test(r.motiv), r.ok ? `primită, ${pline(r.valori)} celule` : r.motiv);
+  const cuLinie = peVectorStrat(src10, g, { inchis: true, varfuri: [c.varfuri[0]!, { p: C, s: { tip: 'L' } }] }, false);
+  assert.ok(cuLinie.ok, cuLinie.ok ? '' : cuLinie.motiv);
 });

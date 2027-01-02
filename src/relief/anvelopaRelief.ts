@@ -528,9 +528,13 @@ function inchisaPeVector(v: ArrayLike<number>, g: Grila, k: CutieStrat, cale: Co
   const vs = cale.varfuri, z = vs[vs.length - 1]!, a = vs[0]!.p;
   const latura = vs.length >= 3 && z.s.tip === 'L' ? lung(z.p.x, z.p.y, a.x, a.y) : Infinity;
   if (!(latura <= PRAG_APROAPE)) return r;
+  // Treptele doar pentru un inel: calea se depărtează de început mai mult de două ori cât latura scoasă (altfel, o formă mică,
+  // pe care latura de închidere nu se poate scoate fără să-i schimbe rostul).
   const deschisa: Contur = { inchis: false, varfuri: vs }, prag = pragTura(g);
   const t = polilinie(deschisa, TOLERANTA_GHID, latura > prag ? latura : prag);
-  if (t && inchisa(t)) { const rt = peVector(v, g, k, t, proportii); if (rt.ok) return rt; }
+  if (!t || !inchisa(t)) return r;
+  const rt = peVector(v, g, k, t, proportii);
+  if (rt.ok) return rt;
   return treaptaDeschisa(v, g, k, deschisa, proportii) ?? r;
 }
 
