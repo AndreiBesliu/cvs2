@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import { ecran, vedere } from './ajutor-panza.ts';
 import { importaRelief } from './ajutor-relief.ts';
+import { hartaDinText } from '../../src/relief/harta.ts';
+import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 
 /**
  * Ajutoarele probelor din browser ale modului Sculptează (ADR 0381, felia 22.A↑-4): relieful de probă al importului (160 × 80 mm,
@@ -16,6 +18,50 @@ export const straturi = (text: string): Strat[] => {
   return r[0] ?? [];
 };
 export const rev = (text: string): number => (JSON.parse(text) as Salvat).rev;
+
+export type StratSalvat = { readonly id: string; readonly nume?: string; readonly mod: string; readonly vizibil: boolean; readonly dale: string; readonly reteta?: unknown };
+type SalvatRelief = { piese: Array<{ radacina: { copii?: Array<{ forma: { tip: string; nx: number; ny: number; celula: number; straturi?: StratSalvat[] } }> } }> };
+/** Primul relief din documentul salvat: grila și straturile lui. */
+export const relief = (text: string): { readonly nx: number; readonly ny: number; readonly celula: number; readonly straturi: StratSalvat[] } => {
+  const d = JSON.parse(text) as SalvatRelief;
+  for (const p of d.piese) for (const c of p.radacina.copii ?? []) if (c.forma.tip === 'relief') return { ...c.forma, straturi: c.forma.straturi ?? [] };
+  throw new Error('fără relief');
+};
+
+/** Valorile unui strat, din baza reliefurilor a browserului (harta și dalele ei), decodate aici. */
+export async function valoriStrat(page: Page, amprenta: string, nx: number, ny: number): Promise<Float32Array> {
+  const s = await page.evaluate((a) => new Promise<{ text: string; octeti: Record<string, number[]> } | null>((ok, eroare) => {
+    const r = indexedDB.open('cncvs2-relief', 1);
+    r.onerror = () => { eroare(r.error); };
+    r.onsuccess = () => {
+      const db = r.result, tx = db.transaction(['harti', 'dale']);
+      const h = tx.objectStore('harti').get(a);
+      h.onsuccess = () => {
+        const v = h.result as { text?: string } | undefined;
+        if (!v?.text) { ok(null); return; }
+        const text = v.text, octeti: Record<string, number[]> = {};
+        const chei = (JSON.parse(text) as { dale: unknown[] }).dale.filter((x): x is string => typeof x === 'string');
+        let ramase = chei.length;
+        if (ramase === 0) { ok({ text, octeti }); return; }
+        for (const k of chei) {
+          const d = tx.objectStore('dale').get(k);
+          d.onsuccess = () => {
+            const o = (d.result as { octeti?: Uint8Array } | undefined)?.octeti;
+            if (o) octeti[k] = Array.from(o);
+            if (--ramase === 0) ok({ text, octeti });
+          };
+        }
+      };
+      tx.oncomplete = () => { db.close(); };
+    };
+  }), amprenta);
+  if (!s) throw new Error(`harta ${amprenta} lipsește din browser`);
+  const h = hartaDinText(s.text);
+  if (!h) throw new Error('harta nu se citește');
+  const d = daleDinHarta(h, (a) => (s.octeti[a] ? Uint8Array.from(s.octeti[a]) : undefined));
+  if (!d.ok) throw new Error(`dalele lipsă: ${d.lipsa.join(', ')}`);
+  return grilaDinDale(nx, ny, d.dale);
+}
 
 /** Poziția piesei alese, din panou. */
 export async function pozitie(page: Page, x: string, y: string): Promise<void> {

@@ -3,7 +3,7 @@ import { IESIRI_SCULPTURA, type IesireSculptura } from '../../src/app/sculpturaI
 import { documentSalvat } from './ajutor-document.ts';
 import { ecran, vedere } from './ajutor-panza.ts';
 import { importaRelief } from './ajutor-relief.ts';
-import { cuSculptura, elibereaza, pensula, pozitie, rev, tine, tusa } from './ajutor-sculptura.ts';
+import { cuSculptura, elibereaza, pensula, pozitie, relief, rev, tine, tusa, valoriStrat } from './ajutor-sculptura.ts';
 
 /**
  * Nicio tușă pierdută pe tăcute, pe toate ieșirile modului Sculptează (ADR 0381 §5, felia 22.A↑-5, recenzia lui 22.A↑-4), în
@@ -155,3 +155,28 @@ for (const cuLaRand of [true, false]) {
     });
   }
 }
+
+// Fereastra Mașina nu scoate modul (politica „așteaptă”), deci o tragere lăsată în curs ar continua sub ea, nevăzută: ridicarea
+// mausului, venită oricum, ar ascunde-o în probele de mai sus. Aici mausul, încă apăsat, e dus sub fereastră departe, pe unde e
+// relieful: tușa se oprește unde era mausul la deschiderea ferestrei (ADR 0381 §5).
+test('fereastra Mașina deschisă în timpul tragerii o încheie: mișcările de sub ea nu intră în tușă', async ({ page }) => {
+  test.setTimeout(150_000);
+  await cuSculptura(page);
+  await pensula(page, 'nou');
+  const r0 = rev(await documentSalvat(page, 0));
+  const pe = await ecran(page, await vedere(page)), a = pe(70, 60), b = pe(90, 60), c = pe(180, 100);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 8 });
+  await clic(page, '[data-actiune="vedere.masina"]');
+  await expect(page.locator('[data-actiune="vedere.proiectare"]').first()).toBeVisible();
+  await page.mouse.move(c.x, c.y, { steps: 12 });
+  await page.mouse.up();
+  await page.locator('[data-actiune="vedere.proiectare"]').first().click();
+  await expect.poll(async () => rev(await documentSalvat(page, 0)), { timeout: 30_000 }).toBe(r0 + 1);
+  const r = relief(await documentSalvat(page, r0 + 1)), nou = r.straturi[1]!;
+  const v = await valoriStrat(page, nou.dale, r.nx, r.ny);
+  // Pe foaie, relieful începe la (50, 40), cu celula de 2,5 mm: (80, 60) e celula (12, 8), (180, 100) e celula (52, 24).
+  expect(v[8 * r.nx + 12]).toBe(1);
+  expect(Number.isNaN(v[24 * r.nx + 52]!), 'celula (52, 24), sub fereastra Mașina').toBe(true);
+});

@@ -2,8 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { documentSalvat } from './ajutor-document.ts';
 import { ecran, vedere } from './ajutor-panza.ts';
 import { importaRelief } from './ajutor-relief.ts';
-import { hartaDinText } from '../../src/relief/harta.ts';
-import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
+import { relief, valoriStrat } from './ajutor-sculptura.ts';
 
 /**
  * Sculptura reliefului (ADR 0381, felia 22.A↑c), în aplicația construită, pe relieful de probă al importului: 160 × 80 mm, 64 × 32
@@ -20,49 +19,6 @@ import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 test.use({ locale: 'ro-RO' });
 
 const piese = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
-
-type Strat = { readonly id: string; readonly nume?: string; readonly mod: string; readonly vizibil: boolean; readonly dale: string; readonly reteta?: unknown };
-type Salvat = { piese: Array<{ radacina: { copii?: Array<{ forma: { tip: string; nx: number; ny: number; celula: number; straturi?: Strat[] } }> } }> };
-const relief = (text: string): { readonly nx: number; readonly ny: number; readonly celula: number; readonly straturi: Strat[] } => {
-  const d = JSON.parse(text) as Salvat;
-  for (const p of d.piese) for (const c of p.radacina.copii ?? []) if (c.forma.tip === 'relief') return { ...c.forma, straturi: c.forma.straturi ?? [] };
-  throw new Error('fără relief');
-};
-
-/** Valorile unui strat, din baza reliefurilor a browserului (harta și dalele ei), decodate aici. */
-async function valoriStrat(page: Page, amprenta: string, nx: number, ny: number): Promise<Float32Array> {
-  const s = await page.evaluate((a) => new Promise<{ text: string; octeti: Record<string, number[]> } | null>((ok, eroare) => {
-    const r = indexedDB.open('cncvs2-relief', 1);
-    r.onerror = () => { eroare(r.error); };
-    r.onsuccess = () => {
-      const db = r.result, tx = db.transaction(['harti', 'dale']);
-      const h = tx.objectStore('harti').get(a);
-      h.onsuccess = () => {
-        const v = h.result as { text?: string } | undefined;
-        if (!v?.text) { ok(null); return; }
-        const text = v.text, octeti: Record<string, number[]> = {};
-        const chei = (JSON.parse(text) as { dale: unknown[] }).dale.filter((x): x is string => typeof x === 'string');
-        let ramase = chei.length;
-        if (ramase === 0) { ok({ text, octeti }); return; }
-        for (const k of chei) {
-          const d = tx.objectStore('dale').get(k);
-          d.onsuccess = () => {
-            const o = (d.result as { octeti?: Uint8Array } | undefined)?.octeti;
-            if (o) octeti[k] = Array.from(o);
-            if (--ramase === 0) ok({ text, octeti });
-          };
-        }
-      };
-      tx.oncomplete = () => { db.close(); };
-    };
-  }), amprenta);
-  if (!s) throw new Error(`harta ${amprenta} lipsește din browser`);
-  const h = hartaDinText(s.text);
-  if (!h) throw new Error('harta nu se citește');
-  const d = daleDinHarta(h, (a) => (s.octeti[a] ? Uint8Array.from(s.octeti[a]) : undefined));
-  if (!d.ok) throw new Error(`dalele lipsă: ${d.lipsa.join(', ')}`);
-  return grilaDinDale(nx, ny, d.dale);
-}
 
 /** Relieful din imagine, mutat la (50, 40), ales; modul sculpturii pornit din panou. */
 async function cuSculptura(page: Page): Promise<void> {
