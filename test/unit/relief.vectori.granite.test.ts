@@ -161,6 +161,81 @@ test('extrudarea centrată, capătul drept la 2,5 rotunjiri de centrul unei colo
   assert.deepEqual(rau, []);
 });
 
+test('extrudarea centrată, un arc de 90° cu capătul drept la 2,5 (plin) și la 5,5 (gol) rotunjiri de centrul unei coloane: suprapunerea arcului, de jos și de sus', () => {
+  // Proba lui Q01, pe arc (recenzia lui 21.E↑-5: banda arcului cu 1 · zero în loc de 4 · zero trecea de toate probele). Arcul,
+  // în sens trigonometric, de la (XE − 5; 10,05) la (XE; 5,05), se termină jos pe cercul cu centrul (XE; 10,05), spre est: raza
+  // capătului e verticala x = XE. La 2,5 rotunjiri dincolo de ea, banda acoperă coloana 1000 (u = W / 2 − (5 − ρ), cu ρ la
+  // centru); la 5,5, coloana e goală.
+  const W = 2, c = 0.1, nx = 1100, ny = 160, p = rampa(W), rau: string[] = [], b90 = Math.tan(Math.PI / 8);
+  for (const [rot, plina] of [[2.5, true], [5.5, false]] as const) {
+    const XE = 100.05 - rot * 1e-12 * (1 + 100.05 + 6.05), pts: PunctO[] = [[XE - 5, 10.05], [XE, 5.05]];
+    for (const colturi of ['ascutite', 'rotunjite'] as const) {
+      const o: ExtrudareO = { asezare: 'mijloc', colturi, capete: 'drepte' }, cl = cale(pts, false, [b90, 0]), v = strat(nx, ny, c, extrudare(cl.c, p, o));
+      for (let j = 41; j <= 59; j++) {
+        const y = (j + 0.5) * c, a = v[j * nx + 1000]!, e = extrudareO(100.05, y, cl.o, p.o, o);
+        if (plina) {
+          const h = (W / 2 - (5 - Math.hypot(100.05 - XE, 10.05 - y))) / 4;
+          if (!(Math.abs(a - h) <= 1e-5) || !(Math.abs(e - h) <= 1e-9)) rau.push(`${rot} rotunjiri, ${colturi}, rândul ${j}: ${a}, oracolul ${e}, pe hârtie ${h}`);
+        } else if (!Number.isNaN(a) || !Number.isNaN(e)) rau.push(`${rot} rotunjiri, ${colturi}, rândul ${j}: ${a}, oracolul ${e} (gol)`);
+      }
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+test('extrudarea, o latură de 30 000 mm cu capătul (sau începutul) lângă originea grilei: celulele chiar pe normala lui sunt ale benzii, h pe hârtie', () => {
+  // Recenzia lui 21.E↑-5: t se socotea din începutul îndepărtat, deci (t − 1) · L greșea cu până la 6 · zero față de zero-ul
+  // celulei; (4; 2), (7; 3), (13; 5) ieșeau goale. Latura pe (1; −3) / √10 până la (0,15; 0,15), apoi în sus: centrele
+  // (0,15 + 0,3 m; 0,15 + 0,1 m) sunt pe normala capătului, la stânga, de partea greșită a celei de-a doua laturi.
+  const c = 0.1, n = 100, l = Math.hypot(1, 3), tx = 1 / l, ty = -3 / l, L = 30_000, rau: string[] = [];
+  // Și calea întoarsă, la dreapta: aceleași celule, pe normala începutului laturii lungi, după o latură scurtă.
+  const dus: PunctO[] = [[0.15 - L * tx, 0.15 - L * ty], [0.15, 0.15], [0.15, 12.15]], p = rampa(4);
+  for (const [pts, asezare] of [[dus, 'stanga'], [[...dus].reverse(), 'dreapta']] as const) {
+    const cl = cale(pts, false);
+    for (const colturi of ['ascutite', 'rotunjite'] as const) {
+      const o: ExtrudareO = { asezare, colturi, capete: 'drepte' }, v = strat(n, n, c, extrudare(cl.c, p, o));
+      // m ≤ 12: la m = 13, distanța (13 · 0,1 · √10 ≈ 4,11) trece de profil.
+      for (let m = 1; m <= 12; m++) {
+        const i = 1 + 3 * m, j = 1 + m, x = (i + 0.5) * c, y = (j + 0.5) * c, h = Math.hypot(x - 0.15, y - 0.15) / 4;
+        const w = v[j * n + i]!, e = extrudareO(x, y, cl.o, p.o, o);
+        if (!(Math.abs(w - h) <= 1e-5) || !(Math.abs(e - h) <= 1e-9)) rau.push(`${asezare}, ${colturi}, (${i}, ${j}): ${w}, oracolul ${e}, pe hârtie ${h}`);
+      }
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+test('extrudarea la stânga, laturi de 12 … 30 000 mm care se termină lângă originea grilei, pe 20 de direcții: fiecare celulă de pe normala capătului, ca pe hârtie, în cod și în oracol', () => {
+  // Întoarcerea spre stânga (de partea așezării), deci celulele de pe normala capătului sunt de partea greșită a laturii a doua și
+  // le acoperă doar banda primei (u = distanța la vârf). În cod și în oracol, distanța de dincolo de capăt se socotește din capăt.
+  const c = 0.1, n = 60, W = 4, p = rampa(W), rau: string[] = [], dirs: PunctO[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1], [2, 1], [1, 2], [-1, 2], [-2, 1], [-2, -1], [-1, -2], [1, -2], [2, -1], [3, 1], [-1, 3], [1, -3], [3, -1]];
+  let judecate = 0;
+  for (const L of [12, 1000, 8000, 30_000]) {
+    for (const [iv, jv] of [[2, 2], [5, 3]] as const) {
+      for (const [ax, ay] of [[1, -1], [2, -1], [1, -2], [3, -1], [1, -3]] as const) {
+        const la = Math.hypot(ax, ay), ti: PunctO = [ax / la, ay / la];
+        for (const [bx, by] of dirs) {
+          const lb = Math.hypot(bx, by), to: PunctO = [bx / lb, by / lb], dot = ti[0] * to[0] + ti[1] * to[1], cr = ti[0] * to[1] - ti[1] * to[0];
+          if (!(dot < -0.05 && cr > 0)) continue;
+          const V: PunctO = [(iv + 0.5) * c, (jv + 0.5) * c], pts: PunctO[] = [[V[0] - L * ti[0], V[1] - L * ti[1]], V, [V[0] + 12 * to[0], V[1] + 12 * to[1]]], cl = cale(pts, false);
+          for (const colturi of ['ascutite', 'rotunjite'] as const) {
+            const o: ExtrudareO = { asezare: 'stanga', colturi, capete: 'drepte' }, v = strat(n, n, c, extrudare(cl.c, p, o));
+            for (let m = 1; ; m++) {
+              const i = iv - m * ay, j = jv + m * ax, x = (i + 0.5) * c, y = (j + 0.5) * c, u = Math.hypot(x - V[0], y - V[1]);
+              if (u > W - 1e-9 || i < 0 || j < 0 || i >= n || j >= n) break;
+              judecate++;
+              const w = v[j * n + i]!, e = extrudareO(x, y, cl.o, p.o, o), h = u / 4;
+              if (!(Math.abs(w - h) <= 1e-5) || !(Math.abs(e - h) <= 1e-9)) rau.push(`L = ${L}, V (${iv}, ${jv}), (${ax}, ${ay}) → (${bx}, ${by}), ${colturi}, (${i}, ${j}): ${w}, oracolul ${e}, pe hârtie ${h}`);
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(judecate >= 3000, `doar ${judecate} celule`);
+  assert.deepEqual(rau.slice(0, 4), [], `${rau.length} celule altfel`);
+});
+
 // ---- Celulele chiar pe normala unui capăt (a doua recenzie a lui 21.E↑-4) ----
 
 test('extrudarea la stânga, latura la 45° cu vârfurile pe grilă: fiecare celulă chiar pe normala capătului ei e acoperită de bandă, h pe hârtie', () => {
@@ -249,7 +324,9 @@ test('extrudarea: pe un corpus cu vârfurile pe grilă și arce, fiecare celulă
 
 test('extrudarea: vârfurile în centrele celulelor, pe 8 direcții, arce de 53°–254°: fiecare celulă chiar pe raza unui capăt de arc (în 10 rotunjiri), ca oracolul', () => {
   // Razele capetelor arcelor trec prin centre de celule (a doua recenzie: Q05, banda arcului fără suprapunere, și Q11, capătul
-  // arcului fără suprapunere, nu sunt echivalente: aici lasă goale celule pe care oracolul le umple). Fără iertare.
+  // arcului fără suprapunere, nu sunt echivalente: aici lasă goale celule pe care oracolul le umple). Se iartă doar golul față
+  // de un plin chiar la marginea profilului (u = 0 sau W), unde oracolul sare la ±1e-6 (ca în `fataDeOracol`): cel mult 50 de
+  // celule (21.E↑-6: 21 din 82 314, toate la u = W, ca în main). Două valori pline diferite nu se iartă niciodată.
   const rnd = samanta(1), n = 100, rau: string[] = [];
   let judecate = 0, margine = 0;
   for (let caz = 0; caz < 60; caz++) {
@@ -278,10 +355,14 @@ test('extrudarea: vârfurile în centrele celulelor, pe 8 direcții, arce de 53�
               judecate++;
               const w = r.valori[j * n + i]!, e = extrudareO(xc, yc, cl.o, p.o, o);
               if (!(Number.isNaN(w) !== Number.isNaN(e) || (!Number.isNaN(w) && Math.abs(w - e) > 1e-4))) continue;
-              // Chiar la marginea profilului (u = 0 sau u = W: distanța la cale e W / 2, centrat, ori 0 sau W, pe o parte) golul și
-              // plinul sunt la egalitate: altă discontinuitate decât razele capetelor, iertată, dar numărată.
-              const plin = Number.isNaN(w) ? e : w;
-              if (Math.abs(plin) <= 1e-6 || Math.abs(plin - W / 4) <= 1e-6) { margine++; continue; }
+              // Gol față de plin, cu plinul chiar la marginea profilului (u = 0 sau u = W: distanța la cale e W / 2, centrat, ori 0
+              // sau W, pe o parte), unde oracolul sare la ±1e-6: golul și plinul sunt la egalitate (altă discontinuitate decât
+              // razele capetelor); iertată, dar numărată.
+              if (Number.isNaN(w) !== Number.isNaN(e)) {
+                const plin = Number.isNaN(w) ? e : w, q = 1e-6;
+                const sare = [extrudareO(xc + q, yc, cl.o, p.o, o), extrudareO(xc - q, yc, cl.o, p.o, o), extrudareO(xc, yc + q, cl.o, p.o, o), extrudareO(xc, yc - q, cl.o, p.o, o)].some((z) => Number.isNaN(z) !== Number.isNaN(e));
+                if (sare && (Math.abs(plin) <= 1e-6 || Math.abs(plin - W / 4) <= 1e-6)) { margine++; continue; }
+              }
               rau.push(`${caz} c=${c} W=${W} ${asezare} ${colturi} ${capete} (${xc}, ${yc}): ${w}, oracolul ${e}; ${JSON.stringify(pts)} ${JSON.stringify(bulge)} ${inchisa}`);
             }
           }
@@ -290,7 +371,7 @@ test('extrudarea: vârfurile în centrele celulelor, pe 8 direcții, arce de 53�
     }
   }
   assert.ok(judecate >= 5_000, `doar ${judecate} celule pe razele capetelor`);
-  assert.ok(margine <= 0.01 * judecate, `${margine} celule la marginea profilului`);
+  assert.ok(margine <= 50, `${margine} celule la marginea profilului (cel mult 50)`);
   assert.deepEqual(rau.slice(0, 4), [], `${rau.length} celule altfel`);
 });
 
