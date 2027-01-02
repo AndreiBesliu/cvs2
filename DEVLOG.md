@@ -25328,3 +25328,21 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2027-01-02 — Felia 22.A↑-5: o singură regulă a ieșirilor modului Sculptează (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 22.A↑-4 (a660c82e3) spune „nu încă”. […] E a patra rundă în care apar căi
+noi de pierdere, deci **nu le repara pe rând**. Fă 22.A↑-5 cu o singură regulă a ieșirilor” (un singur loc care știe tot ce e
+nepus și o singură funcție de ieșire; `nesalvat()` cu ce e nepus; criteriul dialogului, același cu al ușii; o probă „pe
+proprietate” pe lista ieșirilor; plus mărunțișurile: „bit cu bit”, Escape cu meniul contului, spațiul sub un dialog, raza
+tăietorului). Apoi: pornirea net zero (lanțul 3.Bu are pornirea la 125,0 / 125).
+
+**Started:** 02.01, 10:05 UTC.
+
+**Completed:** 02.01. Lista ieșirilor (`src/app/sculpturaIesiri.ts`), `nepuse()` și `iesire(cum)` în `ModSculptura.tsx`; Escape
+în timpul tragerii o renunță (spus pe bandă, peticul șters din `Tusa.vechi`); fereastra Mașina încheie tragerea; `usaSculptura`
+(în pornire): criteriul dialogului scris de ușă, tușele nepuse socotite de `nesalvat()`; tastele nu sunt ale modului sub un
+dialog sau un meniu deschis; spațiul eliberat nu rămâne ținut; tăietorul e al tușei (`Tusa.taie`). Pornirea net −12 B gzip: citirea
+adresei de întoarcere din Checkout vine la cerere. ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-5)”), manualul în ambele
+limbi. Probele întâi, roșii pe a660c82e3 (proba pe proprietate pe toate ieșirile, cu și fără o tușă la rând; dialogul leneș;
+meniul contului); otrăvurile părții noi.

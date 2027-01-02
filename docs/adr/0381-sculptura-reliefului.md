@@ -79,7 +79,9 @@ Notațiile: grila are nx × ny celule de latură c (mm ai reliefului), cu centru
   intrare după o ieșire se leagă pe marginea dreptunghiului, prin colțurile dintre ele (pe drumul mai scurt). Marginea e la cel
   puțin 2R + c / 2 de orice centru, deci legătura nu atinge nicio celulă și nu intră în lanțul egalității; cu 2R (nu R), după
   orice tăietură piciorul unei celule e la cel puțin R de margine, deci σ (Întinde citește min(σ, R)) e aceeași pe ambele
-  drumuri. Tușa tăiată dă aceleași valori ca drumul adevărat, bit cu bit. Dincolo de dreptunghi, punctul n-ar atinge nicio
+  drumuri. Tușa tăiată dă aceleași valori ca drumul adevărat, până la ultimul bit al rotunjirii: o celulă de la marginea razei
+  poate ieși cu o unitate Float32 alta (distanța la segmentul tăiat se rotunjește altfel decât la cel întreg; completarea din
+  22.A↑-5, cu cele două cazuri ale recenziei). Tăietorul e al tușei (`Tusa.taie`), cu raza pensulei ei. Dincolo de dreptunghi, punctul n-ar atinge nicio
   celulă în plus, dar rotunjirea distanțelor (~X · 2⁻⁵² la X mm) ar trece de pragul egalității (măsurat: de la ~4 · 10⁶ mm, 15
   din 200 de tușe dus-întors cu salturi de 21–56 mm).
 - **Tușa** e linia frântă a punctelor, în mm ai grilei. Un singur punct (un clic) e un disc.
@@ -164,12 +166,18 @@ Fie ẑ = z, sau 0 pentru un gol citit ca 0.
   rând (Gata oprit, cu **Renunță la tușele de la rând** alături), apoi ies. Vederea 3D, „Sculptează…” pe alt relief și bagheta
   pornită din panou fac modul să plece: ascuns, își pune tușele trimise, pe relieful lui, apoi iese; fereastra Mașina sau alt
   mod al pânzei îl opresc, iar pasul de anulare al unei tușe trimise așteaptă întoarcerea (completarea din 22.A↑-3); la fel cât
-  e deschis un dialog peste aplicație (completarea din 22.A↑-4: ușa acțiunilor refuză atunci orice schimbare a documentului).
+  ușa acțiunilor refuză pentru un dialog (completările din 22.A↑-4 și 22.A↑-5: același criteriu, `usaSculptura.dialog`, scris de
+  ușă, deci și cât bucata unui dialog leneș încă se încarcă).
   Altă foaie face și ea modul să plece, dar relieful nu mai e pe foaia activă, deci tușele trimise nu se mai pun. Ce nu se mai
   poate pune (relieful nu mai e pe foaia activă, renunțarea, o demontare) se spune în bara de jos („N tușe nepuse: …”), la fel
   oprirea unui șir după ieșire, când bara se vede din nou; banda spune rezultatul întregului șir (câte puse, câte fără nicio
   schimbare), nu doar al ultimei tușe, iar o oprire numără tușele aruncate odată cu ea. O tușă trasă cât relieful se schimbă
   (o anulare în timpul tragerii, aceeași piesă sculptată pe altă instanță) nu se pune și se spune.
+- **O singură regulă a ieșirilor** (completarea din 22.A↑-5): modul știe într-un singur loc ce e nepus (tragerea în curs și
+  tușele trimise încă nepuse), iar toate ieșirile lui, scrise într-o listă (`src/app/sculpturaIesiri.ts`), trec prin aceeași
+  funcție: fiecare fie pune ce e nepus (tragerea în curs se încheie ca tușă), fie îl spune, numărat; niciodată tăcere. Escape în
+  timpul tragerii o renunță (spus pe bandă; modul rămâne deschis), iar al doilea Escape iese. Tușele nepuse sunt muncă
+  nesalvată: `nesalvat()` le socotește, deci reîncărcarea, închiderea filei și fereastra „Proiectele” întreabă întâi.
 - **Cuantizarea din nou** atinge doar dalele schimbate: eroarea pe tușă rămâne cel mult (M − m) / 131 068 pe celulă (ADR 0311
   §5), iar celulele unei dale atinse, dar neschimbate de pensulă, se mută cel mult atât.
 
@@ -292,8 +300,8 @@ Hotărâte la implementare, cu motivul (owner-ul le poate întoarce):
 - **Oprirea unui șir numără** tușele aruncate odată cu ea: „N tușe n-au fost puse” la o schimbare a reliefului, „Încă N tușe de
   la rând n-au fost puse.” după un refuz, o eroare, un strat lipsă sau un relief plin.
 - **Tușa trasă dincolo de relief** (§1): `taietorTusa` taie segmentul la grila lărgită cu 2R, cu legătura pe margine prin
-  colțuri; tușe la întâmplare cu ieșiri și intrări, la toate pensulele, dau aceleași valori ca drumul adevărat, bit cu bit
-  (`relief.sculptura.taiere.test.ts`); cu marginea R în loc de 2R, Întinde intrată pieziș chiar de dincolo de margine dădea
+  colțuri; tușe la întâmplare cu ieșiri și intrări, la toate pensulele, dau aceleași valori ca drumul adevărat, până la
+  ultimul bit al rotunjirii (îndreptat în 22.A↑-5: „bit cu bit” nu era exact; `relief.sculptura.taiere.test.ts`); cu marginea R în loc de 2R, Întinde intrată pieziș chiar de dincolo de margine dădea
   altă σ (proba o prinde). O tușă tot în afară nu dă niciun punct: banda spune că n-a schimbat nimic.
 - **Lacătul stratului de pe ecran** (Clasicul, 28.2↑-14): relieful pe un strat blocat sau ascuns nu se sculptează: tragerea se
   refuză pe loc, iar o tușă trimisă înainte de blocare se refuză la pasul de anulare (selecția dată acțiunii ocolea lacătul).
@@ -309,3 +317,43 @@ Hotărâte la implementare, cu motivul (owner-ul le poate întoarce):
 - **Oracolul** `celMaiApropiatO` ține tăietura lanțului la R + 10⁻⁹ (cu raza dată), ca în §1: la R = 0,5, un disc la R + 10⁻⁹ și un
   segment la dublul de sub R dau celule diferite fără ea.
 
+
+## Implementarea (22.A↑-5, recenzia lui 22.A↑-4, 02.01.2027)
+
+A patra rundă în care recenzia a găsit căi noi de pierdere, deci o singură regulă, nu reparații pe rând (cerută de sesiunea
+principală):
+
+- **Ce e nepus, într-un singur loc** (`nepuse()` în `ModSculptura.tsx`): tragerea în curs, dacă a atins relieful și nu s-a spus
+  deja (o tragere pierdută la o reîncărcare), plus tușele trimise în generația de acum, încă nepuse (`deLaRand`: la rând, în
+  worker sau așteptând ușa). O oprire a șirului (o schimbare a reliefului, un refuz) le trece celui care l-a oprit, care le
+  numără; o tușă pusă sau fără nicio schimbare iese din ele.
+- **O singură funcție de ieșire** (`iesire(cum)`), după lista ieșirilor (`IESIRI_SCULPTURA`, `src/app/sculpturaIesiri.ts`), cu
+  politica fiecăreia: `pune` (Gata, vederea 3D, bagheta, alt relief: tragerea se încheie ca tușă, iar ieșirea așteaptă tot ce e
+  la rând), `renunta` (Escape), `asteapta` (fereastra Mașina sau Imprimanta, alt mod al pânzei: tragerea se încheie ca tușă, iar
+  modul, oprit, nu iese; înainte, tragerea continua nevăzută peste fereastra Mașina), `spune` (altă foaie, relieful scos cu Delete
+  sau o anulare, „Renunță la tușele de la rând”: bara de jos spune câte tușe n-au fost puse, cu tragerea în curs numărată; înainte
+  PageDown sau Delete în timpul tragerii o pierdeau pe tăcute) și `intreaba` (reîncărcarea, închiderea filei, alt proiect din
+  „Proiectele”: `nesalvat()` socotește ce e nepus, deci browserul sau fereastra întreabă; dacă omul pleacă oricum, demontarea
+  trece tot prin funcție, cu `spune`). O ieșire nouă intră în listă: compilatorul îi cere politica și declanșatorul din proba din
+  browser.
+- **Escape în timpul tragerii** o renunță: peticul ei se șterge de pe planșă (din valorile de dinaintea tușei, `Tusa.vechi`), iar
+  banda spune „1 tușă nepusă: ai renunțat la ea cu Escape.” până la tragerea următoare; modul rămâne deschis, iar al doilea
+  Escape iese. Alternativa (Escape pune tragerea și iese, ca Gata) ar fi lăsat fără nicio cale de renunțare la o tușă începută
+  greșit; iar ieșirea cu tragerea aruncată ar fi spus-o doar în bara de jos, pe care modul deschis n-o arată.
+- **`nesalvat()` cu tușele nepuse:** fiecare mod montat își pune numărătorul în `usaSculptura.nepuse`, iar `nesalvat()` (din
+  `App`) îl citește; deci `onbeforeunload` (F5, închiderea filei cât lucrează workerul) și `cerePlecarea` din „Proiectele”
+  („Creează și deschide”, „Deschide”) întreabă întâi. Înainte, o tușă care aștepta după fereastra „Proiectele” se pierdea la
+  reîncărcarea filei pe proiectul nou, fără nicio întrebare.
+- **Criteriul dialogului e al ușii:** `App` scrie `usaSculptura.dialog = dialogDeschis.current` odată cu criteriul ușii, iar tușa
+  își așteaptă pasul de anulare cât e adevărat (înainte, un `[aria-modal]` văzut în pagină: cât bucata unui dialog leneș se
+  încarcă, `<Suspense fallback={null}>` nu arată nimic, iar ușa refuza tușa, cu „N-ai ales nimic”). Tastele nu sunt ale modului
+  cât e adevărat sau cât focusul stă într-un dialog ori un meniu deschis (meniul contului: Escape îl închidea pe mod, nu pe el),
+  ca la F6. Spațiul eliberat sub un dialog nu mai rămâne ținut.
+- **Pornirea, net sub cea de dinainte:** modulul mic `src/app/usaSculptura.ts` și cele două rânduri din `App` adaugă 52 B gzip;
+  citirea adresei de întoarcere din Checkout (`intoarcereAbonament.ts`, folosită doar cu `?abonament=` în adresă) vine acum la
+  cerere, doar atunci, și scoate 64 B: bucata de pornire 116 407 → 116 395 B gzip (−12 B).
+- **Tăietorul e al tușei** (`Tusa.taie`, cu raza pensulei ei): modul nu-i mai poate da altă rază (o otravă `raza / 2` în mod n-ar
+  fi fost prinsă de nicio probă).
+- **„Bit cu bit” îndreptat** (§1): aceleași valori până la ultimul bit al rotunjirii; proba compară la o unitate Float32 și are
+  cele două cazuri ale recenziei (un strat gol, o celulă la marginea razei).
+- **Alegerea vederii 3D cu Sculptează deschis** rămâne la owner, cu recomandarea aplicată: permisă, iar modul pleacă, cu tușele lui.
