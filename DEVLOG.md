@@ -25561,3 +25561,53 @@ vede pe „Modelul”, reîncercarea reliefului și cutia rotită fără probă,
 
 **Completed:** 02.01. Toate, cu probele întâi; memoria câmpurilor e limită scrisă în ADR 0350, nu eliberare.
 
+## 2026-12-26 — Felia 3.Za: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
+
+**Numele:** pe ramură, felia s-a numit 3.Bz (și cea de după, 3.Bz-2), până când `main` a luat 3.Bz pentru proba notelor
+versiunilor; redenumite în 3.Za și 3.Za-2 la unirea lui `main` (370), doar numele. Commit-urile de dinainte spun încă 3.Bz.
+
+**Prompt:** în engleză, în sesiunea principală: setările cotelor țin în memorie o copie citită o singură dată, fără evenimentul
+`storage`, deci a doua filă scrie peste prima și, din 10.4↑g, și în cont; „To do: the same for `setariCote.ts` (and check
+`pragZoomCote.ts`, `setariPanza.ts`, `setariBara.ts`, `setariMandrina.ts`, `setariBanca.ts` for the same cached-store pattern;
+fix those that cache). Probe first: an e2e test with two pages of one context […] seen failing before the fix. Poisons for the
+listener. Note in ADR 0330 (a short "Mai multe file" paragraph), the stage sheet `docs/etape/etapa-03.md` journal row,
+DEVLOG, `npm run traduceri` with 0 left. Startup must not grow (the store is in a lazy chunk). Done = probe red before, green
+after, poisons caught, CI rapid + complet green.”
+
+**Started:** 26.12, 14:34 (ora României; primul `git fetch` al sesiunii, după citirea depozitelor).
+
+**Găsit la început:** setările cotelor erau deja reparate pe `main` (10.4↑g-2 și g-3, 20.12: `dinAltaFila`, probele
+`setari.spec.ts` și `cote.setari.test.ts`, otrăvurile `10.4g2.py`, `10.4g3.py`; cheia e `cncvs2.cote`, nu
+`cncvs2.cote.setari`). Celelalte cinci depozite din prompt țineau copia fără ascultător: le-a luat felia.
+
+**Completed:** 26.12. Pânza, Bara, Banca de burghie, Mandrina și motorul și pragul de zoom al cotelor ascultă filele celelalte
+(ADR 0330, „Mai multe file: celelalte setări ale aplicației”; trimiteri în ADR 0053, 0309, 0392). Probele, roșii înainte:
+`setari.file.spec.ts`, `setari.file.test.ts`. Otrăvurile: `test/otravuri/3.Za.py`, 17 / 17; U13 din `10.4l.py`, mutată și
+prinsă. Pornirea neschimbată (aceeași bucată, octet cu octet, măsurată în același dosar), totalul +0,4 kB.
+
+## 2026-12-26 — Felia 3.Za-2: opțiunile tăierii și ale legării urmează filele celelalte (Model: Claude Opus 5.5)
+
+**Prompt:** „Da”, în sesiunea principală, la întrebarea de după 3.Za: „Should I fix the cutting and joining options the same
+way?” (`optiuniTaiere.ts` și `optiuniLegare.ts`, rămase fără ascultătorul celorlalte file).
+
+**Started:** 26.12, 21:55 (ora României).
+
+**Completed:** 26.12. Opțiunile tăierii și ale legării ascultă filele celelalte (ADR 0180 și ADR 0182, „Mai multe file
+(3.Za-2)”); câmpurile numerice ale panoului legării iau valoarea nouă. Probele, roșii înainte: `optiuni.file.spec.ts`,
+`optiuni.file.test.ts`. Otrăvurile: `test/otravuri/3.Za-2.py`; H08 din `10.3h.py` și U03 din `10.3o.py`, mutate. Pornirea
+neschimbată (aceeași bucată, octet cu octet, măsurată în același dosar), totalul +0,3 kB.
+
+## 2027-01-02 — Felia 3.Za-3: probele unitare ale lui 3.Za și 3.Za-2, în fișiere care existau (Model: Claude Opus 5.5)
+
+**Prompt:** niciunul nou: reparația PR-ului `AndreiBesliu/cvs2#234`, după ce felia 1 a rulării rapide a fost oprită la limita
+de 15 minute de patru ori din șase pe ramură (pe `main` trece).
+
+**Started:** 02.01, 18:00 (ora României).
+
+**Completed:** 02.01. Rularea rapidă își împarte fișierele de probe pe felii după loc (`--test-shard`), iar cele două fișiere
+noi (`setari.file.test.ts`, `optiuni.file.test.ts`) mutaseră în felia 1 probe de peste un minut: 2 045 de probe și 10,5 minute
+pe un runner rapid, față de 1 879 și 8–11 minute pe `main`; fișierele intrate țineau, măsurate aici, ~1 050 s față de ~354 s
+ale celor ieșite. Probele stau acum, neschimbate, în `setari.panza.test.ts` și `cutitCalcul.test.ts`, deci ramura are aceleași
+980 de fișiere de probe ca `main` și aceleași felii. Otrăvurile unitare ale lui 3.Za și 3.Za-2, 22 / 22 pe locurile noi.
+ADR 0330 și ADR 0180, la zi. Rămâne la sesiunea principală: împărțirea după loc e fragilă la fiecare fișier nou, iar câteva
+probe de peste un minut (`rampa.oracol`, `trenulet.sabloane.cabina`, `reliefFinisare`) nu sunt încă împărțite pe părți.

@@ -86,7 +86,7 @@ o('H04', P, "      inchide, pastreaza: optiuni.pastreaza, prelungeste: cuCapete 
 o('H05', P, "{ fel: 'unghi', x: ux, y: uy, unghi }", "{ fel: 'unghi', x: uy, y: ux, unghi }", 'e2e', 'linia la unghi din panou, cu X și Y schimbate')
 o('H06', G, "parti[x === 'stanga' ? 0 : 1]", "parti[x === 'stanga' ? 1 : 0]", 'e2e', 'numele părților, întoarse (stânga se cheamă dreapta)')
 o('H07', U, "      if (atinse.length > 0 && poligoane) sters = { poligoane, atinse };\n", '', 'e2e', 'partea care pleacă nu se mai estompează cât tragi')
-o('H08', S, "  for (const f of ascultatori) f();\n", '', 'e2e', 'opțiunea schimbată nu se vede (nicio componentă nu se mai randează)')
+o('H08', S, "    // Fără stocare (fereastră privată, date blocate): alegerea ține doar cât pagina.\n  }\n  for (const f of ascultatori) f();\n", "    // Fără stocare (fereastră privată, date blocate): alegerea ține doar cât pagina.\n  }\n", 'e2e', 'opțiunea schimbată nu se vede (nicio componentă nu se mai randează)')
 o('H09', P, "stergeCutitul: fel === 'forma' && optiuni.stergeCutitul,", "stergeCutitul: false,", 'e2e', 'panoul nu trimite „și șterge-o după tăiere”')
 
 SETURI = {

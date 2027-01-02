@@ -278,6 +278,23 @@ explicație, „Da, cu recomandările”), deci răspunsurile sunt recomandăril
 - **Toleranța măsurată doar pe noduri:** un dreptunghi a devenit cerc, la 58 mm de el (ediția întâi).
 - **Tăierea interactivă, cu clic pe bucată:** „Taie la intersecții” și ștergerea dau același lucru, fără o unealtă nouă.
 
+## Mai multe file (3.Za-2, 26.12.2026)
+
+26.12, în sesiunea principală, la „Da” al owner-ului, după 3.Za (ADR 0330, „Mai multe file: celelalte setări ale aplicației”):
+opțiunile tăierii (`optiuniTaiere.ts`: „Închide bucățile”, prelungirea, partea păstrată, „Între bucăți”, îmbinarea, numerele
+panourilor) se citeau o singură dată pe filă. Cu două file (fiecare cu proiectul ei: opțiunile sunt ale browserului), a doua
+tăia cu opțiunile ei vechi și le arăta în panoul Taie și în bara Cuțitului, iar la alegerea unui model de îmbinare scria
+pasul, înălțimea și raza vechi peste cele noi (îmbinarea stă într-o singură cheie, cu toate patru).
+
+- **Reparația:** ca la celelalte setări. Depozitul ascultă evenimentul `storage` de la prima citire sau scriere, o singură
+  dată. Opțiunile stau în nouă chei: la oricare dintre ele, depozitul le citește pe toate din nou din browser (unde cealaltă
+  filă le-a scris deja); o cheie străină nu contează; stocarea golită dă implicitele; aceleași opțiuni nu redesenează nimic.
+- **Probele**, scrise întâi și căzute pe codul de dinainte: `optiuni.file.spec.ts` (două file: îmbinarea aleasă într-o filă
+  se vede în cealaltă, înălțimea schimbată acolo nu întoarce pasul, „Închide bucățile” scoasă acolo se vede aici; aceeași
+  probă pentru legare, ADR 0182) și proba unitară cu fereastra și stocarea imitate (din 3.Za-3, în `cutitCalcul.test.ts`:
+  un fișier de probe nou mută împărțirea rapidului pe felii). Otrăvurile: `test/otravuri/3.Za-2.py`; ancora H08 din
+  `10.3h.py`, dublată de ascultătorul nou, lungită. Programul, documentul proiectului și pornirea nu se schimbă.
+
 ## Se redeschide dacă
 
 - owner-ul răspunde altfel la întrebări;

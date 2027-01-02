@@ -35,7 +35,7 @@ export type OptiuniTaiere = {
   readonly inaltimeNumar: number;
 };
 
-const CHEI = {
+export const CHEI_OPTIUNI_TAIERE = {
   inchide: 'cncvs2.taiere-inchide',
   prelungeste: 'cncvs2.taiere-prelungeste',
   pastreaza: 'cncvs2.taiere-pastreaza',
@@ -46,6 +46,7 @@ const CHEI = {
   numere: 'cncvs2.taiere-numere',
   inaltimeNumar: 'cncvs2.taiere-inaltime-numar',
 } as const;
+const CHEI = CHEI_OPTIUNI_TAIERE;
 
 /** Îmbinarea de la început: dreaptă, cu valorile implicite ale modelelor. */
 const IMBINARE_IMPLICITA = { imbinare: 'dreapta', pas: 40, inaltime: 20, raza: 3 } as const;
@@ -87,11 +88,36 @@ function citeste(): OptiuniTaiere {
 }
 
 let acum: OptiuniTaiere | null = null;
+let ascultFilele = false;
 const ascultatori = new Set<() => void>();
+const CHEILE = new Set<string>(Object.values(CHEI));
+
+/**
+ * O schimbare din altă filă a aceluiași browser (felia 3.Za-2, ca la celelalte setări, 3.Za): opțiunile ei, pe loc, și aici.
+ * Altfel fila de aici ar tăia cu opțiunile ei vechi, iar la schimbarea ei următoare a îmbinării ar scrie pasul, înălțimea și
+ * raza vechi peste cele noi. Opțiunile stau în mai multe chei: la oricare dintre ele, se citesc toate din nou din browser (unde
+ * cealaltă filă le-a scris deja); stocarea golită (`key: null`) dă implicitele. Aceleași opțiuni nu redesenează nimic.
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== null && !CHEILE.has(e.key)) return;
+  const nou = citeste();
+  if (acum !== null && JSON.stringify(nou) === JSON.stringify(acum)) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
+
+/** Ascultă filele celelalte de la prima citire sau scriere (o singură dată). */
+function ascultaFilele(): void {
+  if (ascultFilele || typeof window === 'undefined') return;
+  ascultFilele = true;
+  window.addEventListener('storage', dinAltaFila);
+}
 
 /** Opțiunile de acum (citite din browser la prima cerere). */
 export function optiuniTaiere(): OptiuniTaiere {
-  acum ??= citeste();
+  if (acum) return acum;
+  ascultaFilele();
+  acum = citeste();
   return acum;
 }
 
@@ -100,6 +126,7 @@ export function optiuniTaiere(): OptiuniTaiere {
  * mărime a îmbinării care nu e bună nu schimbă nimic.
  */
 export function schimbaOptiuniTaiere(o: Partial<OptiuniTaiere>): void {
+  ascultaFilele();
   if (o.latime !== undefined && !latimeBuna(o.latime)) return;
   if ((o.pas !== undefined && !marimeImbinareBuna(o.pas)) || (o.inaltime !== undefined && !marimeImbinareBuna(o.inaltime))) return;
   if (o.raza !== undefined && !marimeImbinareBuna(o.raza, true)) return;
@@ -133,12 +160,13 @@ export function imbinareDin(o: OptiuniTaiere, dreapta: boolean): Imbinare | unde
   return o.inchide && dreapta && o.imbinare !== 'dreapta' ? { model: o.imbinare, pas: o.pas, inaltime: o.inaltime, raza: o.raza } : undefined;
 }
 
-function asculta(f: () => void): () => void {
+/** Ascultă schimbările opțiunilor (din fila aceasta). */
+export function ascultaOptiuniTaiere(f: () => void): () => void {
   ascultatori.add(f);
   return () => { ascultatori.delete(f); };
 }
 
 /** Opțiunile tăierii, ținute la zi în componentă (panoul Taie, bara Cuțitului). */
 export function useOptiuniTaiere(): OptiuniTaiere {
-  return useSyncExternalStore(asculta, optiuniTaiere, optiuniTaiere);
+  return useSyncExternalStore(ascultaOptiuniTaiere, optiuniTaiere, optiuniTaiere);
 }

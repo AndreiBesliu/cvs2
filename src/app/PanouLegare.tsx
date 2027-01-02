@@ -1,10 +1,23 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { t } from '../i18n/t.ts';
 import { FELURI_LEGATURA, marimeLegaturaBuna, pragGolBun, tolerantaLegareBuna, type FelLegatura, type GolLegare } from '../model/legareOptiuni.ts';
 import { citesteNumar, textNumar } from '../ui/numar.ts';
 import { useInFereastra } from './inFereastra.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { schimbaOptiuniLegare, useOptiuniLegare } from './optiuniLegare.ts';
+
+/**
+ * Textul unui câmp numeric al panoului, ținut la zi cu opțiunea lui (felia 3.Za-2): o valoare venită din altă parte (altă filă
+ * a browserului) înlocuiește textul doar când e alta decât cea scrisă în el. Ce scrie omul rămâne cum l-a scris, iar un număr
+ * greșit rămâne în câmp, cu motivul, până la o valoare nouă a opțiunii.
+ */
+function useTextNumar(valoare: number, virgula: boolean): readonly [string, (text: string) => void] {
+  const [text, setText] = useState(() => textNumar(valoare, virgula));
+  useEffect(() => {
+    setText((t) => (citesteNumar(t) === valoare ? t : textNumar(valoare, virgula)));
+  }, [valoare, virgula]);
+  return [text, setText];
+}
 
 /**
  * Opțiunile legării căilor (ADR 0182 §7, felia 10.3↑o), sub butonul lor din secțiunea booleanului: lipirea (mm), golul dintre
@@ -20,10 +33,10 @@ export function PanouLegare({ poate, onLeaga, onInchide }: {
 }): ReactElement {
   const o = useOptiuniLegare();
   const virgula = useLimba() === 'ro';
-  const [textToleranta, setTextToleranta] = useState(() => textNumar(o.toleranta, virgula));
-  const [textPrag, setTextPrag] = useState(() => textNumar(o.pragGol, virgula));
-  const [textRaza, setTextRaza] = useState(() => textNumar(o.raza, virgula));
-  const [textTesitura, setTextTesitura] = useState(() => textNumar(o.tesitura, virgula));
+  const [textToleranta, setTextToleranta] = useTextNumar(o.toleranta, virgula);
+  const [textPrag, setTextPrag] = useTextNumar(o.pragGol, virgula);
+  const [textRaza, setTextRaza] = useTextNumar(o.raza, virgula);
+  const [textTesitura, setTextTesitura] = useTextNumar(o.tesitura, virgula);
   const radacina = useRef<HTMLDivElement | null>(null);
   useInFereastra(radacina);
   const toleranta = citesteNumar(textToleranta), prag = citesteNumar(textPrag);
