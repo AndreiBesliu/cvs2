@@ -25393,6 +25393,19 @@ Suspense, otrava O8.
 **Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
 pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.
 
+## 2026-12-27 — Felia 28.1↑v-14: mărunțișurile recenziei lui 28.1↑v-12…v-13 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, după recenzia lui `0cc88126c` („se poate uni”, unirea 377): două cereri Ctrl+S în zbor
+(uneori trece cea veche), moștenirea după `aria-labelledby` ca înțelegere nescrisă, antetul listei 28.1v-13, semnul lui Tab
+fără probă; de încercat fereastra deschisă la pornire.
+
+**Started:** 27.12, 05:05.
+
+**Completed:** 27.12. `unire-377` adus. Citit, `gest.acum` dă cererea `{ g, n }` (fiecare cerere cu numărătoarea ei);
+regula titlului lângă cod și paza `test/unit/ferestre.titluri.test.ts` (a găsit `raport-titlu` pe două ferestre; raportarea e
+acum `raportare-titlu`); proba semnului lui Tab și a ferestrei de la pornire. Pornirea neschimbată (124,829 / 125). Otrăvurile:
+`test/otravuri/28.1v-14.py`; mutate H01, H02, H04, G12, I04.
+
 ## 2026-12-27 — Felia 28.9↑h-6: mărunțișurile recenziei lui 28.9↑h (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „Fă te rog mărunțișurile ca 28.9↑h-5, pe o ramură nouă, `wip/28.9h-5`, din `unire-378`

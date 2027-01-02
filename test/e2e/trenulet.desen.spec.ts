@@ -179,3 +179,29 @@ test('paleta deschisă cu mausul, Enter pe „Easy 3Draw” instalată (nicio fe
   await expect(page.getByTestId('fereastra-biblioteca')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
+
+test('focusul întors pe un buton ascuns nu lasă semnul lui Tab: un clic în cadru, apoi biblioteca, lasă la Escape focusul pe pagină (28.1↑v-14)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  await intraIn3D(c);
+  // Paleta deschisă din tastatură, de pe buton: la închidere, aplicația ar întoarce focusul pe el. Ascuns între timp, focusul
+  // nu ajunge acolo; semnul lui Tab, pus pentru el, ar rămâne și ar face din clicul de după în cadru o intrare cu Tab.
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.focus();
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await buton.evaluate((b) => { (b as HTMLElement).style.visibility = 'hidden'; });
+  await page.keyboard.press('Escape');
+  await expect(paleta).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.locator('iframe').first().click({ position: { x: 40, y: 40 } });
+  await expect.poll(() => page.evaluate(() => document.activeElement instanceof HTMLIFrameElement)).toBe(true);
+  await page.evaluate(() => { location.hash = '#biblioteca=trenulet'; });
+  await expect(page.getByTestId('fereastra-biblioteca')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fereastra-biblioteca')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});

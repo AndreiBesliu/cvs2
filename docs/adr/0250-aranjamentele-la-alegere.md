@@ -1077,5 +1077,41 @@ Recenzia lui v-12 a găsit o regresie față de v-11, cu reparația mică, și c
 Pornirea, neschimbată (cu ușa și cu Atelierul 124,995 / 125, cât `main`). Proba întâi, roșie pe v-12:
 `tastatura.ferestre.spec.ts` (Importă din tastatură, un PNG, clic pe „Relief”, Escape; cu martorul fără clic; Ctrl+S cu
 „Grila” din paleta redeschisă cu mausul cât se așteaptă; Ctrl+S cu Escape oprit de unealta Arc).
-**Otrăvurile:** `test/otravuri/28.1v-13.py` (I01, I02, I04, I05); mutate pe codul nou: H01, H02, H04 (28.1v-12), H16
-(28.1v-12b), G03 (28.1v-11), R01 (28.1v-3).
+**Otrăvurile:** `test/otravuri/28.1v-13.py` (I01, I02, I04, I05), prinse 4 / 4; mutate pe codul nou și prinse: H01, H02, H04
+(28.1v-12), H16 (28.1v-12b), G03 (28.1v-11), R01 (28.1v-3), 6 / 6. Semnul lui Tab n-avea otravă (I03 a căzut); o are în
+28.1↑v-14 (J02). Invarianta de la punctul 2 („se ține de la citire”) e adevărată doar cu o singură cerere în zbor: v-14 o
+îndreaptă.
+
+## Implementarea (28.1↑v-14): mărunțișurile recenziei lui 28.1↑v-12…v-13
+
+Recenzia celor două felii a zis că se pot uni (unirea 377) și a lăsat patru mărunțișuri, toate făcute:
+
+1. **Fiecare cerere întârziată își ține numărătoarea.** Cu v-13, numărătoarea cererii era una singură pe pagină, refăcută la
+   fiecare citire a lui `gest.acum`: o a doua cerere Ctrl+S, pornită cât prima era în zbor, o reînarma și pe prima, care
+   trecea uneori (măsurat de recenzent: 3 din 4 și 1 din 4). Acum, citit, `gest.acum` dă cererea, `{ g, n }`: gestul cu
+   numărătoarea din clipa citirii, ținute de cerere; `gest.ceruta(cerere)` o aplică doar dacă de atunci n-a fost alt gest și nu
+   e deschisă altă fereastră. Abatere de la forma propusă (`gest.ia()` și `gest.ceruta(g, n)`): ar fi adăugat ~20 de octeți în
+   pornire (`gestActiune.ts` și `App.tsx`, măsurat), deci cererea vine din același getter, pus de `focusInapoi`; aplicația nu
+   s-a schimbat, iar tipul lui `gest.acum` spune că, citit, poate fi o cerere. Invarianta de la v-13, punctul 2, e acum adevărată
+   cu oricâte cereri în zbor.
+2. **Regula titlului, scrisă și păzită.** Lângă moștenire (`focusInapoi.ts`): id-ul din `aria-labelledby` e al unei singure
+   ferestre și același pe toate rădăcinile ei. Paza: `test/unit/ferestre.titluri.test.ts` citește rădăcinile modale din cod și
+   cere ca un titlu pus pe rădăcinile din mai multe fișiere să fie în lista lui (azi doar `import-titlu`, cu cele patru
+   rădăcini ale importului); un titlu care nu se poate citi din cod cade, afară de cele două cadre comune, citite din apelurile
+   lor (`<Fereastra test="…">` al extensiilor, `<Fereastra id="…">` al raportărilor). **Paza a găsit o ciocnire:** raportarea
+   din meniul contului folosea `raport-titlu`, titlul raportului foilor; acum e `raportare-titlu`. Bănuiala recenzentului
+   (`extensii-adresa` → `extensii-instalare`) e adevărată și e regula: titluri diferite, deci fereastră nouă, cu gestul clicului
+   care a dus acolo („Continuă” cu mausul lasă la Escape focusul pe pagină), ca raportul deschis din export.
+3. **Antetul listei 28.1v-13** spune acum ce face codul (semnul doar pentru un cadru, pus înaintea lui `focus()`), iar fișa și
+   ADR-ul spun câte otrăvuri v-13 au fost prinse.
+4. **Semnul lui Tab are probă:** paleta deschisă din tastatură de pe butonul ei, butonul ascuns înainte de Escape, apoi un clic
+   în cadrul lui Easy 3Draw și biblioteca din adresă: la Escape, focusul rămâne pe pagină (`trenulet.desen.spec.ts`; verde pe
+   v-13, roșu pe v-12, după recenzent). Fișierul probei recenzentului stătea în containerul lui, deci proba e scrisă din nou.
+
+În plus, proba ferestrei deschise la pornire, înaintea modulului editării (`/#biblioteca=trenulet`): la Escape, focusul rămâne
+pe pagină (verde: `focusInapoi` nu vede fereastra, deci nu-i dă niciun gest).
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,829 / 125, cât unirea 377). Probele întâi, roșii pe v-13: cele două cereri
+Ctrl+S în zbor, în ambele ordini (11 din 12 căzute pe codul de dinainte), și paza titlurilor (cade pe `raport-titlu`).
+**Otrăvurile:** `test/otravuri/28.1v-14.py` (J01–J03); mutate pe codul nou: H01, H02, H04 (28.1v-12), G12 (28.1v-11),
+I04 (28.1v-13).

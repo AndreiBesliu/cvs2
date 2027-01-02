@@ -138,7 +138,7 @@ test('raportările, cu un cont ținut, pe instanța locală: ambele ferestre spu
   await buton.click();
   await page.getByTestId('meniu-cont').locator('[data-meniu-cont="raporteaza"]').click();
   const noua = page.getByTestId('dialog-raportare');
-  await expect(noua.locator('#raport-titlu')).toHaveText('Raportează o problemă');
+  await expect(noua.locator('#raportare-titlu')).toHaveText('Raportează o problemă');
   await expect(noua.locator('[data-raport="indisponibil"]')).toHaveText('Raportările nu sunt disponibile pe instanța asta (fără configurația Firebase).');
   await expect(noua.locator('[data-buton="inchide-raport"]')).toHaveText('Închide');
   await page.keyboard.press('Escape');

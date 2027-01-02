@@ -21,7 +21,7 @@
  * primește focusul înapoi, dacă fereastra a fost aleasă din tastatură și elementul e încă în pagină, vizibil, activ și nu e
  * inert.
  */
-import { gest, type Gest } from './gestActiune.ts';
+import { gest, type Cerere, type Gest } from './gestActiune.ts';
 
 const MODAL = '[aria-modal="true"], dialog';
 const DESCHISA = '[aria-modal="true"], dialog[open]';
@@ -47,17 +47,21 @@ export function instaleazaFocusInapoi(): void {
   // Gestul ultimei atingeri dintr-o fereastră deschisă (felia 28.1↑v-12): o fereastră care apare dinăuntrul alteia (raportul
   // din export) e deschisă de el. Se uită când nu mai e deschisă nicio fereastră.
   let inFereastra: Gest | null = null;
-  // Un gest în afara ferestrelor uită ce aștepta și crește numărătoarea. Cine ia gestul acțiunii ca să-l dea după o promisiune
-  // (`gest.acum`, citit; azi doar Ctrl+S) ia odată cu el și numărătoarea: un gest luat așa (`gest.ceruta(g)` cu `gest.acum`
-  // deja uitat) se aplică doar dacă de la citire n-a fost alt gest și nu e deschisă altă fereastră peste care ar veni (felia
-  // 28.1↑v-12). Numărătoarea se ia la citire, nu când paleta pune gestul: altfel o a doua acțiune din paletă, venită între
-  // timp, o refăcea, iar cererea veche trecea (felia 28.1↑v-13).
-  let nr = 0, nrCitit = 0, acum = gest.acum;
-  Object.defineProperty(gest, 'acum', { get: () => { nrCitit = nr; return acum; }, set: (g: Gest | null) => { acum = g; } });
+  // Un gest în afara ferestrelor uită ce aștepta și crește numărătoarea. Cine dă gestul acțiunii după o promisiune (azi doar
+  // Ctrl+S) citește întâi `gest.acum`, care dă cererea: gestul cu numărătoarea din clipa citirii. O cerere se aplică doar dacă
+  // de atunci n-a fost alt gest și nu e deschisă altă fereastră peste care ar veni (felia 28.1↑v-12). Fiecare cerere își ține
+  // numărătoarea: cu una singură pe pagină, refăcută la fiecare citire, o a doua cerere pornită cât prima era în zbor o
+  // reînarma și pe prima (felia 28.1↑v-14). Citirea nu schimbă nimic, deci oricâte cereri pot fi în zbor.
+  let nr = 0, acum = gest.acum as Gest | null;
+  Object.defineProperty(gest, 'acum', {
+    get: (): Cerere | null => (acum === null ? null : { g: acum, n: nr }),
+    set: (g: Gest | null) => { acum = g; },
+  });
   const afara = (): void => { asteapta = inFereastra = null; nr++; };
-  gest.ceruta = (g = acum) => {
-    if (g === null || (g !== acum && (nrCitit !== nr || document.querySelector(DESCHISA) !== null))) return;
-    asteapta = g;
+  gest.ceruta = (c = acum) => {
+    if (c === null) return;
+    if (typeof c === 'object') { if (c.n !== nr || document.querySelector(DESCHISA) !== null) return; c = c.g; }
+    asteapta = c;
   };
   // Semnul lui Tab (felia 28.1↑v-12, fără timp): pus la Tab și când aplicația duce ea focusul înapoi, ținut cât focusul intră
   // într-un cadru, șters de un focus pe alt element al paginii, de o apăsare sau de altă tastă și de intrarea în cadru care
@@ -131,6 +135,10 @@ export function instaleazaFocusInapoi(): void {
   // O fereastră care își schimbă rădăcina (importul: DialogImport ↔ relieful ↔ modelul, sau la fiecare fișier din coadă) e
   // scoasă și pusă la loc în același lot, cu același titlu (`aria-labelledby`): rădăcina nouă moștenește gestul celei vechi
   // și nu ia gestul clicului dat în ea (felia 28.1↑v-13). Exportul → raportul au titluri deosebite: rămâne o fereastră nouă.
+  // Regula titlului (felia 28.1↑v-14): id-ul din `aria-labelledby` e al unei singure ferestre și același pe toate rădăcinile
+  // ei. Două ferestre diferite cu același id s-ar lua drept una, iar a doua ar moșteni pe tăcute gestul primei; o fereastră
+  // cu două id-uri (un pas al ei cu alt titlu) ar fi socotită nouă și ar lua gestul clicului care a dus acolo. O păzește
+  // `test/unit/ferestre.titluri.test.ts`: un titlu pus pe rădăcinile din mai multe fișiere trebuie să fie în lista lui.
   const titlu = (n: Element): string | null => n.getAttribute('aria-labelledby');
   new MutationObserver((schimbari) => {
     const g = asteapta ?? inFereastra;
