@@ -338,8 +338,8 @@ function extrudare(
     return l.arc ? laCapatArc(l, false, x, y) : ((x - AX[k]!) * DX[k]! + (y - AY[k]!) * DY[k]!) * IL2[k]! <= ovl * ILUNG[k]!;
   };
   // Pe o parte, la o cale deschisă: celula e strict (peste rotunjire) de partea greșită a bucății k (dreapta laturii, cercul
-  // arcului)? În suprapunerea de dincolo de un capăt, banda nu umple o asemenea celulă (§2, 21.E↑-4): ar fi un perete lat de o
-  // celulă, lung cât lățimea profilului, de partea greșită a bucății vecine.
+  // arcului)? În suprapunerea de dincolo de un capăt (mai departe decât rotunjirea), banda nu umple o asemenea celulă (§2,
+  // 21.E↑-4): ar fi un perete lat de o celulă, lung cât lățimea profilului, de partea greșită a bucății vecine.
   const gresit = (k: number, x: number, y: number): boolean => {
     if (dorita === 0 || k < 0 || k >= nl) return false;
     const b = ls[k]!;
@@ -433,15 +433,17 @@ function extrudare(
             if (rho === 0) parte(l.r, sg, 3 * li);
             else {
               const z = zonaArc(l, vx, vy, ovl);
-              if (z !== 2 && !(z !== 0 && gresit(li + z, x, y))) parte(dc, sg * (l.r - rho), 3 * li);
+              // Regula vecinei doar dincolo de rotunjire (o celulă chiar pe raza unui capăt e a arcului: domeniul lui e închis).
+              if (z !== 2 && !(z !== 0 && zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y))) parte(dc, sg * (l.r - rho), 3 * li);
             }
             laSfarsit = laCapatArc(l, true, x, y);
           } else {
             // La o latură, tangenta e aceeași la capete (TIX, TIY).
             const px = x - AX[li]!, py = y - AY[li]!, t = (px * DX[li]! + py * DY[li]!) * IL2[li]!, cr = ix * py - iy * px, acr = cr < 0 ? -cr : cr;
             if (acr > peste) continue;
-            const tt = ovl * ILUNG[li]!;
-            if (t >= -tt && t <= 1 + tt && !(t > 1 ? gresit(li + 1, x, y) : t < 0 && gresit(li - 1, x, y))) parte(acr, cr, 3 * li);
+            // Regula vecinei doar dincolo de rotunjire: o celulă chiar pe normala unui capăt (t = 1, calculat 1 ± ulp) e a benzii.
+            const tt = ovl * ILUNG[li]!, tz = zero * ILUNG[li]!;
+            if (t >= -tt && t <= 1 + tt && !(t > 1 + tz ? gresit(li + 1, x, y) : t < -tz && gresit(li - 1, x, y))) parte(acr, cr, 3 * li);
             laSfarsit = t >= 1 - tt;
           }
           // Vârful de la capătul bucății (cu bucata următoare) sau capătul căii deschise.

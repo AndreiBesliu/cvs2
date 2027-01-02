@@ -183,10 +183,11 @@ export function extrudareO(px: number, py: number, c: CaleO, p: ProfilFunctieO, 
   bs.forEach((b, i) => {
     const P = apr[i]!, ex = px - P.x, ey = py - P.y;
     // Banda: punctul cel mai apropiat e în interiorul bucății (p − P perpendicular pe tangenta în P). Dincolo de un capăt (în
-    // suprapunere), pe o parte, nu de partea greșită a bucății vecine (§2, 21.E↑-4).
-    const vecin = P.capat === 1 ? i + 1 : P.capat === -1 ? i - 1 : -1;
-    const gresit = dorita !== 0 && vecin >= 0 && vecin < n && laturaO(bs[vecin]!, px, py) * dorita < -zero;
-    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= tol && !gresit) parte(P.d, cross(P.t[0], P.t[1], ex, ey));
+    // suprapunere, mai departe decât rotunjirea), pe o parte, nu de partea greșită a bucății vecine (§2, 21.E↑-4); chiar pe
+    // normala capătului, a benzii (domeniul ei e închis).
+    const dincolo = Math.abs(ex * P.t[0] + ey * P.t[1]), vecin = P.capat === 1 ? i + 1 : P.capat === -1 ? i - 1 : -1;
+    const gresit = dorita !== 0 && dincolo > zero && vecin >= 0 && vecin < n && laturaO(bs[vecin]!, px, py) * dorita < -zero;
+    if (dincolo <= tol && !gresit) parte(P.d, cross(P.t[0], P.t[1], ex, ey));
     if (c.inchisa || i < n - 1) {
       // Vârful de la capătul bucății: punctul cel mai apropiat al amândurora.
       const j = (i + 1) % n;
