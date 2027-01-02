@@ -4,7 +4,7 @@
 # workerul (refuzurile, compusul de dedesubt), peticul văzut (= desenul workerului), compusul tușei, forma după tușă,
 # evenimentul dintre panou și editare, modul pânzei (tușa, Escape, editorul oprit, ținta după anulare, tușele la rând). Din
 # 22.A↑-2: egalitățile Întinde-ului, capătul exact, q în afara grilei, tușa sub pasul cuantizării, cheia modului, ieșirea care
-# așteaptă, alegerea făcută între timp, Înălțimea, stratul ascuns, focusul.
+# așteaptă, alegerea făcută între timp, Înălțimea, stratul ascuns, focusul. Din 22.A↑-5: regula ieșirilor și ușa.
 # Setul „s” (partea pură și workerul), setul „m” (ajutoarele modului) și setul „e2e” (`relief.sculptura.spec.ts`, cu build
 # înaintea fiecărei otrăvi). Plus un martor. Se rulează cu `scripts/otravuri.py`, dintr-o clonă, după commit.
 O = []
@@ -162,7 +162,7 @@ o('E10', M, "      if (tinta === null && alegereRef.current === alegereLaApasare
 o('E11', E, "            <ModSculptura key={x.id} cerere={x.cerere}",
   "            <ModSculptura cerere={x.cerere}", 'e2e',
   'fără cheie (după loc în listă): modul plecat lasă instanța lui modului nou, cu alegerea celui dinainte')
-o('E12', M, "    if (L.current.inZbor > 0) { L.current.iese = true; setIese(true); return; }\n", "", 'e2e',
+o('E12', M, "    if (l.inZbor > 0) { l.iese = true; setIese(true); return; }\n", "", 'e2e',
   'Gata și Escape ies fără să aștepte tușele de la rând')
 o('E13', M, "    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), cuInaltime = c.fel === 'adauga' || c.fel === 'scoate';",
   "    const raza = citesteNumar(c.raza), taria = citesteNumar(c.taria), cuInaltime = true;", 'e2e',
@@ -184,18 +184,18 @@ o('S40', W, "  const motiv = motivTusa(c.tusa, c.celula, c);", "  const motiv = 
   'workerul nu judecă punctele față de grilă')
 o('S41', S, "          if (ex === ex) ocoleste(px, py);\n", "", 's',
   'o intrare după o ieșire se leagă în linie dreaptă, nu pe margine (taie colțul dreptunghiului)')
-o('E16', M, "    if (pleaca) { if (l.inZbor === 0) termina(); else l.iese = true; }", "    if (pleaca) { termina(); }", 'e2e',
+o('E16', M, "    if (pleaca) iesire(pleaca);", "    if (pleaca) termina();", 'e2e',
   'modul care pleacă (vederea 3D, alt relief) iese pe loc, fără tușele de la rând')
-o('E17', M, "      while (acum.current.inert || dialogPeste()) {", "      while (false) {", 'e2e',
+o('E17', M, "      while (acum.current.inert || usaSculptura.dialog) {", "      while (false) {", 'e2e',
   'cât Proiectarea e acoperită (sau e deschis un dialog), pasul de anulare nu așteaptă')
 o('E18', E, "      {sculpturi.length > 0 && (", "      {sculpturi.length > 0 && p.activ !== false && (", 'e2e',
   'fereastra Mașina demontează modul: tușa trimisă se pierde')
-o('E19', M, "    if (n > 0) acum.current.onMesaj(t(`editare.sculptura.nepuse.${motiv}`, { n }));", "", 'e2e',
+o('E19', M, "      if (n > 0) acum.current.onMesaj(t(`editare.sculptura.nepuse.${TEXT_NEPUSE[cum] ?? 'inchis'}`, { n }));", "", 'e2e',
   'tușele nepuse (relieful plecat, renunțarea) nu se spun în bara de jos')
 o('E20', E, "              onIesi={() => { setSculpturi((s) => s.filter((y) => y.id !== x.id)); }}",
   "              onIesi={() => { setSculpturi([]); }}", 'e2e', 'ieșirea amânată a modului vechi închide modul nou')
-o('E21', E, "  const t = s.map((x) => (x === deschis ? { ...x, pleaca: true } : x === revine ? { ...x, pleaca: false } : x));",
-  "  const t = s.filter((x) => x !== deschis).map((x) => (x === revine ? { ...x, pleaca: false } : x));", 'e2e',
+o('E21', E, "  const t = s.map((x) => (x === deschis ? { ...x, pleaca: 'alt-relief' as const } : x === revine ? { ...x, pleaca: null } : x));",
+  "  const t = s.filter((x) => x !== deschis).map((x) => (x === revine ? { ...x, pleaca: null } : x));", 'e2e',
   '„Sculptează…” pe alt relief demontează modul deschis: tușa lui trimisă se pierde')
 o('E22', M, "      if (l.iese) { if (p) acum.current.onMesaj(textStare(p)); termina(); return; }",
   "      if (l.iese) { termina(); return; }", 'e2e', 'oprirea unui șir după Gata se pierde (nu rămâne în bara de jos)')
@@ -208,7 +208,7 @@ o('E25', M, "        {iese && <button type=\"button\" data-buton=\"sculptura-ren
 o('E26', E, ", instantaEditata: () => x.cerere.instanta, selectie: () => [x.cerere.instanta] });",
   ", instantaEditata: () => x.cerere.instanta });", 'e2e',
   'tușa unui mod care pleacă e refuzată de selecția nouă (relieful lui nu mai e ales)')
-o('E27', M, "      const noi = l.taietor.adauga(g.x, g.y);", "      const noi = [g.x, g.y];", 'e2e',
+o('E27', M, "      const noi = tusa.taie(g.x, g.y);", "      const noi = [g.x, g.y];", 'e2e',
   'mausul tras dincolo de relief, netăiat: tușa refuzată de worker')
 
 # 22.A↑-4, recenzia lui 22.A↑-3: tăietorul tușei, dialogurile, mesajele de după ieșire, tragerea pierdută, numărarea, lacătul,
@@ -219,32 +219,63 @@ o('S43', S, " else if (r < t0) afara = true; else if (r < t1) t1 = r;", " else i
   'un segment care iese nu se taie la ieșire: punctul de dinafară trece')
 o('S44', S, "        if (inauntru(x, y)) pune(x, y);\n", "        pune(x, y);\n", 's',
   'primul punct al tușei, dinafară, trece netăiat')
-o('E28', M, "      while (acum.current.inert || dialogPeste()) {", "      while (acum.current.inert) {", 'e2e',
+o('E28', M, "      while (acum.current.inert || usaSculptura.dialog) {", "      while (acum.current.inert) {", 'e2e',
   'un dialog deschis cât tușa e la rând: ușa o refuză (tușa pierdută, motivul înșelător)')
-o('E29', M, "      if (opritAcum() || dialogPeste()) return;", "      if (opritAcum()) return;", 'e2e',
+o('E29', M, "      if (opritAcum() || tasteleAltcuiva()) return;", "      if (opritAcum()) return;", 'e2e',
   'Escape cu un dialog deschis peste mod închide modul, nu dialogul')
 o('E30', E, "    if (text === null || !seVedeMesajul) return;", "    if (text === null) return;", 'e2e',
   'mesajul de după ieșire (3D, alt mod deschis) se pune nevăzut și se strânge la clicul care te întoarce')
 o('E31', M, "    if (l.tusa) { l.tusaPierduta = true; dupa = dupa.fel === 'gata' ? { fel: 'schimbat', n: 1 } : cuIncaUna(dupa); }\n", "", 'e2e',
   'tușa trasă cât relieful se reîncarcă se pierde pe tăcute')
-o('E32', M, "    const oprita: Stare = { fel: 'schimbat', n: l.inZbor };", "    const oprita: Stare = { fel: 'schimbat', n: 1 };", 'e2e',
+o('E32', M, "    const n = l.deLaRand, oprita: Stare = { fel: 'schimbat', n };", "    const n = l.deLaRand, oprita: Stare = { fel: 'schimbat', n: 1 };", 'e2e',
   'tușele aruncate de o schimbare a reliefului nu se numără (banda vorbește la singular)')
-o('E33', M, "      const alte = l.inZbor - 1;", "      const alte = 0;", 'e2e',
+o('E33', M, "      const n = l.deLaRand, alte = n - 1;", "      const n = l.deLaRand, alte = 0;", 'e2e',
   'tușele de după cea refuzată nu se numără')
 o('E34', M, "      if (blocat) { setStare({ fel: 'refuz', motiv: t(blocat) }); return; }\n", "", 'e2e',
   'tragerea pe un relief de pe un strat blocat nu se refuză pe loc')
 o('E35', E, "                return b ? { ok: false, motiv: b } : ruleaza('document.forma',", "                return ruleaza('document.forma',", 'e2e',
   'tușa trimisă înainte de blocarea stratului ocolește lacătul (selecția dată acțiunii)')
-o('E36', E, "        setSculpturi(plecaToate);\n        setBagheta({ instanta, nod, toleranta });", "        setBagheta({ instanta, nod, toleranta });", 'e2e',
+o('E36', E, "        setSculpturi(plecaToate('bagheta'));\n        setBagheta({ instanta, nod, toleranta });", "        setBagheta({ instanta, nod, toleranta });", 'e2e',
   'bagheta pornită nu oprește modul Sculptează')
 o('E37', M, "    return () => { panza.style.cursor = vechi; };", "    return undefined;", 'e2e',
   'cursorul de cruce nu se pune la loc când modul nu mai e deschis (rămâne după Gata)')
-o('E38', E, "  return revine ? t : [...t, { id: id(), cerere: c, pleaca: false }];", "  return [...t, { id: id(), cerere: c, pleaca: false }];", 'e2e',
+o('E38', E, "  return revine ? t : [...t, { id: id(), cerere: c, pleaca: null }];", "  return [...t, { id: id(), cerere: c, pleaca: null }];", 'e2e',
   'același relief cerut din nou cât modul lui pleacă face un mod nou (cel vechi pleacă mai departe)')
 o('E39', E, "      setVedere3d(false);\n      setSculpturi((s) => cuSculptura(", "      setSculpturi((s) => cuSculptura(", 'e2e',
   '„Sculptează…” pornit din panou lasă vederea 3D deschisă peste mod (ADR 0350, 20.1↑l-2)')
-o('E40', E, "  useEffect(() => { if (vedere3d) setSculpturi(plecaToate); }, [vedere3d]);", "  useEffect(() => { setSculpturi(plecaToate); }, [vedere3d]);", 'e2e',
+o('E40', E, "  useEffect(() => { if (vedere3d) setSculpturi(plecaToate('vedere3d')); }, [vedere3d]);", "  useEffect(() => { setSculpturi(plecaToate('vedere3d')); }, [vedere3d]);", 'e2e',
   'închiderea vederii 3D face să plece și modul abia pornit din panou')
+
+# Din 22.A↑-5 (recenzia lui 22.A↑-4): o singură regulă a ieșirilor (ce e nepus, o singură funcție de ieșire), `nesalvat()` cu
+# tușele nepuse, criteriul dialogului al ușii (`usaSculptura.dialog`), tăietorul și valorile de dinainte ale tușei, tastele.
+A = 'src/app/App.tsx'
+o('S45', S, "    taie: taietorTusa(g, R).adauga,", "    taie: taietorTusa(g, R / 2).adauga,", 's',
+  'tăietorul tușei cu altă rază decât a pensulei ei (marginea R, nu 2R)')
+o('S46', S, "    vechi: cubOrig,", "    vechi: (i, j) => cubOrig(j, i),", 's',
+  'valorile de dinaintea tușei citite greșit (peticul tușei renunțate nu se șterge bine)')
+o('E41', M, "    return (l.trage && !l.tusaPierduta && l.puncte.length > 0 ? 1 : 0) + l.deLaRand;", "    return l.deLaRand;", 'e2e',
+  'tragerea în curs nu e numărată la ieșire (altă foaie, Delete, reîncărcarea)')
+o('E42', M, "    if (politica === 'renunta' && l.trage) { renuntaLaTragere(); return; }\n", "", 'e2e',
+  'Escape în timpul tragerii o pune, nu o renunță (cum spune ADR-ul)')
+o('E43', M, "    if (!spusa) setRenuntate((n) => n + 1);", "", 'e2e',
+  'tragerea renunțată cu Escape nu se spune pe bandă')
+o('E44', M, "    incheieTragerea();\n    if (politica === 'asteapta') return;", "    if (politica === 'asteapta') return;", 'e2e',
+  'o ieșire care pune nu încheie tragerea în curs (fără tușe la rând, modul iese și tragerea se pierde)')
+o('E45', A, " || [...usaSculptura.nepuse].some((n) => n() > 0);", ";", 'e2e',
+  '`nesalvat()` nu socotește tușele nepuse: reîncărcarea și „Proiectele” nu mai întreabă')
+o('E46', A, "  usaSculptura.dialog = dialogDeschis.current;\n", "", 'e2e',
+  'criteriul dialogului nu e al ușii: cât bucata dialogului se încarcă, tușa e refuzată')
+o('E47', M, "      if (e.key === ' ' && e.type === 'keyup') spatiu = false;\n", "", 'e2e',
+  'spațiul eliberat sub un dialog rămâne ținut: tușa de după nu se mai trage')
+o('E48', M, "document.activeElement?.closest('dialog, [role=\"dialog\"], [role=\"menu\"]') != null", "false", 'e2e',
+  'Escape cu meniul contului deschis închide modul, nu meniul')
+o('E49', M, "  useEffect(() => { if (!relief) iesire(pleaca === 'foaie' ? 'foaie' : 'sterge'); }, [relief === null]);",
+  "  useEffect(() => { if (!relief) termina(); }, [relief === null]);", 'e2e',
+  'relieful plecat (altă foaie, Delete) închide modul fără să spună ce n-a fost pus')
+o('E50', M, "      l.puse++;\n      l.deLaRand--;", "      l.puse++;", 'e2e',
+  'o tușă pusă rămâne socotită nepusă: reîncărcarea întreabă și după ce totul s-a pus')
+o('E51', M, "    if (inert) { L.current.cursor = null; iesire('masina'); return; }", "    if (inert) { L.current.cursor = null; return; }", 'e2e',
+  'fereastra Mașina deschisă în timpul tragerii nu o încheie (tragerea continuă nevăzută)')
 
 SETURI = {
     's': ['test/unit/relief.sculptura.test.ts', 'test/unit/relief.sculptura.intinde.test.ts',
@@ -252,4 +283,5 @@ SETURI = {
           'test/unit/relief.sculptura.taiere.test.ts'],
     'm': ['test/unit/relief.sculptura.mod.test.ts'],
 }
-E2E = ['test/e2e/relief.sculptura.spec.ts', 'test/e2e/relief.sculptura.iesiri.spec.ts', 'test/e2e/relief.sculptura.pierderi.spec.ts']
+E2E = ['test/e2e/relief.sculptura.spec.ts', 'test/e2e/relief.sculptura.iesiri.spec.ts', 'test/e2e/relief.sculptura.pierderi.spec.ts',
+       'test/e2e/relief.sculptura.iesiri.toate.spec.ts', 'test/e2e/relief.sculptura.usa.spec.ts']
