@@ -37,10 +37,11 @@ async function modelPus(page: Page): Promise<void> {
   await bibliotecaCuRotunjire(page);
   await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/trepte.stl');
   await expect(page.getByTestId('model-fereastra')).toBeVisible();
-  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm');
+  // Câmpul se socotește în workerul modelului: sub încărcare, mai mult decât așteptarea implicită de 5 s.
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 800 × 800 celule de 0,05 mm', { timeout: 30_000 });
   await page.locator('[data-camp="model-celula"]').fill('0,5');
   await page.locator('[data-camp="model-celula"]').press('Enter');
-  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
+  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm', { timeout: 30_000 });
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
 }
@@ -104,15 +105,15 @@ test('decuparea fără nicio ureche (foaia strânsă în jurul piesei): exportul
   // Importul, rolul, fereastra exportului, calculul câmpului și două confirmări: ~15 s singură, mai mult sub încărcare.
   test.setTimeout(120_000);
   await modelPus(page);
-  const lista = page.locator('select[data-camp="rol"]'), buton = page.locator('button[data-rol="relief3d-decupat"]');
+  const rol = page.locator('select[data-camp="rol"]'), buton = page.locator('button[data-rol="relief3d-decupat"]');
   if (await buton.count() > 0) await buton.click();
-  else await lista.selectOption('relief3d-decupat');
+  else await rol.selectOption('relief3d-decupat');
   await expect(page.locator('[data-nod="operatie"]')).toHaveCount(3);
   // Foaia de 46,5 × 46,5: treptele (40 × 40, în colț) au, la dreapta și sus, 6,5 mm până la margine, deci tăietura (lată cât
   // freza Ø6) lasă 0,5 mm de lemn: nicio ureche n-are lemn gros de care să țină.
-  await page.keyboard.press('Escape');
-  const panou = page.locator('[data-panou="proprietati"]');
-  if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
+  const lista = page.getByTestId('lista-vectori');
+  await lista.locator('[data-foaie-meniu="f1"]').click();
+  await lista.locator('[data-meniu-foaie="f1"] [data-meniu-foaie-articol="proprietati"]').click();
   for (const c of ['foaie-latime', 'foaie-inaltime']) {
     const l = page.locator(`[data-camp="${c}"]`);
     await l.fill('46,5');
