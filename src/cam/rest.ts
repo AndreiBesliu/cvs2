@@ -23,6 +23,7 @@
 import type { Contur, Punct } from '../geom/conturBaza.ts';
 import { cerculArcului, inverseaza, numarSegmente, segment } from '../geom/contur.ts';
 import { offsetRegiune } from '../geom/offset.ts';
+import { offsetRegiuneTinut } from './offsetTinut.ts';
 import type { Miscare } from '../ir/ir.ts';
 import { indexContururi } from './axaMediala.ts';
 import { ineleBuzunar, ordineInele } from './buzunar.ts';
@@ -105,11 +106,13 @@ const PRAGURI_OFFSET = [0.001, 0.002, 0.005] as const;
  * Regiunea decalată cu −d; pe un prag de topologie (d exact cât raza cercului înscris, unde regiunea e o linie, sau un gât lat
  * exact 2d: offsetul „se atinge singur”), din nou puțin mai departe de contur (`PRAGURI_OFFSET`), ca inelele buzunarului.
  */
-export function offsetDepartat(g: { readonly exterior: Contur; readonly gauri: readonly Contur[] }, d: number): ReturnType<typeof offsetRegiune> {
-  let o = offsetRegiune(g.exterior, g.gauri, -d);
+export function offsetDepartat(
+  g: { readonly exterior: Contur; readonly gauri: readonly Contur[] }, d: number, offset: typeof offsetRegiune = offsetRegiune,
+): ReturnType<typeof offsetRegiune> {
+  let o = offset(g.exterior, g.gauri, -d);
   for (const a of PRAGURI_OFFSET) {
     if (o.ok || o.motiv.startsWith('scula nu încape')) break;
-    o = offsetRegiune(g.exterior, g.gauri, -(d + a));
+    o = offset(g.exterior, g.gauri, -(d + a));
   }
   return o;
 }
@@ -129,7 +132,8 @@ export function bucatiRest(exterior: Contur, gauri: readonly Contur[], razaMare:
   if (!(raza > 0 && raza < razaMare)) return { ok: false, motiv: `freza de rest (raza ${raza}) trebuie să fie mai mică decât cea dinainte (raza ${razaMare})` };
   const inele = ineleBuzunar(exterior, raza, pasLateral, gauri);
   if (!inele.ok) return nuIncape(inele.motiv) ? { ok: true, bucati: [] } : { ok: false, motiv: inele.motiv };
-  const z = offsetDepartat({ exterior, gauri }, razaMare);
+  // Zona frezei dinainte: regiunea la R_a, aceeași ca a inelelor ei (ținută, felia 3.Bt-12).
+  const z = offsetDepartat({ exterior, gauri }, razaMare, offsetRegiuneTinut);
   if (!z.ok && !nuIncape(z.motiv)) return { ok: false, motiv: `zona frezei dinainte: ${z.motiv}` };
   const zona = z.ok ? z.regiuni.flatMap((r) => [r.exterior, ...r.gauri]) : [];
   const iz = zona.length > 0 ? indexContururi(zona) : null;

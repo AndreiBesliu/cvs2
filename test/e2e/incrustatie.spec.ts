@@ -7,6 +7,12 @@ import { alege } from './ajutor-export.ts';
 
 test.use({ locale: 'ro-RO' });
 
+/**
+ * Cât așteptăm un export cu dopul: pe o mașină încărcată, cu trei lucrători, calculul ia 6–9 s (la fel pe orice build), peste
+ * cele 5 s ale unei așteptări implicite.
+ */
+const EXPORT = 30_000;
+
 const taierea = (page: Page) => page.getByTestId('prop-taierea');
 
 /** Scrie o valoare într-un câmp al secțiunii Tăierea și o aplică (Enter). */
@@ -35,6 +41,7 @@ const scule = (text: string): SculaOracol[] => {
  * octeții din browser, cere oprirea la S ± 0,05, pereții în contact pe 95 % din bandă, jocul g și spațiul H ± 0,05.
  */
 test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fișierul dopului, potrivirea pe oracol', async ({ page }) => {
+  test.setTimeout(90_000); // Două exporturi cu dop și oracolul potrivirii.
   await page.goto('/');
   await adauga(page, 'cerc');
   const rol = taierea(page).locator('[data-camp="rol"]');
@@ -82,14 +89,14 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   await detalii.locator('[data-camp="inc-fierastrau"]').fill('3');
   await page.locator('[data-buton="exporta"]').click();
   // Numerele lucrării, cu virgula în română (ADR 0291, felia 28.8↑j).
-  await expect(page.getByTestId('export-stare')).toContainText('dopul se sapă până la 5,5 mm');
+  await expect(page.getByTestId('export-stare')).toContainText('dopul se sapă până la 5,5 mm', { timeout: EXPORT });
   await detalii.locator('[data-camp="inc-fierastrau"]').fill('2');
 
   const descarcari: Download[] = [];
   page.on('download', (d) => { descarcari.push(d); });
   await page.locator('[data-buton="exporta"]').click();
   const dopuri = page.getByTestId('export-dopuri');
-  await expect(dopuri).toContainText('Dopul, descărcat: cncvs2-stanga-jos-dop-1');
+  await expect(dopuri).toContainText('Dopul, descărcat: cncvs2-stanga-jos-dop-1', { timeout: EXPORT });
   await expect(dopuri).toContainText('pe un semifabricat de 40 × 40 mm, gros de cel puțin 5,5 mm (XY0 în colțul ales, Z0 pe fața lui)');
   // Fața se coboară până dincolo de margini: regiunea e lărgită cât să treacă freza dreaptă Ø6 pe lângă dop, pe partea cea mai
   // îngustă: e = max(2 tan 30° + 1, 6 + 2 (2 tan 30° + 0,002) − 5 + 0,5) = 3,813, plus raza 3 → 6,9 mm.
@@ -127,6 +134,7 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
  * Găsită prin otrăvurile 12.1 (E05, E06): proba de mai sus alege rolul din panou, deci nu trecea pe aici.
  */
 test('incrustația din fereastra exportului: fundul plat bifat singur; „Același spațiu” scrie jocul și ca fierăstrău', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('/');
   await adauga(page, 'cerc');
   await page.locator('[data-actiune="export.gcode"]').click();
@@ -145,7 +153,7 @@ test('incrustația din fereastra exportului: fundul plat bifat singur; „Acela�
   await detalii.locator('[data-camp="inc-joc"]').fill('0,6');
   await expect(detalii.locator('[data-camp="inc-fierastrau"]')).toHaveValue('0,6');
   await page.locator('[data-buton="exporta"]').click();
-  await expect(page.getByTestId('export-dopuri')).toContainText('Dopul, descărcat');
+  await expect(page.getByTestId('export-dopuri')).toContainText('Dopul, descărcat', { timeout: EXPORT });
   await page.getByRole('button', { name: 'Închide' }).click();
   // În proiect: jocul și fierăstrăul sunt amândouă 0,6 (panoul le arată), iar pe hârtie dopul intră 3 − 0,6 = 2,4.
   await expect(taierea(page).locator('[data-camp="inc-joc"]')).toHaveValue('0,6');
@@ -200,7 +208,7 @@ test('fundul doar cu freza V: fără bifa Fund plat, nota, decuparea benzii cu f
   page.on('download', (d) => { descarcari.push(d); });
   await exporta.click();
   // R15: inelele la 1,732 + j·0,2887 cât încap sub 15, deci 45.
-  await expect(page.getByTestId('export-avertismente')).toContainText('fundul îl fac 45 de inele ale frezei în V, la 0,289 mm unul de altul (creasta cel mult 0,25 mm)');
+  await expect(page.getByTestId('export-avertismente')).toContainText('fundul îl fac 45 de inele ale frezei în V, la 0,289 mm unul de altul (creasta cel mult 0,25 mm)', { timeout: EXPORT });
   await expect.poll(() => descarcari.length).toBe(2);
   const dop = descarcari.find((d) => /-dop-1\b/.test(d.suggestedFilename()));
   const foaie = descarcari.find((d) => !/-dop-/.test(d.suggestedFilename()));
