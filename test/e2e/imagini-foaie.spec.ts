@@ -534,3 +534,18 @@ test('modul imaginii uită Spațiul când fereastra pierde focusul (felia 28.1�
   await page.mouse.click(p2.x, p2.y);
   await expect(mod.locator('circle[data-capat="2"]')).toHaveCount(1);
 });
+
+test('vederea 3D nu se deschide cât ține modul imaginii', async ({ page }) => {
+  await page.goto('/');
+  await doarImaginea(page);
+  const rand = page.locator('[data-testid="prop-imagini"] [data-imagine="im1"]');
+  const buton = page.locator('[data-editare="vedere-3d"]');
+  await buton.click();
+  await expect(page.getByTestId('panza-3d')).toBeVisible();
+  await rand.locator('[data-buton="imagine-calibreaza"]').click();
+  await expect(page.getByTestId('banda-imagine')).toBeVisible();
+  await expect(page.getByTestId('panza-3d')).toHaveCount(0);
+  await expect(buton).toHaveAttribute('aria-disabled', 'true');
+  await buton.click({ force: true });
+  await expect(page.getByTestId('panza-3d')).toHaveCount(0);
+});

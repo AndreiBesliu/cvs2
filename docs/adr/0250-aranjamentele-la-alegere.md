@@ -993,3 +993,89 @@ apoi un clic în cadru; Easy 3Draw instalată, apoi biblioteca din adresă). **O
 fiecare deschizător fără cerere), 12 / 12; V01–V03, V08, V09 (28.1v-10) retrase, codul lor (lista rândurilor, Tab ca
 ultimă tastă) a plecat; Z01, Z02 (28.1v-8) retrase, evenimentele paletei nu mai ajung în `focusInapoi`; mutate pe codul nou:
 V04–V07 (28.1v-10), Y07, Y08 (28.1v-7), V07 (28.1v), U10 (11.6), E06 (3.Cu-3), 10 / 10.
+
+## Implementarea (28.1↑v-12): mărunțișurile recenziei lui 28.1↑v-7…v-11
+
+Recenzia independentă a lui v-7…v-11 n-a găsit nimic important; mărunțișurile ei, toate făcute:
+
+1. **Gestul luat înaintea promisiunii lui Ctrl+S** se aplică doar dacă între timp n-a fost alt gest în afara ferestrelor și nu
+   e deschisă altă fereastră (altfel, cu „Setări…” deschise cu mausul cât se aștepta, „Proiectele” veneau peste ele cu gestul
+   „tastatura”, iar focusul ajungea la urmă pe Cont; cu „Proiectele” deja deschise, gestul rămânea agățat). Numărătoarea e a
+   lui `focusInapoi` (crescută la fiecare gest în afara ferestrelor), iar paleta, punând `gest.acum`, o ține minte (un setter
+   pus de `focusInapoi`, în bucata editării): aplicația nu s-a schimbat, deci pornirea nici ea. O cerere cu gestul de acum
+   (sincronă) trece ca înainte.
+2. Comentariile din `gestActiune.ts` și `focusInapoi.ts` spun că `gest.acum` îl pune paleta.
+3. **Deschizătorii rămași au proba prin paletă și otrava lor:** Frezele mele, Setări, Proiectele și „Instalează din fișier”
+   (H10–H13), deci fraza din v-11, „fiecare deschizător fără cerere”, e acum adevărată. Ștergerile de apărare ale gestului
+   așteptat (în `keydown`, `pointerdown`, evenimentul barei, intrarea în cadru) sunt practic echivalente cât fereastra cerută
+   apare înaintea oricărui gest al omului: la un gest în afara ferestrelor, numărătoarea oprește oricum o cerere de după, iar
+   `inFereastra` se uită odată cu ele; nu au otravă separată.
+4. **O fereastră deschisă dinăuntrul alteia ia gestul care a deschis-o:** `focusInapoi` ține gestul ultimei atingeri dintr-o
+   fereastră deschisă (`inFereastra`: o tastă, sau o apăsare de maus) și îl dă ferestrei care apare cât el e ținut; se uită
+   când nu mai e deschisă nicio fereastră. Exportul deschis din tastatură, un clic pe „Raportul foilor” din el, Escape:
+   focusul rămâne pe pagină (înainte, pe butonul exportului). Fără nimic de cerut în fiecare fereastră-copil, deci fără
+   cod nou în pornire. Gestul stă cu fiecare fereastră, iar focusul se întoarce cu gestul ultimei închise, după care nu mai
+   rămâne niciuna: manualul deschis cu F1 din „Frezele mele” (deschise cu mausul) nu mai schimbă gestul lor, deci la
+   închiderea lor focusul rămâne pe pagină (găsit la porți, de proba frezelor; otrăvurile H15, H16).
+5. **O singură regulă pentru un clic fără mișcare de maus:** un clic cu `detail` 0 (din tastatură, sau de la un cititor de
+   ecran) pe un rând al paletei e tastatura, ca la ferestrele imprimantei.
+6. Manualul spune regula, la începutul capitolului scurtăturilor, în ambele limbi.
+7. **Tab: un semn, nu o fereastră de timp.** Semnul se pune la Tab (și când `focusInapoi` duce el focusul înapoi) și se
+   șterge la primul focus care nu intră într-un cadru, la orice apăsare, la orice altă tastă și când pierderea focusului spre
+   cadru îl folosește. Abatere de la recenzie, care cerea ștergerea în sarcina următoare (`setTimeout(…, 0)`): cadrul
+   extensiei e izolat, deci rulează în alt proces, iar pierderea focusului ferestrei spre el vine fără ordine față de
+   sarcinile paginii. Cu `setTimeout`, completul a căzut la proba celor două cicluri cu Tab prin cadru (`trenulet.desen`,
+   „ciclul 1”): semnul se ștersese înaintea pierderii focusului. Fără timp, semnul nu depinde de cât țin ascultătorii.
+
+Găsit la probe: unealta de pe pânză oprește apăsarea la captură pe fereastră (`stopImmediatePropagation`), deci un clic pe
+desen nu ajungea în `focusInapoi`, care asculta pe `document`. Acum apăsarea se ascultă pe fereastră, iar `focusInapoi` se
+instalează când se încarcă modulul editării, înaintea efectelor uneltelor (deci ascultătorul lui e primul); otrava H09.
+
+Găsit sub încărcare, la porți: o fereastră se vedea înainte să-și asculte Escape-ul. Ascultătorul comun
+(`useEscapeFereastra`) se punea într-un efect obișnuit, adică după desen; Escape-ul apăsat chiar după deschidere, înaintea lui
+și înaintea focusului mutat în fereastră, se pierdea (biblioteca deschisă din paletă rămânea deschisă). Acum se pune în
+același commit cu fereastra (`useLayoutEffect`), deci orice fereastră prin el, cât se vede, își ascultă deja tasta. Proba
+(`escape.spec.ts`): un `MutationObserver` apasă Escape chiar când fereastra intră în pagină (Setări, biblioteca), roșie pe
+codul de dinainte; otrava H14 (`test/otravuri/28.1v-12b.py`).
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,691 / 125). Proba întâi, roșie pe v-11 (cinci din șase; a șasea, cea a
+deschizătorilor rămași, doar acoperă): `tastatura.ferestre.spec.ts` (Ctrl+S ținut, cu „Setări…”, cu un clic pe pagină și cu
+biblioteca din adresă între timp, iar cu un clic sau cu o tastă pe un buton; raportul din export; clicul cu `detail` 0).
+**Otrăvurile:** `test/otravuri/28.1v-12.py`, 13 / 13 (H03 și Z05 scăpaseră întâi: un clic pe pânză nu ține niciun element,
+deci o întoarcere greșită nu se vedea, iar o tastă se deosebește doar după un clic pe rândul paletei; acum le prind probele cu
+Grila); mutate pe codul nou: G03, G04, G12 (28.1v-11), V07 (28.1v-10), R02 (28.1v-3), W01 (28.1v-5), Y03, Y08 (28.1v-7),
+Z03, Z05 (28.1v-8), 11 / 11.
+
+## Implementarea (28.1↑v-13): rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12
+
+Recenzia lui v-12 a găsit o regresie față de v-11, cu reparația mică, și cinci mărunțișuri; toate făcute:
+
+1. **O fereastră care își schimbă rădăcina nu mai ia gestul clicului dat în ea.** Importul înlocuiește rădăcina `aria-modal`
+   (DialogImport ↔ relieful ↔ modelul 3D sau vectorii lui, și la fiecare fișier din coadă), iar v-12 socotea rădăcina nouă o
+   fereastră deschisă dinăuntrul alteia: „Importă” cu Enter, un PNG, un clic pe „Relief”, Escape lăsa focusul pe pagină (pe
+   v-11 revenea pe „Importă”). Dintre cele două reparații propuse, am ales-o pe a doua: într-un lot de mutații, o fereastră
+   adăugată cu același `aria-labelledby` ca una scoasă îi moștenește gestul, iar clicul dat în ea nu mai e ținut pentru o
+   fereastră de după. Motivele: stă toată în `focusInapoi` (adus cu editarea, deci pornirea nu se atinge); React face
+   înlocuirea într-un singur commit, deci într-un singur lot; o rădăcină comună ar fi cerut refacerea a patru ferestre.
+   Exportul → raportul au titluri deosebite, deci raportul rămâne o fereastră nouă, cu gestul lui.
+2. **Numărătoarea unei cereri întârziate se ia când se citește gestul** (`gest.acum`, citit de Ctrl+S înaintea promisiunii),
+   nu când paleta îl pune: o a doua acțiune din paletă, venită cât se aștepta, o refăcea, iar cererea veche trecea (la fel și
+   pe v-11). Fără `gest.ia()` în pornire: getter-ul lui `gest.acum` e pus de `focusInapoi`, deci aplicația nu s-a schimbat,
+   iar invarianta („n-a fost alt gest între timp”) se ține de la citire.
+3. **Tasta se ascultă pe fereastră, la captură, ca apăsarea:** Escape, Backspace, Delete opriți de o unealtă (un arc început,
+   o cotă, meniul de clic dreapta) rămân gesturi.
+4. **Semnul lui Tab, la întoarcerea focusului, doar pentru un cadru:** un buton pe care `focus()` nu-l ia nu mai lasă semnul
+   agățat. Abatere de la recenzie, care cerea semnul doar după ce focusul a intrat: în cadrul izolat, focusul intră asincron,
+   deci după `focus()` elementul activ nu e încă cadrul (proba celor două cicluri cu Tab a căzut așa). Nicio cale a
+   aplicației nu duce azi focusul înapoi pe un buton care nu-l poate lua, deci partea aceasta n-are probă.
+5. **Ascultătorul Escape și Suspense:** `useEscapeFereastra` (cu `useLayoutEffect`, din v-12) își scoate ascultătorul cât o
+   soră se încarcă sub același Suspense și îl pune la loc în ordinea din JSX. Regula: o fereastră care se poate deschide peste
+   alta stă mai jos în JSX decât ea, deci revine tot deasupra. Azi e adevărată pentru toate ferestrele din `App.tsx`.
+6. **Otrava O8 a recenziei** (fără `tab = false` la apăsare) e practic echivalentă: o apăsare pe pagină mută focusul pe alt
+   element (`focusin`, care șterge semnul) sau pe `body`, iar în cadru nu ajunge (pagina nu vede apăsarea din cadrul izolat).
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,995 / 125, cât `main`). Proba întâi, roșie pe v-12:
+`tastatura.ferestre.spec.ts` (Importă din tastatură, un PNG, clic pe „Relief”, Escape; cu martorul fără clic; Ctrl+S cu
+„Grila” din paleta redeschisă cu mausul cât se așteaptă; Ctrl+S cu Escape oprit de unealta Arc).
+**Otrăvurile:** `test/otravuri/28.1v-13.py` (I01, I02, I04, I05); mutate pe codul nou: H01, H02, H04 (28.1v-12), H16
+(28.1v-12b), G03 (28.1v-11), R01 (28.1v-3).

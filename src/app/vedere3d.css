@@ -192,3 +192,11 @@
 .panza-cutie:has(.vedere-3d) .bara-selectie {
   display: none;
 }
+
+/*
+ * Ce e pe pânză și nu are rost peste vederea 3D (ADR 0210 §1, completarea din 26.12.2026): comenzile de sub fiecare foaie
+ * (vin după vedere în pagină, deci s-ar desena peste ea) și semnele urechilor de pe traseu. Revin când vederea se închide.
+ */
+.panza-cutie:has(.vedere-3d) :is(.controale-foi, .urechi-desen) {
+  display: none;
+}
