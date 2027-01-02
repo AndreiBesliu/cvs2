@@ -250,14 +250,48 @@ l-ar prinde singură și e felia ei.
   ρ√2. De ce: cu excepția, intrarea vecinei putea tăia până la ρ√2 în fanta degajării (măsurat pe program, gaura Ø12 lângă un
   pătrat tăiat tot cu Ø12, ρ = 5, colțul rotit cu −20°, c = 49,5: −4,65 mm), deci o degajare păstrată nu mai ținea promisiunea
   „măcar 1 mm de material”. Pragul rămâne cel de la freze diferite, fără altă formulă: scanarea măsurii cu perechile Ø12 / Ø12,
-  Ø6 / Ø6 și Ø3 / Ø3 (ρ 3–5, colțul rotit cu 0° și ±20°, c din 0,5 în 0,5; `cam.degajari.masura.egale.test.ts`) cade pe g-11 și
-  trece acum. **Ce se schimbă:** programele cu o singură freză, doar unde degajarea ar sta lângă bucla unei vecine cu intrări;
-  în corpusul 2.6 (110 programe) 5 programe omit câte două colțuri pe care g-11 le tăia (C04, C54, C104, C107, C108), iar la C73,
-  cu programul același, motivul avertismentului devine acesta; restul corpusului, cazurile §8 și aurul plăcilor rămân octet cu
-  octet. Lista e în `cam.degajari.g12.corpus.test.ts`. **Costul:** pragul nu știe unde vor cădea intrările vecinei (le alege
-  programul, după degajări), deci presupune locul cel mai rău; măsurat pe programele de pe g-11, colțurile omise acum lăsau
-  1,19–5 mm, fiindcă intrările căzuseră în altă parte a buclei. O degajare păstrată cu intrarea mutată departe de ea (condiția
-  c a intrărilor, ADR 0030 §3, judecată și față de degajările vecinelor) ar păstra colțurile acestea: felia ei, dacă e nevoie.
+  Ø6 / Ø6 și Ø3 / Ø3 (ρ 3–5, colțul rotit cu 0° și ±20°, c din 0,5 în 0,5; proba a plecat în g-13) cădea pe g-11 și
+  trecea pe g-12 (scanarea a fost refăcută în g-13, mai jos). Felia g-12 omitea însă colțuri și unde intrările vecinei nu pot
+  ajunge: în corpusul 2.6, 5 programe cu o singură freză (C04, C54, C104, C107, C108), toate cu degajarea de partea păstrată
+  a buclei vecine; felia g-13 le-a pus înapoi.
+- **Doar de partea deșeului buclei vecine (felia 10.9↑g-13, recenziile duble ale lui g-12).** ρ√2 se adaugă doar când
+  drumul degajării (Q sau E) stă de partea deșeului buclei vecine. De ce: intrările stau mereu de partea deșeului (discul
+  intrării iese din regiunea păstrată, condiția de la program), deci de partea cealaltă orice segment de la drum la un
+  punct al intrării taie bucla, iar distanța e cel puțin pragul fără ρ, (D + D_vecinei) / 2 + 1. Partea deșeului e cea fără
+  elementul vecinei: în aplicație, par-impar pe buclă, comparat cu un vârf al conturului vecinei (înăuntru la o gaură, afară
+  la o piesă, înăuntru la buzunarul închis al unei piese în C); pe o buclă deschisă sau pe o tăietură fără parte (pe linie),
+  ρ√2 rămâne mereu. Oracolul condițiilor o judecă altfel, din definiție: un punct e de partea deșeului când e în deșeul
+  elementului vecinei și mai departe de conturul lui decât raza frezei ei. **Ce se schimbă față de g-12:** corpusul 2.6
+  iese din nou întreg ca pe g-11 (110 / 110, cu amprentele de pe `46abd2a` și `417570d`), iar o piesă ca placa 2 (Ø6,
+  intrări R3, o gaură cu dog-bone la 3,5–6 mm de margine; cu ρ = 8, până la 13 mm) își păstrează degajările de jos, cu
+  2,6–5 mm de material măsurat (5 e plafonul măsurii; pe hârtie, până la 5,1; `cam.degajari.g13.test.ts`, roșie pe g-12, cu
+  piesa pe alt T în programul întreg). Fraza din g-12 („colțurile omise lăsau 1,19–5
+  mm, fiindcă intrările căzuseră în altă parte a buclei”) era inexactă: motivul era partea, nu locul intrărilor. **Proba**
+  e tot măsura programului, acum adaptivă (`cam.degajari.masura.scan.<n>.test.ts`): pe fiecare combinație (perechi diferite
+  și egale, ρ 3–8, vecina rotită cu 0° și ±20°), pragul aplicației se caută prin înjumătățire, iar materialul se măsoară
+  imediat deasupra lui (de la 0,005 mm la 3,2 mm); cu vecina dreaptă, pragul se compară și cu cel de pe hârtie, la 0,003 mm.
+  Materialul măsurat se cere ≥ 1 mm fără toleranță: eșantioanele doar măresc distanța (până la g-12, proba scădea toleranța,
+  deci un material adevărat în [0,98; 1) trecea).
+- **Regula părții, fixată și unde deșeul vecinei nu e afară (felia 10.9↑g-14, recenziile duble ale lui g-13).** Probele lui
+  g-13 o fixau doar pe bucla exterioară a unei piese convexe: o parte luată după latură (`exterior` = deșeul afară), un punct
+  de referință de pe buclă ori din mijlocul cutiei sau un prag coborât de partea păstrată treceau de ele (măsurat de recenzii:
+  −1,47 / −1,5 / −3,5 mm pe G-code). Acum pragul aplicației se caută prin înjumătățire și se compară cu cel de pe hârtie, la
+  0,003 mm, pe: o gaură în gaura vecinei cu intrări (deșeul ei e înăuntru: cu ρ√2), buzunarul închis al unei piese în C
+  (deșeul e în buzunar: cu ρ√2) și o gaură lângă latura unei piese, cu foaia rotită și oglindită (de partea păstrată: exact
+  (D_A + D_V) / 2 + 1, fără ρ√2); deasupra pragului, materialul măsurat pe program e ≥ 1 mm, iar la gaura în gaură și pe
+  partea păstrată și oracolul condițiilor dă același verdict (`cam.degajari.g14.deseu.test.ts`,
+  `cam.degajari.g14.pastrata.test.ts`). **Viteza:** partea elementului se socotește o dată pe buclă, iar filtrul pe cutii
+  se judecă întâi cu pragul cel mai mare (cu ρ√2), deci `inRegiune` rulează doar pe buclele apropiate (256 de găuri cu
+  dog-bone lângă 256 de vecine de 256 de vârfuri: 9,4 s pe g-13, 1,2 s acum); programul, octet cu octet.
+- **Bucla de afară a unei vecine cu două bucle (felia 10.9↑g-15, recenziile duble ale lui g-14).** La un C tăiat pe exterior,
+  cu gura mai îngustă decât freza, bucla din buzunar iese bucla 0, iar cu ρ√2 ≥ 2R_V + peretele cutia ei intră sub pragul
+  cel mai mare și partea ei se socotește întâi. O regulă care ar lua pentru bucla de afară partea ori cutia altei bucle trecea
+  de probele lui g-14 (măsurat de recenzii: până la −4,3 mm pe G-code). Acum degajarea stă și în afara C-ului, lângă bucla de
+  afară (un C subțire Ø3 cu ρ 5 și unul lat Ø6 cu ρ 8 și 10): pragul aplicației e p + ρ√2 de pe hârtie, la 0,003 mm, e omisă
+  sub el și are ≥ 1 mm măsurat peste; la fel cu A în buzunar (`cam.degajari.g15.afara.test.ts`); programul nu se schimbă.
+- **Față de `main`, schimbarea nu e doar de omiteri.** Unde vecina are freza mai subțire, pragul (D + D_vecinei) / 2 + 1 e
+  mai mic decât D + 1 de pe `main`, deci lanțul g-7…g-13 păstrează degajări pe care `main` le omite (toate cu ≥ 1,004 mm de
+  material măsurat de recenzii); unde vecina are intrări de partea degajării, le omite.
 - **Marginile oracolului pentru incrustația dreaptă, exact.** Aplicația măsoară față de locaș (închiderea), care cuprinde
   tăietura. Locașul nivelului de sus e închiderea cu ρ a desenului lărgit cu s, deci cuprinde desenul lărgit cu s și stă în
   desenul lărgit cu ρ + s: acestea sunt marginile oracolului. Fraza din g-9 („cel puțin desenul lărgit cu max(0, s − R)”) privea
@@ -269,7 +303,22 @@ Limite scrise, dinainte, la fel pe `main`:
 - o degajare aflată **în interiorul** conturului unei vecine neprofil sau al grilei unui relief nu e judecată: pragul e față
   de contur; la relief, pernă și textură, interiorul nu e golit tot, deci n-ar fi un gol în care să cadă crestătura;
 - ieșirea unei vecine poate intra în desenul altei tăieturi (condiția c citește doar buclele cu urechi);
+- față de o vecină neprofil (buzunarul, felia 10.9↑g-8), pragul se măsoară până la conturul desenat, nu până la arcul
+  tăiat de freză: la un colț convex al buzunarului (de pildă un pătrat golit fără rest, Ø6 peste tot, colțul în (c; c), c în
+  [~39,83; 40,71)), `main` taie degajarea cu 1,10–2,09 mm de material, iar lanțul g-8…g-13 o omite (aceasta nu e „la fel
+  pe `main`”: diferă în sensul prudent, nu periculos);
 - umărul spre exterior al unei incrustații drepte poate trece peste tăietura principală a unei găuri, fără refuz.
+
+Limite scrise în felia 10.9↑g-14:
+- **ε:** intrarea unei vecine e verificată la R − `EPS_REGIUNE` (ADR 0030 §3 a), deci poate trece peste propria buclă cu cel
+  mult ε = 0,005 mm; de partea păstrată, unde pragul n-are ρ√2, garanția e 1 mm − ε (măsurat: 0,995, o gaură-cerc Ø6 de rază
+  7,9951 cu intrări ρ = 5), sub orice toleranță de prelucrare. O marjă de 0,01 ar închide-o, dar ar schimba programul C73 al
+  corpusului 2.6 și colțurile g01 / g01b, deci n-am pus-o; proba o fixează (≥ 0,995, și < 1, ca să nu se schimbe pe tăcute);
+- **oracolul pe o cale:** oracolul condițiilor n-are traseul exact al unei căi, deci ia bucla din program, iar poarta citește
+  doar prima buclă închisă a unei căi (limita din 2.7b); la buzunarul închis al unei piese în C, proba e pragul de pe hârtie
+  și măsura, nu verdictul oracolului;
+- **măsura citește doar dialectul GRBL:** pe Mach3 / Mach4, `T{n}` și `M6` stau pe linii separate și nu sunt recunoscute;
+  `G90.1`, `G92` și `G28` nu sunt refuzate. Proba rulează azi doar pe GRBL.
 
 ## Ce am respins
 

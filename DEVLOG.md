@@ -25247,6 +25247,20 @@ avertismentele deja traduse și numele foilor, manualul.
 
 **Completed:** 27.12.
 
+## 2026-12-27 — Felia 10.9↑g-13: ρ√2 doar de partea deșeului buclei vecine; măsura adaptivă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenziile duble ale lui g-12 (curate, dar cu un lucru important) și ale lui g-7…g-11:
+ρ√2 se adaugă și unde intrările vecinei nu pot ajunge (degajarea de partea păstrată a buclei); reparația, proba plăcii 2
+întâi, și mărunțișurile ambelor recenzii.
+
+**Started:** 27.12, 00:05.
+
+**Completed:** 27.12, 00:21. Pragul cu intrări primește ρ√2 doar când drumul degajării stă de partea deșeului buclei vecine (par-impar pe
+buclă, comparat cu elementul vecinei); oracolul condițiilor o judecă din definiție (în deșeul elementului, mai departe de
+contur decât raza frezei). Corpusul 2.6 iese din nou întreg ca pe g-11 (110 / 110); placa 2 își păstrează degajările. Scanarea
+măsurii, adaptivă (pragul căutat, măsura deasupra lui), în 6 părți; pragul cu vecina dreaptă, față de hârtie; fără toleranță;
+prima sculă după T, `T3M06`, G18 refuzat; ADR 0032 la zi (partea, „nu doar omiteri”, limita colțului convex al buzunarului).
+
 ## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
 
 **Started:** 26.12, 21:05 UTC: „3.Bw-11: recenzia lui 3.Bw-8…10 (feb79be6b) n-a găsit nimic important; felia e în unirea
@@ -25396,3 +25410,32 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2026-12-27 — Felia 10.9↑g-14: regula părții fixată și unde deșeul nu e afară; limita ε; viteza (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 10.9↑g-13 (regula corectă, dar probele o fixau doar pe bucla
+exterioară a unei piese convexe): probele care lipsesc (gaura în gaura vecinei, C-ul cu buzunarul închis, pragul de partea
+păstrată față de hârtie), limita ε scrisă și fixată, viteza (partea o dată pe buclă, după filtrul pe cutii), mărunțișurile.
+
+**Started:** 27.12, 02:25.
+
+**Completed:** 27.12, 02:55. Două fișiere de probă noi (`cam.degajari.g14.deseu.test.ts`, `cam.degajari.g14.pastrata.test.ts`), cu
+ajutorul lor (`ajutor-degajari-parte.ts`): pragul aplicației prin înjumătățire, față de cel de pe hârtie la 0,003 mm, și
+materialul măsurat pe G-code deasupra lui; oracolul condițiilor unde are traseul exact. Limita ε: 0,995 măsurat, scrisă în
+ADR 0032 și în comentariu, fixată de probă; programul nu se schimbă. Partea elementului, o dată pe buclă, iar filtrul pe
+cutii cu pragul cel mai mare (256 × 256: 9,4 s → 1,2 s), octet cu octet. Mărunțișurile: vecina fără centre cere
+`length > 0`, piesa plăcii 2 pe T2 în programul întreg, ADR la zi (5 e plafonul măsurii; trimiterea la proba ștearsă;
+limitele măsurii pe Mach și ale oracolului pe o cale), T04 echivalentă exact.
+
+## 2027-01-02 — Felia 10.9↑g-15: bucla de afară a unei vecine cu două bucle (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 10.9↑g-14 („se poate uni”, dar nota lui U08 e falsă): proba cu o
+vecină în C și degajarea în afara lui, lângă bucla de afară (cazurile recenzenților), U08 reluată, R1 și R7 în listă, nota
+scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
+
+**Started:** 02.01, 10:10.
+
+**Completed:** 02.01, 10:20. `cam.degajari.g15.afara.test.ts`: trei C-uri (subțire Ø3 ρ 5, lat Ø6 ρ 8 și 10) cu A afară și
+unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
+Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
+
