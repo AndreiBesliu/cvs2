@@ -1493,6 +1493,31 @@ takes the area connected to the clicked point, within ± the tolerance of the he
 also as a new piece with no operations; the mode stays, for other areas. A click outside the relief is refused; **Done** or
 Escape leave.
 
+**Sculpt…:** also in the **Relief** section, starts a canvas mode, with its band at the top, in which you drag a brush over
+the relief. The **Brush** is one of five: **Add** raises the relief by the **Height** (mm), **Remove** lowers it, **Smooth**
+brings it closer to the average around it (a step becomes a slope), **Erase** takes it back **towards the layer below** (what
+showed under the chosen layer) or **towards zero**, and **Smudge** drags the relief along with the brush, like a finger
+through clay. The **Radius** (mm on the sheet) is the size of the brush, the **Strength** (%) how much of the effect one
+stroke puts in, and the **Falloff** (**Smooth**, **Spherical**, **Linear**, **Flat**) how the effect weakens towards the edge.
+A stroke puts the brush once on each cell, however many times you pass over it: for more, another stroke. The **Layer** is
+the top one by default, or any other, or **New sculpting layer** (a “Sculpting” layer that adds, on top: the layer below
+stays untouched). The stroke shows on the sheet while you drag, and when you release the button it goes into the relief as
+**one undo step** (Ctrl+Z); the history keeps only the changed tiles. A layer made from a shape, once sculpted, loses its
+recipe (it is baked), and the band says so beforehand. A hidden layer is not sculpted (the list says “(hidden)”): show it first.
+A stroke that does not change the relief (below its step) makes no undo step. With the mode on, `[` and `]` shrink and grow the
+radius, holding the space bar moves the sheet, and **Done** or Escape leave, once the strokes still queued are applied (while
+waiting, **Drop the queued strokes** leaves at once, without them). Escape during a drag drops the stroke being dragged (it is
+not applied, and the band says so); a second Escape leaves. The 3D view, the Machine window, an open dialog (Settings, Export…),
+**Wand…** or “Sculpt…” on another relief lose no stroke, not even the one being dragged: they are applied first, if needed once
+you close the dialog; Escape closes the dialog or menu on top first. If the relief is no longer on the active sheet (another
+sheet, Delete), the queued strokes and the one being dragged are not applied, and the bottom bar says how many, once it shows
+again. While strokes are not yet applied, reloading the page and “Create and open” in **Projects** ask first. Ctrl+Z while a stroke is still queued undoes the stroke
+before it, and the queued one is not applied (it was worked out on top of the undone one): the band says how many strokes were
+not applied. The same goes for a stroke you drag while the relief changes (an undo during the drag): it is not applied, and the
+band says so. A stroke dragged past the relief is cut at its edge, with the same path on the relief. In the Classic layout, a
+relief on a locked or hidden layer (in the Vectors tab) is not sculpted. After a series of strokes, the band says how many were
+applied and how many changed nothing. What is cut follows the sculpted relief, as on any layer.
+
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
 the file, so the relief can go to another computer or another program. Brought back through “Import…” as a relief, the window
@@ -4033,6 +4058,7 @@ drawing keys (R, the arrows) work at once.
 | `Shift+H`, `Shift+V` | Flip horizontally, Flip vertically |
 | the arrow keys | move the selection 1 mm (Shift: 10 mm, Alt: 0.1 mm); in the 3D view, rotate the sheet |
 | `Alt+←`, `Alt+→` (in the Text tool's text) | the space between selected letters, 0.1 mm tighter / looser |
+| `[`, `]` (in the relief's Sculpt mode) | the brush radius, a tenth smaller / larger |
 | `Shift` + click, `Shift` + drag | add to the selection (on a click, a shape already chosen leaves it) |
 | `Shift+L` | turns snapping on or off, also while dragging |
 | `Alt`, while dragging a shape, a guide or a node (and with Pen) | inverts snapping |

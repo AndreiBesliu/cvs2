@@ -83,7 +83,7 @@ export function alegerea(r: RaspunsCatalogCont, drept: Drept | null): Alegerea {
   return 'alege';
 }
 
-export { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
+export type { Intoarcere } from './intoarcereAbonament.ts';
 
 /** Plata a ajuns în cont: webhook-ul a scris un abonament care dă drept acum (activ sau în probă). */
 export function abonamentPlatit(r: RaspunsCatalogCont): boolean {

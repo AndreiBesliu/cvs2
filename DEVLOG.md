@@ -24924,6 +24924,36 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
 
+## 2026-12-26 — Felia 22.A↑: sculptura reliefului (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, după cererea owner-ului din 26.12 („Vreau sa avansam mai repede pa partea de 3d in
+general”, cu „Sculptare (Recommended)” și „Cu recomandările (Recommended)”): felia 22.A↑, rândul 74 din prag, ADR 0381; pensule
+pe un strat de relief, pe planșă (netezire, adăugare și scoatere, ștergere, întindere), fiecare tușă un pas de anulare, fără să
+crească pornirea.
+
+**Started:** 26.12, 13:50 UTC.
+
+**Completed:** 26.12. ADR 0381 (propus și acceptat cu recomandările 1a–7a); 22.A↑a (partea pură: adaugă, scoate, netezește;
+cererea `sculptura` a workerului), 22.A↑b (șterge și întinde), 22.A↑c (modul Sculptează, adus la cerere). Probele întâi, roșii;
+otrăvurile `test/otravuri/22.A.py`. Pornirea neschimbată (117,3 kB; cu Atelierul 124,7 / 125); totalul 1 250,2 → 1 262,1 /
+1 400 kB. Documentul rămâne v47.
+
+## 2026-12-26 — Felia 22.A↑-2: reparațiile recenziei sculpturii (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.A↑-2: recenzia lui 22.A↑a–c (pe 9adc1af6d) a găsit două lucruri importante; sculptura
+nu intră în main până nu sunt reparate. Lucrează în worktree-ul tău, pe aceeași ramură; raportează un commit cu rapidul și
+completul verzi.” (1: la Întinde, egalitățile dintre segmente hotărâte de rotunjirea Float32, nu „primul câștigă”, iar capătul
+u = 1 era bx + dx; 2: o tușă sub pasul cuantizării dădea aceeași hartă cu „schimbate” nevid; plus mărunțișurile: cheia modului,
+tușele de la rând după Gata, alegerea suprascrisă de tușa sosită, Înălțimea judecată la toate pensulele, stratul ascuns, probele
+lipsă, timpul la raza maximă.)
+
+**Started:** 26.12, 19:32 UTC.
+
+**Completed:** 26.12. Distanța minimă în double, cu pragul egalității de 10⁻⁹ mm și capătul exact; q în afara grilei, cu marginea
+prelungită; dala sub pas nu mai e „schimbată”, iar aplicația ia aceeași amprentă drept „nimic”; modul: cheia, ieșirea care
+așteaptă, alegerea făcută între timp, Înălțimea, stratul ascuns, focusul; ADR 0381 la zi (cu timpii măsurați la raza maximă).
+Probele întâi, roșii; otrăvurile `22.A.py` rulate din nou, cu cele trei otrăvi de mână ale recenziei.
+
 
 ## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
 
@@ -25066,6 +25096,41 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 **Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
+
+## 2026-12-26 — Felia 22.A↑-3: reparațiile recenziei lui 22.A↑-2 (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.A↑-3: recenzia lui 22.A↑-2 (7ecf59f5a) spune „se poate uni”: ambele lucruri de
+dinainte sunt reparate (măsurat până la 10 000 mm; sub pas dă „nimic”). Unesc însă -2 și -3 împreună, după -3, fiindcă a găsit
+o pierdere de muncă pe tăcute. Fă-le pe aceeași ramură, după ce aduci `origin/main` (f3981096f sau mai nou).” (1: tușa trimisă
+pierdută la demontarea modului altfel decât prin Gata sau Escape; 2: ieșirea amânată a modului vechi închide modul nou;
+3: StrictMode; 4: marginea razei; 5: capetele foarte depărtate; 6: pragul de jos al egalității; 7: cursa efectului pasiv;
+8: mesajul după Gata și rezultatul șirului; 9: Gata oprit fără renunțare; 10: dalele orfane; 11: probele care nu deosebesc
+reparația.)
+
+**Started:** 26.12, 23:20 UTC.
+
+**Completed:** 27.12. `main` adus (ciocnirea, în `calculRelief.ts`: sculptura și îmbinările, amândouă păstrate). Nucleul:
+marginea razei în lanțul egalității, punctele tușei mărginite la grilă plus raza. Modul: lista modurilor deschise, cu cheie
+stabilă, cel care pleacă își pune tușele, fereastra Mașina doar îl oprește, mesajele în bara de jos, „Renunță la tușele de la
+rând”, rezultatul șirului, ieșirea o singură dată, StrictMode, efectul semnului de așezare. ADR 0381 la zi. Probele întâi,
+roșii; otrăvurile părții noi, toate prinse.
+
+## 2026-12-27 — Felia 22.A↑-4: reparațiile recenziei lui 22.A↑-3 (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 22.A↑-3 (6c285bfdd) zice „nu încă”. Partea pură e bună (dus-întors = dus,
+bit cu bit, pe 9 600 de cazuri; determinismul; NaN și ±∞; instanțele). Dar felia și manualul (`docs/manual/ro.md:1435`) promit
+„nicio tușă pierdută pe tăcute”, iar recenzentul a găsit în browser trei drumuri pe care o tușă trimisă se pierde fără mesaj.
+Fă te rog 22.A↑-4, pe ramura ta, peste 6c285bfdd.” (1: un dialog deschis cât tușa e la rând o pierde; 2: mesajele de după
+ieșirea în 3D sau după „Sculptează…” pe alt relief nu se văd; 3: o tușă trasă cât relieful se schimbă dispare; plus
+mărunțișurile: tăierea segmentului, lacătul stratului, Escape sub un dialog, cursorul, bagheta, textul ADR, numărarea, Ctrl+Z,
+proba lui „revine”, oracolul.)
+
+**Started:** 27.12, 04:50 UTC.
+
+**Completed:** 27.12. Tușele așteaptă și cât e deschis un dialog; Escape e al dialogului; mesajele de după ieșire așteaptă bara
+de jos; tragerea pierdută se spune; oprirea numără; tușa trasă dincolo de relief se taie pe segment, la grila plus 2R;
+lacătul stratului de pe ecran, bagheta, cursorul. `main` 62d816458 adus (02.01; ciocnirile în `calculRelief.ts`, `bazinRelief.ts`, `Editare.tsx`: sculptura și „relief din vectori” păstrate; regula din ADR 0350, un mod pornit din panou închide vederea 3D, aplicată și la Sculptează). ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-4)”), manualul în ambele
+limbi. Probele întâi, roșii pe 6c285bfdd; otrăvurile părții noi.
 
 ## 2026-12-26 — Felia 3.Bv-3: mărunțișurile recenziei lui 3.Bv-2 (Model: Claude Sonnet 5.6)
 
@@ -25585,3 +25650,23 @@ refuzul traseului cu id brut).
 
 **Completed:** 02.01. Probele întâi: pe `977f1481f` au căzut butonul, refuzul lui „Gata”, refuzul traseului, engleza și
 refuzurile arhivei. Otrăvurile: `test/otravuri/28.9h-7.py`. Programul, neschimbat.
+
+## 2027-01-02 — Felia 22.A↑-5: o singură regulă a ieșirilor modului Sculptează (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 22.A↑-4 (a660c82e3) spune „nu încă”. […] E a patra rundă în care apar căi
+noi de pierdere, deci **nu le repara pe rând**. Fă 22.A↑-5 cu o singură regulă a ieșirilor” (un singur loc care știe tot ce e
+nepus și o singură funcție de ieșire; `nesalvat()` cu ce e nepus; criteriul dialogului, același cu al ușii; o probă „pe
+proprietate” pe lista ieșirilor; plus mărunțișurile: „bit cu bit”, Escape cu meniul contului, spațiul sub un dialog, raza
+tăietorului). Apoi: pornirea net zero (lanțul 3.Bu are pornirea la 125,0 / 125).
+
+**Started:** 02.01, 10:05 UTC.
+
+**Completed:** 02.01. Lista ieșirilor (`src/app/sculpturaIesiri.ts`), `nepuse()` și `iesire(cum)` în `ModSculptura.tsx`; Escape
+în timpul tragerii o renunță (spus pe bandă, peticul șters din `Tusa.vechi`); fereastra Mașina încheie tragerea; `usaSculptura`
+(în pornire): criteriul dialogului scris de ușă, tușele nepuse socotite de `nesalvat()`; tastele nu sunt ale modului sub un
+dialog sau un meniu deschis; spațiul eliberat nu rămâne ținut; tăietorul e al tușei (`Tusa.taie`). Pornirea net −12 B gzip: citirea
+adresei de întoarcere din Checkout vine la cerere. ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-5)”), manualul în ambele
+limbi. Probele întâi, roșii pe a660c82e3 (proba pe proprietate pe toate ieșirile, cu și fără o tușă la rând; dialogul leneș;
+meniul contului); otrăvurile părții noi. Două otrăvi scăpaseră (E47, spațiul rămas ținut; E51, fereastra Mașina care nu încheie
+tragerea): probele s-au întărit (tușa pusă, nu doar o revizie; mausul dus sub fereastra Mașina), iar `relief` și `valoriStrat`
+au trecut în `ajutor-sculptura.ts`. Toate otrăvurile prinse, și E02, E03 ale lui 29.A-e2 pe emulatoare.

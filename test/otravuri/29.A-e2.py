@@ -25,9 +25,9 @@ o('K04', FP, "(r.abonament.stare === 'active' || r.abonament.stare === 'trialing
   'o plată eșuată e luată drept plată ajunsă')
 o('E01', FA, "    if (incercari.current >= INCERCARI_PLATA) { setPlata('intarzie'); return undefined; }\n    const ceas", "    if (incercari.current >= 0) { setPlata('intarzie'); return undefined; }\n    const ceas", 'e2e',
   'nicio recitire după plată: „întârzie” din prima')
-o('E02', FAPP, "      history.replaceState(history.state, '', adresaFaraIntoarcere(location.pathname, location.search, location.hash));\n", '', 'e2e',
+o('E02', FAPP, "        history.replaceState(history.state, '', m.adresaFaraIntoarcere(location.pathname, location.search, location.hash));\n", '', 'e2e',
   'adresa nu se curăță')
-o('E03', FAPP, "      if (contTinut() !== null) { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }", "      { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }", 'e2e',
+o('E03', FAPP, "        if (contTinut() !== null) { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }", "        { setIntoarcereAbonament(intoarcere); deschideAbonamentul(); }", 'e2e',
   'panoul se deschide și fără cont deschis')
 o('E04', FA, "        {intoarcere === 'renuntat' ? <p", "        {intoarcere === 'platit' ? <p", 'e2e', 'renunțarea nu e spusă')
 
