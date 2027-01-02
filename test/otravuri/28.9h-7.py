@@ -13,11 +13,13 @@ C = 'src/ui/actiuniExportCalcul.ts'
 F = 'src/ui/FisaOperatie.tsx'
 U = 'src/app/ModUrechi.tsx'
 SETURI = {'unit': ['test/unit/export.marunt7.test.ts', 'test/unit/export.marunt6.test.ts']}
-E2E = ['test/e2e/urechi-alese.spec.ts', 'test/e2e/incrucisari-desen.spec.ts']
+E2E = ['test/e2e/urechi-alese.spec.ts', 'test/e2e/incrucisari-desen.spec.ts', 'test/e2e/export.ecrane.spec.ts', 'test/e2e/export.fisa.spec.ts']
 
 o('B01', F, "|| !b.latime || !b.grosime || motiveAlege.length > 0}", "|| !b.latime || !b.grosime}", 'e2e', 'butonul activ cu urechi greșite')
-o('B02', 'src/ui/DialogExport.tsx', "...motiveUrechi(dupaCheie.get(cheie), p && { ...p, modUrechi: 'egale' }),", "", 'e2e',
+o('B02', 'src/ui/DialogExport.tsx', "...motiveUrechi(dupaCheie.get(cheie), p && { ...p, modUrechi: 'egale' }, true),", "", 'e2e',
   'la „alese” fără locuri, urechile nu se judecă')
+o('B02b', 'src/ui/DialogExport.tsx', ".filter(({ g }) => !doarValori || g.fel !== 'varf')", "", 'e2e',
+  'tăietura sub vârful urechilor oprește alegerea')
 o('B03', F, "title={motiveAlege.length > 0 ? motiveAlege.join(' ') : undefined}", "title={undefined}", 'e2e', 'butonul oprit fără motiv')
 o('B04', F, "numar: numarUrechiScris(p.numarUrechi, o.valori.urechi?.numar), latime", "numar: citesteNumar(p.numarUrechi) ?? 4, latime", 'e2e',
   'un număr nevalid trimis modului (R3)')
