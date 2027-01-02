@@ -242,6 +242,41 @@ for (const ce of ['schimbat', 'in-lucru'] as const) {
   });
 }
 
+// P2 / W3, pe drumul direct (sender gol): mașina pornită cât se citesc datele dă „in-miscare” înaintea verificării, nu după ea
+// (abonarea la sesiune oprește pregătirea doar la program schimbat ori la o lucrare pornită; mișcarea o judecă judecata de după
+// citire).
+test('drumul direct: un jog pornit cât se citesc datele dă „in-miscare” fără verificare', async (t) => {
+  const w = lume();
+  const m = invelisMasina(w.s, w.fi);
+  const a = amprentaTinuta(t);
+  a.elibereaza();
+  const c = tinuta('G54\nG0 X1\n');
+  const cerere = m.incarca('ext.nc', c.date, 'Ext', 'ext');
+  await clipa();
+  w.schimba({ raport: raport('Jog'), proaspat: true });
+  const inainte = a.cereri();
+  c.elibereaza();
+  assert.deepEqual(await pana(cerere, 300), { ok: false, cod: 'in-miscare' });
+  assert.equal(a.cereri(), inainte, 'verificarea a rulat degeaba');
+  assert.equal(w.stare().flux.program, null);
+});
+
+// Cererea gata în bandă (pregătită cât mașina se mișca), apoi omul își încarcă alt program: clicul de după n-o mai arată spre
+// confirmare (ar înlocui alt program decât cel arătat la cerere), ci dă „schimbat”.
+test('confirmarea gata în bandă, programul schimbat de om între timp: clicul nu mai deschide confirmarea, ci dă „schimbat”', async () => {
+  const { w, m, poarta, k, u, deschise } = await pesteAlOmului();
+  w.schimba({ raport: raport('Jog'), proaspat: true });
+  const cerere = m.incarca('ext.nc', oct('G54\nG0 X1\n'), 'Ext', 'ext', u);
+  await clipa();
+  k.clic('confirmare');
+  for (let i = 0; i < 100 && poarta.elemente()[0]?.stare !== 'gata'; i++) await clipa(2);
+  assert.deepEqual(poarta.elemente().map((e) => `${e.fel}:${e.stare}`), ['confirmare:gata']);
+  w.s.eveniment({ tip: 'incarca', program: await alOmului('G54\nG0 X9\n') });
+  k.clic('confirmare');
+  assert.equal(deschise.length, 0, 'confirmarea s-a deschis pentru un program schimbat');
+  assert.deepEqual(await pana(cerere, 300), { ok: false, cod: 'schimbat' });
+});
+
 for (const ce of ['schimbat', 'in-lucru'] as const) test(`verificarea pornită se oprește când ${ce === 'schimbat' ? 'programul de acum se schimbă' : 'pornește o lucrare'} (workerul închis), fără confirmare`, async (t) => {
   const vechi = (globalThis as { Worker?: unknown }).Worker;
   const inchise: string[] = [];
@@ -321,6 +356,41 @@ test('repornirea (`host.reporneste()`, o versiune nouă peste ea) lasă pieselor
   q.treci({ fel: 'confirmare', extensie: { id: 'a', nume: 'A' }, fa: () => {}, renunta: () => {} });
   q.opresteExtensia('a', 'repornita');
   assert.deepEqual(q.elemente(), []);
+});
+
+test('închisă după o veste a ei (plase stricate, o repornire), fără piese în bandă: vestea spune că s-a închis', () => {
+  for (const ce of ['stricate', 'repornita'] as const) {
+    const p = creeazaPoarta(() => true);
+    if (ce === 'stricate') p.treci({ fel: 'veste', extensie: { id: 'a', nume: 'A' }, detaliu: { ce }, fa: () => {}, renunta: () => {} }, true);
+    else {
+      p.treci({ fel: 'imprimanta', extensie: { id: 'a', nume: 'A' }, fa: () => {}, renunta: () => {} });
+      p.opresteExtensia('a', 'repornita');
+    }
+    assert.deepEqual(p.elemente().map((e) => `${e.fel}:${e.detaliu?.ce ?? ''}`), [`veste:${ce}`]);
+    p.opresteExtensia('a');
+    assert.deepEqual(p.elemente().map((e) => `${e.fel}:${e.detaliu?.ce ?? ''}`), ['veste:inchisa'], ce);
+  }
+});
+
+// O pregătire pornită pe loc (mașina oprită) se oprește (semnalul ei) când o cerere nouă de aceeași cheie îi ia locul, ori când
+// extensia se oprește: citirea și verificarea (workerul) nu merg mai departe degeaba.
+test('pregătirea pe loc se oprește când o cerere nouă de aceeași cheie îi ia locul ori când extensia se oprește', async () => {
+  for (const cum of ['inlocuita', 'oprita'] as const) {
+    const p = creeazaPoarta(() => false);
+    const semnale: AbortSignal[] = [];
+    const renuntari: string[] = [];
+    const cerere = (id: string) => ({
+      fel: 'confirmare' as const, extensie: { id, nume: id }, fa: () => {}, renunta: () => { renuntari.push(id); },
+      pregateste: (semnal: AbortSignal) => { semnale.push(semnal); return new Promise<boolean>(() => {}); },
+    });
+    assert.equal(p.treci(cerere('a')), 'acum');
+    assert.equal(semnale.length, 1);
+    if (cum === 'inlocuita') p.treci(cerere('b'));
+    else p.opresteExtensia('a');
+    await clipa();
+    assert.equal(semnale[0]!.aborted, true, `${cum}: pregătirea veche a mers mai departe`);
+    assert.deepEqual(renuntari, ['a']);
+  }
 });
 
 // Interclasări la întâmplare (felia 3.Bu-16): cereri ale extensiilor (încărcări peste programul omului, piese la imprimantă),

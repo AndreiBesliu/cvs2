@@ -25063,7 +25063,7 @@ plecat: clicul pe bandă pornește pregătirea („Se pregătește…”), iar l
 gata, iar clicul următor o deschide în pasul lui). Verificarea programului într-un worker, oprită la program schimbat, lucrare
 pornită, extensia oprită; locul extensiei ținut pe toată pregătirea. Vestile câte una pe extensie, „a pornit din nou” la o
 repornire, sfatul după fel, inventarul cu vestile opririi, actualizarea din meniu judecată din nou. Probele întâi
-(`masina.permis.test.ts`, 20, 18 roșii pe codul de dinainte; `extensii.oprire.spec.ts`), probele vechi la regula nouă. ADR 0154 și
+(`masina.permis.test.ts`, 24, 21 roșii pe codul de dinainte; `extensii.oprire.spec.ts`), probele vechi la regula nouă. ADR 0154 și
 ADR 0132 (decizia owner-ului), manualul în ambele limbi, fișa, otrăvurile (`3.Bu` mutate și noi, `3.Bu-16`; poarta: 0 VOID).
 Pornirea neschimbată (cu Atelierul 124,6 / 125), totalul ~+2,5 kB.
 

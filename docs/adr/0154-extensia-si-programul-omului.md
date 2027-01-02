@@ -609,13 +609,16 @@ rundă închidea un caz și recenzia găsea altul, deci **owner-ul a schimbat mo
 7. **Actualizarea din meniu** (`dupaInlocuire`, `Extensii.tsx`): după `await h.cereInchiderea()` se judecă din nou mișcarea, înaintea
    lui `setDeschisa(noua)`.
 
-Probele, scrise întâi: `test/unit/masina.permis.test.ts` (20: scenariile R1 din amândouă recenziile, pe citire și pe amprentă, cu
-un `Idle` vechi și cu `$G` în drum; R2, R3, R4, R5, R6; RA, RB, RC; P2 / W3, verificarea nerulată cu programul schimbat sau cu o
-lucrare pornită; workerul închis la program schimbat, la o lucrare pornită și la `anuleaza`; vestea la repornire; o probă pe
-interclasări la întâmplare, 60 × 40 de pași: clic, citire gata, verificare gata, mișcare pornită și oprită, rapoarte vechi, program
-schimbat; ori de câte ori o fereastră a porții e deschisă cu mașina în mișcare, a deschis-o un clic în același pas). Pe codul de
-dinainte (`2b077fa23`, cu `main` adus), 18 din 20 cad (trec R6 și „programul schimbat între citire și verificare”, care păzesc ce
-era deja bun; proba la întâmplare găsește o fereastră deschisă peste mișcare fără clic). În
+Probele, scrise întâi: `test/unit/masina.permis.test.ts` (24: scenariile R1 din amândouă recenziile, pe citire și pe amprentă, cu
+un `Idle` vechi și cu `$G` în drum; R2, R3, R4, R5, R6; RA, RB, RC; P2 / W3, verificarea nerulată cu programul schimbat, cu o
+lucrare pornită ori, pe drumul direct, cu un jog pornit cât se citesc datele; workerul închis la program schimbat, la o lucrare
+pornită și la `anuleaza`; confirmarea gata în bandă, cu programul schimbat de om între timp, nu se mai deschide; pregătirea pe loc
+oprită când o cerere nouă îi ia locul ori când extensia se oprește; vestea la repornire și după o veste a ei, la închidere; o probă
+pe interclasări la întâmplare, 60 × 40 de pași: clic, citire gata, verificare gata, mișcare pornită și oprită, rapoarte vechi,
+program schimbat; ori de câte ori o fereastră a porții e deschisă cu mașina în mișcare, a deschis-o un clic în același pas). Pe
+codul de dinainte (`2b077fa23`, cu `main` adus), 21 din 24 cad (trec R6, „programul schimbat între citire și verificare” și
+drumul direct cu jogul în citire, care păzesc ce era deja bun; proba la întâmplare găsește o fereastră deschisă peste mișcare
+fără clic). În
 browser, `test/e2e/extensii.oprire.spec.ts`: Oprește în fiecare fereastră a porții și în indicator, întreg în ecran și primind
 clicul, la 1280 și la 360 × 640 cu fontul lat, oprește emulatorul; indicatorul fără Oprește cu mașina oprită. Probele vechi ale
 porții, la regula nouă (două clicuri unde e de pregătit, cheile vestilor, `fereastra.spec.ts` cu trei butoane în indicator).

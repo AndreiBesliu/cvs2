@@ -468,7 +468,8 @@ o('V176', 'src/extensii/poarta.ts', "(CU_EXTENSIA.has(c.fel) || c.fel === 'impri
 # Mutate pe codul nou (aceleași id-uri): Z06, V20, V53, V55–V57, V59, V63, V84, V114, V115, V117, V143, V149, V150, V152, V153,
 # V158–V164, V171–V174, V177–V179. Scoase, fiindcă regula lor a plecat odată cu `deOm`: V151 (verificarea pe loc după un
 # clic), V154 (cererea din bandă ține locul extensiei: acum doar pregătirea îl ține, V174), V155 și V170 (`fa(misca)`),
-# V175 (`judecata.miscare`: motivul îl dă acum judecata, V149). Otrăvurile din ferestre și din indicator (Oprește) stau în
+# V175 (`judecata.miscare`: motivul îl dă acum judecata, V149). V193 (vestea trecută pe loc cu mașina oprită) a ieșit, practic
+# echivalentă: vestea plaselor stricate vine mereu cu `inBanda`. Otrăvurile din ferestre și din indicator (Oprește) stau în
 # `3.Bu-16.py`, cu proba lor din browser.
 o('Z06', 'src/app/masinaExtensii.ts', '      for (const [k, v] of vii) if (id === undefined || k === id) for (const ac of v) ac.abort();\n', '', 'nou',
   'o extensie oprită cât se verifică programul lasă workerul verificării să meargă')
@@ -548,8 +549,6 @@ o('V186', 'src/extensii/poarta.ts', "(urmatoarea === id ? 'repornita' : 'inchisa
   'o repornire a extensiei e luată drept închidere')
 o('V187', 'src/machine/verificareProgram.ts', '      w.terminate();\n', '', 'nou',
   'verificarea oprită lasă workerul viu')
-o('V193', 'src/extensii/poarta.ts', "if (!inBanda && c.fel !== 'veste' && ", 'if (!inBanda && ', 'nou',
-  'o veste venită cu mașina oprită nu stă în bandă: se pierde (fără nimic de deschis)')
 o('V194', 'src/extensii/poarta.ts', '    if (c.fa() !== false) return;\n    if (dinBanda', '    c.fa(); return;\n    if (dinBanda', 'nou',
   'o fereastră care nu se poate deschide acum (un dialog deschis) își pierde cererea, în loc să rămână în bandă, gata')
 
