@@ -10,10 +10,13 @@
 # refuzate (D31–D48). Din 20.2↑a-3: urechile decupării „unde ține”, judecate pe drumul frezei (`src/cam/urechiDecupare.ts`),
 # setul „u” (`decupare3d.urechi.test.ts`, judecat de oracol) și „uu” (plus judecata punții singură, pe un fund tot legat,
 # `urechiDecupare.test.ts`, și puntea cu golul dintre urechi judecate independent, `urechiDecupare.punte.test.ts`: D53, D54, D58,
-# D59, D61, D63 scăpaseră din „u”), rolul, lista Tăierii și fișa exportului (D49–D68). D53 (fără aria minimă a punții) e practic
-# echivalentă: o punte care atinge ambii pereți, lângă un drum care nu-i taie palierul, are oricum aria cerută; pe 192 de
-# cazuri (fante și crestături de 4–12 mm, triunghiuri ascuțite, 4–20 de urechi, egale și ocolite), aceleași urechi, la 0,001 mm.
-# Rămâne ca pază.
+# D59, D61, D63 scăpaseră din „u”), rolul, lista Tăierii și fișa exportului (D49–D68). D53 (fără aria minimă a punții), socotită
+# atunci practic echivalentă, e prinsă din 20.2↑a-4 de pieptenele rotit al recenziei (puntea ținută doar de aliasul grilei).
+# Din 20.2↑a-4 (D69–D94): lemnul gros (`fundDecupare`), partea peretelui (piciorul perpendicularei), refuzul urechilor sub
+# D + 0,5 mm, confirmarea unei bucle fără urechi (lucrarea, calculul, fișa, fereastra), motivul avertismentului, placa gros
+# legată a oracolului și probele slabe ale recenziei (O1, O3, O8, R5). Seturile noi: „f” (`fundDecupare`), „pu” (judecata
+# punții singură, pe un fund tot legat), „g” și „g2” (exportul, cu oracolul), „ex” (fișa exportului), „og” (oracolul, cu o
+# ureche pusă de mână în cavitate).
 O = []
 
 
@@ -148,7 +151,7 @@ K = 'src/jobs/calculCam.ts'
 A = 'src/model/alegereFreza.ts'
 o('D49', J, "const lemnAici = t.urechi !== null && (mod === 'lemn' || faraContur(t.forma));", "const lemnAici = t.urechi !== null && mod === 'lemn';", 'u',
   'decuparea cu urechile la distanțe egale: în fantă, unite peste gura ei, pe insula cavității')
-o('D50', J, '      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number }> = bucle.map((c) => (decupare\n', '      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number }> = bucle.map((c) => (false\n', 'u',
+o('D50', J, '> = bucle.map((c) => (decupare\n', '> = bucle.map((c) => (false\n', 'u',
   'decuparea „unde ține” fără judecata punții: urechi unite peste gura fantei, punți mâncate')
 o('D51', J, "  if (t.urechi?.mod === 'lungi' || t.urechi?.mod === 'scurte' || t.urechi?.mod === 'mijloc') {", '  if (false) {', 'u',
   'urechile pe laturile unei siluete în trepte, fără judecata „unde ține”')
@@ -189,6 +192,60 @@ o('D67', U, '          {!o.decupare3d && (<>', '          {(<>', 'e2e',
 o('D68', U, "          {o.decupare3d && <span className=\"nota\" data-nota=\"urechi-decupare3d\">", "          {false && <span className=\"nota\" data-nota=\"urechi-decupare3d\">", 'e2e',
   'rândul decupării nu spune că urechile se pun singure unde țin')
 
+# 20.2↑a-4 (02.01.2027), recenziile lui 20.2↑a-3 (`18bdd2f17`).
+o('D69', D, '  if (t === 0 || t === 1) {', '  if (false) {', 'pu',
+  'partea peretelui la un vârf fără bisectoare: dreapta segmentului, punctele din spatele colțului de partea greșită')
+o('D70', D, '  t = t < 0 ? 0 : t > 1 ? 1 : t;\n  let tx = dx, ty = dy;', '  let tx = dx, ty = dy;', 'pu',
+  'partea peretelui față de dreapta prelungită a segmentului, nu față de piciorul perpendicularei (codul de dinainte)')
+o('D71', D, ' && s[k] === FUND_LEGAT && (d1[k] as number) >= r2 - 1e-9) {', ' && s[k] === FUND_LEGAT) {', 'f',
+  'lemnul legat fără grosime: o fâșie de 0,5 mm ține o insulă (fundul de dinainte)')
+o('D72', D, '    out[k] = v === FUND_LEGAT ? ((d2[k] as number) <= r2 + 1e-9 ? FUND_LEGAT : 0) : v;', '    out[k] = v === FUND_LEGAT ? (atins[k] === 1 ? FUND_LEGAT : 0) : v;', 'f',
+  'miezul nelărgit înapoi: lemnul de lângă tăietură nu mai e legat, deci nicio ureche nu ține')
+o('D73', D, '    if (i > 0) pune(k - 1);\n', '', 'f',
+  'umplerea miezului doar în trei direcții: lemn legat gros socotit nelegat')
+o('D74', J, 'urechiDecupareBucla(c, t.sens, fundDecupare(fund, D), D,', 'urechiDecupareBucla(c, t.sens, fund, D,', 'g',
+  'decuparea pe fundul de dinainte: o ureche în cavitatea unui inel, ținută de insulă printr-o fâșie de 0,5 mm')
+o('D75', J, '      if (faraContur(t.forma) && t.urechi.latime < D + PUNTE_MIN_DECUPARE - EPS_VARF) {', '      if (false) {', 'g2',
+  'urechile de W = D primite pe decupare: 0 urechi, piesa cade')
+o('D76', J, 'export const PUNTE_MIN_DECUPARE = 0.5;', 'export const PUNTE_MIN_DECUPARE = 0;', 'ex',
+  'marginea punții pe decupare scoasă din lucrare (fișa o cere încă)')
+o('D77', J, '          if (r.cate === 0) faraUrechi.push(', '          if (false) faraUrechi.push(', 'g2',
+  'bucla decupării fără nicio ureche, nespusă: exportul trece fără confirmare')
+o('D78', K, '  if (job.faraUrechi && job.faraUrechi.length > 0 && !aceleasiFaraUrechi(p.confirmareFaraUrechi, job.faraUrechi)) {', '  if (false) {', 'g2',
+  'calculul nu cere confirmarea buclelor fără urechi')
+o('D79', K, 'b: readonly DecupareFaraUrechi[]): boolean => a !== undefined && JSON.stringify(a) === JSON.stringify(b);', 'b: readonly DecupareFaraUrechi[]): boolean => a !== undefined;', 'g2',
+  'o confirmare veche, pe alte bucle, trece')
+o('D80', J, '    motive.push(lemn.some((x) => x.punte)', '    motive.push(true', 'g2',
+  'avertismentul spune mereu puntea, și unde lipsește doar lemnul')
+o('D81', J, '  if (putineDecupare.length > 0) avertismente.push(avertismentDecupare(putineDecupare));\n', '', 'g2',
+  'mai puține urechi pe decupare, pe tăcute')
+o('D82', 'src/ui/exportRand.ts', '  if (decupare && latime < D + PUNTE_MIN_DECUPARE_RAND - EPS_VARF_RAND) out.push(', '  if (false) out.push(', 'ex',
+  'fișa nu spune urechile prea scurte pe decupare (Exportă refuză abia la calcul)')
+o('D83', 'src/ui/exportRand.ts', ', decupare = o.decupare3d === true;', ', decupare = false;', 'ex',
+  'semnul decupării nu trece din rând în judecata urechilor pe foi')
+o('D84', 'src/ui/DialogExport.tsx', ' || (faraUrechi !== undefined && !faraUrechiBifate)', '', 'e2e',
+  'Exportă, activ fără bifa confirmării unei decupări fără urechi')
+o('D85', 'src/ui/DialogExport.tsx', ' ...(faraUrechiVazute ? { confirmareFaraUrechi: faraUrechiVazute } : {}),', '', 'e2e',
+  'bifa confirmării nu pleacă la calcul: exportul rămâne oprit')
+o('D86', 'test/oracles/decupare3d.ts', '  const puneP = (k: number): void => { if (!atins[k] && miez[k]) {', '  const puneP = (k: number): void => { if (!atins[k] && lemnPlaca[k]) {', 'og',
+  'oracolul cu placa de dinainte (orice lemn legat): insula din cavitate ține o ureche')
+o('D87', D, '  for (const [i] of zonaE) {', '  for (const [i] of palierE) {', 'pu',
+  'O8: fereastra judecății din cutia palierelor, nu a zonelor: lemnul benzii din flancuri nu se vede, unire ratată')
+o('D88', D, 'prag2 = (R - 1.5 * G) * (R - 1.5 * G);', 'prag2 = (R - 6 * G) * (R - 6 * G);', 'pu',
+  'O1: peretele atins de departe (R − 6G): o punte care atinge un singur perete trece')
+o('D89', D, '    if (inunda(lemn, nx, ny, k0, vazut, coada, (k) => aAlta[k] === 1).oprit) return false;', '    if (inunda(aE, nx, ny, k0, vazut, coada, (k) => aAlta[k] === 1).oprit) return false;', 'pu',
+  'R5: unirea căutată doar prin banda urechii, nu prin lemnul benzilor: urechi față în față peste o fantă')
+o('D90', D, '      if (dP > R2) continue;', '      if (dP > 2.25 * R2) continue;', 'pu',
+  'O3: puntea căutată până la 1,5 R de palier (echivalentă: o celulă din zona ei, nu sub vârful altei urechi, e deja la R de palier)')
+o('D91', D, '  const incap = Math.floor(m / gol);', '  const incap = m;', 'pu',
+  'câte încap pe buclă, greșit: avertismentul spune lemnul unde lipsește locul')
+o('D92', J, 'loc: r.cate > 0 && r.cate >= (r.incap ?? Infinity) });', 'loc: false });', 'u',
+  'avertismentul nu spune că pe buclă nu încap mai multe')
+o('D93', D, '    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c; else r.n++;', '    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c;', 'pu',
+  'locurile respinse la judecata punții, nenumărate pe rând: motivul punții nespus')
+o('D94', D, '    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) { r.n++; continue; }', '    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) continue;', 'pu',
+  'locurile respinse la judecata punții, nenumărate în plan: motivul punții nespus')
+
 SETURI = {
     'p': ['test/unit/decupare3d.program.test.ts'],
     's': ['test/unit/silueta3d.test.ts'],
@@ -201,6 +258,12 @@ SETURI = {
     'ppl': ['test/unit/decupare3d.program.test.ts', 'test/unit/decupare3d.plin.test.ts'],
     'u': ['test/unit/decupare3d.urechi.test.ts'],
     'uu': ['test/unit/decupare3d.urechi.test.ts', 'test/unit/urechiDecupare.test.ts', 'test/unit/urechiDecupare.punte.test.ts'],
+    'f': ['test/unit/fundDecupare.test.ts'],
+    'pu': ['test/unit/urechiDecupare.punte.test.ts', 'test/unit/urechiDecupare.test.ts'],
+    'g': ['test/unit/decupare3d.urechi.gros.test.ts'],
+    'g2': ['test/unit/decupare3d.urechi.gros2.test.ts'],
+    'ex': ['test/unit/export.urechiDecupare.test.ts'],
+    'og': ['test/unit/decupare3d.oracol.gros.test.ts'],
 }
 
 E2E = ['test/e2e/decupare3d.spec.ts']
