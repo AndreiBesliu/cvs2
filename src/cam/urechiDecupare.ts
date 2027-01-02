@@ -386,12 +386,19 @@ function cuUna(c: readonly number[], s: number): { readonly c: number[]; readonl
 /** Câte locuri cu lemn legat au căzut la judecata punții (puntea tăiată, subțire sau unită cu a altei urechi). */
 type Respinse = { n: number };
 
+/** Judecata urechii (`urecheBuna`), cu locul căzut numărat în `r` (motivul avertismentului). */
+function judecata(b: Bucla, c: readonly number[], e: number, W: number, ariaMin: number, r: Respinse): boolean {
+  const bun = urecheBuna(b, c, e, W, ariaMin);
+  if (!bun) r.n++;
+  return bun;
+}
+
 /** Urechile din `ordine` (lungimi pe buclă), judecate pe rând: cele care trec. */
 function judecaPeRand(b: Bucla, ordine: readonly number[], W: number, ariaMin: number, r: Respinse): number[] {
   let bune: number[] = [];
   for (const s of ordine) {
     const u = cuUna(bune, s);
-    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c; else r.n++;
+    if (judecata(b, u.c, u.e, W, ariaMin, r)) bune = u.c;
   }
   return bune;
 }
@@ -421,7 +428,7 @@ function departeInPlan(b: Bucla, centre: Uint8Array, n: number, gol: number, W: 
     if (best < 0) break;
     const u = cuUna(alese, best * pas);
     dMin[best] = -1;
-    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) { r.n++; continue; }
+    if (!judecata(b, u.c, u.e, W, ariaMin, r)) continue;
     alese = u.c;
     ix.push(best);
     const bx = x[best] as number, by = y[best] as number;

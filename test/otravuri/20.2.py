@@ -12,7 +12,7 @@
 # `urechiDecupare.test.ts`, și puntea cu golul dintre urechi judecate independent, `urechiDecupare.punte.test.ts`: D53, D54, D58,
 # D59, D61, D63 scăpaseră din „u”), rolul, lista Tăierii și fișa exportului (D49–D68). D53 (fără aria minimă a punții), socotită
 # atunci practic echivalentă, e prinsă din 20.2↑a-4 de pieptenele rotit al recenziei (puntea ținută doar de aliasul grilei).
-# Din 20.2↑a-4 (D69–D94): lemnul gros (`fundDecupare`), partea peretelui (piciorul perpendicularei), refuzul urechilor sub
+# Din 20.2↑a-4 (D69–D93): lemnul gros (`fundDecupare`), partea peretelui (piciorul perpendicularei), refuzul urechilor sub
 # D + 0,5 mm, confirmarea unei bucle fără urechi (lucrarea, calculul, fișa, fereastra), motivul avertismentului, placa gros
 # legată a oracolului și probele slabe ale recenziei (O1, O3, O8, R5). Seturile noi: „f” (`fundDecupare`), „pu” (judecata
 # punții singură, pe un fund tot legat), „g” și „g2” (exportul, cu oracolul), „ex” (fișa exportului), „og” (oracolul, cu o
@@ -158,7 +158,7 @@ o('D51', J, "  if (t.urechi?.mod === 'lungi' || t.urechi?.mod === 'scurte' || t.
 o('D52', K, '    return trei.size > 0 && p.operatii.some((o) => o.urechi && eDecupare3d(o, trei));', '    return false;', 'u',
   'programul foii într-o singură trecere: decuparea cu urechi refuzată („se socotesc pe fundul foii”)')
 o('D53', D, '  const b = bucla(c, m, R), ariaMin = (2 * R * W - Math.PI * R * R) / 2;', '  const b = bucla(c, m, R), ariaMin = 0;', 'uu',
-  'fără aria minimă a punții (practic echivalentă, vezi capul listei): o ureche cu puntea mâncată de alt perete trece')
+  'fără aria minimă a punții: o punte ținută doar de aliasul grilei trece (pieptenele rotit al recenziei lui 20.2↑a-3)')
 o('D54', D, '    if (st && dr && r.n * G * G >= ariaMin) return true;', '    if (r.n * G * G >= ariaMin) return true;', 'uu',
   'puntea care nu atinge ambii pereți (piesa și placa) socotită bună')
 o('D55', D, '    if (inunda(lemn, nx, ny, k0, vazut, coada, (k) => aAlta[k] === 1).oprit) return false;', '    if (false) return false;', 'u',
@@ -241,10 +241,8 @@ o('D91', D, '  const incap = Math.floor(m / gol);', '  const incap = m;', 'pu',
   'câte încap pe buclă, greșit: avertismentul spune lemnul unde lipsește locul')
 o('D92', J, 'loc: r.cate > 0 && r.cate >= (r.incap ?? Infinity) });', 'loc: false });', 'u',
   'avertismentul nu spune că pe buclă nu încap mai multe')
-o('D93', D, '    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c; else r.n++;', '    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c;', 'pu',
-  'locurile respinse la judecata punții, nenumărate pe rând: motivul punții nespus')
-o('D94', D, '    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) { r.n++; continue; }', '    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) continue;', 'pu',
-  'locurile respinse la judecata punții, nenumărate în plan: motivul punții nespus')
+o('D93', D, '  if (!bun) r.n++;\n', '', 'pu',
+  'locurile respinse la judecata punții, nenumărate: avertismentul nu spune puntea')
 
 SETURI = {
     'p': ['test/unit/decupare3d.program.test.ts'],
