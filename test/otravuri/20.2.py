@@ -148,7 +148,7 @@ K = 'src/jobs/calculCam.ts'
 A = 'src/model/alegereFreza.ts'
 o('D49', J, "const lemnAici = t.urechi !== null && (mod === 'lemn' || faraContur(t.forma));", "const lemnAici = t.urechi !== null && mod === 'lemn';", 'u',
   'decuparea cu urechile la distanțe egale: în fantă, unite peste gura ei, pe insula cavității')
-o('D50', J, '      const rez = bucle.map((c) => (faraContur(t.forma)\n', '      const rez = bucle.map((c) => (false\n', 'u',
+o('D50', J, '      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number }> = bucle.map((c) => (decupare\n', '      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number }> = bucle.map((c) => (false\n', 'u',
   'decuparea „unde ține” fără judecata punții: urechi unite peste gura fantei, punți mâncate')
 o('D51', J, "  if (t.urechi?.mod === 'lungi' || t.urechi?.mod === 'scurte' || t.urechi?.mod === 'mijloc') {", '  if (false) {', 'u',
   'urechile pe laturile unei siluete în trepte, fără judecata „unde ține”')
@@ -164,7 +164,7 @@ o('D56', D, '    const l = Math.max(0, Math.min(h, 0.45 * (gol - W)));', '    co
   'zonele urechilor fără flancuri: lemnul nestrăpuns de sub flancuri, care unește urechile, nu se vede')
 o('D57', D, '  const ales = plan.length >= peBune.length ? plan : peBune;', '  const ales = peBune;', 'u',
   'fără ocolișul în plan: unde o ureche cade, una mai puțin, deși încăpea alt loc')
-o('D58', D, ' && judecaPeRand(b, egale, W, ariaMin).length === n) {', ') {', 'uu',
+o('D58', D, ' && judecaPeRand(b, egale, W, ariaMin, r).length === n) {', ') {', 'uu',
   'locurile la distanțe egale primite fără judecata punții: urechi unite peste gura fantei')
 o('D59', D, '      if (golBucla(m, i, best) < gol) { dMin[i] = -1; continue; }', '', 'uu',
   'ocolișul în plan fără golul pe buclă: urechi prea apropiate, refuzate de lucrare la locuri alese')

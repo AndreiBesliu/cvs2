@@ -63,8 +63,11 @@ test('unde nu mai încap, mai puține urechi, cu avertismentul spus; fiecare pus
   const ies = await exporta(patrat, decupare({ urechi: { numar: 12, latime: 8, grosime: GROSIME_URECHE } }), 0, false);
   const av = ies.avertismente.filter((a) => /mai puține urechi/.test(a));
   assert.equal(av.length, 1, JSON.stringify(ies.avertismente));
-  const k = Number(/: (\d+) din 12$/.exec(av[0]!)?.[1] ?? NaN);
+  // Motivul adevărat (felia 20.2↑a-4): pe buclă nu încap mai multe, nu lemnul.
+  const k = Number(/: (\d+) din 12 \(nu încap mai multe\)$/.exec(av[0]!)?.[1] ?? NaN);
   assert.ok(k >= 1 && k < 12, av[0] ?? '');
+  assert.match(av[0]!, /fiindcă pe bucla lor nu încap mai multe/);
+  assert.doesNotMatch(av[0]!, /lemn gros/);
   const j = judecaDecuparea(ies.text, cazul(patrat, 0, false, k));
   assert.deepEqual(j.incalcari.slice(0, 4), [], JSON.stringify(j.masuri));
   assert.equal(j.masuri.urechi, k);
@@ -80,6 +83,9 @@ test('unde lemnul nu ajunge (două piese la 8 mm: drumurile lor scot tot lemnul 
   const av = (e.avertismente ?? []).filter((a) => /mai puține urechi/.test(a));
   assert.equal(av.length, 1, JSON.stringify(e.avertismente));
   const cate = [...av[0]!.matchAll(/: (\d+) din 6/g)].map((m) => Number(m[1]));
+  // Motivul adevărat (felia 20.2↑a-4): lemnul gros legat de placă lipsește între piese, nu locul pe buclă.
+  assert.match(av[0]!, /nu e destul lemn gros cât freza, legat de placă/);
+  assert.doesNotMatch(av[0]!, /nu încap/);
   assert.equal(cate.length, 2, av[0] ?? '');
   assert.ok(cate.every((k) => k >= 1 && k < 6), av[0] ?? '');
   // Ambele piese, judecate împreună: urechile puse sunt punți, iar exportul nu spune nicio piesă desprinsă.

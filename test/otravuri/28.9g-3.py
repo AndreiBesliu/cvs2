@@ -35,7 +35,8 @@ o('U08', ER, " || (p.modUrechi === 'alese' && alese === 0)) return [];", ") retu
   'locurile alese fără niciun loc (n-are urechi) judecate totuși')
 o('U09', ER, "  if (g >= grosimeFoaie - EPS_VARF_RAND) return [{ fel: 'incap', grosime: g, foaie: grosimeFoaie }];", "", 'unit',
   'urechile cât foaia, nespuse')
-o('U10', ER, "  if (latime < D - EPS_VARF_RAND) out.push(", "  if (latime < D / 2 - EPS_VARF_RAND) out.push(", 'unit',
+# 20.2↑a-4 (02.01.2027): U10 mutată pe codul de azi (ramura decupării 3D, cu marginea ei, stă înainte).
+o('U10', ER, "  else if (latime < D - EPS_VARF_RAND) out.push(", "  else if (latime < D / 2 - EPS_VARF_RAND) out.push(", 'unit',
   'urechile mai scurte decât freza, primite până la jumătatea ei')
 
 # Fereastra și fișa (e2e).

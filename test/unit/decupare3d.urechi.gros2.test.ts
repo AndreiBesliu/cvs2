@@ -76,8 +76,9 @@ test('inelul la 6,5 mm de marginile foii: nicio ureche, exportul cere confirmare
   assert.deepEqual(centreUrechiGcode(textProgram(c.program), 18, GROSIME_URECHE), []);
   const av = (c.avertismente ?? []).filter((x) => /urechile decupării 3D/.test(x));
   assert.equal(av.length, 1, JSON.stringify(c.avertismente));
-  assert.match(av[0]!, /nu e destul lemn gros cât freza, legat de placă/);
-  assert.match(av[0]!, /0 din 3/);
+  assert.match(av[0]!, /fiindcă în jurul lor nu e destul lemn gros cât freza, legat de placă: /);
+  assert.doesNotMatch(av[0]!, /puntea|nu încap/);
+  assert.match(av[0]!, /0 din 3$/);
   // O confirmare pentru alte bucle nu trece: exportul cere din nou confirmarea.
   const alta = await exportaCu(inel(13), op, a, { confirmareFaraUrechi: [{ id: 'i0/m', j: 1, bucle: 2 }] });
   assert.ok(!alta.ok && 'faraUrechi' in alta);

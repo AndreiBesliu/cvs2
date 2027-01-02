@@ -246,3 +246,17 @@ test('pieptenele rotit (cazul 26), 12 urechi: nicio punte unită cu a altei urec
   assert.ok(r.cate >= 8, `${r.cate} urechi`);
   assert.ok(!unite(c, r.centre, 8), `lemnul a două urechi se unește: ${r.centre.map((x) => x.toFixed(2)).join(' ')}`);
 });
+
+/**
+ * Motivul avertismentului (felia 20.2↑a-4): pe U-ul cu fanta de 11 mm, cu 14 urechi cerute, pe un fund tot legat, lemnul e
+ * peste tot, dar locurile din fantă cad la judecata punții: mai puține decât încap pe buclă, cu locurile respinse numărate
+ * (avertismentul spune puntea). Pe un pătrat de 10 mm, cu 12 cerute, încap doar 6, toate bune: motivul e locul.
+ */
+test('motivul: pe U-ul cu fanta de 11 mm, 14 cerute, locuri respinse la punte; pe pătratul de 10 mm, 12 cerute, nu încap mai multe', () => {
+  const u = urechiDecupareBucla(drum(uFanta(11, 24)), 'urcare', fundTotLegat(), D, R, 8, 14, CEL, false);
+  assert.ok(u.cate < 14 && u.cate < u.incap, `${u.cate} urechi, încap ${u.incap}`);
+  assert.ok(u.respinse > 0, `${u.respinse} locuri respinse`);
+  const p = urechiDecupareBucla(drum([[150, 150], [160, 150], [160, 160], [150, 160]]), 'urcare', fundTotLegat(), D, R, 8, 12, CEL, false);
+  assert.equal(p.cate, p.incap);
+  assert.ok(p.cate >= 5 && p.cate < 12, `${p.cate} urechi`);
+});

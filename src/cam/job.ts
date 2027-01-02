@@ -567,21 +567,30 @@ function avertismentLemn(putine: readonly BuclaPutine[]): string {
   return `urechile „unde ține”: ${cate} mai puține urechi decât cere numărul, fiindcă în jurul lor nu e destul lemn de care să țină: ${numite.join('; ')}${rest > 0 ? `; și încă ${rest}` : ''}`;
 }
 
-/** O buclă a unei decupări 3D cu mai puține urechi: și dacă vreun loc cu lemn legat a căzut la judecata punții. */
-type BuclaPutinaDecupare = BuclaPutine & { readonly punte: boolean };
+/**
+ * O buclă a unei decupări 3D cu mai puține urechi: dacă vreun loc cu lemn legat a căzut la judecata punții și dacă are câte
+ * încap pe ea, cu golul dintre urechi (atunci motivul e locul, nu lemnul).
+ */
+type BuclaPutinaDecupare = BuclaPutine & { readonly punte: boolean; readonly loc: boolean };
 
 /**
- * Avertismentul urechilor decupării 3D (ADR 0352 §3, felia 20.2↑a-4): cu motivul adevărat, lemnul gros legat de placă sau,
- * unde el este, puntea care s-ar tăia ori s-ar uni cu a altei urechi.
+ * Avertismentul urechilor decupării 3D (ADR 0352 §3, felia 20.2↑a-4), cu motivul adevărat: pe buclă nu încap mai multe (golul
+ * dintre urechi), ori lipsește lemnul gros legat de placă, ori, unde el este, puntea s-ar tăia sau s-ar uni cu a altei urechi.
+ * Buclele pline (câte încap) au „(nu încap mai multe)” după număr.
  */
 function avertismentDecupare(putine: readonly BuclaPutinaDecupare[]): string {
-  const numite = putine.slice(0, BUCLE_NUMITE).map((x) => `${x.id}${x.bucle > 1 ? ` (bucla ${x.j + 1})` : ''}: ${x.k} din ${x.n}`);
+  const numite = putine.slice(0, BUCLE_NUMITE).map((x) => `${x.id}${x.bucle > 1 ? ` (bucla ${x.j + 1})` : ''}: ${x.k} din ${x.n}${x.loc ? ' (nu încap mai multe)' : ''}`);
   const rest = putine.length - numite.length;
   const cate = putine.length === 1 ? 'o buclă are' : `${putine.length} bucle au`;
-  const motiv = putine.some((x) => x.punte)
-    ? 'fiindcă în jurul lor nu e destul lemn gros cât freza, legat de placă, iar unde este, puntea urechii s-ar tăia sau s-ar uni cu a altei urechi'
-    : 'fiindcă în jurul lor nu e destul lemn gros cât freza, legat de placă';
-  return `urechile decupării 3D: ${cate} mai puține urechi decât cere numărul, ${motiv}: ${numite.join('; ')}${rest > 0 ? `; și încă ${rest}` : ''}`;
+  const lemn = putine.filter((x) => !x.loc);
+  const motive: string[] = [];
+  if (putine.some((x) => x.loc)) motive.push('pe bucla lor nu încap mai multe (între două urechi rămâne cel puțin lățimea lor împărțită la 0,9)');
+  if (lemn.length > 0) {
+    motive.push(lemn.some((x) => x.punte)
+      ? 'în jurul lor nu e destul lemn gros cât freza, legat de placă, iar unde este, puntea urechii s-ar tăia sau s-ar uni cu a altei urechi'
+      : 'în jurul lor nu e destul lemn gros cât freza, legat de placă');
+  }
+  return `urechile decupării 3D: ${cate} mai puține urechi decât cere numărul, fiindcă ${motive.join(' sau ')}: ${numite.join('; ')}${rest > 0 ? `; și încă ${rest}` : ''}`;
 }
 
 /**
@@ -1678,12 +1687,12 @@ export function programDinDocument(
       // Pe decupare, lemnul legat de placă doar prin lemn gros cât freza (`fundDecupare`, felia 20.2↑a-4): o fâșie mai îngustă
       // (gura unui inel, o margine lângă marginea foii) nu ține o ureche. Pe 2D, fundul de azi (ADR 0211, limita știută).
       const decupare = faraContur(t.forma);
-      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number }> = bucle.map((c) => (decupare
+      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number; readonly incap?: number }> = bucle.map((c) => (decupare
         ? urechiDecupareBucla(c, t.sens, fundDecupare(fund, D), D, R, u.latime, u.numar, fund.celula, !t.intrari)
         : urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, !t.intrari)));
       rez.forEach((r, j) => {
         if (decupare && r.cate < u.numar) {
-          putineDecupare.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar, punte: (r.respinse ?? 0) > 0 });
+          putineDecupare.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar, punte: (r.respinse ?? 0) > 0, loc: r.cate > 0 && r.cate >= (r.incap ?? Infinity) });
           if (r.cate === 0) faraUrechi.push({ id: t.idLume, j, bucle: bucle.length });
         } else if (r.cate < u.numar) putine.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar });
         for (const s of r.centre) {

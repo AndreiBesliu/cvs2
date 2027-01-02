@@ -61,7 +61,8 @@ o('J01', JB, '      if (latura !== \'exterior\' && latura !== \'interior\') {\n 
 o('J02', JB, '      if (lemn === undefined) {\n        return { ok: false, motiv: `${t.idLume}: urechile „unde ține” se socotesc',
   '      if (false) {\n        return { ok: false, motiv: `${t.idLume}: urechile „unde ține” se socotesc', 'lemn', 'fără fundul foii, la distanțe egale')
 o('J03', JB, " && !(lemnAici && lemn === 'fara')) {", ') {', 'lemn', 'prima trecere taie cu urechi')
-o('J04', JB, '        if (r.cate < u.numar) putine.push(', '        if (false) putine.push(', 'lemn', 'mai puține urechi, pe tăcute')
+# 20.2↑a-4 (02.01.2027): J04 mutată pe codul de azi (decuparea 3D are avertismentul ei, `putineDecupare`).
+o('J04', JB, '        } else if (r.cate < u.numar) putine.push(', '        } else if (false) putine.push(', 'lemn', 'mai puține urechi, pe tăcute')
 o('J05', JB, '      if (!rez.every((r) => r.egale)) centreAlese = rez.map((r) => [...r.centre]);', '      centreAlese = rez.map((r) => [...r.centre]);', 'lemn',
   'cu toate locurile egale, tot ca alese (alt program)')
 # 20.2↑a-3 (27.12): mutată pe codul de azi (decuparea 3D are ramura ei, `urechiDecupareBucla`).

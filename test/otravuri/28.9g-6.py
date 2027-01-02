@@ -51,7 +51,8 @@ o('U13', OE, "  return foi.map((f) => [...f].sort((a, b) => (loc.get(cheieDeBaza
   "  return foi.map((f) => [...f]);", 'unit', 'listele aliniate sunt chiar listele automate: conflict fără nicio mutare')
 o('U14', OE, "  return new Map([...legaturi(reala, randuri)].map(([c, l]) => [c, inLista.get(reala[l - 1] as string) as number] as const));",
   "  return new Map([...legaturi(reala, randuri)]);", 'unit', 'rândurile legate spun locul din ordinea reală, nu din listă')
-o('M07', ER, "  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]);", "  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set<number | undefined>();", 'unit',
+# 20.2↑a-4 (02.01.2027): M07 mutată pe codul de azi (semnul decupării 3D, pe același rând).
+o('M07', ER, "  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]),", "  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set<number | undefined>(),", 'unit',
   'urechile judecate de două ori pe aceeași grosime (scăpată din recenzie)')
 o('U15', ER, "      if (g.fel !== 'scurte') rez.push({ foaie: f.foaie, g });\n      else scurte ??= g;", "      if (g.fel !== 'scurte' || !scurte) rez.push({ foaie: f.foaie, g });", 'unit',
   'urechile prea scurte, spuse cu numele altei foi')

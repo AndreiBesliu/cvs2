@@ -435,20 +435,23 @@ function departeInPlan(b: Bucla, centre: Uint8Array, n: number, gol: number, W: 
   return alese;
 }
 
-/** Urechile decupării pe o buclă: ca la 2D, plus câte locuri cu lemn legat au căzut la judecata punții (motivul avertismentului). */
-export type UrechiDecupare = UrechiLemnBucla & { readonly respinse: number };
+/**
+ * Urechile decupării pe o buclă: ca la 2D, plus câte locuri cu lemn legat au căzut la judecata punții și câte încap pe buclă
+ * cu golul dintre ele (motivul avertismentului, felia 20.2↑a-4).
+ */
+export type UrechiDecupare = UrechiLemnBucla & { readonly respinse: number; readonly incap: number };
 
 /**
  * Urechile decupării pe bucla c (exterioară, deci de foaie): câte au încăput, centrele lor (lungimi de la vârful 0), dacă
- * sunt cele de la distanțe egale și câte locuri cu lemn legat au căzut la judecata punții. `departe`: cât se duce palierul spre
- * lemn (freza, D); R: raza frezei; W: palierul.
+ * sunt cele de la distanțe egale, câte locuri cu lemn legat au căzut la judecata punții și câte urechi încap pe buclă, cu golul
+ * dintre ele (fără lemn). `departe`: cât se duce palierul spre lemn (freza, D); R: raza frezei; W: palierul.
  */
 export function urechiDecupareBucla(
   c: Contur, sens: Sens, fund: FundLemn, departe: number, R: number, W: number, n: number, pasMaxim: number, cuEgale: boolean,
 ): UrechiDecupare {
   const { P, bune } = mostreBune(c, sens, 'exterior', fund, departe, pasMaxim);
   const m = bune.length;
-  if (m === 0 || n < 1 || !(R > 0)) return { cate: 0, centre: [], egale: false, respinse: 0 };
+  if (m === 0 || n < 1 || !(R > 0)) return { cate: 0, centre: [], egale: false, respinse: 0, incap: n };
   const pas = P / m;
   const centre = centreBune(bune, Math.floor(W / 2 / pas + 1e-9));
   const b = bucla(c, m, R), ariaMin = (2 * R * W - Math.PI * R * R) / 2;
@@ -456,16 +459,18 @@ export function urechiDecupareBucla(
     const egale = Array.from({ length: n }, (_, k) => ((k + 0.5) * P) / n);
     const r: Respinse = { n: 0 };
     if (egale.every((s) => centre[Math.round(s / pas) % m] === 1) && judecaPeRand(b, egale, W, ariaMin, r).length === n) {
-      return { cate: n, centre: egale, egale: true, respinse: 0 };
+      return { cate: n, centre: egale, egale: true, respinse: 0, incap: n };
     }
   }
   let gol = Math.max(1, Math.ceil(W / 0.9 / pas));
   while (0.9 * gol * pas < W * (1 + REZERVA)) gol++;
+  // Câte încap pe buclă, cu golul dintre ele (oricare ar fi lemnul): sub numărul cerut, motivul e locul, nu lemnul.
+  const incap = Math.floor(m / gol);
   const r: Respinse = { n: 0 };
   const pe = alegeIndici(centre, n, gol).map((i) => i * pas);
   const peBune = judecaPeRand(b, pe, W, ariaMin, r);
-  if (peBune.length === n) return { cate: n, centre: peBune, egale: false, respinse: 0 };
+  if (peBune.length === n) return { cate: n, centre: peBune, egale: false, respinse: 0, incap };
   const plan = departeInPlan(b, centre, n, gol, W, ariaMin, r);
   const ales = plan.length >= peBune.length ? plan : peBune;
-  return { cate: ales.length, centre: ales, egale: false, respinse: r.n };
+  return { cate: ales.length, centre: ales, egale: false, respinse: r.n, incap };
 }
