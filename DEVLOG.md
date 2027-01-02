@@ -24856,15 +24856,17 @@ pe `0d43950e5`, apoi mărunțișurile (StrictMode, `$G`-ul intern în drum, text
 
 **Started:** 27.12, 05:33.
 
-**Completed:** 27.12, 07:15. O singură regulă pentru drumurile cu așteptări după ușă: ușa îi spune pasului dacă a deschis-o omul
-(`fa(deOm)`), iar pasul de după o așteptare trece iar prin ea, cu `deOm` (judecat în `usa`, `src/extensii/poarta.ts`): deschisă de
-om, merge; deschisă pe loc, poarta judecă din nou, sincron cu pasul. Drumul direct dă `in-miscare` după citire și înaintea
-programului pus; confirmarea și piesele imprimantei se repun în bandă înaintea verificării și înaintea ferestrei; locul extensiei
-se eliberează cât o cerere așteaptă în bandă. Semnalul ferestrelor instalării și al bibliotecii, refăcut la montare
-(`useSemnalFerestrei`); `$G`-ul intern în drum, socotit raport vechi; plasele stricate găsite după ușă, spuse în bandă; antetul fără
-ramura moartă; `opener:inchidere`, intrare neacoperită; textul ferestrei Mașina și manualul îndreptate. ADR 0154 („A treisprezecea
-recenzie”), fișa, otrăvurile V149–V168 (și cele vechi mutate; V101 și V144 scoase, practic echivalente; poarta: 0 VOID). Pornirea
-nu crește (bucata de pornire −12 B gzip față de unirea `6f216569c`).
+**Completed:** 02.01, 11:20 (cu pauza limitei săptămânale între 27.12 și 02.01). O singură regulă pentru drumurile cu așteptări
+după ușă: ușa îi spune pasului dacă a deschis-o omul (`fa(deOm)`), iar pasul de după o așteptare trece iar prin ea, cu `deOm`
+(judecat în `usa`, `src/extensii/poarta.ts`): deschisă de om, merge; deschisă pe loc, poarta judecă din nou, sincron cu pasul.
+Drumul direct dă `in-miscare` după citire și înaintea programului pus; confirmarea și piesele imprimantei se repun în bandă
+înaintea verificării și înaintea ferestrei; locul extensiei se eliberează cât o cerere așteaptă în bandă. Semnalul ferestrelor
+instalării și al bibliotecii, refăcut la montare (`useSemnalFerestrei`); `$G`-ul intern în drum, socotit raport vechi; plasele
+stricate găsite după ușă, spuse în bandă; antetul fără ramura moartă; `opener:inchidere`, intrare neacoperită; textul ferestrei
+Mașina și manualul îndreptate. Completul de pe `0ca06eee6` a găsit rândul Pornește din paletă cu refuzul fluxului înaintea
+încărcării: acum încărcarea întâi, ca la buton, cu proba ordinii rele forțate. ADR 0154 („A treisprezecea recenzie”), fișa,
+otrăvurile V149–V169 (și cele vechi mutate; V101 și V144 scoase, practic echivalente; poarta: 0 VOID). Pornirea nu crește (bucata
+de pornire −12 B gzip față de unirea `6f216569c`).
 
 ## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
 

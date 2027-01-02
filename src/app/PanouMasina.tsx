@@ -439,9 +439,11 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
         activa: () => (conectat ? 'motiv.masina-conectata' : true),
         ruleaza: arata(() => { setWifi(true); }),
       };
+      // Cât se încarcă un program, motivul e încărcarea, ca în sfatul butonului (`asteapta`): paleta citește motivul când se
+      // deschide, iar refuzul fluxului de atunci (un `ok` fără raportul de după) nu mai e cel care contează (felia 3.Bu-14).
       case 'masina.porneste': return {
-        activa: () => (!conectat ? 'motiv.masina-neconectata' : rStart === 'fara-program' ? 'motiv.masina-fara-program'
-          : rStart !== null ? 'motiv.masina-ocupata' : incarcaAcum ? 'masina.program.se-incarca' : true),
+        activa: () => (!conectat ? 'motiv.masina-neconectata' : incarcaAcum ? 'masina.program.se-incarca'
+          : rStart === 'fara-program' ? 'motiv.masina-fara-program' : rStart !== null ? 'motiv.masina-ocupata' : true),
         ruleaza: arata(porneste),
       };
       case 'masina.pauza': return {

@@ -510,6 +510,9 @@ o('V167', 'src/machine/proceduri.ts', "    if (c.includes('M5')) return false;",
 o('V168', 'src/extensii/poarta.ts', "export const INTRARI_NEACOPERITE: readonly (keyof typeof INTRARI_PAGINA)[] = ['opener:navigare', 'opener:inchidere'];",
   "export const INTRARI_NEACOPERITE: readonly (keyof typeof INTRARI_PAGINA)[] = ['opener:navigare'];", 'e2e',
   'închiderea filei cerută de aplicația care a deschis-o lipsește din intrările neacoperite')
+o('V169', 'src/app/PanouMasina.tsx', "incarcaAcum ? 'masina.program.se-incarca'\n          : rStart === 'fara-program' ? 'motiv.masina-fara-program' : rStart !== null ? 'motiv.masina-ocupata' : true),",
+  "rStart === 'fara-program' ? 'motiv.masina-fara-program'\n          : rStart !== null ? 'motiv.masina-ocupata' : incarcaAcum ? 'masina.program.se-incarca' : true),", 'e2e',
+  'rândul Pornește din paletă spune refuzul fluxului înaintea încărcării (cum era)')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],

@@ -525,6 +525,13 @@ Probele, scrise întâi: ale recenzenților, puse în repo (`masina.cursa.poarta
 nu încheie așteptarea); ciclul `StrictMode` (`extensii.semnalFerestrei.test.ts`), plus o pagină cu `StrictMode`, în afara repo-ului:
 semnalul oprit la montare cu tiparul vechi, viu cu cel nou.
 
+**Găsit de completul lui 3.Bu-14:** rândul **Pornește** din paletă (și din meniul Clasicului) spunea întâi refuzul fluxului, apoi
+încărcarea, deși sfatul butonului o spune întâi pe ea. Paleta citește motivul când se deschide, deci un `ok` fără raportul de după
+(`fara-idle`, „Mașina lucrează sau nu e gata de pornire”) rămânea pe rând cât se încărca un program, iar proba din 3.Bu-9 cădea
+uneori. Acum, cât se încarcă un program, motivul e încărcarea (`incarcaAcum`, înaintea refuzului fluxului), ca la buton. Proba,
+cu ordinea rea forțată: niciun program încă, iar amprenta celui ales ține la poartă (pe codul de dinainte, rândul spunea „Încarcă
+întâi un program”).
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.

@@ -734,6 +734,44 @@ for (const drum of ['deschide', 'export', 'fisier', 'paleta'] as const) {
   });
 }
 
+test('cât se încarcă primul program, rândul Pornește din paletă spune încărcarea, ca butonul (felia 3.Bu-14)', async ({ page }) => {
+  // Paleta citește motivul rândului când se deschide. Înainte, „Pornește” spunea întâi refuzul fluxului (aici „fără program”; în
+  // completul lui 3.Bu-14, un `ok` fără raportul de după, „mașina lucrează”), iar încărcarea abia după, deși butonul o spunea
+  // întâi. Ordinea rea, forțată: niciun program încă, iar amprenta celui ales stă la poartă.
+  const SE_INCARCA = 'Se încarcă un program: Pornește, Reia și celelalte încărcări așteaptă să se termine.';
+  await page.addInitScript(() => {
+    const w = window as unknown as { __poarta: Promise<void> | null };
+    const digest = SubtleCrypto.prototype.digest;
+    w.__poarta = null;
+    SubtleCrypto.prototype.digest = async function (this: SubtleCrypto, ...a: Parameters<SubtleCrypto['digest']>): Promise<ArrayBuffer> {
+      if (w.__poarta) await w.__poarta;
+      return digest.apply(this, a);
+    };
+  });
+  await page.goto('/');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  await page.evaluate(() => {
+    const w = window as unknown as { __poarta: Promise<void> | null; __lasa?: () => void };
+    w.__poarta = new Promise<void>((lasa) => { w.__lasa = lasa; });
+  });
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'primul.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG0 X1\n', 'ascii') });
+  await expect(page.getByTestId('masina-se-incarca')).toHaveText(SE_INCARCA);
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('[id="paleta-masina.porneste"]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[id="paleta-masina.porneste"]')).toContainText(SE_INCARCA);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const w = window as unknown as { __poarta: Promise<void> | null; __lasa?: () => void };
+    w.__poarta = null;
+    w.__lasa?.();
+  });
+  await expect(page.getByTestId('masina-program')).toContainText('primul.nc · 3 linii');
+  await expect(page.getByTestId('masina-se-incarca')).toHaveCount(0);
+  await faraEroriInJurnal(page);
+});
+
 test('refuzul planului la „Da” nu ia de pe ecran refuzul lui „Deschide în Mașina”: programul exportat tot nu s-a încărcat (felia 3.Bu-8)', async ({ page }) => {
   const IN_LUCRU = 'Cât rula o lucrare, programul din „Ultimul export” nu s-a încărcat; apasă din nou „Deschide în Mașina” după ea.';
   await instaleaza(page);
