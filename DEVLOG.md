@@ -25451,3 +25451,15 @@ scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
 unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
 Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
 
+
+## 2027-01-02 — Felia 3.Bv-6: recenzia lui 3.Bv-5 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „nu se unește așa”: o plecare veche pornește singură după o cerere nouă; pornirea
+crește prin importul static al lui `laCerere`; mărunțișuri (granița plafonului, importul nefolosit, limitele probelor,
+refuzul fără mesaje). Din 279bf558a, cu `main` (b62300565) adus.
+
+**Started:** 02.01, 12:00.
+
+**Completed:** 02.01. Probele întâi (întrebarea veche, roșie în ambele feluri). Pornirea cu ușa și cu Atelierul: 127 447
+octeți (pe `main` b62300565: 127 398; textul refuzului, acum și fără rețea, e în dicționarul de bază). Otrăvurile:
+`test/otravuri/3.Bv-6.py`.

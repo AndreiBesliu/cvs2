@@ -26,7 +26,7 @@ o('I03', PR, 'addEventListener(tip, () => { gest.abort(); plecare.current = fals
   'un gest după „Deschide oricum” nu ia acordul înapoi')
 o('G03', PR, '        treciPeProiect(p.id);\n        // O reîncărcare oprită de alt ascultător lasă butoanele folosibile (felia 3.Bv-4).\n        setOcupat(false);\n',
   '        treciPeProiect(p.id);\n', 'e2e', 'după o reîncărcare oprită, „Creează” lasă butoanele oprite')
-o('Q05', PR, '        setPleaca(null);\n        intrebarea();\n', '', 'e2e',
+o('Q05', PR, '        scoateIntrebarea();\n        intrebarea();\n', '', 'e2e',
   'întrebarea rămâne și după ce salvarea s-a terminat')
 o('C04', PR, '          cip(r.cip);\n', '', 'e2e', 'bara de jos nu spune „Salvat în …” după Ctrl+S din fereastră')
 o('P04', PB, "  for (const tip of ['pointerdown', 'keydown']) addEventListener(tip, laLocAcum,", "  for (const tip of ['pointerdown']) addEventListener(tip, laLocAcum,", 'e2e',

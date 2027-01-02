@@ -35,7 +35,6 @@ export const enProiecte = {
   'proiecte.nou.nume': 'Name',
   'proiecte.nou.creeaza': 'Create and open',
   'proiecte.nou.nota': 'It opens in this tab. The current project stays in the list, with everything in it.',
-  'proiecte.rev-plin': 'the project has too many revisions to be saved any more: copy the drawing into a new project',
   'proiecte.nereusit': 'It did not work: {motiv}',
   'proiecte.fisier': 'Save as a file…',
   'proiecte.fisier.titlu': 'The file of project “{nume}”',

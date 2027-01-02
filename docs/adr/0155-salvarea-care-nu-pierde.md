@@ -87,3 +87,12 @@ poate cere o a doua întrebare.
 - Curățare pe baza unui registru al filelor (cine ce are în stiva de anulare): mai mult cod în pornire pentru un caz
   rar; amânarea ajunge.
 - Refuzul `rev` la marginea lui `safeInteger`: `rev + 1` al primei comenzi ar fi deja nesigur.
+
+## Completări (felia 3.Bv-6, recenzia lui 3.Bv-5)
+
+- **Doar ultima cerere de plecare mai are întrebare.** O cerere nouă („Deschide”, „Creează și deschide”), „Renunță”,
+  „Deschide oricum” sau alt panou al ferestrei scot întrebarea veche; salvarea terminată apoi n-o mai pornește. Altfel fila
+  pleca pe un proiect pe care omul îl lăsase deja.
+- **Textul plafonului de revizii e în dicționarul de bază** (`depozit.rev-plin`), scurtat: e acolo și când nu mai vine
+  nimic din rețea, iar coada salvărilor nu așteaptă nimic.
+

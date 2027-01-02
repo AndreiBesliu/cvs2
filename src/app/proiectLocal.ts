@@ -1,7 +1,6 @@
 import type { Document } from '../model/document.ts';
 import type { RezultatIncarcare } from '../model/usaCurenta.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
-import { cereMesaje } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { PROIECT_IMPLICIT, numeBlocare, numeCanal } from './proiectFila.ts';
 
@@ -174,10 +173,9 @@ function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: B
         // JSON-ul canonic aici, în coadă: o eroare a lui e o salvare eșuată, cu motiv. Peste 2⁵² revizii ușa nu-l mai
         // primește (ADR 0155), deci versiunea nu se scrie. `textDocument.ts` (la cerere) doar face textul mai repede: dacă
         // bucata nu vine (ștearsă de o publicare nouă) sau nu răspunde în 2 s, `jsonCanonic` din pornire dă aceiași octeți.
-        const bucata = await Promise.race([import('./textDocument.ts').catch(() => null), new Promise<null>((gata) => { setTimeout(gata, 2000, null); })]);
+        const bucata = await Promise.race([import('./textDocument.ts').catch(() => null), new Promise<void>((gata) => { setTimeout(gata, 2000); })]);
         if (d.rev > 2 ** 52) {
-          await cereMesaje('proiecte');
-          throw new Error(t('proiecte.rev-plin'));
+          throw new Error(t('depozit.rev-plin'));
         }
         const text = (bucata?.textDocument ?? jsonCanonic)(d);
         const tx = db.transaction(VERSIUNI, 'readwrite');

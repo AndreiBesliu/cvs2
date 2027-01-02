@@ -495,13 +495,10 @@ test('fila care preia scrierea salvează și fără bucata textului (felia 3.Bv-
   await expect(randuri(b)).toHaveCount(2);
 });
 
-for (const bucata of ['cu', 'fără']) test(`${bucata} bucata textului, o versiune peste 2⁵² revizii nu se scrie, cu motivul pe înțeles (felia 3.Bv-5)`, async ({ page }) => {
-  await page.goto('/');
-  await adauga(page, 'cerc');
-  await expect.poll(() => versiuni(page)).toEqual([1]);
-  // Versiunea salvată primește revizia 2⁵², cea mai mare pe care ușa o mai primește.
+/** Versiunea 1 salvată primește revizia `rev` (de pe o altă pagină a aceleiași origini, fără aplicația pornită). */
+async function puneRevizia(page: Page, rev: number): Promise<void> {
   await page.goto('/config.json');
-  await page.evaluate(async () => {
+  await page.evaluate(async (rev) => {
     const db = await new Promise<IDBDatabase>((ok, eroare) => {
       const r = indexedDB.open('cncvs2-proiecte', 1);
       r.onsuccess = () => { ok(r.result); };
@@ -511,12 +508,19 @@ for (const bucata of ['cu', 'fără']) test(`${bucata} bucata textului, o versiu
     await new Promise<void>((ok) => {
       const r = st.get(['proiect', 1]);
       r.onsuccess = () => {
-        st.put((r.result as string).replace('"rev":1,', '"rev":4503599627370496,'), ['proiect', 2 ** 52]);
+        st.put((r.result as string).replace('"rev":1,', `"rev":${rev},`), ['proiect', rev]);
         st.delete(['proiect', 1]).onsuccess = () => { ok(); };
       };
     });
     db.close();
-  });
+  }, rev);
+}
+
+for (const bucata of ['cu', 'fără']) test(`${bucata} bucata textului, o versiune peste 2⁵² revizii nu se scrie, cu motivul pe înțeles (felia 3.Bv-5)`, async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  await puneRevizia(page, 2 ** 52);
   if (bucata === 'fără') await faraBucata(page);
   await page.goto('/');
   await expect(randuri(page)).toHaveCount(1);
@@ -598,6 +602,8 @@ async function tineBucata(page: Page): Promise<() => void> {
 }
 
 test('întrebarea de la 3 s se închide singură când salvarea se termină, iar „Deschide” pleacă (felia 3.Bv-5)', async ({ page }) => {
+  // Două proiecte, așteptarea de 3 s și o reîncărcare: peste 15 s sub încărcare.
+  test.setTimeout(90_000);
   const id = await alDoileaProiect(page);
   const lasa = await tineBucata(page);
   await adauga(page, 'cerc');
@@ -612,6 +618,7 @@ test('întrebarea de la 3 s se închide singură când salvarea se termină, iar
 });
 
 test('„Renunță” la întrebarea de la 3 s: salvarea terminată apoi nu mai mută fila (felia 3.Bv-5)', async ({ page }) => {
+  test.setTimeout(90_000);
   const id = await alDoileaProiect(page);
   const lasa = await tineBucata(page);
   await adauga(page, 'cerc');
@@ -620,7 +627,8 @@ test('„Renunță” la întrebarea de la 3 s: salvarea terminată apoi nu mai 
   await fereastra(page).locator(`[data-proiect="${id}"] [data-buton="deschide"]`).click();
   await page.getByTestId('proiecte-pleaca').locator('[data-buton="pleaca-renunta"]').click({ timeout: 8000 });
   lasa();
-  await page.waitForTimeout(3000);
+  await expect.poll(() => versiuni(page), { timeout: 20_000 }).toHaveLength(2);
+  await page.waitForTimeout(1000);
   expect(await page.evaluate(() => location.hash)).toBe(adresa);
   await expect(randuri(page)).toHaveCount(2);
 });
@@ -636,6 +644,8 @@ test('bucata textului care nu răspunde deloc nu oprește salvarea (felia 3.Bv-5
 });
 
 test('fereastra închisă cât „Deschide” așteaptă salvarea: fila nu pleacă (felia 3.Bv-5)', async ({ page }) => {
+  // Două proiecte, apoi salvarea ținută: peste 15 s sub încărcare.
+  test.setTimeout(90_000);
   const id = await alDoileaProiect(page);
   const lasa = await tineBucata(page);
   await adauga(page, 'cerc');
@@ -645,7 +655,8 @@ test('fereastra închisă cât „Deschide” așteaptă salvarea: fila nu pleac
   await page.keyboard.press('Escape');
   await expect(fereastra(page)).toHaveCount(0);
   lasa();
-  await page.waitForTimeout(4000);
+  await expect.poll(() => versiuni(page), { timeout: 20_000 }).toHaveLength(2);
+  await page.waitForTimeout(1500);
   expect(await page.evaluate(() => location.hash)).toBe(adresa);
   await expect(randuri(page)).toHaveCount(2);
 });
@@ -674,4 +685,80 @@ test('fereastra închisă fără niciun gest al omului (de aplicație) ia și ea
   await expect(fereastra(page)).toHaveCount(0);
   expect(await intreabaLaIesire(page)).toBe(true);
   await elibereaza(page);
+});
+
+/** Proiectul implicit (cu un cerc), plus „Raft” și „Masa”, goale; fila rămâne pe cel implicit. */
+async function treiProiecte(page: Page): Promise<[string, string]> {
+  const raft = await alDoileaProiect(page);
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator('#proiect-nou-nume').fill('Masa');
+  await fereastra(page).locator('[data-buton="creeaza"]').click();
+  await expect(fereastra(page)).toHaveCount(0);
+  await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  const masa = await page.evaluate(() => location.hash.slice('#proiect='.length));
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator('[data-proiect="proiect"] [data-buton="deschide"]').click();
+  await expect(randuri(page)).toHaveCount(1);
+  await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+  return [raft, masa];
+}
+
+/** Fiecare `treciPeProiect` scrie întâi proiectul cerut în `sessionStorage`: cererile, în ordine. */
+async function spion(page: Page): Promise<string[]> {
+  const cereri: string[] = [];
+  await page.exposeFunction('__cerere', (v: string) => { cereri.push(v); });
+  await page.evaluate(() => {
+    const vechi = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (this: Storage, k: string, v: string) {
+      if (k === 'cncvs2.proiect' && this === sessionStorage) void (window as unknown as { __cerere: (v: string) => Promise<void> }).__cerere(v);
+      vechi.call(this, k, v);
+    };
+  });
+  return cereri;
+}
+
+for (const fel of ['„Deschide” pe alt proiect', '„Creează și deschide”']) test(`întrebarea veche pentru „Raft” nu mai pleacă după ${fel} (felia 3.Bv-6)`, async ({ page }) => {
+  // Trei proiecte, așteptarea de 3 s și o reîncărcare: peste 15 s sub încărcare.
+  test.setTimeout(90_000);
+  const [raft, masa] = await treiProiecte(page);
+  const lasa = await tineBucata(page);
+  await adauga(page, 'cerc');
+  await page.keyboard.press('Control+o');
+  await fereastra(page).locator(`[data-proiect="${raft}"] [data-buton="deschide"]`).click();
+  await expect(page.getByTestId('proiecte-pleaca')).toBeVisible({ timeout: 10_000 });
+  if (fel === '„Creează și deschide”') {
+    await fereastra(page).locator('#proiect-nou-nume').fill('Zebra');
+    await fereastra(page).locator('[data-buton="creeaza"]').click();
+  } else {
+    await fereastra(page).locator(`[data-proiect="${masa}"] [data-buton="deschide"]`).click();
+  }
+  const cereri = await spion(page);
+  // Salvarea se termină în cele 3 s ale cererii noi.
+  lasa();
+  if (fel === '„Creează și deschide”') {
+    await expect(page).not.toHaveURL(/#proiect=proiect$/, { timeout: 20_000 });
+    await expect(page.locator('[data-actiune="import.svg"]')).toBeEnabled();
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => location.hash)).not.toBe(`#proiect=${raft}`);
+    await page.keyboard.press('Control+o');
+    await expect(fereastra(page).locator('.proiect').filter({ hasText: 'Zebra' })).toHaveCount(1);
+  } else {
+    await expect(page).toHaveURL(new RegExp(`#proiect=${masa}$`), { timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    await expect(page).toHaveURL(new RegExp(`#proiect=${masa}$`));
+  }
+  // Nicio trecere pe „Raft”, nici măcar urmată de alta.
+  expect(cereri).not.toContain(raft);
+});
+
+test('revizia 2⁵² e cea mai mare care se scrie (felia 3.Bv-6)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([1]);
+  await puneRevizia(page, 2 ** 52 - 1);
+  await page.goto('/');
+  await expect(randuri(page)).toHaveCount(1);
+  await adauga(page, 'cerc');
+  await expect.poll(() => versiuni(page)).toEqual([2 ** 52 - 1, 2 ** 52]);
+  await expect(banda(page)).toHaveCount(0);
 });

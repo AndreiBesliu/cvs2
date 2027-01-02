@@ -7,7 +7,6 @@ import test from 'node:test';
 import v8 from 'node:v8';
 import vm from 'node:vm';
 import { textDocument } from '../../src/app/textDocument.ts';
-import { servesteMesajele } from './ajutor-mesaje.ts';
 import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import type { Document } from '../../src/model/document.ts';
 import { docDin, ID } from './ajutor-document.ts';

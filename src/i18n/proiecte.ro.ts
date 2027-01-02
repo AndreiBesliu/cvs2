@@ -38,7 +38,6 @@ export const roProiecte = {
   'proiecte.nou.nume': 'Numele',
   'proiecte.nou.creeaza': 'Creează și deschide',
   'proiecte.nou.nota': 'Se deschide în fila aceasta. Proiectul de acum rămâne în listă, cu tot ce e în el.',
-  'proiecte.rev-plin': 'proiectul are prea multe revizii ca să mai poată fi salvat: copiază desenul într-un proiect nou',
   'proiecte.nereusit': 'Nu a mers: {motiv}',
   'proiecte.fisier': 'Salvează ca fișier…',
   'proiecte.fisier.titlu': 'Fișierul proiectului „{nume}”',

@@ -114,8 +114,10 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   const [intrebare, setIntrebare] = useState<string | null>(null);
   /** Proiectul pe care fila vrea să treacă, cât se întreabă ce se face cu munca nesalvată (felia 3.Bv). */
   const [pleaca, setPleaca] = useState<(() => void) | null>(null);
-  const intrebataAcum = useRef(pleaca);
-  intrebataAcum.current = pleaca;
+  // Plecarea întrebată acum, știută pe loc (nu abia la randare): o cerere nouă, „Renunță” sau „Deschide oricum” o scot, iar
+  // salvarea terminată apoi n-o mai pornește (felia 3.Bv-6).
+  const intrebareVie = useRef<(() => void) | null>(null);
+  const scoateIntrebarea = (): void => { intrebareVie.current = null; setPleaca(null); };
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
@@ -264,6 +266,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
 
   /** Fila pleacă pe alt proiect abia după salvarea celui de acum; ce rămâne nesalvat se întreabă întâi (`mergi` pleacă). */
   const cerePlecarea = (mergi: () => void): void => {
+    scoateIntrebarea();
     setOcupat(true);
     // Cel mult 3 s: o salvare blocată (IndexedDB ocupat) nu ține „Deschide” oprit; ce e nesalvat se întreabă (felia 3.Bv-3).
     void Promise.race([asteaptaSalvarea().catch(() => undefined), new Promise((gata) => { setTimeout(gata, 3000); })]).then(() => {
@@ -275,12 +278,13 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
         return;
       }
       const intrebarea = (): void => { mergi(); };
+      intrebareVie.current = intrebarea;
       setPleaca(() => intrebarea);
       // Salvarea se poate termina după întrebare: atunci n-are ce întreba și pleacă (felia 3.Bv-5). Doar dacă întrebarea e
       // tot a ei: după „Renunță”, o altă întrebare sau fereastra închisă, nu mai mută nimic.
       void asteaptaSalvarea().then(() => {
-        if (inchisa.current || intrebataAcum.current !== intrebarea || nesalvat()) return;
-        setPleaca(null);
+        if (inchisa.current || intrebareVie.current !== intrebarea || nesalvat()) return;
+        scoateIntrebarea();
         intrebarea();
       }, () => undefined);
     });
@@ -326,7 +330,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   };
   const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
   const reciteste = (): Promise<void> => Promise.all([citesteLista(prefix, idProiect), citesteLegate()]).then(([l, leg]) => { setLegaturi(leg); setToate(l); });
-  const curata = (): void => { setEroare(''); setStare(''); setPleaca(null); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); setLipsesc(null); };
+  const curata = (): void => { setEroare(''); setStare(''); scoateIntrebarea(); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); setLipsesc(null); };
   /** O cerere a proiectelor din cont, prin bucata contului (cu contul deschis aici). */
   const cheama = (c: CerereProiecte): Promise<unknown> => (config !== null && uid !== null
     ? import('./PanouCont.tsx').then((m) => m.cheamaProiectele(config, uid, c))
@@ -602,10 +606,10 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
                 for (const tip of ['pointerdown', 'keydown']) {
                   addEventListener(tip, () => { gest.abort(); plecare.current = false; }, { capture: true, signal: gest.signal });
                 }
-                setPleaca(null);
+                scoateIntrebarea();
                 pleaca();
               }}>{t('proiecte.pleaca.da')}</button>
-              <button type="button" data-buton="pleaca-renunta" autoFocus onClick={() => { setPleaca(null); }}>{t('proiecte.renunta')}</button>
+              <button type="button" data-buton="pleaca-renunta" autoFocus onClick={scoateIntrebarea}>{t('proiecte.renunta')}</button>
             </div>
           </div>
         ) : null}

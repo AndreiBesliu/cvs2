@@ -17,14 +17,14 @@ CC = 'src/app/proiectContCalcul.ts'
 
 REZ = "(bucata?.textDocument ?? jsonCanonic)(d);"
 o('V01', PL, '        if (d.rev > 2 ** 52) {\n', '        if (false) {\n', 'e2e', 'se scrie o versiune pe care ușa n-o mai primește')
-o('V02', PL, "          throw new Error(t('proiecte.rev-plin'));\n", "          throw new Error('rev');\n", 'e2e', 'motivul refuzului nu se înțelege')
+o('V02', PL, "          throw new Error(t('depozit.rev-plin'));\n", "          throw new Error('rev');\n", 'e2e', 'motivul refuzului nu se înțelege')
 o('V03', PL, "import('./textDocument.ts').catch(() => null)", "import('./textDocument.ts')", 'e2e', 'fără bucata textului, salvarea cade cu totul')
-o('V04', PL, ", new Promise<null>((gata) => { setTimeout(gata, 2000, null); })", '', 'e2e', 'o bucată care nu răspunde oprește salvarea')
+o('V04', PL, ", new Promise<void>((gata) => { setTimeout(gata, 2000); })", '', 'e2e', 'o bucată care nu răspunde oprește salvarea')
 o('R1', PL, REZ, "(bucata?.textDocument ?? ((x: typeof d) => jsonCanonic({ ...x, piese: x.piese.slice(0, 1), foi: x.foi.map((f) => ({ ...f, instante: f.instante.slice(0, 1) })) })))(d);", 'e2e',
   'rezerva scrie doar prima piesă și prima instanță')
 o('R4', PL, REZ, "(bucata?.textDocument ?? ((x: typeof d) => JSON.stringify(x)))(d);", 'e2e', 'rezerva scrie fără ordinea canonică')
 o('R2', PR, '      if (inchisa.current) return;\n      // Butoanele revin', '      // Butoanele revin', 'e2e', 'fereastra închisă în așteptare tot mută fila')
-o('Q01', PR, '        if (inchisa.current || intrebataAcum.current !== intrebarea || nesalvat()) return;', '        if (inchisa.current || nesalvat()) return;', 'e2e',
+o('Q01', PR, '        if (inchisa.current || intrebareVie.current !== intrebarea || nesalvat()) return;', '        if (inchisa.current || nesalvat()) return;', 'e2e',
   '„Renunță” nu oprește plecarea de după salvare')
 CAP = '    window.onbeforeunload = (e: BeforeUnloadEvent): void => {\n'
 CORP = "      if (plecare.current) { plecare.current = false; return; }\n      if (!nesalvat()) return;\n      e.preventDefault();\n      e.returnValue = '';\n    };\n"

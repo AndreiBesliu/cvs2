@@ -139,6 +139,7 @@ export const ro = {
   'depozit.nu-se-deschide': 'Proiectul salvat nu s-a putut deschide ({motiv}). Am pornit unul nou, care nu se salvează; cel vechi rămâne în browser.',
   'actualizare.nesalvat': 'Ai modificări nesalvate, care se pierd la reîncărcare. Reîncarci oricum?',
   'depozit.eroare': 'Salvarea n-a mers: {motiv}',
+  'depozit.rev-plin': 'prea multe revizii, fă un proiect nou',
   'actualizare.gata': 'Versiune nouă gata',
   'actualizare.descarca': 'Se descarcă versiunea nouă: {procent} %',
   'actualizare.offline': 'Pregătesc lucrul offline: {procent} %',
