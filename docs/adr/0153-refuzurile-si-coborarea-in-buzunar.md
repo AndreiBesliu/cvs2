@@ -29,7 +29,10 @@ locașului incrustației și pe cea a nivelurilor în trepte (§5, a douăspreze
 3.Bt-13):** netăiatele se unesc doar pe malurile aceluiași canal, ale aceleiași freze, nu pe lanț (§5, a treisprezecea recenzie).
 **Schimbat pe 02.01.2027 (felia 3.Bt-14):** malurile se recunosc după bucățile lor, nu după locuri, deci un canal pe care
 distanța la rădăcini are un platou e un singur avertisment, pe axă; un șanț lat exact cât freza (o coroană de 6,000 mm cu Ø6) e
-refuzat cu un motiv care spune ce e de făcut (§5, a paisprezecea recenzie).
+refuzat cu un motiv care spune ce e de făcut (§5, a paisprezecea recenzie). **Schimbat pe 02.01.2027 (felia 3.Bt-15):** două maluri se
+unesc doar dacă drumul dintre ele stă pe culoar (nu trece printr-o fantă a peretelui sau peste un dinte), un offset de la R − ε
+care cade se spune, cu cutia buzunarului, iar refuzul șanțului spune lățimea din desen doar pe buzunarul desenat (§5, a
+cincisprezecea recenzie).
 
 **Problema.** Auditul a găsit trei locuri în care lucrarea trecea peste ce scria documentul fără să spună:
 
@@ -195,10 +198,16 @@ Discul se judecă pe centrul lui, pe 24 de puncte ale marginii, pe 12 la jumăta
 punctul cel mai apropiat de fiecare perete din jur (conturul și insulele, dintr-un index): acolo rămâne fâșia, oricum ar fi rotit
 canalul. Fiecare loc se judecă singur (pe un canal între două camere, câte unul pe fiecare mal), iar abia locurile netăiate ale
 aceleiași freze ale căror bucăți (eșantioanele marginii de la R − ε depărtate de rădăcini) se apropie sub pragul malurilor,
-min(2·`DEPARTE`, 2(R − ε)) (0,1 mm la frezele de peste Ø0,2), sunt un singur avertisment: malurile aceluiași canal. Locul lui e
-primul loc al grupei, mutat la jumătatea drumului spre cel mai apropiat punct al celuilalt mal, deci pe axa canalului. Un
-eșantion stă la peste `DEPARTE` de rădăcini, deci segmentul dintre două eșantioane la sub 2·`DEPARTE` nu atinge nicio rădăcină
-(nu le desparte o lărgire tăiată); peste un perete stau la cel puțin 2(R − ε). Malurile stau la 2ε, iar eșantioanele lor, la
+min(2·`DEPARTE`, 2(R − ε)) (0,1 mm de la Ø0,11 în sus, adică R − ε ≥ 0,05), iar drumul drept dintre ele stă pe culoar, sunt un
+singur avertisment: malurile aceluiași canal. Locul lui e primul loc al grupei, mutat la jumătatea drumului spre cel mai apropiat
+punct al celuilalt mal, deci pe axa canalului. Un eșantion stă la peste `DEPARTE` de rădăcini, deci
+segmentul dintre două eșantioane la sub 2·`DEPARTE` nu atinge nicio rădăcină (nu le desparte o lărgire tăiată). Pragul singur nu
+ține un perete: peste un perete întreg eșantioanele stau la cel puțin 2(R − ε), dar printr-o fantă a lui (0,03–0,055 mm într-un
+perete de 0,001, cu Ø0,1) sau peste gâtul lăsat de un dinte care închide culoarul, fără perete (0,01001 × 0,001 pe un platou, cu
+Ø6), pot sta la sub prag. De aceea, din 3.Bt-15, două eșantioane se unesc doar dacă tot drumul drept dintre ele stă la cel puțin
+R − ε − 10⁻⁶ de pereți (distanța exactă a segmentului la pereții din jur): drumul dintre malurile aceluiași canal trece peste
+culoar, cel printr-o fantă sau peste un dinte, nu. Doar mijlocul nu ajunge: cu dintele mutat în lungul gâtului, mijlocul a două
+eșantioane de pe laturile lui poate sta la 0,04 mm de el, deci la peste R − ε. Malurile stau la 2ε, iar eșantioanele lor, la
 pasul h ≤ 0,1, la cel mult √((2ε)² + (h/2)²) ≈ 0,051 mm, sub prag de la R ≈ 0,031. Pe bucăți, nu pe locuri: pe un canal pe care
 distanța la rădăcini are un platou (o insulă subțire paralelă cu peretele, la 6,000 mm de el), locul cel mai depărtat cade
 oriunde pe fiecare mal, deci locurile celor două maluri pot sta la capete diferite ale canalului. Din 3.Bt-14; pe 3.Bt-13, locurile
@@ -208,7 +217,19 @@ de judecată, cu discul judecat doar în media lor. Malurile se unesc doar pe ac
 stau la cel puțin |R1 − R2| una de alta (distanța la pereți e 1-Lipschitz), iar o freză de rest cere doar o rază mai mică
 (`rest.ts`), deci cu Ø6 și restul Ø5,995, un canal de 5,992 mm pe care nu-l scoate niciuna are două avertismente în același
 loc, câte unul pe freză, fiecare cu lățimea lui. Un canal frânt are câte un avertisment pe fiecare braț: la fiecare cot,
-regiunea de la R are o bucată mică (centrul frezei încape în colțul dinăuntru), deci brațele sunt canale despărțite.
+regiunea de la R are o bucată mică (centrul frezei încape în colțul dinăuntru), deci brațele sunt canale despărțite. O grupă cu o
+singură bucată care ține ambele maluri (jumătatea unui culoar închis de un dinte, cu un capăt rotunjit) n-are alt mal în altă
+bucată: din 3.Bt-15, locul e la jumătatea drumului spre malul opus, primul punct în care normala prin loc, spre regiune, taie din
+nou marginea de la R − ε (până acolo, normala stă în regiune, deci pe culoar), dacă e la sub pragul malurilor și pe o margine
+paralelă (cel mult 20°); la capătul unei fante oarbe, normala merge în lungul fantei și nu găsește nimic aproape, deci locul
+rămâne (pe 3.Bt-14, pe mal, la ε de axă).
+
+Dacă offsetul de la R − ε cade (Cavalier, pe un canal de 6,000005 sau 6,0002 mm cu Ø6 și un dinte de 0,005 × 0,001 pe perete:
+și la R − ε − 0,001, și până la 2,9 mm), canalele frezei nu se pot căuta. Din 3.Bt-15, avertismentul spune asta, cu cutia
+buzunarului și lățimea sub care un canal poate rămâne netăiat: „nu s-au putut căuta canalele cât freza (Ø6) ale buzunarului dintre
+(20.000, 20.000) și (100.000, 50.000): un canal lat cât freza sau mai îngust (sub 6.001 mm în desen) poate rămâne netăiat, fără alt
+semn; lărgește-l în desen sau alege o freză mai mică” (pe 3.Bt-14 se tăcea, deși oracolul vede canalul netăiat). Un astfel de
+avertisment stă înaintea locurilor și nu intră în cele cinci.
 
 Pe o tăietură se spun cel mult cinci locuri, apoi câte mai sunt („încă 154 de canale cât freza sau mai înguste nu se taie…”: pe o
 grilă de insule la 6,000 mm, sute de canale aproape la fel). Pe nivelurile incrustației în trepte care nu urmează desenul
@@ -218,11 +239,19 @@ buzunarului (`job.ts`), nu `traseuBuzunar`: fundul plat al V-carve-ului, perna �
 acolo un canal îngust îl ia freza în V. La 6,0005 mm, canalul e în rădăcină și se taie (inelul trece prin el), deci fără
 avertisment.
 
-Un șanț închis lat exact cât freza (o coroană de 6,000 mm în jurul unei insule rotunde, cu Ø6) dă la R o regiune de grosime zero,
-pe care offsetul o refuză („se atinge singur”, și la a doua încercare). Din 3.Bt-14, când regiunea iese la R + 0,001 mm (sau
-freza nu mai încape acolo), refuzul spune șanțul: „un șanț al buzunarului e lat exact cât freza (Ø6): nu se poate tăia;
-lărgește-l în desen la cel puțin 6.001 mm sau alege o freză mai mică” (`refuzLaRaza`, pe inele și pe liniile paralele). Tăierea
-lui e altă decizie („Ce rămâne”).
+Un șanț lat exact cât freza dă la R o regiune de grosime zero, pe care offsetul o refuză („se atinge singur”, sau „un contur
+deschis”, și la a doua încercare): închis (o coroană de 6,000 mm în jurul unei insule rotunde, cu Ø6) sau deschis, când regiunea
+de la R îl atinge la un capăt (un canal de 6,000 mm sub două insule subțiri cap la cap, cu un gol de 0,05 mm între ele, prin care
+regiunea de deasupra lor atinge linia de la R). Din 3.Bt-14, când regiunea iese la R + 0,001 mm (sau freza nu mai încape acolo),
+refuzul spune șanțul (`refuzLaRaza`, pe inele și pe liniile paralele), doar pentru regiunea de la R: la un inel mai departe,
+R + 0,001 ar ieși și el, iar refuzul ar vorbi de un șanț unde nu e (cu golul de 0,01, inelele cad la 5,4 mm). Pe buzunarul desenat
+(`job.ts`, pe freza buzunarului; pe frezele de rest, fără cifră), refuzul spune lățimea din desen: „un șanț al buzunarului e lat exact cât freza (Ø6): nu se poate tăia; lărgește-l în
+desen la cel puțin 6.001 mm sau alege o freză mai mică” (pe nivelurile incrustației în trepte, cu nivelul și lățimea lui, ca
+avertismentul canalelor; acolo, însă, deschiderea mai îngustă decât freza e refuzată înainte). Pe fundul plat al V-carve-ului, al
+teșirii și al pernei (regiunea e desenul decalat), din 3.Bt-15 sfatul e fără cifră: „un șanț lat exact cât freza (Ø6) nu se
+poate tăia: lărgește-l în desen sau alege o freză mai mică” (pe 3.Bt-14, „al buzunarului … cel puțin 6.001 mm” și acolo, fals: pe
+o coroană desenată de 10,004 mm, cu V90 Ø20 și fundul Ø6, pragul adevărat e pe la 10,0045). Refuzul nu spune locul șanțului
+(„Ce rămâne”). Tăierea lui e altă decizie („Ce rămâne”).
 
 ## Probele
 
@@ -362,12 +391,27 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   pe axă, iar oracolul vede lemnul (căzut pe a8c664a: două, câte unul pe mal); șase canale pe platou: cinci locuri și „încă un
   canal” (căzut pe a8c664a: „încă 7 canale”); două canale de 0,1 cu Ø0,1 despărțite de un perete de 0,001: două avertismente, pe
   axele lor; canalul de 5,992 cu Ø6 și restul Ø5,995: două avertismente în același loc, câte unul pe freză.
+  Din 3.Bt-15: canalul A (5 × 0,091 cu Ø0,1) sub un perete de 0,001 cu o fantă de 0,03, 0,045 sau 0,055 spre fanta oarbă B: două
+  avertismente, pe axa lui A și în B, cu lemn în amândouă (căzut pe 6e23173: unul, în B); canalul pe platou strâns de un dinte de
+  0,01001 × 0,001 (la 100 și la 100,037) sau 0,01002 × 0,002 (la 99,913), fără perete: două avertismente, pe axa fiecărei jumătăți,
+  cu lemn în amândouă (căzut pe 6e23173: unul); canalele de 6,000005 și 6,0002 cu Ø6 și un dinte de 0,005 × 0,001 pe perete:
+  avertismentul căutării căzute, cu cutia buzunarului (căzut pe 6e23173: nimic).
+- `test/unit/buzunar.canale.cautare.test.ts` (3.Bt-15): offsetul de la R − ε înlocuit cu unul care cade: un „necăutat”, cu cutia
+  conturului, și textul lui (și pe un nivel mutat); un necăutat nu intră în cele cinci locuri și nici în „încă N”; cel mai apropiat
+  punct al unei bucăți închise ține și segmentul de la ultimul eșantion la primul; malul opus (`malOpus`): primul punct pe normala
+  spre regiune, doar paralel și sub prag (culoarul drept, din ambele maluri; capătul lui și un capăt oblic, nimic; un U; un mal din
+  două bucăți, fără prelungirea celei de-a doua; culoarul pe arc; capătul rotunjit, fără restul cercului lui).
 - `test/unit/buzunar.sant.test.ts` (3.Bt-14): coroanele R20 / R14 cu Ø6 și R20 / R17 cu Ø3, pe inele și pe liniile paralele: refuzul
-  spune șanțul lat exact cât freza și ce e de făcut, nu „se atinge singur” (căzut pe a8c664a).
+  spune șanțul lat exact cât freza și ce e de făcut, nu „se atinge singur” (căzut pe a8c664a). Din 3.Bt-15: lățimea spusă
+  (6,001, 3,001); canalul de 6,000 sub două insule cap la cap cu golul de 0,05, pe inele și pe liniile la 0° și 37° (regiunea iese
+  la R + 0,001); cu golul de 0,01, inelele se refuză la 5,4 mm fără „șanț”; cu canalele de 6,000 și 7,000 (la R + 0,5 se atinge din
+  nou), refuzul spune șanțul; pe liniile paralele, coroana R20 / R14,5 rămâne „nu încape”; fundul plat al unui V-carve pe o coroană
+  desenată de 10,004 mm (V90 Ø20, fundul Ø6): refuzul fără „al buzunarului” și fără cifră (căzut pe 6e23173); sfatul după desen,
+  direct pe `refuzLaRaza` (nivelul mutat cu −3: 12,001 și numele lui; cel puțin 0,001; fără desen, fără cifră).
 - `test/unit/geom.offset.garzi.test.ts`, din 3.Bt-13: două pătrate la 2 mm, decalate cu 1 spre exterior, lipite pe latura x = 11;
-  două cercuri de rază 4 la 10 mm, decalate cu 1, tangente în (5, 0); două pătrate la 2,0000009 mm (sub toleranța atingerii; din
-  3.Bt-14, lângă ea: la 2,0000005, o marjă de 3·10⁻⁷ trecea proba): „se ating”; martorii la 2,01 și 10,01 mm, nimic. Pentru marja
-  cutiilor (A05, A06, B11).
+  două cercuri de rază 4 la 10 mm, decalate cu 1, tangente în (5, 0); două pătrate la 2,000000999 mm (sub toleranța atingerii; din
+  3.Bt-14, lângă ea: la 2,0000005, o marjă de 3·10⁻⁷ trecea proba; din 3.Bt-15, la 2,0000009, una de 4,6·10⁻⁷): „se ating”;
+  martorii la 2,01 și 10,01 mm, nimic. Pentru marja cutiilor (A05, A06, B11), care cere cel puțin 5·10⁻⁷.
 - `test/unit/incrustatieDreapta.oracol.buzunar.test.ts`, din 3.Bt-12: șase tăieri ale ultimei treceri a locașului fără treaptă
   lăsate la −6 (în loc de −9); în trepte, la fel pe nivelul de sus spre interior (lăsate la față) și pe deschiderea spre
   exterior, apoi pe deschiderea spre interior (desenul micșorat cu s) și pe locașul prin foaie (la −15, în loc de −18): „acoperire”
@@ -429,6 +473,8 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   la verificarea ieșirii offsetului); A01–A04 mutate pe regula din 3.Bt-14.
 - `test/otravuri/3.Bt-14.py`: B01–B11 (pragul malurilor fără limita 2(R − ε), fără ε, la 0,6 mm; unirea și între freze; bucata
   doar locul; cel mai apropiat punct al celuilalt mal; refuzul șanțului, pe inele și pe linii; marja cutiilor de 3·10⁻⁷).
+- `test/otravuri/3.Bt-15.py`: C01–C… (drumul pe culoar la unirea malurilor; malul opus; bucata închisă; căutarea căzută;
+  sfatul refuzului după desen; a doua încercare și garda regiunii de la R; marja cutiilor sub 5·10⁻⁷).
 - Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile; din 3.Bt-10, canalul cât freza; din
   3.Bt-11, canalul între o insulă și perete, între insule, fanta oarbă, freza de rest, plafonul și lățimea în desen.
 
@@ -875,6 +921,47 @@ doar în textul avertismentelor (G-code-ul, identic):
   apropiat punct greșit, de platou; refuzul șanțului ocolit (pe inele, pe linii, a doua încercare tot la R), de coroane; marja de
   3·10⁻⁷, de proba atingerii. Mutate pe codul nou: A01–A04 (`3.Bt-13.py`), M02, M03 (`3.Bt.py`), H04, H05 (`3.Bt-12.py`).
 
+**A cincisprezecea recenzie (02.01.2027, felia 3.Bt-15).** Cele două recenzii ale lui 3.Bt-14 au găsit trei lucruri importante,
+tot doar în textele avertismentelor și ale refuzurilor (G-code-ul, identic cu 3caf75a71):
+
+- **Malurile unite printr-o fantă:** canalul A (5 × 0,091 cu Ø0,1) între două camere, sub un perete de 0,001 cu o fantă de
+  0,03–0,055, iar dincolo de perete fanta oarbă B: malul lui A și capătul lui B stau prin fantă la sub pragul malurilor, deci pe
+  3.Bt-14 se uneau, iar rămânea doar avertismentul lui B; în A, lemn pe toți cei 5 mm, fără semn (pe 806f0769a, două). Cauza:
+  „peste un perete stau la cel puțin 2(R − ε)” e adevărat doar pentru un perete întreg. Acum două eșantioane se unesc doar dacă
+  drumul drept dintre ele stă pe culoar (§5). Aceeași regulă desparte și jumătățile unui culoar închis de un dinte fără perete
+  (0,01001 × 0,001 pe un platou: pe 3.Bt-14, unul; acum două), găsite de recenzie ca mărunțiș; iar locul unei grupe cu o singură
+  bucată, cu ambele maluri, vine pe axă (malul opus al bucății, pe normală), nu pe un mal.
+- **Sfatul refuzului, fals în afara buzunarului desenat:** pe fundul plat al V-carve-ului, al teșirii și al pernei, regiunea e
+  desenul decalat, deci „lărgește-l în desen la cel puțin 2R + 0,001” nu era lățimea din desen (coroana desenată de 10,004 mm cu
+  V90 Ø20 și fundul Ø6 se refuza cu „cel puțin 6.001”, pragul adevărat fiind ~10,0045), iar „al buzunarului” nu era al unui
+  V-carve. Acum cifra o spune doar lucrarea buzunarului (`job.ts`, cu nivelul incrustației în trepte), iar în rest sfatul e fără
+  cifră (§5).
+- **Golurile probei lui `refuzLaRaza`:** cifra din mesaj (otrăvurile cu 2R în loc de 2R + 0,001 scăpau), ramura în care regiunea
+  iese la R + 0,001 (canalul de 6,000 sub două insule cap la cap, cu golul de 0,05), garda regiunii de la R (cu golul de 0,01,
+  inelele cad la 5,4 mm: fără gardă, refuzul ar spune fals „șanț”), „nu încape” pe liniile paralele, a doua încercare la R + 0,001
+  (nu R + 0,5: canalele de 6,000 și 7,000) și marja cutiilor (proba prindea doar sub 4,5·10⁻⁷, cerința e 5·10⁻⁷): probate acum.
+- **Dinainte de felie:** offsetul de la R − ε care cade (canalul de 6,000005 sau 6,0002 mm cu Ø6 și un dinte de 0,005 × 0,001 pe
+  perete) lăsa căutarea canalelor fără niciun semn, deși oracolul vede 8 984 / 613 celule netăiate. Acum se spune, cu cutia
+  buzunarului (§5). Încercat și un offset puțin mai aproape de perete (R − ε − a, a până la 0,001, și mai departe, până la 2,9 mm):
+  cade și el, deci n-a intrat.
+- **Mărunțișurile:** „0,1 mm la frezele de peste Ø0,2” era de la Ø0,11 (R − ε ≥ 0,05); refuzul șanțului vine și pe canalele
+  deschise, nu doar pe cele închise (manualul și §5, îndreptate), și nu spune locul („Ce rămâne”); cel mai apropiat punct al unei
+  bucăți care e toată bucla ține și segmentul de la ultimul eșantion la primul.
+- **Măsurat:** G-code-ul, identic cu 3caf75a71 peste tot: corpusul CAM (841 de programe, cu aceleași avertismente), 300 de
+  programe la întâmplare ale familiilor lui 3.Bt-13 (aceleași avertismente), cazurile recenziei lui 3.Bt-13 (aceleași) și 200 de
+  programe ale familiilor recenziei lui 3.Bt-14 (platouri, capete, dinți, canale suprapuse), pe care avertismentele diferă doar pe
+  19, toate cu dinte: 3 cu „necăutatul” (offsetul căzut; înainte, nimic), 5 cu un avertisment în plus (jumătățile gâtului,
+  despărțite) și 11 cu locul mutat de pe mal pe axă (sau la 0,002 de ea, lângă dinte). Lângă capătul unei jumătăți, locul rămâne
+  pe mal („Ce rămâne”).
+- **Otrăvurile** (`test/otravuri/3.Bt-15.py`, C01–C34): drumul pe culoar (ocolit, doar mijlocul, toleranța cu semnul greșit sau de
+  10⁻⁴, pereții căutați în cutia nelărgită), de fantă și de dinte; malul opus (ignorat, normala spre afară, fără paralelism,
+  ultimul punct, punctele din spate, fără prag, o singură rădăcină a cercului, cercul întreg, dreapta întreagă), de dinte și de
+  probele lui directe; bucata închisă fără ultimul segment; căutarea căzută tăcută, fără „necăutat”, numărată în cele cinci, fără
+  nivel; sfatul refuzului (cifra fără desen, fără delta, fără pragul de 0,001, nivelul nenumit, 2R, R + 0,5, ramura în care
+  regiunea iese, fără gardă, inelele și liniile fără desen, „nu încape” pierdut, lucrarea fără desen), de coroane, de insulele cap
+  la cap și de V-carve; marja cutiilor de 4,6·10⁻⁷, de proba atingerii. Mutate pe codul nou: H04 (`3.Bt-12.py`), A04
+  (`3.Bt-13.py`), B09, B10 (`3.Bt-14.py`), M02, M07, M08, P07 (`3.Bt.py`).
+
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
 
@@ -923,8 +1010,15 @@ poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba 
   `DEPARTE`, nu de freză, deci un prag după freză ar face din colțuri canale cu frezele mici.
 - Canalele puțin mai înguste decât freza (5,9905…5,999 mm cu Ø6) au avertismentul, dar oracolul buzunarului tace: lemnul rămas e
   în afara regiunii la care ajunge freza, pe care oracolul n-o judecă la acoperire.
-- **Șanțul închis lat exact cât freza** (o coroană de 6,000 mm cu Ø6, de 3,000 mm cu Ø3): din 3.Bt-14, refuzul spune șanțul și
-  ce e de făcut (§5); tăierea lui (o trecere pe axă) e altă decizie, a owner-ului, lângă varianta (b) a canalului.
+- **Șanțul lat exact cât freza** (o coroană de 6,000 mm cu Ø6, de 3,000 mm cu Ø3, sau un canal deschis, atins de regiunea de la R
+  la un capăt): din 3.Bt-14, refuzul spune șanțul și ce e de făcut (§5); tăierea lui (o trecere pe axă) e altă decizie, a
+  owner-ului, lângă varianta (b) a canalului. Refuzul nu spune locul șanțului: offsetul care cade nu-l dă, iar găsirea lui (de
+  pildă ca un canal, pe regiunea de la R + 0,001) ar fi o felie a ei.
+- Locul unui canal cu o singură bucată (jumătatea unui culoar închis de un dinte) rămâne pe mal, la ε de axă, când normala prin el
+  nu taie un mal paralel la sub prag: lângă capătul rotunjit al jumătății, unde normala taie capătul (3.Bt-15, familiile recenziei
+  lui 3.Bt-14). Doar textul locului.
+- Când offsetul de la R − ε cade, avertismentul spune cutia buzunarului, nu locul canalului (3.Bt-15): nimic nu-l dă (un offset
+  puțin mai aproape de perete cade și el, până la 2,9 mm, pe cazurile găsite). Pe buzunarele mari, cutia e largă.
 - Un canal pe arc lat exact cât freza între două camere (6,000 mm, raza exterioară 25,23, 47°) face exportul refuzat („inelul la
   3.000 mm … se atinge singur”), și pe 7f2d8d7d5, deci înaintea feliilor 3.Bt (a treisprezecea recenzie): o felie a lui.
 - Două margini de rotunjire, fără efect văzut (a treisprezecea recenzie): marginea Lipschitz a eșantioanelor (10⁻⁹ mm) stă sub

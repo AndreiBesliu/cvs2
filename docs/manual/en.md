@@ -2431,9 +2431,13 @@ crosses it. The same goes for a channel as wide as a rest cutter. When no cutter
 the same and the export says where the channel is (X and Y on the sheet) among the pocket's warnings, at most five places per
 cut, then how many more there are: widen it in the drawing beyond the cutter's diameter (to 6.001 mm with a Ø6; for the opening
 under the shoulder of a stepped inlay, add twice the shoulder width), add a smaller rest cutter or choose a smaller cutter. A
-bent channel gets one place on each arm. A very sharp point (under about 3°) is also a channel that narrows below the cutter. A
-closed groove exactly as wide as the cutter (a 6.000 mm ring around a round island, with a Ø6) stops the export: the reason says
-to widen it beyond the cutter's diameter or to choose a smaller cutter.
+bent channel gets one place on each arm. A very sharp point (under about 3°) is also a channel that narrows below the cutter. If
+the application cannot search a pocket's channels (a rare drawing, for example a tooth of a few thousandths on the wall of a
+channel as wide as the cutter), the warning says so, with the pocket's corners: a channel as wide as the cutter may stay uncut
+there. A groove exactly as wide as the cutter, closed (a 6.000 mm ring around a round island, with a Ø6) or open, when the
+cutter's zone touches it at one end, stops the export: the reason says to widen it beyond the cutter's diameter (to 6.001 mm with
+a Ø6) or to choose a smaller cutter; on the flat bottom of a V-carve, a chamfer or a pillow, without a width, because there the
+zone is the offset drawing. The reason does not say where the groove is.
 
 **Islands.** Pockets on the sheet with the same depth are one pocket, whatever their part: a shape with a pocket lying
 entirely inside another is an **island** (it stays standing and the cutter goes around it, cutting its wall like the

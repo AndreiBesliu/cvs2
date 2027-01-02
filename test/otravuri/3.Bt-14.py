@@ -34,10 +34,10 @@ o('B07', BZ, "  if (!x.ok && !x.motiv.startsWith('scula nu încape')) return mot
   'refuzul rămâne al offsetului („se atinge singur”) pe coroana de 6,000 cu Ø6')
 o('B08', BZ, '  const x = offsetRegiune(contur, insule, -(raza + 0.001));', '  const x = offsetRegiune(contur, insule, -raza);', 's',
   'a doua încercare tot la R: cade la fel, deci refuzul rămâne al offsetului')
-o('B09', BZ, '      return { ok: false, motiv: k === 0 ? refuzLaRaza(contur, insule, raza, motiv) : motiv };',
+o('B09', BZ, '      return { ok: false, motiv: k === 0 ? refuzLaRaza(contur, insule, raza, motiv, desen) : motiv };',
   '      return { ok: false, motiv };', 's',
   'inelele nu întreabă de șanț: pe coroana de 6,000, cu inele, refuzul offsetului')
-o('B10', PA, ': refuzLaRaza(contur, insule, p.raza, o.motiv) };', ': o.motiv };', 's',
+o('B10', PA, ': refuzLaRaza(contur, insule, p.raza, o.motiv, desen) };', ': o.motiv };', 's',
   'liniile paralele nu întreabă de șanț: pe coroana de 6,000, cu liniile, refuzul offsetului')
 # ── Verificarea ieșirii offsetului: marja cutiilor, lângă toleranță ───────────────────────────────────────────────
 o('B11', OF, 'const MARJA_CUTII_IESIRE = 1e-5;', 'const MARJA_CUTII_IESIRE = 3e-7;', 'g',

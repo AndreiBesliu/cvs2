@@ -46,7 +46,7 @@ o('H03', CN, '  const pana = perete + rho;', '  const pana = perete - 1;', 'n',
   'niciun perete în raza căutării: punctele spre pereți lipsesc')
 # ── Locurile judecate înainte de unire ─────────────────────────────────────────────────────────────────────────────
 # H04 mutată în 3.Bt-14: netăiatele merg direct la unirea malurilor.
-o('H04', CN, 'unesteMalurile(locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t)))', 'unesteMalurile(locuri)', 'n',
+o('H04', CN, 'unesteMalurile(locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t)), pereti)', 'unesteMalurile(locuri, pereti)', 'n',
   'niciun loc judecat: canalele scoase de rest sau de o legătură au și ele avertisment')
 # H05 mutată în 3.Bt-13: netăiatele se unesc doar pe maluri (`MALURI`); din 3.Bt-14, grila și pragul vin din `pragMaluri`.
 o('H05', CN, 'const pragMaluri = (raza: number): number => Math.min(2 * DEPARTE, 2 * (raza - EPS_LEGATURA));',

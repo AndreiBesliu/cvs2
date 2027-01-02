@@ -77,25 +77,37 @@ export type RezultatInele =
   | { readonly ok: false; readonly motiv: string };
 
 /**
- * Refuzul regiunii de la R, pe înțeles: un șanț lat exact cât freza (o coroană de 6,000 mm cu Ø6) dă la R o regiune de grosime
- * zero, pe care offsetul o refuză („se atinge singur”, și la a doua încercare). Dacă la R + 0,001 mm regiunea iese (sau freza nu
- * mai încape), șanțul e de vină, iar refuzul spune ce e de făcut (recenziile lui 3.Bt-13, felia 3.Bt-14); altfel rămâne al
- * offsetului. Tăierea lui e altă decizie (ADR 0153, „Ce rămâne”).
+ * Cât e regiunea unui buzunar față de desenul lui, pentru sfatul refuzului (ca `NivelCanal` al canalelor): desenul mutat cu
+ * `delta` (spre exterior, pozitiv), deci un șanț lat de w aici e lat de w − 2·delta în desen; `unde` numește nivelul.
  */
-export function refuzLaRaza(contur: Contur, insule: readonly Contur[], raza: number, motiv: string): string {
+export type DesenSant = { readonly delta: number; readonly unde?: string };
+
+/**
+ * Refuzul regiunii de la R, pe înțeles: un șanț lat exact cât freza (o coroană de 6,000 mm cu Ø6, sau un canal închis de ambele
+ * părți de regiunea frezei, atinsă prin el) dă la R o regiune de grosime zero, pe care offsetul o refuză („se atinge singur”, și la
+ * a doua încercare). Dacă la R + 0,001 mm regiunea iese (sau freza nu mai încape), șanțul e de vină, iar refuzul spune ce e de
+ * făcut (recenziile lui 3.Bt-13, felia 3.Bt-14); altfel rămâne al offsetului. Lățimea de la care se taie o spune doar când
+ * conturul e buzunarul desenat, sau desenul mutat cu o lățime știută (`desen`, din lucrare); altfel (fundul plat al unui V-carve,
+ * al teșirii sau al pernei: desenul decalat) sfatul rămâne fără cifră (recenziile lui 3.Bt-14, felia 3.Bt-15: pe fundul plat al
+ * unui V-carve, „cel puțin 6,001 mm” era fals, iar „al buzunarului” nu era al lui). Tăierea lui e altă decizie (ADR 0153, „Ce
+ * rămâne”).
+ */
+export function refuzLaRaza(contur: Contur, insule: readonly Contur[], raza: number, motiv: string, desen?: DesenSant): string {
   const x = offsetRegiune(contur, insule, -(raza + 0.001));
   if (!x.ok && !x.motiv.startsWith('scula nu încape')) return motiv;
-  return `un șanț al buzunarului e lat exact cât freza (Ø${2 * raza}): nu se poate tăia; `
-    + `lărgește-l în desen la cel puțin ${(2 * raza + 0.001).toFixed(3)} mm sau alege o freză mai mică`;
+  if (!desen) return `un șanț lat exact cât freza (Ø${2 * raza}) nu se poate tăia: lărgește-l în desen sau alege o freză mai mică`;
+  const latime = Math.max(0.001, 2 * raza + 0.001 - 2 * desen.delta);
+  return `un șanț al buzunarului${desen.unde ? ` ${desen.unde}` : ''} e lat exact cât freza (Ø${2 * raza}): nu se poate tăia; `
+    + `lărgește-l în desen la cel puțin ${latime.toFixed(3)} mm sau alege o freză mai mică`;
 }
 
 /**
  * Inelele buzunarului, ca arbore: rădăcinile la d = R (câte una pe fiecare bucată în care încape freza), iar fiecare inel
  * la d_k + s stă în cel de la d_k care îl cuprinde: regiunea de la d_k + s e în cea de la d_k, deci fiecare bucată a ei e
  * într-o singură bucată de dinainte. `insule`: contururile închise din buzunar, care nu se ating (le judecă lucrarea).
- * `numar` numără buclele.
+ * `numar` numără buclele. `desen`: cât e conturul față de desen, pentru sfatul refuzului (`refuzLaRaza`).
  */
-export function ineleBuzunar(contur: Contur, raza: number, pasLateral: number, insule: readonly Contur[] = []): RezultatInele {
+export function ineleBuzunar(contur: Contur, raza: number, pasLateral: number, insule: readonly Contur[] = [], desen?: DesenSant): RezultatInele {
   if (!contur.inchis) return { ok: false, motiv: 'un buzunar cere un contur închis' };
   if (!(raza > 0 && Number.isFinite(raza))) return { ok: false, motiv: `raza frezei trebuie să fie pozitivă (${raza})` };
   if (!(pasLateral > 0 && pasLateral <= raza)) {
@@ -119,7 +131,7 @@ export function ineleBuzunar(contur: Contur, raza: number, pasLateral: number, i
     if (nuIncape(o)) break;
     if (!o.ok) {
       const motiv = `inelul la ${d.toFixed(3)} mm de contur: ${o.motiv}`;
-      return { ok: false, motiv: k === 0 ? refuzLaRaza(contur, insule, raza, motiv) : motiv };
+      return { ok: false, motiv: k === 0 ? refuzLaRaza(contur, insule, raza, motiv, desen) : motiv };
     }
     if (o.regiuni.length === 0) break;
     const noi: InelBuzunar[] = o.regiuni.map((r) => ({ d, bucle: [r.exterior, ...r.gauri], copii: [] }));

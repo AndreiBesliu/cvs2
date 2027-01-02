@@ -21,8 +21,8 @@ o('A02', CN, PM, 'const pragMaluri = (raza: number): number => raza;', 'n',
   'unirea de pe 3.Bt-12, la raza frezei, pe lanț: lanțurile ies câte un avertisment, pe o lărgire')
 o('A03', CN, PM, 'const pragMaluri = (raza: number): number => Math.min(0.005, 2 * (raza - EPS_LEGATURA));', 'n',
   'pragul sub cele 2ε dintre maluri: fiecare canal iese de două ori, câte un avertisment pe fiecare mal')
-o('A04', CN, '    const q = cel && cel.d < pragMaluri(l.raza) ? { x: (l.q.x + cel.p.x) / 2, y: (l.q.y + cel.p.y) / 2 } : l.q;',
-  '    const q = l.q;', 'n',
+o('A04', CN, '    const q = cel && cel.d < pragMaluri(l.raza) ? mijloc(cel.p) : l.opus ? mijloc(l.opus) : l.q;',
+  '    const q = l.opus ? mijloc(l.opus) : l.q;', 'n',
   'locul e primul mal, nu mijlocul lor: pe axa canalului cu până la ε alături')
 # ── Verificarea ieșirii offsetului: marja cutiilor ─────────────────────────────────────────────────────────────────
 o('A05', OF, 'const MARJA_CUTII_IESIRE = 1e-5;', 'const MARJA_CUTII_IESIRE = 0;', 'g',

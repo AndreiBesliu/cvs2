@@ -24546,6 +24546,32 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2027-01-02 — Felia 3.Bt-15: malurile unite doar peste culoar, căutarea căzută spusă, sfatul refuzului după desen (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-15, de la sesiunea principală, pe `wip/audit-4-cam-15`, din 3caf75a71 cu `main` adus (b62300565), din cele
+două recenzii ale lui 3.Bt-14: (1) unirea malurilor înghite un canal printr-o fantă a unui perete (comentariul „peste un perete
+stau la cel puțin 2(R − ε)” e adevărat doar pentru un perete întreg); (2) sfatul refuzului, fals în afara buzunarului desenat
+(fundul plat al V-carve-ului, al teșirii, al pernei); (3) golurile probei lui `refuzLaRaza` (cifra, ramura în care regiunea iese,
+garda `k === 0`, „nu încape”, R + 0,001, marja cutiilor); dinainte: offsetul de la R − ε care cade tace; mărunțișurile (gâtul fără
+perete, locul pe mal, canalele deschise în text, Ø0,11, bucata închisă). „G-code-ul trebuie să rămână octet cu octet ca pe
+3caf75a71 […] Otrăvurile pe tot ce schimbi (poarta la 0 VOID), probele întâi, un commit raportat cu rapidul și completul verzi.”
+
+**Started:** 02.01, 15:25.
+
+**Completed:** 02.01, 17:03. ADR 0153 (§5, „A cincisprezecea recenzie”, „Probele”, „Ce rămâne”). Două eșantioane se unesc doar
+dacă drumul drept dintre ele stă la cel puțin R − ε − 10⁻⁶ de pereți (`drumPeCuloar`, cu distanța exactă a segmentului), deci nu
+prin fantă și nici peste gâtul lăsat de un dinte; un loc fără alt mal aproape vine la jumătatea drumului spre malul opus
+(`malOpus`: primul punct al buclei pe normala spre regiune, paralel și sub prag); cel mai apropiat punct al unei bucăți închise
+ține și ultimul segment. `canaleCatFreza` dă null când offsetul de la R − ε cade, iar `canaleNetaiate` dă un „necăutat”, cu cutia
+conturului (`textNecautat`). `refuzLaRaza` primește desenul (`DesenSant`) doar de la lucrarea buzunarului (inele și linii; pe un
+nivel al incrustației, nivelul), altfel sfatul e fără cifră. Probele întâi: `buzunar.canale.maluri.test.ts` (fanta, dintele,
+offsetul căzut: roșii pe 6e23173), `buzunar.canale.cautare.test.ts` (necăutatul, bucata închisă, malul opus), `buzunar.sant.test.ts`
+(V-carve-ul: roșu; golurile probei: cifra, insulele cap la cap, garda, „nu încape”, R + 0,001, sfatul după desen),
+`geom.offset.garzi.test.ts` (golul la 9,99·10⁻⁷). G-code-ul identic cu 3caf75a71: corpusul CAM (841, aceleași avertismente), 300
+la întâmplare (aceleași), cazurile recenziei lui 3.Bt-13 (aceleași), 200 ale familiilor recenziei lui 3.Bt-14 (avertismentele
+diferă pe 19, toate cu dinte, cum e voit). Manualul în ambele limbi. Otrăvurile C01–C34; H04, A04, B09, B10, M02, M07, M08, P07
+mutate.
+
 ## 2027-01-02 — Felia 3.Bt-14: malurile după bucățile lor, șanțul cât freza refuzat pe înțeles (Model: Claude Opus 5.5)
 
 **Prompt:** felia 3.Bt-14, de la sesiunea principală, pe o ramură nouă, `wip/audit-4-cam-14`, din `a8c664a3f` (unirea 382), din
