@@ -192,9 +192,9 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     if (!r.ok) {
       return {
         ok: false,
-        motiv: 'cereConfirmare' in r ? `${nume}: freza iese din foaie; exportă foaia singură, cu confirmarea ei`
+        motiv: 'cereConfirmare' in r ? `${nume}: ${t('export.foi.refuz.iese')}`
           // Coliziunea (ADR 0392 §3): lista și „Exportă oricum” sunt ale foii exportate singure, ca ieșirea.
-          : 'coliziuni' in r ? `${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`
+          : 'coliziuni' in r ? `${nume}: ${t('export.foi.refuz.coliziune')}`
           : `${nume}: ${r.motiv}`,
       };
     }
@@ -204,7 +204,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   // nicio foaie nu e „activa”, iar Mașina nu primește nimic: altfel ar încărca programul altei foi decât cea arătată.
   const activ = facute.find((x) => doc.foi[x.k]?.id === activa);
   const afisata = activ ?? facute[0];
-  if (!afisata) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };
+  if (!afisata) return { ok: false, motiv: t('export.foi.refuz.nimic') };
   // Semnătura unei foi: fișierele ei și ale dopurilor, cu numele și amprenta programului fără comentarii (ce face mașina).
   const fisiereFoii = (r: (typeof facute)[number]['r']): FisierExportat[] => [...r.fisiere, ...r.dopuri.flatMap((d) => d.fisiere)];
   const semnaturi = await Promise.all(facute.map(async ({ r }) => JSON.stringify(await Promise.all(

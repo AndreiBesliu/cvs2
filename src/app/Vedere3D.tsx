@@ -919,7 +919,6 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       job.current?.abort();
       jobFin.current?.ctl.abort();
       jobPotrivire.current?.abort();
-      mastiAnulare.current.abort();
       tema.disconnect();
       sistem.removeEventListener('change', cere);
       c.removeEventListener('webglcontextlost', pierdut);
@@ -943,13 +942,18 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
    * cheie; unul plecat de pe foaie își lasă textura. O mutare sau o rotire nu încarcă nimic (aceeași formă): doar desenează.
    * „Doar piesa” le cere și pe „Tăiat” (masca modelelor vine din câmp).
    */
-  // Odată ales, „Doar piesa” nu mai scoate modelele din lucru: lăsat în timpul încărcării pe „Tăiat”, ar anula-o.
-  const aVrutDoar = useRef(doar);
-  if (doar) aVrutDoar.current = true;
-  const seIncarca = vedere === 'model' || aVrutDoar.current;
-  // Masca făcută după încărcare („Doar piesa” ales apoi): oprită doar la închiderea vederii, nu de o altă alegere.
-  const mastiInCurs = useRef(new Set<string>());
-  const mastiAnulare = useRef(new AbortController());
+  // O încărcare pornită merge până la capăt: nici „Tăiat”, nici „Cu placa” alese între timp n-o anulează.
+  const seIncarca = vedere === 'model' || doar || incarcInCurs.current;
+  // Masca făcută după încărcare („Doar piesa” ales apoi): oprită doar la închiderea vederii, nu de o altă alegere. Ținută
+  // după slot, nu după loc: un slot nou al aceluiași loc își cere masca, chiar cât o cerere veche e încă în lucru.
+  const mastiInCurs = useRef(new WeakSet<SlotModel>());
+  const mastiAnulare = useRef<AbortController | null>(null);
+  // Controlerul se face în efect, nu la prima randare: sub `StrictMode` (dezvoltare) curățarea rulează și la montare.
+  useEffect(() => {
+    const c = new AbortController();
+    mastiAnulare.current = c;
+    return () => { c.abort(); };
+  }, []);
 
   /** Starea modelelor, din sloturile de acum. */
   const stareDin = (): StareModel => {
@@ -1002,8 +1006,10 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
           if (ctl.signal.aborted || e instanceof ReliefAnulat || e instanceof ModelAnulat) return;
           cazut = e instanceof Error ? e.message : String(e);
           reportError(new Error(`vederea 3D, modelul: ${cazut}`));
-          // Un model căzut capătă un slot căzut: „Doar piesa” îi arată chenarul, nu-l mai așteaptă.
+          // Elementul căzut capătă un slot căzut: „Doar piesa” îi arată chenarul, nu-l mai așteaptă. Un relief ținut de
+          // dinainte rămâne (imaginea veche e mai bună decât nimic).
           if (x.fel === 'model') aplicaCampModel(k, x.forma, x.s, { motivCamp: cazut });
+          else if (!ms.has(k)) reliefCazut(k, x.forma, cazut);
         }
       }
       incarcInCurs.current = false;
@@ -1021,12 +1027,12 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
   // „Doar piesa” ales după încărcare (felia 20.1↑l-3): măștile lipsă se fac din câmpul ținut, fără să reia încărcarea; cât
   // o încărcare e în curs, o face ea la capăt (`aplicaCampModel`). O schimbare a comutatorului nu anulează nimic.
   useEffect(() => {
-    if (!doar || incarcInCurs.current) return;
-    const semnal = mastiAnulare.current.signal;
+    const semnal = mastiAnulare.current?.signal;
+    if (!doar || incarcInCurs.current || !semnal) return;
     for (const [k, m] of modele.current) {
       const f = m.forma;
-      if (f.tip !== 'model' || mastiInCurs.current.has(k) || !lipsesteMasca(m, true)) continue;
-      mastiInCurs.current.add(k);
+      if (f.tip !== 'model' || mastiInCurs.current.has(m) || !lipsesteMasca(m, true)) continue;
+      mastiInCurs.current.add(m);
       void campModelVedere(f, semnal).then((c) => {
         if (semnal.aborted || modele.current.get(k) !== m) return;
         if (c === null || 'motivCamp' in c) aplicaCampModel(k, f, m.s, c);
@@ -1045,7 +1051,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
         aplicaCampModel(k, f, m.s, { motivCamp: motiv });
         setStareModel(stareDin());
         cere();
-      }).finally(() => { mastiInCurs.current.delete(k); });
+      }).finally(() => { mastiInCurs.current.delete(m); });
     }
   }, [doar, stareModel]);
 
@@ -1094,6 +1100,16 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
     m.varf = m.max.reduce((a, b) => Math.max(a, b), -Infinity);
     m.adanc = m.varf - m.min.reduce((a, b) => Math.min(a, b), Infinity);
     ms.set(slot, m);
+    versiune.current += 1;
+  }
+
+  /** Slotul unui relief a cărui încărcare a căzut: fără textură; grila 0, ca o încărcare următoare să-l facă din nou tot. */
+  function reliefCazut(slot: string, f: FormaRelief, motiv: string): void {
+    const gol = new Float32Array(0);
+    modele.current.set(slot, {
+      forma: f, nx: 0, ny: 0, celula: f.celula, s: 1, lipsa: false, motiv, k: 1, chei: [], w: 0, h: 0, tx: 0, z: gol, min: gol, max: gol,
+      varf: 0, adanc: 0, tex: null, masca: null, texM: null,
+    });
     versiune.current += 1;
   }
 

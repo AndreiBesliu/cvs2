@@ -553,3 +553,35 @@ test('urcările expirate intră în `scoase` înainte să li se șteargă docume
   }
   assert.deepEqual((await marcaj('ana'))?.['scoase'], [u]);
 });
+
+// Felia 3.Bw-13: o noapte „oprită” (o urcare începută în timpul ei) nu ascunde lista lipsă.
+test('o listă lipsă se numără și în noaptea oprită de o urcare', async () => {
+  const id = await proiectNou('ana', 1, [fis(30, 600)]);
+  const lista = String(((await db.doc(`conturi/ana/proiecte/${id}`).get()).get('versiuni') as { lista: string }[])[0]!.lista);
+  await bucket.file(`proiecte/ana/liste/${lista}.json`).delete();
+  ceas += 25 * ORA;
+  const r = await curataProiectele(db, fisiere, new Date(ceas += 1000), {
+    dupaInstantaneu: async () => { await incepe('ana', null, 0, schelet(9), []); },
+  });
+  assert.deepEqual([r.oprite, r.faraLista], [1, 1]);
+});
+
+// Felia 3.Bw-14: `vazut` e al fiecărui cont; lista lipsă a unuia nu ține fișierele celorlalte.
+test('două conturi: lista lipsă pe primul nu oprește scoaterea fișierelor celui de-al doilea', async () => {
+  for (const u of ['aaa', 'zzz']) await db.doc(`conturi/${u}`).set({ plan: 'proba', probaPana: Timestamp.fromMillis(T0.getTime() + 100 * ZI_MS) });
+  const a = await proiectNou('aaa', 1, [fis(31, 600)]);
+  const lista = String(((await db.doc(`conturi/aaa/proiecte/${a}`).get()).get('versiuni') as { lista: string }[])[0]!.lista);
+  await bucket.file(`proiecte/aaa/liste/${lista}.json`).delete();
+  const z = await proiectNou('zzz', 2, [fis(32, 600)]);
+  await cos('zzz', 'sterge', z);
+  await cos('zzz', 'stergeDeTot', z);
+  // Interogarea ordonează după `dupa`: aaa întâi.
+  await db.doc('curatareProiecte/aaa').set({ dupa: T0.getTime() }, { merge: true });
+  ceas += 25 * ORA;
+  const r = await curata();
+  assert.deepEqual([r.conturi, r.faraLista], [2, 1]);
+  assert.deepEqual(await fisiereCont('zzz'), []);
+  const m = await marcaj('zzz');
+  assert.ok(!m || Number(m['dupa']) > ceas, `marcajul lui zzz: ${JSON.stringify(m)}`);
+});
+
