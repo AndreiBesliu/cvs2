@@ -192,16 +192,30 @@ const BLOC_MIC = 8;
 /** Indicele cuvântului de 32 de biți de jos al unui Float64 (ordinea octeților a mașinii). */
 const JOS = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1 ? 0 : 1;
 let ORD = new Int32Array(16), CHEI = new Float64Array(16), BITI = new Uint32Array(CHEI.buffer);
+/** Până la câți candidați se sortează prin inserție. */
+const SORTARE_MICA = 8;
 
 /**
- * Ordinea primelor n margini, crescătoare (21.E↑-4), în tabloul de lucru întors (primele n; refolosit la apelul următor). Cheile
- * sortate sunt marginile, cu numărul fiecăreia scris în cei 16 biți de jos ai mantisei (marginea se schimbă cu cel mult 2⁻³⁶
- * relativ, mult sub marja opririi, care citește marginile adevărate); sortarea numerică e a motorului. (Înainte, prin inserție:
- * cât pătratul candidaților pe bloc, 150 la zigzag.) Peste 65 536, cu o comparație.
+ * Ordinea primelor n margini, crescătoare (21.E↑-4), în tabloul de lucru întors (primele n; refolosit la apelul următor). Până
+ * la `SORTARE_MICA` candidați, prin inserție; peste, cheile sortate sunt marginile, cu numărul fiecăreia scris în cei 16 biți de
+ * jos ai mantisei (marginea se schimbă cu cel mult 2⁻³⁶ relativ, mult sub marja opririi, care citește marginile adevărate), iar
+ * sortarea numerică e a motorului (prin inserție ar costa cât pătratul candidaților: 150 pe bloc la zigzag). Peste 65 536, cu o
+ * comparație.
  */
 export function ordineDupaMargine(margini: Float64Array, n: number): Int32Array {
   if (ORD.length < n) { ORD = new Int32Array(n); CHEI = new Float64Array(n); BITI = new Uint32Array(CHEI.buffer); }
-  if (n <= 0x10000) {
+  if (n <= SORTARE_MICA) {
+    // Puțini candidați (o formă simplă: 1–4 pe frunză): prin inserție, pe marginile adevărate; subarray și sort ar costa mai
+    // mult decât ordinea însăși (a doua recenzie a lui 21.E↑-4).
+    for (let a = 0; a < n; a++) {
+      const m = margini[a]!;
+      let b = a - 1;
+      while (b >= 0 && margini[ORD[b]!]! > m) { ORD[b + 1] = ORD[b]!; b--; }
+      ORD[b + 1] = a;
+    }
+  } else if (n <= 0x10000) {
+    // O margine −0 (banda unei bucăți prin centrul blocului) are bitul de semn pus: sortarea o pune înaintea lui +0, iar
+    // numărul din biții de jos rămâne citit la fel; ordinea dintre 0 și −0 nu contează (aceeași margine).
     for (let a = 0; a < n; a++) { CHEI[a] = margini[a]!; const w = 2 * a + JOS; BITI[w] = (BITI[w]! & 0xffff0000) | a; }
     CHEI.subarray(0, n).sort();
     for (let a = 0; a < n; a++) ORD[a] = BITI[2 * a + JOS]! & 0xffff;
@@ -327,15 +341,15 @@ function extrudare(
   const AX = Float64Array.from(ls, (l) => l.ax), AY = Float64Array.from(ls, (l) => l.ay), BX = Float64Array.from(ls, (l) => l.bx), BY = Float64Array.from(ls, (l) => l.by);
   const ARC = Uint8Array.from(ls, (l) => (l.arc ? 1 : 0)), VARF = Uint8Array.from(eVarf, (v) => (v ? 1 : 0)), COLT = Uint8Array.from(colt, (v) => (v ? 1 : 0));
   const PV = Int8Array.from(parteVarf);
-  // Punctul cel mai apropiat de arcul l e capătul lui (`sfarsit`) sau începutul (cu suprapunerea `ovl` a celulei)?
+  // Punctul cel mai apropiat de arcul l e capătul lui (`sfarsit`) sau începutul (cu suprapunerea celulei, `SUPRAPUNERE · zero`)?
   const laCapatArc = (l: Latura, sfarsit: boolean, x: number, y: number): boolean => {
     const ex = x - (sfarsit ? l.bx : l.ax), ey = y - (sfarsit ? l.by : l.ay);
-    return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y) + ovl;
+    return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y) + SUPRAPUNERE * zero;
   };
   // Punctul cel mai apropiat de bucata k e începutul ei? (la o latură, cu t ca la banda ei, deci fără crăpături între ele)
   const laInceput = (k: number, x: number, y: number): boolean => {
     const l = ls[k]!;
-    return l.arc ? laCapatArc(l, false, x, y) : ((x - AX[k]!) * DX[k]! + (y - AY[k]!) * DY[k]!) * IL2[k]! <= ovl * ILUNG[k]!;
+    return l.arc ? laCapatArc(l, false, x, y) : ((x - AX[k]!) * DX[k]! + (y - AY[k]!) * DY[k]!) * IL2[k]! <= SUPRAPUNERE * zero * ILUNG[k]!;
   };
   // Pe o parte, la o cale deschisă: celula e strict (peste rotunjire) de partea greșită a bucății k (dreapta laturii, cercul
   // arcului)? În suprapunerea de dincolo de un capăt (mai departe decât rotunjirea), banda nu umple o asemenea celulă (§2,
@@ -390,8 +404,9 @@ function extrudare(
     return m - h > pana + slack ? Infinity : m;
   };
   // Starea celulei judecate: cea mai apropiată parte care o acoperă (distanța, numărul de ordine, u), dacă e înăuntrul căii
-  // închise, rotunjirea coordonatelor ei.
-  let dMin = Infinity, idMin = -1, uMin = 0, inauntru = false, zero = 0, ovl = 0;
+  // închise, rotunjirea coordonatelor ei. (Suprapunerea celulei se socotește pe loc din `zero`: încă o variabilă cu virgulă a
+  // închiderii, scrisă la fiecare celulă, ar însemna încă un număr alocat pe celulă.)
+  let dMin = Infinity, idMin = -1, uMin = 0, inauntru = false, zero = 0;
   // O parte (cu numărul ei de ordine `id`) la distanța d, de partea dată de semnul lui `latura` (+ la stânga căii): o ia dacă
   // acoperă celula (u în [0, W]: profilul are o înălțime pe tot intervalul) și e mai aproape (la egalitate, în 1e-12 relativ,
   // cea dinainte în ordine); înălțimea se citește o dată, pentru cea care câștigă. În rotunjirea coordonatelor (`zero`), o
@@ -415,7 +430,8 @@ function extrudare(
       for (let i = i0; i < i1; i++) {
         const x = (i + 0.5) * c, k = j * nx + i, rx = x - ox, ry = y - oy, rc = Math.sqrt(rx * rx + ry * ry);
         inauntru = masca ? masca[k] === 1 : false;
-        zero = 1e-12 * (1 + (x < 0 ? -x : x) + (y < 0 ? -y : y)); ovl = SUPRAPUNERE * zero;
+        zero = 1e-12 * (1 + (x < 0 ? -x : x) + (y < 0 ? -y : y));
+        const ovl = SUPRAPUNERE * zero;
         dMin = Infinity; idMin = -1;
         for (let q = 0; q < nr; q++) {
           const r = ord[q]!;
