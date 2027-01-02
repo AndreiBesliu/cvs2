@@ -588,3 +588,19 @@ test('latura de închidere scoasă doar când e o linie (ca de „Închide”): 
   const cuLinie = peVectorStrat(src10, g, { inchis: true, varfuri: [c.varfuri[0]!, { p: C, s: { tip: 'L' } }] }, false);
   assert.ok(cuLinie.ok, cuLinie.ok ? '' : cuLinie.motiv);
 });
+
+test('o cale închisă pornită aproape de un colț (latura de închidere sub 1 mm): tura fără ea, plină; cu latura de 3 mm, pliul cu motivul laturii scurte; o formă mică închisă nu-și pierde latura (22.B↑-7)', () => {
+  const inchisa = (pts: [number, number][]): Contur => ({ inchis: true, varfuri: linie(pts).varfuri });
+  for (const [d, celule] of [[0.002, 3200], [0.1, 3200], [0.5, 3180], [0.9, 3164]] as const) {
+    const r = peVectorStrat(src10, g, inchisa([[30 + d, 30], [50, 30], [50, 50], [30, 50], [30, 30]]), false);
+    assert.ok(r.ok && pline(r.valori) === celule, `d ${d}: ${r.ok ? pline(r.valori) : r.motiv}`);
+  }
+  const r3 = peVectorStrat(src10, g, inchisa([[33, 30], [50, 30], [50, 50], [30, 50], [30, 30]]), false);
+  assert.ok(!r3.ok && /latură de lângă un colț/.test(r3.motiv), r3.ok ? 'primit' : r3.motiv);
+  // Triunghiul cu laturile de 0,3 … 1 mm, banda de 10: nu e un inel (nu se depărtează de început de două ori cât latura de
+  // închidere), deci latura rămâne, iar banda se pliază.
+  for (const s of [0.3, 0.5, 1]) {
+    const r = peVectorStrat(src10, g, inchisa([[40, 40], [40 + s, 40], [40 + s / 2, 40 + s * 0.866]]), false);
+    assert.ok(!r.ok && /se pliază/.test(r.motiv), `triunghiul ${s}: ${r.ok ? `primit, ${pline(r.valori)} celule` : r.motiv}`);
+  }
+});
