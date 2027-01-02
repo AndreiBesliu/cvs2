@@ -1,7 +1,8 @@
 /**
  * Golurile care nu trebuie să fie (ADR 0380, felia 21.E↑-2, după recenzia lui 21.E↑; extrudarea, la zi cu 21.E↑-3):
  * - **Două șine:** două patrulatere vecine își socotesc secțiunea comună din capete opuse; o celulă cu centrul chiar pe ea nu
- *   trebuie să scape din amândouă. Pe șine oblice cu coordonate rotunde, nicio celulă goală cu toți cei patru vecini plini.
+ *   trebuie să scape din amândouă. Pe șine oblice cu coordonate rotunde, nicio celulă goală cu toți cei patru vecini plini,
+ *   și la coordonate mari (2 000 mm, cu celula de 0,1 mm; o pază, pusă înapoi în 21.E↑-4).
  * - **Extrudarea:** două părți ale aceleiași căi mai aproape decât lățimea profilului: un capăt drept (sau partea cea mai
  *   apropiată, care nu acoperă celula) nu golește o celulă pe care o acoperă altă parte (§2, precizarea din 26.12); cu
  *   ambele feluri de colțuri și ambele feluri de capete, pe hârtie și față de oracol, și pe trasee la întâmplare cu un profil
@@ -71,6 +72,22 @@ test('două șine: pe șine oblice cu coordonate rotunde, nicio celulă goală c
     if (g.length > 0) cu.push(`c = ${c}: ${a1}→${z1} / ${a2}→${z2}: ${g.length}`);
   }
   assert.ok(cazuri > 500, `doar ${cazuri} cazuri`);
+  assert.deepEqual(cu, []);
+});
+
+// Pază (21.E↑-4, la cererea recenziei lui 21.E↑-3): trecea și pe codul dinainte de 21.E↑-2, deci nu dovedește o reparație;
+// ține ca o schimbare a granițelor (suprapunerea, rotunjirea) să nu deschidă crăpături departe de origine.
+test('două șine: la coordonate mari (în jur de 2 000 mm, celula de 0,1 mm), nicio celulă goală cu toți vecinii plini', () => {
+  samanta = 11;
+  const nx = 20_500, ny = 60, c = 0.1, cu: string[] = [];
+  for (let caz = 0; caz < 12; caz++) {
+    const pt = (): PunctO => [rotund(1990 + 20 * rnd(), 0.1), rotund(0.5 + 5 * rnd(), 0.1)];
+    const a1 = pt(), z1 = pt(), a2 = pt(), z2 = pt();
+    const r = stratDinVectori({ nx, ny, celula: c }, ID, sine(a1, z1, a2, z2));
+    if (!r.ok) continue;
+    const g = gauri(r.valori, nx, ny);
+    if (g.length > 0) cu.push(`${a1}→${z1} / ${a2}→${z2}: ${g.length}`);
+  }
   assert.deepEqual(cu, []);
 });
 

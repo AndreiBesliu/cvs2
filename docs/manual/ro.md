@@ -1353,7 +1353,11 @@ verticală e un salt, iar un profil care se întoarce pe X e refuzat, cu motivul
   Un semicerc pe o linie dă un cilindru culcat; pe un cerc, jumătatea de sus a unui tor; un profil de baghetă pe un
   dreptunghi, o ramă. Unde calea trece aproape de ea însăși, fiecare loc ia profilul de la partea căii cea mai apropiată
   care ajunge până acolo: un capăt drept nu taie din profilul altei laturi. Pe o parte, un colț se rotunjește (ori se
-  îmbină) doar în afara lui, iar un capăt rotunjit doar în spatele lui: nimic nu trece pe partea cealaltă a căii.
+  îmbină) doar în afara lui, iar un capăt rotunjit doar în spatele lui: nimic nu trece pe partea cealaltă a căii, afară de un
+  ac de păr mai strâmt decât profilul. Acolo, profilul fiecărei laturi trece peste cealaltă: o cale dusă înainte 25 mm și
+  întoarsă înapoi la 2 mm de ea, cu un profil de 8 mm **la stânga**, umple și deasupra laturii de întoarcere, și sub prima
+  latură (vreo 350 mm², la dreapta laturii celei mai apropiate); **la dreapta**, profilurile merg în afară și nu se ating.
+  Desenează acul mai larg decât profilul (sau alege **Centrat**) ca fiecare latură să-și țină doar partea ei.
 - **Spin:** profilul rotit în jurul unei axe verticale prin capătul din stânga al bazei lui: o linie de la (0, H) la (R, 0) dă
   un con, un sfert de cerc o cupolă. **Pe 360°**, sau, fără bifă, **De la unghiul** / **Până la unghiul** (în grade, de la
   X-ul foii, în sens trigonometric): doar sectorul acela.

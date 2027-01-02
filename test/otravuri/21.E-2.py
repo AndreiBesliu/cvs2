@@ -15,20 +15,20 @@ def o(id, fis, vechi, nou, set, ce):
 V = 'src/relief/vectori.ts'
 S = 'src/relief/sine.ts'
 
-o('F00', V, "  // Ordinea bucăților unui bloc mic, de lucru (refolosită).",
-  "  // Ordinea bucăților unui bloc mic, de lucru (refolosită). ", 'pur',
-  'martorul: un spațiu într-un comentariu (trebuie să scape). Mutată în 21.E↑-3')
+o('F00', V, "    // Bucățile blocului în ordinea marginii; centrul blocului, de la care se socotesc marginile.",
+  "    // Bucățile blocului în ordinea marginii;  centrul blocului, de la care se socotesc marginile.", 'pur',
+  'martorul: un spațiu într-un comentariu (trebuie să scape). Mutată în 21.E↑-3 și în 21.E↑-4')
 
 # ---- Extrudarea: părțile (mutate în 21.E↑-3 pe codul nou, cu același înțeles) ----
 o('F01', V, "    if (u >= 0 && u <= W) { dMin = d; idMin = id; uMin = u; }", "    { dMin = d; idMin = id; uMin = u; }", 'pur',
   'câștigă cea mai apropiată parte, chiar dacă nu acoperă celula: groapa din spatele capătului drept, înapoi. Mutată în 21.E↑-3')
-o('F02', V, "&& (dorita === 0 || pv !== -dorita) && laCapat(ls[(li + 1) % nl]!, false, x, y)) parte(dv, latura, 3 * li + 1);",
+o('F02', V, "&& (dorita === 0 || pv !== -dorita) && laInceput((li + 1) % nl, x, y)) parte(dv, latura, 3 * li + 1);",
   "&& (dorita === 0 || pv !== -dorita)) parte(dv, latura, 3 * li + 1);", 'pur',
-  'vârful dincolo de unghiul din afară (și înaintea începutului bucății care iese). Mutată în 21.E↑-3')
-o('F03', V, "            if (t >= -EPS_DOMENIU && t <= 1 + EPS_DOMENIU) parte(acr, cr, 3 * li);", "            if (t >= -EPS_DOMENIU) parte(acr, cr, 3 * li);", 'pur',
-  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment). Mutată în 21.E↑-3')
-o('F04', V, "            else if (peArc(l, vx, vy, EPS_DOMENIU)) parte(dc,", "            else parte(dc,", 'pur',
-  'banda arcului pe tot cercul, nu doar pe arc. Mutată în 21.E↑-3')
+  'vârful dincolo de unghiul din afară (și înaintea începutului bucății care iese). Mutată în 21.E↑-3 și în 21.E↑-4')
+o('F03', V, "            if (t >= -tt && t <= 1 + tt && !(t > 1 + tz ?", "            if (t >= -tt && !(t > 1 + tz ?", 'pur',
+  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment). Mutată în 21.E↑-3 și în 21.E↑-4 (de două ori)')
+o('F04', V, "              if (z !== 2 && !(z !== 0 && zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y))) parte(dc,", "              if (!(z !== 0 && z !== 2 && zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y))) parte(dc,", 'pur',
+  'banda arcului pe tot cercul, nu doar pe arc. Mutată în 21.E↑-3 și în 21.E↑-4 (de două ori)')
 o('F05', V, "    return m - h > pana + slack ? Infinity : m;", "    return m > pana + slack ? Infinity : m;", 'pur',
   'arborele scapă bucățile care ajung doar la colțurile blocului. Mutată în 21.E↑-3')
 o('F06', V, "  const eVarf = ls.map((_, k) => inchisa || k < nl - 1);", "  const eVarf = ls.map((_, k) => k < nl - 1);", 'pur',

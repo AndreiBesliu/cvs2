@@ -25307,6 +25307,27 @@ cazuri cu arce și pe un corpus din sămânță, crăpăturile, întoarcerea com
 Rapidul (52032399533) și completul (52032429080) verzi pe `154a8a493`. Totalul +1,1 kB (1 269,0 / 1 400 cu `main`), pornirea
 neschimbată.
 
+## 2026-12-27 — Felia 21.E↑-4: reparațiile recenziei lui 21.E↑-3 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 21.E↑-3 (154a8a493) zice că se poate uni. […] Fă te rog 21.E↑-4, pe o
+ramură nouă, `wip/21.E-4`, din `unire-376` sau din main după ce intră.” (suprapunerea domeniilor mult peste „zero”, cu
+reproducerile; mărunțișurile: oracolul par-impar la capetele arcelor, G21 și G22 neechivalente, acul de păr scris clar, proba
+două șine la coordonate mari pusă înapoi, costul pe 4000² și pe arcele dese.)
+
+**Started:** 27.12, 05:00 UTC.
+
+**Completed:** 27.12. Ramura `wip/21.E-4`, din `unire-376` (`9c0fa94cc`). Probele întâi, roșii pe codul de azi
+(`relief.vectori.granite.test.ts`: pereții de dincolo de vârf la 8 000 și la 100 mm, întoarcerea de 150°, oracolul par-impar
+față de poligonul eșantionat, căile închise cu arce ale recenziei, costul pe arce dese; paze: capetele lângă arce, două șine
+la coordonate mari). Oracolul: par-impar semideschis la capetele arcelor, suprapunerea de 4 · zero, partea bucății vecine.
+Codul: suprapunerea de 4 · zero, ca distanță; pe o parte, în suprapunere, banda nu umple o celulă strict de partea greșită a
+bucății vecine; banda unui arc, doar în blocurile care îi ating domeniul; candidații sortați de motor (`ordineDupaMargine`).
+Apoi probele chiar în suprapunere (latură și arc), capătul drept la 5,5 rotunjiri și ordinea candidaților. ADR 0380 §2 (granițele,
+acul de păr cu exemplul) și „Implementarea 21.E↑-4”, manualul (ro, en). Otrăvurile `21.E-4.py` toate prinse (H12 după proba
+ordinii), martorul scăpat; ancorele mutate în `21.E-2.py` și `21.E-3.py`, rulate din nou, toate prinse; poarta 0 VOID.
+Mărimea: pornirea neschimbată (117,5 kB; cu ușa 124,4, cu Atelierul 124,8 / 125), totalul +0,4 kB (1 275,9 / 1 400);
+documentul rămâne v47.
+
 ## 2026-12-27 — Felia 28.1↑v-13: rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12 (Model: Claude Opus 5.5)
 
 **Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-12 (`6fa672480..3bf129e0d`): „nu se poate uni încă”, o fereastră
@@ -25457,6 +25478,25 @@ Fă 3.Bw-14 pe o ramură nouă, `wip/audit-7-cont-14`, din eb5ce1cbe”.
 
 **Completed:** 02.01. Patru probe pentru otrăvurile scăpate (codul din detalii, lista lipsă pe cont, fereastra la marcajele în
 drum și la încheierea moartă), granița la 10:05, textele aliniate. Fără schimbare de comportament.
+
+## 2027-01-02 — Felia 21.E↑-5: reparațiile celei de-a doua recenzii a lui 21.E↑-4 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 21.E↑-4 (7dd705a0c) spune „nu așa, dar reparația e mică și verificată”.
+[…] Pleacă din 7dd705a0c, aceeași ramură. Otrăvurile (și pe pragul nou), porțile verzi, un commit raportat.” (regresia pe
+normala exactă a unui capăt; probele otrăvurilor scăpate Q06, Q08, Q01, Q05, Q11; aria acului de păr; costul pe formele simple;
+nota despre −0.) Înainte, la reluarea din 02.01, `main` `62d816458` (unirea 381) adus în ramură (`7dd705a0c`; ciocniri doar în
+DEVLOG și în traduceri), cu rapidul și completul verzi.
+
+**Started:** 02.01, 11:30 UTC.
+
+**Completed:** 02.01. Probele întâi, roșii pe `7dd705a0c` (latura la 45° cu vârfurile pe grilă: 57 de celule pe normala
+capătului, h pe hârtie; latura apoi un arc orar; corpusul recenziei pe normalele capetelor, fără iertare). Codul și oracolul:
+regula vecinei doar dincolo de rotunjire (la latură t > 1 + zero / L, la arc în afara domeniului chiar cu toleranța zero); pe
+corpusul recenziei (~6 100 de extrudări), aceleași celule ca main. Apoi probele otrăvurilor scăpate (arcul vecin orar, arcul
+mai mare de 180°, capătul drept la 2,5 rotunjiri, razele capetelor de arc prin centre de celule), sortarea prin inserție a
+puținilor candidați și suprapunerea socotită pe loc (colectorul, 18 % → 8 % pe dreptunghiul de 4000²; diferența rămasă față de
+main, în zgomot, cu cifrele în ADR). Aria acului de păr îndreptată (~350 mm²), în ADR și în manual. Otrăvurile H30–H41 și
+ancorele mutate în `21.E-2.py`, `21.E-3.py`, `21.E-4.py`; poarta 0 VOID.
 
 ## 2026-12-26 — Felia 3.Za: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
 

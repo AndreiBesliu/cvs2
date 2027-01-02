@@ -21,11 +21,12 @@ o('G00', V, "  // Starea celulei judecate: cea mai apropiată parte care o acope
   'martorul: un spațiu într-un comentariu (trebuie să scape)')
 
 # ---- Domeniile părților ----
-o('G01', V, "          if (laSfarsit) {\n            if (eVarf[li]) {", "          if (true) {\n            if (eVarf[li]) {", 'pur',
-  'vârful și capătul rotunjit pe tot planul (greșeala din 21.E↑-2): partea greșită, pe o parte')
-o('G02', V, "              const ci = ix * ey - iy * ex, pv = parteVarf[li]!, latura = pv !== 0 ? pv : ci;",
-  "              const ci = ix * ey - iy * ex, pv = parteVarf[li]!, latura = ci;", 'pur',
-  'partea vârfului după bucata care intră, nu după sensul întoarcerii (greșită în unghiul din afară al unui colț ascuțit)')
+o('G01', V, "          if (laSfarsit) {\n            if (VARF[li]) {", "          if (true) {\n            if (VARF[li]) {", 'pur',
+  'vârful și capătul rotunjit pe tot planul (greșeala din 21.E↑-2): partea greșită, pe o parte. Mutată în 21.E↑-4')
+o('G02', V, "              const ci = ix * ey - iy * ex, pv = PV[li]!, latura = pv !== 0 ? pv : ci;",
+  "              const ci = ix * ey - iy * ex, pv = PV[li]!, latura = ci;", 'pur',
+  'partea vârfului după bucata care intră, nu după sensul întoarcerii (greșită în unghiul din afară al unui colț ascuțit). '
+  'Mutată în 21.E↑-4')
 o('G03', V, "    return cr > INTOARCERE_NEDESLUSITA ? -1 : cr < -INTOARCERE_NEDESLUSITA ? 1 : 0;",
   "    return cr > INTOARCERE_NEDESLUSITA ? 1 : cr < -INTOARCERE_NEDESLUSITA ? -1 : 0;", 'pur',
   'partea vârfului dinăuntrul întoarcerii, nu din afara ei')
@@ -33,13 +34,14 @@ o('G04', V, "const INTOARCERE_NEDESLUSITA = 1e-12;", "const INTOARCERE_NEDESLUSI
   'la o întoarcere completă, partea vârfului din semnul unei rotunjiri: goluri în fața vârfului')
 o('G05', V, "latura = pv !== 0 ? pv : ci;", "latura = pv !== 0 ? pv : -ci;", 'pur',
   'la o întoarcere nedeslușită, partea față de bucata care iese, nu față de cea care intră')
-o('G06', V, "      return sfarsit ? t >= 1 - EPS_DOMENIU : t <= EPS_DOMENIU;", "      return true;", 'pur',
-  'domeniul capătului unei laturi: tot planul (vârful și capetele dincolo de unghiul din afară)')
-o('G07', V, "    return Math.sqrt(ex * ex + ey * ey) <= d + EPS_DOMENIU * (1 + d);", "    return true;", 'pur',
-  'domeniul capătului unui arc: tot planul')
-o('G08', V, "            else if (peArc(l, vx, vy, EPS_DOMENIU)) parte(dc, sg * (l.r - rho), 3 * li);",
-  "            else if (peArc(l, vx, vy, EPS_DOMENIU)) parte(dc, sg * (rho - l.r), 3 * li);", 'pur',
-  'partea arcului întoarsă (R05 al recenziei)')
+o('G06', V, "    return l.arc ? laCapatArc(l, false, x, y) : ((x - AX[k]!) * DX[k]! + (y - AY[k]!) * DY[k]!) * IL2[k]! <= SUPRAPUNERE * zero * ILUNG[k]!;",
+  "    return l.arc ? laCapatArc(l, false, x, y) : true;", 'pur',
+  'domeniul începutului unei laturi: tot planul (vârful dincolo de unghiul din afară, capătul de început). Mutată în 21.E↑-4')
+o('G07', V, "    return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y) + SUPRAPUNERE * zero;", "    return true;", 'pur',
+  'domeniul capătului unui arc: tot planul. Mutată în 21.E↑-4')
+o('G08', V, "gresit(li + z, x, y))) parte(dc, sg * (l.r - rho), 3 * li);",
+  "gresit(li + z, x, y))) parte(dc, sg * (rho - l.r), 3 * li);", 'pur',
+  'partea arcului întoarsă (R05 al recenziei). Mutată în 21.E↑-4')
 o('G09', V, "            if (rho === 0) parte(l.r, sg, 3 * li);", "            if (rho === 0) parte(l.r, -sg, 3 * li);", 'pur',
   'centrul arcului de partea cealaltă (R07 al recenziei)')
 o('G10', V, "            } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey), ix * ey - iy * ex, 3 * li + 1);",
@@ -47,8 +49,8 @@ o('G10', V, "            } else if (capRotund) parte(Math.sqrt(ex * ex + ey * ey
   'partea capătului de final rotunjit, întoarsă')
 
 # ---- Granițele ----
-o('G11', V, "const EPS_DOMENIU = 1e-9;", "const EPS_DOMENIU = 0;", 'pur',
-  'domeniile nu se mai suprapun: celula chiar pe perpendiculara dintr-un vârf scapă (cazul 34)')
+o('G11', V, "const SUPRAPUNERE = 4;", "const SUPRAPUNERE = 0;", 'pur',
+  'domeniile nu se mai suprapun: celula chiar pe perpendiculara dintr-un vârf scapă (cazul 34). Mutată în 21.E↑-4')
 o('G12', V, "    const d = d0 <= zero ? 0 : d0, egal = 1e-12 * (1 + d);", "    const d = d0, egal = 1e-12 * (1 + d);", 'pur',
   'o distanță în rotunjire nu mai e 0: celula chiar pe cale, pe o parte, iese goală după semnul rotunjirii')
 o('G13', V, "    const lat = latura > zero ? 1 : latura < -zero ? -1 : implicit;", "    const lat = latura > zero ? 1 : latura < -zero ? -1 : -implicit;", 'pur',
@@ -74,15 +76,14 @@ o('G20', V, "        if (colt[k]) { const ci = ix * ey - iy * ex, co = qx * ey -
   "        mv = Math.sqrt(ex * ex + ey * ey);", 'pur',
   'marginea vârfului în colț după distanța la vârf (prea mare): blocurile din vârful colțului pierd colțul')
 o('G21', V, "    } else if (capRotund && ex * ix + ey * iy >= -tol && !(dorita !== 0 && (ix * ey - iy * ex) * dorita < -tol)) {",
-  "    } else if (capRotund && ex * ix + ey * iy >= tol && !(dorita !== 0 && (ix * ey - iy * ex) * dorita < -tol)) {", 'pur',
-  'semiplanul capătului de final, în arbore, prea îngust. Practic echivalentă (scapă): unde semiplanul îngustat pierde blocul '
-  '(la cel mult h + slack de prelungirea normalei capătului), banda aceleiași laturi îl ține (fâșia ei merge până la L + h + slack), '
-  'iar marginea benzii (distanța la dreaptă) e și o margine a capătului; partea capătului e chiar partea benzii (același produs '
-  'vectorial). Rămâne doar la un arc pe o parte, cu blocul de partea greșită a cercului și de cea bună a tangentei capătului')
+  "    } else if (capRotund && ex * ix + ey * iy >= tol && !(dorita !== 0 && (ix * ey - iy * ex) * dorita < -tol)) {", 'capete',
+  'semiplanul capătului de final, în arbore, prea îngust. În 21.E↑-3 scrisă „practic echivalentă”, greșit: lângă un arc mic la '
+  'capătul unei căi deschise, pe o parte, cu W mult mai mare decât calea, banda arcului nu ține blocul (recenzia lui 21.E↑-3: '
+  '72 din 5 984 de extrudări). Prinsă din 21.E↑-4 de proba capetelor lângă arce (relief.vectori.granite.test.ts)')
 o('G22', V, "      if (fx * sx + fy * sy <= tol && !(dorita !== 0 && (sx * fy - sy * fx) * dorita < -tol)) {",
-  "      if (fx * sx + fy * sy <= -tol && !(dorita !== 0 && (sx * fy - sy * fx) * dorita < -tol)) {", 'pur',
-  'semiplanul capătului de început, în arbore, prea îngust. Practic echivalentă (scapă), din același motiv ca G21: fâșia benzii '
-  'primei bucăți începe la −h − slack')
+  "      if (fx * sx + fy * sy <= -tol && !(dorita !== 0 && (sx * fy - sy * fx) * dorita < -tol)) {", 'capete',
+  'semiplanul capătului de început, în arbore, prea îngust. Ca G21: în 21.E↑-3 scrisă „practic echivalentă”, greșit (52 din '
+  '5 988 de extrudări, la recenzie); prinsă din 21.E↑-4 de proba capetelor lângă arce')
 o('G23', V, "  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : implicit;", "  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : -implicit;", 'pur',
   'partea dorită întoarsă: arborele și vârfurile lasă tocmai partea bună')
 
@@ -90,9 +91,9 @@ o('G23', V, "  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : implicit;"
 o('G24', OR, "        const latura = Math.abs(intoarcere) > 1e-12 ? (intoarcere > 0 ? -1 : 1) : ci;",
   "        const latura = ci;", 'pur',
   'oracolul: partea vârfului după bucata care intră')
-o('G25', OR, "    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= EGAL_O * (1 + P.d)) parte(P.d, cross(P.t[0], P.t[1], ex, ey));",
+o('G25', OR, "    if (dincolo <= tol && !gresit) parte(P.d, cross(P.t[0], P.t[1], ex, ey));",
   "    parte(P.d, cross(P.t[0], P.t[1], ex, ey));", 'pur',
-  'oracolul: banda oricărei bucăți, și dincolo de capetele ei')
+  'oracolul: banda oricărei bucăți, și dincolo de capetele ei. Mutată în 21.E↑-4')
 o('G26', OR, "      if (laCapat(i, true) && laCapat(j, false)) {", "      if (laCapat(i, true)) {", 'pur',
   'oracolul: vârful și dincolo de începutul bucății care iese')
 o('G27', OR, "const tangentaArcO = (sw: number, phi: number): PunctO => (sw > 0 ? [-Math.sin(phi), Math.cos(phi)] : [Math.sin(phi), -Math.cos(phi)]);",
@@ -107,5 +108,6 @@ o('G29', OR, "    } else if (o.capete === 'rotunjite' && laCapat(i, true)) {", "
 # ---- Seturile ----
 SETURI = {
     'pur': ['test/unit/relief.vectori.parte.test.ts'],
+    'capete': ['test/unit/relief.vectori.parte.test.ts', 'test/unit/relief.vectori.granite.test.ts'],
     'pur2': ['test/unit/relief.vectori.parte.test.ts', 'test/unit/relief.vectori.goluri.test.ts', 'test/unit/relief.vectori.test.ts'],
 }
