@@ -1,6 +1,6 @@
 import { cerculArcului, numarSegmente, segment, type Contur } from '../geom/contur.ts';
 import type { Sens } from '../model/document.ts';
-import { alegeIndici, centreBune, mostreBune, type FundLemn, type UrechiLemnBucla } from './urechiLemn.ts';
+import { alegeIndici, centreBune, FUND_LEGAT, FUND_TAIAT, mostreBune, type FundLemn, type UrechiLemnBucla } from './urechiLemn.ts';
 
 /**
  * Urechile decupării 3D (ADR 0352 §3, felia 20.2↑a-3): „unde ține” (ADR 0211, b), pe fundul foii tăiate fără urechi, ca la
@@ -24,6 +24,93 @@ import { alegeIndici, centreBune, mostreBune, type FundLemn, type UrechiLemnBucl
  * (refuzul lucrării la locuri alese) și cu fiecare ureche judecată când se adaugă. Rămâne setul cu mai multe urechi. Adăugarea
  * unei urechi doar scurtează flancurile celorlalte, deci nu le strică judecata. Pur, doar + − × ÷ √, pe grila g.
  */
+
+/** Un număr mai mare decât orice distanță la pătrat a grilei (în celule). */
+const DEPARTE = 1e20;
+
+/**
+ * Distanța la pătrat (în celule) de la centrul fiecărei celule la centrul celei mai apropiate celule cu `tinta[k] === 1`, exactă
+ * (Felzenszwalb și Huttenlocher: anvelopa inferioară a parabolelor, întâi pe coloane, apoi pe rânduri). Fără nicio țintă,
+ * `DEPARTE` peste tot. Doar + − × ÷.
+ */
+function distante2(tinta: Uint8Array, nx: number, ny: number): Float64Array {
+  const d = new Float64Array(nx * ny), n = Math.max(nx, ny);
+  const f = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), o = new Float64Array(n);
+  const unu = (len: number): void => {
+    let k = 0;
+    v[0] = 0; z[0] = -DEPARTE; z[1] = DEPARTE;
+    for (let q = 1; q < len; q++) {
+      let sq = 0;
+      for (;;) {
+        const p = v[k] as number;
+        sq = (((f[q] as number) + q * q) - ((f[p] as number) + p * p)) / (2 * q - 2 * p);
+        if (sq <= (z[k] as number) && k > 0) k--; else break;
+      }
+      if (sq <= (z[k] as number)) { v[0] = q; z[0] = -DEPARTE; z[1] = DEPARTE; k = 0; continue; }
+      k++; v[k] = q; z[k] = sq; z[k + 1] = DEPARTE;
+    }
+    k = 0;
+    for (let q = 0; q < len; q++) {
+      while ((z[k + 1] as number) < q) k++;
+      const p = v[k] as number;
+      o[q] = (q - p) * (q - p) + (f[p] as number);
+    }
+  };
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) f[j] = tinta[j * nx + i] === 1 ? 0 : DEPARTE;
+    unu(ny);
+    for (let j = 0; j < ny; j++) d[j * nx + i] = o[j] as number;
+  }
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) f[i] = d[j * nx + i] as number;
+    unu(nx);
+    for (let i = 0; i < nx; i++) d[j * nx + i] = Math.min(o[i] as number, DEPARTE);
+  }
+  return d;
+}
+
+const fundDecupareMemorat = new WeakMap<Uint8Array, Map<number, FundLemn>>();
+
+/**
+ * Fundul foii pentru urechile decupării 3D (ADR 0352 §3, felia 20.2↑a-4): lemnul legat de marginea foii doar prin lemn gros cel
+ * puțin cât freza D. Lemnul (ce nu e tăiat prin foaie) se erodează cu D / 2 (celulele la cel puțin D / 2 de o celulă tăiată;
+ * în afara foii, lemn), se umple din marginea grilei prin ce rămâne, apoi se dilată înapoi cu D / 2, doar pe lemnul legat de
+ * dinainte. O fâșie mai îngustă decât D (gura unui inel cu 0,5 mm între cele două treceri, o margine de 0,5 mm până la
+ * marginea foii) nu mai leagă nimic: insula din spatele ei nu ține o ureche (recenzia lui 20.2↑a-3). Pe 2D, „unde ține”
+ * rămâne pe fundul de azi (ADR 0211, limita știută). Memorat pe fund și pe D.
+ */
+export function fundDecupare(fund: FundLemn, D: number): FundLemn {
+  const m = fundDecupareMemorat.get(fund.s)?.get(D);
+  if (m) return m;
+  const { s, nx, ny, celula } = fund, N = nx * ny, r2 = (D / 2 / celula) ** 2;
+  const taiat = new Uint8Array(N);
+  for (let k = 0; k < N; k++) if (s[k] === FUND_TAIAT) taiat[k] = 1;
+  const d1 = distante2(taiat, nx, ny);
+  // Miezul: lemnul cu discul de rază D / 2 tot în lemn; umplut din marginea grilei, prin miez (vecinii pe laturi).
+  const atins = new Uint8Array(N), coada = new Int32Array(N);
+  let cap = 0, capat = 0;
+  const pune = (k: number): void => { if (atins[k] === 0 && s[k] === FUND_LEGAT && (d1[k] as number) >= r2 - 1e-9) { atins[k] = 1; coada[capat++] = k; } };
+  for (let i = 0; i < nx; i++) { pune(i); pune((ny - 1) * nx + i); }
+  for (let j = 0; j < ny; j++) { pune(j * nx); pune(j * nx + nx - 1); }
+  while (cap < capat) {
+    const k = coada[cap++] as number, i = k % nx;
+    if (i > 0) pune(k - 1);
+    if (i < nx - 1) pune(k + 1);
+    if (k >= nx) pune(k - nx);
+    if (k < (ny - 1) * nx) pune(k + nx);
+  }
+  const d2 = distante2(atins, nx, ny);
+  const out = new Uint8Array(N);
+  for (let k = 0; k < N; k++) {
+    const v = s[k] as number;
+    out[k] = v === FUND_LEGAT ? ((d2[k] as number) <= r2 + 1e-9 ? FUND_LEGAT : 0) : v;
+  }
+  const rez: FundLemn = { s: out, nx, ny, celula };
+  const h = fundDecupareMemorat.get(s) ?? new Map<number, FundLemn>();
+  h.set(D, rez);
+  fundDecupareMemorat.set(s, h);
+  return rez;
+}
 
 /** Pasul grilei punții (mm). */
 const G = 0.25;
@@ -157,6 +244,32 @@ function afara(l: readonly Bucata[] | undefined): ReadonlyArray<readonly [number
   return rez;
 }
 
+/**
+ * Partea buclei (1 la stânga sensului ei, −1 la dreapta) de care e punctul (px, py), față de segmentul i: prin piciorul
+ * perpendicularei pe segment; cu piciorul la un capăt (punctul e în evantaiul unui vârf), față de bisectoarea tangentelor celor
+ * două segmente ale vârfului (recenzia lui 20.2↑a-3: cu tangenta segmentului, o celulă din spatele întoarcerii unei fante se
+ * număra drept peretele celălalt).
+ */
+function parte(b: Bucla, i: number, px: number, py: number): 1 | -1 {
+  const j = (i + 1) % b.m, ax = b.x[i] as number, ay = b.y[i] as number, dx = (b.x[j] as number) - ax, dy = (b.y[j] as number) - ay;
+  const L2 = dx * dx + dy * dy;
+  let t = L2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  let tx = dx, ty = dy;
+  if (t === 0 || t === 1) {
+    // Vârful i (cu segmentul i − 1) sau i + 1 (cu segmentul i + 1): suma tangentelor unitare.
+    const o = t === 0 ? (i - 1 + b.m) % b.m : j, oj = (o + 1) % b.m;
+    const ex = (b.x[oj] as number) - (b.x[o] as number), ey = (b.y[oj] as number) - (b.y[o] as number);
+    const l1 = Math.sqrt(L2), l2 = Math.sqrt(ex * ex + ey * ey);
+    if (l1 > 0 && l2 > 0) {
+      const sx = dx / l1 + ex / l2, sy = dy / l1 + ey / l2;
+      // O întoarcere de 180° (o fantă cât freza): tangentele se anulează; rămâne segmentul.
+      if (sx * sx + sy * sy > 1e-12) { tx = sx; ty = sy; }
+    }
+  }
+  return tx * (py - (ay + dy * t)) - ty * (px - (ax + dx * t)) >= 0 ? 1 : -1;
+}
+
 /** O bucată legată (4-vecini) a celulelor `pe` din `start`: coada, cât a cuprins; `opreste` la prima celulă care îl satisface. */
 function inunda(pe: Uint8Array, nx: number, ny: number, start: number, vazut: Uint8Array, coada: Int32Array, opreste: (k: number) => boolean): { readonly n: number; readonly oprit: boolean } {
   let cap = 0, nc = 0;
@@ -232,18 +345,15 @@ function urecheBuna(b: Bucla, c: readonly number[], e: number, W: number, ariaMi
       if (inE) aE[k] = 1;
       if (inAlta) aAlta[k] = 1;
       if (!inE || subVarf) continue;
-      let dP = Infinity, sP = 0, tP = 0;
+      let dP = Infinity, sP = 0;
       for (const [i, ta, tb] of palierE) {
         const d = dist2(b, i, ta, tb, px, py);
-        if (d < dP) { dP = d; sP = i; tP = (ta + tb) / 2; }
+        if (d < dP) { dP = d; sP = i; }
       }
       if (dP > R2) continue;
       punte[k] = 1;
       nr++;
-      if (dP >= prag2) {
-        const j = (sP + 1) % b.m, ax = b.x[sP] as number, ay = b.y[sP] as number, dx = (b.x[j] as number) - ax, dy = (b.y[j] as number) - ay;
-        perete[k] = dx * (py - (ay + dy * tP)) - dy * (px - (ax + dx * tP)) >= 0 ? 1 : -1;
-      }
+      if (dP >= prag2) perete[k] = parte(b, sP, px, py);
     }
   }
   if (nr * G * G < ariaMin) return false;
@@ -273,12 +383,15 @@ function cuUna(c: readonly number[], s: number): { readonly c: number[]; readonl
   return { c: n, e: n.indexOf(s) };
 }
 
+/** Câte locuri cu lemn legat au căzut la judecata punții (puntea tăiată, subțire sau unită cu a altei urechi). */
+type Respinse = { n: number };
+
 /** Urechile din `ordine` (lungimi pe buclă), judecate pe rând: cele care trec. */
-function judecaPeRand(b: Bucla, ordine: readonly number[], W: number, ariaMin: number): number[] {
+function judecaPeRand(b: Bucla, ordine: readonly number[], W: number, ariaMin: number, r: Respinse): number[] {
   let bune: number[] = [];
   for (const s of ordine) {
     const u = cuUna(bune, s);
-    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c;
+    if (urecheBuna(b, u.c, u.e, W, ariaMin)) bune = u.c; else r.n++;
   }
   return bune;
 }
@@ -293,7 +406,7 @@ const golBucla = (m: number, a: number, c: number): number => {
  * Cele mai depărtate în plan (ADR 0352 §3): prima, locul bun cel mai depărtat de mijlocul buclei; apoi, pe rând, locul bun cu
  * cea mai mare distanță până la cel mai apropiat ales, cu golul pe buclă de cel puțin `gol` pași, dacă urechea lui trece.
  */
-function departeInPlan(b: Bucla, centre: Uint8Array, n: number, gol: number, W: number, ariaMin: number): number[] {
+function departeInPlan(b: Bucla, centre: Uint8Array, n: number, gol: number, W: number, ariaMin: number, r: Respinse): number[] {
   const { m, x, y, pas } = b;
   let cx = 0, cy = 0;
   for (let i = 0; i < m; i++) { cx += x[i] as number; cy += y[i] as number; }
@@ -308,7 +421,7 @@ function departeInPlan(b: Bucla, centre: Uint8Array, n: number, gol: number, W: 
     if (best < 0) break;
     const u = cuUna(alese, best * pas);
     dMin[best] = -1;
-    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) continue;
+    if (!urecheBuna(b, u.c, u.e, W, ariaMin)) { r.n++; continue; }
     alese = u.c;
     ix.push(best);
     const bx = x[best] as number, by = y[best] as number;
@@ -322,31 +435,37 @@ function departeInPlan(b: Bucla, centre: Uint8Array, n: number, gol: number, W: 
   return alese;
 }
 
+/** Urechile decupării pe o buclă: ca la 2D, plus câte locuri cu lemn legat au căzut la judecata punții (motivul avertismentului). */
+export type UrechiDecupare = UrechiLemnBucla & { readonly respinse: number };
+
 /**
- * Urechile decupării pe bucla c (exterioară, deci de foaie): câte au încăput, centrele lor (lungimi de la vârful 0) și dacă
- * sunt cele de la distanțe egale. `departe`: cât se duce palierul spre lemn (freza, D); R: raza frezei; W: palierul.
+ * Urechile decupării pe bucla c (exterioară, deci de foaie): câte au încăput, centrele lor (lungimi de la vârful 0), dacă
+ * sunt cele de la distanțe egale și câte locuri cu lemn legat au căzut la judecata punții. `departe`: cât se duce palierul spre
+ * lemn (freza, D); R: raza frezei; W: palierul.
  */
 export function urechiDecupareBucla(
   c: Contur, sens: Sens, fund: FundLemn, departe: number, R: number, W: number, n: number, pasMaxim: number, cuEgale: boolean,
-): UrechiLemnBucla {
+): UrechiDecupare {
   const { P, bune } = mostreBune(c, sens, 'exterior', fund, departe, pasMaxim);
   const m = bune.length;
-  if (m === 0 || n < 1 || !(R > 0)) return { cate: 0, centre: [], egale: false };
+  if (m === 0 || n < 1 || !(R > 0)) return { cate: 0, centre: [], egale: false, respinse: 0 };
   const pas = P / m;
   const centre = centreBune(bune, Math.floor(W / 2 / pas + 1e-9));
   const b = bucla(c, m, R), ariaMin = (2 * R * W - Math.PI * R * R) / 2;
   if (cuEgale && W * (1 + REZERVA) <= 0.9 * (P / n)) {
     const egale = Array.from({ length: n }, (_, k) => ((k + 0.5) * P) / n);
-    if (egale.every((s) => centre[Math.round(s / pas) % m] === 1) && judecaPeRand(b, egale, W, ariaMin).length === n) {
-      return { cate: n, centre: egale, egale: true };
+    const r: Respinse = { n: 0 };
+    if (egale.every((s) => centre[Math.round(s / pas) % m] === 1) && judecaPeRand(b, egale, W, ariaMin, r).length === n) {
+      return { cate: n, centre: egale, egale: true, respinse: 0 };
     }
   }
   let gol = Math.max(1, Math.ceil(W / 0.9 / pas));
   while (0.9 * gol * pas < W * (1 + REZERVA)) gol++;
+  const r: Respinse = { n: 0 };
   const pe = alegeIndici(centre, n, gol).map((i) => i * pas);
-  const peBune = judecaPeRand(b, pe, W, ariaMin);
-  if (peBune.length === n) return { cate: n, centre: peBune, egale: false };
-  const plan = departeInPlan(b, centre, n, gol, W, ariaMin);
+  const peBune = judecaPeRand(b, pe, W, ariaMin, r);
+  if (peBune.length === n) return { cate: n, centre: peBune, egale: false, respinse: 0 };
+  const plan = departeInPlan(b, centre, n, gol, W, ariaMin, r);
   const ales = plan.length >= peBune.length ? plan : peBune;
-  return { cate: ales.length, centre: ales, egale: false };
+  return { cate: ales.length, centre: ales, egale: false, respinse: r.n };
 }

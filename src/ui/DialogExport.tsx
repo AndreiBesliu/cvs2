@@ -9,7 +9,7 @@ import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
   PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, pragTuratieMica, propunereNume, turatieMaximaDin, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
   PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, TURATIE_IMPLICITA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
-  type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
+  type Coliziune, type DecupareFaraUrechi, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { motivPeInteles, avertismentPeInteles } from './motivCalcul.ts';
@@ -39,7 +39,7 @@ import {
   INTRARI_IMPLICITE, intregInMargini, jocFolosit, laturi, LUNGIME_ZIGZAG_IMPLICITA, margineBuna, margineDopMica, MAXIM_REST, PLACUTE_NUMITE, puntiBune,
   RAMPA_IMPLICITA, razaEliceImplicita, restBun, rezervaExplicatii, legaDescrierile, idDescriere, spatiuFolosit, textStrans, UNGHI_COBORARE_IMPLICIT, URECHI_IMPLICITE, type BunRand,
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
-  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, urechiGresitePeFoi, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
+  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, urechiGresitePeFoi, PUNTE_MIN_DECUPARE_RAND, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, cheieFrezaT, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
@@ -750,6 +750,13 @@ export function DialogExport(
    * programul neocolit, cu altă listă.
    */
   const [ocolireCeruta, setOcolireCeruta] = useState<readonly Coliziune[] | null>(null);
+  /**
+   * O decupare 3D rămasă fără nicio ureche (felia 20.2↑a-4): „Exportă oricum” ține chiar lista primită și pleacă la fiecare
+   * export de după (workerul o judecă întâi, apoi ieșirea și atingerile), până la alt document sau la bifa scoasă.
+   */
+  const faraUrechi = stare && !stare.ok ? stare.faraUrechi : undefined;
+  const [faraUrechiVazute, setFaraUrechiVazute] = useState<readonly DecupareFaraUrechi[] | null>(null);
+  const faraUrechiBifate = faraUrechi !== undefined && faraUrechiVazute === faraUrechi;
   const ocolita = stare !== null && !stare.ok && stare.ocolita === true;
   const ocolibile = coliziuni !== undefined && !ocolita && coliziuni.some((c) => c.treiD);
   /**
@@ -766,6 +773,7 @@ export function DialogExport(
     setConfirmata(null);
     setColiziuniVazute(null);
     setOcolireCeruta(null);
+    setFaraUrechiVazute(null);
     setOrdineFoaie(dinRanguri());
     setOrdineToate(undefined);
     intrareInToate.current = undefined;
@@ -781,7 +789,7 @@ export function DialogExport(
   /** Cererea exportului din ce arată fereastra, plus confirmările date (atingerile, ocolirea). Chemată doar la clic. */
   const cerereFereastra = (extra: Pick<CerereExport, 'confirmareColiziuni' | 'ocolire'>): CerereExport => ({
     origine, z0, post, unitati, valori: valori(), valoriRelief: valoriReliefToate(), ...(scule.size > 1 && strategie ? { strategieScula: strategie } : {}),
-    ...(iesireTrimisa ? { confirmareIesire: iesireTrimisa } : {}), ...extra,
+    ...(iesireTrimisa ? { confirmareIesire: iesireTrimisa } : {}), ...(faraUrechiVazute ? { confirmareFaraUrechi: faraUrechiVazute } : {}), ...extra,
     // Cu „Toate foile” și „A mea”, ordinea globală (felia 28.9↑g-5): fiecare foaie se taie în ordinea arătată pe ea, cu piesele comune.
     ordine: toateOrdine ? toateOrdine.ordine : ordineMea, ...(toate ? { toateFoile: true } : {}),
     // Fără supracursă (0), cererea e cea de dinainte (ADR 0176); cu ea, și bifa tăieturilor cât foaia (ADR 0177).
@@ -1251,7 +1259,11 @@ export function DialogExport(
     .map(({ foaie: alta, g }) => ((text) => (alta === undefined ? text : t('export.urechi.pe-foaie', { foaie: alta, text })))(
       g.fel === 'incap' ? t('motiv.urechi-incap', { grosime: fmtFreza.format(g.grosime), foaie: fmtFreza.format(g.foaie) })
         : g.fel === 'varf' ? t('motiv.urechi-varf', { adancime: fmtFreza.format(g.adancime), varf: fmtFreza.format(g.varf), grosime: fmtFreza.format(g.grosime) })
-          : t('motiv.urechi-scurte', { latime: fmtFreza.format(g.latime), freza: fmtFreza.format(g.freza), grosime: fmtFreza.format(g.grosime) })));
+          : g.decupare
+            ? t('motiv.urechi-scurte-decupare', {
+              latime: fmtFreza.format(g.latime), freza: fmtFreza.format(g.freza), punte: fmtFreza.format(PUNTE_MIN_DECUPARE_RAND), minim: fmtFreza.format(g.freza + PUNTE_MIN_DECUPARE_RAND),
+            })
+            : t('motiv.urechi-scurte', { latime: fmtFreza.format(g.latime), freza: fmtFreza.format(g.freza), grosime: fmtFreza.format(g.grosime) })));
   const dopuriBune = operatii.every((o) => motiveDop(param[o.cheie]).length === 0);
   const urechiLaLoc = operatii.every((o) => motiveUrechi(o, param[o.cheie]).length === 0);
   // Numele fișierului (ADR 0291 §5): propunerea din numele foii (altfel baza de azi), până când omul scrie altul. Pe un
@@ -2765,6 +2777,24 @@ export function DialogExport(
             )}
           </div>
         )}
+        {faraUrechi && faraUrechi.length > 0 && (
+          <div className="confirmare-iesire" data-testid="fara-urechi">
+            <div role="alert">
+              <p><strong>{t('export.faraUrechi.titlu')}</strong></p>
+              <ul>
+                {faraUrechi.map((x) => ((unde) => (
+                  <li key={`${x.id}|${x.j}`} data-fara-urechi={x.id}>{x.bucle > 1 ? t('export.faraUrechi.bucla', { unde, j: String(x.j + 1) }) : unde}</li>
+                ))(descrieri.get(x.id) ?? x.id))}
+              </ul>
+              <p>{t('export.faraUrechi.ce')}</p>
+            </div>
+            <label>
+              <input type="checkbox" checked={faraUrechiBifate} data-camp="confirma-fara-urechi"
+                onChange={(e) => { setFaraUrechiVazute(e.target.checked ? faraUrechi : null); }} />
+              {t('export.faraUrechi.confirma')}
+            </label>
+          </div>
+        )}
         {pl && textPlacute && (pl.confirmare ? (
           <div className="confirmare-iesire" data-testid="placute-iesire">
             <div role="alert"><p>{textPlacute}</p></div>
@@ -2807,7 +2837,7 @@ export function DialogExport(
             <p role="status" className="nota" data-nota="unde-tine-puse">{t('export.urechi.undeTine.puse', { n: undeTinePuse })}</p>
           )}
         <div className="butoane">
-          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}
+          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || (faraUrechi !== undefined && !faraUrechiBifate) || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala}
             data-buton="exporta" data-trimite={trimiteAcum || undefined} title={valid ? undefined : motivInvalid}
             onClick={() => {
               if (!valid || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala) return;

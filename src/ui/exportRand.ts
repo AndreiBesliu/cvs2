@@ -5,7 +5,7 @@ import {
   AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
   Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
-  type ParametriCanelura, type Coliziune, type LocOcolit, margineDopPreaMica, margineMinimaDopDecupat,
+  type ParametriCanelura, type Coliziune, type DecupareFaraUrechi, type LocOcolit, margineDopPreaMica, margineMinimaDopDecupat,
 } from './actiuniExportTipuri.ts';
 import { citesteNumar, citesteViteza } from './numar.ts';
 
@@ -1198,6 +1198,8 @@ export type StareExport =
     readonly coliziuni?: readonly Coliziune[]; readonly confirmabil?: boolean;
     /** Lista e a programului ocolit (ADR 0395): au rămas doar atingeri 2D. */
     readonly ocolita?: boolean;
+    /** Buclele decupărilor 3D rămase fără nicio ureche (felia 20.2↑a-4), cu „Exportă oricum”. */
+    readonly faraUrechi?: readonly DecupareFaraUrechi[];
   };
 
 /** Câte nume de plăcuțe arată nota exportului; restul, „…”. */
@@ -1376,9 +1378,14 @@ export type RandUrechi = Pick<Rand, 'tip' | 'urechi' | 'modUrechi' | 'adancime' 
 export type GresealaUrechi =
   | { readonly fel: 'incap'; readonly grosime: number; readonly foaie: number }
   | { readonly fel: 'varf'; readonly adancime: number; readonly varf: number; readonly grosime: number }
-  | { readonly fel: 'scurte'; readonly latime: number; readonly freza: number; readonly grosime: number };
+  | { readonly fel: 'scurte'; readonly latime: number; readonly freza: number; readonly grosime: number; readonly decupare?: true };
 /** Îngăduința vârfului urechilor, ca lucrarea (`EPS_VARF`, `src/cam/urechi.ts`). */
 const EPS_VARF_RAND = 1e-9;
+/**
+ * Puntea cea mai subțire a unei urechi a decupării 3D la grosimea plină (mm), ca lucrarea (`PUNTE_MIN_DECUPARE`, `src/cam/job.ts`;
+ * o probă le ține egale): pe decupare, urechile cel puțin D + 0,5 (felia 20.2↑a-4).
+ */
+export const PUNTE_MIN_DECUPARE_RAND = 0.5;
 /**
  * Urechile unui profil față de foaie, de adâncime și de freză (ADR 0028 §2; felia 28.9↑g-3, constatarea R5), cu regula lucrării
  * (`job.ts`): grosimea sub foaie; tăietura sub vârful lor (foaia minus grosimea, de la fața de sus), altfel n-ar exista (la
@@ -1386,7 +1393,7 @@ const EPS_VARF_RAND = 1e-9;
  * locurile alese fără niciun loc (`alese`), fără grosimea foii sau cu un câmp necitit (îl spune verificarea lui). Cu grosimea
  * cât foaia, doar aceea.
  */
-export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, alese: number): readonly GresealaUrechi[] {
+export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, alese: number, decupare = false): readonly GresealaUrechi[] {
   if (p.tip !== 'profil' || !p.urechi || grosimeFoaie === undefined || (p.modUrechi === 'alese' && alese === 0)) return [];
   const g = citesteNumar(p.grosimeUreche), adancime = citesteNumar(p.adancime), latime = citesteNumar(p.latimeUreche), D = citesteNumar(p.diametruScula);
   if (g === null || adancime === null || latime === null || D === null) return [];
@@ -1394,7 +1401,9 @@ export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, a
   const varf = grosimeFoaie - g;
   const out: GresealaUrechi[] = [];
   if (adancime <= varf + EPS_VARF_RAND) out.push({ fel: 'varf', adancime, varf, grosime: grosimeFoaie - adancime });
-  if (latime < D - EPS_VARF_RAND) out.push({ fel: 'scurte', latime, freza: D, grosime: g });
+  // Pe decuparea 3D, puntea cere cel puțin `PUNTE_MIN_DECUPARE_RAND` peste freză (felia 20.2↑a-4), ca lucrarea.
+  if (decupare && latime < D + PUNTE_MIN_DECUPARE_RAND - EPS_VARF_RAND) out.push({ fel: 'scurte', latime, freza: D, grosime: g, decupare: true });
+  else if (latime < D - EPS_VARF_RAND) out.push({ fel: 'scurte', latime, freza: D, grosime: g });
   return out;
 }
 
@@ -1404,21 +1413,21 @@ export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, a
  * singură dată, fără numele vreunei foi (felia 28.9↑g-6), și când pe foaia rândului urechile nu încap (`incap` le oprește pe
  * celelalte acolo).
  */
-export function urechiGresitePeFoi(p: RandUrechi, o: Pick<OperatieExport, 'grosime' | 'alteFoi' | 'valori'>): readonly { readonly foaie?: string; readonly g: GresealaUrechi }[] {
-  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]);
-  const rez: { readonly foaie?: string; readonly g: GresealaUrechi }[] = urechiGresite(p, o.grosime, alese).map((g) => ({ g }));
+export function urechiGresitePeFoi(p: RandUrechi, o: Pick<OperatieExport, 'grosime' | 'alteFoi' | 'valori' | 'decupare3d'>): readonly { readonly foaie?: string; readonly g: GresealaUrechi }[] {
+  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]), decupare = o.decupare3d === true;
+  const rez: { readonly foaie?: string; readonly g: GresealaUrechi }[] = urechiGresite(p, o.grosime, alese, decupare).map((g) => ({ g }));
   let scurte = rez.find((x) => x.g.fel === 'scurte')?.g;
   for (const f of o.alteFoi ?? []) {
     if (vazute.has(f.grosime)) continue;
     vazute.add(f.grosime);
-    for (const g of urechiGresite(p, f.grosime, alese)) {
+    for (const g of urechiGresite(p, f.grosime, alese, decupare)) {
       if (g.fel !== 'scurte') rez.push({ foaie: f.foaie, g });
       else scurte ??= g;
     }
   }
   // Prea scurte, judecate pe o foaie unde nu încap (pe foaia rândului): lungimea nu ține de foaie.
   if (!scurte && rez.some((x) => x.g.fel === 'incap')) {
-    const g = urechiGresite(p, Number.POSITIVE_INFINITY, alese).find((x) => x.fel === 'scurte');
+    const g = urechiGresite(p, Number.POSITIVE_INFINITY, alese, decupare).find((x) => x.fel === 'scurte');
     if (g) scurte = g;
   }
   if (scurte && !rez.some((x) => x.g.fel === 'scurte')) rez.push({ g: scurte });

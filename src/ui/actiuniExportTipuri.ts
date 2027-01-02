@@ -128,7 +128,8 @@ export function laturiOferite(deschise: number, noduri: number, curenta: LaturaE
  * `src/jobs/protocolCam.ts`, `src/jobs/rezumat.ts`); interfața le citește de aici, ca tipuri.
  */
 import type { Coliziune, DopExportat, DopSimulat, LocOcolit, ParametriExport } from '../jobs/protocolCam.ts';
-export type { Coliziune, LocOcolit };
+import type { DecupareFaraUrechi } from '../cam/job.ts';
+export type { Coliziune, DecupareFaraUrechi, LocOcolit };
 import type { RezumatJob } from '../jobs/rezumat.ts';
 export type { DopSimulat, ParametriExport, RaspunsPotrivire } from '../jobs/protocolCam.ts';
 import type { PotrivireV } from '../sim/potrivire.ts';
@@ -251,7 +252,9 @@ export type RezultatExport =
     readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean;
     /** Atingerile rămase după ocolire (ADR 0395, felia 21.D↑c): doar pe 2D, cu „Exportă oricum”. */
     readonly ocolita?: boolean;
-  };
+  }
+  /** O decupare 3D a rămas fără nicio ureche (felia 20.2↑a-4): „Exportă oricum” cu aceeași listă. */
+  | { readonly ok: false; readonly motiv: string; readonly faraUrechi: readonly DecupareFaraUrechi[] };
 
 /**
  * O foaie din arhiva „Toate foile” (ADR 0210 §5): numele ei, numele foilor identice cu ea (ies o dată, ×N), fișierele ei din

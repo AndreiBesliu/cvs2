@@ -29,8 +29,14 @@
  *    jos ale decupării, și niciuna în amprentă: placa e străpunsă doar de decupare, pe drumul ei.
  * 5. **urechile**: sub drumul decupării (la mai puțin de R de el), coloanele netăiate până la fund; o componentă a lor care
  *    leagă lemnul de la fund dinspre piesă de cel dinspre placă (o punte) e o ureche și are undeva cel puțin grosimea cerută;
- *    restul (așchiile de pe fundul canalului, la frontul de lângă flancurile urechilor) se numără deoparte. Piesa e legată de marginea ferestrei prin lemnul de la fund (umplerea
- *    din margine, prin coloanele cu lemn): cu urechi, nu cade.
+ *    restul (așchiile de pe fundul canalului, la frontul de lângă flancurile urechilor) se numără deoparte. Placa e lemnul de la
+ *    fund legat de marginea ferestrei prin lemn gros cel puțin cât freza (felia 20.2↑a-4: o fâșie mai îngustă, în gura unui
+ *    inel sau lângă marginea foii, nu ține o insulă). Piesa e legată de placă prin lemnul de la fund al plăcii, al urechilor și
+ *    al ei: cu urechi, nu cade.
+ *
+ * Alarma falsă știută a regulii (c): pe o crestătură a piesei puțin mai lată decât freza (6–6,7 mm cu Ø6), freza intră, dar
+ * nu ajunge la R√2 + marja de colțurile fundului ei; regula o spune „neacoperită”, deși decuparea e bună (recenzia lui
+ * 20.2↑a-3). Probele nu folosesc astfel de crestături.
  *
  * Ce nu judecă: frezele de alt fel pe decupare (decuparea se taie cu o freză plată), subtăierile (simulatorul are o singură
  * înălțime pe coloană), timpul.
@@ -430,13 +436,30 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
   // de R de amprentă) și spre placă. O așchie rămasă pe fundul canalului, la marginea frontului de lângă flancul unei urechi
   // (sub 0,2 mm, între coloane străpunse), nu leagă nimic: se numără deoparte (`fragmente`), nu ca ureche.
   // Placa: lemnul de la fund legat de marginea ferestrei, fără urechi și fără partea piesei (o insulă rămasă într-o cavitate a
-  // piesei nu e placă: recenzia lui 20.2↑a-2).
+  // piesei nu e placă: recenzia lui 20.2↑a-2), legat doar prin lemn gros cel puțin cât freza (recenzia lui 20.2↑a-3: o fâșie de
+  // 0,5 mm între cele două treceri din gura unui inel nu ține o insulă). Pe grilă: miezul sunt celulele fără nicio celulă
+  // străină (tăiată, sub drum sau lângă piesă) la mai puțin de D / 2 (în afara ferestrei, lemn); umplerea din marginea ferestrei
+  // merge prin miez; placa e lemnul la cel mult D / 2 de miezul atins.
   const laPiesaK = (a: number, b: number): boolean => caz.amprenta.distanta(cx(a), cy(b), R) < R;
-  const placa = new Uint8Array(nx * ny), coadaP: number[] = [];
-  const puneP = (k: number): void => {
-    const a = k % nx, b = (k - a) / nx;
-    if (!placa[k] && !sub[k] && H[k]! > -G + EPS && !laPiesaK(a, b)) { placa[k] = 1; coadaP.push(k); }
-  };
+  const lemnPlaca = new Uint8Array(nx * ny);
+  for (let k = 0; k < nx * ny; k++) { const a = k % nx, b = (k - a) / nx; if (!sub[k] && H[k]! > -G + EPS && !laPiesaK(a, b)) lemnPlaca[k] = 1; }
+  const rc = R / pg, rc2 = rc * rc, ri = Math.ceil(rc);
+  const miez = new Uint8Array(nx * ny);
+  for (let b = 0; b < ny; b++) {
+    for (let a = 0; a < nx; a++) {
+      if (!lemnPlaca[b * nx + a]) continue;
+      let gros = true;
+      for (let dj = -ri; dj <= ri && gros; dj++) for (let di = -ri; di <= ri; di++) {
+        if (di * di + dj * dj >= rc2) continue;
+        const aa = a + di, bb = b + dj;
+        if (aa < 0 || bb < 0 || aa >= nx || bb >= ny) continue;
+        if (!lemnPlaca[bb * nx + aa]) { gros = false; break; }
+      }
+      if (gros) miez[b * nx + a] = 1;
+    }
+  }
+  const atins = new Uint8Array(nx * ny), coadaP: number[] = [];
+  const puneP = (k: number): void => { if (!atins[k] && miez[k]) { atins[k] = 1; coadaP.push(k); } };
   for (let i = 0; i < nx; i++) { puneP(i); puneP((ny - 1) * nx + i); }
   for (let j = 0; j < ny; j++) { puneP(j * nx); puneP(j * nx + nx - 1); }
   while (coadaP.length > 0) {
@@ -445,6 +468,17 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
     if (i < nx - 1) puneP(c + 1);
     if (c >= nx) puneP(c - nx);
     if (c < (ny - 1) * nx) puneP(c + nx);
+  }
+  const placa = new Uint8Array(nx * ny);
+  for (let b = 0; b < ny; b++) {
+    for (let a = 0; a < nx; a++) {
+      if (!atins[b * nx + a]) continue;
+      for (let dj = -ri; dj <= ri; dj++) for (let di = -ri; di <= ri; di++) {
+        if (di * di + dj * dj > rc2) continue;
+        const aa = a + di, bb = b + dj;
+        if (aa >= 0 && bb >= 0 && aa < nx && bb < ny && lemnPlaca[bb * nx + aa]) placa[bb * nx + aa] = 1;
+      }
+    }
   }
   const vazut = new Uint8Array(nx * ny);
   let urechi = 0, fragmente = 0, grosimeUrechiMin = Infinity, ariaUrechiMin = Infinity;
@@ -490,11 +524,17 @@ export function judecaDecuparea(text: string, caz: CazDecupareD): { readonly inc
       inc.push({ fel: 'ureche', mesaj: `o ureche are la grosimea plină doar ${fmt(ariaUrechiMin)} mm² (cel puțin ${caz.urechi.ariaMin})` });
     }
   }
-  // Piesa ținută: umplerea din marginea ferestrei, prin coloanele cu lemn la fund, ajunge la o coloană a amprentei.
+  // Piesa ținută: umplerea din placă (lemnul gros legat de marginea ferestrei), prin coloanele cu lemn la fund ale plăcii, ale
+  // urechilor (sub drum) și ale piesei, ajunge la o coloană a amprentei. O fâșie subțire sau o insulă (lemn la fund în afara
+  // plăcii și departe de piesă) nu leagă nimic (felia 20.2↑a-4).
   const legat = new Uint8Array(nx * ny), coada: number[] = [];
-  const pune = (k: number): void => { if (!legat[k] && H[k]! > -G + 0.01) { legat[k] = 1; coada.push(k); } };
-  for (let i = 0; i < nx; i++) { pune(i); pune((ny - 1) * nx + i); }
-  for (let j = 0; j < ny; j++) { pune(j * nx); pune(j * nx + nx - 1); }
+  const pune = (k: number): void => {
+    if (legat[k] || !(H[k]! > -G + 0.01)) return;
+    const a = k % nx, b = (k - a) / nx;
+    if (!placa[k] && !sub[k] && !laPiesaK(a, b)) return;
+    legat[k] = 1; coada.push(k);
+  };
+  for (let k = 0; k < nx * ny; k++) if (placa[k]) pune(k);
   while (coada.length > 0) {
     const c = coada.pop()!, i = c % nx, j = (c - i) / nx;
     if (i > 0) pune(c - 1);

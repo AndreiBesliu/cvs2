@@ -9,7 +9,7 @@ import type { LocOcolit } from '../sim/ocolire.ts';
 
 export type { LocOcolit };
 import type { IesireFoaie } from '../cam/iesire.ts';
-import type { CoteRelief } from '../cam/job.ts';
+import type { CoteRelief, DecupareFaraUrechi } from '../cam/job.ts';
 import type { CerereCote, FrezaFinisare } from '../cam/reliefFinisare.ts';
 import type { Montaj, OrigineXY } from '../ir/montaj.ts';
 import type { BancaBurghie } from '../model/bancaBurghie.ts';
@@ -112,6 +112,11 @@ export type ParametriExport = {
    * programul ocolit se judecă din nou. Atingerile 2D rămase trec doar cu `confirmareColiziuni` pe lista lor nouă.
    */
   readonly ocolire?: readonly Coliziune[];
+  /**
+   * Buclele decupărilor 3D rămase fără nicio ureche (ADR 0352 §3, felia 20.2↑a-4), așa cum le-a văzut omul când a ales
+   * „Exportă oricum”: trec doar dacă sunt exact cele calculate acum.
+   */
+  readonly confirmareFaraUrechi?: readonly DecupareFaraUrechi[];
 };
 
 /**
@@ -231,7 +236,12 @@ export type RaspunsExport =
     readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean;
     /** Lista e a programului ocolit (ADR 0395, felia 21.D↑c): au rămas doar atingeri 2D, de confirmat cu „Exportă oricum”. */
     readonly ocolita?: boolean;
-  };
+  }
+  /**
+   * O decupare 3D a rămas fără nicio ureche (ADR 0352 §3, felia 20.2↑a-4): piesa se desprinde la ultima trecere și o poate
+   * lovi freza. Nu se scrie nimic; „Exportă oricum” trimite înapoi chiar lista aceasta.
+   */
+  | { readonly ok: false; readonly motiv: string; readonly faraUrechi: readonly DecupareFaraUrechi[] };
 
 /** Traseul (ADR 0038 §2), cu centrele urechilor „unde ține” (ADR 0211, b), în lume: semnele lor de pe pânză. */
 export type RaspunsTraseu =

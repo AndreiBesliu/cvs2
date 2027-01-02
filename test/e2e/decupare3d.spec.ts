@@ -7,7 +7,8 @@ import { test, expect, type Page } from '@playwright/test';
  * cu nota lui și fără degajări; G-code-ul exportat are decuparea după finisare, prin toată placa (18 mm, foaia implicită), pe
  * trecerile degroșării, cu urechile la 2 mm de fund, și nimic în silueta treptelor (40 × 40 mm, la colțul foii). Din felia
  * 20.2↑a-3, urechile decupării se pun singure unde țin (fără cartonașele locurilor), iar „Din frezele mele” nu oferă pe rândul
- * ei freza profilată.
+ * ei freza profilată. Din felia 20.2↑a-4, o decupare rămasă fără nicio ureche (foaia strânsă în jurul piesei: între tăietură
+ * și marginea foii rămân 0,5 mm, deci niciun lemn gros cât freza) oprește exportul, iar „Exportă oricum” îl dă fără urechi.
  */
 
 test.use({ locale: 'ro-RO' });
@@ -96,5 +97,55 @@ test('„Relief 3D decupat” pe un model: rândul decupării în export și G-c
   expect(Math.min(...adancimi)).toBeCloseTo(-18, 3);
   // Urechile: o parte a ultimei treceri se ridică la 2 mm de fund (−16).
   expect([...adancimi].some((a) => Math.abs(a + 16) < 1e-3)).toBe(true);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('decuparea fără nicio ureche (foaia strânsă în jurul piesei): exportul cere confirmarea, apoi iese fără urechi', async ({ page }) => {
+  // Importul, rolul, fereastra exportului, calculul câmpului și două confirmări: ~15 s singură, mai mult sub încărcare.
+  test.setTimeout(120_000);
+  await modelPus(page);
+  const lista = page.locator('select[data-camp="rol"]'), buton = page.locator('button[data-rol="relief3d-decupat"]');
+  if (await buton.count() > 0) await buton.click();
+  else await lista.selectOption('relief3d-decupat');
+  await expect(page.locator('[data-nod="operatie"]')).toHaveCount(3);
+  // Foaia de 46,5 × 46,5: treptele (40 × 40, în colț) au, la dreapta și sus, 6,5 mm până la margine, deci tăietura (lată cât
+  // freza Ø6) lasă 0,5 mm de lemn: nicio ureche n-are lemn gros de care să țină.
+  await page.keyboard.press('Escape');
+  const panou = page.locator('[data-panou="proprietati"]');
+  if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
+  for (const c of ['foaie-latime', 'foaie-inaltime']) {
+    const l = page.locator(`[data-camp="${c}"]`);
+    await l.fill('46,5');
+    await l.press('Enter');
+    await expect(l).toHaveValue('46,5');
+  }
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-buton="exporta"]').click();
+  // Întâi confirmarea decupării fără urechi (exportul o cere înaintea ieșirii din foaie), apoi ieșirea din foaie (piesa stă
+  // în colț, deci freza iese pe stânga și jos).
+  const fara = page.getByTestId('fara-urechi'), iesire = page.getByTestId('iesire-foaie');
+  await expect(fara).toBeVisible({ timeout: 30_000 });
+  await expect(fara).toContainText('O decupare 3D a rămas fără nicio ureche');
+  await expect(fara.locator('[data-fara-urechi]')).toHaveCount(1);
+  await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
+  await fara.locator('[data-camp="confirma-fara-urechi"]').check();
+  await page.locator('[data-buton="exporta"]').click();
+  await expect(iesire).toBeVisible({ timeout: 30_000 });
+  await iesire.getByRole('checkbox').check();
+  const descarcare = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  const text = readFileSync(await (await descarcare).path(), 'ascii');
+  expect(text.indexOf('decupare 3D')).toBeGreaterThan(0);
+  // Fără urechi: nicio poziție a decupării la 2 mm de fund (−16); trecerea de jos, la −18.
+  let z = Number.NaN, aici = false;
+  const adancimi = new Set<number>();
+  for (const l of text.split('\n')) {
+    if (/^\(/.test(l)) { aici = /decupare 3D/.test(l); continue; }
+    const m = /Z(-?\d+(?:\.\d+)?)/.exec(l);
+    if (m) z = Number(m[1]);
+    if (aici && /^G[123]\b/.test(l) && z < 0) adancimi.add(z);
+  }
+  expect(Math.min(...adancimi)).toBeCloseTo(-18, 3);
+  expect([...adancimi].some((a) => Math.abs(a + 16) < 1e-3)).toBe(false);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

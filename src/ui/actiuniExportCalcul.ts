@@ -195,6 +195,8 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
         motiv: 'cereConfirmare' in r ? `${nume}: ${t('export.foi.refuz.iese')}`
           // Coliziunea (ADR 0392 §3): lista și „Exportă oricum” sunt ale foii exportate singure, ca ieșirea.
           : 'coliziuni' in r ? `${nume}: ${t('export.foi.refuz.coliziune')}`
+          // O decupare 3D fără urechi (felia 20.2↑a-4): confirmarea e a foii exportate singure, ca ieșirea și coliziunea.
+          : 'faraUrechi' in r ? `${nume}: ${t('export.foi.refuz.faraUrechi')}`
           : `${nume}: ${r.motiv}`,
       };
     }

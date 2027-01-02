@@ -9,7 +9,7 @@ import { partiCuUrechi } from '../cam/partiUrechi.ts';
 import { programeDopuri } from '../cam/dopV.ts';
 import { programeDopuriDrepte } from '../cam/dopDrept.ts';
 import type { DopCalculat } from '../cam/incrustatie.ts';
-import { planuriRelief, programDinDocument, REGIM_IMPLICIT, type CoteRelief, type Regim, type RezultatJob } from '../cam/job.ts';
+import { planuriRelief, programDinDocument, REGIM_IMPLICIT, type CoteRelief, type DecupareFaraUrechi, type Regim, type RezultatJob } from '../cam/job.ts';
 import { cotePuncte, loturiCote, type CerereCote } from '../cam/reliefFinisare.ts';
 import { motivMiscariAer } from '../cam/regimExport.ts';
 import { PLAFON, type Document } from '../model/document.ts';
@@ -110,6 +110,8 @@ function ocolesteFoaia(
 
 /** Confirmarea „Exportă oricum” trece doar pe exact atingerile calculate acum (aceleași locuri, aceleași lipsuri). */
 const aceleasiColiziuni = (a: readonly Coliziune[] | undefined, b: readonly Coliziune[]): boolean => a !== undefined && JSON.stringify(a) === JSON.stringify(b);
+/** Buclele decupării fără urechi confirmate de om (felia 20.2↑a-4): exact cele calculate acum. */
+const aceleasiFaraUrechi = (a: readonly DecupareFaraUrechi[] | undefined, b: readonly DecupareFaraUrechi[]): boolean => a !== undefined && JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Numele fișierului unui dop (ADR 0170 §3): al programului foii, cu `-dop-<N>` după origine (`cncvs2-stanga-jos-dop-1.nc`,
@@ -205,6 +207,11 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
   const parcare = p.parcare ? { parcare: { x: p.parcare.x, y: p.parcare.y } } : {};
   const job = programFoii(doc, regim, p.supracursa ?? 0, p.prinFoaie === true, reliefuri, cote);
   if (!job.ok) return job;
+  // O decupare 3D fără nicio ureche (ADR 0352 §3, felia 20.2↑a-4): piesa liberă pe un model poate lovi freza, deci exportul
+  // cere confirmarea omului, pe exact lista asta (abatere de la ADR 0211 b, unde zero urechi trec doar cu avertismentul).
+  if (job.faraUrechi && job.faraUrechi.length > 0 && !aceleasiFaraUrechi(p.confirmareFaraUrechi, job.faraUrechi)) {
+    return { ok: false, motiv: 'o decupare 3D a rămas fără nicio ureche: exportul cere confirmarea ta', faraUrechi: job.faraUrechi };
+  }
   const iesire = iesireDinFoaie(job.program, foaie.stoc);
   if (iesire) {
     const { stanga, dreapta, jos, sus } = iesire.depasire;

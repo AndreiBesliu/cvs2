@@ -71,8 +71,8 @@ import {
   type ParametriUrechi,
 } from './urechi.ts';
 import { centrePeLaturi } from './urechiLaturi.ts';
-import { urechiLemnBucla, type FundLemn, type LaturaLemn } from './urechiLemn.ts';
-import { urechiDecupareBucla } from './urechiDecupare.ts';
+import { urechiLemnBucla, type FundLemn, type LaturaLemn, type UrechiLemnBucla } from './urechiLemn.ts';
+import { fundDecupare, urechiDecupareBucla } from './urechiDecupare.ts';
 
 /**
  * Raza drumului unei tăieturi: raza frezei; pe o parte, cu profilul desenat, fundul plat al siluetei r(0) (marginea profilată,
@@ -532,8 +532,23 @@ export type RezultatJob =
      * semnele de lângă traseu.
      */
     readonly urechiLemn?: readonly Punct[];
+    /**
+     * Buclele decupărilor 3D care cer urechi, dar n-au primit niciuna (ADR 0352 §3, felia 20.2↑a-4): exportul le cere
+     * confirmarea omului. Lipsă: niciuna.
+     */
+    readonly faraUrechi?: readonly DecupareFaraUrechi[];
   }
   | { readonly ok: false; readonly motiv: string };
+
+/** O buclă a unei decupări 3D fără nicio ureche: tăietura (id-ul în lume) și bucla (din câte are). */
+export type DecupareFaraUrechi = { readonly id: string; readonly j: number; readonly bucle: number };
+
+/**
+ * Cât trebuie să aibă, cel puțin, puntea unei urechi a decupării 3D la grosimea plină, de-a lungul drumului (mm): W − D
+ * (ADR 0028). Sub ea, puntea ar exista doar din aliasul grilei (recenzia lui 20.2↑a-3), deci urechile mai scurte de D + 0,5
+ * se refuză pe decupare (ADR 0352 §3, felia 20.2↑a-4). Aceeași margine în fișa exportului (`PUNTE_MIN_DECUPARE_RAND`).
+ */
+export const PUNTE_MIN_DECUPARE = 0.5;
 
 /** Câte bucle numește avertismentul urechilor „unde ține” prea puține; celelalte se numără. */
 const BUCLE_NUMITE = 5;
@@ -550,6 +565,23 @@ function avertismentLemn(putine: readonly BuclaPutine[]): string {
   const rest = putine.length - numite.length;
   const cate = putine.length === 1 ? 'o buclă are' : `${putine.length} bucle au`;
   return `urechile „unde ține”: ${cate} mai puține urechi decât cere numărul, fiindcă în jurul lor nu e destul lemn de care să țină: ${numite.join('; ')}${rest > 0 ? `; și încă ${rest}` : ''}`;
+}
+
+/** O buclă a unei decupări 3D cu mai puține urechi: și dacă vreun loc cu lemn legat a căzut la judecata punții. */
+type BuclaPutinaDecupare = BuclaPutine & { readonly punte: boolean };
+
+/**
+ * Avertismentul urechilor decupării 3D (ADR 0352 §3, felia 20.2↑a-4): cu motivul adevărat, lemnul gros legat de placă sau,
+ * unde el este, puntea care s-ar tăia ori s-ar uni cu a altei urechi.
+ */
+function avertismentDecupare(putine: readonly BuclaPutinaDecupare[]): string {
+  const numite = putine.slice(0, BUCLE_NUMITE).map((x) => `${x.id}${x.bucle > 1 ? ` (bucla ${x.j + 1})` : ''}: ${x.k} din ${x.n}`);
+  const rest = putine.length - numite.length;
+  const cate = putine.length === 1 ? 'o buclă are' : `${putine.length} bucle au`;
+  const motiv = putine.some((x) => x.punte)
+    ? 'fiindcă în jurul lor nu e destul lemn gros cât freza, legat de placă, iar unde este, puntea urechii s-ar tăia sau s-ar uni cu a altei urechi'
+    : 'fiindcă în jurul lor nu e destul lemn gros cât freza, legat de placă';
+  return `urechile decupării 3D: ${cate} mai puține urechi decât cere numărul, ${motiv}: ${numite.join('; ')}${rest > 0 ? `; și încă ${rest}` : ''}`;
 }
 
 /**
@@ -839,6 +871,9 @@ export function programDinDocument(
   }
   // Urechile „unde ține” (ADR 0211, b): buclele cu mai puține decât numărul și centrele lor, în lume.
   const putine: BuclaPutine[] = [];
+  // Pe decuparea 3D (felia 20.2↑a-4): avertismentul cu motivul ei și buclele rămase fără nicio ureche (de confirmat la export).
+  const putineDecupare: BuclaPutinaDecupare[] = [];
+  const faraUrechi: DecupareFaraUrechi[] = [];
   const puncteLemn: Punct[] = [];
   // Regulile pe laturi (ADR 0211, c): buclele cu mai puține urechi decât numărul, pe fiecare regulă.
   const putineLaturi: Record<'lungi' | 'scurte', BuclaPutine[]> = { lungi: [], scurte: [] };
@@ -1608,6 +1643,9 @@ export function programDinDocument(
       }
       // Pe axa tăieturii, puntea ține grosimea doar pe W − D (ADR 0028, precizarea din 09.10): mai îngustă decât freza,
       // ar fi mai subțire sau n-ar exista.
+      if (faraContur(t.forma) && t.urechi.latime < D + PUNTE_MIN_DECUPARE - EPS_VARF) {
+        return { ok: false, motiv: `${t.idLume}: pe decuparea 3D, urechile de ${t.urechi.latime} mm sunt prea scurte pentru freza Ø${D}: puntea urechii ar avea sub ${PUNTE_MIN_DECUPARE} mm la grosimea plină; fă-le de cel puțin ${D + PUNTE_MIN_DECUPARE} mm` };
+      }
       if (t.urechi.latime < D - EPS_VARF) {
         return { ok: false, motiv: `${t.idLume}: urechile de ${t.urechi.latime} mm sunt mai scurte decât diametrul frezei (Ø${D}), deci puntea de peste tăietură ar fi mai subțire de ${g} mm sau n-ar exista` };
       }
@@ -1637,11 +1675,17 @@ export function programDinDocument(
       const parte: LaturaLemn = latura;
       // Pe decuparea 3D (ADR 0352 §3), fiecare ureche își judecă și puntea pe drumul frezei (`urechiDecupare.ts`): silueta are
       // fante și colțuri concave, deci un loc cu lemn legat poate avea puntea mâncată de alt perete sau unită cu a vecinei.
-      const rez = bucle.map((c) => (faraContur(t.forma)
-        ? urechiDecupareBucla(c, t.sens, fund, D, R, u.latime, u.numar, fund.celula, !t.intrari)
+      // Pe decupare, lemnul legat de placă doar prin lemn gros cât freza (`fundDecupare`, felia 20.2↑a-4): o fâșie mai îngustă
+      // (gura unui inel, o margine lângă marginea foii) nu ține o ureche. Pe 2D, fundul de azi (ADR 0211, limita știută).
+      const decupare = faraContur(t.forma);
+      const rez: ReadonlyArray<UrechiLemnBucla & { readonly respinse?: number }> = bucle.map((c) => (decupare
+        ? urechiDecupareBucla(c, t.sens, fundDecupare(fund, D), D, R, u.latime, u.numar, fund.celula, !t.intrari)
         : urechiLemnBucla(c, t.sens, parte, fund, D, u.latime, u.numar, fund.celula, !t.intrari)));
       rez.forEach((r, j) => {
-        if (r.cate < u.numar) putine.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar });
+        if (decupare && r.cate < u.numar) {
+          putineDecupare.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar, punte: (r.respinse ?? 0) > 0 });
+          if (r.cate === 0) faraUrechi.push({ id: t.idLume, j, bucle: bucle.length });
+        } else if (r.cate < u.numar) putine.push({ id: t.idLume, j, bucle: bucle.length, k: r.cate, n: u.numar });
         for (const s of r.centre) {
           const q = punctLa(bucle[j] as Contur, s)?.p;
           if (q) puncteLemn.push(q);
@@ -1882,6 +1926,7 @@ export function programDinDocument(
   const refuzFinisare = faFinisari(taieturi.length);
   if (refuzFinisare !== null) return { ok: false, motiv: refuzFinisare };
   if (putine.length > 0) avertismente.push(avertismentLemn(putine));
+  if (putineDecupare.length > 0) avertismente.push(avertismentDecupare(putineDecupare));
   for (const regula of ['lungi', 'scurte'] as const) {
     if (putineLaturi[regula].length > 0) avertismente.push(avertismentLaturi(regula, putineLaturi[regula]));
   }
@@ -1903,7 +1948,10 @@ export function programDinDocument(
   // relief și pe model, cu lungimea liberă și tăișul știute, coada se judecă exact la export (ADR 0392 §5), nu aici.
   const peste = refuzTais(program, freze, operatiiTaisExact(doc));
   if (peste) return { ok: false, motiv: peste };
-  return { ok: true, program, avertismente, ...(puncteLemn.length > 0 ? { urechiLemn: puncteLemn } : {}) };
+  return {
+    ok: true, program, avertismente, ...(puncteLemn.length > 0 ? { urechiLemn: puncteLemn } : {}),
+    ...(faraUrechi.length > 0 ? { faraUrechi } : {}),
+  };
 }
 
 /** Intervalele oprite ale căii inversate (Direcție): s devine P − s; pe o cale închisă, a rămâne în [0, P). */

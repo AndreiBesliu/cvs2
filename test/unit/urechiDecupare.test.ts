@@ -8,11 +8,14 @@
  *   (pe o latură, drumul de jos dintre ele le desparte); la gura fantei, nu.
  * - Golul pe buclă dintre două urechi vecine e cel puțin W / 0,9 (refuzul lucrării la locuri alese, `urecheCareNuIncape`).
  * - Un cerc din două arce (drumul în jurul unui disc): locurile la distanțe egale, toate.
+ * - Un U cu fanta de 12,1 mm (felia 20.2↑a-4): benzile pereților se ating fără să se suprapună, deci urechile nu stau față în față.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { urechiDecupareBucla } from '../../src/cam/urechiDecupare.ts';
 import { arc, LINIE, type Contur } from '../../src/geom/conturBaza.ts';
+import { offsetInchis } from '../../src/geom/offset.ts';
+import { punctLa } from '../../src/cam/parcurgere.ts';
 
 const R = 3, D = 6, W = 8, CEL = 0.25;
 
@@ -100,3 +103,40 @@ test('un cerc din două arce (drumul în jurul unui disc Ø14): locurile la dist
     assert.equal(r.egale, true, `${n} urechi, la distanțe egale`);
   }
 });
+
+/**
+ * Drumul frezei în jurul unui U cu doi dinți de 5 mm, lungi `lung`, și fanta de 12,1 mm între ei (baza de 4 mm), mutat cu
+ * (150, 150): în fantă, axele celor două treceri stau la 6,1 mm, deci benzile lor (R de o parte și de alta) nu se suprapun, dar
+ * se ating pe grilă (golul de 0,1 mm e sub o celulă). Lemnul a două urechi față în față, pe pereții fantei, se unește prin
+ * benzile alăturate (recenzia lui 20.2↑a-3: unirea căutată doar prin banda urechii nu vede două benzi alăturate care nu se
+ * suprapun). Palierele a două urechi de pe pereți diferiți nu stau față în față: |Δy| ≥ W + 2 (cu câte un milimetru de flanc).
+ */
+function uFanta121(lung: number): Contur {
+  const w = 12.1;
+  const piesa = poligon(([[0, 0], [10 + w, 0], [10 + w, lung], [5 + w, lung], [5 + w, 4], [5, 4], [5, lung], [0, lung]] as const).map(([x, y]) => [150 + x, 150 + y] as const));
+  const o = offsetInchis(piesa, R);
+  if (!o.ok) assert.fail(o.motiv);
+  return o.contururi[0]!;
+}
+for (const lung of [24, 40]) {
+  for (const n of [6, 8, 10]) {
+    test(`U-ul cu fanta de 12,1 mm, dinții de ${lung} mm, ${n} urechi: nicio pereche față în față pe pereții fantei`, () => {
+      const c = uFanta121(lung);
+      const r = urechiDecupareBucla(c, 'urcare', fundTotLegat300(), D, R, W, n, CEL, false);
+      const xSt = 158, xDr = 150 + 5 + 12.1 - 3, st: number[] = [], dr: number[] = [];
+      for (const s of r.centre) {
+        const q = punctLa(c, s)?.p;
+        if (!q || q.y <= 157.5) continue;
+        if (Math.abs(q.x - xSt) < 0.01) st.push(q.y);
+        if (Math.abs(q.x - xDr) < 0.01) dr.push(q.y);
+      }
+      for (const a of st) for (const b of dr) assert.ok(Math.abs(a - b) >= W + 2, `urechi față în față în fantă: y ${a.toFixed(2)} și ${b.toFixed(2)}`);
+    });
+  }
+}
+
+/** Fundul foii 300 × 300 mm, tot lemn legat (piesele de la (150, 150)). */
+function fundTotLegat300(): { readonly s: Uint8Array; readonly nx: number; readonly ny: number; readonly celula: number } {
+  const nx = Math.ceil(300 / CEL), ny = nx;
+  return { s: new Uint8Array(nx * ny).fill(2), nx, ny, celula: CEL };
+}
