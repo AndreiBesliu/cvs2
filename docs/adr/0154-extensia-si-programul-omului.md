@@ -547,7 +547,8 @@ următor, iar confirmarea modală se deschidea peste mișcare, ori fereastra Imp
   în repo, cădeau pe `22865d5b4`.
 - **Verificarea degeaba:** un clic pe bandă cât rulează o lucrare citea și verifica programul (~3 s la 32 MB, cu Oprește și
   trimiterea liniilor blocate), deși răspunsul era oricum `in-lucru`. Acum `ocupat()` se judecă în primul pas al ușii, înaintea
-  citirii, iar după citire, înaintea verificării, programul schimbat (`schimbat`) și `ocupat()`, nu abia în `confirma`.
+  citirii, iar după citire, înaintea verificării, programul schimbat (`schimbat`) și `ocupat()`, nu abia în `confirma`. Judecata
+  din `confirma` păzește acum doar schimbarea de după verificare (cât se calculează amprenta) și are proba ei.
 - **Piesele unei extensii închise** se pierdeau fără nimic la clic (ADR-ul spunea că „rămân”): la `opresteExtensia`, piesele ei
   pleacă din bandă, iar în locul lor vine o veste, „… s-a închis, deci piesele ei n-au mai ajuns la imprimantă. Deschide-o din
   nou și trimite-le încă o dată.”, cu „Am înțeles”.

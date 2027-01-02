@@ -236,6 +236,20 @@ test('după citire, un program schimbat de om ori o lucrare pornită se spun în
   }
 });
 
+test('programul schimbat de om cât se calculează amprenta (după verificare): „schimbat”, fără confirmare (felia 3.Bu-15)', async (t) => {
+  // Schimbarea cât se citește se prinde înaintea verificării; aceasta vine după ea, înaintea confirmării.
+  const { w, m, u } = await pesteAlOmului();
+  const altul = await alOmului('G54\nG0 X7\n');
+  const a = amprentaTinuta(t);
+  const cerere = m.incarca('ext.nc', oct('G54\nG0 X1\n'), 'Ext', 'ext', u);
+  for (let i = 0; i < 50 && !a.ceruta(); i++) await clipa(2);
+  assert.ok(a.ceruta());
+  w.s.eveniment({ tip: 'incarca', program: altul });
+  a.elibereaza();
+  assert.deepEqual(await pana(cerere), { ok: false, cod: 'schimbat' });
+  assert.equal(w.confirmari.filter((x) => x !== null).length, 0);
+});
+
 test('locul extensiei e ținut cât se calculează amprenta programului arătat spre confirmare: a doua cerere a ei primește „ocupat”', async (t) => {
   const { w, m, u } = await pesteAlOmului();
   const a = amprentaTinuta(t);
