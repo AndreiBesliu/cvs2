@@ -322,3 +322,20 @@ test('o tușă trasă de departe din afara reliefului intră pe el: se taie la m
   await expect(stare).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
   expect(straturi(await documentSalvat(page, r0 + 1))).toHaveLength(2);
 });
+
+test('„Sculptează…” pornit din panou cu vederea 3D deschisă o închide, iar modul rămâne deschis (ADR 0350, 20.1↑l-2)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await importaRelief(page, 160);
+  await pozitie(page, '50', '40');
+  const v3d = page.locator('[data-editare="vedere-3d"]');
+  await v3d.click();
+  await expect(v3d).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-buton="relief-sculptura"]').click();
+  await expect(v3d).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('banda-sculptura')).toBeVisible();
+  await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('mod-sculptura')).toHaveCount(1);
+  await expect(page.getByTestId('banda-sculptura')).toBeVisible();
+});

@@ -241,6 +241,10 @@ o('E37', M, "    return () => { panza.style.cursor = vechi; };", "    return und
   'cursorul de cruce nu se pune la loc când modul nu mai e deschis (rămâne după Gata)')
 o('E38', E, "  return revine ? t : [...t, { id: id(), cerere: c, pleaca: false }];", "  return [...t, { id: id(), cerere: c, pleaca: false }];", 'e2e',
   'același relief cerut din nou cât modul lui pleacă face un mod nou (cel vechi pleacă mai departe)')
+o('E39', E, "      setVedere3d(false);\n      setSculpturi((s) => cuSculptura(", "      setSculpturi((s) => cuSculptura(", 'e2e',
+  '„Sculptează…” pornit din panou lasă vederea 3D deschisă peste mod (ADR 0350, 20.1↑l-2)')
+o('E40', E, "  useEffect(() => { if (vedere3d) setSculpturi(plecaToate); }, [vedere3d]);", "  useEffect(() => { setSculpturi(plecaToate); }, [vedere3d]);", 'e2e',
+  'închiderea vederii 3D face să plece și modul abia pornit din panou')
 
 SETURI = {
     's': ['test/unit/relief.sculptura.test.ts', 'test/unit/relief.sculptura.intinde.test.ts',

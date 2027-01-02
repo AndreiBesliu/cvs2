@@ -298,6 +298,10 @@ Hotărâte la implementare, cu motivul (owner-ul le poate întoarce):
 - **Lacătul stratului de pe ecran** (Clasicul, 28.2↑-14): relieful pe un strat blocat sau ascuns nu se sculptează: tragerea se
   refuză pe loc, iar o tușă trimisă înainte de blocare se refuză la pasul de anulare (selecția dată acțiunii ocolea lacătul).
 - **Bagheta** pornită din panou face modul Sculptează să plece (alt mod al pânzei îl oprește, cum spunea §4).
+- **Vederea 3D și modurile pânzei** (unirea cu `main`, regula din ADR 0350, felia 20.1↑l-2): „Sculptează…” pornit din panou cu
+  vederea 3D deschisă o închide, iar modul rămâne deschis (doar deschiderea vederii 3D îl face să plece, nu și închiderea ei).
+  Vederea 3D rămâne deschisă cu Sculptează (§5: modul pleacă, cu tușele lui de la rând), nu refuzată, ca la celelalte moduri;
+  alegerea rămâne deschisă pentru owner.
 - **Cursorul pânzei** e crucea cât modul e deschis, nu cât e montat: unul care pleacă îl pune la loc chiar atunci, înaintea celui
   nou (React curăță efectele vechi înaintea celor noi), deci două moduri care se suprapun în timp nu-l mai lasă pe dos. Un
   numărător al modurilor deschise, încercat întâi, n-avea ce număra: e deschis cel mult unul odată (otrava lui scăpa).

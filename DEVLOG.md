@@ -24964,7 +24964,7 @@ proba lui „revine”, oracolul.)
 
 **Completed:** 27.12. Tușele așteaptă și cât e deschis un dialog; Escape e al dialogului; mesajele de după ieșire așteaptă bara
 de jos; tragerea pierdută se spune; oprirea numără; tușa trasă dincolo de relief se taie pe segment, la grila plus 2R;
-lacătul stratului de pe ecran, bagheta, cursorul. ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-4)”), manualul în ambele
+lacătul stratului de pe ecran, bagheta, cursorul. `main` 62d816458 adus (02.01; ciocnirile în `calculRelief.ts`, `bazinRelief.ts`, `Editare.tsx`: sculptura și „relief din vectori” păstrate; regula din ADR 0350, un mod pornit din panou închide vederea 3D, aplicată și la Sculptează). ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-4)”), manualul în ambele
 limbi. Probele întâi, roșii pe 6c285bfdd; otrăvurile părții noi.
 
 ## 2026-12-26 — Felia 3.Bv-3: mărunțișurile recenziei lui 3.Bv-2 (Model: Claude Sonnet 5.6)
