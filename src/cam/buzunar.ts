@@ -77,6 +77,19 @@ export type RezultatInele =
   | { readonly ok: false; readonly motiv: string };
 
 /**
+ * Refuzul regiunii de la R, pe înțeles: un șanț lat exact cât freza (o coroană de 6,000 mm cu Ø6) dă la R o regiune de grosime
+ * zero, pe care offsetul o refuză („se atinge singur”, și la a doua încercare). Dacă la R + 0,001 mm regiunea iese (sau freza nu
+ * mai încape), șanțul e de vină, iar refuzul spune ce e de făcut (recenziile lui 3.Bt-13, felia 3.Bt-14); altfel rămâne al
+ * offsetului. Tăierea lui e altă decizie (ADR 0153, „Ce rămâne”).
+ */
+export function refuzLaRaza(contur: Contur, insule: readonly Contur[], raza: number, motiv: string): string {
+  const x = offsetRegiune(contur, insule, -(raza + 0.001));
+  if (!x.ok && !x.motiv.startsWith('scula nu încape')) return motiv;
+  return `un șanț al buzunarului e lat exact cât freza (Ø${2 * raza}): nu se poate tăia; `
+    + `lărgește-l în desen la cel puțin ${(2 * raza + 0.001).toFixed(3)} mm sau alege o freză mai mică`;
+}
+
+/**
  * Inelele buzunarului, ca arbore: rădăcinile la d = R (câte una pe fiecare bucată în care încape freza), iar fiecare inel
  * la d_k + s stă în cel de la d_k care îl cuprinde: regiunea de la d_k + s e în cea de la d_k, deci fiecare bucată a ei e
  * într-o singură bucată de dinainte. `insule`: contururile închise din buzunar, care nu se ating (le judecă lucrarea).
@@ -104,7 +117,10 @@ export function ineleBuzunar(contur: Contur, raza: number, pasLateral: number, i
     }
     // Freza nu mai încape: inelele s-au terminat (la k = 0, buzunarul e prea îngust).
     if (nuIncape(o)) break;
-    if (!o.ok) return { ok: false, motiv: `inelul la ${d.toFixed(3)} mm de contur: ${o.motiv}` };
+    if (!o.ok) {
+      const motiv = `inelul la ${d.toFixed(3)} mm de contur: ${o.motiv}`;
+      return { ok: false, motiv: k === 0 ? refuzLaRaza(contur, insule, raza, motiv) : motiv };
+    }
     if (o.regiuni.length === 0) break;
     const noi: InelBuzunar[] = o.regiuni.map((r) => ({ d, bucle: [r.exterior, ...r.gauri], copii: [] }));
     numar += noi.reduce((n, x) => n + x.bucle.length, 0);

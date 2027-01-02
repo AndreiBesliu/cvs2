@@ -16,7 +16,7 @@ import type { Contur, Punct } from '../geom/conturBaza.ts';
 import { inverseaza } from '../geom/contur.ts';
 import { offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
-import { legaturaLibera, marginea } from './buzunar.ts';
+import { legaturaLibera, marginea, refuzLaRaza } from './buzunar.ts';
 import { lungimeBucla, parcurge } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
 import { puncteBucla } from './rest.ts';
@@ -69,7 +69,7 @@ export function traseuParalel(contur: Contur, p: ParametriParalel, insule: reado
   }
   if (!(p.unghi >= 0 && p.unghi < 180)) return { ok: false, motiv: `unghiul liniilor, ${p.unghi}°, trebuie să fie în [0°, 180°)` };
   const o = offsetRegiune(contur, insule, -p.raza);
-  if (!o.ok) return { ok: false, motiv: o.motiv.startsWith('scula nu încape') ? `freza (Ø${2 * p.raza}) nu încape în buzunar` : o.motiv };
+  if (!o.ok) return { ok: false, motiv: o.motiv.startsWith('scula nu încape') ? `freza (Ø${2 * p.raza}) nu încape în buzunar` : refuzLaRaza(contur, insule, p.raza, o.motiv) };
   const u = (p.unghi * Math.PI) / 180;
   const zone = o.regiuni.map((r) => [r.exterior, ...r.gauri]);
   const linii = zone.map((b) => liniiParalele(b, u, p.pasLateral));

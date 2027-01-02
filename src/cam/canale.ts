@@ -24,8 +24,9 @@ import { capatBucata, lungimeBucla } from './parcurgere.ts';
  * canalului, capătul fantei oarbe), găsit pe eșantioane (doar câteva distanțe socotite: marginile de jos și de sus 1-Lipschitz),
  * apoi prin secțiunea de aur între vecinii lui. Se caută la raza fiecărei freze a operației (și a celor de rest), fiecare loc se
  * judecă singur: se spune doar dacă frezele nu scot lemnul din jurul lui (`canaleNetaiate`), iar locurile netăiate ale
- * aceleiași freze nedespărțite de nicio rădăcină (cele două maluri ale culoarului, la 2ε) sunt un singur avertisment, cu mijlocul
- * lor (felia 3.Bt-13; pe 3.Bt-12, la raza frezei, pe lanț).
+ * aceleiași freze ale căror bucăți se apropie sub pragul malurilor (cele două maluri ale culoarului, la 2ε, oriunde pe lungimea
+ * lor) sunt un singur avertisment, pe axa culoarului (felia 3.Bt-14; pe 3.Bt-13, locurile însele, la 2·`DEPARTE`; pe 3.Bt-12, la
+ * raza frezei, pe lanț).
  * Programul nu se schimbă: doar se spune.
  */
 
@@ -119,47 +120,23 @@ function celMaiDeparte(b: readonly number[], dist: Float64Array, h: number, exac
   return { k: b[poz]!, d: best };
 }
 
-/**
- * Locurile la cel mult `prag` (din `pragul(i, j)`; negativ, niciodată) unul de altul, unite pe lanț (o grilă cu latura cât
- * pragul cel mai mare: doar celulele vecine), fiecare grupă cu primul ei loc.
- */
-function grupe<T extends { readonly q: Punct }>(locuri: readonly T[], pragMaxim: number, pragul: (a: T, b: T) => number): T[][] {
-  const sef = locuri.map((_, i) => i);
-  const sus = (i: number): number => { while (sef[i] !== i) i = sef[i] = sef[sef[i]!]!; return i; };
-  const celule = new Map<string, number[]>();
-  const cheie = (x: number, y: number): string => `${x},${y}`;
-  locuri.forEach((l, i) => {
-    const cx = Math.floor(l.q.x / pragMaxim), cy = Math.floor(l.q.y / pragMaxim);
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-      for (const j of celule.get(cheie(cx + dx, cy + dy)) ?? []) {
-        const m = locuri[j]!;
-        if (Math.hypot(l.q.x - m.q.x, l.q.y - m.q.y) <= pragul(m, l)) sef[sus(j)] = sus(i);
-      }
-    }
-    const k = cheie(cx, cy), c = celule.get(k);
-    if (c) c.push(i); else celule.set(k, [i]);
-  });
-  const g = new Map<number, T[]>();
-  locuri.forEach((l, i) => { const x = g.get(sus(i)); if (x) x.push(l); else g.set(sus(i), [l]); });
-  return [...g.values()];
-}
-
-const mijloc = (p: readonly { readonly q: Punct }[]): Punct => ({ x: p.reduce((s, l) => s + l.q.x, 0) / p.length, y: p.reduce((s, l) => s + l.q.y, 0) / p.length });
+/** Un loc al unui canal: punctul cel mai depărtat de rădăcini și bucata marginii de la R − ε pe care stă (eșantioanele ei). */
+export type LocCanal = { readonly q: Punct; readonly piesa: readonly Punct[] };
 
 /**
  * Locurile canalelor cât freza de rază `raza` (sau mai înguste cu mai puțin de 2ε) din buzunarul conturului cu insulele lui: câte
  * unul pe fiecare bucată a marginii de la R − ε departe de rădăcini (pe un canal între două camere, câte unul pe fiecare mal, la
- * 2ε unul de altul). Nu se unesc aici: fiecare se judecă singur (`canaleNetaiate`; recenzia lui 3.Bt-11: unite pe lanț la 1 mm,
- * se judeca doar media lor, deci două canale scurte apropiate tăceau). Regiunea de la R e a inelelor (`offsetRegiuneTinut`), deci
- * nu se socotește a doua oară.
+ * 2ε unul de altul, fiecare cu bucata lui). Nu se unesc aici: fiecare se judecă singur (`canaleNetaiate`; recenzia lui 3.Bt-11:
+ * unite pe lanț la 1 mm, se judeca doar media lor, deci două canale scurte apropiate tăceau). Regiunea de la R e a inelelor
+ * (`offsetRegiuneTinut`), deci nu se socotește a doua oară.
  */
-export function canaleCatFreza(contur: Contur, insule: readonly Contur[], raza: number): Punct[] {
+export function canaleCatFreza(contur: Contur, insule: readonly Contur[], raza: number): LocCanal[] {
   const oR = offsetRegiuneTinut(contur, insule, -raza);
   if (!oR.ok || oR.regiuni.length === 0) return [];
   const oE = offsetRegiune(contur, insule, -(raza - EPS_LEGATURA));
   if (!oE.ok) return [];
   const radacini = margine(oR.regiuni.flatMap((r) => [r.exterior, ...r.gauri]));
-  const locuri: Punct[] = [];
+  const locuri: LocCanal[] = [];
   for (const m of oE.regiuni.flatMap((r) => [r.exterior, ...r.gauri])) {
     const P = lungimeBucla(m), capat = capatBucata(m);
     const n = Math.max(16, Math.ceil(P / PAS)), h = P / n;
@@ -225,7 +202,7 @@ export function canaleCatFreza(contur: Contur, insule: readonly Contur[], raza: 
         else { u1 = x2; x2 = x1; f2 = f1; x1 = u1 - fi * (u1 - u0); f1 = f(x1); }
       }
       const u = (u0 + u1) / 2;
-      locuri.push(f(u) >= dMax ? la(u) : la((P * cel) / n));
+      locuri.push({ q: f(u) >= dMax ? la(u) : la((P * cel) / n), piesa: b.map((k) => la((P * k) / n)) });
     }
   }
   return locuri;
@@ -348,29 +325,84 @@ function locTaiat(q: Punct, raza: number, pereti: Pereti, t: TaieriFrezelor): bo
 export type CanalNetaiat = { readonly q: Punct; readonly raza: number };
 
 /**
- * Până la cât de departe sunt două locuri ale aceleiași freze malurile aceluiași canal (mm): 2·`DEPARTE`, cel mult raza. Un loc
- * stă la peste `DEPARTE` de rădăcini, deci un segment între două locuri care trece printr-o rădăcină (o lărgire tăiată dintre
- * două canale) e mai lung de 2·`DEPARTE`: locurile la cel mult atât nu sunt despărțite de nicio rădăcină. Și nici de un perete:
- * un loc stă la R − ε de pereți, deci peste un perete sunt cel puțin 2(R − ε) > R. Malurile unui canal stau la 2ε.
+ * Pragul malurilor (mm): două locuri netăiate ale aceleiași freze sunt malurile aceluiași canal când bucățile lor (eșantioanele)
+ * se apropie sub el. Un eșantion al unei bucăți stă la peste `DEPARTE` de rădăcini, deci segmentul dintre două eșantioane mai
+ * apropiate de 2·`DEPARTE` nu atinge nicio rădăcină (un punct al lui ar sta la sub `DEPARTE` de un capăt): nu le desparte o
+ * lărgire tăiată. Și nici un perete: eșantioanele stau la R − ε de pereți, deci peste un perete sunt cel puțin 2(R − ε). Malurile
+ * unui canal stau la 2ε, iar eșantioanele lor, la pasul h ≤ `PAS`, la cel mult √((2ε)² + (h/2)²) ≈ 0,051 mm (sub prag de la
+ * R ≈ 0,031). Pe bucăți, nu pe locuri: pe un canal pe care distanța la rădăcini are un platou (o insulă subțire paralelă cu
+ * peretele), locul cel mai depărtat cade oriunde pe fiecare mal, deci locurile malurilor pot sta la capete diferite (recenziile
+ * lui 3.Bt-13, felia 3.Bt-14).
  */
-const MALURI = 2 * DEPARTE;
+const pragMaluri = (raza: number): number => Math.min(2 * DEPARTE, 2 * (raza - EPS_LEGATURA));
+
+/** Cel mai apropiat punct al bucății (ca linie frântă prin eșantioane) de q și distanța lui. */
+function peBucata(q: Punct, piesa: readonly Punct[]): { readonly p: Punct; readonly d: number } {
+  let best = { p: piesa[0]!, d: Math.hypot(q.x - piesa[0]!.x, q.y - piesa[0]!.y) };
+  for (let i = 1; i < piesa.length; i++) {
+    const a = piesa[i - 1]!, b = piesa[i]!, dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / l2)) : 0;
+    const p = { x: a.x + t * dx, y: a.y + t * dy }, d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d < best.d) best = { p, d };
+  }
+  return best;
+}
+
+/**
+ * Avertismentele locurilor netăiate: malurile aceluiași canal (bucăți ale aceleiași freze cu eșantioane la sub `pragMaluri`
+ * unele de altele, căutate pe o grilă a eșantioanelor cu latura cât pragul cel mai mare) sunt unul singur. Grupa e închiderea
+ * relației (malul de sus atinge malul de jos), dar canalele unui lanț nu se ating: o lărgire tăiată le desparte cu peste prag.
+ * Locul: primul loc al grupei, mutat la jumătatea drumului spre cel mai apropiat punct al celorlalte bucăți (pe axa culoarului,
+ * la același capăt al platoului); fără niciunul sub prag, primul loc.
+ */
+function unesteMalurile(netaiate: ReadonlyArray<LocCanal & { readonly raza: number }>): CanalNetaiat[] {
+  const sef = netaiate.map((_, i) => i);
+  const sus = (i: number): number => { while (sef[i] !== i) i = sef[i] = sef[sef[i]!]!; return i; };
+  // Latura grilei: pragul cel mai mare (al frezelor mari), deci eșantioanele sub prag stau în celule vecine.
+  const latura = pragMaluri(Infinity), celule = new Map<string, Array<readonly [number, Punct]>>();
+  const cheie = (x: number, y: number): string => `${x},${y}`;
+  netaiate.forEach((l, i) => {
+    const prag = pragMaluri(l.raza);
+    for (const p of l.piesa) {
+      const cx = Math.floor(p.x / latura), cy = Math.floor(p.y / latura);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        for (const [j, r] of celule.get(cheie(cx + dx, cy + dy)) ?? []) {
+          if (netaiate[j]!.raza === l.raza && sus(j) !== sus(i) && Math.hypot(p.x - r.x, p.y - r.y) < prag) sef[sus(j)] = sus(i);
+        }
+      }
+    }
+    for (const p of l.piesa) {
+      const k = cheie(Math.floor(p.x / latura), Math.floor(p.y / latura)), c = celule.get(k);
+      if (c) c.push([i, p]); else celule.set(k, [[i, p]]);
+    }
+  });
+  const g = new Map<number, number[]>();
+  netaiate.forEach((_, i) => { const x = g.get(sus(i)); if (x) x.push(i); else g.set(sus(i), [i]); });
+  return [...g.values()].map((m) => {
+    const l = netaiate[m[0]!]!;
+    let cel: { readonly p: Punct; readonly d: number } | undefined;
+    for (const j of m.slice(1)) { const c = peBucata(l.q, netaiate[j]!.piesa); if (!cel || c.d < cel.d) cel = c; }
+    const q = cel && cel.d < pragMaluri(l.raza) ? { x: (l.q.x + cel.p.x) / 2, y: (l.q.y + cel.p.y) / 2 } : l.q;
+    return { q, raza: l.raza };
+  });
+}
 
 /**
  * Locurile canalelor cât una dintre frezele operației (`taieturi`: a buzunarului, apoi cele de rest) pe care frezele nu le scot:
  * discul din jurul locului, până la `PERETE_LIBER` de perete, nu e tot scos (`locTaiat`). Un canal de 6,000 mm cu Ø6 nu-l scot
  * discurile de pe inelele de la capete (rămân colțuri la pereți); îl scoate o legătură pe axa lui sau o freză de rest mai mică.
  * Fiecare loc se judecă singur; abia cele netăiate se unesc, pentru avertismente: doar malurile aceluiași canal, ale aceleiași
- * freze (`MALURI`), cu mijlocul lor, pe axa canalului. Pe 3.Bt-11 se unea pe lanț tot ce era la 1 mm, iar pe 3.Bt-12 la raza
- * frezei: un lanț de canale scurte, despărțite de lărgiri tăiate, ieșea un singur avertisment, pe o lărgire (felia 3.Bt-13).
+ * freze (`unesteMalurile`), cu locul pe axa canalului. Pe 3.Bt-11 se unea pe lanț tot ce era la 1 mm, iar pe 3.Bt-12 la raza
+ * frezei: un lanț de canale scurte, despărțite de lărgiri tăiate, ieșea un singur avertisment, pe o lărgire (felia 3.Bt-13). Pe
+ * 3.Bt-13, locurile la 2·`DEPARTE`: malurile unui canal pe platou ieșeau două avertismente (felia 3.Bt-14).
  */
 export function canaleNetaiate(contur: Contur, insule: readonly Contur[], taieturi: readonly TaieturaFrezei[]): CanalNetaiat[] {
-  const locuri: CanalNetaiat[] = [];
-  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) for (const q of canaleCatFreza(contur, insule, raza)) locuri.push({ q, raza });
+  const locuri: Array<LocCanal & { readonly raza: number }> = [];
+  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) for (const l of canaleCatFreza(contur, insule, raza)) locuri.push({ ...l, raza });
   if (locuri.length === 0) return [];
   const t = taieriFrezelor(taieturi);
   const pereti = peretii(contur, insule);
-  const netaiate = locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t));
-  return grupe(netaiate, MALURI, (a, b) => (a.raza === b.raza ? Math.min(MALURI, a.raza) : -1)).map((g) => ({ q: mijloc(g), raza: g[0]!.raza }));
+  return unesteMalurile(locuri.filter(({ q, raza }) => !locTaiat(q, raza, pereti, t)));
 }
 
 const mm = (v: number): string => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);

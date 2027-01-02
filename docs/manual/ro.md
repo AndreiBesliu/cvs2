@@ -2338,8 +2338,10 @@ insulă și perete, între două insule sau ca fantă oarbă, freza trece prin e
 cât o freză de rest. Când nicio freză a operației nu-l scoate, programul rămâne același, iar exportul spune unde e canalul (X și
 Y pe foaie) printre avertismentele buzunarului, cel mult cinci locuri pe tăietură, apoi câte mai sunt: lărgește-l în desen peste
 diametrul frezei (la 6,001 mm cu Ø6; la deschiderea de sub umărul unei incrustații în trepte, plus de două ori lățimea
-umărului), adaugă o freză de rest mai mică sau alege o freză mai mică. Un vârf foarte ascuțit (sub ~3°) e și el un canal care
-se îngustează sub freză.
+umărului), adaugă o freză de rest mai mică sau alege o freză mai mică. Un canal frânt are câte un loc pe fiecare braț. Un vârf
+foarte ascuțit (sub ~3°) e și el un canal care se îngustează sub freză. Un șanț închis lat exact cât freza (o coroană de
+6,000 mm în jurul unei insule rotunde, cu Ø6) oprește exportul: motivul spune să-l lărgești peste diametrul frezei sau să alegi o
+freză mai mică.
 
 **Insulele.** Buzunarele de pe foaie cu aceeași adâncime sunt un singur buzunar, oricare ar fi piesa lor: o formă cu
 buzunar aflată în întregime în alta e o **insulă** (rămâne în picioare, iar freza o ocolește, cu peretele ei tăiat ca al

@@ -24546,6 +24546,33 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2027-01-02 — Felia 3.Bt-14: malurile după bucățile lor, șanțul cât freza refuzat pe înțeles (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-14, de la sesiunea principală, pe o ramură nouă, `wip/audit-4-cam-14`, din `a8c664a3f` (unirea 382), din
+cele două recenzii ale lui 3.Bt-13: (1) echivalența „pragul malurilor până la ~0,6 mm” e falsă (lanțurile Ø1 și Ø1,2 cu lărgiri de
+0,03), cu lanțurile în probă și lemn în fiecare canal; (2) pe un platou al distanței la rădăcini, același canal ieșea două
+avertismente (malurile), iar „încă N” număra malurile; mărunțișurile: coroana lată exact cât freza, refuzată cu mesajul intern al
+offsetului; canalele frânte; limita 2(R − ε) fără probă; marja cutiilor probată prea departe de toleranță; „Ce rămâne” (canalele
+de 0,40 cu Ø0,2, numerele fâșiei); echivalența frezelor diferite; comentariul „pe lanț”. „G-code-ul rămâne octet cu octet (corpusul
+CAM). […] Otrăvurile pe regula nouă; un commit raportat, cu rapidul și completul verzi.” Apoi, de la sesiunea principală:
+completul unirii 382 a căzut la `dopDrept.margine.octeti.test.ts` (din `main`, felia 28.9↑g-3): ce commit al lanțului schimbă
+locașul, dacă e voit și probat pe oracole, amprentele noi cu motivul; celelalte probe de amprente, rulate pe ramură.
+
+**Started:** 02.01, 11:45.
+
+**Completed:** 02.01, 13:50. ADR 0153 (§5, „A treisprezecea recenzie”, îndreptată, „A paisprezecea recenzie”, „Probele”, „Ce
+rămâne”). Locurile netăiate ale aceleiași freze se unesc când eșantioanele bucăților lor se apropie sub min(2·`DEPARTE`, 2(R − ε))
+(`unesteMalurile`), cu locul pe axă (primul loc, mutat la jumătatea drumului spre celălalt mal); `canaleCatFreza` dă și bucata.
+Refuzul regiunii de la R întreabă o dată la R + 0,001 (`refuzLaRaza`, pe inele și pe liniile paralele). Probele întâi
+(`buzunar.canale.maluri.test.ts`: platoul și „încă N”, roșii pe a8c664a; `buzunar.sant.test.ts`: coroanele, roșii), cu ajutoarele
+în `ajutor-canale.ts`. G-code-ul neschimbat (corpusul, 841, aceleași avertismente); pe 300 de programe la întâmplare, avertismentele
+diferă de 3.Bt-13 doar pe cinci platouri; cazurile recenziei, aceleași, afară de platouri și coroane. Manualul în ambele limbi
+(canalul frânt, șanțul cât freza). Otrăvurile B01–B11; A01–A04, M02, M03, H04, H05 mutate. Întâi, într-un commit al lui,
+proba dopului decupat: pe cele trei cazuri în trepte, locașul diferă de `main` (d27be22b8) doar prin comentariul deschiderii de
+sub umăr, schimbat voit în 3.Bt-10 (postul taie comentariul la 68 de caractere; ADR 0153, a noua recenzie), cu aceleași mutări
+pe toate cinci cazurile, iar oracolul buzunarului e curat; proba cere acum și amprenta mutărilor (fără comentarii), scrisă pe
+`92672917d`. Probele de amprente (`*octeti*`, `*aur*`, `*corpus*`, 44 de fișiere), rulate pe ramură.
+
 ## 2026-12-27 — Felia 3.Bt-13: netăiatele unite doar pe malurile aceluiași canal (Model: Claude Opus 5.5)
 
 **Prompt:** felia 3.Bt-13, de la sesiunea principală, pe `wip/audit-4-cam`, peste 1c079f608, din cele două recenzii ale lui

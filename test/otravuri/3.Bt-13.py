@@ -13,14 +13,16 @@ CN = 'src/cam/canale.ts'
 OF = 'src/geom/offset.ts'
 
 # ── Netăiatele: doar malurile aceluiași canal ──────────────────────────────────────────────────────────────────────
-o('A01', CN, 'const MALURI = 2 * DEPARTE;', 'const MALURI = 50 * DEPARTE;', 'n',
+# A01–A04 mutate în 3.Bt-14: malurile se unesc după bucățile lor (`pragMaluri`, `unesteMalurile`).
+PM = 'const pragMaluri = (raza: number): number => Math.min(2 * DEPARTE, 2 * (raza - EPS_LEGATURA));'
+o('A01', CN, PM, 'const pragMaluri = (raza: number): number => Math.min(50 * DEPARTE, 2 * (raza - EPS_LEGATURA));', 'n',
   'pragul malurilor de 2,5 mm: lanțul de canale de 6,000 la 2 mm unul de altul iese un singur avertisment')
-o('A02', CN, 'grupe(netaiate, MALURI, (a, b) => (a.raza === b.raza ? Math.min(MALURI, a.raza) : -1))',
-  'grupe(netaiate, 3, (a, b) => (a.raza === b.raza ? a.raza : -1))', 'n',
+o('A02', CN, PM, 'const pragMaluri = (raza: number): number => raza;', 'n',
   'unirea de pe 3.Bt-12, la raza frezei, pe lanț: lanțurile ies câte un avertisment, pe o lărgire')
-o('A03', CN, 'const MALURI = 2 * DEPARTE;', 'const MALURI = 0.005;', 'n',
+o('A03', CN, PM, 'const pragMaluri = (raza: number): number => Math.min(0.005, 2 * (raza - EPS_LEGATURA));', 'n',
   'pragul sub cele 2ε dintre maluri: fiecare canal iese de două ori, câte un avertisment pe fiecare mal')
-o('A04', CN, '.map((g) => ({ q: mijloc(g), raza: g[0]!.raza }))', '.map((g) => ({ q: g[0]!.q, raza: g[0]!.raza }))', 'n',
+o('A04', CN, '    const q = cel && cel.d < pragMaluri(l.raza) ? { x: (l.q.x + cel.p.x) / 2, y: (l.q.y + cel.p.y) / 2 } : l.q;',
+  '    const q = l.q;', 'n',
   'locul e primul mal, nu mijlocul lor: pe axa canalului cu până la ε alături')
 # ── Verificarea ieșirii offsetului: marja cutiilor ─────────────────────────────────────────────────────────────────
 o('A05', OF, 'const MARJA_CUTII_IESIRE = 1e-5;', 'const MARJA_CUTII_IESIRE = 0;', 'g',
@@ -29,6 +31,6 @@ o('A06', OF, 'const MARJA_CUTII_IESIRE = 1e-5;', 'const MARJA_CUTII_IESIRE = -1e
   'cutiile micșorate: două contururi lipite pe o latură sau tangente într-un punct nu se mai compară')
 
 SETURI = {
-    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts'],
+    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts', 'test/unit/buzunar.canale.maluri.test.ts'],
     'g': ['test/unit/geom.offset.garzi.test.ts'],
 }

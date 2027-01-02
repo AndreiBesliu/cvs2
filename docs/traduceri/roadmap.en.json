@@ -1497,6 +1497,10 @@
       "ro": "**Gata pe 08.11.** Grosimea verticală sub pereții treptelor (ADR 0191, „Felia 3.6n”): opțiunea OrcaSlicer `ensure_vertical_shell_thickness` în „Avansat” (toată, implicit ca în profilele K1C; moderată; doar ce e critic; fără), cu plinul sub pereții de deasupra unei trepte",
       "en": "**Done on 08.11.** Vertical shell thickness under the walls of steps (ADR 0191, “Felia 3.6n”): the OrcaSlicer option `ensure_vertical_shell_thickness` in “Advanced” (all, the default as in the K1C profiles; moderate; critical only; none), with solid infill under the walls above a step"
     },
+    "229c88cb9def1684": {
+      "ro": "Malurile după bucățile lor; șanțul cât freza, refuzat pe înțeles",
+      "en": "Banks by their pieces; the cutter-wide groove refused in plain words"
+    },
     "22be186cc305a65a": {
       "ro": "„Unde nu ajunge freza” pe planșă",
       "en": "“Where the cutter cannot reach” on the sheet"
@@ -9916,6 +9920,10 @@
     "ef590086e8e244da": {
       "ro": "STL-ul de referință în trepte + semisfera",
       "en": "the stepped reference STL + the hemisphere"
+    },
+    "ef6f0d49e1591b86": {
+      "ro": "**Malurile după bucățile lor; șanțul cât freza, refuzat pe înțeles** (ADR 0153 §5, „A paisprezecea recenzie”; cele două recenzii ale lui 3.Bt-13). Pe un canal pe care distanța la rădăcini are un platou (o insulă subțire paralelă cu peretele, la 6,000 mm de el), locurile celor două maluri cădeau la capete diferite: două avertismente, iar „încă N” număra malurile. Acum două locuri ale aceleiași freze sunt același canal când bucățile lor se apropie sub min(0,1; 2(R − ε)), cu locul pe axă; canalele unui lanț și cele de peste un perete rămân despărțite. Coroana lată exact cât freza e refuzată cu „un șanț al buzunarului e lat exact cât freza…”, nu cu mesajul offsetului. Echivalențele false din 3.Bt-13 (pragul de ~0,6 mm, frezele diferite) îndreptate, cu probele lor (lanțurile Ø1 și Ø1,2 cu lemn în fiecare canal, canalul de 5,992 cu restul Ø5,995, pereții de 0,001 cu Ø0,1, marja cutiilor la 9·10⁻⁷). G-code-ul neschimbat (corpusul, 841); pe 300 de programe la întâmplare, avertismentele diferă doar pe platouri. Probele întâi (platoul, „încă N”, coroana: roșii pe a8c664a); otrăvurile B01–B11; A01–A04, M02, M03, H04, H05 mutate. Întâi, într-un commit al lui, amprentele locașului în trepte din proba dopului decupat venită din `main` (completul unirii 382 căzut): doar comentariul deschiderii din 3.Bt-10 diferă, mutările sunt aceleași.",
+      "en": "**Banks by their pieces; the cutter-wide groove refused in plain words** (ADR 0153 §5, \"The fourteenth review\"; the two reviews of 3.Bt-13). On a channel where the distance to the roots has a plateau (a thin island parallel to the wall, 6.000 mm from it), the places of the two banks fell at different ends: two warnings, and \"N more\" counted the banks. Now two places of the same cutter are the same channel when their pieces come closer than min(0.1; 2(R − ε)), with the place on the axis; the channels of a chain and those across a wall stay apart. The ring exactly as wide as the cutter is refused with \"a groove of the pocket is exactly as wide as the cutter…\", not with the offset's message. The false equivalences of 3.Bt-13 (the ~0.6 mm threshold, different cutters) corrected, with their tests (the Ø1 and Ø1.2 chains with wood in each channel, the 5.992 channel with the Ø5.995 rest cutter, the 0.001 walls with a Ø0.1, the box margin at 9·10⁻⁷). The G-code unchanged (the corpus, 841); on 300 random programs, the warnings differ only on plateaus. Tests first (the plateau, \"N more\", the ring: red on a8c664a); poisons B01–B11; A01–A04, M02, M03, H04, H05 moved. First, in a commit of its own, the stepped pocket fingerprints in the cut-out plug test that came from `main` (the complete run of merge 382 had failed): only the opening's comment from 3.Bt-10 differs, the moves are the same."
     },
     "ef7b6ea396215178": {
       "ro": "Dovada regulilor de margine ale cotelor cu mai multe file",
