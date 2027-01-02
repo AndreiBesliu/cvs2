@@ -1391,7 +1391,7 @@ profile that turns back in X is refused, with the reason. **Kind:**
   does not cut into the profile of another side. On one side, a corner is rounded (or mitred) only on its outside, and a
   rounded end only behind it: nothing crosses to the other side of the path, except at a hairpin narrower than the
   profile. There, the profile of each side runs past the other one: a path drawn 25 mm forward and turned back 2 mm from
-  itself, with an 8 mm profile **on the left**, fills both above the returning side and below the first side (about 330 mm²,
+  itself, with an 8 mm profile **on the left**, fills both above the returning side and below the first side (about 350 mm²,
   to the right of the nearest side); **on the right**, the profiles run outward and do not meet. Draw the hairpin wider than
   the profile (or choose **Centred**) so that each side keeps only its own side.
 - **Spin:** the profile turned around a vertical axis through the left end of its base: a line from (0, H) to (R, 0) gives a

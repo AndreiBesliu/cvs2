@@ -1356,7 +1356,7 @@ verticală e un salt, iar un profil care se întoarce pe X e refuzat, cu motivul
   îmbină) doar în afara lui, iar un capăt rotunjit doar în spatele lui: nimic nu trece pe partea cealaltă a căii, afară de un
   ac de păr mai strâmt decât profilul. Acolo, profilul fiecărei laturi trece peste cealaltă: o cale dusă înainte 25 mm și
   întoarsă înapoi la 2 mm de ea, cu un profil de 8 mm **la stânga**, umple și deasupra laturii de întoarcere, și sub prima
-  latură (vreo 330 mm², la dreapta laturii celei mai apropiate); **la dreapta**, profilurile merg în afară și nu se ating.
+  latură (vreo 350 mm², la dreapta laturii celei mai apropiate); **la dreapta**, profilurile merg în afară și nu se ating.
   Desenează acul mai larg decât profilul (sau alege **Centrat**) ca fiecare latură să-și țină doar partea ei.
 - **Spin:** profilul rotit în jurul unei axe verticale prin capătul din stânga al bazei lui: o linie de la (0, H) la (R, 0) dă
   un con, un sfert de cerc o cupolă. **Pe 360°**, sau, fără bifă, **De la unghiul** / **Până la unghiul** (în grade, de la

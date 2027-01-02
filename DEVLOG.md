@@ -25284,3 +25284,22 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2027-01-02 — Felia 21.E↑-5: reparațiile celei de-a doua recenzii a lui 21.E↑-4 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 21.E↑-4 (7dd705a0c) spune „nu așa, dar reparația e mică și verificată”.
+[…] Pleacă din 7dd705a0c, aceeași ramură. Otrăvurile (și pe pragul nou), porțile verzi, un commit raportat.” (regresia pe
+normala exactă a unui capăt; probele otrăvurilor scăpate Q06, Q08, Q01, Q05, Q11; aria acului de păr; costul pe formele simple;
+nota despre −0.) Înainte, la reluarea din 02.01, `main` `62d816458` (unirea 381) adus în ramură (`7dd705a0c`; ciocniri doar în
+DEVLOG și în traduceri), cu rapidul și completul verzi.
+
+**Started:** 02.01, 11:30 UTC.
+
+**Completed:** 02.01. Probele întâi, roșii pe `7dd705a0c` (latura la 45° cu vârfurile pe grilă: 57 de celule pe normala
+capătului, h pe hârtie; latura apoi un arc orar; corpusul recenziei pe normalele capetelor, fără iertare). Codul și oracolul:
+regula vecinei doar dincolo de rotunjire (la latură t > 1 + zero / L, la arc în afara domeniului chiar cu toleranța zero); pe
+corpusul recenziei (~6 100 de extrudări), aceleași celule ca main. Apoi probele otrăvurilor scăpate (arcul vecin orar, arcul
+mai mare de 180°, capătul drept la 2,5 rotunjiri, razele capetelor de arc prin centre de celule), sortarea prin inserție a
+puținilor candidați și suprapunerea socotită pe loc (colectorul, 18 % → 8 % pe dreptunghiul de 4000²; diferența rămasă față de
+main, în zgomot, cu cifrele în ADR). Aria acului de păr îndreptată (~350 mm²), în ADR și în manual. Otrăvurile H30–H41 și
+ancorele mutate în `21.E-2.py`, `21.E-3.py`, `21.E-4.py`; poarta 0 VOID.
