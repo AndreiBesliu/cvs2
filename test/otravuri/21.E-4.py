@@ -27,8 +27,8 @@ o('H01', V, "    if (dorita === 0 || k < 0 || k >= nl) return false;", "    if (
   'fără partea bucății vecine: banda umple, în suprapunere, celule de partea greșită a vecinei (pereții recenziei)')
 o('H02', V, "    return lat * dorita < -zero;", "    return lat * dorita > zero;", 'granite',
   'partea bucății vecine întoarsă: banda se oprește tocmai de partea bună')
-o('H03', V, "!(t > 1 + tz ? gresit(li + 1, x, y) : t < -tz && gresit(li - 1, x, y))",
-  "!(t > 1 + tz ? gresit(li - 1, x, y) : t < -tz && gresit(li + 1, x, y))", 'granite',
+o('H03', V, "!(sb > zero ? gresit(li + 1, x, y) : sa < -zero && gresit(li - 1, x, y))",
+  "!(sb > zero ? gresit(li - 1, x, y) : sa < -zero && gresit(li + 1, x, y))", 'granite',
   'la o latură, vecina de la capăt și cea de la început inversate')
 o('H04', V, "zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y)", "zonaArc(l, vx, vy, zero) === 2 && gresit(li - z, x, y)", 'granite',
   'la un arc, vecina de la capăt și cea de la început inversate')
@@ -91,12 +91,12 @@ o('H33', V, "    laStart = s > f;", "    laStart = s < f;", 'granite',
 o('H34', V, "return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y) + SUPRAPUNERE * zero;",
   "return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y);", 'granite',
   'capătul arcului fără suprapunere (Q11): goluri pe razele capetelor care trec prin centre de celule')
-o('H35', V, "!(t > 1 + tz ? gresit(li + 1, x, y) : t < -tz && gresit(li - 1, x, y))",
-  "!(t > 1 ? gresit(li + 1, x, y) : t < 0 && gresit(li - 1, x, y))", 'granite',
+o('H35', V, "!(sb > zero ? gresit(li + 1, x, y) : sa < -zero && gresit(li - 1, x, y))",
+  "!(sb > 0 ? gresit(li + 1, x, y) : sa < 0 && gresit(li - 1, x, y))", 'granite',
   'pragul nou, la latură: regula vecinei și în rotunjire (regresia recenziei: celulele chiar pe normala capătului, goale)')
 o('H36', V, "!(z !== 0 && zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y))", "!(z !== 0 && gresit(li + z, x, y))", 'granite',
   'pragul nou, la arc: regula vecinei și pe raza capătului')
-o('H37', V, "const tt = ovl * ILUNG[li]!, tz = zero * ILUNG[li]!;", "const tt = ovl * ILUNG[li]!, tz = ovl * ILUNG[li]!;", 'granite',
+o('H37', V, "!(sb > zero ? gresit(li + 1, x, y) : sa < -zero && gresit(li - 1, x, y))", "!(sb > ovl ? gresit(li + 1, x, y) : sa < -ovl && gresit(li - 1, x, y))", 'granite',
   'pragul nou, la latură, cât toată suprapunerea: regula vecinei nu se mai aplică (pereții recenziei lui 21.E↑-3 revin)')
 o('H38', V, "zonaArc(l, vx, vy, zero) === 2 && gresit", "zonaArc(l, vx, vy, ovl) === 2 && gresit", 'granite',
   'pragul nou, la arc, cât toată suprapunerea: regula vecinei nu se mai aplică după un arc')

@@ -25,8 +25,8 @@ o('F01', V, "    if (u >= 0 && u <= W) { dMin = d; idMin = id; uMin = u; }", "  
 o('F02', V, "&& (dorita === 0 || pv !== -dorita) && laInceput((li + 1) % nl, x, y)) parte(dv, latura, 3 * li + 1);",
   "&& (dorita === 0 || pv !== -dorita)) parte(dv, latura, 3 * li + 1);", 'pur',
   'vârful dincolo de unghiul din afară (și înaintea începutului bucății care iese). Mutată în 21.E↑-3 și în 21.E↑-4')
-o('F03', V, "            if (t >= -tt && t <= 1 + tt && !(t > 1 + tz ?", "            if (t >= -tt && !(t > 1 + tz ?", 'pur',
-  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment). Mutată în 21.E↑-3 și în 21.E↑-4 (de două ori)')
+o('F03', V, "            if (sa >= -ovl && sb <= ovl && !(sb > zero ?", "            if (sa >= -ovl && !(sb > zero ?", 'pur',
+  'banda laturii trece de capătul ei (piciorul pe dreapta, nu pe segment). Mutată în 21.E↑-3, în 21.E↑-4 (de două ori) și în 21.E↑-6')
 o('F04', V, "              if (z !== 2 && !(z !== 0 && zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y))) parte(dc,", "              if (!(z !== 0 && z !== 2 && zonaArc(l, vx, vy, zero) === 2 && gresit(li + z, x, y))) parte(dc,", 'pur',
   'banda arcului pe tot cercul, nu doar pe arc. Mutată în 21.E↑-3 și în 21.E↑-4 (de două ori)')
 o('F05', V, "    return m - h > pana + slack ? Infinity : m;", "    return m > pana + slack ? Infinity : m;", 'pur',
