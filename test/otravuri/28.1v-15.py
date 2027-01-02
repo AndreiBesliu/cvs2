@@ -2,6 +2,8 @@
 # citită la numărătoarea 0; gestul ține de rădăcina DOM (adresa → instalarea extensiei, pe aceeași rădăcină); paza titlurilor
 # citește etichetele JSX pe mai multe rânduri, `aria-modal={true}`, `<dialog>`, același titlu de două ori într-un fișier,
 # `<Fereastra test>` pe fișierul apelant, un titlu calculat, o intrare a listei rămasă fără rădăcini.
+# Prinse: 15 / 15 (K01–K15), pe 95ffc2f0d. Cu probele cu ordinea forțată, I04 (28.1v-13) e prinsă 3 din 3, iar J01 (28.1v-14)
+# rămâne prinsă.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit (docs/lucru-in-cloud.md).
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
