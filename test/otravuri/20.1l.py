@@ -95,10 +95,22 @@ o('N23', V, "  }, [doar, stareModel]);", "  }, [doar]);", 'e2e', 'masca cerută 
 o('N24', V, "        return !!sm && (r.fel === 'relief' || deAratat(sm) !== 'asteapta');", "        return !!sm && (r.fel === 'relief' || sm.masca !== null);", 'e2e',
   'un model căzut lasă comutatorul fără efect pe „Modelul”')
 
+# Felia 20.1↑l-5.
+o('N25', W, "    if (m?.esuat && m.esuat.forma === r.forma && m.esuat.la === acum && m.s === (r.s ?? 1)) return false;\n", "", 'unit',
+  'o comutare reia un element căzut')
+o('N26', V, "const alese = new Set(deIncarcat(forme, ms, acum.current.doc)),", "const alese = new Set(deIncarcat(forme, ms)),", 'e2e',
+  'efectul nu spune documentul de acum: comutările reiau')
+o('N27', V, "          insemneazaCazut(k, x.forma);\n        }\n      }\n", "        }\n      }\n", 'e2e', 'un relief care aruncă nu e însemnat')
+o('N28', V, "    return [...modele.current.values()].some((m) => m.esuat !== undefined);", "    return [...modele.current.values()].some((m) => m.forma.tip === 'model' && m.esuat !== undefined);", 'e2e',
+  'un relief căzut nu se mai încearcă după editare')
+o('R1', V, "lipsa: false, motiv, k: 1,", "lipsa: false, k: 1,", 'e2e', 'reliefCazut fără motiv: nu se mai reîncearcă')
+o('N29', V, "          grila(plan, [1, 1], [0, 0, l, h], 0, { mt: r.matrice, exact: true });\n", "", 'e2e', 'relieful căzut dispare pe „Doar piesa”')
+o('G5', C, "[0, p.inaltime], [p.latime, p.inaltime]].map", "[0, p.inaltime]].map", 'unit', 'al patrulea colț lipsește din cutia piesei')
+
 # ---- Seturile ----
 SETURI = {
     'unit': ['test/unit/vedere3d.doarPiesa.test.ts'],
 }
 E2E = ['--project=edge', '--trace', 'off', 'test/e2e/model3d.doarPiesa.spec.ts', 'test/e2e/vedere3d.suprapuneri.spec.ts',
        'test/e2e/relief.contur.spec.ts', 'test/e2e/imagini-foaie.spec.ts', 'test/e2e/vedere3d.dezvoltare.spec.ts', '--grep',
-       'Doar|Tăiat|marginea piesei|amprenta plină|relief cu bază|foaie schimbată|comenzile de sub foi|semnele urechilor|banda pieselor|nu se deschide cât|cât se face câmpul|eroarea unui relief|montate de două ori|două modele|nu așteaptă la nesfârșit|se termină și nu se face']
+       'Doar|Tăiat|marginea piesei|amprenta plină|relief cu bază|foaie schimbată|comenzile de sub foi|semnele urechilor|banda pieselor|nu se deschide cât|cât se face câmpul|eroarea unui relief|montate de două ori|două modele|nu așteaptă la nesfârșit|se termină și nu se face|căzut nu se recitește|câmpul căzut nu se reface|se vede ca chenar']

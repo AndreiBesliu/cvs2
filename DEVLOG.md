@@ -25550,3 +25550,14 @@ mai mare de 180°, capătul drept la 2,5 rotunjiri, razele capetelor de arc prin
 puținilor candidați și suprapunerea socotită pe loc (colectorul, 18 % → 8 % pe dreptunghiul de 4000²; diferența rămasă față de
 main, în zgomot, cu cifrele în ADR). Aria acului de păr îndreptată (~350 mm²), în ADR și în manual. Otrăvurile H30–H41 și
 ancorele mutate în `21.E-2.py`, `21.E-3.py`, `21.E-4.py`; poarta 0 VOID.
+
+## 2027-01-02 — Felia 20.1↑l-5: a patra recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „recenzia lui 20.1↑l-4 spune „se poate uni”, cu un lucru important pentru felia
+următoare. […] Fă 20.1↑l-5 pe o ramură nouă din origin/unire-386”: comutările reiau elementele căzute, relieful căzut nu se
+vede pe „Modelul”, reîncercarea reliefului și cutia rotită fără probă, proba de dezvoltare, memoria câmpurilor.
+
+**Started:** 02.01.
+
+**Completed:** 02.01. Toate, cu probele întâi; memoria câmpurilor e limită scrisă în ADR 0350, nu eliberare.
+

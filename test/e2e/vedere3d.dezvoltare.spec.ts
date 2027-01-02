@@ -8,7 +8,7 @@ import { createServer, type ViteDevServer } from 'vite';
  */
 test.use({ locale: 'ro-RO', serviceWorkers: 'block' });
 
-let server: ViteDevServer;
+let server: ViteDevServer | undefined;
 let adresa = '';
 
 test.beforeAll(async () => {
@@ -19,7 +19,8 @@ test.beforeAll(async () => {
   await server.listen();
   adresa = server.resolvedUrls!.local[0]!;
 });
-test.afterAll(async () => { await server.close(); });
+// Când `beforeAll` cade înaintea serverului, `afterAll` nu aruncă peste eroarea lui.
+test.afterAll(async () => { await server?.close(); });
 
 /** Prisma dreaptă cu baza triunghi (0,0), (40,0), (0,40), înaltă de 6 mm. */
 function prisma(): Buffer {
@@ -39,7 +40,8 @@ test('„Doar piesa” ales după încărcarea modelului se aplică și cu efect
   await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'prisma.stl', mimeType: 'model/stl', buffer: prisma() });
   await expect(page.getByTestId('model-grila')).toHaveText(/^Câmpul: \d+ × \d+ celule/, { timeout: 90_000 });
   await page.locator('[data-buton="importa"]').click();
-  await expect(page.getByTestId('prop-model')).toBeVisible();
+  // Serverul de dezvoltare transformă modulele la prima cerere; cu cache-ul gol și mașina încărcată trece de 5 s.
+  await expect(page.getByTestId('prop-model')).toBeVisible({ timeout: 60_000 });
   await page.locator('[data-editare="vedere-3d"]').click();
   const p = page.getByTestId('panza-3d');
   await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 120_000 });

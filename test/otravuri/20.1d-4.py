@@ -31,7 +31,7 @@ o('N11', V, "  }, [seIncarca, pentruIncarcare, reincercare]);",
   'reîncercarea pe o dependență care urmează starea: bucla fără sfârșit (prima variantă a feliei)')
 o('N09', V, "  useEffect(() => { cere(); }, [analiza, reliefuri, doar, alegere]);", "  useEffect(() => { cere(); }, [analiza, doar, alegere]);", 'e2e',
   'o mutare a modelului nu se redesenează')
-o('N10', V, "    const alese = new Set(deIncarcat(forme, ms)), deFacut",
+o('N10', V, "    const alese = new Set(deIncarcat(forme, ms, acum.current.doc)), deFacut",
   "    const alese = new Set([...forme].filter(([k, r]) => ms.get(k)?.forma !== r.forma).map(([k]) => k)), deFacut", 'e2e',
   'alegerea de dinainte (fără reîncercare, fără scară)')
 o('N12', V, "    if (!seIncarca || doc === incercatLa.current || incarcInCurs.current) return;",
