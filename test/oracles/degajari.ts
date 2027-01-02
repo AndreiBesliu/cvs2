@@ -925,8 +925,14 @@ export function judecaFoaia(
     // Felia 10.9↑g-11: intrările și ieșirile buclei (ADR 0030 §2) sunt sferturi de cerc de rază ρ pornite de pe ea, spre
     // deșeu; capătul lor e la ρ√2 de punctul de pornire, deci la cel mult ρ√2 de buclă (la un colț convex, aproape atât).
     // Locul lor se alege abia la program: pragul față de buclă crește cu ρ√2. Felia 10.9↑g-12: și cu freze egale (bucla
-    // operației degajării însăși e scoasă mai sus, deci aici sunt doar ale altor operații).
-    const rho = reg.taieturi.get(b.id)?.intrari?.get(b.latura)?.[b.k]?.raza ?? 0;
+    // operației degajării însăși e scoasă mai sus, deci aici sunt doar ale altor operații). Felia 10.9↑g-13 (ADR 0032):
+    // doar când drumul stă de partea deșeului buclei, unde ajung intrările: în deșeul elementului vecinei, mai departe de
+    // conturul lui decât raza frezei ei (mai aproape e banda dintre contur și buclă). Pe linie, ambele părți sunt deșeu.
+    const rhoB = reg.taieturi.get(b.id)?.intrari?.get(b.latura)?.[b.k]?.raza ?? 0;
+    const ctB = reg.taieturi.get(b.id)?.contur;
+    const inDeseu = (m: P2): boolean => !ctB || (b.latura !== 'exterior' && b.latura !== 'interior')
+      || (parteaElementului(ctB, b.latura, m) === 'deseu' && dPunctLista(m, conturCuratat(ctB)) > b.D / 2 - BANDA_CONDITII);
+    const rho = rhoB > 0 && (inDeseu(x.c.Q) || inDeseu(x.c.E)) ? rhoB : 0;
     const P0 = (2 * x.R + b.D) / 2 + MARJA_SCHELET;
     const P = P0 + rho * Math.SQRT2;
     return proba(d, P, `a (drumul e la ${mm(d)} mm de bucla ${b.id} ${b.latura}, sub (D + D_buclei) / 2 + 1${P > P0 ? ' + ρ√2' : ''} = ${mm(P)})`, b.program ? BANDA_PROGRAM : BANDA_CONDITII);

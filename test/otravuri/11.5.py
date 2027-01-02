@@ -66,7 +66,8 @@ o('K03', EC, "'cereConfirmare' in r ?", "'cereConfirmare' in {} ?", 'foi', 'refu
 o('K04', EC, '  const activ = facute.find((x) => doc.foi[x.k]?.id === activa);', '  const activ = facute[0];', 'foi',
   'Mașina primește prima foaie, nu pe cea activă')
 # 28.9↑g-2 (26.12): mutată pe codul de azi (refuzul ține de foaia arătată, `afisata`, M2).
-o('K05', EC, "  if (!afisata) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };", "  if (false) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };",
+# 28.9↑h-6: refuzul e în textele exportului.
+o('K05', EC, "  if (!afisata) return { ok: false, motiv: t('export.foi.refuz.nimic') };", "  if (false) return { ok: false, motiv: t('export.foi.refuz.nimic') };",
   'foi', 'toate foile goale: aruncă în loc de refuz')
 # 3.Bs (23.12): mutată pe codul de azi (17ded08b0: exportul fără text, semnătura pe octeți, `faraComentariiOcteti`).
 o('K06', EC, 'sha256Hex(faraComentariiOcteti(x.octeti))', 'sha256Hex(x.octeti)', 'foi',

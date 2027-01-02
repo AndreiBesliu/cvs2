@@ -222,11 +222,12 @@ export async function apeleazaPreferintele(ce: ContEditor, cerere: CererePreferi
 
 /**
  * Proiectele în cont (ADR 0371, felia 15.C↑e-3), prin callable-ul `proiecte`; refuzurile vin cu motivul. Răspunsul îl
- * judecă fereastra, după acțiune; o parte de 4 MiB poate dura, deci termenul e lung. Încheierea așteaptă cât serverul
- * (300 s) și o margine: altfel omul ar vedea „fără legătură”, iar versiunea s-ar pune totuși pe server.
+ * judecă fereastra, după acțiune; o parte de 4 MiB poate dura, deci termenul e lung. Trimiterea și încheierea așteaptă cât
+ * serverul (300 s) și o margine: altfel omul ar vedea „Contul n-a răspuns la timp”, iar serverul ar scrie (ori ar pune
+ * versiunea) mai departe.
  */
 export async function apeleazaProiectele(ce: ContEditor, cerere: CerereProiecte): Promise<unknown> {
-  return (await httpsCallable<CerereProiecte, unknown>(ce.functii, 'proiecte', { timeout: cerere.actiune === 'incheie' ? 320_000 : 120_000 })(cerere)).data;
+  return (await httpsCallable<CerereProiecte, unknown>(ce.functii, 'proiecte', { timeout: cerere.actiune === 'incheie' || cerere.actiune === 'trimite' ? 320_000 : 120_000 })(cerere)).data;
 }
 
 /**

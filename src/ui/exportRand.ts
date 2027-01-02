@@ -1156,7 +1156,7 @@ export type CerereExport = ParametriExport & {
  */
 export type StareExport =
   | {
-    readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[];
+    readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[]; readonly traduse?: readonly string[];
     /** Cu fișiere separate pe sculă (ADR 0084): fiecare fișier descărcat, cu liniile și amprenta lui. */
     readonly fisiere?: readonly { readonly nume: string; readonly linii: number; readonly sha256: string }[];
     /** Cu un singur fișier: numele lui, cum s-a descărcat (ADR 0291 §5: baza aleasă de om, sau cea de azi). */
@@ -1198,12 +1198,17 @@ export const LATURI_FOAIE: ReadonlyArray<readonly [keyof Depasire, CheieSimpla]>
   ['stanga', 'export.iesire.stanga'], ['dreapta', 'export.iesire.dreapta'], ['jos', 'export.iesire.jos'], ['sus', 'export.iesire.sus'],
 ];
 
+/** Numerele simulării (celulele, volumul, timpul ei), cu `zecimale` zecimale și fără separator de mii, ca restul ferestrei. */
+export function numarSimulare(limba: string, zecimale: number): Intl.NumberFormat {
+  return new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: zecimale, maximumFractionDigits: zecimale, useGrouping: false });
+}
+
 /**
  * Laturile pe care freza iese din foaie, cu cât, în cuvinte. Cu 3 zecimale, ca în antet, dar scrise după limbă: în română
  * punctul ar citi „26.000 mm” ca douăzeci și șase de mii.
  */
 export function laturi(d: Depasire, limba: string): string {
-  const f = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const f = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false });
   return LATURI_FOAIE.filter(([k]) => d[k] > 0).map(([k, cheie]) => t(cheie, { mm: f.format(d[k]) })).join(', ');
 }
 
@@ -1386,16 +1391,28 @@ export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, a
 
 /**
  * Urechile unui rând pe fiecare foaie pe care se taie (felia 28.9↑g-5): pe a lui și, la o piesă comună, pe celelalte (`alteFoi`),
- * cu numele lor; o grosime deja judecată nu se judecă din nou, iar lungimea față de freză (aceeași pe orice foaie) o singură dată.
+ * cu numele lor; o grosime deja judecată nu se judecă din nou. Lungimea față de freză e aceeași pe orice foaie, deci se spune o
+ * singură dată, fără numele vreunei foi (felia 28.9↑g-6), și când pe foaia rândului urechile nu încap (`incap` le oprește pe
+ * celelalte acolo).
  */
 export function urechiGresitePeFoi(p: RandUrechi, o: Pick<OperatieExport, 'grosime' | 'alteFoi' | 'valori'>): readonly { readonly foaie?: string; readonly g: GresealaUrechi }[] {
   const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]);
   const rez: { readonly foaie?: string; readonly g: GresealaUrechi }[] = urechiGresite(p, o.grosime, alese).map((g) => ({ g }));
+  let scurte = rez.find((x) => x.g.fel === 'scurte')?.g;
   for (const f of o.alteFoi ?? []) {
     if (vazute.has(f.grosime)) continue;
     vazute.add(f.grosime);
-    for (const g of urechiGresite(p, f.grosime, alese)) if (g.fel !== 'scurte' || !rez.some((x) => x.g.fel === 'scurte')) rez.push({ foaie: f.foaie, g });
+    for (const g of urechiGresite(p, f.grosime, alese)) {
+      if (g.fel !== 'scurte') rez.push({ foaie: f.foaie, g });
+      else scurte ??= g;
+    }
   }
+  // Prea scurte, judecate pe o foaie unde nu încap (pe foaia rândului): lungimea nu ține de foaie.
+  if (!scurte && rez.some((x) => x.g.fel === 'incap')) {
+    const g = urechiGresite(p, Number.POSITIVE_INFINITY, alese).find((x) => x.fel === 'scurte');
+    if (g) scurte = g;
+  }
+  if (scurte && !rez.some((x) => x.g.fel === 'scurte')) rez.push({ g: scurte });
   return rez;
 }
 
@@ -1664,6 +1681,15 @@ export const URECHI_IMPLICITE: UrechiOperatie = { numar: 4, latime: 8, grosime: 
 export function intregInMargini(s: string, plafon: number): boolean {
   const x = citesteNumar(s);
   return x !== null && Number.isInteger(x) && x >= 1 && x <= plafon;
+}
+
+/**
+ * Numărul urechilor la locurile alese și la mijlocul laturilor (ADR 0211), unde câmpul e oprit: cel scris în rând, cât se
+ * citește; altfel al documentului, ori cel implicit. Exportă și „Alege pe desen…” îl citesc de aici (felia 28.9↑h-6).
+ */
+export function numarUrechiScris(scris: string, alDocumentului: number | undefined): number {
+  const x = citesteNumar(scris);
+  return x !== null && intregInMargini(scris, MARGINI_OPERATIE.urechi) ? x : alDocumentului ?? URECHI_IMPLICITE.numar;
 }
 
 /**

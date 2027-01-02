@@ -21,8 +21,8 @@ E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/relief.masura.spec.ts', 'te
 
 # 28.1↑v-6 (24.12): W01 și W03 mutate pe codul nou; W02 scoasă (citirile densității se judecă acum amândouă, `densitateBuna`,
 # deci plafonul din `citiriMii` nu mai schimbă nimic; otrăvurile X04 și X05 din 28.1v-6 o înlocuiesc).
-o('W01', F, "    if (in_(a, MODAL) || document.querySelector(DESCHISA) !== null) return;",
-  "    if (in_(a, MODAL)) return;", 'e2e',
+o('W01', F, "    if (in_(a, MODAL) || document.querySelector(DESCHISA) !== null) {",
+  "    if (in_(a, MODAL)) {", 'e2e',
   'un clic pe un text din fereastră, apoi Escape: focusul nu mai revine pe butonul care a deschis-o')
 o('W03', R, "const pliat = (s: string): string => literal(s).replace(/(\\d)[.,](?=\\d)/g, '$1.');", "const pliat = (s: string): string => literal(s);", 'rol',
   'un rol cu „6.5 mm” nu oprește numele „6,5 mm”: două nume care diferă doar prin separator')

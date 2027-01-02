@@ -11,7 +11,7 @@ import { citesteObj } from '../model3d/obj.ts';
 import { citeste3ds } from '../model3d/model3ds.ts';
 import { citesteVrml } from '../model3d/vrml.ts';
 import { citesteDxf3d } from '../model3d/dxf3d.ts';
-import { OCTETI_MAXIMI } from '../model3d/retea.ts';
+import { CUVANT_MAXIM, OCTETI_MAXIMI } from '../model3d/retea.ts';
 import { citesteStl, type ModelCitit, type MotivStl } from '../model3d/stl.ts';
 
 export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml' | 'dxf';
@@ -49,7 +49,8 @@ export async function parteModel3mf(octeti: Uint8Array): Promise<
   | { readonly ok: false; readonly motiv: MotivStl }> {
   const z = await citesteZip(octeti, { fisiere: 10_000, octetiFisier: OCTETI_MAXIMI, octetiTotal: OCTETI_MAXIMI });
   if (!z.ok) return { ok: false, motiv: z.motiv === 'prea-mare' || z.motiv === 'prea-multe' ? 'prea-mare' : 'format' };
-  const dupa = new Map(z.intrari.map((i) => [caleParte(i.nume), i.octeti]));
+  // Un nume de intrare peste `CUVANT_MAXIM` nu poate fi arătat de nicio parte (și ar strica `Map`-ul, ADR 0158).
+  const dupa = new Map(z.intrari.filter((i) => i.nume.length <= CUVANT_MAXIM).map((i) => [caleParte(i.nume), i.octeti]));
   let cale = '3d/3dmodel.model';
   const rels = dupa.get('_rels/.rels');
   if (rels) {

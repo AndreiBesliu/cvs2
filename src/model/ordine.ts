@@ -28,7 +28,8 @@ export type FormeRand = { readonly cheie: string; readonly piesa: string; readon
  * ei, oricare, deci și într-o gaură a ei (tăiată, gaura eliberează ce stă în ea). Un dreptunghi și cercul desenat în el sunt
  * piese separate, dar cercul e tot pe placa decupată de dreptunghi. Punctele stau sortate după x, deci un contur vede doar
  * punctele din fâșia cutiei lui. Bugetul (vârfurile contururilor măsurate) oprește cazurile patologice: peste el, cuprinderile
- * rămase nu se mai caută, iar riscul rămâne doar cel al aceleiași piese.
+ * rămase nu se mai caută, iar riscul rămâne doar cel al aceleiași piese. Aceeași cheie poate veni de mai multe ori (felia
+ * 28.9↑g-6: câte o dată pe fiecare instanță a piesei de pe foaie, `cuprinseFoaie`): cuprinderile ei se adună, ca și punctele.
  */
 export function cuprinse(randuri: readonly FormeRand[], buget = 5_000_000): Map<string, string[]> {
   const puncte = randuri.flatMap((r) => (r.punct ? [{ cheie: r.cheie, piesa: r.piesa, p: r.punct }] : [])).sort((a, b) => a.p.x - b.p.x);
@@ -54,7 +55,7 @@ export function cuprinse(randuri: readonly FormeRand[], buget = 5_000_000): Map<
         if (inRegiune(x.p, [c])) gasite.add(x.cheie);
       }
     }
-    if (gasite.size > 0) rez.set(r.cheie, [...gasite]);
+    if (gasite.size > 0) rez.set(r.cheie, [...new Set([...(rez.get(r.cheie) ?? []), ...gasite])]);
   }
   return rez;
 }

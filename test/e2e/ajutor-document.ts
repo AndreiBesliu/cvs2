@@ -25,3 +25,25 @@ export async function documentSalvat(page: Page, rev: number): Promise<string> {
   }).toBeGreaterThanOrEqual(rev);
   return text ?? '';
 }
+
+/**
+ * Scrie documentul dat ca versiune a proiectului (IndexedDB `cncvs2-proiecte`, magazia `versiuni`, cheia `['proiect', rev]`), cu
+ * pagina deja deschisă: o reîncărcare îl deschide, migrat la schema de acum.
+ */
+export async function scrieVersiune(page: Page, doc: unknown): Promise<void> {
+  await expect(page.getByTestId('lista-vectori')).toBeVisible();
+  await page.evaluate(async (d) => {
+    const db = await new Promise<IDBDatabase>((ok, eroare) => {
+      const r = indexedDB.open('cncvs2-proiecte', 1);
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { eroare(r.error); };
+    });
+    await new Promise<void>((ok, eroare) => {
+      const tx = db.transaction('versiuni', 'readwrite');
+      tx.objectStore('versiuni').put(JSON.stringify(d), ['proiect', (d as { rev: number }).rev]);
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { eroare(tx.error); };
+    });
+    db.close();
+  }, doc);
+}

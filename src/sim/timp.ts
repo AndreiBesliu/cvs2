@@ -192,6 +192,28 @@ class Linii {
 const NUMAR = /^[+-]?(\d+\.?\d*|\.\d+)$/;
 
 /**
+ * Dialectul postului care a scris programul (ADR 0125), pentru estimare: modelul planificatorului e tot al GRBL, doar
+ * citirea textului ține seama de ce scrie controlerul altfel. Fără dialect: GRBL 1.1, ca înainte. Datele le scoate din
+ * contract `src/jobs/rezumat.ts`; estimarea nu știe de contracte.
+ */
+export type DialectTimp = {
+  /** Comentariul până la capătul liniei (NcStudio: apostroful). Parantezele și `;` rămân comentarii oricum. */
+  readonly comentariuPanaLaCapat?: string;
+  /** Linii care nu sunt instrucțiuni (Syntec, Mach4: `%`, numărul de program). */
+  readonly liniiIgnorate?: readonly string[];
+  /** Pauza `G4 P` în milisecunde (NcStudio, Syntec). */
+  readonly pauzaMs?: boolean;
+  /** Unitățile cu G70 (inch) și G71 (mm), ca la Syntec. */
+  readonly unitatiFanuc?: boolean;
+  /** `G43 H…`, lungimea sculei din tabelă (Syntec): nu mișcă nimic. */
+  readonly lungimeScula?: boolean;
+  /** Liniile cu `M6` de la pornire (scula deja montată): înaintea primei mișcări, nu opresc nimic. */
+  readonly pornire?: readonly string[];
+  /** Cât așteaptă controlerul axul singur după pornire, în secunde, când programul nu scrie pauza (RichAuto). */
+  readonly intarziereAx?: number;
+};
+
+/**
  * Estimarea programului (textul lui sau, din felia 18.1↑h-15, octeții scriși de post) pe mașina `profil`. `limite`: liniile (numărate de la 0, crescător) unde începe câte o
  * porțiune, de exemplu secțiunile postului; porțiunea 0 e tot ce vine înaintea primei limite.
  *
@@ -204,10 +226,10 @@ const NUMAR = /^[+-]?(\d+\.?\d*|\.\d+)$/;
  */
 export function estimeazaTimp(
   program: string | Uint8Array, profil: ProfilMasina, limite: readonly number[] = [], plafonBlocuri = PLAFON_BLOCURI,
-  optiuni: { readonly opriri?: boolean; readonly banca?: readonly string[] } = {},
+  optiuni: { readonly opriri?: boolean; readonly banca?: readonly string[]; readonly dialect?: DialectTimp } = {},
 ): EstimareTimp {
   try {
-    return estimeaza(program, profil, limite, plafonBlocuri, optiuni.opriri === true, new Set(optiuni.banca ?? []));
+    return estimeaza(program, profil, limite, plafonBlocuri, optiuni.opriri === true, new Set(optiuni.banca ?? []), optiuni.dialect ?? {});
   } catch (e) {
     if (e instanceof EroareEstimare) return { ok: false, motiv: e.message, linie: e.linie };
     throw e;
@@ -216,7 +238,10 @@ export function estimeazaTimp(
 
 function estimeaza(
   program: string | Uint8Array, profil: ProfilMasina, limite: readonly number[], plafonBlocuri: number, cuOpriri: boolean, banca: ReadonlySet<string>,
+  dialect: DialectTimp,
 ): EstimareTimp {
+  const ignorate = new Set(dialect.liniiIgnorate ?? []);
+  const pornire = new Set(dialect.pornire ?? []);
   const axe: AxaMasina[] = AXE.map((a) => {
     const x = profil.axe[a];
     if (!x) throw new EroareEstimare(0, `profilul ${profil.nume} n-are axa ${a}`);
@@ -392,7 +417,8 @@ function estimeaza(
       sincronizeaza();
       continue;
     }
-    const cuvinte = cuvinteLinie(text, nr);
+    if (ignorate.has(text.trim()) || (blocuri === 0 && pornire.has(text.trim()))) continue;
+    const cuvinte = cuvinteLinie(text, nr, dialect.comentariuPanaLaCapat);
     if (cuvinte.length === 0) continue;
     // O barieră a senderului (M0, M1, M6): linia nu pleacă, programul așteaptă omul.
     if (cuOpriri && cuvinte.some(([l, v]) => l === 'M' && (v === 0 || v === 1 || v === 6))) {
@@ -424,12 +450,21 @@ function estimeaza(
           case 4: grup('nemodal', cod); g4 = true; break;
           case 17: grup('plan', cod); break;
           case 40: grup('compensare', cod); break;
+          case 43:
+            if (!dialect.lungimeScula) throw new EroareEstimare(nr, `G${valoare} nu se estimează`);
+            grup('lungime', cod);
+            break;
           case 49: grup('lungime', cod); g49 = true; break;
           case 61: grup('cale', cod); break;
           case 91.1: grup('arc', cod); break;
           case 94: grup('avans', cod); break;
           case 54: case 55: case 56: case 57: case 58: case 59: grup('wcs', cod); break;
           case 18: case 19: throw new EroareEstimare(nr, `G${valoare}: estimarea știe doar planul XY (G17)`);
+          case 70: case 71:
+            if (!dialect.unitatiFanuc) throw new EroareEstimare(nr, `G${valoare} nu se estimează`);
+            grup('unitati', cod);
+            gInch = valoare === 70;
+            break;
           case 20: grup('unitati', cod); gInch = true; break;
           case 21: grup('unitati', cod); gInch = false; break;
           case 90: grup('distanta', cod); gIncremental = false; break;
@@ -452,7 +487,7 @@ function estimeaza(
           case 7: throw new EroareEstimare(nr, 'M7 e oprit în GRBL 1.1h din fabrică (ENABLE_M7; error:20)');
           default: throw new EroareEstimare(nr, `M${valoare} nu se estimează`);
         }
-      } else if ('XYZIJFSPTN'.includes(litera)) {
+      } else if ('XYZIJFSPTN'.includes(litera) || (litera === 'H' && dialect.lungimeScula)) {
         if (litera in v) throw new EroareEstimare(nr, `cuvântul ${litera} apare de două ori`);
         v[litera] = valoare;
       } else if (litera === 'R') {
@@ -467,6 +502,7 @@ function estimeaza(
     // Plafoanele valorilor din gcode.c: T ≤ 255 (error:38), N ≤ 10 000 000; pauza încape în contorul uint16 al lui delay_sec.
     if (v.T !== undefined && v.T > 255) throw new EroareEstimare(nr, `T${v.T}: peste 255 (GRBL: error:38)`);
     if (v.N !== undefined && v.N > 10_000_000) throw new EroareEstimare(nr, `N${v.N}: peste 10 000 000 (GRBL: error:23)`);
+    if (v.P !== undefined && dialect.pauzaMs) v.P /= 1000;
     if (v.P !== undefined && Math.ceil(v.P / fw.pasPauza - 1e-9) > 65535) {
       throw new EroareEstimare(nr, `G4 P${v.P}: peste ${65535 * fw.pasPauza} s (contorul pauzei are 16 biți)`);
     }
@@ -482,6 +518,11 @@ function estimeaza(
     }
     if (mAx !== undefined && mAx !== ax) {
       sincronizeaza();
+      // Axul pornește din oprit: controlerul care nu primește pauza în program o așteaptă singur.
+      if (ax === 'oprit' && dialect.intarziereAx) {
+        pauP[portiune] = pauP[portiune]! + dialect.intarziereAx;
+        secP[portiune] = secP[portiune]! + dialect.intarziereAx;
+      }
       ax = mAx;
     }
     if (mRacire !== undefined && mRacire !== racire) {
@@ -554,7 +595,7 @@ function estimeaza(
  * fiecare literă cu numărul ei. O literă fără număr, un număr fără literă sau o valoare negativă la F, N, P, S, T (error:4)
  * refuză linia.
  */
-function cuvinteLinie(linie: string, nr: number): Array<readonly [string, number]> {
+function cuvinteLinie(linie: string, nr: number, panaLaCapat?: string): Array<readonly [string, number]> {
   let curat = '';
   let inComentariu = false;
   for (const c of linie) {
@@ -563,7 +604,7 @@ function cuvinteLinie(linie: string, nr: number): Array<readonly [string, number
       continue;
     }
     if (c === '(') { inComentariu = true; continue; }
-    if (c === ';') break;
+    if (c === ';' || c === panaLaCapat) break;
     if (c === ' ' || c === '\t' || c === '\r' || c === '/') continue;
     curat += c.toUpperCase();
   }

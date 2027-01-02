@@ -29,6 +29,7 @@ const text = (r: TextRefuz | { readonly cheie: TextRefuz['cheie'] } | null): str
 
 const PROIECTE: readonly RefuzProiecte[] = [
   'cont-neconfirmat', 'fara-drept', 'plin-spatiu', 'plin-numar', 'prea-des', 'in-cos', 'doar-din-cos', 'intrerupta', 'fisier-stricat', 'lipsa-din-cont',
+  'prea-multe-parti',
 ];
 const ABONAMENT: readonly RefuzAbonament[] = ['fara-abonament', 'email-neconfirmat', 'cont-neconfirmat', 'nivel-indisponibil', 'plata-indisponibila', 'alta-fereastra'];
 
@@ -40,6 +41,7 @@ for (const limba of ['ro', 'en'] as const) {
       const s = text(refuzProiecte(eroare('functions/failed-precondition', { refuz, folosit: 12 * 1024 * 1024, spatiu: 10 * 1024 * 1024, maxim: 60 }), 'Raft', mb))!;
       assert.ok(s.length > 0 && !s.includes('{') && !s.includes('salvări în cont pe oră;'), `${refuz}: ${s}`);
       if (limba === 'en') assert.ok(!RO.test(s), `${refuz}: ${s}`);
+      assert.notEqual(s, t('proiecte.cont.refuz.necunoscut'), refuz);
       texte.add(s);
     }
     assert.equal(texte.size, PROIECTE.length);
@@ -68,7 +70,11 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   assert.equal(text(refuzAbonament(eroare('functions/invalid-argument'))), t('abonament.refuz.necunoscut'));
   // Legătura: codul Firebase, fără detalii.
   assert.equal(text(refuzProiecte(eroare('functions/unavailable'), '', mb)), t('proiecte.cont.refuz.retea'));
-  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded'), '', mb)), t('proiecte.cont.refuz.retea'));
+  // Serverul agățat (504) nu e lipsa internetului (felia 3.Bw-13).
+  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded'), '', mb)), t('proiecte.cont.refuz.lent'));
+  assert.notEqual(t('proiecte.cont.refuz.lent'), t('proiecte.cont.refuz.retea'));
+  // Cu un refuz cunoscut în detalii, codul lui câștigă: `preaTarziu` și urcarea expirată spun „pornește-o din nou”.
+  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded', { refuz: 'intrerupta' }), '', mb)), t('proiecte.cont.refuz.intrerupta'));
   assert.equal(text(refuzAbonament(eroare('functions/unavailable'))), t('abonament.offline'));
   // Cele ale aplicației (contul schimbat, instanța fără cont).
   assert.equal(text(refuzProiecte(eroare('cont/altul'), '', mb)), t('proiecte.cont.refuz.altul'));
@@ -90,10 +96,10 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   assert.equal(refuzAbonament(new Error('x')), null);
 });
 
-test('termenul clientului la încheiere nu e sub al serverului (altfel omul vede „fără legătură” și versiunea se pune totuși)', () => {
+test('termenul clientului la trimitere și la încheiere e peste al serverului (altfel omul vede „Contul n-a răspuns la timp”, iar serverul scrie mai departe)', () => {
   const server = Number(/export const proiecte = onCall\(\s*\{[^}]*timeoutSeconds: (\d+)/.exec(readFileSync('functions/src/index.ts', 'utf8'))![1]) * 1000;
-  const client = /apeleazaProiectele[\s\S]*?timeout: cerere\.actiune === 'incheie' \? ([\d_]+) :/.exec(readFileSync('src/cloud/contEditor.ts', 'utf8'));
-  assert.ok(client, 'încheierea are termenul ei');
+  const client = /apeleazaProiectele[\s\S]*?timeout: cerere\.actiune === 'incheie' \|\| cerere\.actiune === 'trimite' \? ([\d_]+) :/.exec(readFileSync('src/cloud/contEditor.ts', 'utf8'));
+  assert.ok(client, 'trimiterea și încheierea au termenul lung');
   assert.ok(Number(client[1]!.replaceAll('_', '')) >= server + 10_000, client[1]!);
 });
 

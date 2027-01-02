@@ -31,7 +31,7 @@ o('G05', PN, "      return (oct === 2 ? ((brut[p] ?? 0) << 8) | (brut[p + 1] ?? 
   "      return (oct === 2 ? (brut[p] ?? 0) : brut[p] ?? 0) * 255 / 255;", 'png', 'PNG-ul pe 16 biți citit doar pe octetul de sus (8 biți)')
 o('G06', PN, "      out[t + 3] = alfa ? es(k, canale - 1) : 255;", "      out[t + 3] = 255;", 'png', 'alfa ignorată: golurile devin pline')
 o('G07', PN, "  if (intretesut !== 0) return { eroare: 'intretesut' };", "", 'png', 'un PNG întrețesut citit ca neîntrețesut (pixeli amestecați)')
-o('G08', PN, "      if (z > 0) text[latin1(d.subarray(0, z))] = latin1(d.subarray(z + 1));", "", 'png', 'blocurile de text pierdute: Z-ul din fișier nu ajunge')
+o('G08', PN, "  const text: Record<string, string> = valoare ? { [CHEIE_TEXT]: latin1(valoare) } : {};", "  const text: Record<string, string> = {};", 'png', 'blocurile de text pierdute: Z-ul din fișier nu ajunge')
 o('G09', PN, "      brut[q] = s >> 8; brut[q + 1] = s & 255;", "      brut[q] = s & 255; brut[q + 1] = s >> 8;", 'png', 'scriitorul little-endian')
 # Workerul.
 o('G10', CR, "      v[(c.ny - 1 - j) * c.nx + i] = d > 0 ? Math.round((x - z.min) / d * 65535) : 0;",

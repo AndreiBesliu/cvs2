@@ -696,6 +696,40 @@ reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (
   rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
 
+## Implementarea 28.9↑h-2 (26.12): avertismentele pe înțeles și numele frezei
+
+Din auditul din 26.12 (R6, M9; decizia 5a). Avertismentele din Rezultat trec prin `motivPeInteles`, ca refuzurile: numele
+elementelor în locul id-urilor din lume, la cele care vorbesc pe operație (piesă/operație) numele rândului, și „Du-mă la …”
+unde lucrul numit are un rând. În română, numerele lucrării primesc virgula zecimală în fereastră (lista
+avertismentelor rămâne cum o scrie lucrarea, contractul oracolelor); al pieselor desprinse, deja în limba omului
+(`traduse`), nu se atinge. Numele implicit al
+frezei („freza plata”) rămâne ASCII în document și în G-code; pe ecran și pe fișa de lucru se arată în limba omului, cu
+diacritice (`src/ui/numeFreza.ts`), iar numele date de om, cum sunt. Limba refuzurilor din CAM rămâne româna (golul din
+ADR 0026).
+
+## Implementarea 28.9↑h-3 (26.12): textele la zi
+
+Din auditul din 26.12 (R7, M3, M5, M6, M14). „Ce mai scrie programul” și manualul spun ce e azi (turația, avansul și
+plonjarea ale fiecărei freze; Z-ul sigur din „Mașina și fișierul”; `$$`-ul dă timpul și pragurile turației mici și ale
+vitezei). Pe RichAuto, nota numelui numește fișierele pe freză (`CV1T….NC, CV2T….NC`) sau arhiva foilor. Pasul aliniat al
+reliefului spune „mărit la o celulă”, nimic sau „rotunjit în jos” (`felPasAliniat`, `src/cam/celuleAliniate.ts`). Găurirea
+numai pe elice își explică elicea. Pragul: rândurile timpului și simulării, la zi.
+
+## Implementarea 28.9↑h-4 (26.12): numerele și literele
+
+Din auditul din 26.12 (M7, M8, M10). Un singur fel de a scrie numerele în fereastră și pe fișa de lucru: fără separator de
+mii (câmpurile refuză „18.000”, ADR 0291 §2a și 28.9↑f, deci nici afișarea nu-l folosește), cu cel mult trei zecimale pentru
+diametre, în ambele tabele ale fișei, din valoarea citită, nu din textul tastat. Greșeala din antetul tabelului straturilor
+(laser, „Personalizat”) nu moștenește majusculele antetului.
+
+## Implementarea 28.9↑h-5 (26.12): tastatura și ecranele mici
+
+Din auditul din 26.12 (M11, M12, M13). Un mod al pânzei pornit din fereastră (urechile alese, încrucișările) ia focusul pe
+banda lui și îl dă înapoi pe butonul din fișă. Pe atingere (`pointer: coarse`), ținta de 44 px (decizia 6a) e a câmpurilor,
+listelor, bifelor și rezumatului setărilor, la orice densitate; la densitatea mare rămâne 56 px. Pe un ecran scund, cartonașele
+formatelor care nu încap lângă titlu trec pe rândul al doilea (schimbă „titlul și formatele pe un singur rând” de la 28.8↑l); o
+listă lungă dintr-un rând se strânge în fișă, în loc să iasă din ea.
+
 ## Implementarea 28.9↑g (26.12): „Toate foile” și ordinea
 
 Felia 1 din al doilea audit al ferestrei (26.12, constatările R1, R2 și M1), pornită la „Da, toate 8 (Recommended)” al
@@ -838,9 +872,10 @@ comune și „A mea”.
     pe geometria ei (`FoaieFereastra.inauntru`, `randuri`; `riscuriToate`);
   - **ordinea arătată pe fiecare foaie chiar se taie** (recomandarea aplicată): rangurile scrise sunt o ordine globală, sortarea
     topologică a listelor tuturor foilor (`ordineGlobala`; între rândurile libere, întâi cel apărut primul, deci fără piese comune,
-    listele puse cap la cap, ca înainte). Când două foi au piese comune în ordini opuse, ciclul se rupe la rândul apărut primul,
-    iar foaia care nu-și mai poate urma lista spune „Nu se poate tăia în ordinea arătată” pe capul ei și în riscuri (`conflict`):
-    Exportă cere bifa, iar foaia se taie în ordinea primei foi;
+    listele puse cap la cap, ca înainte). Când două foi au piese comune în ordini opuse, ciclul se rupe înăuntrul lui, la rândul
+    care strică cele mai puține foi, la egalitate cel care lasă foile de sus în ordinea lor (felia 28.9↑g-6; înainte, la rândul
+    nepus apărut primul, chiar dacă doar urma după ciclu), iar foaia care nu-și mai poate urma lista spune „Nu se poate tăia în
+    ordinea arătată” pe capul ei și în riscuri (`conflict`, cu ordinea reală): Exportă cere bifa;
   - proba pe proprietate: `test/unit/ordineExport.comune.test.ts`, 5 000 de cazuri cu piese comune la întâmplare (orice foaie își
     urmează lista sau spune conflictul; niciun conflict când listele se pot tăia toate, verificat cu un DFS scris acolo; niciun
     exterior înaintea unei operații din el nespus, socotit direct pe ordinea reală), plus 300 de documente exportate (fiecare foaie
@@ -869,3 +904,56 @@ comune și „A mea”.
   active: fereastra o spune și nu scrie un fișier gol (doar chenarul foii).
 - **Otrăvurile:** `28.9g-5.py`, plus probele care prind cele două scăpate din a doua recenzie (treapta spre exterior, cu
   `gaura-exterior` în proba octeților; pragul urechilor la D − 0,001 și la D).
+
+## Implementarea 28.9↑g-6 (27.12): reparațiile recenziei lui 28.9↑g-5
+
+Recenzia dublă a lui 28.9↑g-5 (Opus 5.5 și Opus 5.6) a găsit două lucruri importante și cinci mai mici, toate în ordinea „Toate
+foile” și în greșelile urechilor:
+
+- **Cuprinderea, pe toate instanțele** (important): ce stă în interiorul unui rând se judeca doar pe prima instanță a fiecărei
+  piese de pe foaie. Cu o placă pusă de două ori pe o foaie și cercul doar în a doua, placa mutată înaintea cercului nu spunea
+  niciun risc, iar programul o desprindea înaintea găurii. Acum `cuprinseFoaie` (`src/model/cuprinseFoaie.ts`) dă contururile
+  și primul punct ale fiecărei instanțe, ale pieselor proprii și ale celor comune, iar `cuprinse` adună cuprinderile aceleiași
+  chei (înainte o lua pe ultima). Limita scrisă în ADR 0133 a plecat; exteriorul din exteriorul altei piese rămâne nejudecat, cu
+  motivul scris acolo.
+- **„A mea” fără nicio mutare nu mai aduce conflict** (important): pornea din listele automate ale foilor puse cap la cap, iar
+  ordinea automată a două foi poate pune piesele comune altfel (instanțele în altă ordine, o altă freză montată întâi), deci
+  rangul piesei, unul pe toate foile, dădea un conflict pe care omul nu-l făcuse (REC-1: A cu T1, B cu T2 pe ambele foi, C cu T2
+  doar pe foaia 2). Acum „A mea”, intrarea în „Toate foile” cu foaia activă nemutată de la deschidere și rangurile egale pleacă
+  din listele automate puse în ordinea globală (`aliniatePeGlobal`): fiecare foaie arată exact ce se taie, fără conflict. Pe
+  „Automată”, programul e cel de dinainte, octet cu octet (fără ranguri).
+- **Ruptura unui ciclu, înăuntrul lui:** `ordineGlobala` trăgea înainte primul rând nepus, chiar unul care doar urma după ciclu
+  (`[[Y], [A, B, Y], [B, A]]` strica și foaia 2). Acum caută componentele tare conexe ale rândurilor nepuse și rupe la un rând
+  al unei componente fără alt rând nepus înaintea ei, cel care strică cele mai puține foi noi; la egalitate, cel care lasă foile
+  de sus în ordinea lor, apoi cel apărut primul. Proba pe proprietate: orice pereche vecină tăiată invers stă pe un ciclu al
+  listelor.
+- **Pe o foaie cu conflict, ordinea reală se vede:** riscul `conflict` spune ordinea în care se taie de fapt, pe locurile din
+  listă (`reala`: „ci în ordinea rândurilor 2, 1, 3”); celelalte rânduri puse în pericol (`alte`) sunt pe locurile listei,
+  crescător, iar rândurile legate („cu N”) se socotesc pe ordinea reală (`legaturiPeOrdine`).
+- **Urechile:** o foaie cu grosimea foii rândului nu repetă greșeala de acolo (proba care lipsea); urechile prea scurte (lungimea
+  față de freză, aceeași pe orice foaie) se spun o dată, fără numele altei foi, și când pe foaia rândului nu încap.
+- **Rangurile egale la deschidere** dădeau un conflict (bănuit de recenzie, confirmat de probă): `ordineDinRanguriPeFoi` le lua
+  în ordinea automată a fiecărei foi; acum, în ordinea globală.
+- **Otrăvurile:** `28.9g-6.py`, cu cele două scăpate din recenzie (M03, `alte` pe locurile ordinii reale; M07, urechile judecate
+  de două ori pe aceeași grosime), acum prinse.
+
+## Recenzia lui 28.9↑h și locul în pornire (27.12)
+
+- **Numerele:** și laturile ieșirii din foaie, și rezultatul simulării sunt fără separator de mii (`numarSimulare`).
+- **Avertismentele:** numele foilor, puse de „Toate foile” la începutul lor, rămân cum le-a scris omul
+  (`avertismentPeInteles`, `src/ui/motivCalcul.ts`); cele deja traduse nu trec prin virgulă.
+- **Probe:** rezumatul dopului pe dialectul fiecărui post; întoarcerea la scula de la pornire e o oprire.
+- **Pornirea:** timpul de lângă traseu (`urmaresteTimpTraseu`), bucățile stratului (`pregatesteTraseu`), căutarea clicului
+  (`instantaPeTraseu`) și „Gata” al urechilor alese au trecut în bucățile lor, aduse la cerere. Nimic din ele nu rulează înaintea
+  primei randări, iar bucățile sunt aceleași de până acum (niciun nume nou în lista de preîncărcare).
+
+## Implementarea 28.9↑h-6 (27.12): mărunțișurile recenziei lui 28.9↑h
+
+- **Refuzurile „Toate foile”** (ieșirea din foaie, coada sau mandrina, nimic de tăiat) sunt în textele exportului, în limba
+  ferestrei; `motivPeInteles` primește numele foilor și la refuz, deci „Raft 1.2” rămâne cum l-a scris omul.
+- **„Alege pe desen…”** trimite modului numărul scris în rând (`numarUrechiScris`, aceeași regulă ca Exportă: cel scris, cât
+  se citește; altfel al operației, ori 4). **„Gata” scrie în operație numărul, lungimea și grosimea din rând**, și peste
+  urechile pe care le avea: locurile au fost judecate cu lungimea din rând.
+- **Probele** pentru ce scăpa (otrăvurile recenziei): banda modurilor spune piesa pe nume, forma rampei încrucișărilor ajunge
+  în proiect, urmărirea lui `$$` se oprește când traseul se schimbă sau se ascunde, traseul peste buget se spune rărit.
+- **Testul incrustației** așteaptă un export cu dop 30 s (pe o mașină încărcată, 6–9 s).

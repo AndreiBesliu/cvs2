@@ -7,6 +7,7 @@
  * cum era, „Gata” scrie locurile și aduce fereastra înapoi, cu tot ce era scris în ea. Exportul nu mai are piese desprinse.
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { documentSalvat } from './ajutor-document.ts';
 
 test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
 
@@ -248,4 +249,55 @@ test('în modul urechilor, meniul foii nu schimbă foaia activă și nu deschide
   await lista.locator('[data-foaie-meniu="f2"]').click();
   await lista.locator('[role="menu"] [data-meniu-foaie-articol="proprietati"]').click();
   await expect(lista.locator('[data-foaie="f2"]')).toHaveAttribute('data-activa', 'da');
+});
+
+/**
+ * Felia 28.9↑h-6: urechile scrise în rând (numărul, lungimea, grosimea) sunt cele pe care modul le scrie în proiect, la o
+ * operație fără urechi și la una care are deja; banda modului spune piesa pe nume.
+ */
+const RAND = {
+  schema: 10, rev: 1,
+  piese: [{
+    id: 'p', nume: 'Raft de sus',
+    radacina: { tip: 'element', id: 'r', forma: { tip: 'dreptunghi', latime: 100, inaltime: 60, razaColt: 0 }, matrice: I },
+    operatii: [
+      { id: 'o1', tip: 'profil', noduri: ['r'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'exterior', sens: 'urcare',
+        adancime: 18, pas: 6, urechi: null, rampa: null, intrari: null, colturi: null },
+      { id: 'o2', tip: 'profil', noduri: ['r'], scula: { numar: 1, nume: 'freza plata', diametru: 6 }, latura: 'interior', sens: 'urcare',
+        adancime: 6, pas: 6, urechi: { numar: 2, latime: 6, grosime: 2 }, rampa: null, intrari: null, colturi: null },
+    ],
+  }],
+  foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 250, grosime: 18 }, instante: [{ id: 'e1', piesa: 'p', x: 50, y: 60, rotire: 0 }] }],
+};
+type Urechi = { numar: number; latime: number; grosime: number; mod?: string };
+
+test('urechile din rând ajung în proiect la „Gata”: numărul, lungimea și grosimea scrise, cu piesa pe nume pe banda modului', async ({ page }) => {
+  await page.goto('/');
+  await scrieVersiune(page, RAND);
+  await page.reload();
+  await page.locator('[data-actiune="export.gcode"]').click();
+  for (const [op, numar, latime, grosime] of [['o1', '3', '7.5', '2.5'], ['o2', '5', '7', '3']] as const) {
+    const fisa = page.locator(`[data-fisa="op"][data-operatie="p/${op}"]`);
+    await page.locator(`[data-nav-op="p/${op}"]`).click();
+    if (op === 'o1') await fisa.locator('[data-camp="urechi"]').check();
+    const rand = page.locator(`[data-urechi="p/${op}"]`);
+    await rand.locator('[data-camp="urechi-numar"]').fill(numar);
+    await rand.locator('[data-camp="urechi-latime"]').fill(latime);
+    await rand.locator('[data-camp="urechi-grosime"]').fill(grosime);
+    await rand.locator('[data-camp="urechi-alese"]').check();
+    await rand.locator('[data-buton="urechi-alege"]').click();
+    const mod = page.getByTestId('mod-urechi');
+    await expect(mod.getByRole('toolbar')).toHaveAttribute('aria-label', /Raft de sus/);
+    const b = await cutie(mod.locator('path.urechi-contur').first());
+    await page.mouse.click(b.x + 1, b.y + b.height / 2);
+    await mod.locator('[data-buton="urechi-gata"]').click();
+    await expect(mod).toHaveCount(0);
+  }
+  const doc = JSON.parse(await documentSalvat(page, 3)) as { piese: Array<{ operatii: Array<{ urechi: Urechi | null }> }> };
+  const ureche = (k: number): unknown => {
+    const u = doc.piese[0]!.operatii[k]!.urechi!;
+    return [u.numar, u.latime, u.grosime, u.mod];
+  };
+  expect(ureche(0)).toEqual([3, 7.5, 2.5, 'alese']);
+  expect(ureche(1)).toEqual([5, 7, 3, 'alese']);
 });
