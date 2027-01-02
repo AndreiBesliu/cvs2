@@ -41,10 +41,20 @@ export function grupeazaPeScula(taieturi: readonly Taietura[], niveluri?: readon
  * toate (bugetul, `BUGET_CUPRINDERI`); lucrarea o spune la export.
  */
 export function taieturiAutomate(doc: Document, indexFoaie = 0, laDepasire?: () => void): Taietura[] {
+  return automateCuNiveluri(doc, indexFoaie, laDepasire).taieturi;
+}
+
+/** Ordinea automată și nivelul fiecărei tăieturi (al despărțirilor, −∞), pe tăietura însăși (nu pe loc). */
+function automateCuNiveluri(doc: Document, indexFoaie: number, laDepasire?: () => void): OrdineCuNiveluri {
   const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? Number.POSITIVE_INFINITY;
   const { taieturi, niveluri } = cuPieseleInainteaGaurilor(taieturiFoaie(doc, indexFoaie), grosime, (t) => clasaTaieturii(t) === CLASA_DESPARTIRE, laDepasire);
-  return grupeazaPeScula(taieturi, niveluri);
+  const nivel = new Map<Taietura, number>();
+  taieturi.forEach((t, i) => nivel.set(t, niveluri[i] ?? 0));
+  return { taieturi: grupeazaPeScula(taieturi, niveluri), nivel };
 }
+
+/** Tăieturile programului și nivelul cuibăririi fiecăreia (`nivel`, după tăietură: ordinea de mână nu-l schimbă). */
+export type OrdineCuNiveluri = { readonly taieturi: Taietura[]; readonly nivel: ReadonlyMap<Taietura, number> };
 
 /**
  * Ordinea programului (ADR 0133 §2): cea automată (`taieturiAutomate`), sau, când o operație a foii are rang, aceeași listă
@@ -52,8 +62,16 @@ export function taieturiAutomate(doc: Document, indexFoaie = 0, laDepasire?: () 
  * ordinea automată.
  */
 export function ordineTaieturi(doc: Document, indexFoaie = 0, laDepasire?: () => void): Taietura[] {
-  const automata = taieturiAutomate(doc, indexFoaie, laDepasire);
-  if (!automata.some((t) => t.rang !== undefined)) return automata;
+  return ordineTaieturiCuNiveluri(doc, indexFoaie, laDepasire).taieturi;
+}
+
+/**
+ * Ordinea programului (`ordineTaieturi`) cu nivelul cuibăririi fiecărei tăieturi, pentru lucrare: drumul cel mai scurt (ADR 0297,
+ * S1) reordonează piesele unui rând doar pe același nivel (felia 28.9↑s-7), ca o gaură să nu treacă înaintea celor din ea.
+ */
+export function ordineTaieturiCuNiveluri(doc: Document, indexFoaie = 0, laDepasire?: () => void): OrdineCuNiveluri {
+  const { taieturi: automata, nivel } = automateCuNiveluri(doc, indexFoaie, laDepasire);
+  if (!automata.some((t) => t.rang !== undefined)) return { taieturi: automata, nivel };
   const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;
-  return automata.map((t, i) => ({ t, i })).sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i : loc(a.t) < loc(b.t) ? -1 : 1)).map((x) => x.t);
+  return { taieturi: automata.map((t, i) => ({ t, i })).sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i : loc(a.t) < loc(b.t) ? -1 : 1)).map((x) => x.t), nivel };
 }

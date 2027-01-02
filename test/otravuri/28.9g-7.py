@@ -21,7 +21,7 @@ GA = 'test/oracles/gauri.ts'
 
 # Ordinea lucrării (programul): piesele din găuri, întâi.
 # 28.9↑g-8 (02.01): S01–S05, S07 și W02, mutate pe codul de azi (nivelul pe tăietură, pragul postului, gruparea pe niveluri).
-o('S01', OT, "  return grupeazaPeScula(taieturi, niveluri);\n}", "  return grupeazaPeScula(taieturiFoaie(doc, indexFoaie));\n}",
+o('S01', OT, "  return { taieturi: grupeazaPeScula(taieturi, niveluri), nivel };\n}", "  return { taieturi: grupeazaPeScula(taieturiFoaie(doc, indexFoaie)), nivel };\n}",
   'gauri', 'ordinea de dinainte: gaura ramei înaintea piesei din ea')
 o('S02', PG, ".sort((a, b) => b.k - a.k || a.i - b.i);", ".sort((a, b) => a.k - b.k || a.i - b.i);", 'gauri',
   'cuibăririle sortate invers: piesele din găuri, la urmă')

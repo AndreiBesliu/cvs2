@@ -24,7 +24,7 @@ EC = 'src/app/ExportConectat.tsx'
 DE = 'src/ui/DialogExport.tsx'
 
 # Ordinea lucrării (ADR 0133 §2).
-o('R01', OT, '  if (!automata.some((t) => t.rang !== undefined)) return automata;', '  if (true) return automata;', 'ordine',
+o('R01', OT, '  if (!automata.some((t) => t.rang !== undefined)) return { taieturi: automata, nivel };', '  if (true) return { taieturi: automata, nivel };', 'ordine',
   'rangurile ignorate: mereu ordinea automată')
 o('R02', OT, 'const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;', 'const loc = (t: Taietura): number => t.rang ?? -1;',
   'ordine', 'operațiile fără rang vin întâi, nu la capăt')

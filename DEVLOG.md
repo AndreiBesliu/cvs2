@@ -25331,3 +25331,16 @@ același element) și dă `insule`; `riscuri` nu socotește exteriorul insulei d
 perechea tăietură – gaură. Oracolul `gauri.ts` pe `idLume`, cu pragul postului. Programele: fără tăieturi în găuri, octet cu
 octet; 28 de programe în plus schimbate (insula), scoase din amprentele `poarta-cale.octeti` și `intrari-rampa.octeti` (celelalte
 socotite pe 83a007ce0) și judecate separat, pe toate etichetele. În `felii.urechi.test.ts`, trei amprente (cupola, insula din golul inelului, tăiată întâi: aceleași blocuri, octet cu octet, în altă ordine; socotit față de 83a007ce0), găsite de rapidul ramurii. Pornirea 116 499 octeți față de 116 625 (−126).
+
+## 2027-01-02 — Felia 28.9↑s-7: drumul cel mai scurt nu trece granița nivelurilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după 28.9↑g-8: „s-6, S2 și S3 le muți apoi peste g-8.” La mutarea lui S1 (28.9↑s-6) peste g-8,
+proba a găsit că S1 putea întoarce două piese ale aceluiași rând aflate pe niveluri diferite.
+
+**Started:** 02.01, 14:40 UTC.
+
+**Completed:** 02.01, 15:30. ADR 0297, „Implementarea 28.9↑s-7”. Nivelul cuibăririi intră în cheia rândului lui S1 (`randDrum`,
+`src/cam/job.ts`), din `ordineTaieturiCuNiveluri` (`src/model/ordineTaieturi.ts`: nivelul pe tăietură, deci și în „A mea”).
+Proba întâi, `test/unit/drumScurt.niveluri.test.ts` (roșie pe `f298e2d95`); otrăvurile `test/otravuri/28.9s-7.py`, ancorele mutate
+în `28.9g-7.py`, `28.9g-8.py`, `5.9.py`. Fără drumul scurt, programul octet cu octet.
+

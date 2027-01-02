@@ -36,7 +36,7 @@ o('P05', PG, "export const BUGET_CUPRINDERI = 50_000_000;", "export const BUGET_
   'bugetul de dinainte: o gaură de 25 000 de vârfuri cu 300 de piese lasă piese după gaură')
 o('P06', JO, "  if (gauriIncomplete) {", "  if (false) {", 'g8', 'bugetul terminat nu se spune la export')
 o('P07', PG, "  if (!complet) laDepasire?.();\n", "", 'g8', 'nivelurile nu spun bugetul terminat')
-o('P08', OT, "  const automata = taieturiAutomate(doc, indexFoaie, laDepasire);", "  const automata = taieturiAutomate(doc, indexFoaie);", 'g8',
+o('P08', OT, "  const { taieturi: automata, nivel } = automateCuNiveluri(doc, indexFoaie, laDepasire);", "  const { taieturi: automata, nivel } = automateCuNiveluri(doc, indexFoaie);", 'g8',
   'ordinea programului nu dă mai departe depășirea: exportul tace')
 o('P09', PF, "export const prinFoaie = (adancime: number, grosime: number): boolean => adancime >= grosime - PRAG_PRIN_FOAIE;",
   "export const prinFoaie = (adancime: number, grosime: number): boolean => adancime >= grosime - 1e-9;", 'g8',

@@ -2820,7 +2820,8 @@ On the sheet and machine cards you choose:
 - **Part order**: with **Parts of each operation, on the shortest path** (on by default), the parts of an operation (its
   profiles and holes) are no longer cut in drawing order, but along the shortest path: from where the bit is, to the nearest one,
   then to the next. Only the moves through the air change, so the job takes less time; each part is cut the same way, and the
-  order of the operations stays the one in the list (and the one you set, with **Mine**). These stay in drawing order:
+  order of the operations stays the one in the list (and the one you set, with **Mine**). A part inside a through hole stays
+  before the hole, even when the hole and what is in it belong to the same operation. These stay in drawing order:
   separations, crossings, paths set to **shortest path**, and what is cleared as one region (pocket, V-carve, chamfer, texture).
   If the drawing order is already the shortest, the program stays the same as before. A reordered program says so in its header,
   with the line `(drum scurt: piesele fiecarei operatii)`, so whoever reads it knows the parts are not in drawing order. On a

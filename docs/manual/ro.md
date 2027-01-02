@@ -2710,7 +2710,8 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
 - **Ordinea pieselor**: cu **Piesele fiecărei operații, pe drumul cel mai scurt** (pornită implicit), piesele unei operații
   (profilele și găurile ei) nu se mai taie în ordinea desenului, ci pe drumul cel mai scurt: de unde a rămas freza, la cea mai
   apropiată, apoi la următoarea. Se schimbă doar drumurile prin aer, deci jobul ține mai puțin; fiecare piesă se taie la fel,
-  iar ordinea operațiilor rămâne cea din listă (și cea scrisă de tine, cu **A mea**). Rămân în ordinea desenului: despărțirile,
+  iar ordinea operațiilor rămâne cea din listă (și cea scrisă de tine, cu **A mea**). O piesă dintr-o gaură prin foaie rămâne
+  înaintea găurii, și când gaura și ce e în ea sunt ale aceleiași operații. Rămân în ordinea desenului: despărțirile,
   încrucișările, căile pe **cel mai scurt drum** și ce se sapă ca o regiune (buzunarul, V-carve-ul, teșirea, textura). Dacă ordinea
   desenului e deja cea mai scurtă, programul rămâne cel de dinainte. Un program reordonat își spune asta în antet, cu linia
   `(drum scurt: piesele fiecarei operatii)`, deci oricine îl citește știe că piesele nu sunt în ordinea desenului. Pe un controler
