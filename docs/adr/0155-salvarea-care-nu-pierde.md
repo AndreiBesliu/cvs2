@@ -39,11 +39,39 @@ lucruri (mai jos). **Mișcă mașina:** nu.
   cont” ia din versiunea din cont ce browserul nu mai are.
 - Curățarea care nu poate citi versiunile nu șterge nimic și spune eroarea în jurnal.
 
+## Completări (felia 3.Bv-3, mărunțișurile recenziei lui 3.Bv-2)
+
+- **Acordul de plecare** nu mai are temporizatoare (o reîncărcare lentă nu se deosebea de una oprită): se consumă în
+  `beforeunload`, deci ține pentru o singură plecare. Adresa și proiectul ținut al filei se pun la loc la primul gest al
+  omului pe pagina rămasă (cât e deschis dialogul browserului, pagina nu primește niciunul). La fel, acordul „Reîncarcă”,
+  dacă reîncărcarea nu pornește.
+- **Textul salvat** (`textDocument.ts`) vine la cerere, cerut odată cu depozitul, ca pornirea să nu-l plătească. Refuzul
+  peste 2⁵² spune ce să facă omul, nu „rev”.
+- O scriere strânsă din mai multe schimbări care cade intră o dată în jurnal. „Deschide” nu așteaptă o salvare blocată
+  peste 3 s. Ctrl+S cu „Proiectele” deschisă răspunde în fereastră.
+- Din versiunea din cont se aduc doar resursele lipsă (cu o hartă lipsă, și dalele ei).
+
+## Completări (felia 3.Bv-4, recenzia lui 3.Bv-3)
+
+- **Acordul de plecare nu trăiește mai mult decât fereastra și momentul lui.** La „Creează și deschide”, proiectul nou se
+  face asincron: fereastra închisă între timp anulează trecerea (proiectul nou rămâne în listă) și ia acordul înapoi; la fel,
+  primul gest al omului pe pagina încă aici. Altfel pagina pleca fără întrebare, cu ce s-a desenat după acord.
+- **Salvarea nu depinde de bucata textului.** O publicare nouă poate șterge din cache bucata `textDocument` a unei file
+  deschise, iar fila care prelua scrierea nu mai salva nimic, ținând blocarea. Fără bucată, textul e cel din pornire
+  (`jsonCanonic`, aceiași octeți), cu același plafon de revizii; bucata doar îl face mai repede.
+- O hartă lipsă aduce din cont doar dalele ei. „Creează și deschide” oprit de alt `beforeunload` lasă butoanele
+  folosibile; întrebarea de la 3 s se închide când salvarea se termină; Ctrl+S din fereastră se spune și în bara de jos.
+- Ascultătorul `beforeunload` e o proprietate (`window.onbeforeunload`), care rămâne și sub ErrorBoundary.
+
+**Rămâne (limită):** adresa și „ultimul proiect deschis” (`localStorage`) se pun la loc abia la primul gest al omului pe
+pagina rămasă (clic sau tastă, deci și F5 sau Ctrl+R de la tastatură). Fără niciun gest (butonul de reîncărcare al
+browserului, sau fila închisă din X după „Rămân”), rămân pe proiectul cerut. Un gest dat cât o reîncărcare lentă e pe drum
+poate cere o a doua întrebare.
+
 ## Limite știute (existente dinainte, fără cod)
 
 - `.cvs2` primește o intrare de 180 MB (cea mai mare rețea), dar serverul contului are 128 MB (`FISIER_MAX_OCTETI`).
 - Numerele nefinite intră și pe căi care nu trec prin ușă (clipboardul, importurile).
-- Sub ErrorBoundary, ascultătorul `beforeunload` pleacă, deci fila de eroare se închide fără întrebare.
 
 ## Ce nu s-a ales
 

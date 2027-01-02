@@ -76,7 +76,7 @@ o('E25', F, "lipsa: 0, fel: gzip ? 'gzip' : 'text', rev: d.doc.rev };", "lipsa: 
 o('E26', F, "lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev };", "lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev + 1 };", 'e2e', 'fișierul deschis nu-și știe versiunea')
 
 o('E27', P, "      const legat = maner !== undefined && seLeaga(r.fel);", "      const legat = maner !== undefined;", 'e2e', 'orice fișier adus se leagă')
-o('E28', P, "        if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });\n        else alegeFisierul(p, leg);", "        alegeFisierul(p, leg);", 'e2e',
+o('E28', P, "    else if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });\n    else alegeFisierul(p, leg);", "    else alegeFisierul(p, leg);", 'e2e',
   'fișierul schimbat pe disc: panoul în locul întrebării')
 o('E29', P, "scrieInLegat(schimbat.p, { peste: true, ...(schimbat.fara", "scrieInLegat(schimbat.p, { ...(schimbat.fara", 'e2e', '„Scrie peste” întreabă din nou')
 o('E30', P, "    dezleaga(p.id).then(reciteste).then(() => {", "    reciteste().then(() => {", 'e2e', '„Dezleagă” doar spune că a dezlegat')

@@ -23,7 +23,7 @@ import { descarca, deschideFisier, deschideVersiunea, pregatesteFisier, type Fis
 import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
 import { seLeaga, stareLegatura, type StareLegatura } from './legaturaFisier.ts';
 import { citesteLegaturile, dezleaga } from './legaturiBaza.ts';
-import { alegeDeDeschis, alegeDeSalvat, areFerestre, leagaDeschis, salveazaLegat, scrieSiLeaga, type CumSeScrie, type RezultatScriere } from './proiectLegat.ts';
+import { alegeDeDeschis, alegeDeSalvat, areFerestre, leagaDeschis, laCtrlS, salveazaLegat, scrieSiLeaga, type CumSeScrie, type RezultatScriere } from './proiectLegat.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import { stareInCont, zileRamaseCont } from './proiectContCalcul.ts';
@@ -68,7 +68,7 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, plecare, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, plecare, cip, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
   /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
   readonly config?: Config | null;
   /**
@@ -97,6 +97,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   readonly nesalvat: () => boolean;
   /** Omul pleacă oricum: browserul nu mai întreabă a doua oară. */
   readonly plecare: { current: boolean };
+  /** „Salvat în …” de la un Ctrl+S dat din fereastră, și în bara de jos. */
+  readonly cip: (c: { readonly fel: 'ok' | 'refuz'; readonly text: string }) => void;
   readonly onInchide: () => void;
 }): ReactNode {
   useLimba();
@@ -159,6 +161,21 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
     return m;
   };
   const cerut = useRef(cerere ?? null);
+  /** Ctrl+S: pentru proiectul filei, panoul salvării ori întrebarea fișierului schimbat pe disc. */
+  // Fereastra închisă: nu se mai pleacă de aici, iar acordul de plecare dat în ea se ia înapoi (felia 3.Bv-4).
+  const inchisa = useRef(false);
+  useEffect(() => {
+    inchisa.current = false;
+    return () => { inchisa.current = true; plecare.current = false; };
+  }, []);
+  const raspundeLaCtrlS = (ce: 'salveaza' | 'schimbat' | 'lipsa', l: readonly ProiectListat[], leg: ReadonlyMap<string, Legat>): void => {
+    const p = l.find((x) => x.id === idProiect), legat = leg.get(idProiect);
+    if (!p) return;
+    // Scrierea spune din nou câte lipsesc și pune întrebarea (voia a fost dată la Ctrl+S).
+    if (ce === 'lipsa' && legat) scrieInLegat(p, {});
+    else if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });
+    else alegeFisierul(p, leg);
+  };
   useEffect(() => {
     let viu = true;
     const d = laDeschidere.current;
@@ -169,22 +186,31 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
         if (!viu) return;
         setLegaturi(leg);
         setToate(l);
-        // Ctrl+S a deschis fereastra: pentru proiectul filei, panoul salvării ori întrebarea fișierului schimbat pe disc.
-        const p = l.find((x) => x.id === idProiect), ce = cerut.current;
+        // Ctrl+S a deschis fereastra.
+        const ce = cerut.current;
         cerut.current = null;
-        if (!p || ce === null || ce === 'cont') return;
-        const legat = leg.get(idProiect);
-        if (ce === 'lipsa' && legat) {
-          // Scrierea spune din nou câte lipsesc și pune întrebarea (voia a fost dată la Ctrl+S).
-          scrieInLegat(p, {});
-          return;
-        }
-        if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });
-        else alegeFisierul(p, leg);
+        if (ce !== null && ce !== 'cont') raspundeLaCtrlS(ce, l, leg);
       }, (e: unknown) => { if (viu) setEroare(t('proiecte.necitita', { motiv: motiv(e) })); });
     return () => { viu = false; };
     // O singură citire la deschidere: ce se cere (`cerut`) și desenul de atunci sunt ținute în ref-uri.
   }, [prefix, idProiect]);
+  // Ctrl+S cu fereastra deja deschisă (felia 3.Bv-3): aplicația nu rulează acțiuni sub un dialog, deci răspunde fereastra,
+  // cât timp gestul omului e viu (voia de scriere a fișierului se cere din el).
+  useEffect(() => {
+    const laCtrlSAici = (e: globalThis.KeyboardEvent): void => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 's' || toate === null) return;
+      e.preventDefault();
+      void laCtrlS(idProiect, prefix, asteaptaSalvarea).then(async (r) => {
+        if (r.cerere !== null) raspundeLaCtrlS(r.cerere, toate, await citesteLegate());
+        else if (r.cip !== null) {
+          cip(r.cip);
+          (r.cip.fel === 'ok' ? setStare : setEroare)(r.cip.text);
+        }
+      }).catch(nereusit);
+    };
+    window.addEventListener('keydown', laCtrlSAici);
+    return () => { window.removeEventListener('keydown', laCtrlSAici); };
+  });
   // Pornirea pe telefon a deschis fereastra la proiectele din cont (ADR 0371 §5): odată citite, secțiunea lor vine în vedere.
   const laCont = useRef(cerere === 'cont');
   useEffect(() => {
@@ -237,13 +263,18 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
   /** Fila pleacă pe alt proiect abia după salvarea celui de acum; ce rămâne nesalvat se întreabă întâi (`mergi` pleacă). */
   const cerePlecarea = (mergi: () => void): void => {
     setOcupat(true);
-    void asteaptaSalvarea().catch(() => undefined).then(() => {
+    // Cel mult 3 s: o salvare blocată (IndexedDB ocupat) nu ține „Deschide” oprit; ce e nesalvat se întreabă (felia 3.Bv-3).
+    void Promise.race([asteaptaSalvarea().catch(() => undefined), new Promise((gata) => { setTimeout(gata, 3000); })]).then(() => {
+      if (inchisa.current) return;
+      // Butoanele revin și când reîncărcarea e oprită de alt ascultător.
+      setOcupat(false);
       if (!nesalvat()) {
         mergi();
         return;
       }
-      setOcupat(false);
       setPleaca(() => mergi);
+      // Salvarea se poate termina după întrebare: atunci n-are ce întreba (felia 3.Bv-4).
+      void asteaptaSalvarea().then(() => { if (!nesalvat()) setPleaca(null); }, () => undefined);
     });
   };
   const pleacaPe = (id: string): void => { cerePlecarea(() => { treciPeProiect(id); }); };
@@ -255,7 +286,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
     // Întrebarea vine înaintea proiectului nou (felia 3.Bv-2): la „Renunță” nu rămâne unul gol în listă.
     cerePlecarea(() => {
       setOcupat(true);
-      adaugaProiect(nume, prefix, Date.now()).then((p) => { treciPeProiect(p.id); }, (e: unknown) => {
+      adaugaProiect(nume, prefix, Date.now()).then((p) => {
+        // Fereastra închisă cât s-a făcut: omul a rămas la lucru; proiectul nou rămâne în listă.
+        if (inchisa.current) return;
+        treciPeProiect(p.id);
+        // O reîncărcare oprită de alt ascultător lasă butoanele folosibile (felia 3.Bv-4).
+        setOcupat(false);
+      }, (e: unknown) => {
+        // Nu se mai pleacă: acordul de plecare se ia înapoi.
+        plecare.current = false;
         setOcupat(false);
         setEroare(t('proiecte.nereusit', { motiv: motiv(e) }));
       });
@@ -550,10 +589,13 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, ple
             <div className="proiect-butoane">
               <button type="button" data-buton="pleaca-da" onClick={() => {
                 plecare.current = true;
+                // Acordul e pentru plecarea de acum: un gest al omului pe pagina încă aici îl ia înapoi (felia 3.Bv-4).
+                const gest = new AbortController();
+                for (const tip of ['pointerdown', 'keydown']) {
+                  addEventListener(tip, () => { gest.abort(); plecare.current = false; }, { capture: true, signal: gest.signal });
+                }
                 setPleaca(null);
                 pleaca();
-                // Alt `beforeunload` poate opri reîncărcarea: fila rămâne, deci întreabă din nou (felia 3.Bv-2).
-                setTimeout(() => { plecare.current = false; }, 1000);
               }}>{t('proiecte.pleaca.da')}</button>
               <button type="button" data-buton="pleaca-renunta" autoFocus onClick={() => { setPleaca(null); }}>{t('proiecte.renunta')}</button>
             </div>

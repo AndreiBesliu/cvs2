@@ -147,3 +147,15 @@ export schimbă timpul doar prin rotunjire. Cipul și durata în cuvinte (`src/u
   owner-ului; cronometrul și `$$`-ul mașinii) și placa 3 (T2: 12,0 ±0,5 s și pauza de 2,0 ±0,3 s, prin senderul nou).
   Dacă diferența trece de 10 %, ipotezele de la punctul 3 se iau pe rând (fereastra, segmentarea, temporizarea pașilor).
 - Timpul de schimbare a sculei și pauzele omului (M0) nu se pot estima; vin cu barierele senderului.
+
+## Implementarea 28.9↑h: posturile atelierelor (26.12)
+
+Estimarea citea octeții oricărui post cu cititorul GRBL 1.1h, deci NcStudio (apostrof), Syntec și Mach4 (`%`) rămâneau fără
+timp, și fără fișa de lucru (audit R4). Acum `rezumatJob` scoate din contract un **dialect** (`DialectTimp`, `src/sim/timp.ts`):
+comentariul până la capăt, `%` și numărul de program, `G4 P` în ms, G70 / G71, `G43 H`, `T… M6` de la pornire (înaintea primei
+mișcări, scula e deja montată: nu e o oprire) și, pe RichAuto, întârzierea axului pe care o așteaptă controlerul (câmpul
+`asteptareAxControler`, din setarea „Spindle delay >= 3000 ms”; audit M4), o dată pe pornire a axului. Modelul planificatorului
+rămâne cel de la punctul 3: pentru atelier e o aproximație. Programul nu se schimbă. Proba independentă
+(`test/unit/timp.dialecte.test.ts`): fiecare program din corpusul CAM, pe toate cele opt posturi, citit de cititorul dialectelor
+(`ajutor-dialecte.ts`, scris din s8), rescris în G-code simplu și estimat fără dialect, dă același timp, aceleași pauze, același
+drum și aceleași opriri.

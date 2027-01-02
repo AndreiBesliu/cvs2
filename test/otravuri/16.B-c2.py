@@ -58,8 +58,8 @@ o('L03', AC, "    return { ...o, incrucisari: { ...baza, ...(inversate.length > 
   "    return { ...o, incrucisari: { ...baza } };", 'm', '„Gata” nu scrie punctele în operație')
 o('L04', AC, "    const { inversate: _vechi, ...baza } = o.incrucisari ?? dinRand;", "    const { inversate: _vechi, ...baza } = dinRand;", 'm',
   '„Gata” scrie încrucișările din rând peste cele din document (cheile lor pleacă)')
-o('L05', AP, "    if (a) ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[a.piesa, operatii]]) }));",
-  "    void a; void operatii;", 'e2e', '„Gata” nu ajunge în document')
+o('L05', AP, "ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[piesa, operatii]]) }));",
+  "void operatii;", 'e2e', '„Gata” nu ajunge în document')
 
 SETURI = {
     'm': ['test/unit/incrucisariAlese.test.ts'],

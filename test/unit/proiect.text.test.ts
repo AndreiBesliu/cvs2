@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import v8 from 'node:v8';
 import vm from 'node:vm';
-import { textDocument } from '../../src/app/proiectLocal.ts';
+import { textDeSalvat, textDocument } from '../../src/app/textDocument.ts';
+import { servesteMesajele } from './ajutor-mesaje.ts';
 import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import type { Document } from '../../src/model/document.ts';
 import { docDin, ID } from './ajutor-document.ts';
@@ -54,8 +55,9 @@ test('textele ținute nu cresc cu istoricul: o piesă mare cu 60 de stări în a
   assert.ok(crestere < 8 * lungime, `heap +${crestere} la un text de ${lungime}`);
 });
 
-test('depozitul nu scrie o versiune pe care ușa n-o mai primește: rev peste 2⁵² e refuzat cu motiv (felia 3.Bv-2)', () => {
+test('depozitul nu scrie o versiune pe care ușa n-o mai primește: rev peste 2⁵² e refuzat cu motiv pe înțeles (felia 3.Bv-2, 3.Bv-3)', async () => {
+  servesteMesajele();
   const d = docDin({ latime: 100, inaltime: 100, grosime: 10 }, { id: 'e1', matrice: ID, forma: { tip: 'cerc', raza: 5 } });
-  assert.ok(textDocument({ ...d, rev: 2 ** 52 }).includes('"rev":4503599627370496'));
-  assert.throws(() => textDocument({ ...d, rev: 2 ** 52 + 1 }), /rev/);
+  assert.ok((await textDeSalvat({ ...d, rev: 2 ** 52 })).includes('"rev":4503599627370496'));
+  await assert.rejects(textDeSalvat({ ...d, rev: 2 ** 52 + 1 }), (e: Error) => /prea multe revizii|too many revisions/.test(e.message));
 });

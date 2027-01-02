@@ -63,8 +63,8 @@ cont și tichetele”), aprobată de owner. **Continuă:** ADR 0371 (proiectele 
    dinainte. Aplicația alege textul (`src/app/refuzProiecte.ts`, `refuzAbonament.ts`), în limba omului; un cod necunoscut
    sau lipsă primește un mesaj general, iar o eroare care nu vine de la server rămâne a locului ei. Modulele sunt două, ca
    fiecare fereastră să aibă al ei, fără o bucată comună în pornire.
-6. **Încheierea are în client termenul serverului plus o margine** (3.Bw-8): 320 s, față de 300 s pe funcție; celelalte
-   cereri, 120 s, ca până acum. Cu 120 s, o încheiere mare putea pune versiunea după ce omul văzuse „Nu e legătură cu
+6. **Încheierea și trimiterea au în client termenul serverului plus o margine** (3.Bw-8, 3.Bw-12): 320 s, față de 300 s pe
+   funcție; celelalte cereri, 120 s, ca până acum. Cu 120 s, o încheiere mare putea pune versiunea după ce omul văzuse „Nu e legătură cu
    contul”: rămânea nelegată, iar salvarea următoare ieșea conflict. Am respins un `incheie` reluat care să recunoască
    versiunea deja pusă (clientul nu reîncearcă azi, iar urcarea e ștearsă la succes).
 7. **Listele versiunilor intră în spațiu** (3.Bw-9, existentă din 15.C↑e-1): o listă cu 50 000 de resurse are 4,24 MiB, deci
@@ -91,8 +91,12 @@ site-ul. **Indexuri** (3.Bw-9): o excepție pe `urcariProiecte.scrieri` (harta m
   de 1 GiB. `incheie` face 2 × 50 000 de citiri de documente la un proiect mare fără nicio schimbare (`incepe` și reverificarea).
   Pe calea strâmtă (versiunea întreagă n-ar mai încăpea), `incepe` citește documentele fișierelor de două ori, până la
   2 × 50 000, plus o tranzacție.
-- **Marcajul și termenul:** scrierea în Storage are termen de 100 s pe cerere, iar `File.save` fără precondiție nu reia
-  cererea (`maxRetries = 0` în `@google-cloud/storage`): sub cele 10 minute ale marcajului.
+- **O scriere începută nu se poate opri din cod** (3.Bw-12, măsurat pe emulator): `File.save` / `createWriteStream` din
+  `@google-cloud/storage` 8.4.0 nu primesc un semnal, `timeout`-ul lor nu ajunge la cerere (node-fetch 3 nu-l are), iar
+  `destroy()` pe flux nu oprește obiectul să fie scris. Marcajul de 10 minute se sprijină deci pe termenul funcției (300 s)
+  și pe bugetul `trimite` (nu pornește scrieri peste 240 s), nu pe un termen al scrierii. Ce rămâne: o funcție ținută în
+  viață după termen ar putea termina o scriere târzie; ea lasă cel mult un obiect orfan în Storage, pe care curățarea de
+  noapte îl scoate.
 - **Listele și `scoase` (3.Bw-10):** curățarea șterge din `scoase` doar părțile. Acolo ajunge și o urcare care a pus o
   versiune (o parte întârziată cu ștergerea căzută; o expirare în cursă cu `incheie`), iar lista ei e a versiunii. Listele
   nenumite pleacă la pasul 4, pe instantaneu. Dacă o listă de versiune lipsește totuși din Storage, curățarea o spune în

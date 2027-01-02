@@ -1340,6 +1340,35 @@ Fără bifă, scrii raza; celelalte profiluri merg la fel ca la stratul din form
 cursivul, pe curbă). Stratul primește numele textului, iar raza folosită intră în rețeta lui. Un text cu un font cu o singură
 linie (de gravură) n-are regiune: nu face relief, iar panoul spune de ce.
 
+**Relief din vectori:** un profil desenat (o cale deschisă) se duce de-a lungul unei căi, între două căi sau se rotește. Alege relieful, apoi, cu
+Shift + clic, vectorii, **profilul ultimul**: secțiunea **Relief din vectori** spune ce a luat drept profil și drept cale.
+Profilul se citește cum îl vezi pe foaie: X e lățimea, de la capătul din stânga la cel din dreapta; Y e înălțimea, deasupra
+punctului lui celui mai de jos, în mm, 1:1 (un semicerc de rază 3 dă 3 mm). Fiecare X are o singură înălțime: o latură
+verticală e un salt, iar un profil care se întoarce pe X e refuzat, cu motivul. **Felul:**
+- **Extrudare:** profilul de-a lungul căii, forma aleasă înaintea lui (deschisă sau închisă). **Profilul față de cale:**
+  **Centrat** (privind în sensul căii, profilul se vede ca pe foaie; la o cale închisă, jumătatea din stânga a profilului e
+  înăuntru) sau pe o parte, **La stânga căii** / **La dreapta căii** (la o cale închisă, **Înăuntru** / **În afară**), cu
+  capătul din stânga al profilului pe cale. **Colțurile căii:** **În colț (ca o ramă)**, îmbinate pe bisectoare (un colț mai
+  ascuțit de vreo 11° se rotunjește), sau **Rotunjite**. **Capetele căii** (la o cale deschisă): **Drepte** sau **Rotunjite**.
+  Un semicerc pe o linie dă un cilindru culcat; pe un cerc, jumătatea de sus a unui tor; un profil de baghetă pe un
+  dreptunghi, o ramă. Unde calea trece aproape de ea însăși, fiecare loc ia profilul de la partea căii cea mai apropiată
+  care ajunge până acolo: un capăt drept nu taie din profilul altei laturi. Pe o parte, un colț se rotunjește (ori se
+  îmbină) doar în afara lui, iar un capăt rotunjit doar în spatele lui: nimic nu trece pe partea cealaltă a căii.
+- **Spin:** profilul rotit în jurul unei axe verticale prin capătul din stânga al bazei lui: o linie de la (0, H) la (R, 0) dă
+  un con, un sfert de cerc o cupolă. **Pe 360°**, sau, fără bifă, **De la unghiul** / **Până la unghiul** (în grade, de la
+  X-ul foii, în sens trigonometric): doar sectorul acela.
+- **Turn:** forma strunjită, culcată pe placă, cu axa pe baza profilului: profilul e silueta jumătății de sus, deci văzută de
+  sus forma e chiar profilul și oglinda lui. Un semicerc dă o sferă; o linie cu capetele coborâte pe axă, un cilindru culcat.
+- **Două șine:** profilul întins între două căi deschise, **șinele**, alese înaintea lui: la fiecare pas de-a lungul lor (după
+  lungimea parcursă, aceeași fracție pe amândouă), profilul se întinde de la prima șină la a doua. Sensul în care au fost
+  trase nu contează. **Înălțimea profilului:** **Scalată cu lățimea dintre șine** (forma își păstrează proporțiile: unde șinele
+  se depărtează, crește) sau **Păstrată**. Două șine paralele cu un semicerc dau un cilindru culcat; două arce concentrice, o
+  bucată de tor.
+
+Peste profil: **Înălțimea de start**, **Scara** și **Limita**, ca la stratul din formă; **Cum se combină** e modul stratului.
+**Fă stratul** pune un strat nou, vizibil, deasupra celorlalte, numit după fel („Extrudare”, „Spin”, „Turn”), într-un pas de
+anulare; în afara lui e gol. Stratul e copt: o schimbare înseamnă un strat nou.
+
 **Operațiile pe strat:** cu un singur relief ales, sub straturi, secțiunea **Operațiile pe strat** schimbă un strat ales (implicit
 cel de sus): **Scalează înălțimea** (de câte ori, față de planul zero), **Negativul** (înălțimile întoarse: forma „mamă” din cea
 „tată”), **Limita** (cel mult o înălțime, cel puțin alta, sau amândouă) și **Plan înclinat**, adunat la strat sau **În locul
@@ -2119,7 +2148,7 @@ afara marginilor, spune de ce și nu scrie nimic; fz și Vc nu se țin.
 
 **Frezele standard** vin singure: la prima deschidere a ferestrei sau a panoului de proprietăți, biblioteca primește șase
 freze obișnuite (plate Ø3,175, Ø6 și Ø12, V60 Ø6, V90 Ø12 și gravare 30° cu vârful 0,2 și Ø3,175), cu valorile implicite ale
-aplicației (18 000 rot/min, avansul 1 000 mm/min, plonjarea 300 mm/min). Le schimbi apoi după frezele tale. Se pun o singură
+aplicației (18000 rot/min, avansul 1000 mm/min, plonjarea 300 mm/min). Le schimbi apoi după frezele tale. Se pun o singură
 dată: una ștearsă nu revine singură. Cu biblioteca goală, **Adaugă frezele standard** le pune la loc pe cele care lipsesc.
 
 **Exportă…** salvează biblioteca în fișierul `frezele-mele.cvs2freze.json`, pe care îl aduci cu **Importă…** pe alt
@@ -2378,11 +2407,12 @@ pe contur vine mai târziu).
 **Gravarea inteligentă** (smart engrave) e un V-carve cu fund plat și o freză de gravare: freza dreaptă golește interiorul
 literelor, apoi freza în V cu vârf plat (de obicei 15° pe flanc, adică 30° la Unghiul V) face pereții înclinați și urcă în
 colțuri ca să le ascută. De exemplu, un pătrat de 20 mm la 2 mm, cu freza dreaptă Ø2 și freza de gravare de 30° cu vârful de
-0,25 mm: pereții ies la 15°, iar colțurile la suprafață au raza de 0,13 mm (cu Ø2 singură ar fi 1 mm). Deocamdată fundul îl
-scoate o singură freză dreaptă; mai multe, de la cea mai mare la cea mai mică, vin cu buzunarul cu mai multe freze.
+0,25 mm: pereții ies la 15°, iar colțurile la suprafață au raza de 0,13 mm (cu Ø2 singură ar fi 1 mm). Fundul îl pot
+scoate și mai multe freze drepte, de la cea mai mare la cea mai mică (frezele de rest).
 
-Fiecare operație își are freza ei (vezi [Exportul G-code](#export)). Regimul e fix deocamdată: axul la 18 000 rot/min (cu 3 s de așteptare), avansul 1 000 mm/min, plonjarea 300 mm/min, Z sigur 5 mm;
-interioarele se taie primele.
+Fiecare operație își are freza ei (vezi [Exportul G-code](#export)). Fără valori scrise pe freză (turația, avansul și
+plonjarea), axul merge la 18000 rot/min (cu 3 s de așteptare), avansul e 1000 mm/min și plonjarea 300 mm/min; Z-ul sigur e
+5 mm până îl schimbi în **Mașina și fișierul**. Interioarele se taie primele.
 
 ## Incrustația în V
 %% capitol: incrustatie
@@ -2587,7 +2617,8 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   taie. Rândul unei operații are pe primul rând numele piesei, dacă i l-ai dat (o piesă importată își ia numele din fișier),
   altfel forma și mărimea ei; dedesubt, mai mic, locul ei pe foaie; apoi ce taie, freza și adâncimea. Fișa operației are în
   titlu numele întreg, cu locul. După export, și **Rezultatul**, cu timpul estimat și câte avertismente are (un
-  punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt), **Fișierele**
+  punct colorat, dacă are). Fișa lui are, în ordine: **De văzut înainte de tăiere** (avertismentele, doar când sunt: cu numele
+  elementelor ca în listă și, la cele care vorbesc despre o operație, cu **Du-mă la …**), **Fișierele**
   (cu **Deschide în Mașina**, cu **Tipărește fișa de lucru** și cu **începutul fiecărui fișier**: primele lui linii, cum le
   citește controlerul, până la prima mișcare de tăiere, întocmai ca în fișierul descărcat, cel mult 40; un rând pe fișier,
   primul desfăcut), **Rezumatul jobului** și **Simularea**. **Tipărește fișa de lucru** deschide tipărirea browserului (de
@@ -2817,7 +2848,7 @@ ferestrei), diametrul și pasul lateral; **Exportă** o scrie cu valorile ei de 
 **Scrisă de mână** doar pe freza aceea.
 
 Proiectul ține o copie a fiecărei freze alese din bibliotecă. Dacă freza se schimbă apoi în **Frezele mele**, rândul spune ce
-s-a schimbat (de pildă „În bibliotecă, „Plată Ø6” are acum avansul 1.400 (aici 1.000).”), cu **Ia valorile noi** pentru freza
+s-a schimbat (de pildă „În bibliotecă, „Plată Ø6” are acum avansul 1400 (aici 1000).”), cu **Ia valorile noi** pentru freza
 aceea și, dacă și alte freze ale ferestrei vin din ea, **Pe toate (N)**; numărul T și pașii rămân, iar **Exportă** scrie valorile
 noi. O freză ștearsă din bibliotecă rămâne în proiect, cu nota „nu mai e în bibliotecă” și cu **Pune-o înapoi în bibliotecă**:
 freza intră la loc în **Frezele mele** din copia proiectului (numele, numărul T, diametrul, forma, valorile de lucru, tăișul și
@@ -2933,8 +2964,11 @@ foaie, la locul lui, cu „fișa pe Foaia 1” (un clic pe el duce la fișă); c
 foii (un exterior înaintea unei operații din el) se socotește pe ea, cu formele ei: un dreptunghi comun mutat înaintea cercului
 desenat în el doar pe Foaia 2 e un risc al Foii 2. Ordinea unei piese e una singură, pe toate foile ei: dacă pui două piese
 comune într-o ordine pe o foaie și în cea opusă pe alta, foaia care nu se poate tăia așa spune „Nu se poate tăia în ordinea
-arătată”, iar **Exportă** cere bifa (se taie în ordinea primei foi); pune-le în aceeași ordine. Rândurile pornesc din ordinea
-de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
+arătată”, iar **Exportă** cere bifa; riscul spune și ordinea în care se taie de fapt (rândurile foii, de exemplu „2, 1, 3”).
+Aplicația taie atunci în ordinea care strică cele mai puține foi, iar la egalitate în ordinea foii de mai sus (prima foaie);
+pune-le în aceeași ordine. **A mea** pornește din ordinea în care se pot tăia toate foile: unde ordinea automată pune piesele
+comune altfel pe două foi, una dintre ele le arată mutate, cum se taie, fără niciun conflict cât timp nu muți nimic. Rândurile
+pornesc din ordinea de la deschidere: o freză schimbată în fereastră nu le regrupează. Urechile unei piese comune se judecă pe grosimea fiecărei foi
 a ei: dacă nu încap pe una, greșeala spune foaia. O greșeală pe altă foaie oprește doar **Toate foile**. Ordinea **A mea** a foii
 active trece în **Toate foile** și înapoi: ce ai mutat pe ea se taie și în arhivă, iar o mutare pe altă foaie n-o atinge (rămâne
 pe **Automată**, dacă era). Cu **Foaia activă**, fereastra arată, ca înainte, doar foaia activă. După export, fereastra arată foile, fișierele și timpul fiecăreia,
@@ -2945,7 +2979,9 @@ freza (alta decât cea activă, a cărei confirmare o dai aici) se exportă sing
 amprentă ca pe fișa de lucru): butonul și Mașina spun foaia. Plăcuțele din care iese textul sunt, aici, ale tuturor foilor: dacă ai ales confirmarea în
 **Din CSV…**, **Exportă** așteaptă bifa.
 
-**Rezumatul jobului** arată timpul estimat, pe operații și pe scule. Pentru timpii mașinii tale, lipește la „Setările
+**Rezumatul jobului** arată timpul estimat, pe operații și pe scule, pe orice post: programul e citit cum îl scrie
+controlerul (pe RichAuto, care nu primește pauza în program, se socotesc cele 3 s cât axul își ia turația, din setarea
+controlerului). Pentru timpii mașinii tale, lipește la „Setările
 mașinii” răspunsul controlerului la `$$` (din consola senderului); programul nu se schimbă. Cu setările GRBL din fabrică, un
 avans peste viteza lor maximă se spune ca notă; cu `$$`-ul tău lipit, ca avertisment: atunci e chiar mașina ta.
 
@@ -3437,6 +3473,7 @@ fiecăruia), iar starea din colț o spune.
 
 - **Trage** ca să rotești; **butonul drept** (sau Shift + tragere) mută placa; **rotița** apropie spre punctul de sub
   cursor; **dublu clic** sau „Încadrează placa” o pune la loc în fereastră.
+- Cât e deschisă vederea, rândul de comenzi de sub fiecare foaie nu se arată; revine când o închizi.
 - De la tastatură: săgețile rotesc, `+` și `-` apropie și depărtează, `0` încadrează.
 - **0,1 mm la apropiere**: când te apropii destul, zona din jurul centrului (cel mult 204,8 × 204,8 mm) se simulează din nou
   la 0,1 mm și se desenează peste placă; restul rămâne la 0,25 mm.
@@ -3473,6 +3510,14 @@ fiecăruia), iar starea din colț o spune.
   desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
   micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
   bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
+- **Cu placa / Doar piesa**: pe o foaie cu reliefuri sau modele 3D, sub ele. **Cu placa** (implicit) arată piesa în blocul din
+  placă, cum iese din freză: vezi ce material rămâne în jur. **Doar piesa** ascunde tot ce e în afara conturului piesei,
+  văzut de sus: la un model 3D, silueta lui; la un relief, tot chenarul lui. Marginea are pereți până jos (pe **Modelul**, până
+  la baza piesei; pe **Tăiat**, până la fundul plăcii). Dacă rețeaua unui model lipsește din browser (ori nu poate fi citită),
+  pe **Tăiat** rămâne lemnul din tot chenarul lui, iar starea o spune. Merge pe **Modelul** și pe **Tăiat** (pe foaie, nu pe un dop), iar celelalte piese de pe foaie se ascund
+  odată cu placa. Alegerea rămâne după reîncărcare. E doar vedere: programul nu se schimbă. Vederea 3D nu se deschide cât alegi
+  locurile urechilor sau încrucișările, calibrezi ori trasezi o imagine de pe foaie sau folosești bagheta: termină întâi (butonul
+  spune de ce).
 - **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie, butonul colorează ce rămâne netăiat. **Violet**:
   ascuns de sus (sub o streașină, sub tăblia unei mese, într-o gaură orizontală): freza vine de sus și nu ajunge acolo.
   **Roșu**: prea îngust pentru freza [finisării](#relief) modelului (o vale sau un colț în care freza nu încape până la fund).
@@ -3792,6 +3837,10 @@ tu, iar interfața aplicației rămâne aceeași.
 
 ## Scurtăturile
 %% capitol: scurtaturi
+
+O fereastră deschisă din tastatură (o tastă, sau Enter pe un rând al paletei sau al unui meniu) întoarce, la închidere,
+focusul pe butonul de pe care ai deschis-o, ca Tab să continue de acolo. Deschisă cu mausul, lasă focusul pe pagină, deci
+tastele desenului (R, săgețile) merg imediat.
 
 | Tasta | Ce face |
 |---|---|
