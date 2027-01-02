@@ -25345,4 +25345,6 @@ tăietorului). Apoi: pornirea net zero (lanțul 3.Bu are pornirea la 125,0 / 125
 dialog sau un meniu deschis; spațiul eliberat nu rămâne ținut; tăietorul e al tușei (`Tusa.taie`). Pornirea net −12 B gzip: citirea
 adresei de întoarcere din Checkout vine la cerere. ADR 0381 la zi (§1, §5, „Implementarea (22.A↑-5)”), manualul în ambele
 limbi. Probele întâi, roșii pe a660c82e3 (proba pe proprietate pe toate ieșirile, cu și fără o tușă la rând; dialogul leneș;
-meniul contului); otrăvurile părții noi.
+meniul contului); otrăvurile părții noi. Două otrăvi scăpaseră (E47, spațiul rămas ținut; E51, fereastra Mașina care nu încheie
+tragerea): probele s-au întărit (tușa pusă, nu doar o revizie; mausul dus sub fereastra Mașina), iar `relief` și `valoriStrat`
+au trecut în `ajutor-sculptura.ts`. Toate otrăvurile prinse, și E02, E03 ale lui 29.A-e2 pe emulatoare.

@@ -357,3 +357,10 @@ principală):
 - **„Bit cu bit” îndreptat** (§1): aceleași valori până la ultimul bit al rotunjirii; proba compară la o unitate Float32 și are
   cele două cazuri ale recenziei (un strat gol, o celulă la marginea razei).
 - **Alegerea vederii 3D cu Sculptează deschis** rămâne la owner, cu recomandarea aplicată: permisă, iar modul pleacă, cu tușele lui.
+- **Otrăvurile** (`test/otravuri/22.A.py`): S45 și S46 (partea pură) și E41–E51 (în browser), toate prinse. Două scăpaseră la prima
+  rulare, iar probele s-au întărit: E47 (spațiul rămas ținut sub un dialog), fiindcă proba cerea doar o revizie nouă a
+  documentului, care venea și fără tușă (acum cere starea „ok” și stratul nou); E51 (fereastra Mașina nu încheie tragerea),
+  fiindcă ridicarea mausului punea oricum aceeași tușă (acum o probă a ei duce mausul, încă apăsat, sub fereastră, departe pe
+  relief, și cere celula de acolo goală). Ancorele mutate pe codul nou (E12, E16, E17, E19, E21, E27–E29, E32, E33, E36, E38,
+  E40), rulate din nou: prinse. E02 și E03 ale lui `29.A-e2.py` (întoarcerea din Checkout, mutată la cerere), pe emulatoare:
+  prinse.
