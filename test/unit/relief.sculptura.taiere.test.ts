@@ -7,13 +7,17 @@
  *   lanțul egalității (R + 10⁻⁹).
  * - Cu 2R (nu R), lungimea tușei σ (Întinde) e aceeași: după orice tăietură, piciorul unei celule e la cel puțin R de marginea
  *   dreptunghiului, deci σ ≥ R pe ambele drumuri, iar Întinde citește min(σ, R).
- * Proba: aceleași valori ca drumul adevărat (punctele netăiate, prin aceeași funcție pură), pe tușe la întâmplare cu ieșiri,
- * intrări și colțuri, la toate pensulele; plus cazurile recenzentului, cu numărul celulelor pe hârtie ale drumului adevărat.
+ * Proba: aceleași valori ca drumul adevărat (punctele netăiate, prin aceeași funcție pură) până la ultimul bit al rotunjirii, pe
+ * tușe la întâmplare cu ieșiri, intrări și colțuri, la toate pensulele; plus cazurile recenzentului, cu numărul celulelor pe hârtie
+ * ale drumului adevărat. „Până la ultimul bit” (felia 22.A↑-5, recenzia lui 22.A↑-4): o celulă de la marginea razei poate ieși cu o
+ * unitate Float32 alta (distanța la segmentul tăiat se rotunjește altfel decât la cel întreg), deci valorile se compară la cel mult
+ * o unitate Float32, iar cele două cazuri ale recenziei o arată.
+ * Tăietorul e al tușei (`Tusa.taie`, felia 22.A↑-5): raza lui e a pensulei tușei, deci modul nu-i poate da alta.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dale as numarDale } from '../../src/relief/grila.ts';
-import { aplicaTusa, MARGINE_RAZE, motivTusa, taietorTusa, type Cadere, type FelPensula, type Pensula, type TusaDate } from '../../src/relief/sculptura.ts';
+import { aplicaTusa, MARGINE_RAZE, motivTusa, taietorTusa, tusaNoua, type Cadere, type FelPensula, type Pensula, type TusaDate } from '../../src/relief/sculptura.ts';
 import { distantaTusaO } from '../oracles/sculptura.ts';
 
 type G = { readonly nx: number; readonly ny: number; readonly celula: number };
@@ -54,12 +58,27 @@ function schimbate(g: G, strat: (k: number) => Float32Array, d: TusaDate): Map<s
   return m;
 }
 
-/** Celulele în care două rezultate diferă (o celulă schimbată doar într-unul sau cu altă valoare). */
+/** O unitate Float32 la mărimea lui x (ultimul bit al mantisei; 2⁻¹⁴⁹ la zero). */
+const unitate = (x: number): number => (x === 0 ? 2 ** -149 : 2 ** (Math.floor(Math.log2(Math.abs(x))) - 23));
+
+/**
+ * Celulele în care două rezultate diferă cu mai mult de o unitate Float32 (o celulă schimbată doar într-unul, sau cu altă valoare
+ * dincolo de ultimul bit al rotunjirii); `exact`: și cele care diferă doar în ultimul bit.
+ */
 function diferente(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): number {
-  let n = 0;
-  for (const [k, x] of a) { const y = b.get(k); if (y === undefined || !(x === y || (x !== x && y !== y))) n++; }
-  for (const k of b.keys()) if (!a.has(k)) n++;
-  return n;
+  return diferenteCu(a, b).peste;
+}
+function diferenteCu(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): { readonly peste: number; readonly exact: number } {
+  let peste = 0, exact = 0;
+  for (const [k, x] of a) {
+    const y = b.get(k);
+    if (y === undefined) { peste++; exact++; continue; }
+    if (x === y || (x !== x && y !== y)) continue;
+    exact++;
+    if (!(Math.abs(x - y) <= unitate(Math.max(Math.abs(x), Math.abs(y))))) peste++;
+  }
+  for (const k of b.keys()) if (!a.has(k)) { peste++; exact++; }
+  return { peste, exact };
 }
 
 test('cazurile recenzentului: un salt mare și un drum tot în afară dau aceleași celule ca drumul adevărat', () => {
@@ -89,7 +108,7 @@ test('ieșirea și intrarea pe lângă un colț: legătura merge pe margine, nu 
   assert.deepEqual(taiate(g, R, [-30, -30, -40, 90, 200, 300]), []);
 });
 
-test('tușe la întâmplare cu ieșiri și intrări: aceleași valori ca drumul adevărat, la toate pensulele (și Întinde, cu σ)', () => {
+test('tușe la întâmplare cu ieșiri și intrări: aceleași valori ca drumul adevărat (până la ultimul bit al rotunjirii), la toate pensulele (și Întinde, cu σ)', () => {
   let seed = 7;
   const rnd = (): number => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
   const feluri: readonly FelPensula[] = ['adauga', 'scoate', 'netezeste', 'sterge', 'intinde'];
@@ -124,7 +143,7 @@ test('tușe la întâmplare cu ieșiri și intrări: aceleași valori ca drumul 
   assert.equal(rele, 0, `${rele} din ${cazuri} cazuri, ${celule} celule diferite de drumul adevărat`);
 });
 
-test('Întinde, tușa pornită chiar dincolo de margine și intrată pieziș: σ e aceeași (de aceea marginea e 2R, nu R)', () => {
+test('Întinde, tușa pornită chiar dincolo de margine și intrată pieziș: σ e aceeași, până la ultimul bit (de aceea marginea e 2R, nu R)', () => {
   let seed = 23;
   const rnd = (): number => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
   let rele = 0, celule = 0, total = 0;
@@ -143,4 +162,54 @@ test('Întinde, tușa pornită chiar dincolo de margine și intrată pieziș: σ
   }
   assert.ok(total > 5_000, `${total} celule schimbate`);
   assert.equal(rele, 0, `${rele} din 200 de cazuri, ${celule} celule diferite de drumul adevărat`);
+});
+
+test('cazurile recenziei lui 22.A↑-4: pe un strat gol, la marginea razei, o celulă iese cu o unitate Float32 alta (nu mai mult)', () => {
+  const cazuri = [
+    { c: 10, nx: 150, ny: 185, R: 22.780208587646484, h: 601.282124042511, cadere: 'liniara' as const, puncte: [745.33826, 1031.278247, 4949.000629, -574.717607], celula: '103,94' },
+    { c: 3.1, nx: 176, ny: 129, R: 6.975455284118652, h: 650.1100096702576, cadere: 'neteda' as const, puncte: [272.667858, 58.214719, 1718.517704, 825.438587], celula: '120,33' },
+  ];
+  for (const k of cazuri) {
+    const g: G = { nx: k.nx, ny: k.ny, celula: k.c }, strat = (): Float32Array => new Float32Array(65_536).fill(NaN);
+    const p = pensula({ raza: k.R, taria: 1, inaltime: k.h, cadere: k.cadere });
+    const a = schimbate(g, strat, { pensula: p, mod: 'aduna', puncte: k.puncte }), b = schimbate(g, strat, { pensula: p, mod: 'aduna', puncte: taiate(g, k.R, k.puncte) });
+    const d = diferenteCu(a, b);
+    assert.deepEqual(d, { peste: 0, exact: 1 }, `cazul celulei ${k.celula}`);
+    const x = a.get(k.celula)!, y = b.get(k.celula)!;
+    assert.notEqual(x, y, k.celula);
+    assert.ok(Math.abs(x - y) <= unitate(Math.max(Math.abs(x), Math.abs(y))), `${x} față de ${y}`);
+  }
+});
+
+test('tăietorul e al tușei: `taie` are raza pensulei tușei (aceleași puncte ca `taietorTusa` cu ea, nu cu altă rază)', () => {
+  let seed = 41;
+  const rnd = (): number => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
+  let cazuri = 0, diferite = 0;
+  for (let caz = 0; caz < 60; caz++) {
+    const c = [0.5, 1][caz % 2]!, g: G = { nx: 80, ny: 60, celula: c }, W = 80 * c, H = 60 * c, R = c * (2 + rnd() * 20);
+    const t = tusaNoua(g, { pensula: pensula({ raza: R }), mod: 'aduna' }, { strat: stratDe(g, () => 0) });
+    const ref = taietorTusa(g, R), jum = taietorTusa(g, R / 2);
+    for (let k = 0; k < 8; k++) {
+      const x = -W + 3 * W * rnd(), y = -H + 3 * H * rnd();
+      const a = t.taie(x, y), b = ref.adauga(x, y), j = jum.adauga(x, y);
+      assert.deepEqual(a, b, `cazul ${caz}, punctul ${k}`);
+      if (JSON.stringify(a) !== JSON.stringify(j)) diferite++;
+    }
+    cazuri++;
+  }
+  // Martorul: cu altă rază, punctele tăiate ar fi altele (deci proba ar vedea raza greșită).
+  assert.ok(diferite > 100, `${diferite} din ${cazuri * 8} puncte`);
+});
+
+test('`vechi`: valoarea celulei de dinaintea tușei, și pe celulele schimbate (cu ea se șterge peticul unei tușe renunțate)', () => {
+  const g: G = { nx: 70, ny: 50, celula: 1 }, z = (i: number, j: number): number => 0.25 * i + 0.5 * j, strat = stratDe(g, z);
+  const t = tusaNoua(g, { pensula: pensula({ raza: 4, cadere: 'neteda', inaltime: 2 }), mod: 'aduna' }, { strat });
+  for (const [x, y] of [[10, 10], [40, 30], [60, 12]] as const) t.adauga(x, y);
+  let schimbatePeTusa = 0;
+  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
+    const inainte = Math.fround(z(i, j));
+    assert.equal(t.vechi(i, j), inainte, `${i},${j}`);
+    if (t.valoare(i, j) !== inainte) schimbatePeTusa++;
+  }
+  assert.ok(schimbatePeTusa > 200, `${schimbatePeTusa}`);
 });
