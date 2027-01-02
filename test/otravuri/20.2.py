@@ -9,7 +9,11 @@
 # conturul ținut, urechile afară din fante (`src/cam/urechiFante.ts`, scos în 20.2↑a-3), freza păstrată de rol, urechile alese
 # refuzate (D31–D48). Din 20.2↑a-3: urechile decupării „unde ține”, judecate pe drumul frezei (`src/cam/urechiDecupare.ts`),
 # setul „u” (`decupare3d.urechi.test.ts`, judecat de oracol) și „uu” (plus judecata punții singură, pe un fund tot legat,
-# `urechiDecupare.test.ts`: D53, D54, D58, D59, D61, D63 scăpaseră din „u”), rolul, lista Tăierii și fișa exportului (D49–D68).
+# `urechiDecupare.test.ts`, și puntea cu golul dintre urechi judecate independent, `urechiDecupare.punte.test.ts`: D53, D54, D58,
+# D59, D61, D63 scăpaseră din „u”), rolul, lista Tăierii și fișa exportului (D49–D68). D53 (fără aria minimă a punții) e practic
+# echivalentă: o punte care atinge ambii pereți, lângă un drum care nu-i taie palierul, are oricum aria cerută; pe 192 de
+# cazuri (fante și crestături de 4–12 mm, triunghiuri ascuțite, 4–20 de urechi, egale și ocolite), aceleași urechi, la 0,001 mm.
+# Rămâne ca pază.
 O = []
 
 
@@ -151,7 +155,7 @@ o('D51', J, "  if (t.urechi?.mod === 'lungi' || t.urechi?.mod === 'scurte' || t.
 o('D52', K, '    return trei.size > 0 && p.operatii.some((o) => o.urechi && eDecupare3d(o, trei));', '    return false;', 'u',
   'programul foii într-o singură trecere: decuparea cu urechi refuzată („se socotesc pe fundul foii”)')
 o('D53', D, '  const b = bucla(c, m, R), ariaMin = (2 * R * W - Math.PI * R * R) / 2;', '  const b = bucla(c, m, R), ariaMin = 0;', 'uu',
-  'fără aria minimă a punții: o ureche cu puntea mâncată de alt perete trece')
+  'fără aria minimă a punții (practic echivalentă, vezi capul listei): o ureche cu puntea mâncată de alt perete trece')
 o('D54', D, '    if (st && dr && r.n * G * G >= ariaMin) return true;', '    if (r.n * G * G >= ariaMin) return true;', 'uu',
   'puntea care nu atinge ambii pereți (piesa și placa) socotită bună')
 o('D55', D, '    if (inunda(lemn, nx, ny, k0, vazut, coada, (k) => aAlta[k] === 1).oprit) return false;', '    if (false) return false;', 'u',
@@ -196,7 +200,7 @@ SETURI = {
     'pl': ['test/unit/decupare3d.plin.test.ts'],
     'ppl': ['test/unit/decupare3d.program.test.ts', 'test/unit/decupare3d.plin.test.ts'],
     'u': ['test/unit/decupare3d.urechi.test.ts'],
-    'uu': ['test/unit/decupare3d.urechi.test.ts', 'test/unit/urechiDecupare.test.ts'],
+    'uu': ['test/unit/decupare3d.urechi.test.ts', 'test/unit/urechiDecupare.test.ts', 'test/unit/urechiDecupare.punte.test.ts'],
 }
 
 E2E = ['test/e2e/decupare3d.spec.ts']

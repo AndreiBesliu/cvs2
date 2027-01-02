@@ -269,6 +269,13 @@ probele întâi, văzute căzând pe `87e22cf10`.
   lipsește (două piese la 8 mm), cu avertismentul; refuzul modurilor pe laturi și alese. Pe `87e22cf10`: 43 din 50 cad.
   Oracolul: acoperirea, insula, aria (cad pe oracolul de dinainte). Rolul (freza în V sau profilată înlocuită, bila păstrată,
   modurile scoase), lista Tăierii (`frezePotrivitePiese`), proba din browser (fără cartonașele locurilor, cu nota; „Din frezele
-  mele” fără rotunjire pe rândul decupării).
+  mele” fără rotunjire pe rândul decupării). Judecata punții, singură, pe un fund tot legat: `urechiDecupare.test.ts` (nicio
+  ureche în fanta unui U, golurile cel puțin W / 0,9, 2–6 urechi, cercul din două arce) și `urechiDecupare.punte.test.ts` (puntea
+  fiecărei urechi socotită independent pe o grilă de 0,1 mm, pe un L și un pieptene cu 8–20 de urechi cerute: atinge ambii
+  pereți, cu aria (2RW − πR²) / 2; golul dintre urechile vecine cel puțin W / 0,9).
+- **Otrăvurile** (`test/otravuri/20.2.py`, D49–D68): toate prinse, afară de D53 (fără aria minimă a punții), practic
+  echivalentă: o punte care atinge ambii pereți, lângă un drum care nu-i taie palierul, are oricum aria cerută; pe 192 de
+  cazuri (fante și crestături de 4–12 mm, triunghiuri ascuțite, 4–20 de urechi, egale și ocolite), aceleași urechi, la
+  0,001 mm. Paza rămâne.
 - **Viteza:** o buclă de 42 m (un pieptene de 300 de dinți) cu 60 de urechi: ~2,4–4,4 s cu toate judecățile și ocolișul în plan
   (20.2↑a-2: 119 s pe 40 m). Pe piesele probelor, sub o secundă de piesă.
