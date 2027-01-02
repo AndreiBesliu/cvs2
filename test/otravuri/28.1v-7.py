@@ -19,8 +19,8 @@ o('Y01', B, "    document.dispatchEvent(new Event('cncvs2-tasta-meniu'));\n", ""
   'un clic pe un titlu, apoi Enter pe „Setări”: tasta barei nu ajunge la focusInapoi, focusul rămâne pe pagină')
 o('Y02', F, "const TASTA_MENIU = 'cncvs2-tasta-meniu';", "const TASTA_MENIU = 'cncvs2-tasta-bara';", 'e2e',
   'numele evenimentului diferă de cel trimis de bară')
-o('Y03', F, "    asteapta = null;\n    dinTastatura = true;\n    if (in_(ultim, MENIU_BARA))",
-  "    asteapta = null;\n    dinTastatura = false;\n    if (in_(ultim, MENIU_BARA))", 'e2e',
+o('Y03', F, "    afara();\n    dinTastatura = true;\n    if (in_(ultim, MENIU_BARA))",
+  "    afara();\n    dinTastatura = false;\n    if (in_(ultim, MENIU_BARA))", 'e2e',
   'evenimentul barei nu spune că rândul s-a ales din tastatură')
 o('Y04', R, "  const la = vechi !== undefined && pliat(vechi.nume) === pliat(n) ? literal : pliat;",
   "  const la = pliat;", 'rol', 'un geamăn redenumit cu același nume dă „nume folosit”')
@@ -29,7 +29,7 @@ o('Y05', R, "  const la = vechi !== undefined && pliat(vechi.nume) === pliat(n) 
   'la orice redenumire, numele se compară literal: „6,5” trece lângă un rol „6.5”')
 o('Y07', 'src/ui/Paleta.tsx', "      alege(curent, 'tastatura');", "      alege(curent, 'maus');", 'e2e',
   'un clic pe butonul paletei, apoi Enter pe „Aspectul…”: focusul rămâne pe pagină')
-o('Y08', 'src/ui/Paleta.tsx', "onClick={() => { alege(e, 'maus'); }}", "onClick={() => { alege(e, 'tastatura'); }}", 'e2e',
+o('Y08', 'src/ui/Paleta.tsx', "alege(e, ev.detail === 0 ? 'tastatura' : 'maus');", "alege(e, 'tastatura');", 'e2e',
   'Ctrl+K, apoi un clic pe „Aspectul…”: focusul revine pe ce era focusat la Ctrl+K')
 # Y09 retrasă în 28.1↑v-8: alegerea din paletă se aplică doar ferestrei care apare după ea; o tastă de scris nu deschide
 # nicio fereastră, iar orice gest de după șterge alegerea, deci „orice tastă” și „Enter” dau același lucru. Din 28.1↑v-9,

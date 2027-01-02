@@ -206,3 +206,33 @@ test('urechile unei piese comune, pe fiecare foaie a ei (felia 28.9↑g-5): gros
   // Fără alte foi: ca `urechiGresite`.
   assert.deepEqual(urechiGresitePeFoi(randUrechi(), o(18)), urechiGresite(randUrechi(), 18, 0).map((g) => ({ g })));
 });
+
+test('urechile piesei comune (felia 28.9↑g-6): o altă foaie cu grosimea foii rândului nu repetă greșeala de acolo', () => {
+  const o = (grosime: number | undefined, alteFoi?: ReadonlyArray<{ foaie: string; grosime: number | undefined }>) => ({
+    grosime, valori: { urechi: { numar: 4, latime: 8, grosime: 2 } }, ...(alteFoi ? { alteFoi } : {}),
+  }) as unknown as Parameters<typeof urechiGresitePeFoi>[1];
+  // Foaia rândului (2 mm): nu încap. Foaia 2, tot de 2 mm: aceeași greșeală, deci nu încă o dată, cu numele ei.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '2' }), o(2, [{ foaie: 'Foaia 2', grosime: 2 }])), [
+    { g: { fel: 'incap', grosime: 2, foaie: 2 } },
+  ]);
+  // Vârful pe foaia rândului (18) și pe foaia 2 (tot 18): o dată, fără nume.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi(), o(18, [{ foaie: 'Foaia 2', grosime: 18 }])), [{ g: { fel: 'varf', adancime: 7, varf: 16, grosime: 11 } }]);
+});
+
+test('urechile prea scurte nu poartă numele altei foi când pe foaia rândului nu încap (felia 28.9↑g-6)', () => {
+  const o = (grosime: number | undefined, alteFoi?: ReadonlyArray<{ foaie: string; grosime: number | undefined }>) => ({
+    grosime, valori: { urechi: { numar: 4, latime: 5, grosime: 2 } }, ...(alteFoi ? { alteFoi } : {}),
+  }) as unknown as Parameters<typeof urechiGresitePeFoi>[1];
+  // Foaia rândului de 2 mm (nu încap), foaia 2 de 18 (tăietura de 17 trece de vârful de 16): prea scurte e a frezei, nu a foii 2.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '17', latimeUreche: '5' }), o(2, [{ foaie: 'Foaia 2', grosime: 18 }])), [
+    { g: { fel: 'incap', grosime: 2, foaie: 2 } }, { g: { fel: 'scurte', latime: 5, freza: 6, grosime: 2 } },
+  ]);
+  // Doar pe foaia rândului, fără alte foi: nu încap, și sunt și prea scurte.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '9', latimeUreche: '5' }), o(2)), [
+    { g: { fel: 'incap', grosime: 2, foaie: 2 } }, { g: { fel: 'scurte', latime: 5, freza: 6, grosime: 2 } },
+  ]);
+  // Fără grosimea foii rândului, de pe foaia 2: tot fără nume.
+  assert.deepEqual(urechiGresitePeFoi(randUrechi({ adancime: '9', latimeUreche: '5' }), o(undefined, [{ foaie: 'Foaia 2', grosime: 2 }])), [
+    { foaie: 'Foaia 2', g: { fel: 'incap', grosime: 2, foaie: 2 } }, { g: { fel: 'scurte', latime: 5, freza: 6, grosime: 2 } },
+  ]);
+});

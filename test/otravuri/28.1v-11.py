@@ -21,9 +21,9 @@ o('G01', PL, "        actiune.acum = gest;\n", "", 'e2e',
   'gestul scos din `executa`: Enter pe „Salvează în fișier” (o fereastră după o promisiune) nu mai întoarce focusul')
 o('G02', PL, "        } finally {\n          actiune.acum = null;\n        }", "        } finally {\n        }", 'e2e',
   'gestul neuitat la capăt: după Enter pe „Grila”, „Setări…” ales cu mausul întoarce focusul pe Cont')
-o('G03', F, "    tabLa = performance.now();\n    ultim.focus", "    ultim.focus", 'e2e',
+o('G03', F, "    tab = ultim instanceof HTMLIFrameElement;\n", "    tab = false;\n", 'e2e',
   'întoarcerea în cadru socotită gest: la a doua fereastră, focusul nu mai revine în cadru')
-o('G04', F, "    const cuTab = performance.now() - tabLa < 50;", "    const cuTab = tabLa > -Infinity;", 'e2e',
+o('G04', F, "  document.addEventListener('focusin', (e) => { if (!(e.target instanceof HTMLIFrameElement)) tab = false; }, true);\n", "", 'e2e',
   'Tab, apoi un clic în cadru: cadrul se ține ca intrat din tastatură')
 o('G05', AP, "        gest.ceruta(gestCerut);", "        gest.ceruta();", 'e2e',
   'gestul luat după promisiune (deja uitat): „Proiectele” cerute de Ctrl+S din paletă nu întorc focusul')
@@ -40,5 +40,5 @@ o('G10', EX, "    lipsa: (id) => { setMeniu(null); gest.ceruta(); deschideBiblio
 o('G11', AP, "  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {\n    gest.ceruta();\n",
   "  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {\n", 'e2e',
   'fereastra exportului aleasă cu Enter din paletă nu întoarce focusul')
-o('G12', F, "  gest.ceruta = (g = gest.acum) => { if (g !== null) asteapta = g; };", "  gest.ceruta = () => undefined;", 'e2e',
+o('G12', F, "    asteapta = g;\n  };", "  };", 'e2e',
   'nimeni nu aplică gestul cerut: ferestrele alese cu Enter din paletă nu întorc focusul')

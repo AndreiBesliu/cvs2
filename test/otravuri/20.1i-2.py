@@ -13,9 +13,9 @@ W = 'src/jobs/calculModel.ts'
 
 o('V00', R, "const ADANCIME = 200;", "const ADANCIME =  200;", 'unit', 'martorul: un spațiu (trebuie să scape)')
 o('V01', R, "/^#VRML V2\\.0[ \\t]/", "/^#VRML V[12]\\.0[ \\t]/", 'unit', 'VRML 1.0 primit')
-o('V02', R, "let r = ori(m, mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!));", "let r = ori(m, mutare(t[0]!, t[1]!, t[2]!));", 'unit', 'centrul uitat la început')
-o('V03', R, "umbla(copii(x, 'children'), ori(r, mutare(-c[0]!, -c[1]!, -c[2]!)), adanc + 1);", "umbla(copii(x, 'children'), r, adanc + 1);", 'unit', 'centrul nescăzut la capăt')
-o('V04', R, "r = ori(ori(ori(ori(r, rotire(numere(x, 'rotation'))), so),", "r = ori(ori(ori(r, so),", 'unit', 'rotirea uitată')
+o('V02', R, "mutare(t[0]! + c[0]!, t[1]! + c[1]!, t[2]! + c[2]!)", "mutare(t[0]!, t[1]!, t[2]!)", 'unit', 'centrul uitat la început')
+o('V03', R, "umbla(copii(x, 'children'), ori(r, f[5]!), adanc + 1);", "umbla(copii(x, 'children'), r, adanc + 1);", 'unit', 'centrul nescăzut la capăt')
+o('V04', R, "rotire(numere(x, 'rotation')), rotire(so),", "mutare(0, 0, 0), rotire(so),", 'unit', 'rotirea uitată')
 o('V05', R, "t * a * b - s * c, t * a * c + s * b, 0,", "t * a * b + s * c, t * a * c + s * b, 0,", 'unit', 'semnul rotirii greșit')
 o('V06', R, "        if (!Number.isInteger(v) || v < 0 || v >= nv) throw new Stricat();", "        if (!Number.isInteger(v) || v < 0 || v > nv) throw new Stricat();", 'unit', 'indicele egal cu numărul punctelor')
 o('V07', R, "      for (let q = a + 1; q + 1 < k; q++) {", "      for (let q = a + 1; q + 1 < k && q < a + 2; q++) {", 'unit', 'doar primul triunghi al unui poligon')

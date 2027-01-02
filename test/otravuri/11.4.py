@@ -109,7 +109,7 @@ o('E05', AP, "              onPlacuta={(c) => aplicaDinPanou('document.text', { 
 # `altele`).
 o('E06', PX, '      texte: (nou, valori) => modul.textePlacutei(nou, valori, (id) => (id === form.font ? font : altele?.(id) ?? null)),\n', '', 'e2e',
   'panoul textului nu reface plăcuțele (editarea șablonului e refuzată)')
-o('E07', ED, "      {surori && unealta !== 'text' ? (", '      {surori ? (', 'e2e', 'banda acoperă butoanele panoului textului')
+o('E07', ED, "      {surori && unealta !== 'text' && !vedere3d ? (", '      {surori && !vedere3d ? (', 'e2e', 'banda acoperă butoanele panoului textului')
 o('E08', PX, "        {editat?.placute ? <p className=\"nota-retea\" data-testid=\"text-placute\">", "        {false ? <p className=\"nota-retea\" data-testid=\"text-placute\">", 'e2e',
   'panoul textului nu spune câte plăcuțe reface')
 # 3.Bs (23.12): mutată pe codul de azi (9d9b67733: textul editat poartă și grupul șablonului și piesa, înaintea numărătorii).
