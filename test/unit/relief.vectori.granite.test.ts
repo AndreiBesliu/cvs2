@@ -133,6 +133,92 @@ test('extrudarea centrată, capătul drept la 5,5 rotunjiri de centrul unei colo
   assert.deepEqual(rau, []);
 });
 
+// ---- Celulele chiar pe normala unui capăt (a doua recenzie a lui 21.E↑-4) ----
+
+test('extrudarea la stânga, latura la 45° cu vârfurile pe grilă: fiecare celulă chiar pe normala capătului ei e acoperită de bandă, h pe hârtie', () => {
+  // (20; 20) → (30; 30) → (10; 30), rampa de 8 mm la stânga, celula de 0,1: centrele (29,95 − 0,1 m; 30,05 + 0,1 m) sunt chiar
+  // pe normala capătului primei laturi (t = 1, calculat 1 ± ulp), la stânga ei, de partea greșită a celei de-a doua. Domeniul
+  // benzii e închis: banda le acoperă, u = distanța la (30; 30). (Cu regula vecinei aplicată și în rotunjire, 38 din 57 erau goale.)
+  const c = 0.1, n = 400, p = rampa(8), cl = cale([[20, 20], [30, 30], [10, 30]], false), rau: string[] = [];
+  for (const colturi of ['ascutite', 'rotunjite'] as const) {
+    const o: ExtrudareO = { asezare: 'stanga', colturi, capete: 'drepte' }, v = strat(n, n, c, extrudare(cl.c, p, o));
+    let pe = 0;
+    for (let m = 0; m < 200; m++) {
+      const i = 299 - m, j = 300 + m, x = (i + 0.5) * c, y = (j + 0.5) * c, d = Math.hypot(x - 30, y - 30);
+      if (d > 8) break;
+      pe++;
+      const h = d / 4, w = v[j * n + i]!, e = extrudareO(x, y, cl.o, p.o, o);
+      if (!(Math.abs(w - h) <= 1e-5) || !(Math.abs(e - h) <= 1e-9)) rau.push(`${colturi}, (${i}, ${j}): ${w}, oracolul ${e}, pe hârtie ${h}`);
+    }
+    assert.equal(pe, 57);
+  }
+  assert.deepEqual(rau.slice(0, 6), [], `${rau.length} celule altfel`);
+});
+
+test('extrudarea la stânga, latura apoi un arc orar: celula chiar pe normala capătului laturii e a benzii ei, h pe hârtie', () => {
+  // (4; 6) → (7; 5) → arcul de bulge −0,2 → (7; 10) → (4; 9): (7,55; 6,65) − (7; 5) = (0,55; 1,65) e perpendicular pe (3; −1),
+  // la stânga laturii, la 5,5 / √10 de ea; de partea greșită a arcului (în cercul lui orar).
+  const c = 0.1, n = 120, pts: PunctO[] = [[4, 6], [7, 5], [7, 10], [4, 9]], bulge = [0, -0.2, 0, 0], h = 5.5 / Math.sqrt(10) / 4, rau: string[] = [];
+  for (const W of [2, 4, 8]) {
+    for (const colturi of ['ascutite', 'rotunjite'] as const) {
+      for (const capete of ['drepte', 'rotunjite'] as const) {
+        const p = rampa(W), o: ExtrudareO = { asezare: 'stanga', colturi, capete }, cl = cale(pts, false, bulge), v = strat(n, n, c, extrudare(cl.c, p, o));
+        const w = v[66 * n + 75]!, e = extrudareO(7.55, 6.65, cl.o, p.o, o);
+        if (!(Math.abs(w - h) <= 1e-5) || !(Math.abs(e - h) <= 1e-9)) rau.push(`W = ${W}, ${colturi}, ${capete}: ${w}, oracolul ${e}, pe hârtie ${h}`);
+      }
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+/** Bucățile căii (ca la oracol), doar cât trebuie pentru normalele capetelor: capetele și, la arc, centrul. */
+function normaleCapete(pts: readonly PunctO[], bulge: readonly number[], inchisa: boolean): { px: number; py: number; nx: number; ny: number }[] {
+  const out: { px: number; py: number; nx: number; ny: number }[] = [], n = pts.length, m = inchisa ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const [ax, ay] = pts[i]!, [bx, by] = pts[(i + 1) % n]!, L = Math.hypot(bx - ax, by - ay), beta = bulge[i] ?? 0;
+    if (!(L > 0)) continue;
+    if (!beta) { for (const [px, py] of [[ax, ay], [bx, by]] as const) out.push({ px, py, nx: (bx - ax) / L, ny: (by - ay) / L }); continue; }
+    // La arc, normala capătului e raza: distanța la ea, din produsul vectorial cu raza unitară.
+    const f = (1 - beta * beta) / (4 * beta), cx = (ax + bx) / 2 - f * (by - ay), cy = (ay + by) / 2 + f * (bx - ax);
+    for (const [px, py] of [[ax, ay], [bx, by]] as const) { const r = Math.hypot(px - cx, py - cy); out.push({ px, py, nx: -(py - cy) / r, ny: (px - cx) / r }); }
+  }
+  return out;
+}
+
+test('extrudarea: pe un corpus cu vârfurile pe grilă și arce, fiecare celulă chiar pe normala unui capăt (în 10 rotunjiri), ca oracolul', () => {
+  // Corpusul recenziei (vârfurile pe grila de 1, 0,5 sau 0,1 mm, ori oriunde; arce; toate așezările): celulele de pe normalele
+  // capetelor, unde calculul lui t (sau al zonei arcului) cade de o parte sau de alta a lui 1 cu un ulp. Fără iertare.
+  const rnd = samanta(1), n = 120, rau: string[] = [];
+  let judecate = 0;
+  for (let caz = 0; caz < 70; caz++) {
+    const c = [0.1, 0.2, 0.25, 0.5][Math.floor(rnd() * 4)]!, S = n * c, pas = [1, 0.5, 0.1, 0][Math.floor(rnd() * 4)]!;
+    const rot = (v: number): number => (pas ? Math.round(v / pas) * pas : v);
+    const k = 2 + Math.floor(rnd() * 4), pts: PunctO[] = [], bulge: number[] = [];
+    for (let q = 0; q < k; q++) { pts.push([rot(S * (0.15 + 0.7 * rnd())), rot(S * (0.15 + 0.7 * rnd()))]); bulge.push(rnd() < 0.35 ? [0.3, -0.5, 1, -1, 1.5, -0.2][Math.floor(rnd() * 6)]! : 0); }
+    const inchisa = rnd() < 0.3, W = [2, 4, 8][Math.floor(rnd() * 3)]!, p = rampa(W), cl = cale(pts, inchisa, bulge), nrm = normaleCapete(pts, bulge, inchisa);
+    for (const asezare of ['stanga', 'dreapta', 'mijloc'] as const) {
+      for (const colturi of ['ascutite', 'rotunjite'] as const) {
+        for (const capete of ['drepte', 'rotunjite'] as const) {
+          if (inchisa && capete === 'rotunjite') continue;
+          const o: ExtrudareO = { asezare, colturi, capete }, r = stratDinVectori({ nx: n, ny: n, celula: c }, ID, extrudare(cl.c, p, o));
+          if (!r.ok) continue;
+          for (let j = 0; j < n; j++) {
+            for (let i = 0; i < n; i++) {
+              const x = (i + 0.5) * c, y = (j + 0.5) * c, zero = 1e-12 * (1 + x + y);
+              if (!nrm.some((q) => Math.abs((x - q.px) * q.nx + (y - q.py) * q.ny) <= 10 * zero)) continue;
+              judecate++;
+              const w = r.valori[j * n + i]!, e = extrudareO(x, y, cl.o, p.o, o);
+              if (Number.isNaN(w) !== Number.isNaN(e) || (!Number.isNaN(w) && Math.abs(w - e) > 1e-4)) rau.push(`${caz} c=${c} W=${W} ${asezare} ${colturi} ${capete} (${x}, ${y}): ${w}, oracolul ${e}; ${JSON.stringify(pts)} ${JSON.stringify(bulge)} ${inchisa}`);
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(judecate >= 8_000, `doar ${judecate} celule pe normale`);
+  assert.deepEqual(rau.slice(0, 4), [], `${rau.length} celule altfel`);
+});
+
 // ---- Oracolul, par-impar ----
 
 /** Poligonul eșantionat al căii închise (arcele din câte 96 de puncte). */
