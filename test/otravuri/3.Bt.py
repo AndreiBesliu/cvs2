@@ -195,22 +195,187 @@ o('L09', CB, '  const n = rampeZigzag(coborareDrum(dp, d, lungimePe), L, unghi);
 o('L10', CB, '  const L = coborareDrum(dp, d, lungimePe) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);',
   '  const L = (d - dp) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);', 't',
   'rampa cu lungimea coborârii trecerii ei, în coborare.ts')
-o('L11', JB, 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);', 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri);', 't',
+# L11 mutată în 3.Bt-11: după `d` vine nivelul canalelor.
+o('L11', JB, 'incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d,', 'incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, undefined,', 't',
   'deschiderea de sub umăr pornește de la față: rampa primei treceri, jumătate prin aer, altfel decât a doua (prima coborâre la Z0)')
-o('L12', OB, '  for (const l of aleDeschiderii.values()) for (const m of l) judecate.add(m.k);\n', '', 't',
+o('L12', OB, '  for (const si of sectiuniInc) for (const m of si.mutari) judecate.add(m.k);\n', '', 't',
   'oracolul nu mai judecă mutările deschiderii: martorul de −15 trece')
-o('L13', OB, "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);", "  return /(^|, )deschiderea de sub umăr(,|$)/.test(s.descriere);", 't',
+# L13 mutată în 3.Bt-11 (a doua parte): eticheta deschiderii se recunoaște și după început, tăiată de linia postului.
+o('L13', OB, "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere) || inceputTaiat(s, INCEPUT_DESCHIDERE);",
+  "  return /(^|, )deschiderea de sub umăr(,|$)/.test(s.descriere) || inceputTaiat(s, INCEPUT_DESCHIDERE);", 't',
   'eticheta deschiderii cerută cu diacritice: postul scrie „umar”, deci oracolul n-o mai vede')
-o('L14', OB, "      if (!m.rapida && e > op.pas + TOL.pas) raporteaza('trecere', id,", "      if (!m.rapida && e > 3 * op.pas + TOL.pas) raporteaza('trecere', id,", 't',
+o('L14', OB, "    if (!m.rapida && e > inc.op.pas + TOL.pas) raporteaza('trecere', id,", "    if (!m.rapida && e > 3 * inc.op.pas + TOL.pas) raporteaza('trecere', id,", 't',
   'pe deschidere, pragul pasului întreit: martorul (9 mm sub freză, cu pasul de 3) trece, iar canalul tăiat 6 mm dintr-odată la fel')
-o('L15', OB, "      if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id,", "      if (false) raporteaza('rapida', id,", 't',
+o('L15', OB, "    if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id,", "    if (false) raporteaza('rapida', id,", 't',
   'pe deschidere, rapidele prin material nu se mai judecă')
+
+# 3.Bt-10 (ADR 0153 §4, §5, a noua recenzie): lungimea rampei de pe deschidere, avertismentul canalului cât freza, oracolul
+# buzunarului pe nivelurile incrustației cu pereți drepți.
+CN = 'src/cam/canale.ts'
+o('L16', BZ, 'Math.max(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), 0)', 'Math.max(a, d - (k === 0 ? 0 : p.adancimi[k - 1]!)), 0)', 't',
+  'lungimea coborârii socotită de la față pe prima trecere: rampa deschiderii de sub umăr, de două ori mai lungă decât (d₁ − d) / tan θ')
+o('M01', CN, 'const DEPARTE = 0.05;', 'const DEPARTE = 1e9;', 'n',
+  'niciun punct nu e destul de departe de rădăcini: canalul de 6,000 mm dintre camere rămâne netăiat fără avertisment')
+# M02 mutată în 3.Bt-11: înjumătățirea pe diferența distanțelor a plecat, locul e punctul cel mai depărtat, prin secțiunea de aur.
+o('M02', CN, '      locuri.push(f(u) >= dMax ? la(u) : la((P * cel) / n));', '      locuri.push(la((P * cel) / n));', 'n',
+  'fără secțiunea de aur: locul e eșantionul cel mai depărtat, până la 0,05 mm alături de mijlocul canalului')
+# M03 mutată în 3.Bt-12: locurile netăiate se unesc abia după judecată, la cel mult raza frezei; din 3.Bt-13, doar malurile.
+o('M03', CN, '(a.raza === b.raza ? Math.min(MALURI, a.raza) : -1)', '(a.raza === b.raza ? 0 : -1)', 'n',
+  'punctele aceluiași canal nu se adună: un avertisment pe fiecare mal al culoarului')
+# M04 mutată în 3.Bt-11: tăierile apropiate vin din index, cu raza lor.
+o('M04', CN, '  return puncte.every((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', '  return puncte.some((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));', 'n',
+  'discul „scos” când e scos un singur punct al lui: canalul dintre camere, atins de discurile de la capete, fără avertisment')
+o('M05', CN, 'const PERETE_LIBER = 0.05;', 'const PERETE_LIBER = 3;', 'n',
+  'se judecă doar locul, nu discul din jurul lui: canalul scurt (6 × 4), cu mijlocul atins de discurile camerelor, fără avertisment deși rămân colțuri pe pereți')
+# M06 și M07 mutate în 3.Bt-11: locul „(x, y)”, lățimea în desen.
+o('M06', CN, "  return `canalul de lângă (${mm(q.x)}, ${mm(q.y)}) e cât freza", "  return `canalul de lângă (${mm(q.x)}, ${mm(q.x)}) e cât freza", 'n',
+  'locul din avertisment cu x în loc de y')
+o('M07', CN, '    + `lărgește-l în desen la cel puțin ${mm(latime)} mm sau alege o freză mai mică`;', '    + `lărgește-l cu 0.001 mm sau alege o freză mai mică`;', 'n',
+  'sfatul „lărgește-l cu 0,001 mm”: fals pentru un canal de 5,995 mm')
+# M08 mutată în 3.Bt-11: rădăcinile nu mai vin din `job.ts`; canalele se caută la raza fiecărei freze a operației. Mutată din nou
+# în 3.Bt-12: locurile tuturor razelor, pe un singur rând, se judecă abia după.
+o('M08', CN, '  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) for', '  for (const raza of [taieturi[0]!.raza]) for', 'n',
+  'canalele se caută doar la raza frezei buzunarului: canalul lat exact cât freza de rest (3,000 mm cu Ø3) tace')
+o('M09', JB, "          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });\n", '', 'n',
+  'frezele de rest nu se socotesc: canalul scos de restul Ø3 e spus netăiat')
+# M10 mutată în 3.Bt-11.
+o('M10', JB, "        for (const a of avertismenteCanale(canaleNetaiate(contur, ci, taieturiFrezelor), nivel)) avertismente.push(`${t.idLume}: ${a}`);\n", '', 'n',
+  'avertismentul canalului nu se pune în export')
+o('N01', OB, "  const k = nivel === 'sus' ? (inc.spre === 'exterior' ? -inc.s : 0) :", "  const k = nivel === 'sus' ? 0 :", 'o',
+  'nivelul de sus spre exterior judecat față de desen, nu față de desenul lărgit cu s: programul adevărat iese „dincolo de perete”')
+o('N02', OB, " : nivel === 'jos' ? (inc.spre === 'exterior' ? 0 : inc.s) : 0;", " : nivel === 'jos' ? 0 : 0;", 'o',
+  'deschiderea spre interior judecată față de desen: o mutare dusă 0,1 mm în umăr trece')
+o('N03', OB, '  const rho = inc.rho, r = freza.raza + rho;', '  const rho = inc.rho, r = freza.raza;', 'o',
+  'discul judecat fără ρ: ieșirea de 0,1 mm din nivel e sub ρ, deci trece')
+o('N04', OB, '    return max - rho;\n', '    return max;\n', 'o',
+  'ieșirea fără scăderea lui ρ: programul adevărat iese cu ρ peste tot pe perete')
+o('N05', OB, '      freza = inc.freze.find((f, i) => i > 0 && f.numar === fel.numar);', '      freza = inc.freze[0];', 'o',
+  'restul cu T2 judecat cu raza frezei operației: programul adevărat iese din nivel la colțuri')
+o('N06', OB, '      nivel = nivelulDinainte.get(cheie);', "      nivel = 'sus';", 'o',
+  'restul e mereu al nivelului de sus: restul deschiderii dus 0,1 mm în umăr trece (judecat față de desen)')
+o('N07', OB, '    } else if (deschidereSubUmar(sec)) {', '    } else if (false) {', 'o',
+  'deschiderea nerecunoscută: judecată ca nivelul de sus, cu fundul la d (fund peste tot)')
+o('N08', OB, "      ids: new Set(contururi.map((c) => c.id)), contururi,", "      ids: new Set([contururi[contururi.length - 1]!.id]), contururi,", 'o',
+  'doar conturul din afară recunoaște secțiunea: cu insula întâia, deschiderea nu se mai judecă (martorul de −15 trece)')
+o('N09', OB, "      raporteaza('eticheta', sec.id, `linia ${sec.linie}: secțiunea „${sec.descriere}” a incrustației", "      if (false) raporteaza('eticheta', sec.id, `linia ${sec.linie}: secțiunea „${sec.descriere}” a incrustației", 'o',
+  'o secțiune necunoscută a incrustației se sare fără nicio problemă')
+o('N10', OB, '    if (fund !== null && zMin < -fund - TOL.fund) raporteaza(', '    if (false) raporteaza(', 'o',
+  'fundul nivelurilor nu se judecă: coborârea la −15 trece de fund fără „fund”')
+o('N11', OB, '    return in_ ? -d : d;\n', '    return d;\n', 'o',
+  'distanța la desen fără semn: punctele din desen par în afara lui, deci programul adevărat iese peste tot')
+o('N12', JB, '`${t.idLume}: deschiderea de sub umăr, incrustație cu pereți drepți, de la', '`${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la', 'o',
+  'eticheta veche: cu un id lung, postul taie comentariul înainte de „umăr”, iar deschiderea e judecată ca nivelul de sus')
+
+# 3.Bt-11 (ADR 0153 §5, a zecea recenzie): avertismentul canalului după regula generală (bucățile marginii de la R − ε departe
+# de toate rădăcinile, la raza fiecărei freze, plafonul, lățimea în desen); oracolul: cheia desenului, etichetele incrustației;
+# lucrarea: cheia regiunii fără numele frezelor de rest și ale dopului.
+o('P01', CN, 'const BUCATA_MINIMA = 0.3;', 'const BUCATA_MINIMA = 0;', 'n',
+  'orice bucată departe de rădăcini e un canal: vârful săgeții de 5° (colțul, nu un canal) e spus')
+o('P02', CN, '        if (f1 < f2) { u0 = x1;', '        if (f1 > f2) { u0 = x1;', 'n',
+  'secțiunea de aur caută minimul: locul cade pe eșantion, alături de mijlocul canalului')
+o('P03', CN, "        if (distantaLaSegment(q, s.a, s.b, s.s) <= DEPARTE) { dist[k] = -1; dPrec = DEPARTE; continue; }",
+  "        if (distantaLaSegment(q, s.a, s.b, s.s) <= 1e9) { dist[k] = -1; dPrec = DEPARTE; continue; }", 'n',
+  'segmentul vecinului spune mereu „aproape”: niciun canal nu se mai găsește după primul eșantion')
+o('P04', CN, '  const toate = bucle.flatMap((b) => segmenteCuCutii(b));', '  const toate = bucle.slice(0, 1).flatMap((b) => segmenteCuCutii(b));', 'n',
+  'indexul ține doar prima rădăcină: marginea de lângă celelalte pare departe, deci avertismente false')
+o('P05', CN, '          cutii.push({ minX: c.x - rc, minY: c.y - rc, maxX: c.x + rc, maxY: c.y + rc });',
+  '          cutii.push({ minX: Math.min(a.x, b.x), minY: Math.min(a.y, b.y), maxX: Math.max(a.x, b.x), maxY: Math.max(a.y, b.y) });', 'n',
+  'cutia arcului din capete, fără rază: arcele care scot discul nu mai vin din index, deci avertismente false')
+o('P06', CN, '  t.index.vizita({ minX: p.x - rho, minY: p.y - rho, maxX: p.x + rho, maxY: p.y + rho }, (i) => {',
+  '  t.index.vizita({ minX: p.x, minY: p.y, maxX: p.x, maxY: p.y }, (i) => {', 'n',
+  'discul caută tăierile doar în centrul lui: cele care-i scot marginea lipsesc, deci avertismente false')
+o('P07', CN, '  const latime = Math.max(0.001, 2 * raza + 0.001 - 2 * (nivel?.delta ?? 0));', '  const latime = Math.max(0.001, 2 * raza + 0.001 + 2 * (nivel?.delta ?? 0));', 'n',
+  'lățimea în desen cu semnul greșit: deschiderea cere 0,001 mm, nu 12,001')
+o('P08', JB, '              lat !== undefined && !spreExterior ? { delta: -lat, unde: `în deschiderea de sub umăr (desenul micșorat cu ${lat} mm)` } : undefined);',
+  '              undefined);', 'n',
+  'deschiderea nu-și spune nivelul: sfatul cere 6,001 mm pe un desen care are deja 12')
+o('P09', CN, 'const CANALE_SPUSE = 5;', 'const CANALE_SPUSE = 1e9;', 'n',
+  'fără plafon: grila de 12 × 12 insule dă 159 de avertismente aproape la fel')
+o('P10', CN, "      : `${n} ${n % 100 === 0 || n % 100 >= 20 ? 'de ' : ''}canale cât freza sau mai înguste nu se taie`;",
+  "      : `${n} canale cât freza sau mai înguste nu se taie`;", 'n',
+  '„încă 154 canale”: fără „de”')
+o('Q01', OB, "            const cheie = `${inst.id}\\u0000${cheieDesen(op)}`;",
+  "            const cheie = `${inst.id}\\u0000${JSON.stringify({ ...op, id: undefined, noduri: undefined })}`;", 'o',
+  'cheia veche (tot JSON-ul operației): litera cu gol pe două operații cu alt rang e judecată ca două desene')
+o('Q02', OB, '  const freza = (s: SculaO): Record<string, unknown> => ({ numar: s.numar, diametru: s.diametru, forma: s.forma ?? null });',
+  '  const freza = (s: SculaO): Record<string, unknown> => ({ ...s });', 'o',
+  'freza intră în cheie cu numele și regimul: alt nume al frezei desparte desenul')
+o('Q03', OB, "    return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map(", "    return `{${Object.keys(o).filter((k) => o[k] !== undefined).map(", 'o',
+  'cheile neordonate: aceeași coborâre scrisă în altă ordine desparte desenul')
+# Q04 și Q05 mutate în 3.Bt-11 (a doua parte): locașul și nivelul de sus, prin `nivelSusSauLocas` (și după început).
+o('Q04', OB, "  return felSectiune(s).fel === 'rest' || deschidereSubUmar(s) || nivelSusSauLocas(s);", '  return true;', 'o',
+  'orice secțiune a unui contur al desenului e a incrustației: profilul de pe același element e „etichetă necunoscută”')
+o('Q05', OB, "  return felSectiune(s).fel === 'rest' || deschidereSubUmar(s) || nivelSusSauLocas(s);",
+  "  return deschidereSubUmar(s) || nivelSusSauLocas(s);", 'o',
+  'restul cu o freză nu mai e al incrustației: restul deschiderii dus în umăr nu se judecă față de umăr')
+o('Q06', OB, '  const rest = (r: FrezaRestO): Record<string, unknown> => ({ ...freza(r.scula), pasLateral: r.pasLateral });',
+  '  const rest = (r: FrezaRestO): Record<string, unknown> => ({ ...r });', 'o',
+  'frezele de rest intră în cheie cu numele: litera cu gol, cu alt nume al restului, e judecată ca două desene')
+o('R01', 'src/cam/incrustatieDreapta.ts', '    pasLateral: op.pasLateral ?? null, rest: op.rest?.map(taie) ?? null,',
+  '    pasLateral: op.pasLateral ?? null, rest: op.rest ?? null,', 'o',
+  'lucrarea compară frezele de rest cu tot cu numele: gaura și litera se taie ca două buzunare, insula literei se scoate')
+o('R02', 'src/cam/incrustatieDreapta.ts', "    incrustatie: inc && inc.fel === 'drept' && inc.frezeDop ? { ...inc, frezeDop: inc.frezeDop.map(taie) } : inc ?? null,",
+  '    incrustatie: inc ?? null,', 'o',
+  'lucrarea compară frezele dopului cu tot cu numele: alt nume al frezei dopului desparte litera de gaura ei')
+
+# 3.Bt-11, a doua parte (recenzia lui 3.Bt-10 cu Opus): fundul nivelului de sus la gaură, marja câmpului pe pașii scurți, restul
+# din alt fișier, etichetele tăiate de linia postului, plasa pe fiecare nivel; plus otrăvurile scăpate ale recenzentului (X02–X08).
+o('S01', OB, "  const fund = nivel === 'sus' ? inc.d : inc.D;", "  const fund = inc.D === null ? null : nivel === 'sus' ? inc.d : inc.D;", 'o',
+  'la gaură, oracolul sare și fundul nivelului de sus: umărul coborât cu 0,4 mm trece')
+o('S02', JB, "        const sus = jos && d !== undefined ? adancimiTreceri(d, t.pas) : undefined;",
+  "        const sus = jos && d !== undefined ? adancimiTreceri(op.incrustatie.locas === 'gaura' ? d + 0.4 : d, t.pas) : undefined;", 'o',
+  'la gaură, umărul tăiat cu 0,4 mm mai jos (nivelul de sus până la d + 0,4)')
+o('S03', OB, "    for (const q of puncte) taie(camp, q[0], q[1], q[2], p, Math.min(sigma / 2, (m.lungime * (tb - ta)) / n / 2));",
+  "    for (const q of puncte) taie(camp, q[0], q[1], q[2], p, sigma / 2);", 'r',
+  'marja de σ/2 pe pașii de 0,02 ai restului: lemnul de sub eșantionul următor e tăiat dinainte, deci restul coborât la −9 trece')
+o('S04', OB, "    const cheie = sec.id;", "    const cheie = `${sec.fisier}\\u0000${sec.id}`;", 'o',
+  'restul legat de nivelul din același fișier: cu fiecare sculă în fișierul ei, restul e „etichetă necunoscută”')
+o('S05', OB, "const inceputTaiat = (s: Sectiune, inceput: string): boolean => s.taiata && s.descriere.length > 0 && inceput.startsWith(s.descriere);",
+  "const inceputTaiat = (s: Sectiune, inceput: string): boolean => false;", 'o',
+  'descrierile tăiate de post nu se recunosc: cu id-uri lungi, restul și deschiderea se sar (coborârea la −15 trece)')
+o('S06', OB, "const LINIA_POST = 70;", "const LINIA_POST = 71;", 'o',
+  'linia postului greșită: nicio etichetă nu pare tăiată, deci descrierile tăiate nu se recunosc')
+o('S07', OB, "  if (r || inceputTaiat(s, INCEPUT_REST)) return { fel: 'rest', numar: s.scula ?? -1 };",
+  "  if (r) return { fel: 'rest', numar: s.scula ?? -1 };", 'o',
+  '„buzunar, restu” nu e un rest: restul cu id lung e judecat ca buzunarul desenului, adică nu se judecă')
+o('S08', OB, "  if (r && !(s.taiata && r[0].length === s.descriere.length)) return { fel: 'rest', numar: Number(r[1]) };",
+  "  if (r) return { fel: 'rest', numar: Number(r[1]) };", 'o',
+  'numărul tăiat de post e luat drept al frezei: restul cu T12, tăiat după „T1”, e „etichetă necunoscută”')
+o('S09', OB, "    for (const nivel of inc.treapta ? (['sus', 'jos'] as const) : (['locas'] as const)) {",
+  "    for (const nivel of inc.treapta ? (['sus'] as const) : (['locas'] as const)) {", 'o',
+  'plasa doar pe nivelul de sus: o deschidere nerecunoscută se sare fără nicio problemă')
+o('S10', OB, "  return /incrustati/.test(s.descriere) || inceputTaiat(s, INCEPUT_LOCAS);", "  return /incrustati/.test(s.descriere);", 'o',
+  '„incr” nu e nivelul de sus: cu id-uri lungi, programul adevărat „nu taie nimic pe nivelul de sus”')
+o('S11', OB, "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere) || inceputTaiat(s, INCEPUT_DESCHIDERE);",
+  "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);", 'o',
+  '„deschiderea de” nu e deschiderea: cu id-uri lungi, programul adevărat „nu taie nimic în deschiderea de sub umăr”')
+o('X02', CN, "function laArc(p: Punct, a: Punct, b: Punct, c: Punct, trigonometric: boolean): number {\n",
+  "function laArc(p: Punct, a: Punct, b: Punct, c: Punct, trigonometric: boolean): number {\n  if (Number.isFinite(p.x)) return Infinity;\n", 'n',
+  'arcele nu scot nimic: coroana scoasă de restul Ø3, pe inele rotunde, e spusă netăiată')
+o('X03', CN, "const PUNCTE_DISC = [24, 12] as const;", "const PUNCTE_DISC = [4, 2] as const;", 'n',
+  'discul judecat doar pe axe: fâșia de pe peretele canalului scurt oblic (la 120°) nu se vede')
+o('X04', CN, "const PERETE_LIBER = 0.05;", "const PERETE_LIBER = 0.2;", 'n',
+  'fâșia de 0,09 mm de pe peretele canalului scurt (1,5 mm) nu se mai judecă: canalul tace')
+# X05 mutată în 3.Bt-12: pereții (conturul și insulele) într-un singur index.
+o('X05', CN, "  const toate = [contur, ...insule].flatMap((c) => segmenteCuCutii(c).map((x, i) => ({ ...x, c, i })));",
+  "  const toate = [contur].flatMap((c) => segmenteCuCutii(c).map((x, i) => ({ ...x, c, i })));", 'n',
+  'insulele nu se socotesc la perete: discul dintre două insule ajunge în ele, deci canalul scos de rest e spus netăiat')
+o('X06', OB, "        raporteaza('program', id, `freza incrustației cu pereți drepți nu taie nimic ${",
+  "        if (false) raporteaza('program', id, `freza incrustației cu pereți drepți nu taie nimic ${", 'o',
+  'plasa scoasă: o tăietură a incrustației a cărei etichetă e a altui element se sare pe tăcute')
+o('X07', OB, "const PAS_PERETE_INC = 0.05;", "const PAS_PERETE_INC = 5;", 'o',
+  'pereții judecați din 5 în 5 mm: ieșirea din locaș de la mijlocul unei mutări lungi (lângă colțul intrând) trece')
+o('X08', CN, "const DEPARTE = 0.05;", "const DEPARTE = 0.6;", 'n',
+  'pragul de 0,6 mm: pe canalul scurt (1,5 mm), marginea de la R − ε nu e destul de departe de rădăcini, deci canalul tace')
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],
     'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts', 'test/unit/buzunar.legare.test.ts',
           'test/unit/buzunar.legareTrecere.test.ts', 'test/unit/buzunar.numaratori.test.ts'],
     't': ['test/unit/buzunar.treceri.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
+    'n': ['test/unit/buzunar.canale.test.ts', 'test/unit/buzunar.canale.general.test.ts'],
+    'o': ['test/unit/incrustatieDreapta.oracol.buzunar.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
+    'r': ['test/unit/buzunar.oracol.rest.test.ts', 'test/unit/incrustatieDreapta.oracol.buzunar.test.ts'],
     'i': ['test/unit/incrustatieDreapta.refuzuri.test.ts', 'test/unit/incrustatieDreapta.dop.test.ts', 'test/unit/incrustatieDreapta.potrivire.test.ts'],
 }
 E2E = ['test/e2e/export.incrucisari.spec.ts']

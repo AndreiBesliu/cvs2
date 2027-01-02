@@ -2,7 +2,7 @@ import { plineClosed, plineOpen, Shape, StaticAabb2dIndexBuilder, vec2, type Pli
 import {
   LINIE, arc, arieCuSemn, cerculArcului, inSensTrigonometric, inverseaza, numarSegmente, segment, type Contur, type Punct, type Segment, type Varf,
 } from './contur.ts';
-import { CUTIE_GOALA, cuPunct, cutieArc, cutieContur, type Cutie } from './cutie.ts';
+import { CUTIE_GOALA, cuPunct, cutieArc, cutieContur, largita, type Cutie } from './cutie.ts';
 import { distantaLaContur, distantaLaSegment, inRegiune, peArc, RIDICARE_RAZA, traversariSegment } from './distanta.ts';
 import { REZOLUTIE } from './toleranta.ts';
 
@@ -87,6 +87,11 @@ export { REZOLUTIE };
 export const DISTANTA_MINIMA = REZOLUTIE / 2;
 /** Două puncte mai apropiate de atât sunt unul singur, iar două segmente mai apropiate se ating (mm). */
 export const EPS_ATINGERE = 1e-6;
+/**
+ * Cu cât se lărgește cutia exactă a fiecărui contur al ieșirii când se caută perechile care s-ar putea atinge (mm): peste
+ * toleranța atingerii (`EPS_ATINGERE`) și peste ridicarea razei din `inRegiune`, cu loc pentru rotunjire.
+ */
+const MARJA_CUTII_IESIRE = 1e-5;
 /** Un arc mai plat de atât e o linie (s1-V §5.6); și traseul pe linie îl scrie linie (`taieBucla`). */
 export const BULGE_MINIM = 1e-6;
 /** Pasul celei de-a doua încercări: peste pragul de topologie decis de epsilon, sub rezoluția postului (1 µm). */
@@ -543,21 +548,30 @@ export function verificaIesire(intrare: Contur | readonly Contur[], d: number, i
       }
     }
   }
-  // Niciun contur nu se atinge pe el însuși sau pe altul: freza ar trece de două ori pe același loc.
+  // Niciun contur nu se atinge pe el însuși sau pe altul: freza ar trece de două ori pe același loc. Două contururi ale căror
+  // cutii exacte, lărgite cu `MARJA_CUTII_IESIRE`, nu se ating nu au niciun punct la toleranța atingerii: perechea se sare, cu
+  // același verdict (pe o grilă de 900 de insule, ~4·10⁵ perechi; felia 3.Bt-12).
+  const cutii = iesire.map((c) => largita(cutieContur(c), MARJA_CUTII_IESIRE));
   for (let i = 0; i < iesire.length; i++) {
     const a = iesire[i];
     if (!a) continue;
     if (seAtingeSingur(a)) return 'offsetul a dat un contur care se atinge singur';
+    const ca = cutii[i]!;
     for (let j = i + 1; j < iesire.length; j++) {
-      const b = iesire[j];
+      const b = iesire[j], cb = cutii[j]!;
+      if (ca.maxX < cb.minX || cb.maxX < ca.minX || ca.maxY < cb.minY || cb.maxY < ca.minY) continue;
       if (b && seAtingIntreEle(a, b)) return 'offsetul a dat două contururi care se ating';
     }
   }
-  // Insulele merg trigonometric, găurile orar: adâncimea de includere pară = insulă.
+  // Insulele merg trigonometric, găurile orar: adâncimea de includere pară = insulă. Raza din p spre +x (la y + `RIDICARE_RAZA`)
+  // nu taie un contur aflat tot la stânga lui p sau tot deasupra ori dedesubt: acela nu-l cuprinde (același număr ca `inRegiune`).
   for (const c of iesire) {
     const p = c.varfuri[0]?.p;
     if (!p) continue;
-    const adancime = iesire.filter((alt) => alt !== c && inRegiune(p, [alt])).length;
+    const adancime = iesire.filter((alt, k) => {
+      const ck = cutii[k]!;
+      return alt !== c && p.x <= ck.maxX && p.y >= ck.minY && p.y <= ck.maxY && inRegiune(p, [alt]);
+    }).length;
     if ((arieCuSemn(c) > 0) !== (adancime % 2 === 0)) return 'offsetul a dat un contur în sensul greșit';
   }
   return null;

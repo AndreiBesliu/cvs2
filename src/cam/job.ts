@@ -25,6 +25,7 @@ import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
 import { faraDubluri, insuleDinAfaraInelului } from './insuleUrechi.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
+import { avertismenteCanale, canaleNetaiate, type NivelCanal, type TaieturaFrezei } from './canale.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
 import { traseuGaurire } from './gaurire.ts';
@@ -1389,11 +1390,12 @@ export function programDinDocument(
        * Buzunarul unei regiuni (exteriorul și insulele ei), cu inelele sau liniile, coborârea și frezele de rest ale operației;
        * motivul unui refuz (fără element), sau null.
        */
-      const taieBuzunar = (contur: Contur, ci: readonly Contur[], eticheta: string, treceri?: readonly number[] | string, start?: number): string | null => {
+      const taieBuzunar = (contur: Contur, ci: readonly Contur[], eticheta: string, treceri?: readonly number[] | string, start?: number, nivel?: NivelCanal): string | null => {
         const pasLateral = op?.pasLateral;
         if (pasLateral === undefined) return 'buzunarul n-are pasul lateral';
         // `treceri`: adâncimile trecerilor, dacă nu sunt cele ale tăieturii (nivelurile incrustației în trepte, ADR 0175);
-        // `start`: de unde începe materialul (deschiderea de sub umăr, de la d; felia 3.Bt-9).
+        // `start`: de unde începe materialul (deschiderea de sub umăr, de la d; felia 3.Bt-9); `nivel`: cât e mutat nivelul față de
+        // desen, pentru lățimea din avertismentul canalelor (felia 3.Bt-11).
         const adancimi = treceri ?? adancimiTreceri(t.adancime, t.pas);
         if (typeof adancimi === 'string') return adancimi;
         // Strategia paralelă (ADR 0094): liniile, apoi trecerea de profil; coborârea, doar prin plonjare.
@@ -1420,6 +1422,7 @@ export function programDinDocument(
         const rest = op?.rest ?? [];
         const lant = bucatiRestInLant(contur, ci, R, rest.map((r) => ({ diametru: r.scula.diametru, pasLateral: r.pasLateral })), t.sens);
         if (!lant.ok) return `freza de rest T${rest[lant.freza]?.scula.numar}: ${lant.motiv}`;
+        const taieturiFrezelor: TaieturaFrezei[] = [{ miscari: tb.miscari, raza: R }];
         for (const [k, r] of rest.entries()) {
           const b = { bucati: lant.bucati[k] ?? [] };
           if (b.bucati.length === 0) {
@@ -1430,7 +1433,11 @@ export function programDinDocument(
           monteaza(r.scula);
           miscari.push({ tip: 'eticheta', text: `${t.idLume}: buzunar, restul cu T${r.scula.numar} Ø${r.scula.diametru}`, element: t.idLume, operatie: `${t.piesa}/${t.operatie}` });
           for (const m of tr.miscari) miscari.push(m);
+          taieturiFrezelor.push({ miscari: tr.miscari, raza: r.scula.diametru / 2 });
         }
+        // Un canal cât una dintre freze, pe care nu-l scoate nicio freză a operației (ADR 0153 §5, varianta (a), aleasă de owner pe
+        // 26.12; regula generală, felia 3.Bt-11): programul rămâne același, iar exportul spune unde e.
+        for (const a of avertismenteCanale(canaleNetaiate(contur, ci, taieturiFrezelor), nivel)) avertismente.push(`${t.idLume}: ${a}`);
         return null;
       };
       // Incrustația cu pereți drepți (ADR 0171): contururile regiunii (operațiile piesei din instanță cu aceleași valori), închise
@@ -1446,12 +1453,15 @@ export function programDinDocument(
         // de sub umăr: deasupra, nivelul de sus e deja scos, deci și coborârea ei pornește de la d, ca fiecare trecere să aibă
         // aceeași coborâre; felia 3.Bt-9, ADR 0153 §4).
         const d = op.incrustatie.treapta?.adancime;
+        // Lățimea treptei și partea ei: nivelul care nu urmează desenul e mutat cu ea (avertismentul canalelor, felia 3.Bt-11).
+        const lat = op.incrustatie.treapta?.latime, spreExterior = op.incrustatie.treapta?.spre === 'exterior';
         const jos = f.figura.jos;
         const sus = jos && d !== undefined ? adancimiTreceri(d, t.pas) : undefined;
         for (const r of f.figura.locas) {
           const cuInsule = r.gauri.length > 0 ? `, insule: ${r.gauri.length}` : '';
           const cat = sus ? `umărul, ${d} mm` : `${t.adancime} mm`;
-          const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, buzunar, ${cat}${cuInsule}`, sus);
+          const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, buzunar, ${cat}${cuInsule}`, sus, undefined, sus && lat !== undefined && spreExterior
+            ? { delta: lat, unde: `pe nivelul de sus al umărului (desenul lărgit cu ${lat} mm)` } : undefined);
           if (e) return { ok: false, motiv: `${t.idLume}: ${e}` };
         }
         if (jos && d !== undefined) {
@@ -1459,7 +1469,8 @@ export function programDinDocument(
           const treceri = typeof sub === 'string' ? sub : sub.map((x) => d + x);
           for (const r of jos.locas) {
             const cuInsule = r.gauri.length > 0 ? `, insule: ${r.gauri.length}` : '';
-            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: incrustație cu pereți drepți, deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);
+            const e = taieBuzunar(r.exterior, r.gauri, `${t.idLume}: deschiderea de sub umăr, incrustație cu pereți drepți, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d,
+              lat !== undefined && !spreExterior ? { delta: -lat, unde: `în deschiderea de sub umăr (desenul micșorat cu ${lat} mm)` } : undefined);
             if (e) return { ok: false, motiv: `${t.idLume}: ${e}` };
           }
         }
