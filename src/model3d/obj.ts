@@ -3,14 +3,17 @@
  * indicii de la 1 (negativi: față de ultimul vârf scris până acolo) și forma `v/vt/vn` (doar `v` se citește). O față cu mai
  * mult de trei vârfuri se împarte în evantai din primul vârf: (a, b, c), (a, c, d), … Liniile (`l`) și punctele (`p`) se sar,
  * numărate; restul (`vt`, `vn`, `o`, `g`, `s`, `usemtl`, `mtllib`, comentariile) se ignoră. Fișierul se parcurge pe octeți,
- * rând cu rând, ca STL-ul text. Un OBJ n-are unitate: se alege în fereastră.
+ * rând cu rând, ca STL-ul text. Un OBJ n-are unitate: se alege în fereastră. Cuvintele și vârfurile au plafon (ADR 0158).
  */
-import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { CUVANT_MAXIM, numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 const SPATIU = (b: number): boolean => b === 0x20 || b === 0x09 || b === 0x0b || b === 0x0c;
 
-/** Un cuvânt de pe rând, ca text (doar ASCII, cât e de scurt). */
+/** Vârfurile ținute (Float64, deci ~360 MB la plafon): 5 milioane de triunghiuri fără vârfuri comune. */
+export const VARFURI_MAXIME = 15_000_000;
+
+/** Un cuvânt de pe rând, ca text (doar ASCII, cel mult `CUVANT_MAXIM` caractere: apelantul verifică). */
 function cuvant(o: Uint8Array, de: number, la: number): string {
   let s = '';
   for (let k = de; k < la; k++) s += String.fromCharCode(o[k]!);
@@ -21,7 +24,7 @@ function cuvant(o: Uint8Array, de: number, la: number): string {
 export function citesteObj(octeti: Uint8Array, plafoane: PlafoaneModel = {}): ModelCitit {
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
-  const o = octeti;
+  const o = octeti, varfuriMaxime = plafoane.varfuriMaxime ?? VARFURI_MAXIME;
   let V = new Float64Array(3 * 1024), nv = 0, T = new Float32Array(9 * 1024), n = 0, sarite = 0, fete = 0;
   const idx: number[] = [];
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
@@ -35,13 +38,15 @@ export function citesteObj(octeti: Uint8Array, plafoane: PlafoaneModel = {}): Mo
     const k0 = o[de], lung = p - de;
     if (lung === 1 && k0 === 0x76) {
       // `v x y z [w]`: primele trei numere.
-      if (nv + 3 > V.length) { const mare = new Float64Array(2 * V.length); mare.set(V); V = mare; }
+      if (nv >= 3 * varfuriMaxime) return { ok: false, motiv: 'prea-mare' };
+      if (nv + 3 > V.length) { const mare = new Float64Array(Math.min(2 * V.length, 3 * varfuriMaxime)); mare.set(V); V = mare; }
       let cate = 0;
       while (cate < 3) {
         while (p < sf && SPATIU(o[p]!)) p++;
         if (p >= sf) break;
         const a = p;
         while (p < sf && !SPATIU(o[p]!)) p++;
+        if (p - a > CUVANT_MAXIM) return { ok: false, motiv: 'format' };
         const x = numarZecimal(cuvant(o, a, p));
         // Un număr stricat (`abc`, `NaN`, `Infinity`, `0x10`) refuză fișierul (ADR 0351 §1), nu doar triunghiul lui.
         if (Number.isNaN(x)) return { ok: false, motiv: 'format' };
@@ -57,9 +62,12 @@ export function citesteObj(octeti: Uint8Array, plafoane: PlafoaneModel = {}): Mo
         if (p >= sf) break;
         const a = p;
         while (p < sf && !SPATIU(o[p]!) && o[p] !== 0x2f) p++;
+        if (p - a > CUVANT_MAXIM) return { ok: false, motiv: 'format' };
         const x = Number(cuvant(o, a, p)), cate = nv / 3;
         const j = x < 0 ? cate + x : x - 1;
         if (!Number.isInteger(x) || x === 0 || j < 0 || j >= cate) return { ok: false, motiv: 'format' };
+        // O față cu k vârfuri dă k − 2 triunghiuri.
+        if (idx.length >= maxim + 2) return { ok: false, motiv: 'prea-mare' };
         idx.push(j);
         while (p < sf && !SPATIU(o[p]!)) p++;
       }

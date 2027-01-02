@@ -64,7 +64,7 @@ o('V03', V3, '  g.gl.texSubImage2D(g.gl.TEXTURE_2D, 0, x, y, d.latime, d.inaltim
   'dalele nu urcă pe placa video (textura rămâne zero)')
 o('V04', V3, "useState<'model' | 'taiat'>(() => (reliefuri.length > 0 ? 'model' : 'taiat'))", "useState<'model' | 'taiat'>(() => 'taiat')", 'e2e',
   'vederea pornește pe „Tăiat” și pe o foaie cu relief')
-o('V05', V3, "{ fel: 'eroare', motiv } : { fel: [...ms.values()].some((m) => m.lipsa) ? 'lipsa' : 'gata' };",
+o('V05', V3, "{ fel: 'eroare', motiv } : { fel: toate.some((m) => m.lipsa) ? 'lipsa' : 'gata' };",
   "{ fel: 'eroare', motiv } : { fel: 'gata' };", 'e2e', 'straturile lipsă nu se spun')
 o('V06', V3, "    if (v === 'taiat' && sim.current.doc === null) simuleaza();\n", '', 'e2e', '„Tăiat” nu simulează placa')
 
