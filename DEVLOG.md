@@ -25274,6 +25274,20 @@ avertismentele deja traduse și numele foilor, manualul.
 
 **Completed:** 27.12.
 
+## 2026-12-27 — Felia 10.9↑g-13: ρ√2 doar de partea deșeului buclei vecine; măsura adaptivă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenziile duble ale lui g-12 (curate, dar cu un lucru important) și ale lui g-7…g-11:
+ρ√2 se adaugă și unde intrările vecinei nu pot ajunge (degajarea de partea păstrată a buclei); reparația, proba plăcii 2
+întâi, și mărunțișurile ambelor recenzii.
+
+**Started:** 27.12, 00:05.
+
+**Completed:** 27.12, 00:21. Pragul cu intrări primește ρ√2 doar când drumul degajării stă de partea deșeului buclei vecine (par-impar pe
+buclă, comparat cu elementul vecinei); oracolul condițiilor o judecă din definiție (în deșeul elementului, mai departe de
+contur decât raza frezei). Corpusul 2.6 iese din nou întreg ca pe g-11 (110 / 110); placa 2 își păstrează degajările. Scanarea
+măsurii, adaptivă (pragul căutat, măsura deasupra lui), în 6 părți; pragul cu vecina dreaptă, față de hârtie; fără toleranță;
+prima sculă după T, `T3M06`, G18 refuzat; ADR 0032 la zi (partea, „nu doar omiteri”, limita colțului convex al buzunarului).
+
 ## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
 
 **Started:** 26.12, 21:05 UTC: „3.Bw-11: recenzia lui 3.Bw-8…10 (feb79be6b) n-a găsit nimic important; felia e în unirea
@@ -25290,6 +25304,14 @@ Pornește 3.Bw-12 pe o ramură nouă, `wip/audit-7-cont-12`, din `origin/unire-3
 **Completed:** 27.12. Urcarea cu o scriere din ultimele 10 minute rămâne proaspătă (`scrisLa`); scrierile fără termen (nu se
 pot opri din cod, măsurat), editorul 320 s la `trimite`; cod pentru peste 5 000 de părți; atenția din Diagnoză în fiecare
 noapte; marcajul stricat. ADR 0156 și 0371, „Precizările”.
+
+## 2026-12-27 — 3.Bw-13: mărunțișurile recenziei lui 3.Bw-12 (agent, pe `wip/audit-7-cont-13`) (Model: Claude Sonnet 5.6)
+
+**Started:** 27.12, 04:35 UTC: „recenzia lui 3.Bw-12 (bb487b3ce) zice că se poate uni. […] Fă te rog mărunțișurile ca
+3.Bw-13, pe o ramură nouă, `wip/audit-7-cont-13`, din `unire-375` (9158c9275)”.
+
+**Completed:** 27.12. Probele ferestrei și ale reîmprospătării; noaptea oprită; textul pentru 504; fereastra comună;
+ADR 0156 și 0371. Urcarea fără nicio scriere rămâne „inactivă”, cu motivul în ADR 0371.
 
 ## 2026-12-26 — Felia 21.E↑-3: reparațiile recenziei lui 21.E↑-2 (Model: Claude Opus 5.5)
 
@@ -25323,6 +25345,19 @@ Suspense, otrava O8.
 
 **Completed:** 27.12. Moștenirea gestului după titlu, în același lot; numărătoarea la citire; tasta pe fereastră; semnul doar
 pentru un cadru; regula ordinii în ADR; O8 practic echivalentă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-13.py`.
+
+## 2026-12-27 — Felia 28.9↑h-6: mărunțișurile recenziei lui 28.9↑h (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „Fă te rog mărunțișurile ca 28.9↑h-5, pe o ramură nouă, `wip/28.9h-5`, din `unire-378`
+(sau din main, când intră).” (refuzul „Toate foile” cu virgula în numele foii și doar în română; V05 din `timp.py`; otrăvurile
+recenziei scăpate, P01, P04–P07, P09, P11, P12; `incrustatie.spec.ts` sub încărcare; numărul urechilor la „Alege pe desen…”).
+Id-ul 28.9↑h-5 era deja al feliei „tastatura și ecranele mici”, deci felia e 28.9↑h-6, pe ramura cerută.
+
+**Started:** 27.12, 04:40 UTC.
+
+**Completed:** 27.12. Probele întâi: pe `601db7ca9` au căzut refuzul „Toate foile” (română și engleză) și urechile din rând la
+„Gata”; golurile de probă ale recenziei trec pe cod și cad pe otrăvurile lor. Otrăvurile: `test/otravuri/28.9h-6.py`, iar
+`timp.py` V05 prins de `rezumat.spec.ts`. Programul, neschimbat.
 
 ## 2026-12-27 — Felia 3.Bv-4: recenzia lui 3.Bv-3 (Model: Claude Sonnet 5.6)
 
@@ -25402,3 +25437,32 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2026-12-27 — Felia 10.9↑g-14: regula părții fixată și unde deșeul nu e afară; limita ε; viteza (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 10.9↑g-13 (regula corectă, dar probele o fixau doar pe bucla
+exterioară a unei piese convexe): probele care lipsesc (gaura în gaura vecinei, C-ul cu buzunarul închis, pragul de partea
+păstrată față de hârtie), limita ε scrisă și fixată, viteza (partea o dată pe buclă, după filtrul pe cutii), mărunțișurile.
+
+**Started:** 27.12, 02:25.
+
+**Completed:** 27.12, 02:55. Două fișiere de probă noi (`cam.degajari.g14.deseu.test.ts`, `cam.degajari.g14.pastrata.test.ts`), cu
+ajutorul lor (`ajutor-degajari-parte.ts`): pragul aplicației prin înjumătățire, față de cel de pe hârtie la 0,003 mm, și
+materialul măsurat pe G-code deasupra lui; oracolul condițiilor unde are traseul exact. Limita ε: 0,995 măsurat, scrisă în
+ADR 0032 și în comentariu, fixată de probă; programul nu se schimbă. Partea elementului, o dată pe buclă, iar filtrul pe
+cutii cu pragul cel mai mare (256 × 256: 9,4 s → 1,2 s), octet cu octet. Mărunțișurile: vecina fără centre cere
+`length > 0`, piesa plăcii 2 pe T2 în programul întreg, ADR la zi (5 e plafonul măsurii; trimiterea la proba ștearsă;
+limitele măsurii pe Mach și ale oracolului pe o cale), T04 echivalentă exact.
+
+## 2027-01-02 — Felia 10.9↑g-15: bucla de afară a unei vecine cu două bucle (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după dubla recenzie a lui 10.9↑g-14 („se poate uni”, dar nota lui U08 e falsă): proba cu o
+vecină în C și degajarea în afara lui, lângă bucla de afară (cazurile recenzenților), U08 reluată, R1 și R7 în listă, nota
+scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
+
+**Started:** 02.01, 10:10.
+
+**Completed:** 02.01, 10:20. `cam.degajari.g15.afara.test.ts`: trei C-uri (subțire Ø3 ρ 5, lat Ø6 ρ 8 și 10) cu A afară și
+unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
+Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
+

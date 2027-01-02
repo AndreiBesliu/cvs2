@@ -70,7 +70,9 @@ test('un cod necunoscut ori fără cod primește mesajul general; o eroare care 
   assert.equal(text(refuzAbonament(eroare('functions/invalid-argument'))), t('abonament.refuz.necunoscut'));
   // Legătura: codul Firebase, fără detalii.
   assert.equal(text(refuzProiecte(eroare('functions/unavailable'), '', mb)), t('proiecte.cont.refuz.retea'));
-  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded'), '', mb)), t('proiecte.cont.refuz.retea'));
+  // Serverul agățat (504) nu e lipsa internetului (felia 3.Bw-13).
+  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded'), '', mb)), t('proiecte.cont.refuz.lent'));
+  assert.notEqual(t('proiecte.cont.refuz.lent'), t('proiecte.cont.refuz.retea'));
   assert.equal(text(refuzAbonament(eroare('functions/unavailable'))), t('abonament.offline'));
   // Cele ale aplicației (contul schimbat, instanța fără cont).
   assert.equal(text(refuzProiecte(eroare('cont/altul'), '', mb)), t('proiecte.cont.refuz.altul'));
