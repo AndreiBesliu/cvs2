@@ -19,6 +19,7 @@ import { conturRelief, type CerereContur, type ConturGrila } from './conturRelie
 import { dzRelief, valoriDinSimulare, type MatriceRelief, type SimulareGrila } from '../relief/dinSimulare.ts';
 import { mascaForma, stratDinForma, type ConturForma, type ParametriForma } from '../relief/forme.ts';
 import { zeroPeStrat, type FelZero, type UndeZero } from '../relief/zero.ts';
+import { stratDinVectori, type Vectori } from '../relief/vectori.ts';
 import { motivOperatie, motivOperatieValori, operatiePeStrat, type OperatieStrat } from '../relief/operatii.ts';
 import { mascaContururi, mascaEstompare, motivEstompare, type Estompare, type MatriceFoaie } from '../relief/estompare.ts';
 import { aplicaImbinare, motivImbinare, type Imbinare } from '../relief/imbinari.ts';
@@ -37,6 +38,7 @@ export type { DalaModel } from '../relief/model.ts';
 export type { ConturForma, ParametriForma, Profil } from '../relief/forme.ts';
 export type { FelZero, UndeZero } from '../relief/zero.ts';
 export type { OperatieStrat } from '../relief/operatii.ts';
+export type { CodVectori, Vectori } from '../relief/vectori.ts';
 export type { Imbinare } from '../relief/imbinari.ts';
 
 /** Pixelii unei imagini, rând cu rând de sus în jos, RGBA (testele și imaginile deja decodate). */
@@ -121,6 +123,18 @@ export type CerereRelief =
      * o spune (`raza`), ca rețeta s-o țină ca număr.
      */
     readonly razaDinGrosime?: boolean;
+  }
+  | {
+    /**
+     * Relieful din vectori (ADR 0380, felia 21.E↑): extrudarea, Spin, Turn sau două șine, din vectorii de pe foaie (coordonatele lumii),
+     * duși în grilă prin `spreGrila` (G = s · M⁻¹), deci distanțele sunt cele de pe foaie, pe grila cu celula `celulaFoaie`.
+     * Răspunsul e al unui strat nou (`din-imagine`); un profil care nu e grafic sau vectorii în afara reliefului, refuzul `forma`,
+     * cu detaliul codul nucleului (`CodVectori`).
+     */
+    readonly tip: 'din-vectori';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly celulaFoaie: number;
+    readonly spreGrila: { readonly a: number; readonly b: number; readonly c: number; readonly d: number; readonly e: number; readonly f: number };
+    readonly vectori: Vectori;
   }
   | {
     /**
@@ -270,7 +284,7 @@ export type CerereRelief =
 export type HartaDesen = { readonly fel: 'inaltimi' } | { readonly fel: 'pante'; readonly prag: number | null };
 
 /** De ce nu se face relieful: imaginea nu se decodează, are prea mulți pixeli, celula iese din margini, totul e transparent. */
-export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'png-canale' | 'png-blocuri' | 'fisier-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
+export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'png-canale' | 'png-blocuri' | 'png-intretesut' | 'fisier-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
   /** Sculptura (ADR 0381): `detaliu` e motivul pensulei sau al tușei. */
   | 'sculptura'
   /** Conturul (ADR 0328): `detaliu` e codul lui (`interval`, `toleranta`, `punct`, `gol`, `prea-multe`). */
@@ -385,6 +399,8 @@ async function decodeaza(b: Blob, sursa: SursaDin): Promise<PixeliRelief | Pixel
     // Mărimea din antet, înaintea citirii întregului fișier (felia 3.By); `citestePng` o mai verifică înaintea desfacerii.
     const antet = new DataView(cap.buffer), latime = antet.getUint32(16), inaltime = antet.getUint32(20);
     if (latime > LATURA_MAXIMA || inaltime > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${latime} × ${inaltime}` };
+    // Întrețesut (octetul 28): refuzat din antet, fără să se citească fișierul.
+    if (cap[28] !== 0) return { ok: false, cod: 'png-intretesut' };
     // La fel canalele (octetul 25 al antetului): cât ar ține desfăcut.
     const canale = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Readonly<Record<number, number>>)[cap[25] ?? -1];
     if (canale && inaltime * (latime * canale * 2 + 1) > OCTETI_DESFACUTI_MAXIMI) return { ok: false, cod: 'png-canale', detaliu: `${latime} × ${inaltime}` };
@@ -550,6 +566,15 @@ async function dinForma(c: Extract<CerereRelief, { tip: 'din-forma' }>): Promise
   if (!r.ok) return { ok: false, cod: 'forma', detaliu: r.motiv };
   const st = await dinValori(r.valori, g);
   return st.ok && dinGrosime ? { ...st, raza: r.dMax } : st;
+}
+
+/** Relieful din vectori (ADR 0380): valorile pe grila la scara foii, apoi stratul pe grila reliefului; altfel refuzul `forma`. */
+async function dinVectori(c: Extract<CerereRelief, { tip: 'din-vectori' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || !(c.celulaFoaie > 0 && Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };
+  const r = stratDinVectori({ nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.spreGrila, c.vectori);
+  // Detaliul e codul nucleului (`CodVectori`), tradus de panou.
+  return r.ok ? dinValori(r.valori, g) : { ok: false, cod: 'forma', detaliu: r.cod };
 }
 
 /**
@@ -857,7 +882,7 @@ function contur(c: Extract<CerereRelief, { tip: 'contur' }>): ConturReliefRaspun
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
-    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'din-grila' ? await dinGrila(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'sculptura' ? await sculptura(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'imbinare' ? await imbinare(c) : c.tip === 'desen' ? desen(c)
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'din-vectori' ? await dinVectori(c) : c.tip === 'din-grila' ? await dinGrila(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'sculptura' ? await sculptura(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'imbinare' ? await imbinare(c) : c.tip === 'desen' ? desen(c)
     : c.tip === 'analiza' ? analiza(c) : c.tip === 'masura' ? masura(c) : c.tip === 'spre-png' ? await sprePng(c) : c.tip === 'spre-plasa' ? sprePlasa(c) : c.tip === 'maxim' ? maxim(c)
     : c.tip === 'contur' ? contur(c) : model(c);
   const transfer: ArrayBuffer[] = [];

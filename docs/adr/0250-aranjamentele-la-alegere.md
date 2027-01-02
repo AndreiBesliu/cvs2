@@ -868,3 +868,214 @@ Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba 
 `relief.contur.spec.ts` (în engleză), `relief.masura.spec.ts` (citirile), `tastatura.ferestre.spec.ts` (gesturile amestecate,
 Manualul). **Otrăvurile:** `test/otravuri/28.1v-6.py`, 9 / 9; R02 (28.1v-3), U10 (28.1v-4), W01 și W03 (28.1v-5), mutate, și W08 (paleta), rulată din nou, prinse;
 R05 (28.1v-3) și W02 (28.1v-5), scoase cu nota lor.
+
+## Implementarea (28.1↑v-7): mărunțișurile recenziei lui 28.1↑v-6
+
+Recenzia lui 28.1↑v-6 (`4fb06c224`) n-a găsit nimic important; trei mărunțișuri, reparate aici, cu proba întâi:
+
+- **Gestul care alege, din bara de meniuri a Clasicului** (mai vechi; completează regula din v-6). Un clic pe un titlu, apoi
+  Enter pe „Setări…”, „Aspectul…”, „Exportă” sau Manual, apoi Escape: focusul rămânea pe pagină, nu revenea pe titlu. Cât un
+  meniu e deschis, ascultătorul de la pornire (`tasteMeniu.ts`) îi dă barei tasta și o oprește, deci `focusInapoi` n-o vedea.
+  Acum bara trimite pe `document` evenimentul `cncvs2-tasta-meniu` la fiecare tastă a ei, iar `focusInapoi` socotește rândul
+  ales din tastatură. Un eveniment, nu un import: bara și modulul editării sunt bucăți separate, iar pornirea nu crește.
+- **Gemenii rolurilor redenumiți cu același nume** (adus de v-6). Cu „Profil 6.5 mm” și „Profil 6,5 mm”, redenumirea unuia cu
+  numele lui (sau doar cu alte majuscule) dădea „nume folosit”. Acum, când numele nou e același cu al rolului, fără separator,
+  celelalte nume se compară literal, cum le compară citirea: redenumirea merge, iar numele geamănului, scris literal, tot e
+  folosit (altfel citirea l-ar pierde pe unul).
+- **Paleta urmează regula „gestul care alege”** (mai vechi). Deși e o fereastră (`aria-modal`), alege alte ferestre, ca un
+  meniu: Enter pe un rând alege din tastatură, un clic pe un rând alege cu mausul; scrisul și Escape nu aleg nimic. Ctrl+K,
+  apoi un clic pe „Aspectul…”, apoi Escape lasă focusul pe pagină; un clic pe butonul paletei, apoi Enter pe rând, apoi
+  Escape îl întoarce pe buton.
+
+Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba întâi: `clasic.meniuri.spec.ts` (titlul, cu patru
+ferestre), `rolPersonal.test.ts` (gemenii), `tastatura.ferestre.spec.ts` (paleta), toate roșii pe `4fb06c224`.
+**Otrăvurile:** `test/otravuri/28.1v-7.py`, 8 / 8 (Y05, scăpată la prima rulare, prinsă după proba redenumirii altui rol cu
+numele de virgulă); K03 (28.2-18), mutată, prinsă.
+
+## Implementarea (28.1↑v-8): reparațiile recenziei lui 28.1↑v-7
+
+Recenzia lui 28.1↑v-7 (`b0efb82d6`) a găsit că cele trei reparații merg, dar paleta aducea o regresie, reparată aici, cu proba
+întâi:
+
+- **Paleta deschisă cu mausul, Enter pe o comandă fără fereastră** („Grila”, unealta Dreptunghi): la plecarea paletei,
+  focusul ajungea pe butonul ei, deci săgeata, R și celelalte taste ale desenului nu mai mergeau, iar Spațiul redeschidea
+  paleta. Enter din paletă marca „din tastatură” pentru orice, deci și pentru plecarea paletei. Acum alegerea unui rând
+  (Enter sau clic) se ține în așteptare și se aplică doar ferestrei pe care o deschide rândul, când apare (ferestrele vin
+  leneș); un gest în afara ferestrelor o șterge. Plecarea paletei urmează felul în care a fost deschisă: cu mausul, focusul
+  rămâne pe pagină; cu Ctrl+K, revine pe ce era focusat, și după un clic pe o comandă fără fereastră (ca înainte de v-7). Un
+  Enter pe un rând oprit nu alege nimic, deci Escape după el lasă focusul cum l-a lăsat deschiderea.
+- **Titlul din care s-a ales, în bara Clasicului:** cu un clic pe al doilea titlu, ← pe „Fișier” și Enter pe „Setări…”,
+  focusul revenea la Escape pe titlul apăsat cu mausul. Acum tastele barei mută elementul ținut pe titlul meniului deschis.
+
+Pornirea, neschimbată. Proba întâi: `tastatura.ferestre.spec.ts` (paleta cu mausul și Enter pe „Grila”, pe „Dreptunghi” și pe
+un rând oprit, în Insule, Atelier și Clasic; Ctrl+K și un clic pe „Grila”), `clasic.meniuri.spec.ts` (titlul din care s-a
+ales), toate roșii pe `b0efb82d6`. **Otrăvurile:** `test/otravuri/28.1v-8.py`, 5 / 5 (Z05, scăpată la prima rulare, prinsă după proba unui clic pe un rând
+oprit; Z04, paza care scotea paleta din ferestrele așteptate, retrasă cu paza, care era moartă); lista lui 28.1v-7, rulată din
+nou, 7 / 7 (Y03, Y07, Y08, mutate; Y09 retrasă: „orice tastă” și „Enter” dau acum același lucru); R02 (28.1v-3), mutată, prinsă.
+
+## Implementarea (28.1↑v-9): alegerea din paletă nu trece la o fereastră deschisă fără gest
+
+Recenzia lui 28.1↑v-7 și v-8 (`f643dfb67`) a găsit că alegerea ținută în așteptare rămânea după un rând fără fereastră și
+o lua prima fereastră care apărea, și una deschisă fără gest: cu paleta deschisă cu mausul, Enter pe „Grila”, apoi un SVG
+lăsat pe planșă, la închiderea importului focusul ajungea pe butonul paletei (Spațiul o redeschidea); invers, după Ctrl+K de
+pe un buton și un clic pe „Grila”, focusul nu se mai întorcea pe buton. Acum tot ce deschide o fereastră fără gest șterge
+alegerea: tragerea unui fișier peste pagină, un mesaj de la altă aplicație (lucrarea primită) și focusul intrat în cadrul unei
+extensii (gesturile din cadru nu ajung în document; fereastra cerută de extensie vine după unul). Selectorul de fișiere ia și
+el focusul ferestrei, dar nu e un cadru, deci alegerea lui „Importă” din tastatură trece de el, la fereastra importului.
+
+Pornirea, neschimbată. Proba întâi: `tastatura.ferestre.spec.ts` (Enter pe „Grila”, apoi un SVG lăsat, în Insule, Atelier și
+Clasic; Ctrl+K, clic pe „Grila”, apoi un SVG lăsat; Enter pe „Importă” cu un fișier ales), `trenulet.desen.spec.ts` (Enter
+pe „Tema”, apoi fereastra cerută de Easy 3Draw), `primire.spec.ts` (Enter pe „Grila”, apoi o lucrare primită), roșii pe
+`f643dfb67` (afară de „Importă”, care păzește trecerea de selector). **Otrăvurile:** `test/otravuri/28.1v-9.py`, 3 / 3 (W04, „orice blur” în locul blurului spre un cadru, retrasă: selectorul de fișiere al probelor nu ia focusul ferestrei);
+Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8), rulate din nou, 4 / 4. Y09 rămâne retrasă: fără ferestre care să ia alegerea fără gest,
+„orice tastă” și „Enter” dau același lucru. (Precizat în 28.1↑v-10: „fără ferestre care să ia alegerea fără gest” a ținut doar pe drumurile probate; recenzia a găsit
+altele, iar regula de la rădăcină e cea de mai jos.)
+
+## Implementarea (28.1↑v-10): regula focusului după paletă, schimbată de la rădăcină
+
+Recenzia lui 28.1↑v-9 a găsit, a treia rundă la rând, un drum nou prin care o fereastră deschisă fără gest lua alegerea
+rămasă din paletă (o fereastră din adresă, `#biblioteca=` sau `#instaleaza=`; un selector de fișiere închis fără fișier; un
+rând oprit), plus ferestre care își întorceau singure focusul. În loc de încă un ascultător, regula se schimbă la rădăcină:
+
+- **Alegerea se pune doar pe rândurile paletei care deschid o fereastră.** Rândul o spune singur (`data-fereastra`, pus de
+  `Paleta.tsx`: toate rândurile `export.`, „Importă”, Aspectul, Frezele mele, Setări, Proiectele, biblioteca, extensia din
+  fișier, Easy 3Draw; lista vine dintr-o sondă care a rulat fiecare rând activ), iar un rând oprit (`aria-disabled`) nu
+  alege. După „Grila” sau „Tema” nu rămâne nimic de luat de o fereastră care vine fără gest, deci ascultătorii din v-9
+  (tragerea unui fișier, `message`) au plecat; selectorul de fișiere închis fără fișier șterge alegerea (`cancel`).
+- **Focusul intrat într-un cadru e un gest în afara ferestrelor:** cu un clic, alegerea și elementul ținut se uită; intrat
+  cu Tab (ultima tastă din pagină), cadrul se ține, ca un element ales din tastatură. Pagina vede doar `blur` pe fereastră,
+  cu cadrul ca element activ; selectorul de fișiere ia și el focusul, dar nu e un cadru, deci alegerea lui „Importă” trece
+  de el (proba trimite acum acest `blur`, deci W04 din v-9 se întoarce ca V06).
+- **Ferestrele nu-și mai întorc singure focusul:** biblioteca extensiilor (pleca pe piesa de puzzle și deschisă cu mausul),
+  „Din desen…” și „Trimite un fișier…” ale imprimantei (pleacă pe buton doar deschise din tastatură, un clic cu `detail` 0).
+  Instalarea scoate inerția aplicației în aceeași randare cu plecarea ferestrei, ca `focusInapoi` să aibă unde pune focusul.
+- **Adresele** `#instaleaza=` și `#biblioteca=` deschid ferestre fără gest: nu iau nimic de la un rând fără fereastră, iar
+  după o tastă pe Extensii, focusul revine acolo (probat).
+
+Pornirea, neschimbată (117,357 kB; cu ușa și cu Atelierul 124,666 / 125). Proba întâi, roșie pe v-9 (afară de rândul oprit,
+acoperit atunci de tragerea fișierului): `tastatura.ferestre.spec.ts`, `trenulet.desen.spec.ts`, `imprimanta.spec.ts`,
+`biblioteca.spec.ts`. **Otrăvurile:** `test/otravuri/28.1v-10.py`, 15 / 15 (V03 și V08 scăpaseră întâi: o tastă dată înaintea paletei, care vine leneș, cădea pe pagină, iar rândurile „Exportă…” n-aveau probă; acum probele așteaptă paleta, iar Enter pe „Raportul foilor” e probat); W01–W03 (28.1v-9) și P04 (3.Xh-3) retrase, codul lor a
+plecat; Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8) mutate pe codul nou, 4 / 4. W05 și Y09 rămân retrase: un rând fără fereastră sau
+oprit nu mai pune nicio alegere, deci „ultima tastă” n-ar schimba nimic.
+
+## Implementarea (28.1↑v-11): gestul pleacă împreună cu acțiunea
+
+Recenzia lui 28.1↑v-10 a găsit lista rândurilor cu fereastră (`data-fereastra`) greșită în ambele sensuri: „Salvează în
+fișier” deschide „Proiectele” pe un proiect nelegat, dar nu era în listă; Easy 3Draw era în listă, dar instalată nu deschide
+nicio fereastră, iar alegerea rămasă o lua fereastra de după (un `.zip`, `#biblioteca=`, o lucrare primită). O listă scrisă
+dinainte nu poate ști ce face un rând în starea de acum, deci a plecat. În locul ei:
+
+- **Gestul pleacă împreună cu acțiunea** (`src/ui/gestActiune.ts`, în pornire, doar un obiect). Paleta pune gestul cu care
+  s-a ales rândul (Enter: tastatura; clic: mausul) în `gest.acum` cât rulează acțiunea și îl uită în `finally`. Paleta e o
+  fereastră, deci evenimentele ei nu mai trec prin `focusInapoi`; rândurile nu mai poartă nimic.
+- **Deschizătorul ferestrei spune că a cerut-o** (`gest.ceruta()`, cu gestul de acum), sincron, în timpul acțiunii:
+  importul (înaintea selectorului de fișiere), raportul, exportul, Aspectul, Frezele mele, Setări, Proiectele, biblioteca,
+  biblioteca unei extensii lipsă și extensia din fișier. „Salvează în fișier” ia gestul înaintea promisiunii și îl dă
+  ferestrei din ea (`gest.ceruta(gestCerut)`). Un rând care, în starea de acum, nu deschide nimic nu lasă nimic în urmă,
+  deci o fereastră venită fără gest nu mai are ce lua. `focusInapoi` ține gestul cerut până apare fereastra (ferestrele vin
+  leneș); un gest în afara ferestrelor sau selectorul de fișiere închis fără fișier (`cancel`) îl uită.
+- **Focusul dus înapoi de aplicație nu e un gest.** Când `focusInapoi` întoarce focusul într-un cadru (o extensie intrată
+  cu Tab), pierderea focusului ferestrei se socotește tot intrare din tastatură (clipa ei e a unui Tab), deci cadrul se ține
+  și la al doilea ciclu (înainte, doar o dată).
+- **Tab contează doar imediat:** un `blur` spre un cadru se socotește intrat cu Tab doar în 50 ms de la tastă; un clic în
+  cadru, mai târziu, nu-l mai ține (înainte, Tab rămânea „ultima tastă” până la alta).
+- **Probele cu selectorul de fișiere** (`imprimanta.spec.ts`, „Trimite un fișier…”; `tastatura.ferestre.spec.ts`)
+  ascultă `filechooser` înaintea paginii: Playwright pornește interceptarea selectorului abia la primul ascultător, iar sub
+  încărcare tasta o lua înainte (3 din 12 cu procesorul ocupat); cu ascultătorul pus întâi, 16 / 16.
+
+Pornirea: 117,395 kB; cu ușa și cu Atelierul **124,691 / 125** (v-10: 124,666, deci +0,025 kB: obiectul `gest` și cele
+nouă cereri din aplicație). Încercate, fără câștig: `ceruta` ca funcție exportată (124,730), o singură cerere pentru import
+și export (124,693), `Object` ca funcție goală (124,694); prima variantă, cu gestul pus de `executa` aplicației,
+dădea 124,786. Proba întâi, roșie pe v-10: `tastatura.ferestre.spec.ts` (Ctrl+S cu Enter și cu un clic; Biblioteca și Easy 3Draw
+lipsă cu Enter; Setări din meniul contului după „Grila”; „Exportă”), `trenulet.desen.spec.ts` (două cicluri cu Tab; Tab,
+apoi un clic în cadru; Easy 3Draw instalată, apoi biblioteca din adresă). **Otrăvurile:** `test/otravuri/28.1v-11.py`
+(G01–G12: gestul nepus sau neuitat de paletă, întoarcerea socotită gest, Tab fără clipă, gestul luat după promisiune,
+fiecare deschizător fără cerere), 12 / 12; V01–V03, V08, V09 (28.1v-10) retrase, codul lor (lista rândurilor, Tab ca
+ultimă tastă) a plecat; Z01, Z02 (28.1v-8) retrase, evenimentele paletei nu mai ajung în `focusInapoi`; mutate pe codul nou:
+V04–V07 (28.1v-10), Y07, Y08 (28.1v-7), V07 (28.1v), U10 (11.6), E06 (3.Cu-3), 10 / 10.
+
+## Implementarea (28.1↑v-12): mărunțișurile recenziei lui 28.1↑v-7…v-11
+
+Recenzia independentă a lui v-7…v-11 n-a găsit nimic important; mărunțișurile ei, toate făcute:
+
+1. **Gestul luat înaintea promisiunii lui Ctrl+S** se aplică doar dacă între timp n-a fost alt gest în afara ferestrelor și nu
+   e deschisă altă fereastră (altfel, cu „Setări…” deschise cu mausul cât se aștepta, „Proiectele” veneau peste ele cu gestul
+   „tastatura”, iar focusul ajungea la urmă pe Cont; cu „Proiectele” deja deschise, gestul rămânea agățat). Numărătoarea e a
+   lui `focusInapoi` (crescută la fiecare gest în afara ferestrelor), iar paleta, punând `gest.acum`, o ține minte (un setter
+   pus de `focusInapoi`, în bucata editării): aplicația nu s-a schimbat, deci pornirea nici ea. O cerere cu gestul de acum
+   (sincronă) trece ca înainte.
+2. Comentariile din `gestActiune.ts` și `focusInapoi.ts` spun că `gest.acum` îl pune paleta.
+3. **Deschizătorii rămași au proba prin paletă și otrava lor:** Frezele mele, Setări, Proiectele și „Instalează din fișier”
+   (H10–H13), deci fraza din v-11, „fiecare deschizător fără cerere”, e acum adevărată. Ștergerile de apărare ale gestului
+   așteptat (în `keydown`, `pointerdown`, evenimentul barei, intrarea în cadru) sunt practic echivalente cât fereastra cerută
+   apare înaintea oricărui gest al omului: la un gest în afara ferestrelor, numărătoarea oprește oricum o cerere de după, iar
+   `inFereastra` se uită odată cu ele; nu au otravă separată.
+4. **O fereastră deschisă dinăuntrul alteia ia gestul care a deschis-o:** `focusInapoi` ține gestul ultimei atingeri dintr-o
+   fereastră deschisă (`inFereastra`: o tastă, sau o apăsare de maus) și îl dă ferestrei care apare cât el e ținut; se uită
+   când nu mai e deschisă nicio fereastră. Exportul deschis din tastatură, un clic pe „Raportul foilor” din el, Escape:
+   focusul rămâne pe pagină (înainte, pe butonul exportului). Fără nimic de cerut în fiecare fereastră-copil, deci fără
+   cod nou în pornire. Gestul stă cu fiecare fereastră, iar focusul se întoarce cu gestul ultimei închise, după care nu mai
+   rămâne niciuna: manualul deschis cu F1 din „Frezele mele” (deschise cu mausul) nu mai schimbă gestul lor, deci la
+   închiderea lor focusul rămâne pe pagină (găsit la porți, de proba frezelor; otrăvurile H15, H16).
+5. **O singură regulă pentru un clic fără mișcare de maus:** un clic cu `detail` 0 (din tastatură, sau de la un cititor de
+   ecran) pe un rând al paletei e tastatura, ca la ferestrele imprimantei.
+6. Manualul spune regula, la începutul capitolului scurtăturilor, în ambele limbi.
+7. **Tab: un semn, nu o fereastră de timp.** Semnul se pune la Tab (și când `focusInapoi` duce el focusul înapoi) și se
+   șterge la primul focus care nu intră într-un cadru, la orice apăsare, la orice altă tastă și când pierderea focusului spre
+   cadru îl folosește. Abatere de la recenzie, care cerea ștergerea în sarcina următoare (`setTimeout(…, 0)`): cadrul
+   extensiei e izolat, deci rulează în alt proces, iar pierderea focusului ferestrei spre el vine fără ordine față de
+   sarcinile paginii. Cu `setTimeout`, completul a căzut la proba celor două cicluri cu Tab prin cadru (`trenulet.desen`,
+   „ciclul 1”): semnul se ștersese înaintea pierderii focusului. Fără timp, semnul nu depinde de cât țin ascultătorii.
+
+Găsit la probe: unealta de pe pânză oprește apăsarea la captură pe fereastră (`stopImmediatePropagation`), deci un clic pe
+desen nu ajungea în `focusInapoi`, care asculta pe `document`. Acum apăsarea se ascultă pe fereastră, iar `focusInapoi` se
+instalează când se încarcă modulul editării, înaintea efectelor uneltelor (deci ascultătorul lui e primul); otrava H09.
+
+Găsit sub încărcare, la porți: o fereastră se vedea înainte să-și asculte Escape-ul. Ascultătorul comun
+(`useEscapeFereastra`) se punea într-un efect obișnuit, adică după desen; Escape-ul apăsat chiar după deschidere, înaintea lui
+și înaintea focusului mutat în fereastră, se pierdea (biblioteca deschisă din paletă rămânea deschisă). Acum se pune în
+același commit cu fereastra (`useLayoutEffect`), deci orice fereastră prin el, cât se vede, își ascultă deja tasta. Proba
+(`escape.spec.ts`): un `MutationObserver` apasă Escape chiar când fereastra intră în pagină (Setări, biblioteca), roșie pe
+codul de dinainte; otrava H14 (`test/otravuri/28.1v-12b.py`).
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,691 / 125). Proba întâi, roșie pe v-11 (cinci din șase; a șasea, cea a
+deschizătorilor rămași, doar acoperă): `tastatura.ferestre.spec.ts` (Ctrl+S ținut, cu „Setări…”, cu un clic pe pagină și cu
+biblioteca din adresă între timp, iar cu un clic sau cu o tastă pe un buton; raportul din export; clicul cu `detail` 0).
+**Otrăvurile:** `test/otravuri/28.1v-12.py`, 13 / 13 (H03 și Z05 scăpaseră întâi: un clic pe pânză nu ține niciun element,
+deci o întoarcere greșită nu se vedea, iar o tastă se deosebește doar după un clic pe rândul paletei; acum le prind probele cu
+Grila); mutate pe codul nou: G03, G04, G12 (28.1v-11), V07 (28.1v-10), R02 (28.1v-3), W01 (28.1v-5), Y03, Y08 (28.1v-7),
+Z03, Z05 (28.1v-8), 11 / 11.
+
+## Implementarea (28.1↑v-13): rădăcina schimbată a importului și mărunțișurile recenziei lui 28.1↑v-12
+
+Recenzia lui v-12 a găsit o regresie față de v-11, cu reparația mică, și cinci mărunțișuri; toate făcute:
+
+1. **O fereastră care își schimbă rădăcina nu mai ia gestul clicului dat în ea.** Importul înlocuiește rădăcina `aria-modal`
+   (DialogImport ↔ relieful ↔ modelul 3D sau vectorii lui, și la fiecare fișier din coadă), iar v-12 socotea rădăcina nouă o
+   fereastră deschisă dinăuntrul alteia: „Importă” cu Enter, un PNG, un clic pe „Relief”, Escape lăsa focusul pe pagină (pe
+   v-11 revenea pe „Importă”). Dintre cele două reparații propuse, am ales-o pe a doua: într-un lot de mutații, o fereastră
+   adăugată cu același `aria-labelledby` ca una scoasă îi moștenește gestul, iar clicul dat în ea nu mai e ținut pentru o
+   fereastră de după. Motivele: stă toată în `focusInapoi` (adus cu editarea, deci pornirea nu se atinge); React face
+   înlocuirea într-un singur commit, deci într-un singur lot; o rădăcină comună ar fi cerut refacerea a patru ferestre.
+   Exportul → raportul au titluri deosebite, deci raportul rămâne o fereastră nouă, cu gestul lui.
+2. **Numărătoarea unei cereri întârziate se ia când se citește gestul** (`gest.acum`, citit de Ctrl+S înaintea promisiunii),
+   nu când paleta îl pune: o a doua acțiune din paletă, venită cât se aștepta, o refăcea, iar cererea veche trecea (la fel și
+   pe v-11). Fără `gest.ia()` în pornire: getter-ul lui `gest.acum` e pus de `focusInapoi`, deci aplicația nu s-a schimbat,
+   iar invarianta („n-a fost alt gest între timp”) se ține de la citire.
+3. **Tasta se ascultă pe fereastră, la captură, ca apăsarea:** Escape, Backspace, Delete opriți de o unealtă (un arc început,
+   o cotă, meniul de clic dreapta) rămân gesturi.
+4. **Semnul lui Tab, la întoarcerea focusului, doar pentru un cadru:** un buton pe care `focus()` nu-l ia nu mai lasă semnul
+   agățat. Abatere de la recenzie, care cerea semnul doar după ce focusul a intrat: în cadrul izolat, focusul intră asincron,
+   deci după `focus()` elementul activ nu e încă cadrul (proba celor două cicluri cu Tab a căzut așa). Nicio cale a
+   aplicației nu duce azi focusul înapoi pe un buton care nu-l poate lua, deci partea aceasta n-are probă.
+5. **Ascultătorul Escape și Suspense:** `useEscapeFereastra` (cu `useLayoutEffect`, din v-12) își scoate ascultătorul cât o
+   soră se încarcă sub același Suspense și îl pune la loc în ordinea din JSX. Regula: o fereastră care se poate deschide peste
+   alta stă mai jos în JSX decât ea, deci revine tot deasupra. Azi e adevărată pentru toate ferestrele din `App.tsx`.
+6. **Otrava O8 a recenziei** (fără `tab = false` la apăsare) e practic echivalentă: o apăsare pe pagină mută focusul pe alt
+   element (`focusin`, care șterge semnul) sau pe `body`, iar în cadru nu ajunge (pagina nu vede apăsarea din cadrul izolat).
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,995 / 125, cât `main`). Proba întâi, roșie pe v-12:
+`tastatura.ferestre.spec.ts` (Importă din tastatură, un PNG, clic pe „Relief”, Escape; cu martorul fără clic; Ctrl+S cu
+„Grila” din paleta redeschisă cu mausul cât se așteaptă; Ctrl+S cu Escape oprit de unealta Arc).
+**Otrăvurile:** `test/otravuri/28.1v-13.py` (I01, I02, I04, I05); mutate pe codul nou: H01, H02, H04 (28.1v-12), H16
+(28.1v-12b), G03 (28.1v-11), R01 (28.1v-3).

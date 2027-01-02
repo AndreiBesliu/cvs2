@@ -18,7 +18,7 @@ import {
 import { Card, Cartonase, GrupCartonase, Poza } from './exportPoze.tsx';
 import { TextScurt } from './TextScurt.tsx';
 import {
-  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, SENSURI,
+  bandaBuna, bandaRand, caneluraAplicabila, cuAceeasiFreza, incrucisariAplicabile, incrucisariDinRand, CHEI_LATURA, CHEI_SENS, decalareAplicabila, decalareDinRand, faraNumar, FELURI_COBORARE, inMargini, jocFolosit, margineBuna, margineDopMica, margineDopPropusa, SENSURI, urechiGresitePeFoi,
   campuriPereteGresite, campuriPernaGresite, campuriRegimGresite, campuriTextura, campuriTexturaGresite, campuriSculaGresite, pasLateralTexturaBun, locuriFreze, regimDinRand, sectiuneDinRand, type FelPereteRand, spatiuFolosit, stareOrigine, URECHI_IMPLICITE, type BibliotecaPeFoaie, type BunRand, type DiferentaFreza, type FrezaOferita, type HartieRand,
   type Latura, type OperatieExport, type ParametriIncrucisariRand, type OrigineFreza, type Rand, type StareOrigine, type UndeFreza,
 } from './exportRand.ts';
@@ -153,7 +153,7 @@ export interface ContextFisa {
   /** Frezele de rest ale buzunarului, ale fundului plat sau ale dopului, ca listă de câmpuri (cu listele lor „Din frezele mele”). */
   readonly frezeRest: (cheie: string, p: Rand, fel: 'buzunar' | 'fund' | 'dop', oprit: boolean) => ReactNode;
   /** Grupul unei întrebări: desenul și explicația în stânga, câmpurile și greșelile în dreapta (comun cu foaia și mașina). */
-  readonly grup: (id: GrupExport, fisa: string, corp: ReactNode, greseli?: ReadonlyArray<string | Greseala>, desen?: (c: DesenComun) => ReactNode) => ReactNode;
+  readonly grup: (id: GrupExport, fisa: string, corp: ReactNode, greseli?: ReadonlyArray<string | Greseala>, desen?: (c: DesenComun) => ReactNode, text?: CheieSimpla) => ReactNode;
   /**
    * Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3), cu setul materialului foii lui
    * (`material`, felia 16.A↑g-4); lipsă = fără listă.
@@ -201,6 +201,9 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
   if (!o || !p) return null;
   // Grosimea foii rândului (cu „Toate foile”, a foii lui, 28.8↑q).
   const grosimeFoaie = o.grosime;
+  // Urechile față de foaie, adâncime și freză (felia 28.9↑g-3): câmpul de schimbat se marchează; greșeala o scrie fereastra.
+  // Cu „Toate foile”, și pe celelalte foi ale unei piese comune (felia 28.9↑g-5).
+  const urechiRele = urechiGresitePeFoi(p, o).map((x) => x.g);
   const b = randBun(p);
   // Rândul are căi deschise (ADR 0037 §12): doar pe linie, fără urechi, rampă, intrări și degajări, cu motivul în titlu.
   const deschis = o.deschise > 0;
@@ -650,12 +653,12 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
           <label title={t('export.urechi.latime.titlu')}>
             {t('export.urechi.latime')}
             <input type="text" inputMode="decimal" value={p.latimeUreche} data-camp="urechi-latime" disabled={doarCitire}
-              aria-invalid={!b.latime} onChange={(ev) => { schimba(o.cheie, { latimeUreche: ev.target.value }); }} />
+              aria-invalid={!b.latime || urechiRele.some((g) => g.fel === 'scurte')} onChange={(ev) => { schimba(o.cheie, { latimeUreche: ev.target.value }); }} />
           </label>
           <label>
             {t('export.urechi.grosime')}
             <input type="text" inputMode="decimal" value={p.grosimeUreche} data-camp="urechi-grosime" disabled={doarCitire}
-              aria-invalid={!b.grosime} onChange={(ev) => { schimba(o.cheie, { grosimeUreche: ev.target.value }); }} />
+              aria-invalid={!b.grosime || urechiRele.some((g) => g.fel !== 'scurte')} onChange={(ev) => { schimba(o.cheie, { grosimeUreche: ev.target.value }); }} />
           </label>
           {/* Locurile (ADR 0211): la distanțe egale, sau alese pe desen, în modul pânzei („Gata” te aduce înapoi aici). */}
           {/* Locurile (ADR 0211): la distanțe egale, alese pe desen (în modul pânzei; „Gata” te aduce înapoi aici), unde ține
@@ -1089,7 +1092,9 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
         </>);
         return cutie(<>
           <Cartonase data-camp="inc-dop" poze="dop" eticheta={t('export.incrustatie-drept.dop')} nume={`dop-${o.cheie}`} valoare={p.dopInc}
-            oprit={doarCitire} titlu={t('export.incrustatie-drept.dop.titlu')} onAlege={(dopInc) => { schimba(o.cheie, { dopInc }); }}
+            oprit={doarCitire} titlu={t('export.incrustatie-drept.dop.titlu')}
+            // La „decupat”, marginea propusă trece cu frezele propuse (felia 28.9↑g-3): una prea mică urcă la cea mai mică bună.
+            onAlege={(dopInc) => { const m = dopInc === 'decupat' ? margineDopPropusa({ ...p, dopInc }) : null; schimba(o.cheie, { dopInc, ...(m !== null ? { margineInc: m } : {}) }); }}
             variante={[{ v: 'ridicat', text: t('export.incrustatie-drept.dop.ridicat'), nota: t('export.card.dop.ridicat') },
               { v: 'decupat', text: t('export.incrustatie-drept.dop.decupat'), nota: t('export.card.dop.decupat') }]} />
           {/* Sprijinul: pe umăr doar cu treaptă, pe fund doar la buzunar, pe față doar fără treaptă (ca până acum). */}
@@ -1123,7 +1128,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
           <label title={t('export.incrustatie-drept.margine.titlu')}>
             {t('export.incrustatie.margine')}
             <input type="text" inputMode="decimal" value={p.margineInc} data-camp="inc-margine" disabled={doarCitire}
-              aria-invalid={!margineBuna(p.margineInc)} onChange={(ev) => { schimba(o.cheie, { margineInc: ev.target.value }); }} />
+              aria-invalid={!margineBuna(p.margineInc) || margineDopMica(p) !== null} onChange={(ev) => { schimba(o.cheie, { margineInc: ev.target.value }); }} />
           </label>
           {/* Punțile dopului decupat (ADR 0174), ca ale benzii; pe dopul ridicat, ascunse (valorile rămân în rând). */}
           {p.dopInc === 'decupat' && (<>
@@ -1179,7 +1184,9 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
     <section className="dx-fisa" data-fisa="op" data-operatie={o.cheie} key={o.cheie}>
       <h3 tabIndex={-1}>{o.descriere}</h3>
       <p className="dx-loc" data-locul="">{t('export.fisa.loc', { n: loc + 1, total })}</p>
-      {grupuri.map((g) => { const c = corp(g); return c === null ? null : grup(g, o.cheie, c, aici(g), desen(g)); })}
+      {grupuri.map((g) => { const c = corp(g); return c === null ? null
+        // Găurirea numai pe elice (28.9↑h-3, M6): explicația elicei, nu a ciocănirii.
+        : grup(g, o.cheie, c, aici(g), desen(g), g === 'gaurire' && !cuCiocanire ? 'export.grup.gaurire.text.elice' : undefined); })}
       {/* O greșeală al cărei grup nu e pe fișă (o bifă rămasă de la alt fel de tăiere) se spune la capăt, nu se pierde. */}
       {greseli.filter(([, g]) => !grupuri.includes(g)).map(([m]) => <p className="dx-greseala" data-greseala key={m}>{m}</p>)}
     </section>

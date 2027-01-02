@@ -21,6 +21,7 @@ import {
   type Aranjament, type Grup, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
+import { gest } from '../ui/gestActiune.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
 import { CipCursor, CipZoom, semnal, type PunctFoaie, type Semnal } from '../ui/CipuriVedere.tsx';
 import { straturiEcran } from '../ui/straturiEcran.ts';
@@ -358,7 +359,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const dinBaza = useRef<Document>(docPornire);
   /** Ce e sigur în browser (scris de fila asta sau venit din bază): alt document pe planșă e muncă nesalvată (felia 3.Bv). */
   const salvat = useRef<Document>(docPornire);
-  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. Cine pune acordul îl și ia înapoi, dacă pagina n-a plecat (felia 3.Bv-2). */
+  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă. Acordul e pentru o singură plecare (felia 3.Bv-3). */
   const plecare = useRef(false);
   // Acțiunile citesc și scriu starea sincron: referința ține mereu ultima valoare, starea React redesenează.
   const indexActiva = indexFoaieActiva(istoric.doc, foaieAleasa);
@@ -765,17 +766,20 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       setPotrivire((n) => n + 1);
     },
     tema: () => { schimbaTema(TEME[(TEME.indexOf(tema) + 1) % TEME.length] ?? 'auto'); },
-    aspect: () => { setAspect(true); },
-    freze: () => { setFreze(true); },
-    setari: () => { setSetari(true); },
-    proiecte: () => { setProiecte(true); },
+    aspect: () => { gest.ceruta(); setAspect(true); },
+    freze: () => { gest.ceruta(); setFreze(true); },
+    setari: () => { gest.ceruta(); setSetari(true); },
+    proiecte: () => { gest.ceruta(); setProiecte(true); },
     // Ctrl+S (ADR 0370 §4): proiectul filei, scris în fișierul lui legat; nelegat sau cu fișierul schimbat pe disc, fereastra
     // „Proiectele” întreabă. Scrierea vine la cerere, cu bucata fișierului de proiect.
     'salveaza-fisier': () => {
+      // Fereastra vine după o promisiune: gestul acțiunii se ia acum (felia 28.1↑v-11).
+      const gestCerut = gest.acum;
       void import('./proiectLegat.ts').then((m) => m.laCtrlS(idProiect, t('proiecte.prefix'), () => salvare.current)).then((r) => {
         setFisierSalvat(r.cip);
         if (r.cerere === null) return;
         setCerereProiecte(r.cerere);
+        gest.ceruta(gestCerut);
         setProiecte(true);
       }, () => undefined);
     },
@@ -790,7 +794,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     extensieForme: () => (extensie?.forme ? { nume: extensie.nume } : null),
     selectie: () => curenta.current.selectie,
     // Modulul extensiilor (adus după prima randare) ascultă ancora: fereastra bibliotecii se deschide și ancora se șterge.
-    deschideBiblioteca: () => { location.hash = 'biblioteca'; },
+    deschideBiblioteca: () => { gest.ceruta(); location.hash = 'biblioteca'; },
     trimiteSelectia: () => {
       const trimite = extensie?.forme;
       if (!trimite) return;
@@ -832,6 +836,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         if (traseuArat.current) calculeazaTraseu();
         setStareExport({
           ok: true, linii: r.program.linii, sha256: r.program.sha256, avertismente: r.avertismente, rezumat: r.rezumat, simulare: 'calcul',
+          ...(r.traduse ? { traduse: r.traduse } : {}),
           ...(r.undeTine ? { undeTine: r.undeTine } : {}), ...(r.inceput.length > 0 ? { inceput: r.inceput } : {}),
           ...(r.ocolite ? { ocolite: r.ocolite } : {}),
           ...(fisiere.length > 1 ? { fisiere: fisiere.map(({ nume, linii, sha256 }) => ({ nume, linii, sha256 })) } : fisiere[0] ? { nume: fisiere[0].nume } : {}),
@@ -963,14 +968,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const nesalvat = (): boolean => curenta.current.istoric.doc !== salvat.current;
   // Închiderea sau reîncărcarea filei, cu muncă nesalvată: browserul întreabă (felia 3.Bv), și când fila nu scrie deloc
   // (proiectul nu se deschide, fără memorie, conflict) sau salvarea a căzut.
+  // O singură proprietate, fără curățare: rămâne și când planșa cade în ErrorBoundary, cu munca nesalvată (felia 3.Bv-4).
   useEffect(() => {
-    const laPlecare = (e: BeforeUnloadEvent): void => {
-      if (plecare.current || !nesalvat()) return;
+    window.onbeforeunload = (e: BeforeUnloadEvent): void => {
+      if (plecare.current) { plecare.current = false; return; }
+      if (!nesalvat()) return;
       e.preventDefault();
       e.returnValue = '';
     };
-    window.addEventListener('beforeunload', laPlecare);
-    return () => { window.removeEventListener('beforeunload', laPlecare); };
   }, []);
 
   // Salvarea: fiecare document nou (după o comandă, o anulare sau o refacere) pleacă în IndexedDB, doar din fila care scrie.
@@ -990,7 +995,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     scrisa.then(
       (scris) => { salvat.current = scris; setEroareSalvare(null); },
       (e: unknown) => {
-        jurnal.adauga('salvare', e);
+        // O scriere strânsă din mai multe schimbări cade o singură dată, deci intră o dată în jurnal (felia 3.Bv-3).
+        const x = e as { vazuta?: boolean };
+        if (!x.vazuta) jurnal.adauga('salvare', e);
+        x.vazuta = true;
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
         if (e instanceof ConflictDeScriere) setMod('conflict');
         else setEroareSalvare(e instanceof Error ? e.message : String(e));
@@ -1189,10 +1197,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       return;
     }
     let viu = true;
-    import('./traseuDesen.ts').then(({ siruriInBuget, bucatiDinSiruri, tolerantaDinTreapta }) => {
-      if (!viu) return;
-      const r = siruriInBuget(miscariTraseu, tolerantaDinTreapta(treapta), bugetTraseu);
-      setTraseuPregatit({ bucati: bucatiDinSiruri(r.siruri), rarit: r.rarit || r.pesteBuget });
+    import('./traseuDesen.ts').then(({ pregatesteTraseu }) => {
+      if (viu) setTraseuPregatit(pregatesteTraseu(miscariTraseu, treapta, bugetTraseu));
     }, () => { if (viu) setTraseuPregatit(null); });
     return () => { viu = false; };
   }, [miscariTraseu, treapta, bugetTraseu]);
@@ -1207,10 +1213,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const traseuLa = useMemo(() => {
     if (!alegereTraseu || !miscariTraseu) return undefined;
     const ids = instanteFoii?.map((i) => i.id) ?? [];
-    return (x: number, y: number, toleranta: number): string | null => {
-      const el = alegereTraseu.elementPeTraseu(miscariTraseu, x, y, toleranta);
-      return el === null ? null : alegereTraseu.instantaElementului(el, ids);
-    };
+    return alegereTraseu.instantaPeTraseu(miscariTraseu, ids);
   }, [alegereTraseu, miscariTraseu, instanteFoii]);
   // Timpul jobului de lângă traseu (ADR 0046 §8): același calcul ca rezumatul exportului (postul pe montajul stânga-jos, Z0
   // sus, apoi estimarea), în workerul CAM (ADR 0109), după ce traseul s-a desenat; se reface și când se schimbă `$$`-ul din
@@ -1218,28 +1221,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const programTraseu = traseu?.arata && traseu.stare === 'gata' ? traseu.program : undefined;
   useEffect(() => {
     if (!programTraseu || !foaieStoc) return;
-    const ac = new AbortController();
-    let calcul: AbortController | null = null;
+    let viu = true;
+    let stop: (() => void) | null = null;
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
-      if (ac.signal.aborted) return;
-      // Cu alt `$$`, timpul vechi nu mai e al lui: pleacă până vine cel nou.
-      const stop = calc.cuSetariMasina((setari, prima) => {
-        calcul?.abort();
-        const c = new AbortController();
-        calcul = c;
-        if (!prima) setTimpTraseu(null);
-        calc.timpTraseu(programTraseu, foaieStoc, setari, c.signal).then((r) => {
-          if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r });
-        }, (e: unknown) => {
-          if (c.signal.aborted || e instanceof calc.CalculAnulat) return;
-          jurnal.adauga('promisiune', e);
-          // Ca un refuz al estimării: cipul și fila Trasee spun că timpul lipsește, nu „se calculează” la nesfârșit.
-          void calc.timpRespins().then((r) => { if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r }); });
-        });
-      });
-      ac.signal.addEventListener('abort', () => { stop(); calcul?.abort(); });
-    }, () => { if (!ac.signal.aborted) setTimpTraseu(null); });
-    return () => { ac.abort(); };
+      if (viu) stop = calc.urmaresteTimpTraseu(programTraseu, foaieStoc, setTimpTraseu, (e) => { jurnal.adauga('promisiune', e); });
+    }, () => { if (viu) setTimpTraseu(null); });
+    return () => { viu = false; stop?.(); };
   }, [programTraseu, foaieStoc]);
   // Stins: programul unui document de dinainte (și un refuz pentru el nu mai e motivul de acum, recenzia 2.8e, F3), sau
   // programul vechi ținut sub cipul „se calculează” (F5).
@@ -1276,6 +1263,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    */
   /** Fereastra exportului: „Exportă”, programul sau „Trimite la mașină” (cu butonul ei, ADR 0250 §6). */
   const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {
+    gest.ceruta();
     trimiteLaMasina.current = id === 'export.trimite';
     setTrimiteExport(trimiteLaMasina.current);
     setStareExport(null);
@@ -1289,7 +1277,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     ...toate(registruImport, importFaraFisier()), ...toate(registruExport, contextExport()),
     ...toate(registru, context()), ...toate(registruVedere, contextVedere), ...toate(registruExtensii, contextExtensii),
   ];
-  /** Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). */
+  /**
+   * Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). Gestul care a
+   * ales-o în paletă (Enter sau clic) stă în `gest.acum` cât rulează, iar o fereastră cerută de ea îl ia de acolo
+   * (`gestActiune.ts`, felia 28.1↑v-11).
+   */
   const executa = (id: string): boolean => {
     if (dialogDeschis.current) return false;
     // Rândurile Mașinii își arată singure fereastra (`arata`, în panoul ei), deci nu trec întâi prin Proiectare (felia 28.2↑-9).
@@ -1303,10 +1295,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     }
     if (id === 'import.svg') {
       utilizarea.actiune(id, 'ok');
+      gest.ceruta();
       fisierImport.current?.click();
     }
     // Rândurile exportului din modulul editării (felia 28.2↑-7) au starea acolo; fereastra o deschide tot carcasa.
-    else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });
+    else if (id === 'export.raport') {
+      gest.ceruta();
+      setRaport({ origine: 'stanga-jos', z0: 'sus' });
+    }
     else if (id.startsWith('export.')) deschideExportul(id as Parameters<typeof deschideExportul>[0]);
     else if (registruVedere.actiuni.has(id)) ruleaza(registruVedere, id, contextVedere);
     else if (registruExtensii.actiuni.has(id)) ruleaza(registruExtensii, id, contextExtensii);
@@ -1421,31 +1417,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   };
   const mesaj = mesajProiect(mod, proiect, motivNecitit);
 
-  /**
-   * „Gata” în modul urechilor (ADR 0211, 3a): locurile alese intră în operație, cu modul „alese”, ca o singură comandă (aceeași
-   * ușă ca Exportă: `document.aplica-operatii`, gestul ferestrei); fără nicio ureche, operația rămâne „alese”, fără locuri.
-   * Urechile operației, dacă documentul nu le are încă, sunt cele ale rândului ferestrei.
-   */
-  const gataUrechi = (locuri: Readonly<Record<string, readonly LocUreche[]>>): void => {
-    const a = urechiAlese;
+  /** „Gata” într-un mod al pânzei (urechile alese, încrucișările): operațiile piesei, ca o singură comandă (`document.aplica-operatii`). */
+  const gataMod = (piesa: string | undefined, operatii: readonly Operatie[]): void => {
     setUrechiAlese(null);
-    const p = a ? doc.piese.find((x) => x.id === a.piesa) : undefined;
-    if (!a || !p) return;
-    const cuLocuri = Object.keys(locuri).length > 0;
-    const operatii = p.operatii.map((o): Operatie => {
-      if (o.id !== a.operatie) return o;
-      const { locuri: _vechi, ...baza } = o.urechi ?? { numar: a.numar, latime: a.latime, grosime: a.grosime };
-      void _vechi;
-      // Copia pune cheile (un id poate fi „__proto__”): răspândirea le creează ca date.
-      return { ...o, urechi: { ...baza, mod: 'alese', ...(cuLocuri ? { locuri: { ...locuri } as Record<string, LocUreche[]> } : {}) } };
-    });
-    ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[p.id, operatii]]) }));
-  };
-  /** „Gata” în modul încrucișărilor (felia 16.B↑c-2): operațiile piesei, cu punctele întoarse, ca o singură comandă. */
-  const gataIncrucisari = (operatii: readonly Operatie[]): void => {
-    const a = incrucisariAlese;
     setIncrucisariAlese(null);
-    if (a) ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[a.piesa, operatii]]) }));
+    if (piesa !== undefined && operatii.length > 0) ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[piesa, operatii]]) }));
   };
   /** Foaia are urechi alese (ADR 0211, 4a): semnele lor apar cu „Arată traseul”. */
   const cuUrechiAlese = doc.piese.some((x) => x.operatii.some((o) => o.urechi?.mod === 'alese'));
@@ -1942,10 +1918,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {...(desen ? { desen } : {})}
             suprapunere={(v, m, l, dep) => (
               <Suspense fallback={null}>
-                <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
+                <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null} inMod={modDinExport || modImagine !== null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={contextVedere.aspect} onFreze={contextVedere.freze} onAbonament={deschideAbonamentul} onSetari={contextVedere.setari} onProiecte={contextVedere.proiecte} toateFoile={toateFoile}
                   extensieCarcasa={inExtensie.map((u) => <Fragment key={u.actiune}>{unealta(u, 'sus')}</Fragment>)}
                   onRotire={setCuRotire}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
@@ -1955,16 +1931,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 {/* Urechile alese (ADR 0211): modul lor, peste editor; altfel, semnele lor cu „Arată traseul” (4a). */}
                 {urechiAlese ? (
                   <Suspense fallback={null}>
-                    <ModUrechi doc={doc} indexFoaie={indexActiva} piesa={urechiAlese.piesa} operatie={urechiAlese.operatie} latime={urechiAlese.latime}
-                      nume={doc.piese.find((x) => x.id === urechiAlese.piesa)?.nume ?? urechiAlese.piesa} vedere={v} marime={m} zona={zona}
-                      onGata={gataUrechi} onRenunta={() => { setUrechiAlese(null); }} />
+                    <ModUrechi {...urechiAlese} doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} zona={zona}
+                      onGata={(o) => { gataMod(urechiAlese.piesa, o); }} onRenunta={() => { setUrechiAlese(null); }} />
                   </Suspense>
                 ) : incrucisariAlese ? (
                   <Suspense fallback={null}>
-                    <ModIncrucisari doc={doc} indexFoaie={indexActiva} piesa={incrucisariAlese.piesa} operatie={incrucisariAlese.operatie}
-                      parametri={{ joc: incrucisariAlese.joc, lungimeRampa: incrucisariAlese.lungimeRampa, ...(incrucisariAlese.forma !== undefined ? { forma: incrucisariAlese.forma } : {}) }}
-                      nume={doc.piese.find((x) => x.id === incrucisariAlese.piesa)?.nume ?? incrucisariAlese.piesa} vedere={v} marime={m} zona={zona}
-                      onGata={gataIncrucisari} onRenunta={() => { setIncrucisariAlese(null); }} />
+                    <ModIncrucisari {...incrucisariAlese} doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} zona={zona}
+                      onGata={(o) => { gataMod(incrucisariAlese.piesa, o); }} onRenunta={() => { setIncrucisariAlese(null); }} />
                   </Suspense>
                 ) : traseu?.arata && (cuUrechiAlese || (traseu.urechiLemn?.length ?? 0) > 0) ? (
                   <Suspense fallback={null}><SemneUrechiFoaie doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} lemn={traseu.urechiLemn} /></Suspense>
@@ -2045,11 +2018,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           <Paleta
             tasta={tastaActiunii}
             elemente={elementeRegistre()}
-            onAlege={(id) => {
-              setPaleta(false);
-              // După închidere: aplicația nu mai e inertă, iar fereastra de fișiere a importului se poate deschide.
-              setTimeout(() => { executa(id); }, 0);
-            }}
+            onAlege={executa}
             onInchide={() => { setPaleta(false); }}
           />
         </Suspense>
@@ -2153,7 +2122,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} plecare={plecare} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} plecare={plecare} cip={setFisierSalvat} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
           trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />

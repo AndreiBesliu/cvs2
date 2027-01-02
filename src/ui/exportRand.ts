@@ -5,7 +5,7 @@ import {
   AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
   Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
-  type ParametriCanelura, type Coliziune, type LocOcolit,
+  type ParametriCanelura, type Coliziune, type LocOcolit, margineDopPreaMica, margineMinimaDopDecupat,
 } from './actiuniExportTipuri.ts';
 import { citesteNumar, citesteViteza } from './numar.ts';
 
@@ -1022,6 +1022,11 @@ export type OperatieExport = {
    */
   readonly grosime: number | undefined;
   /**
+   * Cu „Toate foile”, celelalte foi pe care e pusă piesa rândului (o piesă comună; felia 28.9↑g-5), cu numele și grosimea lor:
+   * operația se taie și acolo, deci urechile ei se judecă și pe grosimea lor.
+   */
+  readonly alteFoi?: readonly { readonly foaie: string; readonly grosime: number | undefined }[];
+  /**
    * Eticheta de material a foii rândului (ADR 0305 §3, felia 16.A↑g-4; lipsă: foaia fără etichetă): frezele din bibliotecă se
    * oferă rândului cu setul ei. Cu „Toate foile”, a foii lui, nu a foii active.
    */
@@ -1151,7 +1156,7 @@ export type CerereExport = ParametriExport & {
  */
 export type StareExport =
   | {
-    readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[];
+    readonly ok: true; readonly linii: number; readonly sha256: string; readonly avertismente: readonly string[]; readonly traduse?: readonly string[];
     /** Cu fișiere separate pe sculă (ADR 0084): fiecare fișier descărcat, cu liniile și amprenta lui. */
     readonly fisiere?: readonly { readonly nume: string; readonly linii: number; readonly sha256: string }[];
     /** Cu un singur fișier: numele lui, cum s-a descărcat (ADR 0291 §5: baza aleasă de om, sau cea de azi). */
@@ -1193,12 +1198,17 @@ export const LATURI_FOAIE: ReadonlyArray<readonly [keyof Depasire, CheieSimpla]>
   ['stanga', 'export.iesire.stanga'], ['dreapta', 'export.iesire.dreapta'], ['jos', 'export.iesire.jos'], ['sus', 'export.iesire.sus'],
 ];
 
+/** Numerele simulării (celulele, volumul, timpul ei), cu `zecimale` zecimale și fără separator de mii, ca restul ferestrei. */
+export function numarSimulare(limba: string, zecimale: number): Intl.NumberFormat {
+  return new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: zecimale, maximumFractionDigits: zecimale, useGrouping: false });
+}
+
 /**
  * Laturile pe care freza iese din foaie, cu cât, în cuvinte. Cu 3 zecimale, ca în antet, dar scrise după limbă: în română
  * punctul ar citi „26.000 mm” ca douăzeci și șase de mii.
  */
 export function laturi(d: Depasire, limba: string): string {
-  const f = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const f = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false });
   return LATURI_FOAIE.filter(([k]) => d[k] > 0).map(([k, cheie]) => t(cheie, { mm: f.format(d[k]) })).join(', ');
 }
 
@@ -1314,6 +1324,97 @@ export type RandSprijin = {
 export const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && (p.treaptaInc !== 'fara' || sprijinitPeFata(p));
 /** Spațiul H (peste placă) e folosit peste tot, afară de dopul ridicat pe față, fără treaptă. */
 export const spatiuFolosit = (p: RandSprijin): boolean => p.treaptaInc !== 'fara' || !sprijinitPeFata(p);
+
+/** Câmpurile rândului din care se judecă marginea dopului decupat (felia 28.9↑g-3). */
+export type RandDop = Pick<Rand, 'tip' | 'incrustatieDreapta' | 'dopInc' | 'treaptaInc' | 'margineInc' | 'frezaDop' | 'diametruSculaDop' | 'restDop'
+  | 'diametruScula' | 'rest'>;
+/** Marginea dopului decupat, față de frezele lui: cea scrisă, cea mai mică (`minim`) și freza după care se socotește. */
+export type MargineDop = { readonly margine: number; readonly minim: number; readonly freza: number; readonly inTrepte: boolean };
+/**
+ * Marginea dopului decupat cu pereți drepți (ADR 0171 §3, ADR 0175 §3; felia 28.9↑g-3, constatarea R5 a celui de-al doilea audit),
+ * cu frezele lucrării (`frezeIncrustatieDreapta`): ale dopului, cu bifa „Altă freză pentru dop”, altfel ale locașului, prima
+ * întâi. Null: rândul n-are dop decupat, sau un câmp nu se poate citi (îl spune verificarea lui).
+ */
+/** Diametrele frezelor dopului, ca text, prima întâi: ale dopului, cu bifa; altfel ale locașului. */
+const diametreTextDop = (p: RandDop): string[] => (p.frezaDop ? [p.diametruSculaDop, ...p.restDop.map((r) => r.diametru)] : [p.diametruScula, ...p.rest.map((r) => r.diametru)]);
+export function margineDop(p: RandDop): MargineDop | null {
+  if (p.tip !== 'buzunar' || !p.incrustatieDreapta || p.dopInc !== 'decupat') return null;
+  const margine = citesteNumar(p.margineInc);
+  const diametre = diametreTextDop(p).map((x) => citesteNumar(x));
+  if (margine === null || diametre.length === 0 || diametre.some((d) => d === null || !(d > 0))) return null;
+  const d = diametre as number[], inTrepte = p.treaptaInc !== 'fara';
+  return { margine, minim: margineMinimaDopDecupat(d, inTrepte), freza: inTrepte ? d[0]! : Math.min(...d), inTrepte };
+}
+/** Marginea dopului decupat, prea mică pentru frezele lui (lucrarea o refuză), sau null. */
+export function margineDopMica(p: RandDop): MargineDop | null {
+  const m = margineDop(p);
+  if (!m) return null;
+  return margineDopPreaMica(m.margine, diametreTextDop(p).map((x) => citesteNumar(x) ?? 0), m.inTrepte) ? m : null;
+}
+/**
+ * La alegerea dopului decupat, marginea propusă (felia 28.9↑g-3): cea mai mică pe care o cer frezele, în sus, la milimetrul întreg,
+ * ca valorile ferestrei să se poată exporta; null, dacă marginea scrisă trece. Trece mereu (felia 28.9↑g-5): fără trepte, regula
+ * lucrării e strictă (`margineDopPreaMica`), deci un diametru abia peste un milimetru întreg cere milimetrul următor.
+ */
+export function margineDopPropusa(p: RandDop): string | null {
+  const m = margineDopMica(p);
+  return m ? String(Math.ceil(m.inTrepte ? m.minim - 1e-9 : m.minim)) : null;
+}
+
+/** Câmpurile rândului din care se judecă urechile față de adâncime și de foaie (felia 28.9↑g-3). */
+export type RandUrechi = Pick<Rand, 'tip' | 'urechi' | 'modUrechi' | 'adancime' | 'grosimeUreche' | 'latimeUreche' | 'diametruScula'>;
+/** O greșeală a urechilor, ca lucrarea: nu încap în foaie, vârful lor e sub tăietură, sau sunt mai scurte decât freza. */
+export type GresealaUrechi =
+  | { readonly fel: 'incap'; readonly grosime: number; readonly foaie: number }
+  | { readonly fel: 'varf'; readonly adancime: number; readonly varf: number; readonly grosime: number }
+  | { readonly fel: 'scurte'; readonly latime: number; readonly freza: number; readonly grosime: number };
+/** Îngăduința vârfului urechilor, ca lucrarea (`EPS_VARF`, `src/cam/urechi.ts`). */
+const EPS_VARF_RAND = 1e-9;
+/**
+ * Urechile unui profil față de foaie, de adâncime și de freză (ADR 0028 §2; felia 28.9↑g-3, constatarea R5), cu regula lucrării
+ * (`job.ts`): grosimea sub foaie; tăietura sub vârful lor (foaia minus grosimea, de la fața de sus), altfel n-ar exista (la
+ * `varf`, `grosime` e grosimea de peste care ar ajunge); lungimea cel puțin cât freza. Nimic fără bifă, pe alt fel de rând, la
+ * locurile alese fără niciun loc (`alese`), fără grosimea foii sau cu un câmp necitit (îl spune verificarea lui). Cu grosimea
+ * cât foaia, doar aceea.
+ */
+export function urechiGresite(p: RandUrechi, grosimeFoaie: number | undefined, alese: number): readonly GresealaUrechi[] {
+  if (p.tip !== 'profil' || !p.urechi || grosimeFoaie === undefined || (p.modUrechi === 'alese' && alese === 0)) return [];
+  const g = citesteNumar(p.grosimeUreche), adancime = citesteNumar(p.adancime), latime = citesteNumar(p.latimeUreche), D = citesteNumar(p.diametruScula);
+  if (g === null || adancime === null || latime === null || D === null) return [];
+  if (g >= grosimeFoaie - EPS_VARF_RAND) return [{ fel: 'incap', grosime: g, foaie: grosimeFoaie }];
+  const varf = grosimeFoaie - g;
+  const out: GresealaUrechi[] = [];
+  if (adancime <= varf + EPS_VARF_RAND) out.push({ fel: 'varf', adancime, varf, grosime: grosimeFoaie - adancime });
+  if (latime < D - EPS_VARF_RAND) out.push({ fel: 'scurte', latime, freza: D, grosime: g });
+  return out;
+}
+
+/**
+ * Urechile unui rând pe fiecare foaie pe care se taie (felia 28.9↑g-5): pe a lui și, la o piesă comună, pe celelalte (`alteFoi`),
+ * cu numele lor; o grosime deja judecată nu se judecă din nou. Lungimea față de freză e aceeași pe orice foaie, deci se spune o
+ * singură dată, fără numele vreunei foi (felia 28.9↑g-6), și când pe foaia rândului urechile nu încap (`incap` le oprește pe
+ * celelalte acolo).
+ */
+export function urechiGresitePeFoi(p: RandUrechi, o: Pick<OperatieExport, 'grosime' | 'alteFoi' | 'valori'>): readonly { readonly foaie?: string; readonly g: GresealaUrechi }[] {
+  const alese = o.valori.urechi?.alese ?? 0, vazute = new Set([o.grosime]);
+  const rez: { readonly foaie?: string; readonly g: GresealaUrechi }[] = urechiGresite(p, o.grosime, alese).map((g) => ({ g }));
+  let scurte = rez.find((x) => x.g.fel === 'scurte')?.g;
+  for (const f of o.alteFoi ?? []) {
+    if (vazute.has(f.grosime)) continue;
+    vazute.add(f.grosime);
+    for (const g of urechiGresite(p, f.grosime, alese)) {
+      if (g.fel !== 'scurte') rez.push({ foaie: f.foaie, g });
+      else scurte ??= g;
+    }
+  }
+  // Prea scurte, judecate pe o foaie unde nu încap (pe foaia rândului): lungimea nu ține de foaie.
+  if (!scurte && rez.some((x) => x.g.fel === 'incap')) {
+    const g = urechiGresite(p, Number.POSITIVE_INFINITY, alese).find((x) => x.fel === 'scurte');
+    if (g) scurte = g;
+  }
+  if (scurte && !rez.some((x) => x.g.fel === 'scurte')) rez.push({ g: scurte });
+  return rez;
+}
 
 /** Urechile pornite sau nu; câmpurile lor rămân scrise și cu bifa scoasă, ca o bifă pusă la loc să nu le piardă. */
 export type Rand = {

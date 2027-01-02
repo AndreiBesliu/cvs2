@@ -8,6 +8,7 @@ import {
   CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, partiFisier, ZILE_COS_CONT, type FisierProiect, type ParteCeruta,
   type ParteTrimisa, type ProiectInCont,
 } from '../../shared/proiecteCont.ts';
+import type { ResursaCvs2, ResursaManifest } from './fisierCvs2.ts';
 import type { LegaturaCont } from './proiecteLista.ts';
 
 export type { LegaturaCont } from './proiecteLista.ts';
@@ -40,7 +41,7 @@ export function planTrimite(lipsa: readonly FisierProiect[], buget: number = CER
   for (const f of lipsa) {
     for (let n = 0; n < partiFisier(f.marime); n += 1) {
       const m = marimeParte(f.marime, n);
-      if (lot.length > 0 && octeti + m > buget) {
+      if (lot.length > 0 && (octeti + m > buget || lot.length >= PARTI_CERUTE)) {
         loturi.push(lot);
         lot = [];
         octeti = 0;
@@ -108,6 +109,25 @@ export class Asamblare {
     const f = this.#fisiere.get(sha256);
     return f && f.primite.size === partiFisier(f.marime) ? f.octeti : null;
   }
+}
+
+/** Rândurile din manifest ale resurselor `lipsesc` (amprentele, despărțite prin virgulă), doar ele. */
+export function randuriDeAdus(randuri: readonly ResursaManifest[], lipsesc: string): ResursaManifest[] {
+  const cerute = new Set(lipsesc.split(','));
+  return randuri.filter((r) => cerute.has(r.amprenta));
+}
+
+/**
+ * Aduce din manifest resursele lipsă. Dalele unei hărți lipsă se află abia din textul ei, deci vin într-a doua trecere,
+ * doar ale ei (felia 3.Bv-4).
+ */
+export async function aduLipsurile(
+  randuri: readonly ResursaManifest[], lipsesc: string,
+  adu: (r: ResursaManifest[]) => Promise<ResursaCvs2[]>, dale: (text: string) => readonly string[],
+): Promise<ResursaCvs2[]> {
+  const prime = await adu(randuriDeAdus(randuri, lipsesc));
+  const ale = prime.flatMap((r) => (r.fel === 'harta' ? dale(new TextDecoder().decode(r.octeti)) : []));
+  return ale.length === 0 ? prime : [...prime, ...await adu(randuriDeAdus(randuri, ale.join()))];
 }
 
 /**

@@ -81,16 +81,28 @@ deci după Exportă arată ordinea omului.
   - V-carve-urile legate, cu „cu N”.
 - **Mutațiile țintite:** în jurnalul feliei (`docs/etape/etapa-03.md`, 5.9↑).
 
+## Precizarea din 26.12 (felia 28.9↑g)
+
+Bifa ordinii riscante se șterge, ca până acum, la orice mutare, și în plus când se schimbă lista riscurilor văzute (o latură
+schimbată după bifă aduce un risc nou): bifa ține riscurile, cu ordinea în care stau, ca bifele turației, plăcuțelor și ieșirii
+din foaie. Ordinea „A mea” a foii active trece în „Toate foile” și înapoi (ADR 0291, „Implementarea 28.9↑g”). Cu „Toate
+foile”, „A mea” pornește din listele automate puse în ordinea globală (ADR 0291, „Implementarea 28.9↑g-6”), ca rangul piesei,
+unul pe toate foile, să nu aducă un conflict fără nicio mutare.
+
 ## Limitele
 
 - **Vectorii dintr-o operație** se taie în ordinea operației (ADR 0025). Ordinea lor de mână vine la cerere.
 - **Doar prima foaie** are program (ADR 0024). Pe mai multe foi, rangul e al operației, deci același pe fiecare foaie.
 - **Insula unui buzunar** nu e marcată în listă. Locul ei nu schimbă nimic, fiindcă n-are traseu.
 - **Ordinea automată arătată** e cea de la deschidere. Valorile schimbate în fereastră o refac abia la export.
-- **Cuprinderea** se judecă pe prima instanță a piesei, ca rândurile, după primul punct al operației: o formă care doar
-  intersectează exteriorul poate scăpa. Un exterior din interiorul altui exterior nu e un risc: nici ordinea automată nu le
-  ordonează. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și rămâne riscul pe aceeași
-  piesă.
+- **Cuprinderea** se judecă pe toate instanțele pieselor de pe foaie (felia 28.9↑g-6, `cuprinseFoaie`; înainte, doar pe prima,
+  deci un cerc din a doua copie a unei plăci scăpa), și ale pieselor comune, după primul punct al operației: o formă care doar
+  intersectează exteriorul poate scăpa. Peste buget (5 000 000 de vârfuri măsurate), cuprinderile rămase nu se mai caută și
+  rămâne riscul pe aceeași piesă.
+- **Un exterior tăiat înaintea exteriorului unei piese din el** (o piesă mică așezată în golul alteia) nu e judecat, cu bună
+  știință (felia 28.9↑g-6): nici ordinea automată nu le ordonează (exterioarele stau împreună, după freză și după locul lor, nu
+  după cuprindere), deci „A mea” pornită din ea, fără nicio mutare, ar cere bifa pe ordinea pe care „Automată” o exportă fără.
+  Locul potrivit e ordinea automată a lucrării (piesele cuprinse întâi), o felie a ei, cu oracolul ordinii: mișcă mașina.
 
 ## Respinse
 

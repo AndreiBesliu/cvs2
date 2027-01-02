@@ -7,7 +7,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { aplica } from '../geom/matrice.ts';
-import type { Document } from '../model/document.ts';
+import type { Document, LocUreche, Operatie } from '../model/document.ts';
 import '../i18n/export.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
@@ -40,13 +40,15 @@ type Props = {
   readonly operatie: string;
   /** Lungimea palierului (W, mm), din rândul ferestrei: distanța cea mai mică dintre urechi e W / 0,9. */
   readonly latime: number;
-  /** Operația, în cuvinte (ca în rândul ferestrei). */
-  readonly nume: string;
   readonly vedere: Vedere;
   readonly marime: { readonly latime: number; readonly inaltime: number };
   /** Zona liberă a pânzei (fără meniu, bare și panouri): banda stă sus, pe mijlocul ei. */
   readonly zona: RefObject<HTMLElement | null>;
-  readonly onGata: (locuri: Locuri) => void;
+  /** Numărul și grosimea urechilor din rândul ferestrei (pentru o operație care nu le are încă în document). */
+  readonly numar: number;
+  readonly grosime: number;
+  /** „Gata”: operațiile piesei cu locurile alese; goale dacă piesa nu mai e. */
+  readonly onGata: (operatii: readonly Operatie[]) => void;
   readonly onRenunta: () => void;
 };
 
@@ -90,7 +92,26 @@ export function SemneUrechiFoaie({ doc, indexFoaie, vedere, marime, lemn }: {
   );
 }
 
-export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, nume, vedere, marime, zona, onGata, onRenunta }: Props): ReactElement {
+/**
+ * Locurile alese intră în operație, cu modul „alese” (ADR 0211, 3a); fără nicio ureche, operația rămâne „alese”, fără locuri.
+ * Urechile operației, dacă documentul nu le are încă, sunt cele ale rândului ferestrei.
+ */
+function cuUrechi(doc: Document, piesa: string, operatie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number },
+  locuri: Locuri): readonly Operatie[] {
+  const cuLocuri = Object.keys(locuri).length > 0;
+  return (doc.piese.find((x) => x.id === piesa)?.operatii ?? []).map((o): Operatie => {
+    if (o.id !== operatie) return o;
+    const { locuri: _vechi, ...baza } = o.urechi ?? { numar: urechi.numar, latime: urechi.latime, grosime: urechi.grosime };
+    void _vechi;
+    // Copia pune cheile (un id poate fi „__proto__”): răspândirea le creează ca date.
+    return { ...o, urechi: { ...baza, mod: 'alese', ...(cuLocuri ? { locuri: { ...locuri } as Record<string, LocUreche[]> } : {}) } };
+  });
+}
+
+export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, numar, grosime, vedere, marime, zona, onGata, onRenunta }: Props): ReactElement {
+  /** Piesa, în cuvinte (ca în rândul ferestrei). */
+  const nume = doc.piese.find((x) => x.id === piesa)?.nume ?? piesa;
+  const gata = (l: Locuri): void => { onGata(cuUrechi(doc, piesa, operatie, { numar, latime, grosime }, l)); };
   const limba = useLimba();
   const contururi = useMemo(() => contururiUrechi(doc, indexFoaie, piesa, operatie), [doc, indexFoaie, piesa, operatie]);
   const [locuri, setLocuri] = useState<Locuri>(() => locuriOperatiei(doc, piesa, operatie));
@@ -112,8 +133,15 @@ export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, nume, vede
     if (zona.current) ro.observe(zona.current);
     return () => { ro.disconnect(); };
   }, [marime.latime, marime.inaltime, zona]);
-  const acum = useRef({ locuri, contururi, vedere, latime, onGata, onRenunta });
-  acum.current = { locuri, contururi, vedere, latime, onGata, onRenunta };
+  const banda = useRef<HTMLDivElement>(null);
+  // Focusul (M11): la intrare pe banda modului, la ieșire înapoi pe butonul din fișă. Fereastra exportului e iar la vedere în
+  // aceeași trecere în care modul pleacă, deci butonul primește focusul la curățarea efectului.
+  useEffect(() => {
+    banda.current?.focus();
+    return () => { document.querySelector<HTMLElement>(`[data-fisa="op"][data-operatie="${piesa}/${operatie}"] [data-buton="urechi-alege"]`)?.focus(); };
+  }, [piesa, operatie]);
+  const acum = useRef({ locuri, contururi, vedere, latime, gata, onRenunta });
+  acum.current = { locuri, contururi, vedere, latime, gata, onRenunta };
 
   useEffect(() => {
     const el = radacina.current;
@@ -183,7 +211,7 @@ export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, nume, vede
       if (e.key !== 'Enter' || tinta instanceof HTMLInputElement || tinta instanceof HTMLTextAreaElement || tinta instanceof HTMLSelectElement
         || tinta instanceof HTMLButtonElement) return;
       e.preventDefault();
-      acum.current.onGata(acum.current.locuri);
+      acum.current.gata(acum.current.locuri);
     };
     cutie.addEventListener('pointerdown', apasa as EventListener, true);
     cutie.addEventListener('pointermove', misca as EventListener, true);
@@ -219,13 +247,13 @@ export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, nume, vede
         {contururi.map((k) => <path key={`${k.instanta}/${k.nod}`} className="urechi-contur" d={drumSvg(k.contur, vedere)} />)}
         <SemneUrechi contururi={contururi} locuri={locuri} vedere={vedere} tras={tras} />
       </svg>
-      <div className="banda-urechi insula" role="toolbar" aria-label={t('export.urechi.mod.titlu', { nume })} style={loc ?? undefined}>
+      <div ref={banda} tabIndex={-1} className="banda-urechi insula" role="toolbar" aria-label={t('export.urechi.mod.titlu', { nume })} style={loc ?? undefined}>
         <strong>{t('export.urechi.mod.titlu', { nume })}</strong>
         <span className="nota">{t('export.urechi.mod.ajutor')}</span>
         <span data-testid="urechi-numar">{t('export.urechi.mod.numar', { n: numarLocuri(locuri) })}</span>
         <span className="motiv-urechi" role="status" data-testid="urechi-motiv">{textMotiv}</span>
         <button type="button" data-buton="urechi-renunta" onClick={onRenunta}>{t('export.urechi.mod.renunta')}</button>
-        <button type="button" className="principal" data-buton="urechi-gata" onClick={() => { onGata(locuri); }}>{t('export.urechi.mod.gata')}</button>
+        <button type="button" className="principal" data-buton="urechi-gata" onClick={() => { gata(locuri); }}>{t('export.urechi.mod.gata')}</button>
       </div>
     </div>
   );

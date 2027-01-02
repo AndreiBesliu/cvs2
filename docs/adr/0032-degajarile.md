@@ -62,8 +62,9 @@ dreptunghiul cu colțuri rotunjite n-au colțuri de degajat.
 - **Cu intrări (ADR 0030, 0031):** dacă p₀ e un colț de degajat, drumul se face la sfârșitul buclei, înaintea ieșirii.
 
 **5. Condițiile.** O degajare se face doar dacă:
-- **a. buclele vecine:** drumul [Q, E] stă la cel puțin D + 1 mm (`MARJA_SCHELET`) de traseul oricărei **alte** bucle de
-  pe foaie (alte tăieturi și celelalte bucle ale aceleiași tăieturi). Între crestătură și fanta vecină rămâne măcar 1 mm
+- **a. buclele vecine:** drumul [Q, E] stă la cel puțin (D + D_buclei) / 2 + 1 mm (`MARJA_SCHELET`) de traseul oricărei
+  **alte** bucle de pe foaie (alte tăieturi și celelalte bucle ale aceleiași tăieturi), cu D_buclei freza care o taie (cu
+  freze egale, D + 1; precizarea din 24.12.2026). Între crestătură și fanta vecină rămâne măcar 1 mm
   de material;
 - **b. urechile buclei înseși:** drumul [Q, E] stă la cel puțin D de coloana fiecărei urechi a buclei, numărată de la
   pornirea buclei (ADR 0031, precizarea din 10.10).
@@ -159,6 +160,116 @@ Avertismentele (degajarea omisă) se arată sub rezultat, ca la intrări.
   profilului în Q.
 - **Timpul.** Distanțele de la §5 a se socotesc exact doar unde cutiile nu le despart deja (cutia e o margine de jos):
   1600 de găuri cu dog-bone, 1,3 s în loc de 13 s. Un index spațial vine cu foile mari (etapa 12).
+
+**Precizarea din 24.12.2026** (felia 10.9↑g-7, recenzia lui 10.9↑g-4; pre-existent, ca la ADR 0030 §3 c). Pragul a era
+D + 1, cu D freza degajării, deci „măcar 1 mm de material” ținea doar cu freze egale: o degajare Ø3 lângă o buclă Ø12
+își intra crestătura în fanta ei. Acum, față de traseul altei bucle și față de drumul candidat al unei degajări a altei
+bucle, pragul e (D + D_celeilalte) / 2 + 1. Între degajările aceleiași bucle (condiția e, ADR 0134 §3) freza e aceeași,
+deci pragul rămâne D + 1. Cu freze egale, (D + D) / 2 e chiar D, deci programele de azi rămân octet cu octet.
+
+Felia 10.9↑g-7 (recenzia lui g-6, pe siguranța mașinii): cazul în care regula veche tăia peretele piesei. O gaură Ø3 cu
+dog-bone, la 0,3 mm de marginea unei piese tăiate pe exterior cu Ø12: discul degajării ajungea la 0,139 mm dincolo de
+margine, iar crestătura străpungea peretele (condiția d vede doar pereții aceluiași element). Cu pragul nou, degajarea
+stă la cel puțin 1 mm de fanta piesei (o tăietură pe profil, a cărei fantă e bucla ± D / 2), deci de marginea ei:
+peretele trebuie să aibă măcar 1,439 mm, oricare ar fi freza piesei. Oracolul degajărilor (`judecaFoaia`) judecă acum
+fiecare tăietură cu raza frezei ei (colțurile, drumul, pragul față de bucle și de candidații altor bucle), din
+`TaieturaDoc.diametre`. Măsurarea degajărilor din program (după judecată) rămâne cu raza dată porții.
+
+**Precizarea din 26.12.2026** (felia 10.9↑g-8, recenziile duble ale lui g-7; regresia adusă de g-7, cauza mai veche).
+Pragul (D + D_celeilalte) / 2 + 1 presupune că fanta celeilalte tăieturi e bucla primei ei treceri ± D_celeilalte / 2.
+Asta ține pentru profile, nu pentru tăieturile care nu sunt profile: frezele de rest ale unui buzunar intră în colțuri
+dincolo de bucla frezei principale, un V-carve sau o teșire taie la față până în colțul desenului, găurirea n-are buclă
+deloc (bucla unei ciocăniri e degenerată), textura cu „Centrul pe desen” iese peste contur, iar banda pernei ridicate stă
+în afara lui. Vechiul prag D + 1 acoperea o parte întâmplător, prin rezerva (D − D_celeilalte) / 2; g-7 a scos-o (lângă un
+buzunar Ø6 cu rest Ø1,5, la 0,05 mm de colțul unei găuri Ø12, rămâneau 0,38 mm, față de 2,87 înainte). Pericolele erau și
+mai vechi: cu freze principale egale (buzunarul Ø12 cu rest Ø1) tot 0,28 mm; lângă o găurire, crestătura intra în gaură.
+
+Alegerea: față de o tăietură care nu e profil (buzunarul, cu frezele lui de rest și fundul plat, găurirea, V-carve-ul,
+teșirea, textura, perna), degajarea se judecă față de ce taie ea de fapt: conturul ei desenat, plus cât iese peste el
+(`peste`: marginea benzii la perna ridicată, ADR 0306 §4; raza tăieturii la adâncimea plină la textura „Centrul pe desen”,
+ADR 0307 §3; altfel 0, completat de felia g-9, mai jos), cu pragul R + peste + 1, deci tot 1 mm de material până la golul ei. Bucla ei nu mai contează
+(stă înăuntrul conturului). Față de profile, pragul rămâne (D + D_celeilalte) / 2 + 1. Am respins varianta minimă
+(`max(D + 1, pragul g-7)` față de neprofile): ar fi reparat regresia, nu și pericolele vechi. Corpusul CAM și plăcile ies
+octet cu octet ca pe `main`: niciun document al lor nu are o degajare lângă o tăietură neprofil.
+
+Oracolul: regiunea (`regiuneDinDocument`) poartă tăieturile neprofil ale foii 0 (`neprofile`: conturul exact, din document,
+și `peste`, socotit din geometria frezei), iar `judecaFoaia` le judecă la a, cu același prag. Ce rămâne neacoperit, scris
+ca atare: intrările și ieșirile unei bucle vecine (semicercurile ies dincolo de buclă ± D / 2) nu intră în pragul a; la
+bucățile fără traseu exact (căile cu cubice), `bucleleFoii` ia buclele din textul programului, deci, judecat pe bucăți, un
+program cu două freze nu vede vecinele tăiate cu cealaltă freză; poarta are un singur `diametruScula` (ADR 0030, precizarea
+feliei 10.9↑g-8).
+
+**Completarea din 26.12.2026** (felia 10.9↑g-9, recenziile duble ale lui g-8). „Conturul desenat, altfel 0” lăsa afară trei
+feluri care taie dincolo de el:
+- **Incrustația cu pereți drepți** (ADR 0171, ADR 0175 §3): locașul nu e desenul, ci desenul închis cu ρ = max(0, r_dop − c)
+  (umple colțurile intrânde și golurile înguste) și, cu umărul spre exterior, lărgit întâi cu lățimea umărului. Cu un umăr de
+  2–3 mm, treapta intra peste crestătura unei degajări acceptate (până la 1,9 mm); fără umăr, într-un colț intrând cu dopul Ø8,
+  rămâneau 0,18 mm. Acum degajarea se măsoară față de contururile locașului (`figuraDreapta`, nivelul de sus: îl cuprinde și pe
+  cel de jos), cu `peste` = 0; dacă figura e refuzată (programul cade oricum), față de desen, cu marginea ρ + umărul.
+- **Finisarea și degroșarea reliefului sau ale modelului** (ADR 0312, 0313): `lume.ts` le sare din tăieturi, deci nu erau
+  vecine deloc. Acum sunt, cu grila CAM-ului fiecărui relief (corectat de felia g-10, mai jos).
+- **Găurirea:** freza poate fi cu până la 0,02 mm mai mare decât cercul (`TOLERANTA_GAURA`), iar burghiul băncii cade la cel
+  mult 0,01 de centru (`EPS_LOC`), deci `peste` = 0,01 + 0,01.
+
+Oracolul nu poate recalcula locașul fără offseturile aplicației, deci îl judecă între marginile lui pe hârtie (felia g-10, mai
+jos). Relieful nu e în oracol: regiunea lui citește doar tăieturile pe contur. Pe o cale cu cubice, banda judecății neprofil
+crește cu 0,001 (aplicația măsoară pe biarce), iar un contur pe care oracolul nu-l poate citi cade, nu scoate vecina pe tăcute.
+Rămâne neacoperit, ca înainte: oracolul judecă după un tabel fel → margini, scris din aceleași ADR-uri, deci un fel nou uitat și
+de aplicație, și de tabel, nu-l prinde; judecata față de mutările programului exportat (cu raza frezei după `schimba-scula`)
+l-ar prinde singură și e felia ei.
+
+**Completarea din 26.12.2026, a doua** (felia 10.9↑g-10, recenziile stivei g-7…g-9).
+- **Relieful și modelul, pe grila CAM-ului.** Vecina e grila pe care o taie finisarea: nx · celulă × ny · celulă, prin
+  matricea elementului; la model, grila ⌈mărime / celulă⌉ (`grilaModel`), nu mărimea din document (la semisfera R15 cu celula
+  4, grila are 32, mărimea 30: programul tăia 2 mm peste dreptunghiul de până acum, cu degajarea primită). Cu „perete”,
+  `peste` = 0. Cu „trece”, centrele liniilor stau în cutia grilei lărgită cu R pe fiecare axă (`reliefFinisare.ts`, `linii`),
+  deci la un colț, pe diagonală, la R√2 de el: tăietura ajunge la R(1 + √2), nu la 2R, cât spunea g-9 (bila Ø6 suprapunea
+  crestătura cu 0,19 mm, plata Ø12 a degroșării cu 1,36). Acum vecina e grila lărgită cu R, cu colțuri drepte, iar `peste` =
+  R: exact cutia centrelor, plus raza. Peretele CAM-ului la mărimea modelului, sau `chenarElement` aliniat cu grila, ar mișca
+  mașina altfel: felia lor, dacă e nevoie.
+- **Intrările unui profil vecin.** Sferturile de cerc ale intrării și ieșirii (ADR 0030 §2) au raza ρ și pornesc de pe buclă,
+  spre deșeu, iar locul lor se alege abia la program. Până la g-7, pragul D + 1 le acoperea cât ρ√2 ≤ (D − D_vecinei) / 2;
+  g-7 l-a coborât la (D + D_vecinei) / 2 + 1 și a pierdut acoperirea (gaura Ø12 lângă un pătrat tăiat cu Ø3, intrările la raza
+  3: ieșirea suprapunea crestătura cu 0,22 mm pe toată adâncimea). G-10 a pus max(P, min(P + ρ, D + 1)), cu P = (D +
+  D_vecinei) / 2 + 1; recenziile lui (felia g-11) au arătat două greșeli. Capătul sfertului e la ρ√2 de punctul de pornire, nu
+  la ρ: pornit din începutul colțului rotunjit al unei bucle exterioare, ajunge la √((R_v + ρ)² + ρ²) − R_v de buclă (Ø3, ρ = 3:
+  3,91 mm), iar marginea, oriunde pe buclă, e ρ√2. Și plafonul D + 1: cu freza vecinei mai subțire tăia ρ√2 (Ø12 lângă Ø1, ρ
+  = 5: 7,5 + 7,07 = 14,57, tăiat la 13, deci intrarea la −0,91 mm în crestătură), iar cu freza vecinei mai groasă, min(P + ρ,
+  D + 1) < P, deci ρ dispărea cu totul (gaura Ø3 lângă Ø12, ρ = 3: −2,14 mm). **Pragul față de bucla unui profil cu intrări
+  e acum P + ρ√2, cu ρ raza cerută (cea mai mare încercată), oricare ar fi frezele, afară de freze egale, unde rămâne D + 1,
+  ca pe `main`** (felia g-11; excepția a plecat în g-12, mai jos). Plafonul avea un singur motiv: cu ρ adăugat, 6 programe din corpusul 2.6 (din 110), toate cu o singură freză,
+  ar fi omis colțuri pe care `main` le taie; pe o foaie cu o singură freză, frezele sunt egale, deci excepția îl păstrează
+  exact acolo, iar intrările cu freze egale rămâneau o limită (reparată în g-12). **Proba e măsura programului exportat**
+  (`test/oracles/degajariMasura.ts`, fără importuri din `src/`, în `cam.degajari.masura.test.ts`): o degajare păstrată lasă
+  ≥ 1 mm între zona măturată de drumul ei (centrele frezei din programul cu `colturi` care lipsesc din cel fără, sub fața de
+  sus) și orice mișcare de tăiere a vecinei, pe scanarea recenzentului (c pe o grilă, gaura Ø12 / Ø3 / Ø6, vecina Ø1 / Ø3 /
+  Ø12, ρ 3–5, colțul vecinei rotit cu 0° și ±20°): pe g-10 cade (169 de cazuri din 1 569 pe grila deasă), pe g-11 trece.
+  Oracolul condițiilor ia ρ din document și aceeași formulă, doar ca a doua judecată.
+- **Intrările unei vecine cu aceeași freză (felia 10.9↑g-12, decizia owner-ului din 26.12.2026: „Da, felie separată”).**
+  Excepția de mai sus pleacă: pragul față de bucla unui profil cu intrări e P + ρ√2 și cu freze egale, deci (D + D) / 2 + 1 +
+  ρ√2. De ce: cu excepția, intrarea vecinei putea tăia până la ρ√2 în fanta degajării (măsurat pe program, gaura Ø12 lângă un
+  pătrat tăiat tot cu Ø12, ρ = 5, colțul rotit cu −20°, c = 49,5: −4,65 mm), deci o degajare păstrată nu mai ținea promisiunea
+  „măcar 1 mm de material”. Pragul rămâne cel de la freze diferite, fără altă formulă: scanarea măsurii cu perechile Ø12 / Ø12,
+  Ø6 / Ø6 și Ø3 / Ø3 (ρ 3–5, colțul rotit cu 0° și ±20°, c din 0,5 în 0,5; `cam.degajari.masura.egale.test.ts`) cade pe g-11 și
+  trece acum. **Ce se schimbă:** programele cu o singură freză, doar unde degajarea ar sta lângă bucla unei vecine cu intrări;
+  în corpusul 2.6 (110 programe) 5 programe omit câte două colțuri pe care g-11 le tăia (C04, C54, C104, C107, C108), iar la C73,
+  cu programul același, motivul avertismentului devine acesta; restul corpusului, cazurile §8 și aurul plăcilor rămân octet cu
+  octet. Lista e în `cam.degajari.g12.corpus.test.ts`. **Costul:** pragul nu știe unde vor cădea intrările vecinei (le alege
+  programul, după degajări), deci presupune locul cel mai rău; măsurat pe programele de pe g-11, colțurile omise acum lăsau
+  1,19–5 mm, fiindcă intrările căzuseră în altă parte a buclei. O degajare păstrată cu intrarea mutată departe de ea (condiția
+  c a intrărilor, ADR 0030 §3, judecată și față de degajările vecinelor) ar păstra colțurile acestea: felia ei, dacă e nevoie.
+- **Marginile oracolului pentru incrustația dreaptă, exact.** Aplicația măsoară față de locaș (închiderea), care cuprinde
+  tăietura. Locașul nivelului de sus e închiderea cu ρ a desenului lărgit cu s, deci cuprinde desenul lărgit cu s și stă în
+  desenul lărgit cu ρ + s: acestea sunt marginile oracolului. Fraza din g-9 („cel puțin desenul lărgit cu max(0, s − R)”) privea
+  tăietura și nu ținea la colțurile convexe cu s < R.
+- **Viteza:** figura unei incrustații drepte se socotește o dată pe grup, pentru degajări și pentru program, iar vecinele se
+  socotesc doar pe o foaie cu degajări.
+
+Limite scrise, dinainte, la fel pe `main`:
+- o degajare aflată **în interiorul** conturului unei vecine neprofil sau al grilei unui relief nu e judecată: pragul e față
+  de contur; la relief, pernă și textură, interiorul nu e golit tot, deci n-ar fi un gol în care să cadă crestătura;
+- ieșirea unei vecine poate intra în desenul altei tăieturi (condiția c citește doar buclele cu urechi);
+- umărul spre exterior al unei incrustații drepte poate trece peste tăietura principală a unei găuri, fără refuz.
 
 ## Ce am respins
 

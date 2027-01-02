@@ -220,7 +220,8 @@ export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila 
   const randuri = useMemo(() => uneste(st.istoric, cvs2, numeIstoric, st.fisiere, st.filme), [st.istoric, cvs2, numeIstoric, st.fisiere, st.filme]);
   const istoric: Istoric = { randuri, nCvs2: cvs2.length, setari: setariIstoric, schimba: schimbaSetariIstoric, imprimanta: numeIstoric };
   // Dialogul „Din desen…” (3.6j): unul singur, deasupra vederilor, ca să nu dispară când legătura se schimbă; fișierul feliat
-  // trece la trimitere prin `deTrimis`. La închidere, focusul revine la butonul care l-a deschis.
+  // trece la trimitere prin `deTrimis`. La închidere, focusul revine la butonul care l-a deschis doar dacă l-a deschis
+  // tastatura (felia 28.1↑v-10, regula ferestrelor din ADR 0250): deschis cu mausul, rămâne pe pagină.
   const [dinDesen, setDinDesen] = useState(false);
   const [deTrimis, setDeTrimis] = useState<{ readonly f: File; readonly k: number } | null>(null);
   // „Din Easy 3Draw” (3.Cu-2): deschis la fiecare trimitere nouă (`k`), până la Renunță sau la trimiterea fișierului.
@@ -228,9 +229,14 @@ export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila 
   const e3dK = easy3draw?.k ?? 0;
   useEffect(() => { if (e3dK > 0) { setDinDesen(false); setE3dDeschis(true); } }, [e3dK]);
   const deschizator = useRef<HTMLElement | null>(null);
-  const deschideDinDesen = desen === undefined ? null : (el: HTMLElement): void => { deschizator.current = el; setDinDesen(true); };
+  // Un clic din tastatură (Enter, Spațiu) are `detail` 0.
+  const deschideDinDesen = desen === undefined ? null : (el: HTMLElement, tastatura: boolean): void => {
+    deschizator.current = tastatura ? el : null;
+    setDinDesen(true);
+  };
   const inchideDinDesen = (): void => {
     setDinDesen(false);
+    if (deschizator.current === null) return;
     requestAnimationFrame(() => {
       const b = deschizator.current;
       (b?.isConnected ? b : document.querySelector<HTMLElement>('[data-imprimanta="din-desen"]'))?.focus();
@@ -282,7 +288,7 @@ export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila 
 
 function Conectare({ st, tinute, uita, dinDesen }: {
   readonly st: StareImprimanta; readonly tinute: readonly ImprimantaTinuta[]; readonly uita: (id: string) => void;
-  readonly dinDesen: ((el: HTMLElement) => void) | null;
+  readonly dinDesen: ((el: HTMLElement, tastatura: boolean) => void) | null;
 }): ReactNode {
   const [text, setText] = useState('');
   const [refuz, setRefuz] = useState<string | null>(null);
@@ -388,7 +394,7 @@ function Conectare({ st, tinute, uita, dinDesen }: {
         {dinDesen !== null && (
           <div className="imprimanta-din-desen">
             {/* „Din desen…” merge și fără imprimantă legată: atunci fișierul doar se salvează. */}
-            <button type="button" data-imprimanta="din-desen" onClick={(e) => { dinDesen(e.currentTarget); }}>{t('imprimanta.felie.din-desen')}</button>
+            <button type="button" data-imprimanta="din-desen" onClick={(e) => { dinDesen(e.currentTarget, e.detail === 0); }}>{t('imprimanta.felie.din-desen')}</button>
             <p className="imprimanta-ajutor">{t('imprimanta.felie.din-desen.ajutor')}</p>
           </div>
         )}
@@ -448,7 +454,7 @@ type Confirmare =
   | { readonly fel: 'anulare'; readonly nume: string; readonly eticheta: string };
 
 function Imprimanta({ st, dinDesen, deTrimis, inchideDinDesen, harta, etichete, viu, setari, schimbaSetari, istoric }: {
-  readonly st: StareImprimanta; readonly dinDesen: ((el: HTMLElement) => void) | null;
+  readonly st: StareImprimanta; readonly dinDesen: ((el: HTMLElement, tastatura: boolean) => void) | null;
   readonly deTrimis: { readonly f: File; readonly k: number } | null; readonly inchideDinDesen: () => void;
   readonly harta: HartaGcode | null; readonly etichete: Readonly<Record<string, string>> | null; readonly viu: StratViu;
   readonly setari: SetariNotificari; readonly schimbaSetari: (s: SetariNotificari) => void; readonly istoric: Istoric;
@@ -488,9 +494,25 @@ function Imprimanta({ st, dinDesen, deTrimis, inchideDinDesen, harta, etichete, 
   const [ales, setAles] = useState<{ readonly f: File; readonly k: number } | null>(null);
   const intrare = useRef<HTMLInputElement | null>(null);
   // „Trimite un fișier…” închide dialogul „Din desen…” (altfel ar reveni singur, cu valorile de început, după trimitere).
-  const alege = (): void => { inchideDinDesen(); intrare.current?.click(); };
+  // „Trimite un fișier…” (3.6h): la închiderea trimiterii, focusul revine pe buton doar dacă l-a apăsat tastatura (felia
+  // 28.1↑v-10, regula ferestrelor din ADR 0250); „Alt fișier…” din trimitere păstrează ce era.
+  const trimitereDinTastatura = useRef<HTMLElement | null>(null);
+  const alege = (el?: HTMLElement | null): void => {
+    if (el !== undefined) trimitereDinTastatura.current = el;
+    inchideDinDesen();
+    intrare.current?.click();
+  };
+  const inchideTrimiterea = (): void => {
+    setAles(null);
+    const b = trimitereDinTastatura.current;
+    if (b !== null) requestAnimationFrame(() => { if (b.isConnected) b.focus(); });
+  };
   // Piesele plate din desen (3.6j): fișierul feliat trece prin aceeași trimitere ca unul de pe calculator.
-  useEffect(() => { if (deTrimis !== null) setAles((x) => ({ f: deTrimis.f, k: (x?.k ?? 0) + 1 })); }, [deTrimis]);
+  useEffect(() => {
+    if (deTrimis === null) return;
+    trimitereDinTastatura.current = null;
+    setAles((x) => ({ f: deTrimis.f, k: (x?.k ?? 0) + 1 }));
+  }, [deTrimis]);
   // IP-ul schimbat (3.6i: imprimanta owner-ului și-a luat altă adresă la o pornire de pe ecran): după o reîncercare căzută, o
   // caută o dată în rețea, după numele ei, și se leagă acolo; lista ținută o mută la noua adresă (`tineImprimanta`).
   const cautare = useRef<AbortController | null>(null);
@@ -566,7 +588,7 @@ function Imprimanta({ st, dinDesen, deTrimis, inchideDinDesen, harta, etichete, 
       <input type="file" accept=".gcode" hidden ref={intrare} data-testid="imprimanta-ales"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setAles((x) => ({ f, k: (x?.k ?? 0) + 1 })); }} />
       {ales !== null && (
-        <DialogTrimitere key={ales.k} fisier={ales.f} st={st} stare={stare} alt={alege} inchide={() => { setAles(null); }}
+        <DialogTrimitere key={ales.k} fisier={ales.f} st={st} stare={stare} alt={() => { alege(); }} inchide={inchideTrimiterea}
           porneste={(f, pauze) => { setAles(null); setConfirmare({ fel: 'pornire', fisier: f, pauze }); }} />
       )}
       <div className={cuPlaca ? 'imprimanta-coloane imprimanta-cu-placa' : 'imprimanta-coloane'}>
@@ -1041,8 +1063,8 @@ function VentilatoareLumina({ st, cap, stare, legata, cereri, homing }: {
 
 /** `cuTrimitere`: imprimanta primește fișiere de la calculator (capabilitatea `trimitere` a driverului). */
 function Fisiere({ st, stare, alege, porneste, dinDesen, trimitere, cuTrimitere }: {
-  readonly st: StareImprimanta; readonly stare: StareLucrare; readonly alege: () => void; readonly porneste: (f: FisierImprimanta) => void;
-  readonly dinDesen: ((el: HTMLElement) => void) | null; readonly trimitere: boolean; readonly cuTrimitere: boolean;
+  readonly st: StareImprimanta; readonly stare: StareLucrare; readonly alege: (el: HTMLElement | null) => void; readonly porneste: (f: FisierImprimanta) => void;
+  readonly dinDesen: ((el: HTMLElement, tastatura: boolean) => void) | null; readonly trimitere: boolean; readonly cuTrimitere: boolean;
 }): ReactNode {
   const legata = st.legatura === 'conectat';
   const libera = sePoatePorni(stare);
@@ -1066,9 +1088,9 @@ function Fisiere({ st, stare, alege, porneste, dinDesen, trimitere, cuTrimitere 
           )}
       {!libera && st.fisiere !== null && st.fisiere.length > 0 && <p className="imprimanta-ajutor">{t('imprimanta.porneste.ocupata')}</p>}
       <div className="imprimanta-butoane">
-        {cuTrimitere && <button type="button" data-imprimanta="trimite" disabled={!legata || st.fisiere === null} onClick={alege}>{t('imprimanta.trimite')}</button>}
+        {cuTrimitere && <button type="button" data-imprimanta="trimite" disabled={!legata || st.fisiere === null} onClick={(e) => { alege(e.detail === 0 ? e.currentTarget : null); }}>{t('imprimanta.trimite')}</button>}
         {/* Cât o trimitere e deschisă (sau în curs), „Din desen…” așteaptă: nu o oprește pe aceea. */}
-        {dinDesen !== null && <button type="button" data-imprimanta="din-desen" disabled={trimitere} onClick={(e) => { dinDesen(e.currentTarget); }}>{t('imprimanta.felie.din-desen')}</button>}
+        {dinDesen !== null && <button type="button" data-imprimanta="din-desen" disabled={trimitere} onClick={(e) => { dinDesen(e.currentTarget, e.detail === 0); }}>{t('imprimanta.felie.din-desen')}</button>}
         <button type="button" data-imprimanta="din-e3d" disabled={trimitere} onClick={cereDinEasy3Draw}>{t('imprimanta.e3d.deschide')}</button>
         <button type="button" data-imprimanta="fisiere-reimprospateaza" disabled={!legata} onClick={() => { sesiune.reimprospateaza(); }}>{t('imprimanta.fisiere.reimprospateaza')}</button>
       </div>

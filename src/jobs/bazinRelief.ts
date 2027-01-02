@@ -23,7 +23,7 @@ export const TERMEN_RELIEF_MS = 60_000;
 type Raspuns = { readonly ok: true; readonly raspuns: RaspunsRelief } | { readonly ok: false; readonly motiv: string };
 
 function transferabile(c: CerereRelief): ArrayBuffer[] {
-  if (c.tip === 'din-imagine' || c.tip === 'din-forma' || c.tip === 'estompare' || c.tip === 'estompare-contururi') return [];
+  if (c.tip === 'din-imagine' || c.tip === 'din-forma' || c.tip === 'din-vectori' || c.tip === 'estompare' || c.tip === 'estompare-contururi') return [];
   // Sculptura (ADR 0381): octeții dalelor sunt ai modului, care îi ține pentru tușa următoare: se copiază, nu trec.
   if (c.tip === 'sculptura') return [];
   // Câmpul modelului („Fă relief din model”): o copie făcută anume, deci trece fără să mai fie copiată o dată.

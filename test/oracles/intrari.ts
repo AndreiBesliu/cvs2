@@ -228,16 +228,21 @@ export type Lumea = {
 
 /** Traseele buclelor cu urechi de pe foaia 0: câte unul pe fiecare operație cu urechi ≠ null (pe tăietură). */
 export function lumea(reg: Regiune, foaie: { readonly latime: number; readonly inaltime: number }, D: number): Lumea {
-  const urechite: Array<{ id: string; latura: LaturaO; drum: readonly Primitiva[] }> = [];
+  const urechite: Array<{ id: string; latura: LaturaO; drum: readonly Primitiva[]; D: number }> = [];
   for (const [id, t] of reg.taieturi) {
     if (!t.urechi) continue;
     for (const [latura, lista] of t.urechi) {
-      const cate = lista.filter((u) => u !== null).length;
       // ADR 0037 §9 (felia 2.3c-5): urechile pe o tăietură pe o parte sunt refuzate (`deschise.ts`); nu e buclă.
-      if (cate === 0 || !t.contur || peOParte(latura)) continue;
-      const drum = latura === 'pe-linie' ? t.contur.primitive : t.contur.drumIdeal(D / 2, latura);
-      if (!drum) continue;
-      for (let k = 0; k < cate; k++) urechite.push({ id, latura, drum: drum.filter((q) => q.tip !== 'punct') });
+      if (!t.contur || peOParte(latura)) continue;
+      // Felia 10.9↑g-7: fiecare operație cu urechi are traseul frezei ei (raza ei, nu a tăieturii judecate) și diametrul
+      // ei pe buclă; fără diametre (regiune construită de mână), al tăieturii judecate, ca înainte.
+      const diam = t.diametre?.get(latura);
+      lista.forEach((u, k) => {
+        if (u === null) return;
+        const Dk = diam?.[k] ?? D;
+        const drum = latura === 'pe-linie' ? t.contur!.primitive : t.contur!.drumIdeal(Dk / 2, latura);
+        if (drum) urechite.push({ id, latura, drum: drum.filter((q) => q.tip !== 'punct'), D: Dk });
+      });
     }
   }
   return { W: foaie.latime, H: foaie.inaltime, D, urechite };

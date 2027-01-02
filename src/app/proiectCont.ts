@@ -12,9 +12,9 @@ import { PARTI_CERUTE } from '../../shared/proiecteCont.ts';
 import { citesteCvs2, scrieCvs2, type MotivCvs2, type ResursaCvs2, type ResursaManifest } from './fisierCvs2.ts';
 import { citeste as citesteImaginea } from './imaginiFoaie.ts';
 import { citesteRetea } from './modelStocare.ts';
-import { Asamblare, base64, parteDin, planTrimite } from './proiectContCalcul.ts';
+import { Asamblare, aduLipsurile, base64, parteDin, planTrimite } from './proiectContCalcul.ts';
 import { punResursele, resurseleProiectului, sha256 } from './proiectFisier.ts';
-import { documentDinText } from './proiectLocal.ts';
+import { documentDinText } from './proiectVersiuni.ts';
 import { citesteLista, leagaDeCont, proiectDinDocument, ultimaRevizie, ultimaVersiune } from './proiecteBaza.ts';
 import type { ProiectListat } from './proiecteLista.ts';
 import { citesteStrat, daleDinText } from './reliefStocare.ts';
@@ -49,10 +49,10 @@ export async function salveazaInCont(o: {
   if (!v) return { stare: 'gol' };
   const p = (await citesteLista(o.prefix, null)).find((x) => x.id === o.id);
   const leg = p?.cont?.uid === o.uid ? p.cont : undefined;
-  let { resurse, lipsa } = await resurseleProiectului(v.text);
+  let { resurse, lipsa, lipsesc } = await resurseleProiectului(v.text);
   // Ce nu e în browser, dar e în versiunea din cont de care e legat proiectul, nu e lipsă (felia 3.Bv-2).
   if (lipsa > 0 && leg) {
-    const din = await resurseDinCont(o.cheama, leg.id).catch(() => undefined);
+    const din = await resurseDinCont(o.cheama, leg.id, lipsesc).catch(() => undefined);
     if (din) ({ resurse, lipsa } = await resurseleProiectului(v.text, din));
   }
   if (lipsa > 0 && o.faraCeLipseste !== true) return { stare: 'lipsa', n: lipsa };
@@ -155,14 +155,15 @@ async function aduResursele(cheama: CheamaProiectele, randuri: readonly ResursaM
   return resurse;
 }
 
-/** Resursele ultimei versiuni din cont pe care browserul nu le are, pe amprentă; fără versiune, nimic. */
-async function resurseDinCont(cheama: CheamaProiectele, id: string): Promise<Map<string, ResursaCvs2>> {
+/** Din ultima versiune din cont, resursele pe care browserul nu le are (`lipsesc`), pe amprentă; fără versiune, nimic. */
+async function resurseDinCont(cheama: CheamaProiectele, id: string, lipsesc: string): Promise<Map<string, ResursaCvs2>> {
   const ver = ((await cheama({ actiune: 'lista' })) as RaspunsListaProiecte).proiecte.find((x) => x.id === id)?.versiuni[0];
   if (!ver) return new Map();
   const schelet = (await descarca(cheama, [ver.schelet])).get(ver.schelet.sha256);
   const f = schelet ? await citesteCvs2(schelet, sha256) : null;
   if (!f?.ok) return new Map();
-  return new Map((await aduResursele(cheama, await deAdus(f.manifest.resurse))).map((r) => [r.amprenta, r]));
+  const aduse = await aduLipsurile(f.manifest.resurse, lipsesc, (r) => aduResursele(cheama, r), daleDinText);
+  return new Map(aduse.map((r) => [r.amprenta, r]));
 }
 
 export type Adus =

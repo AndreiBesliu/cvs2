@@ -7,9 +7,10 @@
  * Notele operațiilor și găurile numărate (ADR 0332, felia 10.4↑z-6): bifa „Cu notele operațiilor (N)”, doar când foaia are
  * operații sau găuri, cu implicitul din Setări › Cotele › Exportul (oprită); numărarea vine la cerere, cu modelul notelor.
  */
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { limba, t } from '../i18n/t.ts';
 import type { Document } from '../model/document.ts';
+import { elementeFoaie } from '../model/lume.ts';
 import type { FormatVectori } from '../ui/formatExport.ts';
 
 type ModulVectori = typeof import('../io/exportVectori.ts');
@@ -37,6 +38,9 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
   // Alt format: ce s-a descărcat pe cel de dinainte nu mai e al lui.
   useEffect(() => { setStare(null); }, [format]);
   const nCote = doc.foi[indexFoaie]?.cote?.length ?? 0;
+  // Foaia activă fără nicio formă (felia 28.9↑g-5): „Exportă” se deschide și de aici, pentru „Toate foile”, dar vectorii sunt ai foii
+  // active, deci fișierul ar ieși gol (doar chenarul foii, cu bifa lui): fereastra o spune și nu-l scrie.
+  const goala = useMemo(() => elementeFoaie(doc, indexFoaie).length === 0, [doc, indexFoaie]);
   // Bifa cotelor: null până vin setările (implicitul ei); stratul și felul cotelor (în DXF, al cifrelor), pentru fraza de sub ea.
   const [cuCote, setCuCote] = useState<boolean | null>(null);
   const [felCote, setFelCote] = useState<{ readonly strat: string; readonly dxf: 'dimension' | 'linii'; readonly cifre: 'trasaturi' | 'text' } | null>(null);
@@ -114,6 +118,7 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
   return (
     <>
       <div className="dx-vectori" data-fisa-vectori={format}>
+        {goala ? <p role="status" className="avertisment" data-testid="vectori-foaia-goala">{t('export.vectori.foaia-goala')}</p> : null}
         <p className="nota">{t('export.vectori.nota')}</p>
         {format === 'dxf' ? <p className="nota" data-testid="nota-dxf">{t('export.vectori.nota-dxf')}</p> : null}
         {format === 'pdf' || format === 'eps' ? <p className="nota" data-testid="nota-curbe">{t(`export.vectori.nota-${format}`)}</p> : null}
@@ -147,7 +152,7 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
       <div className="dx-jos">
         {stare ? <p role="status" className="nota" data-testid="stare-vectori">{stare}</p> : null}
         <div className="butoane">
-          <button type="button" data-vectori="exporta" onClick={exporta}>{t('export.vectori.exporta')}</button>
+          <button type="button" data-vectori="exporta" disabled={goala} onClick={exporta}>{t('export.vectori.exporta')}</button>
           <button type="button" data-vectori="inchide" onClick={onInchide}>{t('export.inchide')}</button>
         </div>
       </div>

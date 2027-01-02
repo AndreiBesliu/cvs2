@@ -1,11 +1,11 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { FieldValue, Timestamp, type DocumentReference, type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { CALE_SETARI, COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import {
   CALE_SINCRON_PROIECTE, cerereProiecteDin, CERERE_OCTETI, COLECTIE_CURATARE_PROIECTE, COLECTIE_FISIERE_PROIECTE, COLECTIE_PROIECTE_CONT,
   COLECTIE_URCARI_PROIECTE, marimeParte, PREFIX_STORAGE_PROIECTE, PROIECTE_IN_CONT, partiFisier, spatiuDin, URCARE_VALABILA_MS,
-  URCARI_PE_ORA, VERSIUNI_IN_CONT, ZILE_COS_CONT,
+  URCARI_DESCHISE, URCARI_PE_ORA, PARTI_TRIMISE_MAX, VERSIUNI_IN_CONT, ZILE_COS_CONT,
   type CerereProiecte, type ConflictProiect, type FisierProiect, type ParteCeruta, type ParteTrimisa, type ProiectInCont,
   type RaspunsCos, type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte, type RaspunsTrimite,
   type VersiuneInCont,
@@ -26,9 +26,9 @@ import { drepturiIn } from '../personal/drepturi.ts';
  *   părți are și prefixul părților din Storage; se pune o singură dată pe cont, oricâte versiuni îl numesc;
  * - `urcariProiecte/{id}`: o urcare începută (proiectul, versiunea văzută, ce lipsea, câți octeți s-au primit), ștearsă la
  *   încheiere;
- * - `sincron/proiecte`: spațiul folosit (octeții fișierelor verificate), numărul proiectelor, fereastra ratei, numărul
+ * - `sincron/proiecte`: spațiul folosit (octeții fișierelor verificate și ai listelor versiunilor păstrate), numărul proiectelor, fereastra ratei, numărul
  *   de schimbări ale urcărilor, `nrUrcari` (crește de două ori la fiecare `incepe` primit: înaintea verificării
- *   fișierelor din cont și la punerea urcării; un `incepe` refuzat nu îl atinge; curățarea de noapte se oprește pe un cont la care a început între timp una) și
+ *   fișierelor din cont și la punerea urcării; un refuz de dinaintea primei creșteri nu îl atinge (unul de la pasul 3, sub concurență, poate veni după ea); curățarea de noapte se oprește pe un cont la care a început între timp una) și
  *   `deMaturat` (o versiune a ieșit din cele păstrate: curățarea de noapte are de lucru).
  *
  * În Storage, sub `proiecte/{uid}/`: părțile fiecărui fișier, `{urcare}/{sha256}/{n}`, și lista fiecărei urcări,
@@ -41,14 +41,41 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * `incheie` mai cere o dată fișierele pe care urcarea le-a găsit în cont: o curățare care a rulat între
  * verificare și punerea urcării le poate fi scos (cât urcarea e valabilă, curățarea le vede numite și nu le mai atinge;
  * o urcare expirată, scoasă de curățare, nu mai pune fișiere: loturile de mai jos o citesc). Din clipa în care începe
- * încheierea, urcarea e marcată (`incheiere`), iar `trimite` o refuză; cât o parte se mai scrie (`scrieri`), încheierea refuză.
+ * încheierea, urcarea e marcată (`incheiere`), iar `trimite` o refuză; fiecare `trimite` își lasă un marcaj (`scrieri.{id}`, cu
+ * clipa lui) și îl scoate după scriere, iar încheierea refuză cât un marcaj e mai nou de `SCRIERE_MAX_MS` (unul rămas de la o
+ * funcție moartă nu blochează urcarea). Un cont are cel mult `URCARI_DESCHISE` urcări deodată: o începere peste plafon o
+ * scoate întâi pe cele moarte, apoi pe cea mai veche, iar cele expirate pleacă la prima începere, cu părțile lor (afară de ale
+ * fișierelor puse deja în cont): sub un buget de timp, iar restul prin `curatareProiecte/{uid}.scoase`. O parte aflată în drum
+ * când urcarea e scoasă se șterge de `trimite` însuși.
  * Spațiul se judecă înaintea scrierii (la începere și la încheiere), iar fișierele noi îl cresc când se pun;
  * K urcări deodată pot trece de plafon cu cel mult K − 1 dintre ele. Fără audit: sunt datele omului, nu acțiuni ale echipei.
  */
 
 /** Plafoanele schimbate de probe (pe liste mici). */
-export type LimiteProiecte = { readonly proiecte: number; readonly versiuni: number; readonly urcariPeOra: number };
-const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_IN_CONT, urcariPeOra: URCARI_PE_ORA };
+export type LimiteProiecte = {
+  readonly proiecte: number; readonly versiuni: number; readonly urcariPeOra: number; readonly deschise?: number;
+  readonly bugetStergereMs?: number; readonly scriereMaxMs?: number; readonly bugetTrimiteMs?: number; readonly bugetIncheieMs?: number;
+};
+const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_IN_CONT, urcariPeOra: URCARI_PE_ORA, deschise: URCARI_DESCHISE };
+
+/**
+ * Cât poate încă rula un `trimite` care și-a lăsat marcajul: de două ori termenul funcției (300 s). O scriere începută nu se
+ * poate opri din cod (`save` din `@google-cloud/storage` nu primește un semnal, iar `timeout`-ul lui nu ajunge la cerere), deci
+ * marginea se sprijină pe termenul funcției și pe bugetul de mai jos, care nu mai pornește scrieri peste 240 s.
+ */
+export const SCRIERE_MAX_MS = 10 * 60 * 1000;
+/** Cât ține cel mult ștergerea sincronă a părților urcărilor scoase; restul trece la curățarea de noapte. */
+const BUGET_STERGERE_MS = 15 * 1000;
+/**
+ * Bugetele cererilor, pe ceasul lor: platforma răspunde 504 la termenul funcției (300 s), dar nu oprește codul, care ar putea
+ * continua mult după ce omul a văzut eroarea. `trimite` nu mai pornește scrieri peste 240 s; `incheie` nu mai trece de 280 s
+ * (clientul așteaptă 320 s), deci o versiune nu se pune după ce omul a renunțat.
+ */
+const BUGET_TRIMITE_MS = 240 * 1000;
+const BUGET_INCHEIE_MS = 280 * 1000;
+const preaTarziu = (): HttpsError => new HttpsError('deadline-exceeded', 'salvarea în cont a durat prea mult; pornește-o din nou', codRefuz('intrerupta'));
+/** Ștergeri în Storage deodată. */
+const STERGERI = 32;
 
 /** Codul refuzului, în `details` (ADR 0156). */
 const codRefuz = (refuz: RefuzProiecte, extra: Omit<DetaliiRefuz<RefuzProiecte>, 'refuz'> = {}): DetaliiRefuz<RefuzProiecte> => ({ refuz, ...extra });
@@ -89,14 +116,20 @@ export type ListaUrcare = {
 };
 
 /**
- * Curățarea de noapte are de lucru pe cont de la `dupa` (ms): marcajul ține cel mai devreme moment cerut. Se citește înaintea
- * scrierilor tranzacției (cum cere Firestore), deci întoarce scrierea, de pus la capăt.
+ * Curățarea de noapte are de lucru pe cont de la `dupa` (ms): marcajul ține cel mai devreme moment cerut și, în `scoase`, urcările
+ * șterse ale căror părți n-au plecat încă. Se citește înaintea scrierilor tranzacției (cum cere Firestore), deci întoarce
+ * scrierea, de pus la capăt.
  */
-async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: number): Promise<() => void> {
+async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: number, scoase: readonly string[] = []): Promise<() => void> {
   const r = refCuratare(db, uid);
   const m = await tx.get(r);
-  const acum = m.exists ? intreg(m.get('dupa')) : Number.POSITIVE_INFINITY;
-  return () => { if (dupa < acum) tx.set(r, { dupa }); };
+  const d: unknown = m.get('dupa');
+  // Un marcaj fără `dupa` (ori cu unul stricat) n-ar fi găsit de curățare (interogarea cere câmpul): ca unul care nu există.
+  const vechi = typeof d === 'number' && Number.isFinite(d) && d >= 0 ? d : Number.POSITIVE_INFINITY;
+  // `cereri` spune curățării în curs că s-a cerut ceva după instantaneul ei.
+  return () => {
+    tx.set(r, { dupa: Math.min(dupa, vechi), cereri: FieldValue.increment(1), ...(scoase.length > 0 ? { scoase: FieldValue.arrayUnion(...scoase) } : {}) }, { merge: true });
+  };
 }
 
 /**
@@ -167,6 +200,13 @@ async function fisiereInCont(db: Firestore, uid: string, sha: readonly string[])
 
 const nevoie = (fisiere: readonly FisierProiect[]): number => fisiere.reduce((s, f) => s + f.marime, 0);
 
+/** Octeții listei unei urcări, cea ținută în Storage cât versiunea ei: intră în spațiul contului. */
+const octetiLista = (c: { readonly schelet: FisierProiect; readonly resurse: readonly FisierProiect[] }, lipsa: readonly FisierProiect[]): Buffer =>
+  Buffer.from(JSON.stringify({ schelet: c.schelet, resurse: c.resurse, lipsa } satisfies ListaUrcare));
+
+/** Octeții listelor unor versiuni (cele dinaintea lui 3.Bw-9 n-au fost socotiți, deci nu se scad). */
+export const octetiListe = (versiuni: readonly unknown[]): number => versiuni.reduce<number>((s, v) => s + intreg((v as Record<string, unknown> | null)?.['listaMarime']), 0);
+
 function preaPlin(folosit: number, adaug: number, spatiu: number): HttpsError {
   return new HttpsError('resource-exhausted', `spațiul proiectelor din cont: ${folosit + adaug} octeți din ${spatiu}; o versiune scoasă își eliberează locul la curățarea de noapte`, codRefuz('plin-spatiu', { folosit: folosit + adaug, spatiu }));
 }
@@ -203,14 +243,15 @@ async function incepe(
     const s = sincronDin((await tx.get(refSincron(db, uid))).data());
     const spatiu = spatiuDin((await tx.get(refSetari(db))).data());
     plafoane(s, p !== null && p.exists, l, acum);
-    if (s.folosit + nevoie(toate) > spatiu) return { conflict: null, strans: { folosit: s.folosit, spatiu } };
+    if (s.folosit + nevoie(toate) + octetiLista(c, toate).length > spatiu) return { conflict: null, strans: { folosit: s.folosit, spatiu } };
     creste(tx);
     return { conflict: null, strans: null };
   });
   if (pre.conflict) return pre.conflict;
   if (pre.strans) {
     const are = await fisiereInCont(db, uid, toate.map((x) => x.sha256));
-    const deAdus = nevoie(toate.filter((x) => !are.has(x.sha256)));
+    const lipsite = toate.filter((x) => !are.has(x.sha256));
+    const deAdus = nevoie(lipsite) + octetiLista(c, lipsite).length;
     if (pre.strans.folosit + deAdus > pre.strans.spatiu) throw preaPlin(pre.strans.folosit, deAdus, pre.strans.spatiu);
     await db.runTransaction(async (tx) => { creste(tx); });
   }
@@ -223,8 +264,10 @@ async function incepe(
   // 3. Lista urcării, în Storage, apoi urcarea însăși, cu plafoanele judecate din nou în tranzacție.
   const urcare = colUrcari(db, uid).doc();
   const proiect = c.proiect ?? colProiecte(db, uid).doc().id;
-  const listaUrcare: ListaUrcare = { schelet: c.schelet, resurse: c.resurse, lipsa };
-  await f.scrie(caleLista(uid, urcare.id), Buffer.from(JSON.stringify(listaUrcare)), 'application/json');
+  const octeti = octetiLista(c, lipsa);
+  await f.scrie(caleLista(uid, urcare.id), octeti, 'application/json');
+  // Cele de scos (expirate, apoi, peste plafon, cele moarte și cele mai vechi), alese în tranzacție; părțile lor pleacă după ea.
+  let scoase: { id: string; inDrum: boolean }[] = [];
   try {
     // Dreptul și versiunea văzută s-au judecat la pasul 1; încheierea le judecă din nou, în tranzacția ei (o schimbare de
     // plan sau o versiune pusă între timp din alt browser se văd acolo).
@@ -234,9 +277,27 @@ async function incepe(
       const spatiu = spatiuDin((await tx.get(refSetari(db))).data());
       const p = await tx.get(colProiecte(db, uid).doc(proiect));
       const { fereastraNoua, inFereastra } = plafoane(s, p.exists, l, acum);
-      if (s.folosit + deUrcat > spatiu) throw preaPlin(s.folosit, deUrcat, spatiu);
-      const curata = await cereCuratare(tx, db, uid, acum + URCARE_VALABILA_MS);
-      tx.create(urcare, {
+      if (s.folosit + deUrcat + octeti.length > spatiu) throw preaPlin(s.folosit, deUrcat + octeti.length, spatiu);
+      // Fără cea de față: o reîncercare după un commit ambiguu și-ar putea scoate propria urcare.
+      const vechi = (await tx.get(colUrcari(db, uid))).docs.filter((d) => d.id !== urcare.id);
+      const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum);
+      // Întâi cele moarte (o încheiere căzută de peste 10 minute), apoi cele inactive, la urmă cele proaspete (o încheiere sau o
+      // scriere din ultimele 10 minute); în fiecare grupă, cele mai vechi.
+      const marcajeProaspete = (d: DocumentSnapshot): boolean => Object.values((d.get('scrieri') ?? {}) as Record<string, unknown>).some((t) => acum - intreg(t) < SCRIERE_MAX_MS);
+      const rang = (d: DocumentSnapshot): number => {
+        const incheiata = d.get('incheiere') === true;
+        if (incheiata && acum - ms(d.get('incheiereLa')) >= SCRIERE_MAX_MS) return 0;
+        return incheiata || acum - intreg(d.get('scrisLa')) < SCRIERE_MAX_MS ? 2 : 1;
+      };
+      const deschise = vechi.filter((d) => intreg(d.get('expira')) >= acum).sort((a, b) => rang(a) - rang(b) || ms(a.get('creatLa')) - ms(b.get('creatLa')));
+      const peste = deschise.slice(0, Math.max(0, deschise.length - (l.deschise ?? URCARI_DESCHISE) + 1));
+      // Una cu o parte poate în drum rămâne în `scoase` și după ștergere: curățarea de noapte o mai mătură o dată.
+      scoase = [...expirate, ...peste].map((d) => ({
+        id: d.id, inDrum: marcajeProaspete(d),
+      }));
+      const curata = await cereCuratare(tx, db, uid, scoase.length > 0 ? acum : acum + URCARE_VALABILA_MS, scoase.map((x) => x.id));
+      for (const d of [...expirate, ...peste]) tx.delete(d.ref);
+      tx.set(urcare, {
         proiect, nou: !p.exists, nume: c.nume, vazuta: c.vazuta, schelet: c.schelet, resurse: c.resurse.length,
         marime: nevoie(toate), nevoie: deUrcat, trimis: 0, creatLa: Timestamp.fromMillis(acum), expira: acum + URCARE_VALABILA_MS,
       });
@@ -247,11 +308,42 @@ async function incepe(
       curata();
       return { ok: true, stare: 'urca', urcare: urcare.id, proiect, lipsa };
     });
+    // Deodată și sub buget: ce nu s-a terminat rămâne în `curatareProiecte/{uid}.scoase`, pe care curățarea îl termină.
+    const pana = Date.now() + (l.bugetStergereMs ?? BUGET_STERGERE_MS);
+    await cateK(scoase, 3, async (x) => {
+      try {
+        if (await stergePartileUrcarii(db, f, uid, x.id, pana) && !x.inDrum) await refCuratare(db, uid).set({ scoase: FieldValue.arrayRemove(x.id) }, { merge: true });
+      } catch (e) {
+        await logServerError('proiecte:urcare-scoasa', e, { uid }, db, new Date(acum));
+      }
+    });
     return r;
   } catch (e) {
     await f.sterge(caleLista(uid, urcare.id)).catch(() => undefined);
     throw e;
   }
+}
+
+/**
+ * Părțile (și, `cuLista`, lista) unei urcări scoase (documentul ei nu mai există, deci nu mai pune fișiere): rămân doar părțile
+ * fișierelor puse deja în cont din ea. Se oprește la `pana` (ms, `Date.now()`); întoarce dacă a terminat. Fără listă când nu e
+ * sigur că urcarea n-a pus o versiune (lista ar fi a ei): pe cele nenumite le șterge curățarea, pe instantaneu.
+ */
+export async function stergePartileUrcarii(
+  db: Firestore, f: Fisiere, uid: string, id: string, pana = Number.POSITIVE_INFINITY, cuLista = true,
+): Promise<boolean> {
+  if (Date.now() >= pana) return false;
+  const pastrate = new Set((await colFisiere(db, uid).where('urcare', '==', id).get()).docs.map((d) => String(d.get('prefix'))));
+  let dupa: string | null = null;
+  do {
+    if (Date.now() >= pana) return false;
+    const pag = await f.pagina(`${PREFIX_STORAGE_PROIECTE}/${uid}/${id}/`, 1000, dupa);
+    await cateK(pag.fisiere, STERGERI, async (x) => { if (Date.now() < pana && !pastrate.has(x.nume.slice(0, x.nume.lastIndexOf('/')))) await f.sterge(x.nume); });
+    if (Date.now() >= pana) return false;
+    dupa = pag.urmatoarea;
+  } while (dupa !== null);
+  if (cuLista) await f.sterge(caleLista(uid, id));
+  return true;
 }
 
 /** Urcarea omului, încă valabilă (altfel `not-found`, sau `deadline-exceeded` dacă a expirat). */
@@ -272,16 +364,28 @@ function octetiParte(p: ParteTrimisa): Buffer {
 
 const sha256 = (o: Buffer): string => createHash('sha256').update(o).digest('hex');
 
-async function citesteLista(f: Fisiere, uid: string, urcare: string): Promise<ListaUrcare> {
+async function citesteListaCuMarime(f: Fisiere, uid: string, urcare: string): Promise<{ lista: ListaUrcare; octeti: number }> {
   const brut = await f.citeste(caleLista(uid, urcare));
   if (brut === null) throw new HttpsError('failed-precondition', 'lista salvării lipsește; pornește-o din nou', codRefuz('intrerupta'));
-  return JSON.parse(brut.toString('utf8')) as ListaUrcare;
+  return { lista: JSON.parse(brut.toString('utf8')) as ListaUrcare, octeti: brut.length };
 }
 
-async function trimite(db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, acum: number): Promise<RaspunsTrimite> {
+/** Părțile tocmai scrise ale unei urcări scoase între timp: se șterg, afară de cele ale fișierelor puse în cont din ea. */
+async function stergeScrise(db: Firestore, f: Fisiere, uid: string, urcare: string, parti: readonly ParteTrimisa[]): Promise<void> {
+  const puse = await fisiereInCont(db, uid, [...new Set(parti.map((p) => p.sha256))]);
+  await cateK(parti, PARALEL, async (p) => {
+    const prefix = prefixFisier(uid, urcare, p.sha256);
+    if (puse.get(p.sha256)?.get('prefix') !== prefix) await f.sterge(`${prefix}/${p.n}`);
+  });
+}
+
+async function trimite(
+  db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, l: LimiteProiecte, acum: number,
+): Promise<RaspunsTrimite> {
+  const pornit = Date.now();
   await urcareValabila(db, uid, c.urcare, acum);
   // Doar fișiere lipsă ale acestei urcări, cu mărimea declarată (cea socotită în spațiu).
-  const lipsa = new Map((await citesteLista(f, uid, c.urcare)).lipsa.map((x) => [x.sha256, x.marime]));
+  const lipsa = new Map((await citesteListaCuMarime(f, uid, c.urcare)).lista.lipsa.map((x) => [x.sha256, x.marime]));
   const parti = c.parti.map((p) => {
     if (lipsa.get(p.sha256) !== p.marime) throw new HttpsError('invalid-argument', 'partea nu e a unui fișier cerut de salvare', codRefuz('fisier-stricat'));
     const o = octetiParte(p);
@@ -290,6 +394,8 @@ async function trimite(db: Firestore, f: Fisiere, uid: string, c: Extract<Cerere
   });
   const octeti = parti.reduce((s, x) => s + x.o.length, 0);
   // Cât primește o urcare: de două ori ce lipsea (o reîncercare întreagă), nu mai mult.
+  // Id-ul marcajului e ales înaintea tranzacției: o reîncercare a ei (commit ambiguu) pune tot același marcaj.
+  const scriere = randomUUID();
   await db.runTransaction(async (tx) => {
     const ref = colUrcari(db, uid).doc(c.urcare);
     const u = await tx.get(ref);
@@ -297,13 +403,28 @@ async function trimite(db: Firestore, f: Fisiere, uid: string, c: Extract<Cerere
     if (u.get('incheiere') === true) throw new HttpsError('aborted', 'salvarea se încheie deja; părțile nu se mai rescriu', codRefuz('intrerupta'));
     const trimis = intreg(u.get('trimis'));
     if (trimis + octeti > 2 * intreg(u.get('nevoie'))) throw new HttpsError('resource-exhausted', 'salvarea a primit mai mult decât îi lipsea', codRefuz('intrerupta'));
-    tx.update(ref, { trimis: trimis + octeti, scrieri: FieldValue.increment(1) });
+    // Clipa marcajului e cea a tranzacției (ceasul cererii plus cât a trecut), nu cea de la intrarea cererii.
+    const clipa = acum + (Date.now() - pornit);
+    tx.update(ref, { trimis: trimis + octeti, scrisLa: clipa, [`scrieri.${scriere}`]: clipa });
   });
   try {
-    for (const { p, o } of parti) await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream');
+    for (const { p, o } of parti) {
+      if (Date.now() - pornit >= (l.bugetTrimiteMs ?? BUGET_TRIMITE_MS)) throw preaTarziu();
+      await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream');
+    }
   } finally {
-    // Urcarea poate să nu mai existe (încheiată în conflict, expirată și curățată): atunci nu mai e ce număra.
-    await colUrcari(db, uid).doc(c.urcare).update({ scrieri: FieldValue.increment(-1) }).catch(() => undefined);
+    // Urcarea poate să nu mai existe (scoasă, expirată, încheiată): părțile tocmai scrise ar rămâne orfane, deci pleacă aici (sau,
+    // dacă nu se poate, la curățare). O altă cădere trece în jurnal; marcajul rămas expiră singur (`SCRIERE_MAX_MS`).
+    await colUrcari(db, uid).doc(c.urcare).update({ [`scrieri.${scriere}`]: FieldValue.delete() }).catch(async (e: unknown) => {
+      if ((e as { code?: unknown }).code !== 5) {
+        await logServerError('proiecte:marcaj-scriere', e, { uid }, db, new Date(acum));
+        return;
+      }
+      await stergeScrise(db, f, uid, c.urcare, c.parti).catch(async (er: unknown) => {
+        await refCuratare(db, uid).set({ dupa: acum, scoase: FieldValue.arrayUnion(c.urcare) }, { merge: true });
+        await logServerError('proiecte:urcare-scoasa', er, { uid }, db, new Date(acum));
+      });
+    });
   }
   return { ok: true, primite: parti.length };
 }
@@ -324,7 +445,7 @@ async function partiPrimite(f: Fisiere, uid: string, urcare: string): Promise<Se
  * Un fișier lipsă al urcării: toate părțile primite, amprenta octeților (citiți la rând, pentru unul din mai multe părți;
  * cel dintr-o parte s-a verificat la `trimite`), iar scheletul începe ca o arhivă.
  */
-async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiect, primite: Set<string>, eSchelet: boolean): Promise<void> {
+async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiect, primite: Set<string>, eSchelet: boolean, inTermen: () => void): Promise<void> {
   const prefix = prefixFisier(uid, urcare, x.sha256);
   const n = partiFisier(x.marime);
   for (let i = 0; i < n; i++) {
@@ -333,6 +454,7 @@ async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiec
   if (n === 1 && !eSchelet) return;
   const h = createHash('sha256');
   for (let i = 0; i < n; i++) {
+    inTermen();
     const o = await f.citeste(`${prefix}/${i}`);
     if (o === null || o.length !== marimeParte(x.marime, i)) throw new HttpsError('failed-precondition', `partea ${i + 1} a unui fișier al salvării nu e întreagă`, codRefuz('intrerupta'));
     if (i === 0 && eSchelet && !ZIP.every((b, k) => o[k] === b)) throw new HttpsError('invalid-argument', 'scheletul versiunii nu e o arhivă .cvs2', codRefuz('fisier-stricat'));
@@ -350,16 +472,19 @@ async function cateK<T>(lista: readonly T[], k: number, fn: (x: T) => Promise<vo
 }
 
 async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: LimiteProiecte, acum: number): Promise<RaspunsIncheie> {
+  const pornit = Date.now();
+  const inTermen = (): void => { if (Date.now() - pornit >= (l.bugetIncheieMs ?? BUGET_INCHEIE_MS)) throw preaTarziu(); };
   const u = await urcareValabila(db, uid, id, acum);
-  const lu = await citesteLista(f, uid, id);
+  const { lista: lu, octeti: octetiListaUrcarii } = await citesteListaCuMarime(f, uid, id);
   // De aici, nicio parte nu se mai (re)scrie: cele verificate mai jos sunt cele care rămân. O parte încă pe drum oprește
   // încheierea (se reia după ce s-a scris).
   await db.runTransaction(async (tx) => {
     const ru = colUrcari(db, uid).doc(id);
     const ur = await tx.get(ru);
     if (!ur.exists) throw new HttpsError('not-found', 'salvarea în cont nu mai e în lucru; pornește-o din nou', codRefuz('intrerupta'));
-    if (intreg(ur.get('scrieri')) > 0) throw new HttpsError('aborted', 'o parte a salvării încă se scrie; încheie după ea', codRefuz('intrerupta'));
-    tx.update(ru, { incheiere: true });
+    const marcaje = (ur.get('scrieri') ?? {}) as Record<string, unknown>;
+    if (Object.values(marcaje).some((t) => acum - intreg(t) < (l.scriereMaxMs ?? SCRIERE_MAX_MS))) throw new HttpsError('aborted', 'o parte a salvării încă se scrie; încheie după ea', codRefuz('intrerupta'));
+    tx.update(ru, { incheiere: true, incheiereLa: Timestamp.fromMillis(acum) });
   });
 
   // 1. Fișierele care încă lipsesc din cont (altă salvare le poate fi pus între timp): primite întregi, cu amprenta lor. Cele
@@ -372,17 +497,19 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
   }
   const deVerificat = lu.lipsa.filter((x) => !inCont.has(x.sha256));
   const primite = await partiPrimite(f, uid, id);
-  await cateK(deVerificat, PARALEL, (x) => verifica(f, uid, id, x, primite, x.sha256 === lu.schelet.sha256));
+  await cateK(deVerificat, PARALEL, (x) => verifica(f, uid, id, x, primite, x.sha256 === lu.schelet.sha256, inTermen));
 
   // 2. Spațiul, din nou, apoi fișierele noi în cont, în loturi; fiecare îl crește cu mărimea lui o singură dată.
   await db.runTransaction(async (tx) => {
     const s = sincronDin((await tx.get(refSincron(db, uid))).data());
     const sp = spatiuDin((await tx.get(refSetari(db))).data());
-    if (s.folosit + nevoie(deVerificat) > sp) throw preaPlin(s.folosit, nevoie(deVerificat), sp);
+    const adaug = nevoie(deVerificat) + octetiListaUrcarii;
+    if (s.folosit + adaug > sp) throw preaPlin(s.folosit, adaug, sp);
   }, { readOnly: true });
   const col = colFisiere(db, uid);
   for (let i = 0; i < deVerificat.length; i += LOT_DOCUMENTE) {
     const lot = deVerificat.slice(i, i + LOT_DOCUMENTE);
+    inTermen();
     await db.runTransaction(async (tx) => {
       // O urcare expirată în timpul unei curățări nu mai pune fișiere: curățarea le scoate părțile.
       if (!(await tx.get(colUrcari(db, uid).doc(id))).exists) throw new HttpsError('not-found', 'salvarea în cont nu mai e în lucru; pornește-o din nou', codRefuz('intrerupta'));
@@ -400,6 +527,7 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
   }
 
   // 3. Versiunea, pe versiunea văzută; cele păstrate, cele mai noi.
+  inTermen();
   return db.runTransaction(async (tx): Promise<RaspunsIncheie> => {
     if (!(await poateScrie(tx, db, uid, acum))) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont', codRefuz('fara-drept'));
     const ru = colUrcari(db, uid).doc(id);
@@ -423,19 +551,25 @@ async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: Li
     if (!p.exists && s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`, codRefuz('plin-numar', { maxim: l.proiecte }));
     const v = vazuta + 1;
     const vechi = p.exists ? (p.get('versiuni') as unknown[] | undefined) ?? [] : [];
-    const noua = { v, la: Timestamp.fromMillis(acum), schelet: lu.schelet, resurse: lu.resurse.length, marime: intreg(u.get('marime')), lista: id };
+    const noua = {
+      v, la: Timestamp.fromMillis(acum), schelet: lu.schelet, resurse: lu.resurse.length, marime: intreg(u.get('marime')), lista: id,
+      listaMarime: octetiListaUrcarii,
+    };
     const versiuni = [noua, ...vechi].slice(0, l.versiuni);
     const scoase = vechi.length + 1 - versiuni.length;
+    // Listele: a versiunii puse intră în spațiu, ale celor ieșite din cele păstrate ies.
+    const listeSchimbare = octetiListaUrcarii - octetiListe([noua, ...vechi].slice(l.versiuni));
     tx.set(rp, {
       nume: u.get('nume'), versiune: v, versiuni, schimbatLa: Timestamp.fromMillis(acum),
       ...(p.exists ? {} : { creatLa: Timestamp.fromMillis(acum) }),
     });
     tx.set(rs, {
       ...(p.exists ? {} : { numar: s.numar + 1 }), ...(scoase > 0 ? { deMaturat: true } : {}), schimbatLa: Timestamp.fromMillis(acum),
+      folosit: s.folosit + listeSchimbare,
     }, { merge: true });
     tx.delete(ru);
     if (scoase > 0) curata();
-    return { ok: true, stare: 'pusa', proiect, versiune: v, folosit: s.folosit };
+    return { ok: true, stare: 'pusa', proiect, versiune: v, folosit: s.folosit + listeSchimbare };
   });
 }
 
@@ -500,7 +634,8 @@ async function laCos(
     }
     const curata = await cereCuratare(tx, db, uid, acum);
     tx.delete(rp);
-    tx.set(rs, { deMaturat: true, schimbatLa: cand }, { merge: true });
+    const liste = octetiListe((p.get('versiuni') as unknown[] | undefined) ?? []);
+    tx.set(rs, { deMaturat: true, folosit: Math.max(0, s.folosit - liste), schimbatLa: cand }, { merge: true });
     curata();
     return { ok: true, proiect, stersLa: null, sters: true };
   });
@@ -515,13 +650,20 @@ export async function trateazaProiectele(
 ): Promise<RaspunsListaProiecte | RaspunsIncepe | RaspunsTrimite | RaspunsIncheie | RaspunsDescarca | RaspunsCos> {
   if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
   const c = cerereProiecteDin(data);
-  if (!c) throw new HttpsError('invalid-argument', 'cererea');
+  if (!c) {
+    // Peste plafonul părților pe cerere, omul primește motivul, nu „cererea”.
+    const d = data as { actiune?: unknown; parti?: unknown } | null;
+    if (d?.actiune === 'trimite' && Array.isArray(d.parti) && d.parti.length > PARTI_TRIMISE_MAX) {
+      throw new HttpsError('invalid-argument', 'salvarea a trimis prea multe părți deodată', codRefuz('prea-multe-parti'));
+    }
+    throw new HttpsError('invalid-argument', 'cererea');
+  }
   const t = acum.getTime();
   try {
     switch (c.actiune) {
       case 'lista': return await lista(db, uid, t);
       case 'incepe': return await incepe(db, f, uid, c, limite, t);
-      case 'trimite': return await trimite(db, f, uid, c, t);
+      case 'trimite': return await trimite(db, f, uid, c, limite, t);
       case 'incheie': return await incheie(db, f, uid, c.urcare, limite, t);
       case 'descarca': return await descarca(db, f, uid, c.parti);
       default: return await laCos(db, uid, c.actiune, c.proiect, limite, t);
