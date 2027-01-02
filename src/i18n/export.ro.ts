@@ -642,6 +642,8 @@ export const roExport = {
   'export.foi.refuz.iese': 'freza iese din foaie; exportă foaia singură, cu confirmarea ei',
   'export.foi.refuz.coliziune': 'coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde',
   'export.foi.refuz.nimic': 'nicio foaie n-are ce tăia',
+  'export.foi.refuz.fisiere': 'arhiva ar avea peste 65 535 de fișiere',
+  'export.foi.refuz.marime': 'arhiva ar trece de 4 GB',
   'export.foi.conflict': 'Nu se poate tăia în ordinea arătată: piesele comune stau pe altă foaie în altă ordine.',
   'export.foi.simulare': 'Simularea e a foii active: {foaie}.',
   'export.foi.goala': 'Fără piese: nu intră în arhivă.',

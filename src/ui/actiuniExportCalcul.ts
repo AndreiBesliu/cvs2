@@ -10,7 +10,9 @@ import { hartiFinisare, modeleFinisare, ordinePasi } from '../model/finisare.ts'
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { bazaFisier, cuBaza } from '../post/numeFisier.ts';
 import { cereMesaje } from '../i18n/laCerere.ts';
-import { t } from '../i18n/t.ts';
+import { limba, t, type CheieSimpla } from '../i18n/t.ts';
+import { elementeFoaie, type ElementLume } from '../model/lume.ts';
+import { motivPeInteles } from './motivCalcul.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
 import { CONTRACTE } from '../post/contracte/index.ts';
 import { sha256Hex, type FisierExportat } from '../post/export.ts';
@@ -168,6 +170,17 @@ function cuNumele<R extends { readonly fisiere: readonly FisierExportat[]; reado
   };
 }
 
+/** Un text al exportului, cu mesajele lui cerute întâi (felia 28.9↑h-7): calculul nu depinde de fereastră. */
+async function textExport(cheie: CheieSimpla): Promise<string> {
+  await cereMesaje('export').catch(() => undefined);
+  return t(cheie);
+}
+
+/** De ce n-a ieșit arhiva „Toate foile” (`scrieZip`), în limba omului. */
+export function textArhivaRefuzata(cod: 'fisiere' | 'marime'): Promise<string> {
+  return textExport(cod === 'fisiere' ? 'export.foi.refuz.fisiere' : 'export.foi.refuz.marime');
+}
+
 /**
  * „Toate foile” (ADR 0210 §5): câte un program pe foaie, fiecare exact cel al documentului doar cu foaia ei (aceiași parametri),
  * cerut workerului CAM pe rând; o foaie fără nimic de tăiat se sare. Foile identice (aceleași fișiere, cu programele egale fără
@@ -192,9 +205,9 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     if (!r.ok) {
       return {
         ok: false,
-        motiv: 'cereConfirmare' in r ? `${nume}: ${t('export.foi.refuz.iese')}`
+        motiv: 'cereConfirmare' in r ? `${nume}: ${await textExport('export.foi.refuz.iese')}`
           // Coliziunea (ADR 0392 §3): lista și „Exportă oricum” sunt ale foii exportate singure, ca ieșirea.
-          : 'coliziuni' in r ? `${nume}: ${t('export.foi.refuz.coliziune')}`
+          : 'coliziuni' in r ? `${nume}: ${await textExport('export.foi.refuz.coliziune')}`
           : `${nume}: ${r.motiv}`,
       };
     }
@@ -204,7 +217,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   // nicio foaie nu e „activa”, iar Mașina nu primește nimic: altfel ar încărca programul altei foi decât cea arătată.
   const activ = facute.find((x) => doc.foi[x.k]?.id === activa);
   const afisata = activ ?? facute[0];
-  if (!afisata) return { ok: false, motiv: t('export.foi.refuz.nimic') };
+  if (!afisata) return { ok: false, motiv: await textExport('export.foi.refuz.nimic') };
   // Semnătura unei foi: fișierele ei și ale dopurilor, cu numele și amprenta programului fără comentarii (ce face mașina).
   const fisiereFoii = (r: (typeof facute)[number]['r']): FisierExportat[] => [...r.fisiere, ...r.dopuri.flatMap((d) => d.fisiere)];
   const semnaturi = await Promise.all(facute.map(async ({ r }) => JSON.stringify(await Promise.all(
@@ -256,7 +269,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     ...f, amprente: amprenteDin(f.fisiere), dopuri: f.dopuri.map((d) => ({ ...d, amprente: amprenteDin(d.fisiere) })),
   }));
   const z = scrieZip(intrari);
-  if (!z.ok) return { ok: false, motiv: z.motiv };
+  if (!z.ok) return { ok: false, motiv: await textArhivaRefuzata(z.cod) };
   const arhiva = contract.numeScurt ? 'CNCVS2.ZIP' : cuBaza(`${bazaFisier(p.origine)}-foile.zip`, p.origine, p.numeFisier);
   const zip: FisierExportat = {
     octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
@@ -551,6 +564,8 @@ export function traseuPanza(doc: Document, semnal: AbortSignal, rev: number, c: 
   readonly pune: (f: (v: StareTraseu | null) => StareTraseu) => void;
   readonly terminat: () => void;
   readonly refuz: (motiv: string) => void;
+  /** Forma, în cuvinte: refuzul lucrării o numește cu id-ul din lume (felia 28.9↑h-7). */
+  readonly descriere: (e: ElementLume) => string;
   readonly cazut: (e: unknown) => void;
 }): void {
   c.pune((v) => ({
@@ -563,7 +578,10 @@ export function traseuPanza(doc: Document, semnal: AbortSignal, rev: number, c: 
     if (r.ok) {
       c.pune(() => ({ arata: true, stare: 'gata', rev, miscari: r.program.miscari, program: r.program, ...(r.urechiLemn ? { urechiLemn: r.urechiLemn } : {}), motiv: null }));
     }
-    else c.refuz(r.motiv);
+    else {
+      const nume = new Map(elementeFoaie(doc, 0).map((e) => [e.idLume, c.descriere(e)]));
+      c.refuz(motivPeInteles(r.motiv, nume, new Map(), limba() === 'ro').text);
+    }
   }, (e: unknown) => {
     if (e instanceof CalculAnulat) return;
     // Un worker căzut (nu un refuz al CAM-ului) e o defecțiune: și în jurnal.

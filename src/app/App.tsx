@@ -1149,7 +1149,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     Promise.all([import('../ui/actiuniExportCalcul.ts'), import('../i18n/traseu.ts').then((m) => m.gata)]).then(([calc]) => {
       if (cerere !== cerereTraseu.current) return;
       calc.traseuPanza(doarFoaia(d, curenta.current.foaie), ac.signal, d.rev, {
-        viu: () => cerere === cerereTraseu.current, pune: setTraseu, terminat: () => { traseuInCurs.current = null; }, refuz,
+        viu: () => cerere === cerereTraseu.current, pune: setTraseu, terminat: () => { traseuInCurs.current = null; }, refuz, descriere,
         cazut: (e) => { jurnal.adauga('promisiune', e); },
       });
     }, (e: unknown) => { refuz(e instanceof Error ? e.message : String(e)); });
@@ -1418,10 +1418,15 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const mesaj = mesajProiect(mod, proiect, motivNecitit);
 
   /** „Gata” într-un mod al pânzei (urechile alese, încrucișările): operațiile piesei, ca o singură comandă (`document.aplica-operatii`). */
-  const gataMod = (piesa: string | undefined, operatii: readonly Operatie[]): void => {
+  const gataMod = (piesa: string | undefined, operatii: readonly Operatie[]): CheieSimpla | null => {
+    if (piesa !== undefined && operatii.length > 0) {
+      const r = ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[piesa, operatii]]) }));
+      // Refuzată (de pildă altă filă a salvat între timp): modul rămâne deschis și o spune pe banda lui (felia 28.9↑h-7).
+      if (!r.ok) return r.motiv;
+    }
     setUrechiAlese(null);
     setIncrucisariAlese(null);
-    if (piesa !== undefined && operatii.length > 0) ruleaza(registru, 'document.aplica-operatii', context({ operatiiNoi: () => new Map([[piesa, operatii]]) }));
+    return null;
   };
   /** Foaia are urechi alese (ADR 0211, 4a): semnele lor apar cu „Arată traseul”. */
   const cuUrechiAlese = doc.piese.some((x) => x.operatii.some((o) => o.urechi?.mod === 'alese'));
@@ -1932,12 +1937,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 {urechiAlese ? (
                   <Suspense fallback={null}>
                     <ModUrechi {...urechiAlese} doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} zona={zona}
-                      onGata={(o) => { gataMod(urechiAlese.piesa, o); }} onRenunta={() => { setUrechiAlese(null); }} />
+                      onGata={(o) => gataMod(urechiAlese.piesa, o)} onRenunta={() => { setUrechiAlese(null); }} />
                   </Suspense>
                 ) : incrucisariAlese ? (
                   <Suspense fallback={null}>
                     <ModIncrucisari {...incrucisariAlese} doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} zona={zona}
-                      onGata={(o) => { gataMod(incrucisariAlese.piesa, o); }} onRenunta={() => { setIncrucisariAlese(null); }} />
+                      onGata={(o) => gataMod(incrucisariAlese.piesa, o)} onRenunta={() => { setIncrucisariAlese(null); }} />
                   </Suspense>
                 ) : traseu?.arata && (cuUrechiAlese || (traseu.urechiLemn?.length ?? 0) > 0) ? (
                   <Suspense fallback={null}><SemneUrechiFoaie doc={doc} indexFoaie={indexActiva} vedere={v} marime={m} lemn={traseu.urechiLemn} /></Suspense>

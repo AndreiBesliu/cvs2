@@ -25396,3 +25396,15 @@ blochează VRML, PNG, listele VRML, OBJ, denormalele, textul ADR, mărunțișuri
 **Started:** 27.12, 00:05.
 
 **Completed:** 27.12, 01:30. Cu probele întâi; `origin/main` unit înainte. Otrăvurile: `test/otravuri/3.By-6.py`.
+
+## 2027-01-02 — Felia 28.9↑h-7: mărunțișurile recenziilor lui 28.9↑h-6 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „Fă 28.9↑h-7 pe o ramură nouă, din origin/unire-384 (977f1481f), cu mărunțișurile celor
+două recenzii” (butonul „Alege pe desen…” cu greșelile rândului; proba numărului nevalid; refuzul ignorat de „Gata”;
+comentariul și ADR 0211; engleza mandrinei; refuzurile arhivei; `cereMesaje` în „Toate foile”; cheia necunoscută a urechilor;
+refuzul traseului cu id brut).
+
+**Started:** 02.01, 11:53 UTC.
+
+**Completed:** 02.01. Probele întâi: pe `977f1481f` au căzut butonul, refuzul lui „Gata”, refuzul traseului, engleza și
+refuzurile arhivei. Otrăvurile: `test/otravuri/28.9h-7.py`. Programul, neschimbat.

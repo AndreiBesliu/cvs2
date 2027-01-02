@@ -12,7 +12,7 @@ import type { RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { Vedere } from '../canvas/protocol.ts';
 import '../i18n/export.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
-import { t } from '../i18n/t.ts';
+import { t, type CheieSimpla } from '../i18n/t.ts';
 import { incrucisariPeDesen } from '../ui/actiuniExportCalcul.ts';
 import type { ParametriIncrucisariRand } from '../ui/exportRand.ts';
 import { intoarce, intoarse, inversateDeScris, numarare, operatiiCuInversate } from './incrucisariAleseCalcul.ts';
@@ -38,7 +38,7 @@ type Props = {
   /** Zona liberă a pânzei: banda stă sus, pe mijlocul ei. */
   readonly zona: RefObject<HTMLElement | null>;
   /** Operațiile piesei, cu punctele întoarse (`operatiiCuInversate`): aplicația le scrie ca o singură comandă. */
-  readonly onGata: (operatii: readonly Operatie[]) => void;
+  readonly onGata: (operatii: readonly Operatie[]) => CheieSimpla | null;
   readonly onRenunta: () => void;
 } & ParametriIncrucisariRand;
 
@@ -88,11 +88,12 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, joc, lungimeR
     return () => { document.querySelector<HTMLElement>(`[data-fisa="op"][data-operatie="${piesa}/${operatie}"] [data-buton="incrucisari-alege"]`)?.focus(); };
   }, [piesa, operatie]);
   const acum = useRef({ copii, raza, inversate, vedere, onRenunta, gata: (): void => undefined });
+  const [refuz, setRefuz] = useState<CheieSimpla | null>(null);
   /** „Gata”: punctele care mai țin o încrucișare intră în operație; dacă piesa nu mai e, ca „Renunță”. */
   const gata = (): void => {
     const s = acum.current;
     const operatii = operatiiCuInversate(doc, piesa, operatie, parametri, inversateDeScris(s.copii, s.inversate, s.raza).puncte);
-    if (operatii) onGata(operatii);
+    if (operatii) setRefuz(onGata(operatii));
     else onRenunta();
   };
   acum.current = { copii, raza, inversate, vedere, onRenunta, gata };
@@ -187,6 +188,7 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, joc, lungimeR
         )}
         {moarte > 0 && <span className="nota" data-testid="incrucisari-moarte">{t('export.incrucisari.mod.moarte', { n: moarte })}</span>}
         <span className="motiv-urechi" role="status" data-testid="incrucisari-motiv">{stare}</span>
+        {refuz && <span className="motiv-urechi" role="alert" data-testid="incrucisari-refuz">{t(refuz)}</span>}
         <button type="button" data-buton="incrucisari-renunta" onClick={onRenunta}>{t('export.incrucisari.mod.renunta')}</button>
         <button type="button" className="principal" data-buton="incrucisari-gata" disabled={!rez?.ok} onClick={gata}>
           {t('export.incrucisari.mod.gata')}

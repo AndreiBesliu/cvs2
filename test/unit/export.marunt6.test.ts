@@ -41,7 +41,7 @@ test('refuzurile „Toate foile” în engleză: ieșirea din foaie, mandrina, n
     const d = douaFoi(150);
     const scurta: Document = { ...d, piese: d.piese.map((p) => (p.id === 'c' ? { ...p, operatii: p.operatii.map((o) => ({ ...o, scula: { ...o.scula, lungimeLibera: 5 } })) } : p)) };
     const b = await calculeazaExport(doarFoaia(scurta, 'f1'), { ...P, masina: masinaColiziune(MANDRINA_IMPLICITA) }, undefined, scurta);
-    assert.equal(!b.ok && b.motiv, 'Raft 1.2: the tool holder or the spindle would touch the wood; export the sheet on its own, to see where');
+    assert.equal(!b.ok && b.motiv, 'Raft 1.2: the shank, the collet or the spindle would touch the wood; export the sheet on its own, to see where');
     const goale: Document = { ...d, foi: d.foi.map((f) => ({ ...f, instante: [] })) };
     const c = await calculeazaExport(doarFoaia(goale, 'f1'), P, undefined, goale);
     assert.equal(!c.ok && c.motiv, 'no sheet has anything to cut');

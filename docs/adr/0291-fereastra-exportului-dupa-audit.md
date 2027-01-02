@@ -957,3 +957,11 @@ foile” și în greșelile urechilor:
 - **Probele** pentru ce scăpa (otrăvurile recenziei): banda modurilor spune piesa pe nume, forma rampei încrucișărilor ajunge
   în proiect, urmărirea lui `$$` se oprește când traseul se schimbă sau se ascunde, traseul peste buget se spune rărit.
 - **Testul incrustației** așteaptă un export cu dop 30 s (pe o mașină încărcată, 6–9 s).
+
+## Implementarea 28.9↑h-7 (02.01.2027): mărunțișurile recenziilor lui 28.9↑h-6
+
+- „Alege pe desen…” și „Gata” (ADR 0211, „Precizarea din 02.01.2027”).
+- Refuzurile arhivei „Toate foile” (peste 65 535 de fișiere, peste 4 GB; `scrieZip` spune și care) sunt în textele exportului,
+  iar calculul cere mesajele exportului înaintea oricărui refuz al lui.
+- Refuzul traseului trece prin `motivPeInteles`: forma pe nume, numerele cu virgulă în română.
+- În engleză, atingerea mandrinei se numește la fel în toată fereastra: „the shank, the collet or the spindle”.

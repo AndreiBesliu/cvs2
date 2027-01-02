@@ -1953,6 +1953,15 @@ export function DialogExport(
    * Greșelile unui rând, fiecare cu grupul în care se spune: verificările lui și, la Freza, un T al lui folosit cu altă freză.
    * Frezele de rest ale unui V-carve sunt ale fundului plat, deci se spun acolo.
    */
+  // „Alege pe desen…” (felia 28.9↑h-7): urechile rândului judecate ca și cum ar avea deja locuri (la „alese” fără niciun loc,
+  // Exportă nu le judecă, dar „Gata” le-ar scrie), plus ce spune rândul despre câmpurile lor.
+  const motiveAlegere = (cheie: string): string[] => {
+    const p = param[cheie];
+    return [...new Set([
+      ...greseliRand(cheie).filter(([, g]) => g === 'urechi').map(([m]) => m),
+      ...motiveUrechi(dupaCheie.get(cheie), p && { ...p, modUrechi: 'egale' }),
+    ])];
+  };
   const greseliRand = (cheie: string): Array<readonly [string, GrupExport, ReparatieT?]> => {
     if (paramRelief[cheie]) return motiveRelief(cheie);
     const p = param[cheie];
@@ -2227,7 +2236,7 @@ export function DialogExport(
     iaToate: iaValorileNoiPeToate, peToate: peToateLa, inapoi: inapoiRelief,
   };
   const contextFisa: ContextFisa = {
-    dupaCheie, param: paramVazut, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
+    dupaCheie, param: paramVazut, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand, motiveAlegere,
     text, fmtFreza, fmtTrecere, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };

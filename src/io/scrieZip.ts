@@ -14,13 +14,13 @@ export type IntrareArhiva = { readonly nume: string; readonly octeti: Uint8Array
 const DATA_DOS = (0 << 9) | (1 << 5) | 1;
 const LIMITA = 0xffffffff;
 
-export function scrieZip(intrari: readonly IntrareArhiva[]): { readonly ok: true; readonly octeti: Uint8Array<ArrayBuffer> } | { readonly ok: false; readonly motiv: string } {
-  if (intrari.length > 0xffff) return { ok: false, motiv: 'arhiva ar avea peste 65 535 de fișiere' };
+export function scrieZip(intrari: readonly IntrareArhiva[]): { readonly ok: true; readonly octeti: Uint8Array<ArrayBuffer> } | { readonly ok: false; readonly motiv: string; readonly cod: 'fisiere' | 'marime' } {
+  if (intrari.length > 0xffff) return { ok: false, motiv: 'arhiva ar avea peste 65 535 de fișiere', cod: 'fisiere' };
   const enc = new TextEncoder();
   const nume = intrari.map((x) => enc.encode(x.nume));
   const locale = intrari.reduce((s, x, k) => s + 30 + (nume[k]?.length ?? 0) + x.octeti.length, 0);
   const director = nume.reduce((s, n) => s + 46 + n.length, 0);
-  if (locale + director + 22 > LIMITA) return { ok: false, motiv: 'arhiva ar trece de 4 GB' };
+  if (locale + director + 22 > LIMITA) return { ok: false, motiv: 'arhiva ar trece de 4 GB', cod: 'marime' };
   const out = new Uint8Array(locale + director + 22);
   const v = new DataView(out.buffer);
   const crc = intrari.map((x) => crc32(x.octeti));

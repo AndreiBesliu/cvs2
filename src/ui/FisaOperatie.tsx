@@ -134,6 +134,8 @@ export interface ContextFisa {
    * acela (ADR 0291 §2a, felia 28.8↑j).
    */
   readonly greseliRand: (cheie: string) => ReadonlyArray<readonly [string, GrupExport, ReparatieT?]>;
+  /** Greșelile urechilor care opresc „Alege pe desen…”: și cu locurile alese încă goale (felia 28.9↑h-7). */
+  readonly motiveAlegere: (cheie: string) => readonly string[];
   /** Un T cu două freze diferite (numărul și cele două diametre scrise), dacă e. */
   readonly conflict: readonly [number, ReadonlyMap<string, string>] | undefined;
   /**
@@ -192,7 +194,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
   readonly cheie: string; readonly loc: number; readonly total: number; readonly c: ContextFisa;
 }): ReactNode {
   const {
-    dupaCheie, param, doarCitire, schimba, randBun, greseliRand, conflict, hartie, taieturaRand, text, fmtFreza, fmtTrecere,
+    dupaCheie, param, doarCitire, schimba, randBun, greseliRand, motiveAlegere, conflict, hartie, taieturaRand, text, fmtFreza, fmtTrecere,
     supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza, bibliotecaToata,
     iaValorileNoi, iaValorileNoiPeToate, inapoi, peToate,
   } = ctx;
@@ -214,6 +216,8 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
   const titluDeschis = deschis ? t('export.deschise.titlu') : buz ? t('export.buzunar.nu-se-aplica') : gaura ? t('export.gaurire.nu-se-aplica')
     : vc ? t('export.vcarve.nu-se-aplica') : tes ? t('export.tesire.nu-se-aplica') : tx ? t('export.textura.nu-se-aplica') : undefined;
   const greseli = greseliRand(o.cheie);
+  // „Alege pe desen…” cere urechile fără greșeli, ca Exportă (felia 28.9↑h-7): altfel „Gata” ar scrie ce fereastra refuză.
+  const motiveAlege = motiveAlegere(o.cheie);
   // Biblioteca văzută pe materialul foii rândului (ADR 0305 §3, felia 16.A↑g-4): cu „Toate foile”, a foii lui.
   const material = o.material ?? null;
   const bib = bibliotecaToata ? bibliotecaToata(material) : null;
@@ -689,7 +693,8 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
           {(p.modUrechi === 'lungi' || p.modUrechi === 'scurte') && <span className="nota" data-nota="urechi-laturi">{t('export.urechi.laturi')}</span>}
           {p.modUrechi === 'mijloc' && <span className="nota" data-nota="urechi-mijloc">{t('export.urechi.mijloc')}</span>}
           {p.modUrechi === 'alese' && (<>
-            <button type="button" data-buton="urechi-alege" disabled={doarCitire || !onAlegeUrechi || !b.latime || !b.grosime}
+            <button type="button" data-buton="urechi-alege" disabled={doarCitire || !onAlegeUrechi || !b.latime || !b.grosime || motiveAlege.length > 0}
+              title={motiveAlege.length > 0 ? motiveAlege.join(' ') : undefined}
               onClick={() => {
                 const latime = citesteNumar(p.latimeUreche), grosime = citesteNumar(p.grosimeUreche);
                 if (latime === null || grosime === null) return;

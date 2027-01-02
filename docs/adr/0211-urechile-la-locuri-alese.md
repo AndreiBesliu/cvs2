@@ -251,3 +251,12 @@ se mută în piesă, urechile ei se mută odată cu ea, în loc să rămână î
 - **Porțile** (în CI, pe `6291784c`): unitarele 9 836 / 0 (12 sărite); e2e 600 / 600; pe emulatoare 104 / 104 (funcțiile și
   regulile) și 36 / 36 (paginile). Mărimea: pornirea 107,9 kB (cu ușa 112,3 / 115), totalul 763,9 / 800 kB (+0,8 față de
   `main` `c010e3d1`), `/admin` 124,1 / 200.
+
+## Precizarea din 02.01.2027 (28.9↑h-6 și h-7): „Gata” scrie valorile rândului
+
+- **„Gata” scrie în operație numărul, lungimea și grosimea urechilor din rândul ferestrei**, și peste cele pe care operația le
+  avea (cheile necunoscute rămân): locurile au fost judecate cu lungimea din rând. Un număr nevalid scris nu intră: rămâne al
+  operației, ori 4.
+- **„Alege pe desen…” e oprit cât urechile rândului au greșeli**, cu motivul în sfat, ca Exportă; la „alese” fără niciun loc,
+  ele se judecă la fel ca la celelalte moduri.
+- **Un „Gata” refuzat** (de pildă altă filă a salvat între timp) lasă modul deschis și îl spune pe banda lui.
