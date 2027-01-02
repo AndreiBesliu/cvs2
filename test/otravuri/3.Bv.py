@@ -15,6 +15,7 @@ def o(id, fis, vechi, nou, set, ce):
 AP = 'src/app/App.tsx'
 PR = 'src/app/Proiectele.tsx'
 PL = 'src/app/proiectLocal.ts'
+TD = 'src/app/textDocument.ts'
 CU = 'src/app/curatareResurse.ts'
 FC = 'src/app/fisierCvs2.ts'
 PF = 'src/app/proiectFisier.ts'
@@ -23,22 +24,22 @@ UC = 'src/model/usaCurenta.ts'
 SD = 'src/model/schemaDocument.ts'
 
 # ── Munca nesalvată ──────────────────────────────────────────────────────────────────────────────────────────────────
-o('U01', AP, "    window.addEventListener('beforeunload', laPlecare);\n", '', 'e2e', 'nicio întrebare la închidere')
+o('U01', AP, 'window.onbeforeunload = (e: BeforeUnloadEvent): void => {', 'const _n = (e: BeforeUnloadEvent): void => {', 'e2e', 'nicio întrebare la închidere')
 o('U02', AP, '      (scris) => { salvat.current = scris; setEroareSalvare(null); },', '      () => { setEroareSalvare(null); },', 'e2e',
   'salvarea confirmată nu se ține minte: fila întreabă și după ce a salvat')
-o('U03', AP, '        jurnal.adauga(\'salvare\', e);\n        // Altă filă', '        salvat.current = doc;\n        jurnal.adauga(\'salvare\', e);\n        // Altă filă', 'e2e',
+o('U03', AP, '        x.vazuta = true;\n', '        x.vazuta = true;\n        salvat.current = doc;\n', 'e2e',
   'o salvare căzută trece drept salvată: fila se închide fără întrebare')
-o('U04', PR, '      if (!nesalvat()) {', '      if (true) {', 'e2e', '„Deschide” pleacă pe alt proiect fără să întrebe')
-o('U05', PR, '                plecare.current = true;\n                setPleaca(null);\n', '                setPleaca(null);\n', 'e2e',
+o('U04', PR, '      if (!nesalvat()) {\n        mergi();\n        return;\n      }\n', '      mergi();\n      return;\n', 'e2e', '„Deschide” pleacă pe alt proiect fără să întrebe')
+o('U05', PR, '                plecare.current = true;\n                // Acordul e pentru', '                // Acordul e pentru', 'e2e',
   '„Deschide oricum” e întrebat a doua oară de browser')
 o('U06', 'src/app/reincarca.ts', "    if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;\n", '', 'e2e',
   '„Reîncarcă” nu întreabă de munca nesalvată')
 # ── Coada salvărilor ─────────────────────────────────────────────────────────────────────────────────────────────────
 o('Q01', PL, '      urmator ??= coada.catch', '      urmator = coada.catch', 'e2e', 'fiecare cerere se scrie: nimic nu se strânge')
 o('Q02', PL, '      ultimul = doc;\n', '      if (!urmator) ultimul = doc;\n', 'e2e', 'scrierea strânsă ia primul document, nu cel mai nou: cel mai nou se pierde')
-o('Q03', PL, "  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>",
+o('Q03', TD, "  return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) =>",
   "  return `{${Object.keys(o).filter((k) => o[k] !== undefined).map((k) =>", 't', 'textul nu mai e canonic (cheile nesortate)')
-o('Q04', PL, 'const tinut = (x: object): string => texte.set(x, vechi.get(x) ?? jsonCanonic(x)).get(x)!;',
+o('Q04', TD, 'const tinut = (x: object): string => texte.set(x, vechi.get(x) ?? jsonCanonic(x)).get(x)!;',
   'const tinut = (x: object): string => texte.set(x, jsonCanonic(x)).get(x)!;', 't', 'textul pieselor nu se mai ține: 180 ms pe fiecare salvare la 100 000 de noduri')
 # ── Curățarea de la pornire ──────────────────────────────────────────────────────────────────────────────────────────
 o('C01', CU, '  if (await altaFilaScrie(idProiect)) return;\n', '', 'e2e', 'curățarea șterge cât altă filă are piesa în anulare')
