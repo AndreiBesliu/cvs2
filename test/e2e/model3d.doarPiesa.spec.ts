@@ -391,4 +391,99 @@ test('eroarea unui relief nu strică modelul bun care aștepta: el rămâne înc
   await expect(page.getByTestId('stare-3d-text')).toContainText('relief stricat', { timeout: 30_000 });
   await expect(p).toHaveAttribute('data-masti-piesa', '1');
   await expect(page.getByTestId('stare-3d')).not.toContainText('prisma.stl');
+  // Relieful căzut e tot chenarul: comutatorul se aplică și pe „Modelul”.
+  await expect(p).toHaveAttribute('data-doar', 'da');
+  await eFundal(page, [150, 120, 0], 'fața plăcii');
+  await nuEFundal(page, SUS, 'prisma');
+});
+
+/** Un triunghi asimetric (40 × 20 × 6), ca a doua piesă să nu semene cu prima. */
+function prismaAsim(): Buffer {
+  const a = [0, 0], b = [40, 0], c = [0, 20];
+  const v = (p: number[], z: number): string => `vertex ${p[0]} ${p[1]} ${z}`;
+  const tri = (x: string, y: string, z: string): string => `facet normal 0 0 0\nouter loop\n${x}\n${y}\n${z}\nendloop\nendfacet\n`;
+  let s = 'solid asim\n';
+  s += tri(v(a, 6), v(b, 6), v(c, 6));
+  s += tri(v(a, 0), v(c, 0), v(b, 0));
+  for (const [p, q] of [[a, b], [b, c], [c, a]] as const) s += tri(v(p, 0), v(q, 0), v(q, 6)) + tri(v(p, 0), v(q, 6), v(p, 6));
+  return Buffer.from(`${s}endsolid asim\n`, 'utf8');
+}
+
+test('două modele: „Doar piesa” ales după încărcarea primului și înaintea celui de-al doilea își face amândouă măștile', async ({ page }) => {
+  test.setTimeout(180_000);
+  await cuModelLent(page);
+  await importaPrisma(page);
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'asim.stl', mimeType: 'model/stl', buffer: prismaAsim() });
+  await expect(page.getByTestId('model-grila')).toHaveText(/^Câmpul: \d+ × \d+ celule/);
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  for (const [camp, v] of [['pozitie-x', '150'], ['pozitie-y', '100']] as const) {
+    const c = page.locator(`[data-camp="${camp}"]`);
+    await c.fill(v);
+    await c.press('Enter');
+    await expect(c).toHaveValue(v);
+  }
+  await intarzie(page, 3000);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect.poll(() => imparte(page), { timeout: 60_000 }).toBe(2);
+  const p = panza3d(page);
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 60_000 });
+  await expect(p).toHaveAttribute('data-masti-piesa', '2');
+  expect(await imparte(page)).toBe(2);
+  await eFundal(page, [250, 170, 0], 'fața plăcii');
+  await eFundal(page, LANGA, 'lângă prima piesă');
+  await nuEFundal(page, SUS, 'prima piesă');
+  await nuEFundal(page, [156, 106, 0], 'a doua piesă');
+});
+
+test('„Modelul” cu rețeaua modelului lipsă: „Doar piesa” se aplică, nu așteaptă la nesfârșit', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'prisma.stl', mimeType: 'model/stl', buffer: prisma() });
+  await expect(page.getByTestId('model-grila')).toHaveText(/^Câmpul: \d+ × \d+ celule/);
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, er) => {
+      const r = indexedDB.open('cncvs2-modele');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { er(r.error); };
+    });
+    await new Promise<void>((ok, er) => {
+      const tx = db.transaction([...db.objectStoreNames], 'readwrite');
+      for (const n of db.objectStoreNames) tx.objectStore(n).clear();
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { er(tx.error); };
+    });
+    db.close();
+  });
+  await page.reload();
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
+});
+
+test('câmpul pornit pe „Modelul”, lăsat pe „Tăiat”, se termină și nu se face din nou pentru „Doar piesa”', async ({ page }) => {
+  test.setTimeout(120_000);
+  await cuModelLent(page);
+  await importaPrisma(page);
+  await adauga(page, 'dreptunghi');
+  for (const [camp, v] of [['pozitie-x', '180'], ['pozitie-y', '150']] as const) {
+    const c = page.locator(`[data-camp="${camp}"]`);
+    await c.fill(v);
+    await c.press('Enter');
+    await expect(c).toHaveValue(v);
+  }
+  await page.locator('select[data-camp="rol"]').selectOption('exterior');
+  await intarzie(page, 6000);
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect.poll(() => imparte(page)).toBe(1);
+  await page.locator('[data-3d-vedere="taiat"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 90_000 });
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 60_000 });
+  expect(await imparte(page)).toBe(1);
 });

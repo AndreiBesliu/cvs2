@@ -345,7 +345,7 @@ După recenzia lui 3.Bw-11.
 După recenzia lui 3.Bw-12.
 
 - **Bugetele se măsoară de la intrarea cererii în funcție**, nu de la trimiterea din editor.
-- **Refuzul la 504** (`deadline-exceeded` fără detalii): textul lui („Contul n-a răspuns la timp”), nu cel al lipsei de internet.
+- **Refuzul la 504** (`deadline-exceeded` fără un refuz cunoscut): textul lui („Contul n-a răspuns la timp”), nu cel al lipsei de internet.
 - **Noaptea oprită** de o urcare numără și ea lista lipsă în Diagnoză (altfel atenția lipsea o noapte).
 - **Urcarea abia începută, fără nicio scriere, rămâne „inactivă”** și la plafon poate pleca înaintea celor care au scris de
   curând. Am respins „proaspătă după `creatLa`”: cu ea, urcarea care scrie de o vreme ar fi mai veche decât una abia

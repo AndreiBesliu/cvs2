@@ -25383,6 +25383,17 @@ nota, `aria-label`, două probe instabile.
 
 **Completed:** 27.12, 01:25 (UTC). Toate, cu probele întâi roșii.
 
+## 2026-12-27 — Felia 20.1↑l-4: a treia recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „recenzia lui 20.1↑l-3 (b77ece878) zice că se poate uni. […] Fă te rog 20.1↑l-4, pe o
+ramură nouă, `wip/3d-piesa-4`, din `unire-380`”: calea moartă sub StrictMode, relieful stricat care lasă comutatorul fără
+efect, golurile din probe, câmpul plătit de două ori, jobul de mască bănuit; pornirea nu crește.
+
+**Started:** 27.12.
+
+**Completed:** 27.12, 06:11 (UTC). Toate, cu probele întâi (roșii: dezvoltare, relief, câmp de două ori). Jobul de mască: ținut
+după slot; la o schimbare a foii merge până la capăt, iar rezultatul se aruncă.
+
 ## 2026-12-26 — Felia 3.By-4: a treia recenzie a lui 3.By (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „3.By-4. Recenzia lui 3.By-3 (`1a1b1f884`) n-a găsit nimic adus de felie […]” (grupul
@@ -25438,6 +25449,14 @@ scoasă, trimiterea din `job.ts` la fișierele de probă adevărate.
 **Completed:** 02.01, 10:20. `cam.degajari.g15.afara.test.ts`: trei C-uri (subțire Ø3 ρ 5, lat Ø6 ρ 8 și 10) cu A afară și
 unul cu A în buzunar; pragul prin înjumătățire față de p + ρ√2, omiterile la d-urile recenzenților, ≥ 1 mm măsurat pe G-code.
 Otrăvurile 10.9g14: 12, U08, R1 și R7 prinse acum, U10 scăpată (notată). Programul nu se schimbă.
+
+## 2027-01-02 — 3.Bw-14: mărunțișurile recenziei lui 3.Bw-13 (agent, pe `wip/audit-7-cont-14`) (Model: Claude Sonnet 5.6)
+
+**Started:** 02.01, 10:05 UTC: „3.Bw-14: recenzia lui 3.Bw-13 (14a77831f) spune „se poate uni”, fără nimic important. […]
+Fă 3.Bw-14 pe o ramură nouă, `wip/audit-7-cont-14`, din eb5ce1cbe”.
+
+**Completed:** 02.01. Patru probe pentru otrăvurile scăpate (codul din detalii, lista lipsă pe cont, fereastra la marcajele în
+drum și la încheierea moartă), granița la 10:05, textele aliniate. Fără schimbare de comportament.
 
 ## 2026-12-26 — Felia 3.Za: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
 
