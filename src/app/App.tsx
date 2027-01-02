@@ -359,7 +359,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const dinBaza = useRef<Document>(docPornire);
   /** Ce e sigur în browser (scris de fila asta sau venit din bază): alt document pe planșă e muncă nesalvată (felia 3.Bv). */
   const salvat = useRef<Document>(docPornire);
-  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. Cine pune acordul îl și ia înapoi, dacă pagina n-a plecat (felia 3.Bv-2). */
+  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă. Acordul e pentru o singură plecare (felia 3.Bv-3). */
   const plecare = useRef(false);
   // Acțiunile citesc și scriu starea sincron: referința ține mereu ultima valoare, starea React redesenează.
   const indexActiva = indexFoaieActiva(istoric.doc, foaieAleasa);
@@ -968,14 +968,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const nesalvat = (): boolean => curenta.current.istoric.doc !== salvat.current;
   // Închiderea sau reîncărcarea filei, cu muncă nesalvată: browserul întreabă (felia 3.Bv), și când fila nu scrie deloc
   // (proiectul nu se deschide, fără memorie, conflict) sau salvarea a căzut.
+  // O singură proprietate, fără curățare: rămâne și când planșa cade în ErrorBoundary, cu munca nesalvată (felia 3.Bv-4).
   useEffect(() => {
-    const laPlecare = (e: BeforeUnloadEvent): void => {
-      if (plecare.current || !nesalvat()) return;
+    window.onbeforeunload = (e: BeforeUnloadEvent): void => {
+      if (plecare.current) { plecare.current = false; return; }
+      if (!nesalvat()) return;
       e.preventDefault();
       e.returnValue = '';
     };
-    window.addEventListener('beforeunload', laPlecare);
-    return () => { window.removeEventListener('beforeunload', laPlecare); };
   }, []);
 
   // Salvarea: fiecare document nou (după o comandă, o anulare sau o refacere) pleacă în IndexedDB, doar din fila care scrie.
@@ -995,7 +995,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     scrisa.then(
       (scris) => { salvat.current = scris; setEroareSalvare(null); },
       (e: unknown) => {
-        jurnal.adauga('salvare', e);
+        // O scriere strânsă din mai multe schimbări cade o singură dată, deci intră o dată în jurnal (felia 3.Bv-3).
+        const x = e as { vazuta?: boolean };
+        if (!x.vazuta) jurnal.adauga('salvare', e);
+        x.vazuta = true;
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
         if (e instanceof ConflictDeScriere) setMod('conflict');
         else setEroareSalvare(e instanceof Error ? e.message : String(e));
@@ -1915,7 +1918,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {...(desen ? { desen } : {})}
             suprapunere={(v, m, l, dep) => (
               <Suspense fallback={null}>
-                <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
+                <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null} inMod={modDinExport || modImagine !== null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={contextVedere.aspect} onFreze={contextVedere.freze} onAbonament={deschideAbonamentul} onSetari={contextVedere.setari} onProiecte={contextVedere.proiecte} toateFoile={toateFoile}
@@ -2119,7 +2122,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} plecare={plecare} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} plecare={plecare} cip={setFisierSalvat} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
           trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />
