@@ -218,6 +218,14 @@ schimbă.
   anulează și nu reia un câmp în calcul (regula din 20.1↑d-4). Măștile alese după încărcare se fac separat, din câmpul
   ținut; o încărcare în curs și le face la capăt. Cât un relief sau un model încă se încarcă, „Modelul” arată placa
   întreagă. Eroarea unui element nu mai strică celelalte modele, iar refuzul dat cât ține un mod nu rămâne după el.
+- **Completare din 27.12.2026 (felia 20.1↑l-4), după a treia recenzie:**
+  - controlerul măștilor se face în efect, nu la prima randare: sub `StrictMode` (dezvoltare) curățarea de montare îl
+    anula, iar „Doar piesa” ales după încărcare nu mai făcea nimic (proba `test/e2e/vedere3d.dezvoltare.spec.ts`, în
+    serverul de dezvoltare);
+  - un relief a cărui încărcare a căzut primește și el un slot cu motiv, deci comutatorul se aplică; se încearcă din nou;
+  - o încărcare pornită merge până la capăt și dacă se trece pe „Tăiat”: câmpul nu se mai face de două ori;
+  - o cerere de mască se ține după slot, nu după loc. Un job de mască pornit nu se anulează la o schimbare a foii, doar
+    la închiderea vederii: rezultatul se aruncă, iar câmpul rămâne în memorie.
 - **Probele:** `test/unit/vedere3d.doarPiesa.test.ts` (masca, grila foii, pereții, pe hârtie),
   `test/e2e/model3d.doarPiesa.spec.ts` (o prismă cu baza triunghi: în afara ei fundal, pe ambele vederi; pereții; ținut
   după reîncărcare; chenarul unui relief; o plăcuță cu amprenta plină; un relief cu bază; rețeaua ștearsă din browser;

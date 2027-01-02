@@ -25383,6 +25383,17 @@ nota, `aria-label`, două probe instabile.
 
 **Completed:** 27.12, 01:25 (UTC). Toate, cu probele întâi roșii.
 
+## 2026-12-27 — Felia 20.1↑l-4: a treia recenzie a lui „Doar piesa” (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „recenzia lui 20.1↑l-3 (b77ece878) zice că se poate uni. […] Fă te rog 20.1↑l-4, pe o
+ramură nouă, `wip/3d-piesa-4`, din `unire-380`”: calea moartă sub StrictMode, relieful stricat care lasă comutatorul fără
+efect, golurile din probe, câmpul plătit de două ori, jobul de mască bănuit; pornirea nu crește.
+
+**Started:** 27.12.
+
+**Completed:** 27.12, 06:11 (UTC). Toate, cu probele întâi (roșii: dezvoltare, relief, câmp de două ori). Jobul de mască: ținut
+după slot; la o schimbare a foii merge până la capăt, iar rezultatul se aruncă.
+
 ## 2026-12-26 — Felia 3.By-4: a treia recenzie a lui 3.By (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: „3.By-4. Recenzia lui 3.By-3 (`1a1b1f884`) n-a găsit nimic adus de felie […]” (grupul

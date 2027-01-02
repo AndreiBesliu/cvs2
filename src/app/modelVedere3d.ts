@@ -58,8 +58,8 @@ export function aceleasiModele(a: readonly ModelDeIncarcat[], b: readonly ModelD
 
 /**
  * Locurile de încărcat (felia 20.1↑d-4): unul nou, cu altă formă sau altă scară, ori un model 3D al cărui câmp n-a ieșit
- * (rețeaua lipsă sau un motiv): acela se încearcă din nou, ca în CAM (un câmp căzut nu rămâne în memorie). Un relief cu
- * straturile lipsă rămâne cum e până i se schimbă forma.
+ * (rețeaua lipsă sau un motiv): acela se încearcă din nou, ca în CAM (un câmp căzut nu rămâne în memorie). La fel un relief
+ * a cărui încărcare a căzut (motivul). Un relief cu straturile lipsă rămâne cum e până i se schimbă forma.
  */
 export function deIncarcat(
   forme: ReadonlyMap<string, Omit<ModelDeIncarcat, 'slot'>>,
@@ -68,6 +68,7 @@ export function deIncarcat(
   return [...forme].filter(([k, r]) => {
     const m = tinute.get(k);
     if (!m || m.forma !== r.forma) return true;
-    return r.fel === 'model' && (m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined);
+    return r.fel === 'model' && (m.s !== (r.s ?? 1) || m.lipsa || m.motiv !== undefined)
+      || (r.fel === 'relief' && m.motiv !== undefined);
   }).map(([k]) => k);
 }
