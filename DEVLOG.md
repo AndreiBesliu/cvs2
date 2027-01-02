@@ -25497,3 +25497,19 @@ mai mare de 180°, capătul drept la 2,5 rotunjiri, razele capetelor de arc prin
 puținilor candidați și suprapunerea socotită pe loc (colectorul, 18 % → 8 % pe dreptunghiul de 4000²; diferența rămasă față de
 main, în zgomot, cu cifrele în ADR). Aria acului de păr îndreptată (~350 mm²), în ADR și în manual. Otrăvurile H30–H41 și
 ancorele mutate în `21.E-2.py`, `21.E-3.py`, `21.E-4.py`; poarta 0 VOID.
+
+## 2027-01-02 — Felia 21.E↑-6: mărunțișurile recenziei lui 21.E↑-5 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „Felia 21.E↑-6: cele patru mărunțișuri ale recenziei lui 21.E↑-5. […] Pornește 21.E↑-6
+din `origin/unire-388`, pe o ramură nouă `wip/21.E-6`.” (suprapunerea arcului fără probă de jos; iertarea de 1 % prea largă;
+laturile foarte lungi lângă originea grilei; aria acului de păr și cifrele de cost din ADR.)
+
+**Started:** 02.01, 15:10 UTC.
+
+**Completed:** 02.01. Probele întâi (`relief.vectori.granite.test.ts`): arcul de 90° cu capătul drept la 2,5 (plin) și la 5,5
+(gol) rotunjiri; iertarea strictă în corpusul razelor de arc (doar golul față de un plin la margine, unde oracolul sare, cel mult
+50 de celule; 21 iertate); latura de 30 000 mm cu capătul (și începutul) lângă origine și laturile de 12 … 30 000 mm pe 20 de
+direcții, pe normala capătului, h pe hârtie: roșii pe `30a8530ab` (codul; oracolul pe a doua). Codul: distanța de dincolo de
+început și de capăt, fiecare din capătul lui; oracolul: piciorul pe latură din capătul mai apropiat. Pe corpusul recenziei
+(~6 100 de extrudări), aceleași celule ca main. ADR 0380: aria acului de păr ≈ 350,5 mm² (175 + 175,5), costul „măsurat pe o
+mașină încărcată”, „Implementarea 21.E↑-6”. Otrăvurile `21.E-6.py` și ancorele mutate (F03, H03, H35, H37); poarta 0 VOID.

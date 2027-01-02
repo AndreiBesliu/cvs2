@@ -99,8 +99,8 @@ dincolo de bucata vecină, pe partea cealaltă a ei: e unirea benzilor, ca un pr
 (măsurat la recenzia lui 21.E↑-3): calea (5; 20) → (30; 20) → (5; 22), un ac de păr de 2 mm, cu profilul de 8 mm la stânga.
 La stânga, cele două benzi merg una spre alta: banda primei laturi (în sus, 8 mm) trece peste latura de întoarcere și umple
 deasupra ei, iar banda laturii de întoarcere (care merge înapoi, deci stânga ei e în jos) trece peste prima latură și umple sub
-ea. Împreună, ~350 mm² stau la **dreapta** laturii celei mai apropiate (pe hârtie, 175 mm² din banda primei laturi și ≈ 175,4 din a
-laturii de întoarcere; măsurat pe celule la a doua recenzie a lui 21.E↑-4, 350,5), deși profilul e „la stânga”. La dreapta, benzile merg
+ea. Împreună, ~350 mm² stau la **dreapta** laturii celei mai apropiate (pe hârtie, 175 mm² din banda primei laturi și 200,64 − 25,16 ≈ 175,5
+din a laturii de întoarcere; măsurat pe celule la a doua recenzie a lui 21.E↑-4, 350,5), deși profilul e „la stânga”. La dreapta, benzile merg
 în afară (prima în jos, a doua în sus) și nimic nu trece. Cine vrea profilul doar de partea fiecărei laturi cea mai apropiată
 desenează acul mai larg decât lățimea (sau alege „centrat”). Cealaltă cale, banda tăiată la mijlocul dintre bucăți (punctul cel mai apropiat de toată
 calea), ar goli ce acoperă bucata mai depărtată; rămâne o opțiune, dacă se cere.
@@ -373,7 +373,7 @@ mărunțișuri:
   (72 din 5 984 de extrudări la recenzie). Proba nouă (260 de căi din sămânță, arce la capete, ambele părți, ambele feluri de
   colțuri) le prinde pe amândouă; în listă, setul lor o are.
 - **Acul de păr** (mărunțiș 3), mai strâmt decât W, pe o parte: banda fiecărei laturi trece peste cealaltă (~350 mm² la
-  dreapta laturii celei mai apropiate, la stânga: 175 + ≈ 175,4 pe hârtie; nimic la dreapta; îndreptat la a doua recenzie, scria
+  dreapta laturii celei mai apropiate, la stânga: 175 + ≈ 175,5 pe hârtie; nimic la dreapta; îndreptat la a doua recenzie, scria
   330,5, din celulele numărate cu o margine). E decizia din §2 (unirea benzilor), scrisă acum cu
   exemplul, și în manual.
 - **Două șine la coordonate mari** (mărunțiș 4): proba pusă înapoi, ca pază (trecea și pe codul dinainte).
@@ -418,18 +418,46 @@ cele închise n-au niciun perete (77 592 de celule). Dar:
   în suprapunere) de cazurile noi din proba „chiar în suprapunere”; Q01 (suprapunerea cât o rotunjire), legată și de jos:
   capătul drept la 2,5 rotunjiri, plin (cea de sus, la 5,5, gol); Q05 și Q11 (banda și capătul arcului fără suprapunere) de un
   corpus cu vârfurile în centrele celulelor, pe 8 direcții, cu arce de 53°–254°, pe razele capetelor de arc, fără iertare (afară
-  de celulele chiar la marginea profilului, u = 0 sau W, numărate: cel mult 1 %).
-- **Acul de păr**: ~350 mm² (175 + ≈ 175,4 pe hârtie), nu 330,5 (numărat cu o margine); îndreptat în §2 și în manual.
+  de celulele chiar la marginea profilului, u = 0 sau W, numărate; în 21.E↑-6, strânsă: doar golul față de un plin la margine,
+  unde oracolul sare, cel mult 50 de celule).
+- **Acul de păr**: ~350 mm² (175 + ≈ 175,5 pe hârtie; în 21.E↑-5 scris „≈ 175,4”, îndreptat în 21.E↑-6), nu 330,5
+  (numărat cu o margine); îndreptat în §2 și în manual.
 - **Costul pe formele simple** (dreptunghiul de 4000²: 2,01 → 2,29 s la recenzie, în zgomot): până la 8 candidați, ordinea se
   face prin inserție (fără `subarray().sort()`), iar suprapunerea celulei se socotește pe loc din zero, nu într-o a doua variabilă
   a închiderii scrisă la fiecare celulă (un număr alocat pe celulă: colectorul, 18 % → 8 % din timpul extrudării). Cronometrat
   pe mașina încărcată (load ~40 pe 4 nuclee; cel mai bun din 6, alternate): dreptunghiul 1,99 s (main), 2,47 s (`7dd705a0c`),
   2,51 s (acum); rama cu colțuri-arc 3,91 / 3,01 / 2,83 s; cercul din două arce 5,79 / 4,35 / 3,74 s. Pe dreptunghi, profilul
   arată aceleași linii fierbinți ca main, iar o buclă identică în amândouă (numărarea celulelor pline) ia cu ~17 % mai multe
-  eșantioane în rularea nouă: diferența rămasă e în zgomot. Lăsat așa, cu cifrele.
+  eșantioane în rularea nouă. **Măsurat pe o mașină încărcată:** variația dintre rulări e mai mare decât diferența dintre
+  versiuni, deci nu se poate spune dacă diferența rămasă pe dreptunghi e zgomot (recenzia lui 21.E↑-5 n-a putut confirma nici ea).
+  Lăsat așa, cu cifrele; o măsură pe o mașină liniștită o poate lămuri.
 - **`ordineDupaMargine` cu −0**: nu schimbă rezultatul (aceeași margine); notă în cod.
 - **Otrăvurile** (`21.E-4.py`, H30–H41: pragul nou la latură și la arc, în cod și în oracol, în ambele sensuri; Q01, Q05, Q06,
   Q08, Q11; inserția descrescătoare) și ancorele mutate în `21.E-2.py`, `21.E-3.py` și `21.E-4.py` (F03, F04, G06, G07, G25,
   H03, H04, H20), rulate într-o clonă pe codul final, după baza verde: toate prinse, martorii scăpați. Poarta: 0 VOID.
   Pornirea, neschimbată; documentul rămâne v47.
+
+## Implementarea 21.E↑-6 (după recenzia lui 21.E↑-5)
+
+Recenzia (pe `a707b94b3`): „se poate uni” (21.E↑-4…-5 au intrat ca unirea 388). Patru mărunțișuri:
+- **Suprapunerea arcului n-avea probă de jos:** banda arcului cu 1 · zero în loc de 4 · zero trecea de toate probele. Proba nouă,
+  ca Q01 la latură: un arc de 90° cu capătul drept la 2,5 rotunjiri de centrul coloanei 1000 o umple (h pe hârtie), iar la 5,5
+  rotunjiri coloana e goală; cu otrava, coloana rămâne goală.
+- **Iertarea din corpusul razelor de arc** ierta orice nepotrivire cu valoarea plină la marginea profilului, și două valori pline
+  diferite (otrava M12 a recenziei, centrat, u tăiat la 0 dincolo de profil: 8 344 de celule greșite, prinse doar de prag). Acum
+  se iartă doar golul față de un plin chiar la marginea profilului, unde oracolul sare la ±1e-6 (ca în `fataDeOracol`), cel mult
+  50 de celule (iertate: 21 din 82 314, toate la u = W, ca în main).
+- **Laturile foarte lungi, lângă originea grilei:** t se socotea din începutul îndepărtat, iar pragul folosea zero-ul celulei;
+  la L = 30 000 mm, eroarea lui (t − 1) · L ajungea la 6 · zero, iar celule chiar pe normala capătului ieșeau goale (main și
+  oracolul le umpleau). Acum cât e celula dincolo de început și de capăt se socotește fiecare din capătul lui (banda, regula
+  vecinei și domeniul vârfului). **Oracolul avea aceeași slăbiciune** (piciorul pe latură din capătul îndepărtat: 8 celule greșite
+  pe laturi de 30 000 mm, pe 20 de direcții); acum ia piciorul din capătul mai apropiat. Probele, roșii pe `30a8530ab` (codul, și
+  oracolul pe a doua): latura de 30 000 mm cu capătul lângă origine, calea întoarsă (începutul lângă origine) și laturi de
+  12 … 30 000 mm care se termină lângă origine, pe 20 de direcții, fiecare celulă de pe normala capătului ca pe hârtie, în cod și
+  în oracol. Pe corpusul recenziei (~6 100 de extrudări), aceleași celule ca main.
+- **ADR-ul:** aria acului de păr, 175 + 200,64 − 25,16 ≈ 350,5 mm² (nu „≈ 175,4”); la cost, scris că e măsurat pe o mașină
+  încărcată, fără să promită că diferența e zgomot.
+- **Otrăvurile** (`21.E-6.py`: suprapunerea arcului de jos și de sus, M12, distanța de dincolo de capăt și de început socotită din
+  capătul îndepărtat, piciorul și capătul de început în oracol, plus martorul) și ancorele mutate (F03, H03, H35, H37), rulate
+  într-o clonă, după baza verde: toate prinse, martorii scăpați. Poarta: 0 VOID. Pornirea, neschimbată; documentul rămâne v47.
 
