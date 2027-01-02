@@ -58,8 +58,13 @@ export function instaleazaFocusInapoi(): void {
     set: (g: Gest | null) => { acum = g; },
   });
   const afara = (): void => { asteapta = inFereastra = null; nr++; };
-  gest.ceruta = (c = acum) => {
+  // Un gest dat ca șir e o cerere citită înaintea acestui modul (Ctrl+S ales înaintea editării): fără numărătoare, se ia ca citită
+  // la numărătoarea 0, deci nu mai trece după un gest făcut de când a venit modulul (recenzia lui 28.1↑v-14). Fără argument,
+  // gestul de acum.
+  gest.ceruta = (...a) => {
+    let c = a.length === 0 ? acum : a[0] ?? null;
     if (c === null) return;
+    if (typeof c === 'string' && a.length > 0) c = { g: c, n: 0 };
     if (typeof c === 'object') { if (c.n !== nr || document.querySelector(DESCHISA) !== null) return; c = c.g; }
     asteapta = c;
   };
@@ -132,13 +137,16 @@ export function instaleazaFocusInapoi(): void {
   // „Frezele mele” deschise cu mausul) nu schimbă gestul celei de dedesubt. Focusul se întoarce cu gestul ultimei ferestre
   // închise, adică al celei după care nu mai rămâne niciuna.
   const gestul = new WeakMap<Element, boolean>();
-  // O fereastră care își schimbă rădăcina (importul: DialogImport ↔ relieful ↔ modelul, sau la fiecare fișier din coadă) e
-  // scoasă și pusă la loc în același lot, cu același titlu (`aria-labelledby`): rădăcina nouă moștenește gestul celei vechi
-  // și nu ia gestul clicului dat în ea (felia 28.1↑v-13). Exportul → raportul au titluri deosebite: rămâne o fereastră nouă.
-  // Regula titlului (felia 28.1↑v-14): id-ul din `aria-labelledby` e al unei singure ferestre și același pe toate rădăcinile
-  // ei. Două ferestre diferite cu același id s-ar lua drept una, iar a doua ar moșteni pe tăcute gestul primei; o fereastră
-  // cu două id-uri (un pas al ei cu alt titlu) ar fi socotită nouă și ar lua gestul clicului care a dus acolo. O păzește
-  // `test/unit/ferestre.titluri.test.ts`: un titlu pus pe rădăcinile din mai multe fișiere trebuie să fie în lista lui.
+  // Gestul ține de rădăcina DOM a ferestrei: cât rădăcina rămâne (React o refolosește: adresa → instalarea extensiei, pe
+  // același `<Fereastra>`, doar cu alt `aria-labelledby`), fereastra își păstrează gestul, oricare i-ar fi titlul. Titlul
+  // contează doar când rădăcina e înlocuită: o fereastră care își schimbă rădăcina (importul: DialogImport ↔ relieful ↔
+  // modelul, sau la fiecare fișier din coadă) e scoasă și pusă la loc în același lot, cu același titlu: rădăcina nouă
+  // moștenește gestul celei vechi și nu ia gestul clicului dat în ea (felia 28.1↑v-13). Exportul → raportul au rădăcini și
+  // titluri deosebite: rămâne o fereastră nouă.
+  // Regula titlului (feliile 28.1↑v-14, v-15): id-ul din `aria-labelledby` e al unei singure ferestre și același pe toate
+  // rădăcinile ei. Două ferestre diferite cu același id s-ar lua drept una, iar a doua ar moșteni pe tăcute gestul primei; o
+  // fereastră cu două id-uri pe rădăcini diferite ar fi socotită nouă și ar lua gestul clicului care a dus acolo. O păzește
+  // `test/unit/ferestre.titluri.test.ts` (cu cazurile pe care nu le vede, scrise acolo).
   const titlu = (n: Element): string | null => n.getAttribute('aria-labelledby');
   new MutationObserver((schimbari) => {
     const g = asteapta ?? inFereastra;

@@ -8,6 +8,7 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { adauga } from './ajutor-panza.ts';
 import { CAPABILITATI } from '../../shared/capabilitati.ts';
+import { impacheteaza } from '../../scripts/impacheteaza-extensie.ts';
 
 test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
 
@@ -479,6 +480,15 @@ async function tineCtrlS(page: Page): Promise<() => void> {
   return () => { da(); };
 }
 
+/** Ține bucata ferestrei „Proiectele” până la `da()`, deci fereastra nu apare până atunci. Bucata vine în fundal după pornire
+ * (lista de preîncărcare), deci se ține înainte de pagină. */
+async function tineFereastraProiecte(page: Page): Promise<() => void> {
+  let da = (): void => undefined;
+  const gata = new Promise<void>((r) => { da = r; });
+  await page.route('**/assets/Proiectele-*.js', async (ruta) => { await gata; await ruta.continue(); });
+  return () => { da(); };
+}
+
 async function enterPeCtrlS(page: Page): Promise<void> {
   const paleta = page.locator('.paleta[role="dialog"]');
   await page.locator('[data-actiune="vedere.paleta"]:visible').first().click();
@@ -835,8 +845,9 @@ test('Enter pe „Salvează în fișier”, apoi Escape oprit de unealta Arc câ
 // deci a doua nu o reînarmează pe prima. Cu o singură numărătoare pe pagină, prima trecea uneori (3 din 4, 1 din 4).
 for (const ordinea of ['Enter, apoi clic', 'clic, apoi Enter'] as const) {
   test(`două cereri „Salvează în fișier” în zbor (${ordinea}): „Proiectele” urmează a doua cerere (28.1↑v-14)`, async ({ page }) => {
-    // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+    // Bucățile vin în fundal după pornire (lista de preîncărcare), deci se țin înainte de pagină.
     const da = await tineCtrlS(page);
+    const daFereastra = await tineFereastraProiecte(page);
     await pregateste(page, 'modern');
     await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
     const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
@@ -851,7 +862,34 @@ for (const ordinea of ['Enter, apoi clic', 'clic, apoi Enter'] as const) {
       await expect(paleta).toHaveCount(0);
     };
     if (ordinea === 'Enter, apoi clic') { await cuTasta(); await cuClic(); } else { await cuClic(); await cuTasta(); }
+    // Ordinea rea, forțată (recenzia lui 28.1↑v-14): prima cerere (cea veche) își face `gest.ceruta` după a doua, dar înainte
+    // să apară fereastra. Fiecare `laCtrlS` întreabă întâi lista bazelor (`legatura`); prima întrebare se ține până după ce a
+    // doua cerere a terminat, iar fereastra „Proiectele” așteaptă până după prima. Cu o singură numărătoare pe pagină (v-13),
+    // cererea veche trecea mereu; fără forțare, doar uneori (3 din 6).
+    await page.evaluate(() => {
+      const w = window as unknown as { __prima?: () => void; __aDoua?: boolean };
+      const orig = IDBFactory.prototype.databases;
+      let n = 0;
+      IDBFactory.prototype.databases = function (this: IDBFactory) {
+        const p = orig.call(this);
+        const i = n++;
+        if (i === 0) return new Promise((r) => { w.__prima = () => { r(p); }; });
+        if (i === 1) return p.then((v) => { w.__aDoua = true; return v; });
+        return p;
+      };
+    });
     da();
+    await expect.poll(() => page.evaluate(() => {
+      const w = window as unknown as { __prima?: () => void; __aDoua?: boolean };
+      return w.__aDoua === true && typeof w.__prima === 'function';
+    })).toBe(true);
+    await page.evaluate(async () => {
+      const w = window as unknown as { __prima: () => void };
+      await new Promise((r) => setTimeout(r, 50));
+      w.__prima();
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    daFereastra();
     await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
@@ -860,12 +898,66 @@ for (const ordinea of ['Enter, apoi clic', 'clic, apoi Enter'] as const) {
   });
 }
 
+/** Ține bucata modulului editării (cu `focusInapoi`) până la `da()`. */
+async function tineEditarea(page: Page): Promise<() => void> {
+  let da = (): void => undefined;
+  const gata = new Promise<void>((r) => { da = r; });
+  await page.route('**/assets/Editare-*.js', async (ruta) => { await gata; await ruta.continue(); });
+  return () => { da(); };
+}
+
+test('Enter pe „Salvează în fișier” înaintea modulului editării, apoi un clic pe „Grila” cât se așteaptă: „Proiectele” nu iau gestul de dinainte (28.1↑v-15)', async ({ page }) => {
+  // Cererea citită înaintea lui `focusInapoi` e un șir, fără numărătoare: ordinea rea, forțată, ținând ambele bucăți.
+  const daEditarea = await tineEditarea(page);
+  const da = await tineCtrlS(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('cncvs2.aranjament', JSON.stringify({ v: 1, aranjament: 'modern', densitate: 'normala' }));
+  });
+  await page.goto('/');
+  await expect(page.locator('[data-actiune="vedere.paleta"]:visible').first()).toBeVisible();
+  await expect(page.locator('[data-editare="lipire"]')).toHaveCount(0);
+  await enterPeCtrlS(page);
+  daEditarea();
+  await page.locator('[data-editare="grila"]').first().click();
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test('o tastă pe Extensii, adresa din link, apoi „Descarcă” cu mausul: fereastra își păstrează rădăcina și gestul, deci la Escape focusul revine pe Extensii (28.1↑v-15)', async ({ page }) => {
+  const salut = impacheteaza('extensii/salut').octeti;
+  await page.route('https://extensii.test/**', (r) => r.fulfill({
+    headers: { 'access-control-allow-origin': '*', 'content-type': 'application/zip' }, body: Buffer.from(salut),
+  }));
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const extensii = page.locator('[data-extensii="buton"]');
+  await extensii.focus();
+  await page.keyboard.press('a');
+  await page.evaluate(() => { location.hash = `#instaleaza=${encodeURIComponent('https://extensii.test/salut.zip')}`; });
+  await expect(page.getByTestId('extensii-adresa')).toBeVisible();
+  const radacina = await page.getByTestId('extensii-adresa').elementHandle();
+  await page.locator('[data-extensii="descarca"]').click();
+  await expect(page.getByTestId('extensii-instalare').locator('h2')).toHaveText('Instalezi „Salut”?');
+  // Aceeași rădăcină DOM (React o refolosește), cu alt titlu: gestul ține de rădăcină, nu de titlu.
+  expect(await radacina?.evaluate((n) => n.isConnected && n.getAttribute('data-testid'))).toBe('extensii-instalare');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('extensii-instalare')).toHaveCount(0);
+  await expect(extensii).toBeFocused();
+});
+
 test('o fereastră deschisă la pornire, înaintea modulului editării (biblioteca din adresă): la Escape, focusul rămâne pe pagină (28.1↑v-14)', async ({ page }) => {
+  // Ordinea din titlu, forțată (recenzia lui 28.1↑v-14): modulul editării se ține până după ce apare biblioteca.
+  const daEditarea = await tineEditarea(page);
   await page.addInitScript(() => {
     localStorage.setItem('cncvs2.aranjament', JSON.stringify({ v: 1, aranjament: 'modern', densitate: 'normala' }));
   });
   await page.goto('/#biblioteca=trenulet');
   await expect(page.getByTestId('fereastra-biblioteca')).toBeVisible();
+  await expect(page.locator('[data-editare="lipire"]')).toHaveCount(0);
+  daEditarea();
   await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('fereastra-biblioteca')).toHaveCount(0);

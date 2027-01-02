@@ -25574,3 +25574,15 @@ vede pe „Modelul”, reîncercarea reliefului și cutia rotită fără probă,
 
 **Completed:** 02.01. Toate, cu probele întâi; memoria câmpurilor e limită scrisă în ADR 0350, nu eliberare.
 
+
+## 2027-01-02 — Felia 28.1↑v-15: recenzia lui 28.1↑v-14 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, după recenzia lui 28.1↑v-14 („se poate uni”, unirea 391): cererea Ctrl+S citită înaintea
+modulului editării trece după un gest nou; ADR-ul greșește la adresă → instalare; găurile pazei titlurilor; ordinea forțată în
+probele celor două cereri și a ferestrei de la pornire; cifra pornirii din ADR.
+
+**Started:** 02.01, 18:40 UTC.
+
+**Completed:** 02.01. `unire-391` adus. `gest.ceruta` ia un șir ca cerere la numărătoarea 0; comentariul din `focusInapoi.ts`
+și ADR 0250 spun că gestul ține de rădăcina DOM; paza `ferestre.titluri.test.ts` rescrisă pe etichetele JSX întregi; probele
+întâi (cererea dinaintea editării, roșie pe v-14). Pornirea neschimbată (124,419 / 125). Otrăvurile: `test/otravuri/28.1v-15.py`.

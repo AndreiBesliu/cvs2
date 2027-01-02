@@ -1100,8 +1100,9 @@ Recenzia celor două felii a zis că se pot uni (unirea 377) și a lăsat patru 
    rădăcini ale importului); un titlu care nu se poate citi din cod cade, afară de cele două cadre comune, citite din apelurile
    lor (`<Fereastra test="…">` al extensiilor, `<Fereastra id="…">` al raportărilor). **Paza a găsit o ciocnire:** raportarea
    din meniul contului folosea `raport-titlu`, titlul raportului foilor; acum e `raportare-titlu`. Bănuiala recenzentului
-   (`extensii-adresa` → `extensii-instalare`) e adevărată și e regula: titluri diferite, deci fereastră nouă, cu gestul clicului
-   care a dus acolo („Continuă” cu mausul lasă la Escape focusul pe pagină), ca raportul deschis din export.
+   (`extensii-adresa` → `extensii-instalare`) **nu e adevărată** (îndreptat în 28.1↑v-15): `InstalarePachet` întoarce
+   `<Fereastra>` pe același loc, deci React refolosește rădăcina și schimbă doar `aria-labelledby`. Fereastra rămâne aceeași,
+   cu gestul ei: o tastă pe Extensii, apoi „Descarcă” cu mausul, la Escape focusul revine pe Extensii.
 3. **Antetul listei 28.1v-13** spune acum ce face codul (semnul doar pentru un cadru, pus înaintea lui `focus()`), iar fișa și
    ADR-ul spun câte otrăvuri v-13 au fost prinse.
 4. **Semnul lui Tab are probă:** paleta deschisă din tastatură de pe butonul ei, butonul ascuns înainte de Escape, apoi un clic
@@ -1111,7 +1112,28 @@ Recenzia celor două felii a zis că se pot uni (unirea 377) și a lăsat patru 
 În plus, proba ferestrei deschise la pornire, înaintea modulului editării (`/#biblioteca=trenulet`): la Escape, focusul rămâne
 pe pagină (verde: `focusInapoi` nu vede fereastra, deci nu-i dă niciun gest).
 
-Pornirea, neschimbată (cu ușa și cu Atelierul 124,829 / 125, cât unirea 377). Probele întâi, roșii pe v-13: cele două cereri
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,419 / 125; cifra de 124,829 scrisă aici întâi era greșită, v-15). Probele întâi, roșii pe v-13: cele două cereri
 Ctrl+S în zbor, în ambele ordini (11 din 12 căzute pe codul de dinainte), și paza titlurilor (cade pe `raport-titlu`).
 **Otrăvurile:** `test/otravuri/28.1v-14.py` (J01–J03); mutate pe codul nou: H01, H02, H04 (28.1v-12), G12 (28.1v-11),
 I04 (28.1v-13).
+
+## Implementarea (28.1↑v-15): recenzia lui 28.1↑v-14
+
+1. **Cererea citită înaintea modulului editării.** Înainte de `focusInapoi` (vine cu editarea), `gest.acum` e un șir: Ctrl+S
+   ales cu Enter din paletă înaintea editării ducea un `'tastatura'` fără numărătoare, care trecea și după un gest nou (un clic
+   pe „Grila”), deci la Escape focusul revenea pe „Grila” (regresie față de v-13). Acum un gest dat ca șir lui `gest.ceruta` e o
+   cerere citită la numărătoarea 0; fără argument, `gest.ceruta()` ia gestul de acum, ca până acum. Proba ține bucățile
+   editării și ale lui Ctrl+S, cu ordinea rea forțată (roșie pe v-14).
+2. **Gestul ține de rădăcina DOM.** Adresa → instalarea extensiei e aceeași rădăcină, cu alt titlu (React o refolosește), deci
+   aceeași fereastră, cu gestul ei; titlul contează doar când rădăcina e înlocuită (importul). Textul lui v-14 de mai sus e
+   îndreptat, iar purtarea e fixată de o probă. Nu facem din pasul instalării o fereastră nouă: omul e în aceeași fereastră.
+3. **Paza titlurilor** citește etichetele JSX întinse pe mai multe rânduri, `aria-modal={true}` și rădăcinile `<dialog>`
+   (Manualul); numără rădăcinile, nu fișierele (două ferestre ale raportărilor pe același titlu cad), socotește `<Fereastra
+   test>` la fișierul apelant, cere un `test` literal și cade la o intrare a listei rămasă fără rădăcini. Lista ține acum și
+   instalarea extensiei (zece rădăcini, din `Instalare.tsx`). Ce nu vede (o componentă nouă cu titlul ca proprietate, rădăcini
+   fără JSX, paginile din afara editorului) e scris în comentariul ei.
+4. **Cele două cereri în zbor:** proba forțează ordinea rea, prima cerere (cea veche) își face `gest.ceruta` după a doua, dar
+   înainte să apară fereastra (ține lista bazelor a primei cereri și bucata „Proiectelor”), deci I04 e prinsă mereu, nu 3 din 6.
+5. **Fereastra de la pornire:** proba ține bucata editării până apare biblioteca, deci merge pe drumul din titlu.
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,419 / 125). **Otrăvurile:** `test/otravuri/28.1v-15.py` (K01–K15).
