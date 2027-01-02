@@ -11,7 +11,7 @@ import { programeDopuriDrepte } from '../cam/dopDrept.ts';
 import type { DopCalculat } from '../cam/incrustatie.ts';
 import { planuriRelief, programDinDocument, REGIM_IMPLICIT, type CoteRelief, type Regim, type RezultatJob } from '../cam/job.ts';
 import { cotePuncte, loturiCote, type CerereCote } from '../cam/reliefFinisare.ts';
-import { motivMiscariAer } from '../cam/regimExport.ts';
+import { motivMiscariAer, motivProbaAer } from '../cam/regimExport.ts';
 import { PLAFON, type Document } from '../model/document.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { repara, verificaPentruPanou, type RezultatReparare, type VerificarePanou } from '../model/reparare.ts';
@@ -189,6 +189,13 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
   const aer = motivMiscariAer(p.zSigur, p.parcare);
   if (aer) return { ok: false, motiv: aer };
   const contract = CONTRACTE[p.post ?? 'grbl-11'];
+  // Proba în aer (ADR 0297, S3): în margini, și doar pe un controler care o poate spune în antet (RichAuto n-are comentarii).
+  const proba = motivProbaAer(p.probaAer);
+  if (proba) return { ok: false, motiv: proba };
+  if (p.probaAer !== undefined && contract.comentariu === null) {
+    return { ok: false, motiv: `${contract.nume} n-are comentarii: proba în aer nu se poate spune în program` };
+  }
+  const aerProba = p.probaAer !== undefined ? { probaAer: p.probaAer } : {};
   const regim: Regim = {
     ...REGIM_IMPLICIT, ...(p.zSigur !== undefined ? { zSigur: p.zSigur } : {}),
     // Banca de burghie (ADR 0309 §5): doar pe programul foii; dopurile își au fișierele lor, fără ea.
@@ -246,7 +253,7 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     ...(iesire ? { iesireConfirmata: iesire.depasire } : {}), ...parcare,
     ...(ocolite.length > 0 ? { ocolire: { locuri: ocolite.length, maxim: maximOcolit } } : {}),
     // Doar când programul chiar e reordonat (felia 28.9↑s-6): altfel e cel în ordinea desenului, cu antetul de dinainte.
-    ...(job.reordonat === true ? { drumScurt: true as const } : {}),
+    ...(job.reordonat === true ? { drumScurt: true as const } : {}), ...aerProba,
   });
   if (!e.ok) return e;
   // Dopurile incrustațiilor (ADR 0170 §3): câte un program pe semifabricatul lui, cu originea în colțul ales și Z0 mereu pe fața
@@ -262,7 +269,7 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     const iesireDop = iesireDinFoaie(d.program, semifabricat);
     const ed = await exporta(d.program, { foaie: semifabricat, origine: p.origine, z0: 'sus' }, contract, {
       asteptareAx: ASTEPTARE_AX, unitati: p.unitati ?? 'mm', ...(p.strategieScula ? { strategieScula: p.strategieScula } : {}),
-      ...(iesireDop ? { iesireConfirmata: iesireDop.depasire } : {}), ...parcare,
+      ...(iesireDop ? { iesireConfirmata: iesireDop.depasire } : {}), ...parcare, ...aerProba,
     });
     if (!ed.ok) return { ok: false, motiv: `dopul ${k + 1} (${d.element}): ${ed.motiv}` };
     const fisiere = ed.fisiere.map((f) => ({ ...f, nume: numeFisierDop(f.nume, k, contract.numeScurt === true) }));

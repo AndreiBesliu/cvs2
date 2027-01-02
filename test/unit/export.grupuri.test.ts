@@ -59,8 +59,9 @@ test('grupurile fiecărui fel de operație, în ordinea din fereastră; ce nu se
   // Textura (ADR 0307, felia 17.A↑d): rândurile, scobiturile și marginea; fără sens (rândurile merg dus-întors).
   assert.deepEqual(grupuriOperatie(fel({ tip: 'textura' })), ['taietura', 'freza', 'adancime', 'randuri', 'scobituri', 'margine-textura']);
   assert.deepEqual(GRUPURI_FOAIE, ['foi', 'origine', 'z0']);
-  // Ordinea pieselor (ADR 0297, S1; felia 28.9↑s-1): după Z-ul sigur și parcare, înaintea setărilor `$$`.
-  assert.deepEqual(GRUPURI_MASINA, ['post', 'unitati', 'fisier', 'schimbare', 'aer', 'drum', 'setari']);
+  // Ordinea pieselor (ADR 0297, S1; felia 28.9↑s-1): după Z-ul sigur și parcare, înaintea setărilor `$$`; proba în aer (S3,
+  // felia 28.9↑s-3) între ele, lângă Z-ul sigur, pe care îl ridică.
+  assert.deepEqual(GRUPURI_MASINA, ['post', 'unitati', 'fisier', 'schimbare', 'aer', 'proba', 'drum', 'setari']);
 });
 
 const bun: VerdictRand = {

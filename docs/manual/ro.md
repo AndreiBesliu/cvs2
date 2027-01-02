@@ -2723,6 +2723,16 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   fără comentarii (RichAuto), linia nu se poate scrie: acolo bifa e oprită, cu nota, iar piesele rămân în ordinea desenului
   (alegerea ta rămâne pentru celelalte posturi). Ca Z-ul sigur, bifa o ține **Mașina mea**; traseul și vederea 3D arată ordinea
   desenului. Oprită, programul e cel de dinainte.
+- **Proba în aer**: cu **Probă în aer: programul ridicat, nu taie** bifată, aplicația scrie programul ridicat pe Z cu câți mm
+  alegi la **Cu cât (mm)** (implicit 20, între 5 și 200): fiecare Z urcă exact cu atât, iar X, Y, avansurile și turațiile rămân.
+  Lași Z0 pe piesă, ca la tăiere, iar mașina face tot drumul deasupra ei, fără să taie: nu-ți muți Z0 de mână și nu uiți să-l pui
+  la loc. Fișierul o spune peste tot: numele are „-aer” înaintea extensiei (la fiecare fișier, la dopuri, la arhiva **Toate
+  foile** și la numele din ea), antetul are, după titlu, `(PROBA IN AER +20 mm: NU TAIE)`, Rezultatul și fișa de lucru o scriu
+  sus, iar fereastra **Mașina** o arată lângă fișier. Cu `$$` lipit (sau citit de la mașină), dacă Z-ul sigur plus proba (plus
+  grosimea foii, cu Z0 jos) trece de cursa Z a mașinii (`$132`), **Exportă** e oprit, cu motivul în grupul probei. Pe un controler
+  fără comentarii (RichAuto), antetul n-ar putea spune că e o probă: acolo bifa e oprită, cu nota. Bifa nu se ține: la fiecare
+  deschidere a ferestrei pornește oprită, ca un export adevărat să nu iasă din greșeală în aer. Pentru tăiere, exportă din nou
+  fără ea.
 
 **Mașina mea.** Ce ține de mașină și de felul în care lucrezi la ea se ține în browser, pentru toate proiectele: postul,
 unitățile, schimbarea frezei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei, ordinea pieselor și setările

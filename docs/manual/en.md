@@ -2834,6 +2834,16 @@ On the sheet and machine cards you choose:
   controller without comments (RichAuto) the line cannot be written: there the box is off, with a note, and the parts stay in
   drawing order (your choice stays for the other posts). Like the safe Z, the box is kept by **My machine**; the toolpath and the
   3D view show the drawing order. Turned off, the program is the same as before.
+- **Air test**: with **Air test: the program raised, it does not cut** ticked, the app writes the program raised in Z by the mm
+  you set in **By how much (mm)** (20 by default, from 5 to 200): every Z goes up by exactly that much, while X, Y, feeds and
+  speeds stay. You leave Z0 on the part, as for cutting, and the machine runs the whole path above it without cutting: you do not
+  move your Z0 by hand and cannot forget to put it back. The file says so everywhere: the name has “-aer” before the extension
+  (on every file, the inlay plugs, the **All sheets** archive and the names inside it), the header has, after the title,
+  `(PROBA IN AER +20 mm: NU TAIE)`, the Result and the job sheet say it at the top, and the **Machine** window shows it next to the
+  file. With `$$` pasted (or read from the machine), if the safe Z plus the test height (plus the sheet thickness, with Z0 at the
+  bottom) goes past the machine’s Z travel (`$132`), **Export** is off, with the reason in the air test group. On a controller
+  without comments (RichAuto) the header could not say it is a test: there the box is off, with a note. The box is not kept: each
+  time the window opens it starts off, so a real export does not come out in the air by mistake. To cut, export again without it.
 
 **My machine.** What belongs to the machine and to the way you work at it is kept in the browser, for all projects: the post,
 the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box, the part order and the

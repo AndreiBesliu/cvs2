@@ -161,6 +161,19 @@ export function montajDeclarat(p: ProgramIncarcat): MontajDeclarat | null {
 }
 
 /**
+ * Proba în aer declarată în antetul unui program exportat de aici (ADR 0297, S3; felia 28.9↑s-3: „PROBA IN AER +20 mm: NU
+ * TAIE”), în mm, ca fereastra Mașina s-o spună la vedere: programul e ridicat și nu taie. Null: un program adevărat, sau unul
+ * străin care n-o declară. Se citește ca montajul, în primele rânduri ale antetului.
+ */
+export function probaAerDeclarata(p: ProgramIncarcat): number | null {
+  for (let i = 0; i < Math.min(20, p.numar); i++) {
+    const m = /^\(PROBA IN AER \+(\d+(?:\.\d+)?) mm: NU TAIE\)\r?$/.exec(textLinie(p, i));
+    if (m) return Number(m[1]);
+  }
+  return null;
+}
+
+/**
  * Scula de montat la o oprire (ADR 0084): comentariul postului de dinaintea ei („(scula T2 freza plata D3.000)” sau
  * „(SCHIMBA SCULA: T2 …, apoi zero Z)”), căutat de la două linii înaintea barierei până la ultima ei. Null: o oprire fără
  * schimbare de sculă, sau un program care n-o descrie.

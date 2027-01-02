@@ -102,6 +102,11 @@ export type ParametriExport = {
    */
   readonly drumScurt?: boolean;
   /**
+   * Proba în aer (ADR 0297, S3; felia 28.9↑s-3): fiecare fișier al exportului (foaia, dopurile) ridicat cu atâția mm pe Z, cu
+   * antetul care o spune; numele primesc „-aer” pe firul principal (`cuAer`). Lipsă: programul adevărat, octet cu octet.
+   */
+  readonly probaAer?: number;
+  /**
    * Mandrina, motorul și marja mașinii (ADR 0392 §1, felia 21.A↑c-1), din Setări: cu ele, frezele cu lungimea liberă se judecă
    * pe programul foii. Lipsă: nicio judecată (exportul de dinainte).
    */

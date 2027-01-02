@@ -65,7 +65,8 @@ o('C01', CC, "    ...(p.drumScurt === true && contract.comentariu !== null ? { d
   'cererea exportului nu duce bifa în lucrare')
 o('M01', MM, "prinFoaie: true, setari: '', drumScurt: true,", "prinFoaie: true, setari: '', drumScurt: false,", 'unit',
   'bifa oprită implicit')
-o('E01', DE, "    ...(drumScurt && postAles?.comentarii !== false ? { drumScurt: true } : {}),\n  });", "  });", 'e2e', 'fereastra nu pune bifa în cerere')
+# 28.9↑s-3 (02.01): mutată pe codul de azi (după bifa drumului scurt, cererea primește proba în aer).
+o('E01', DE, "    ...(drumScurt && postAles?.comentarii !== false ? { drumScurt: true } : {}),\n    // Proba în aer", "    // Proba în aer", 'e2e', 'fereastra nu pune bifa în cerere')
 o('E02', EC, "      drumScurt={masina.drumScurt}\n", "      drumScurt={false}\n", 'e2e', 'fereastra nu citește bifa din „Mașina mea”')
 o('E03', EC, "      onDrumScurt={(bifata: boolean) => { schimbaMasinaMea({ drumScurt: bifata }); }}",
   "      onDrumScurt={(bifata: boolean) => { void bifata; }}", 'e2e', 'bifa din fereastră nu se ține')

@@ -25358,3 +25358,16 @@ proba a găsit că S1 putea întoarce două piese ale aceluiași rând aflate pe
 Proba întâi, `test/unit/drumScurt.niveluri.test.ts` (roșie pe `f298e2d95`); otrăvurile `test/otravuri/28.9s-7.py`, ancorele mutate
 în `28.9g-7.py`, `28.9g-8.py`, `5.9.py`. Fără drumul scurt, programul octet cu octet.
 
+## 2027-01-02 — Felia 28.9↑s-3: proba în aer (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după răspunsul owner-ului la sugestiile celui de-al doilea audit al ferestrei („S3 proba în
+aer”): ADR 0297, S3, cu oracolul întâi; oprită pe 02.01 pentru 28.9↑g-8, apoi mutată peste S2, g-8 și 28.9↑s-7.
+
+**Started:** 27.12, 06:45.
+
+**Completed:** 02.01, 17:10 UTC. ADR 0297, „Implementarea 28.9↑s-3”. Postul ridică programul cu N mm (`OptiuniPost.probaAer`,
+declarația în antet), exportul îl judecă și îl refuză pe un post fără comentarii, numele primesc „-aer”, fereastra are grupul
+„Proba în aer” (câmpul judecat și față de `$132`), Rezultatul, fișa de lucru și fereastra Mașina o spun. Probele întâi
+(`test/unit/probaAer.test.ts`, `test/e2e/export.probaAer.spec.ts`); otrăvurile `test/otravuri/28.9s-3.py` 35 / 35 și ancorele
+mutate în șapte liste, toate prinse. Fără bifă, programul octet cu octet.
+

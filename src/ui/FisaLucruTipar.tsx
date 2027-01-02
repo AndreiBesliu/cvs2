@@ -24,7 +24,7 @@ export type FoaieTipar = {
 /** O pagină de tipărit: rândurile ei și foaia ei (null: desenul n-a ieșit, fără mărime și fără desen). */
 export type PaginaTipar = PaginaFisa & { readonly foaie: FoaieTipar | null };
 
-export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onGata }: {
+export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, probaAer = null, limba, onGata }: {
   readonly pagini: readonly PaginaTipar[];
   /** XY0 și Z0, în cuvinte (ca în rândul „Foaia și originea” al listei). */
   readonly origine: string; readonly z0: string;
@@ -32,6 +32,8 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
   readonly masina: string;
   /** Z-ul sigur scris în program (mm), sau null fără unul bun. */
   readonly zSigur: number | null;
+  /** Proba în aer (ADR 0297, S3): cu câți mm a fost ridicat programul exportat, pe fiecare pagină; null la unul adevărat. */
+  readonly probaAer?: number | null;
   readonly limba: Limba;
   readonly onGata: () => void;
 }): ReactNode {
@@ -90,6 +92,7 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
                   </span>
                 </p>
               )}
+              {probaAer !== null && <p className="avertisment" data-fisa-lucru="proba-aer">{t('export.fisa-lucru.proba-aer', { mm: n.format(probaAer) })}</p>}
               <p data-fisa-lucru="origine">{origine}</p>
               {/* Dopul se taie mereu cu Z0 pe fața semifabricatului lui (ADR 0170 §3), oricare ar fi Z0 al foii. */}
               <p data-fisa-lucru="z0">{p.dop ? t('export.fisa-lucru.dop.z0') : z0}</p>

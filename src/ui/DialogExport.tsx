@@ -8,6 +8,7 @@ import type { Limba } from '../i18n/tipuri.ts';
 import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
   PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, pragTuratieMica, adancimePrinFoaie, propunereNume, turatieMaximaDin, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
+  cursaDin, PROBA_AER_IMPLICITA, PROBA_AER_MAXIMA, PROBA_AER_MINIMA,
   PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, TURATIE_IMPLICITA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
   type Coliziune, type Cutie, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati, unesteCutii,
 } from './actiuniExportTipuri.ts';
@@ -41,7 +42,7 @@ import {
   RAMPA_IMPLICITA, razaEliceImplicita, restBun, rezervaExplicatii, legaDescrierile, idDescriere, spatiuFolosit, textStrans, UNGHI_COBORARE_IMPLICIT, URECHI_IMPLICITE, type BunRand,
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
   copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, urechiGresitePeFoi, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
-  AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
+  AER_IMPLICIT, campuriAerGresite, campuriProbaGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, cheieFrezaT, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
   campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand, turatiiSubPrag,
@@ -553,6 +554,13 @@ export function DialogExport(
   /** Numele fișierului scris de om (ADR 0291 §5); `null`: propunerea din numele foii, care urmează colțul ales. */
   const [numeAles, setNumeAles] = useState<string | null>(null);
   const postAles = POSTURI_EXPORT.find((x) => x.id === post);
+  /**
+   * Proba în aer (ADR 0297, S3; felia 28.9↑s-3): bifa și cu cât, doar în fereastra deschisă (alegerea 3a: fiecare deschidere
+   * pornește fără probă, ca un export adevărat să nu iasă din greșeală în aer și o probă să nu iasă din greșeală în lemn).
+   */
+  const [probaPornita, setProbaPornita] = useState(false);
+  const [probaMm, setProbaMm] = useState(String(PROBA_AER_IMPLICITA));
+  const [probaExportata, setProbaExportata] = useState<number | null>(null);
   // „Trimite la mașină” (felia 28.1↑d) trimite doar ce vorbește senderul (familia GRBL); cu alt controler, butonul e iar
   // „Exportă”, iar nota postului spune de ce programul doar se descarcă.
   const trimiteAcum = trimite && postAles?.sender !== false && !activaGoala;
@@ -823,7 +831,18 @@ export function DialogExport(
     ...(parametriAer(aer) ?? {}),
     // Drumul cel mai scurt (ADR 0297, S1): doar pornit; oprit, cererea de dinainte.
     ...(drumScurt && postAles?.comentarii !== false ? { drumScurt: true } : {}),
+    // Proba în aer (ADR 0297, S3): doar bifată, pe un controler cu comentarii, cu câmpul bun (altfel Exportă e oprit).
+    ...(probaCeruta && probaBuna ? { probaAer: citesteNumar(probaMm) ?? PROBA_AER_IMPLICITA } : {}),
   });
+  /**
+   * Exportă cererea ferestrei și ține minte proba în aer trimisă (ADR 0297, S3): Rezultatul și fișa de lucru o spun. Orice câmp
+   * schimbat după clic face vechi rezultatul (`schimbat`), deci rezultatul arătat e mereu al ultimei cereri.
+   */
+  const exporta = (extra: Pick<CerereExport, 'confirmareColiziuni' | 'ocolire'>): void => {
+    const c = cerereFereastra(extra);
+    setProbaExportata(c.probaAer ?? null);
+    onExporta(c);
+  };
   // Plăcuțele cu textul ieșit (răspunsul 5): bifa ține lista văzută; cu confirmarea aleasă, fără ea nu se exportă.
   const pl = toate ? placuteToate : placute;
   /**
@@ -1297,6 +1316,22 @@ export function DialogExport(
   const numeBun = motivNumeFisier === null;
   // Z-ul sigur și parcarea (felia 28.8↑p): fiecare câmp greșit oprește Exportă, cu motivul în grupul lor.
   const aerRau = campuriAerGresite(aer), aerBun = aerRau.length === 0;
+  // Proba în aer (ADR 0297, S3): câmpul în margini și, cu cursa Z știută ($132), Z-ul cel mai mare al probei sub ea; înainte de
+  // clic, în grupul ei. Grosimea foii (pentru Z0 pe fața de jos) e cea mai mare a rândurilor: cu „Toate foile”, a foii cea mai groasă.
+  const probaPosibila = postAles?.comentarii !== false;
+  const probaCeruta = probaPornita && probaPosibila;
+  const grosimeProba = Math.max(0, ...operatii.map((o) => o.grosime ?? 0));
+  const cursaZ = cursaDin(setariMasina).Z;
+  const zSigurCitit = aerRau.includes('z-sigur') ? null : citesteNumar(aer.zSigur);
+  const probaRea = probaCeruta ? campuriProbaGresite({ text: probaMm, z0, grosime: grosimeProba, zSigur: zSigurCitit, cursaZ }) : [];
+  const probaBuna = probaRea.length === 0;
+  const motiveProba = [
+    ...(probaRea.includes('mm') ? [t('motiv.proba-aer-invalida', { min: fmtMargine.format(PROBA_AER_MINIMA), max: fmtMargine.format(PROBA_AER_MAXIMA) })] : []),
+    ...(probaRea.includes('cursa') ? [t('motiv.proba-aer-cursa', {
+      z: fmtMargine.format(Math.round(((z0 === 'jos' ? grosimeProba : 0) + (zSigurCitit ?? 0) + (citesteNumar(probaMm) ?? 0)) * 1000) / 1000),
+      cursa: fmtMargine.format(cursaZ ?? 0),
+    })] : []),
+  ];
   const motiveAer = [
     ...(aerRau.includes('z-sigur') ? [t('motiv.z-sigur-invalid', { min: fmtMargine.format(Z_SIGUR_MINIM), max: fmtMargine.format(Z_SIGUR_MAXIM) })] : []),
     ...(aerRau.some((c) => c !== 'z-sigur') ? [t('motiv.parcare-invalida', { max: fmtMargine.format(PARCARE_MAXIMA) })] : []),
@@ -1337,7 +1372,7 @@ export function DialogExport(
   };
   const valid = operatiiBune && urechiBune && urechiLaLoc && dopuriBune && rampeBune && intrariBune && pasiBuni && coborariBune && retrageriBune && vcarveBune && funduriBune
     && varfuriBune && vPeLinie && rotundeBune && resturiBune && strategiiBune && incrustatiiBune && drepteBune && frezeDopBune && benziBune && puntiDopBune
-    && decalariBune && canelurileBune && incrucisarileBune && peretiiBuni && perneleBune && texturileBune && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;
+    && decalariBune && canelurileBune && incrucisarileBune && peretiiBuni && perneleBune && texturileBune && supracursaBuna && numeBun && aerBun && probaBuna && gauriBune && reliefBun;
   /**
    * Orice parametru schimbat face vechi rezultatul. Bifa nu mai trebuie ștearsă aici: cererea următoare e alt obiect, deci
    * vine oricum nebifată.
@@ -1921,6 +1956,7 @@ export function DialogExport(
     ...(supracursaBuna ? [] : [t('motiv.supracursa-invalida', { max: fmtFreza.format(SUPRACURSA_MAXIMA) })]),
     ...(motivNumeFisier === null ? [] : [t(`export.nume-fisier.${motivNumeFisier}`, { max: LUNGIME_NUME })]),
     ...motiveAer,
+    ...motiveProba,
     ...(intrariBune ? [] : [operatii.some((o, i) => !randuri[i]?.intrari && param[o.cheie]?.rampa)
       ? t('motiv.intrari-invalide-rampa', {
         minim: fmtFreza.format(MARGINI_OPERATIE.razaIntrareMinimaRampa), raza: fmtFreza.format(MARGINI_OPERATIE.razaIntrare),
@@ -2040,7 +2076,7 @@ export function DialogExport(
     return out;
   };
   // Prima fișă cu o greșeală, în ordinea listei: „du-mă acolo” de lângă Exportă.
-  const primaGresita: string | null = !supracursaBuna ? 'foaia' : !numeBun || !aerBun ? 'masina' : ordine.find((k) => greseliRand(k).length > 0) ?? null;
+  const primaGresita: string | null = !supracursaBuna ? 'foaia' : !numeBun || !aerBun || !probaBuna ? 'masina' : ordine.find((k) => greseliRand(k).length > 0) ?? null;
   /** Tăietura unui rând, ca valoare a cartonașului ei (și poza ei, în listă). */
   const taieturaRand = (p: Rand): Latura | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'textura' | 'incrustatie' | 'incrustatie-drept' =>
     p.tip === 'vcarve' ? (p.incrustatie ? 'incrustatie' : 'vcarve') : p.tip === 'buzunar' ? (p.incrustatieDreapta ? 'incrustatie-drept' : 'buzunar')
@@ -2339,7 +2375,7 @@ export function DialogExport(
       origine={t('export.fisa-lucru.origine', { colt: t(CHEI_COLT[origine]) })}
       z0={t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}
       masina={t('export.fisa-lucru.masina', { post: postAles?.nume ?? post, unitati: unitati === 'inch' ? 'inch' : 'mm' })}
-      zSigur={citesteNumar(aer.zSigur)} limba={limba} onGata={() => { setTipar(null); }} />
+      zSigur={citesteNumar(aer.zSigur)} probaAer={stare?.ok ? probaExportata : null} limba={limba} onGata={() => { setTipar(null); }} />
   ) : null;
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="export-titlu" ref={radacina}
@@ -2389,7 +2425,7 @@ export function DialogExport(
               <span className="dx-nume" data-parte="nume">{t('export.fisa.foaia')}</span>
               <span className="dx-meta" data-parte="meta">{t(CHEI_COLT[origine])} · {t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}</span>
             </button>
-            <button type="button" className="dx-nav" data-nav="masina" aria-current={curent === 'masina'} data-gresit={numeBun && aerBun ? undefined : ''} onClick={() => { du('masina', 'titlu'); }}>
+            <button type="button" className="dx-nav" data-nav="masina" aria-current={curent === 'masina'} data-gresit={numeBun && aerBun && probaBuna ? undefined : ''} onClick={() => { du('masina', 'titlu'); }}>
               <span className="dx-nume" data-parte="nume">{t('export.fisa.masina')}</span>
               <span className="dx-meta" data-parte="meta">{postAles?.nume ?? ''} · {unitati === 'inch' ? 'inch' : 'mm'}</span>
             </button>
@@ -2583,6 +2619,32 @@ export function DialogExport(
           </div>
           )}
               </div>, motiveAer)}
+              {/*
+                Proba în aer (ADR 0297, S3; felia 28.9↑s-3): a ferestrei deschise, nu a documentului, deci deschisă și când fila doar
+                citește. Pe un controler fără comentarii, oprită: antetul n-ar putea spune că programul nu taie.
+              */}
+              {grup('proba', 'masina', <div className="dx-coloana">
+          <label title={t('export.proba-aer.titlu')}>
+            <input type="checkbox" checked={probaCeruta} data-camp="proba-aer" disabled={!probaPosibila}
+              onChange={(e) => { schimbat(); setProbaPornita(e.target.checked); }} />
+            {t('export.proba-aer')}
+          </label>
+          {probaCeruta && (
+          <div className="dx-rand">
+            <label title={t('export.proba-aer.mm.titlu', { min: fmtMargine.format(PROBA_AER_MINIMA), max: fmtMargine.format(PROBA_AER_MAXIMA) })}>
+              {t('export.proba-aer.mm')}
+              <input type="text" inputMode="decimal" value={probaMm} data-camp="proba-aer-mm" aria-invalid={!probaBuna}
+                onChange={(e) => { schimbat(); setProbaMm(e.target.value); }} />
+            </label>
+          </div>
+          )}
+          {probaCeruta && probaBuna && (
+            <p className="nota" data-nota="proba-aer">{t('export.proba-aer.nota', { mm: textNumar(citesteNumar(probaMm) ?? PROBA_AER_IMPLICITA, limba === 'ro') })}</p>
+          )}
+          {!probaPosibila && postAles && (
+            <p className="nota" data-nota="proba-fara-comentarii">{t('export.proba-aer.fara-comentarii', { post: postAles.nume })}</p>
+          )}
+              </div>, motiveProba)}
               {/* Ordinea pieselor (ADR 0297, S1; felia 28.9↑s-1): o setare a mașinii, ca Z-ul sigur; deschisă și când fila doar citește. */}
               {grup('drum', 'masina', <div className="dx-coloana">
           <label title={t('export.drum-scurt.titlu')}>
@@ -2624,6 +2686,10 @@ export function DialogExport(
             {cuRezultat && (
               <section className="dx-fisa" data-fisa="rezultatul">
                 <h3 tabIndex={-1}>{t('export.fisa.rezultatul')}</h3>
+                {/* Proba în aer (ADR 0297, S3): întâi de toate, ca fișierul probei să nu fie luat drept cel de tăiat. */}
+                {stare?.ok && probaExportata !== null && (
+                  <p className="avertisment" data-rezultat="proba-aer">{t('export.rezultat.proba-aer', { mm: textNumar(probaExportata, limba === 'ro') })}</p>
+                )}
                 {/* Întâi ce e de văzut înaintea tăierii, apoi fișierele, timpul și simularea (ADR 0290, felia 28.8↑f-2). */}
                 {stare?.ok && (stare.avertismente.length > 0 || (undeTine.length > 0 && !doarCitire)) && (
                   <div className="dx-rez" data-rezultat="avertismente">
@@ -2824,7 +2890,7 @@ export function DialogExport(
                   onClick={() => {
                     if (!valid || riscOprit || placuteOprite || turatieOprita || seCalculeaza) return;
                     setOcolireCeruta(coliziuni);
-                    onExporta(cerereFereastra({ ocolire: coliziuni }));
+                    exporta({ ocolire: coliziuni });
                   }}>
                   {t('export.coliziune.ocoleste')}
                 </button>
@@ -2878,11 +2944,11 @@ export function DialogExport(
             data-buton="exporta" data-trimite={trimiteAcum || undefined} title={valid ? undefined : motivInvalid}
             onClick={() => {
               if (!valid || riscOprit || placuteOprite || turatieOprita || seCalculeaza || foaieGoala) return;
-              onExporta(cerereFereastra({
+              exporta({
                 ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
                 // După ocolire (ADR 0395), atingerile 2D rămase se confirmă cu ocolirea tot cerută, pe aceeași listă.
                 ...(ocolita && ocolireCeruta ? { ocolire: ocolireCeruta } : {}),
-              }));
+              });
             }}>
             {trimiteAcum ? (foaie === undefined ? t('export.trimite') : t('export.trimite.foaie', { foaie })) : t('export.exporta')}
           </button>

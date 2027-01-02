@@ -64,6 +64,13 @@ export type OptiuniPost = {
    * octet cu octet.
    */
   readonly drumScurt?: true;
+  /**
+   * Proba în aer (ADR 0297, S3; felia 28.9↑s-3): fiecare cotă Z a programului urcă cu atâția mm, ca o translație pe Z aplicată
+   * după montaj (rapidele, tăierile, arcele, elicele, banca). X, Y, avansurile, turațiile și comentariile rămân. Antetul o spune,
+   * după titlu: `(PROBA IN AER +20 mm: NU TAIE)`, ca s-o vadă cel de la mașină și senderul. Fără ea, programul de dinainte, octet
+   * cu octet. Marginile (5–200 mm) le judecă exportul (`src/cam/regimExport.ts`); aici, doar o valoare finită, pozitivă.
+   */
+  readonly probaAer?: number;
   /** Unitățile programului (ADR 0083): mm (implicit, 3 zecimale) sau inch (G20, 5 zecimale; avansul în inch/min). */
   readonly unitati?: Unitati;
   /** Cum se schimbă scula; implicit, cea a contractului. `fisiere-separate` se scrie cu `posteazaPeScule`. */
@@ -75,6 +82,14 @@ export type OptiuniPost = {
    */
   readonly parcare?: { readonly x: number; readonly y: number };
 };
+
+/**
+ * Declarația probei în aer din antet (ADR 0297, S3), fără semnele comentariului: ASCII, scurtă, cu N în mm (și într-un program
+ * în inch), fără zerourile de la capăt: `PROBA IN AER +20 mm: NU TAIE`, `PROBA IN AER +12.5 mm: NU TAIE`.
+ */
+export function declaratieProbaAer(n: number): string {
+  return `PROBA IN AER +${numar(n, 3).replace(/\.?0+$/, '')} mm: NU TAIE`;
+}
 
 /** Declarația drumului cel mai scurt din antet (ADR 0297, S1; felia 28.9↑s-6), fără semnele comentariului: ASCII, scurtă. */
 export const DECLARATIE_DRUM_SCURT = 'drum scurt: piesele fiecarei operatii';
@@ -200,7 +215,11 @@ function scrie(
   const u = (mm: number): number => (inch ? mm / MM_PE_INCH : mm);
   const zec = inch ? k.zecimaleInch : k.zecimaleMm;
   const rezolutie = 10 ** -zec;
-  const t = transformareMontaj(montaj);
+  const aer = optiuni.probaAer;
+  if (aer !== undefined && !(Number.isFinite(aer) && aer > 0)) throw new EroarePost(`proba în aer nu poate ridica programul cu ${aer} mm`);
+  // Proba în aer (ADR 0297, S3): o translație pe Z după montaj, ca Z0 jos; toate cotele Z trec prin `t.dz`.
+  const montat = transformareMontaj(montaj);
+  const t = aer === undefined ? montat : { ...montat, dz: montat.dz + aer };
   const oglindit = oglindeste(t);
   const n = (v: number): string => numar(v, zec);
   const antet = k.antet.map((l) => l.replace('{unitati}', (inch ? k.unitati.inch : k.unitati.mm) ?? ''));
@@ -359,6 +378,12 @@ function scrie(
   const { foaie } = montaj;
   for (const l of k.inceput) adauga(l);
   comentariu('CNC Vector Studio');
+  if (aer !== undefined) {
+    // Prin `adauga`, ca declarațiile ieșirii și ale drumului scurt: senderul o citește întreagă, deci nu se taie; fără comentarii,
+    // proba nu se poate spune în program (exportul o refuză pe un asemenea controler, `calculCam.ts`).
+    if (k.comentariu === null) throw new EroarePost(`${k.nume} n-are comentarii: proba în aer nu se poate scrie în program`);
+    adauga(`${k.comentariu.deschidere}${declaratieProbaAer(aer)}${k.comentariu.inchidere}`);
+  }
   comentariu(`post ${k.nume}`);
   for (const s of k.setari) comentariu(`controler: ${s}`);
   comentariu(`origine ${montaj.origine}, Z0 ${montaj.z0}, foaia ${numar(foaie.latime, 3)} x ${numar(foaie.inaltime, 3)} x ${numar(foaie.grosime, 3)} mm`);

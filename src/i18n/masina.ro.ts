@@ -105,6 +105,7 @@ export const roMasina = {
   'masina.wcs.titlu': 'Sistemul de coordonate de lucru activ al controlerului (G54–G59): poziția de lucru se arată în el.',
   'masina.wcs.necitit': 'necitit încă',
   'masina.wcs.nepotrivit': 'Programul taie în {program}, mașina e în {activ}: zero-ul și palparea se scriu în {program}.',
+  'masina.proba-aer': 'Probă în aer: programul e ridicat cu {mm} mm și nu taie. Lasă Z0 pe piesă, ca la tăiere.',
   'masina.wcs.treci': 'Treci pe {wcs}',
   'masina.wcs.eroare': 'Controlerul a refuzat {wcs} (error:{cod}).',
   'masina.jog': 'Jog',

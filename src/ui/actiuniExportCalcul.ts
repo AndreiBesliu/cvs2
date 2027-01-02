@@ -8,7 +8,7 @@ import type { Document } from '../model/document.ts';
 import { doarFoaia, numeFoaie } from '../model/foi.ts';
 import { hartiFinisare, modeleFinisare, ordinePasi } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
-import { bazaFisier, cuBaza } from '../post/numeFisier.ts';
+import { bazaFisier, cuAer, cuBaza } from '../post/numeFisier.ts';
 import { cereMesaje } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
@@ -132,7 +132,7 @@ export async function calculeazaExport(doc: Document, p: ParametriExport, semnal
   return {
     ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente: av.toate,
     ...(av.traduse.length > 0 ? { traduse: av.traduse } : {}), ...(undeTine.length > 0 ? { undeTine } : {}),
-    ...(cutie ? { cutie } : {}),
+    ...(cutie ? { cutie } : {}), ...(p.probaAer !== undefined ? { probaAer: p.probaAer } : {}),
     simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),
   };
 }
@@ -156,15 +156,19 @@ function inceputuri(
   return fisiere.map((f) => ({ nume: f.nume, ...inceputDinOcteti(f, comentariu) }));
 }
 
+/** Numele unui fișier, după baza aleasă: cu „-aer” la proba în aer (ADR 0297, S3), altfel neschimbat. */
+const numeFinal = (nume: string, p: ParametriExport): string => (p.probaAer === undefined ? nume : cuAer(nume));
+
 /**
  * Numele ales de om (ADR 0291 §5) în locul bazei `cncvs2-<colț>`: pe fișierele foii, pe ale dopurilor și pe cele pentru Mașina.
- * Octeții rămân; fără nume ales, rezultatul e același obiect.
+ * Proba în aer (ADR 0297, S3) pune „-aer” după ea, pe fiecare (`cuAer`). Octeții rămân; fără nume ales și fără probă, rezultatul
+ * e același obiect.
  */
 function cuNumele<R extends { readonly fisiere: readonly FisierExportat[]; readonly dopuri: readonly DopExportat[]; readonly masina?: readonly FisierExportat[] }>(
   r: R, p: ParametriExport,
 ): R {
-  if (p.numeFisier === undefined) return r;
-  const numit = <F extends { readonly nume: string }>(f: F): F => ({ ...f, nume: cuBaza(f.nume, p.origine, p.numeFisier) });
+  if (p.numeFisier === undefined && p.probaAer === undefined) return r;
+  const numit = <F extends { readonly nume: string }>(f: F): F => ({ ...f, nume: numeFinal(cuBaza(f.nume, p.origine, p.numeFisier), p) });
   return {
     ...r, fisiere: r.fisiere.map(numit), dopuri: r.dopuri.map((d) => ({ ...d, fisiere: d.fisiere.map(numit) })),
     ...(r.masina ? { masina: r.masina.map(numit) } : {}),
@@ -232,7 +236,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
     const activa = g.some((j) => facute[j] === activ);
     const fisiere = fisiereFoii(prim.r).map((x) => {
       linii += x.linii;
-      const intrare = { nume: cuBaza(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p.origine, p.numeFisier), octeti: x.octeti };
+      const intrare = { nume: numeFinal(cuBaza(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p.origine, p.numeFisier), p), octeti: x.octeti };
       intrari.push(intrare);
       deAmprentat.push([intrare.nume, x.octeti]);
       if (activa) aleActivei.push({ nume: intrare.nume, octeti: x.octeti, linii: x.linii });
@@ -263,7 +267,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   }));
   const z = scrieZip(intrari);
   if (!z.ok) return { ok: false, motiv: z.motiv };
-  const arhiva = contract.numeScurt ? 'CNCVS2.ZIP' : cuBaza(`${bazaFisier(p.origine)}-foile.zip`, p.origine, p.numeFisier);
+  const arhiva = contract.numeScurt ? 'CNCVS2.ZIP' : numeFinal(cuBaza(`${bazaFisier(p.origine)}-foile.zip`, p.origine, p.numeFisier), p);
   const zip: FisierExportat = {
     octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], cutie: null, scula: null, nume: arhiva,
   };
@@ -279,6 +283,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   const undeTine = [...new Set(facute.flatMap(({ d, r }) => operatiiDesprinse(d, r.desprinse)))];
   return {
     ok: true, program: zip, fisiere: [zip], dopuri: [], inceput: inceputuri(aleActivei, p), rezumat, sender,
+    ...(p.probaAer !== undefined ? { probaAer: p.probaAer } : {}),
     // Programul foii active pentru Mașina (felia 28.9↑g, M1): cu numele ei din arhivă („…-foaia-2.nc”), ca operatorul să știe ce
     // foaie a încărcat; din felia 28.9↑g-5, chiar intrarea din arhivă (și la o foaie identică cu alta, „…-foaia-1-x2.nc”).
     ...(sender && activ ? { masina: laMasina } : {}),

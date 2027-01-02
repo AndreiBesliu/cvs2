@@ -63,6 +63,9 @@ async function prinToate(page: Page): Promise<void> {
   // Z-ul sigur și parcarea într-un punct (felia 28.8↑p): X și Y la vedere; turația, avansul și plonjarea, pe freza scrisă de mână.
   await alege(page.locator('[data-grup="aer"]'), 'parcare', 'punct');
   await expect(page.locator('[data-camp="parcare-y"]')).toBeVisible();
+  // Proba în aer (felia 28.9↑s-3): bifa, câmpul și nota la vedere.
+  await page.locator('[data-camp="proba-aer"]').check();
+  await expect(page.locator('[data-grup="proba"] [data-nota="proba-aer"]')).toBeVisible();
   await e1.locator('[data-regim] summary').click();
   await expect(e1.locator('[data-camp="plonjare"]')).toBeVisible();
   await e1.locator('[data-camp="urechi"]').check();

@@ -28,7 +28,7 @@ import { t, type CheieSimpla } from '../i18n/t.ts';
 import { refuzContinua, refuzReia, refuzStart } from '../machine/flux.ts';
 import { PALPARE_IMPLICITA, WCS, esteWcs, refuzLucrare, type AxaJog, type FelMiscare, type Wcs } from '../machine/proceduri.ts';
 import { lucrareInceputa } from '../machine/indicator.ts';
-import { incarcaProgram, montajDeclarat, sculaLaOprire, type RezultatIncarcare } from '../machine/program.ts';
+import { incarcaProgram, montajDeclarat, probaAerDeclarata, sculaLaOprire, type RezultatIncarcare } from '../machine/program.ts';
 import { pozitieDeLucru, pozitieInMm } from '../machine/raspunsuri.ts';
 import { deschideSerial, serialDisponibil } from '../machine/serial.ts';
 import { inCurs, SesiuneMasina, type Ceas, type LinieJurnal, type Procedura, type StareSesiune, type Transport } from '../machine/sesiune.ts';
@@ -152,7 +152,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   /** Confirmarea cerută de o extensie e deschisă (ADR 0160 §B): aplicația de sub ea e inertă, ca sub un dialog. */
   readonly onModal?: (deschisa: boolean) => void;
 }): ReactNode {
-  useLimba();
+  const limba = useLimba();
   // Pornirea programului cere capabilitatea senderului (ADR 0116 §9), judecată din contul ținut; jog-ul, zero-ul și oprirea
   // rămân, ca omul să poată muta mașina din drum.
   useContTinut();
@@ -595,6 +595,12 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
               <span className="masina-sha" title={f.program.sha256} data-sha={f.program.sha256}>SHA-256 {f.program.sha256.slice(0, 16)}…</span>
             </> : t('masina.program.niciunul')}
           </p>
+          {/* Proba în aer (ADR 0297, S3; felia 28.9↑s-3), citită din antetul programului: la vedere, lângă fișier. */}
+          {((a) => a !== null && (
+            <p className="masina-nota masina-proba-aer" role="status" data-testid="masina-proba-aer">
+              {t('masina.proba-aer', { mm: new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false }).format(a) })}
+            </p>
+          ))(f.program ? probaAerDeclarata(f.program) : null)}
         </section>
       </div>
 

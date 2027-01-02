@@ -57,7 +57,8 @@ o('E05', DS, "  const ciocanire = g?.ciocanire ?? null, elice = feluri.has('elic
 o('E06', FO, "  const cuCiocanire = !h.gaurire || !h.gaurire.cercuri.every((c) => c.fel === 'elice') ||",
   "  const cuCiocanire = !h.gaurire || true ||", 'e2e', 'câmpul ieșirii și pe elice')
 # E07 reorientată la 28.9↑f-8 (22.12): Exportă cere și Z-ul sigur și relieful (28.8↑p, 18.1↑d-4)
-o('E07', DE, 'aerBun && gauriBune && reliefBun;', 'aerBun && reliefBun;', 'e2e', 'Exportă pornit cu un cerc care nu se găurește')
+# 28.9↑s-3 (02.01): mutată pe codul de azi (proba în aer intră în verdict, înaintea găurilor).
+o('E07', DE, 'probaBuna && gauriBune && reliefBun;', 'probaBuna && reliefBun;', 'e2e', 'Exportă pornit cu un cerc care nu se găurește')
 o('E08', DE, "    for (const m of motiveGaura(cheie, p)) pune(m, 'freza');", "    for (const m of motiveGaura(cheie, p)) pune(m, 'gaurire');", 'e2e',
   'greșeala cercului nu stă lângă freză')
 o('E09', DE, "minim: fmtFreza.format(mare / 2)", "minim: fmtFreza.format(mare)", 'e2e', 'freza cea mai mică spusă greșit')

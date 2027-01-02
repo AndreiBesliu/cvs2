@@ -56,7 +56,8 @@ o('E13', ER, "  if (r.fel === 'finisare' && r.formaScula === 'bila') forma = { t
 o('E14', EG, "  finisare: ['freza-relief', 'linii', 'margine', 'podea'],", "  finisare: ['freza-relief', 'linii', 'adaos', 'margine', 'podea'],", 'unit',
   'finisarea are grupul adaosului')
 # E15 mutată pe 15.12 (felia 18.1↑k): condiția are acum și verdictele canelurilor, încrucișărilor, pereților, pernelor și texturilor.
-o('E15', DE, " && numeBun && aerBun && gauriBune && reliefBun;", " && numeBun && aerBun && gauriBune;", 'e2e',
+# 28.9↑s-3 (02.01): mutată pe codul de azi (proba în aer intră în verdict, între Z-ul sigur și găuri).
+o('E15', DE, " && numeBun && aerBun && probaBuna && gauriBune && reliefBun;", " && numeBun && aerBun && probaBuna && gauriBune;", 'e2e',
   'un rând greșit al reliefului nu oprește Exportă')
 o('E16', DE, """        }), 'linii'];
         case 'adaos':""", """        }), 'podea'];

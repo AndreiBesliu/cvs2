@@ -102,6 +102,7 @@ export const enMasina = {
   'masina.wcs.titlu': 'The controller’s active work coordinate system (G54–G59): the work position is shown in it.',
   'masina.wcs.necitit': 'not read yet',
   'masina.wcs.nepotrivit': 'The program cuts in {program}, the machine is in {activ}: zero and probing go to {program}.',
+  'masina.proba-aer': 'Air test: the program is raised by {mm} mm and does not cut. Leave Z0 on the part, as for cutting.',
   'masina.wcs.treci': 'Switch to {wcs}',
   'masina.wcs.eroare': 'The controller refused {wcs} (error:{cod}).',
   'masina.jog': 'Jog',

@@ -25,7 +25,8 @@ o('E07', C, "        ...(ocolite.length > 0 ? { ocolita: true } : {}),", '', 'w'
 o('E08', P, 'r100 >= 1 && r100 <= 19 ?', 'r100 >= 1 && r100 <= 20 ?', 'p', 'pluralul: „20 locuri”')
 o('E09', P, 'cel mult ${numar(maxim, 3)} mm', 'cel mult ${numar(maxim, 1)} mm', 'p', 'ridicarea cu o zecimală în antet')
 o('E10', P, "    if (!(maxim > 0 && Number.isFinite(maxim))) throw", "    if (false) throw", 'p', 'o ridicare de 0 sau nefinită trece în antet')
-o('E11', D, '                    onExporta(cerereFereastra({ ocolire: coliziuni }));', '                    onExporta(cerereFereastra({}));', 'e2e',
+# 28.9↑s-3 (02.01): mutată pe codul de azi („Ocolește” trece prin `exporta`, care ține minte proba în aer).
+o('E11', D, '                    exporta({ ocolire: coliziuni });', '                    exporta({});', 'e2e',
   '„Ocolește” trimite cererea fără listă: refuzul vine din nou')
 o('E12', D, "  const ocolibile = coliziuni !== undefined && !ocolita && coliziuni.some((c) => c.treiD);",
   "  const ocolibile = coliziuni !== undefined && !ocolita && coliziuni.every((c) => !c.treiD);", 'e2e',

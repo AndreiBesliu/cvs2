@@ -29,6 +29,7 @@ export { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
 // Regimul implicit al lucrării, Z-ul sigur și parcarea (ADR 0291 §3, felia 28.8↑p): valori pure, fără CAM-ul în pornire.
 export {
   AVANS_IMPLICIT, PARCARE_MAXIMA, parcareBuna, PLONJARE_IMPLICITA, TURATIE_IMPLICITA, Z_SIGUR_IMPLICIT, Z_SIGUR_MAXIM, Z_SIGUR_MINIM, zSigurBun,
+  PROBA_AER_IMPLICITA, PROBA_AER_MAXIMA, PROBA_AER_MINIMA, probaAerBuna,
 } from '../cam/regimExport.ts';
 // Turația mică (felia 28.9↑f): `$30` din `$$`-ul lipit și pragul confirmării, aceeași regulă ca în „Frezele mele”.
 export { cursaDin, pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
@@ -244,6 +245,8 @@ export type RezultatExport =
      * foaie mare și un fir); semnalul o anulează (un export nou, un parametru schimbat, dialogul închis).
      */
     readonly simulare: (semnal: AbortSignal) => Promise<SimulareExport>;
+    /** Proba în aer (ADR 0297, S3; felia 28.9↑s-3): cu câți mm a fost ridicat programul; lipsă la un program adevărat. */
+    readonly probaAer?: number;
     /** Locurile ocolite (ADR 0395 §5), când omul a cerut „Ocolește (lasă lemn)”; lipsă altfel. */
     readonly ocolite?: readonly LocOcolit[];
     /** Cu locuri ocolite, programul scris, pentru „Tăiat” din vederea 3D (ADR 0395 §5, felia 21.D↑c-2); lipsă altfel. */

@@ -3,7 +3,7 @@ import '../i18n/traseu.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import {
   AVANS_IMPLICIT, latimeMinimaBanda, MARGINI_OPERATIE, motivCanelura, parcareBuna, PLONJARE_IMPLICITA, PUNTI_BANDA, SUB_FATA_DOPULUI, TURATIE_IMPLICITA,
-  Z_SIGUR_IMPLICIT, zSigurBun, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
+  Z_SIGUR_IMPLICIT, zSigurBun, probaAerBuna, type Coborare, type Depasire, type IesireFoaie, type InceputFisier, type LaturaExport,
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
   type ParametriCanelura, type Coliziune, type Cutie, type LocOcolit, margineDopPreaMica, margineMinimaDopDecupat,
 } from './actiuniExportTipuri.ts';
@@ -1784,6 +1784,23 @@ export function parametriAer(a: SetariAer): Pick<ParametriExport, 'zSigur' | 'pa
   const parcare = a.parcare === 'origine' ? { x: 0, y: 0 }
     : a.parcare === 'punct' ? { x: citesteNumar(a.x, true) ?? 0, y: citesteNumar(a.y, true) ?? 0 } : undefined;
   return { ...(z !== Z_SIGUR_IMPLICIT ? { zSigur: z } : {}), ...(parcare ? { parcare } : {}) };
+}
+
+/**
+ * Câmpul probei în aer (ADR 0297, S3; felia 28.9↑s-3), judecat înainte de clic: `mm`, un număr în afara marginilor (5–200);
+ * `cursa`, cu cursa Z a mașinii știută (`$132`, din `$$`-ul lipit sau citit), Z-ul cel mai mare al probei trece de ea. Acela e
+ * Z-ul sigur plus N, plus grosimea foii cu Z0 pe fața de jos: programul nu urcă mai sus de Z-ul sigur. Unde stă fața piesei în
+ * cursa mașinii nu se știe, deci e doar o margine de sus. Fără Z-ul sigur citit (câmpul lui e greșit și spus acolo), cursa nu se
+ * judecă.
+ */
+export function campuriProbaGresite(i: {
+  readonly text: string; readonly z0: 'sus' | 'jos'; readonly grosime: number; readonly zSigur: number | null; readonly cursaZ: number | undefined;
+}): ReadonlyArray<'mm' | 'cursa'> {
+  const n = citesteNumar(i.text);
+  if (n === null || !probaAerBuna(n)) return ['mm'];
+  if (i.cursaZ === undefined || i.zSigur === null) return [];
+  // Fără zgomotul sumelor: 5 + 20 = 25 încape într-o cursă de 25.
+  return Math.round(((i.z0 === 'jos' ? i.grosime : 0) + i.zSigur + n) * 1e6) / 1e6 > i.cursaZ ? ['cursa'] : [];
 }
 
 export const SENSURI: readonly Sens[] = ['urcare', 'opozitie'];

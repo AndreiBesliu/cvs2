@@ -51,3 +51,12 @@ export function cuBaza(nume: string, origine: string, baza: string | undefined):
   const rest = nume.slice(azi.length);
   return rest === '' || rest.startsWith('-') || rest.startsWith('.') ? `${baza}${rest}` : nume;
 }
+
+/**
+ * Numele unui fișier al probei în aer (ADR 0297, S3; felia 28.9↑s-3): „-aer” înaintea ultimei extensii (`cncvs2-stanga-jos-aer.nc`,
+ * `…-foile-aer.zip`); fără extensie, la capăt. Se pune după baza aleasă de om, pe fiecare fișier, pe arhivă și pe numele din ea.
+ */
+export function cuAer(nume: string): string {
+  const punct = nume.lastIndexOf('.');
+  return punct <= 0 ? `${nume}-aer` : `${nume.slice(0, punct)}-aer${nume.slice(punct)}`;
+}

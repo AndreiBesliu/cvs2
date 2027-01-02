@@ -26,8 +26,9 @@ o('U05', NF, "rest === '' || rest.startsWith('-') || rest.startsWith('.') ? `${b
 o('U06', NF, "  if ([...nume].length > LUNGIME_NUME) return 'lung';\n", "", 'nume', 'un nume prea lung trece')
 # U07 reorientată la 28.9↑f-8 (22.12): exportul unei foi ține rezultatul numit într-o variabilă (`numit`)
 o('U07', CALC, '  const numit = cuNumele(rest, p);', '  const numit = rest;', 'nume', 'exportul unei foi ignoră numele ales')
-o('U08', CALC, "nume: cuBaza(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p.origine, p.numeFisier)",
-  "nume: numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt)", 'nume', 'numele din arhiva foilor rămân cele de azi')
+# 28.9↑s-3 (02.01): mutată pe codul de azi (numele din arhivă trece și prin `numeFinal`, al probei în aer).
+o('U08', CALC, "nume: numeFinal(cuBaza(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p.origine, p.numeFisier), p)",
+  "nume: numeFinal(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p)", 'nume', 'numele din arhiva foilor rămân cele de azi')
 # 28.9↑g (26.12): mutată pe codul de azi (programul pentru Mașina are numele foii din arhivă, M1).
 o('U09', CALC, "if (activa) laMasina = prim.r.fisiere.map((x, i) => ({ ...x, nume: fisiere[i] ?? x.nume }));", "if (activa) laMasina = prim.r.fisiere;", 'nume',
   'programul foii active, dus în Mașina, păstrează numele de azi')
@@ -37,14 +38,15 @@ o('E01', DLG, "...(!numeScurt && numeFisier !== bazaFisier(origine) ? { numeFisi
 # E02 reorientată la 28.9↑f-8 (22.12): Exportă cere și Z-ul sigur (28.8↑p)
 o('E02', DLG, 'supracursaBuna && numeBun && aerBun', 'supracursaBuna && aerBun', 'e2e', 'un nume greșit nu oprește exportul')
 # E03 reorientată la 28.9↑f-8 (22.12): „Du-mă la” duce la „Mașina și fișierul” și pentru Z-ul sigur (28.8↑p)
-o('E03', DLG, "!supracursaBuna ? 'foaia' : !numeBun || !aerBun ? 'masina' : ordine", "!supracursaBuna ? 'foaia' : !aerBun ? 'masina' : ordine", 'e2e', '„Du-mă la” nu duce la numele greșit')
+# 28.9↑s-3 (02.01): E03 și E07 mutate pe codul de azi (proba în aer stă lângă Z-ul sigur în verdictul fișei mașinii).
+o('E03', DLG, "!supracursaBuna ? 'foaia' : !numeBun || !aerBun || !probaBuna ? 'masina' : ordine", "!supracursaBuna ? 'foaia' : !aerBun || !probaBuna ? 'masina' : ordine", 'e2e', '„Du-mă la” nu duce la numele greșit')
 o('E04', DLG, "aria-invalid={!numeBun} disabled={numeScurt}", "aria-invalid={!numeBun} disabled={false}", 'e2e',
   'pe RichAuto, câmpul rămâne deschis')
 o('E05', DLG, "const numeFisier = numeAles ?? propunereNume(numeFoaie, origine);", "const numeFisier = numeAles ?? propunereNume(undefined, origine);",
   'e2e', 'fereastra nu ia numele foii')
 o('E06', APP, " : fisiere[0] ? { nume: fisiere[0].nume } : {}),", " : {}),", 'e2e', 'Rezultatul nu spune numele fișierului')
 # E07 reorientată la 28.9↑f-8 (22.12): punctul ține și de Z-ul sigur (28.8↑p)
-o('E07', DLG, 'data-nav="masina" aria-current={curent === \'masina\'} data-gresit={numeBun && aerBun ? undefined : \'\'}', 'data-nav="masina" aria-current={curent === \'masina\'} data-gresit={aerBun ? undefined : \'\'}', 'e2e', 'fără punctul greșelii pe „Mașina și fișierul”')
+o('E07', DLG, 'data-nav="masina" aria-current={curent === \'masina\'} data-gresit={numeBun && aerBun && probaBuna ? undefined : \'\'}', 'data-nav="masina" aria-current={curent === \'masina\'} data-gresit={aerBun && probaBuna ? undefined : \'\'}', 'e2e', 'fără punctul greșelii pe „Mașina și fișierul”')
 
 SETURI = {
     'nume': ['test/unit/export.numeFisier.test.ts', 'test/unit/export.foi.test.ts'],

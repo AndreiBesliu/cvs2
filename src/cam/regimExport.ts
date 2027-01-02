@@ -42,3 +42,20 @@ export function motivMiscariAer(zSigur: number | undefined, parcare: Parcare | u
   }
   return null;
 }
+
+/**
+ * Proba în aer (ADR 0297, S3; felia 28.9↑s-3): programul ridicat cu N mm pe Z, ca omul să-l urmărească în aer fără să-și mute
+ * Z0 de mână. Implicit 20 mm; cel puțin 5 (sub atât, freza ar trece prea aproape de piesă ca proba să fie „în aer”), cel mult
+ * 200 (o cursă Z de atelier). Nu se ține între deschideri (alegerea 3a).
+ */
+export const PROBA_AER_IMPLICITA = 20;
+export const PROBA_AER_MINIMA = 5;
+export const PROBA_AER_MAXIMA = 200;
+
+export const probaAerBuna = (n: number): boolean => Number.isFinite(n) && n >= PROBA_AER_MINIMA && n <= PROBA_AER_MAXIMA;
+
+/** Motivul refuzului exportului pentru proba în aer cerută, sau null dacă trece (ori nu e cerută). */
+export function motivProbaAer(n: number | undefined): string | null {
+  if (n === undefined || probaAerBuna(n)) return null;
+  return `proba în aer trebuie să ridice programul între ${PROBA_AER_MINIMA} și ${PROBA_AER_MAXIMA} mm (${n})`;
+}

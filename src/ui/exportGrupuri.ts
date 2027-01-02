@@ -9,6 +9,8 @@ export type GrupExport =
   | 'foi' | 'origine' | 'z0' | 'post' | 'unitati' | 'fisier' | 'schimbare' | 'aer' | 'setari'
   // Ordinea pieselor unei operații (ADR 0297, S1; felia 28.9↑s-1): drumul cel mai scurt.
   | 'drum'
+  // Proba în aer (ADR 0297, S3; felia 28.9↑s-3): programul ridicat cu N mm, urmărit fără să taie.
+  | 'proba'
   | 'taietura' | 'freza' | 'adancime' | 'sens' | 'capete' | 'incrucisari' | 'rampa' | 'intrari' | 'colturi' | 'urechi'
   | 'golire' | 'coborare' | 'rest' | 'gaurire' | 'fund' | 'incrustatie' | 'banda' | 'locas' | 'treapta' | 'dop'
   // Peretele teșirii (ADR 0306 §3, felia 16.B↑d-4): felul, unghiul sau raza, pasul lateral.
@@ -22,7 +24,7 @@ export type GrupExport =
 
 /** Grupurile foii și ale mașinii, în ordinea din fereastră (cele două fișe de dinaintea operațiilor). */
 export const GRUPURI_FOAIE: readonly GrupExport[] = ['foi', 'origine', 'z0'];
-export const GRUPURI_MASINA: readonly GrupExport[] = ['post', 'unitati', 'fisier', 'schimbare', 'aer', 'drum', 'setari'];
+export const GRUPURI_MASINA: readonly GrupExport[] = ['post', 'unitati', 'fisier', 'schimbare', 'aer', 'proba', 'drum', 'setari'];
 
 /** Ce știe fișa despre operație ca să-și aleagă grupurile: felul ei și alegerile care aduc grupuri noi. */
 export type FelFisa = {
@@ -84,6 +86,8 @@ export const GRUP_CAMP: Readonly<Record<string, readonly GrupExport[]>> = {
   'z-sigur': ['aer'], parcare: ['aer'], 'parcare-x': ['aer'], 'parcare-y': ['aer'],
   // Drumul cel mai scurt prin piesele unei operații (ADR 0297, S1; felia 28.9↑s-1).
   'drum-scurt': ['drum'],
+  // Proba în aer (ADR 0297, S3; felia 28.9↑s-3): bifa și cu cât.
+  'proba-aer': ['proba'], 'proba-aer-mm': ['proba'],
   latura: ['taietura'], directie: ['taietura'], despartire: ['taietura'],
   scula: ['freza'], diametru: ['freza'], 'freza-biblioteca': ['freza'], 'forma-scula': ['freza'], 'unghi-v': ['freza'], 'varf-v': ['freza'], 'raza-colt': ['freza'],
   // Valorile de lucru ale unei freze scrise de mână (felia 28.8↑p).

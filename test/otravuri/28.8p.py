@@ -71,7 +71,8 @@ o('P22', DE, '      ...(p.origineScula === null ? { regim: regimDinRand(p.regimM
 # P23, P24, mutate în 28.9↑f-7: cererea exportului e scrisă mai puțin adânc, iar `valid` cere și decalările, canelurile,
 # încrucișările, pereții, pernele și texturile (16.B, 17.A), pe același rând.
 o('P23', DE, '    ...(parametriAer(aer) ?? {}),\n', '', 'e2e', 'Exportă nu trimite Z-ul sigur și parcarea')
-o('P24', DE, ' && numeBun && aerBun && gauriBune && reliefBun;', ' && numeBun && gauriBune && reliefBun;', 'e2e',
+# 28.9↑s-3 (02.01): mutată pe codul de azi (proba în aer intră în verdict, după Z-ul sigur).
+o('P24', DE, ' && numeBun && aerBun && probaBuna && gauriBune && reliefBun;', ' && numeBun && probaBuna && gauriBune && reliefBun;', 'e2e',
   'un Z sigur greșit nu oprește Exportă')
 o('P25', FO, '        {p.origineScula === null && (\n        <details className="dx-regim" data-regim>',
   '        {(\n        <details className="dx-regim" data-regim>', 'e2e', 'câmpurile apar și pe o freză din bibliotecă')

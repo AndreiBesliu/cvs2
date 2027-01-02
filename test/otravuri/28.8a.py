@@ -43,7 +43,8 @@ o('E03', DLG, "    if (activ?.loc !== loc || activ.text !== text || activ.camp !
 # E04 reorientată la 28.9↑f-8 (22.12): un verdict poate avea mai multe motive (o listă), puse pe rând
 o('E04', DLG, "      for (const x of typeof m === 'string' ? [m] : m) pune(x, k === 'rest' && p.tip === 'vcarve' ? 'fund' : g);", '      void [m, g];', 'e2e', 'greșelile nu se spun în grupul câmpului')
 # E05 reorientată la 28.9↑f-8 (22.12): prima greșeală are acum și numele fișierului și Z-ul sigur (28.8↑n, 28.8↑p)
-o('E05', DLG, "  const primaGresita: string | null = !supracursaBuna ? 'foaia' : !numeBun || !aerBun ? 'masina' : ordine.find((k) => greseliRand(k).length > 0) ?? null;", '  const primaGresita: string | null = null;', 'e2e', 'fără „du-mă acolo”')
+# 28.9↑s-3 (02.01): mutată pe codul de azi (proba în aer duce și ea la „Mașina și fișierul”).
+o('E05', DLG, "  const primaGresita: string | null = !supracursaBuna ? 'foaia' : !numeBun || !aerBun || !probaBuna ? 'masina' : ordine.find((k) => greseliRand(k).length > 0) ?? null;", '  const primaGresita: string | null = null;', 'e2e', 'fără „du-mă acolo”')
 o('E06', DLG, "data-gresit={gresit ? '' : undefined}", 'data-gresit={undefined}', 'e2e', 'fără punctul roșu în listă')
 # Din 28.8↑b, trecerile se socotesc o dată, pentru fereastră și pentru desen (`exportDeseneCalcul.ts`).
 o('E07', 'src/cam/treceri.ts', '  const n = Math.max(1, Math.ceil(adancime / pas - 1e-9));', '  const n = Math.max(1, Math.floor(adancime / pas));', 'e2e',

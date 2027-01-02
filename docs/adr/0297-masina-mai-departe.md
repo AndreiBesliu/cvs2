@@ -289,6 +289,38 @@ Recenzia dublă a lui 28.9↑s-1 a găsit că programul nu-și spunea ordinea: p
   `test/e2e/export.cutie.spec.ts` (colțul și centrul, cursa: X peste, Y egală, avertismentul doar pe X; fișa de lucru).
 - Otrăvurile: `test/otravuri/28.9s-2.py`.
 
+## Implementarea 28.9↑s-3 (02.01)
+
+- **Postul** (`src/post/post.ts`): `OptiuniPost.probaAer` (mm) adună N la `dz`-ul montajului, deci fiecare cotă Z trece prin
+  aceeași translație ca Z0 jos: rapidele, tăierile, arcele și elicele (și bucățile lor, când arcul e înlocuit de segmente), banca,
+  Z-ul sigur al schimbării frezei. X, Y, I, J, avansurile, turațiile și comentariile rămân. Antetul are, imediat după titlu,
+  `(PROBA IN AER +N mm: NU TAIE)` (`declaratieProbaAer`: N în mm și într-un program în inch, fără zerourile de la capăt), scris prin
+  `adauga`, ca declarațiile ieșirii și ale drumului scurt: nu se taie; pe un controler fără comentarii, postul refuză.
+- **Exportul** (`src/jobs/calculCam.ts`): `ParametriExport.probaAer`, judecat cu `motivProbaAer` (`src/cam/regimExport.ts`:
+  implicit 20, între 5 și 200) și refuzat pe un contract fără comentarii (RichAuto), înaintea calculului; trimis postului pentru
+  programul foii și pentru fiecare dop. **Numele** le pune firul principal (`actiuniExportCalcul.ts`, `numeFinal` cu `cuAer` din
+  `src/post/numeFisier.ts`): „-aer” înaintea ultimei extensii, după baza aleasă de om, la fiecare fișier, la dopuri, la arhiva
+  „Toate foile” și la numele din ea; programul trimis Mașinii îl poartă și el. `RezultatExport.probaAer` o spune (în bucata
+  calculului, nu în pornire).
+- **Fereastra**: grupul „Proba în aer” în „Mașina și fișierul”, după Z-ul sigur (`GRUPURI_MASINA`), cu bifa, „Cu cât (mm)” și o
+  notă. Starea e a ferestrei deschise, nu a „Mașinii mele” (alegerea 3a): fiecare deschidere pornește fără probă. Pe RichAuto,
+  bifa e oprită, cu nota. Câmpul se judecă înainte de clic (`campuriProbaGresite`, `src/ui/exportRand.ts`): în margini și, cu
+  cursa Z știută (`$132` din `$$`), Z-ul cel mai mare al probei, Z-ul sigur plus N plus grosimea foii cu Z0 jos (grosimea cea mai
+  mare a rândurilor; cu „Toate foile”, a foii cea mai groasă), cel mult cât cursa; greșeala stă în grup, cu punctul pe „Mașina și
+  fișierul” și „Du-mă la …”, iar Exportă e oprit. Proba trimisă o ține fereastra la clic (`exporta`): Rezultatul o spune sus,
+  fișa de lucru pe fiecare pagină. **Fereastra Mașina** o citește din antet (`probaAerDeclarata`, `src/machine/program.ts`) și o
+  arată lângă fișier, deci și pe un program adus de pe disc.
+- **Abaterea de la „Ce face”:** după export, cutia S2 arată deja Z-ul probei; avertismentul cursei din S2 judecă întinderea (aceeași
+  și la probă), iar marginea de sus a probei o judecă fereastra înainte de clic, nu Rezultatul.
+- Pornirea: neschimbată (116 624 B gzip a bucății index, ca la 28.9↑s-2): starea exportului din `App.tsx` nu poartă proba, o ține
+  fereastra.
+- Probele, întâi: `test/unit/probaAer.test.ts` (corpusul CAM pe parametrii cazurilor și pe fiecare post cu comentarii, în mm și în
+  inch unde se citește: fiecare fișier al probei, și al dopurilor, e rând cu rând cel adevărat cu Z-ul mutat cu N, în mm exact la
+  zecimalele postului, cu o linie în plus după titlu; cutia ridicată cu N; „Toate foile” cu arhiva și numele din ea; numele pe
+  hârtie; refuzurile; senderul și emulatorul GRBL; câmpul și cursa pe hârtie), `test/e2e/export.probaAer.spec.ts` (programul
+  descărcat, Rezultatul, fișa, Mașina; câmpul și cursa, cu Z0 jos; fereastra redeschisă fără probă; RichAuto).
+- Otrăvurile: `test/otravuri/28.9s-3.py`.
+
 ## Implementarea 28.9↑s-7 (02.01): S1 nu trece granița nivelurilor
 
 Cu nivelul cuibăririi pe tăietură (felia 28.9↑g-8, ADR 0133, precizarea din 02.01), piesele aceluiași rând (o operație într-o
