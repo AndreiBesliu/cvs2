@@ -63,5 +63,7 @@ test('spațiul ținut, apoi un dialog, apoi spațiul eliberat sub el: tușa de d
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
   await tusa(page, 90, 80, 110, 80);
-  await expect.poll(async () => rev(await documentSalvat(page, r0)), { timeout: 30_000 }).toBe(r0 + 1);
+  // Tușa s-a pus (un strat nou): o apăsare oprită de spațiul rămas ținut ar ajunge la pânză (o alegere, tot o revizie).
+  await expect(page.getByTestId('sculptura-stare')).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
+  expect(straturi(await documentSalvat(page, r0 + 1))).toHaveLength(2);
 });
