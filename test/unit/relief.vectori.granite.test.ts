@@ -87,6 +87,7 @@ test('extrudarea la stânga, chiar în suprapunere (vârful la 2,5 rotunjiri de 
   const off = 2.5e-12 * (1 + 100.05 + 6), XV = 100.05 - off, ch = (195 * Math.PI) / 180, b90 = Math.tan(Math.PI / 8);
   // Arcul de 90° pe coarda de 10 mm: raza 10 / (2 sin 45°); centrul, la stânga tangentei din start (150°).
   const r7 = 10 / (2 * Math.sin(Math.PI / 4));
+  const coloana1000: [number, number][] = Array.from({ length: 20 }, (_, q) => [1000, 51 + q]);
   const cazuri: { nume: string; pts: PunctO[]; bulge?: number[]; goale: [number, number][]; pline: [number, number, (x: number, y: number) => number][] }[] = [
     // Latura, apoi latura în sus: coloana 1000, dincolo de capătul primei, e la dreapta celei de-a doua.
     { nume: 'latură → latură', pts: [[0.05, 5.05], [XV, 5.05], [XV, 25]], goale: [[1000, 52], [1000, 60]], pline: [[999, 52, (x, y) => Math.min(y - 5.05, XV - x)], [999, 60, (x, y) => Math.min(y - 5.05, XV - x)]] },
@@ -99,6 +100,18 @@ test('extrudarea la stânga, chiar în suprapunere (vârful la 2,5 rotunjiri de 
     // Începutul arcului după latură (latura la off deasupra rândului 50): sub vârf, înaintea razei startului, de partea greșită
     // a laturii; lângă el, pe arc, înăuntrul cercului.
     { nume: 'începutul arcului', pts: [[0.05, 5.05 + off], [100.05, 5.05 + off], [100.05 + 10 * Math.cos(ch), 5.05 + off + 10 * Math.sin(ch)]], bulge: [0, b90, 0], goale: [[1000, 50]], pline: [[999, 50, (x, y) => r7 - Math.hypot(x - (100.05 - r7 / 2), y - (5.05 + off - (r7 * Math.sqrt(3)) / 2))]] },
+    // Latura, apoi un arc orar care pleacă la 150° (a doua recenzie, Q06): dincolo de capătul laturii, în cercul arcului, adică
+    // la dreapta lui (partea față de un arc orar e întoarsă); coloana 1000, rândurile 51–70.
+    ...[-0.3, -0.8].map((b) => {
+      const sw = 4 * Math.atan(b), cd = (150 * Math.PI) / 180 + sw / 2;
+      return { nume: `latură → arc orar (bulge ${b})`, pts: [[0.05, 5.05], [XV, 5.05], [XV + 10 * Math.cos(cd), 5.05 + 10 * Math.sin(cd)]] as PunctO[], bulge: [0, b, 0], goale: coloana1000, pline: [[999, 52, (_x: number, y: number) => y - 5.05]] as [number, number, (x: number, y: number) => number][] };
+    }),
+    // Un arc mai mare de 180° (centrul la (XV; 8,05), raza 3) se termină jos, spre est, apoi latura la 150° (a doua recenzie,
+    // Q08): dincolo de raza capătului, la dreapta laturii; coloana 1000, rândurile 51–70.
+    ...[1.5, 3].map((b) => {
+      const a0 = -Math.PI / 2 - 4 * Math.atan(b), P: PunctO = [XV + 3 * Math.cos(a0), 8.05 + 3 * Math.sin(a0)];
+      return { nume: `arc de ${Math.round((4 * Math.atan(b) * 180) / Math.PI)}° → latură`, pts: [P, [XV, 5.05], [XV - 20 * Math.cos(Math.PI / 6), 15.05]] as PunctO[], bulge: [b, 0, 0], goale: coloana1000, pline: [[999, 52, (x: number, y: number) => 3 - Math.hypot(x - XV, y - 8.05)]] as [number, number, (x: number, y: number) => number][] };
+    }),
   ];
   for (const cz of cazuri) {
     for (const colturi of ['ascutite', 'rotunjite'] as const) {
@@ -128,6 +141,21 @@ test('extrudarea centrată, capătul drept la 5,5 rotunjiri de centrul unei colo
       // Coloana 999, în bandă: u = W / 2 − (y − 5,05), de ambele părți.
       const h = (W / 2 - (y - 5.05)) / 4, b = v[j * nx + 999]!, eb = extrudareO(99.95, y, cl.o, p.o, o);
       if (Math.abs(b - h) > 1e-5 || Math.abs(eb - h) > 1e-9) rau.push(`${colturi}, coloana 999, rândul ${j}: ${b}, oracolul ${eb}, pe hârtie ${h}`);
+    }
+  }
+  assert.deepEqual(rau, []);
+});
+
+test('extrudarea centrată, capătul drept la 2,5 rotunjiri de centrul unei coloane: coloana de dincolo e plină (suprapunerea, cel puțin 2,5 · zero)', () => {
+  // Proba de jos a suprapunerii (cea de sus: la 5,5 rotunjiri, goală): cu 4 · zero, banda acoperă coloana 1000, h pe hârtie
+  // (rândul 60, la y = 6,05, e chiar marginea profilului, u = 0: lăsat afară).
+  const W = 2, c = 0.1, nx = 1100, ny = 120, p = rampa(W), rau: string[] = [];
+  const XE = 100.05 - 2.5e-12 * (1 + 100.05 + 6.05), pts: PunctO[] = [[0.05, 5.05], [XE, 5.05]];
+  for (const colturi of ['ascutite', 'rotunjite'] as const) {
+    const o: ExtrudareO = { asezare: 'mijloc', colturi, capete: 'drepte' }, cl = cale(pts, false), v = strat(nx, ny, c, extrudare(cl.c, p, o));
+    for (let j = 41; j <= 59; j++) {
+      const y = (j + 0.5) * c, h = (W / 2 - (y - 5.05)) / 4, a = v[j * nx + 1000]!, e = extrudareO(100.05, y, cl.o, p.o, o);
+      if (!(Math.abs(a - h) <= 1e-5) || !(Math.abs(e - h) <= 1e-9)) rau.push(`${colturi}, coloana 1000, rândul ${j}: ${a}, oracolul ${e}, pe hârtie ${h}`);
     }
   }
   assert.deepEqual(rau, []);
@@ -216,6 +244,53 @@ test('extrudarea: pe un corpus cu vârfurile pe grilă și arce, fiecare celulă
     }
   }
   assert.ok(judecate >= 8_000, `doar ${judecate} celule pe normale`);
+  assert.deepEqual(rau.slice(0, 4), [], `${rau.length} celule altfel`);
+});
+
+test('extrudarea: vârfurile în centrele celulelor, pe 8 direcții, arce de 53°–254°: fiecare celulă chiar pe raza unui capăt de arc (în 10 rotunjiri), ca oracolul', () => {
+  // Razele capetelor arcelor trec prin centre de celule (a doua recenzie: Q05, banda arcului fără suprapunere, și Q11, capătul
+  // arcului fără suprapunere, nu sunt echivalente: aici lasă goale celule pe care oracolul le umple). Fără iertare.
+  const rnd = samanta(1), n = 100, rau: string[] = [];
+  let judecate = 0, margine = 0;
+  for (let caz = 0; caz < 60; caz++) {
+    const c = [0.1, 0.2, 0.25, 0.5, 1][Math.floor(rnd() * 5)]!, S = n * c, centru = (v: number): number => (Math.floor(v / c) + 0.5) * c;
+    const k = 2 + Math.floor(rnd() * 3), pts: PunctO[] = [], bulge: number[] = [];
+    let x = centru(S * (0.3 + 0.4 * rnd())), y = centru(S * (0.3 + 0.4 * rnd()));
+    for (let q = 0; q < k; q++) {
+      pts.push([x, y]);
+      const arc = rnd() < 0.6, lung = c * (2 + Math.floor(rnd() * 30)), d = Math.floor(rnd() * 8);
+      bulge.push(arc ? [1, -1, Math.tan(Math.PI / 8), -Math.tan(Math.PI / 8), 0.5, -0.5, 2, -2][Math.floor(rnd() * 8)]! : 0);
+      x += [1, 1, 0, -1, -1, -1, 0, 1][d]! * lung; y += [0, 1, 1, 1, 0, -1, -1, -1][d]! * lung;
+    }
+    pts.push([x, y]); bulge.push(0);
+    const W = [1, 2, 4, 8][Math.floor(rnd() * 4)]!, inchisa = rnd() < 0.25, p = rampa(W), cl = cale(pts, inchisa, bulge);
+    const nrm = normaleCapete(pts, bulge, inchisa).filter((_, q) => bulge[Math.floor(q / 2)]);
+    for (const asezare of ['stanga', 'dreapta', 'mijloc'] as const) {
+      for (const colturi of ['ascutite', 'rotunjite'] as const) {
+        for (const capete of ['drepte', 'rotunjite'] as const) {
+          if (inchisa && capete === 'rotunjite') continue;
+          const o: ExtrudareO = { asezare, colturi, capete }, r = stratDinVectori({ nx: n, ny: n, celula: c }, ID, extrudare(cl.c, p, o));
+          if (!r.ok) continue;
+          for (let j = 0; j < n; j++) {
+            for (let i = 0; i < n; i++) {
+              const xc = (i + 0.5) * c, yc = (j + 0.5) * c, zero = 1e-12 * (1 + xc + yc);
+              if (!nrm.some((q) => Math.abs((xc - q.px) * q.nx + (yc - q.py) * q.ny) <= 10 * zero)) continue;
+              judecate++;
+              const w = r.valori[j * n + i]!, e = extrudareO(xc, yc, cl.o, p.o, o);
+              if (!(Number.isNaN(w) !== Number.isNaN(e) || (!Number.isNaN(w) && Math.abs(w - e) > 1e-4))) continue;
+              // Chiar la marginea profilului (u = 0 sau u = W: distanța la cale e W / 2, centrat, ori 0 sau W, pe o parte) golul și
+              // plinul sunt la egalitate: altă discontinuitate decât razele capetelor, iertată, dar numărată.
+              const plin = Number.isNaN(w) ? e : w;
+              if (Math.abs(plin) <= 1e-6 || Math.abs(plin - W / 4) <= 1e-6) { margine++; continue; }
+              rau.push(`${caz} c=${c} W=${W} ${asezare} ${colturi} ${capete} (${xc}, ${yc}): ${w}, oracolul ${e}; ${JSON.stringify(pts)} ${JSON.stringify(bulge)} ${inchisa}`);
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(judecate >= 5_000, `doar ${judecate} celule pe razele capetelor`);
+  assert.ok(margine <= 0.01 * judecate, `${margine} celule la marginea profilului`);
   assert.deepEqual(rau.slice(0, 4), [], `${rau.length} celule altfel`);
 });
 
@@ -327,9 +402,9 @@ test('extrudarea pe o parte, cu capete rotunjite și arce la capetele căii, W m
 
 // ---- Costul pe arce dese și ordinea candidaților ----
 
-test('ordinea candidaților unui bloc: o permutare, crescătoare după margine (și margini egale, 0, mici, mari, peste 65 536)', () => {
+test('ordinea candidaților unui bloc: o permutare, crescătoare după margine (și margini egale, 0, mici, mari; prin inserție până la 8, peste 65 536)', () => {
   const rnd = samanta(77), rau: string[] = [];
-  for (const n of [1, 2, 7, 150, 4000, 70_000]) {
+  for (const n of [1, 2, 3, 7, 8, 9, 150, 4000, 70_000]) {
     const m = new Float64Array(n);
     for (let a = 0; a < n; a++) m[a] = rnd() < 0.1 ? 0 : rnd() < 0.2 ? 1.5 : rnd() * 10 ** (6 * rnd() - 3);
     const ord = Array.from(ordineDupaMargine(m, n).subarray(0, n));

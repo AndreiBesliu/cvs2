@@ -34,10 +34,10 @@ o('G04', V, "const INTOARCERE_NEDESLUSITA = 1e-12;", "const INTOARCERE_NEDESLUSI
   'la o întoarcere completă, partea vârfului din semnul unei rotunjiri: goluri în fața vârfului')
 o('G05', V, "latura = pv !== 0 ? pv : ci;", "latura = pv !== 0 ? pv : -ci;", 'pur',
   'la o întoarcere nedeslușită, partea față de bucata care iese, nu față de cea care intră')
-o('G06', V, "    return l.arc ? laCapatArc(l, false, x, y) : ((x - AX[k]!) * DX[k]! + (y - AY[k]!) * DY[k]!) * IL2[k]! <= ovl * ILUNG[k]!;",
+o('G06', V, "    return l.arc ? laCapatArc(l, false, x, y) : ((x - AX[k]!) * DX[k]! + (y - AY[k]!) * DY[k]!) * IL2[k]! <= SUPRAPUNERE * zero * ILUNG[k]!;",
   "    return l.arc ? laCapatArc(l, false, x, y) : true;", 'pur',
   'domeniul începutului unei laturi: tot planul (vârful dincolo de unghiul din afară, capătul de început). Mutată în 21.E↑-4')
-o('G07', V, "    return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y) + ovl;", "    return true;", 'pur',
+o('G07', V, "    return Math.sqrt(ex * ex + ey * ey) <= distanta(l, x, y) + SUPRAPUNERE * zero;", "    return true;", 'pur',
   'domeniul capătului unui arc: tot planul. Mutată în 21.E↑-4')
 o('G08', V, "gresit(li + z, x, y))) parte(dc, sg * (l.r - rho), 3 * li);",
   "gresit(li + z, x, y))) parte(dc, sg * (rho - l.r), 3 * li);", 'pur',
@@ -91,7 +91,7 @@ o('G23', V, "  const dorita = inchisa || o.asezare === 'mijloc' ? 0 : implicit;"
 o('G24', OR, "        const latura = Math.abs(intoarcere) > 1e-12 ? (intoarcere > 0 ? -1 : 1) : ci;",
   "        const latura = ci;", 'pur',
   'oracolul: partea vârfului după bucata care intră')
-o('G25', OR, "    if (Math.abs(ex * P.t[0] + ey * P.t[1]) <= tol && !gresit) parte(P.d, cross(P.t[0], P.t[1], ex, ey));",
+o('G25', OR, "    if (dincolo <= tol && !gresit) parte(P.d, cross(P.t[0], P.t[1], ex, ey));",
   "    parte(P.d, cross(P.t[0], P.t[1], ex, ey));", 'pur',
   'oracolul: banda oricărei bucăți, și dincolo de capetele ei. Mutată în 21.E↑-4')
 o('G26', OR, "      if (laCapat(i, true) && laCapat(j, false)) {", "      if (laCapat(i, true)) {", 'pur',
