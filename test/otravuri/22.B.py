@@ -4,7 +4,8 @@
 # sursei și normalele relieful pe vector (`src/relief/anvelopaRelief.ts`); cererea workerului (`src/jobs/calculRelief.ts`); căile
 # și ponderile din aplicație (`src/app/reliefImbinari.ts`) și butonul din panou (`ImbinariRelief.tsx`); din 22.B↑-2, și
 # suprapunerea fâșiei, reperele trecerii, plafonul înălțimii, pasul pe trecere al finisării; din 22.B↑-3, tura întreagă și
-# marja suprapunerii; din 22.B↑-4 și 22.B↑-5, capetele căii, ghidurile închise și punctele nefinite. Prinse de `relief.imbinari.test.ts`,
+# marja suprapunerii; din 22.B↑-4 și 22.B↑-5, capetele căii, ghidurile închise și punctele nefinite; din 22.B↑-6, căile închise,
+# treptele turii pe vector, capătul trecut, motivele și aplatizarea cubicei. Prinse de `relief.imbinari.test.ts`,
 # `relief.anvelopa.test.ts`, `relief.anvelopa.tura.test.ts`, `relief.imbinari.aplicatie.test.ts`, `relief.imbinari.taiat.test.ts` și, în aplicația construită,
 # de `relief.imbinari.spec.ts`. Plus un martor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -53,9 +54,9 @@ o('B17', I, "      if (!b || b.length !== v.length) return", "      if (false) r
 o('B20', A, "  const m = { x: (a.x + b.x) / 2 + (beta / 2) * dy, y: (a.y + b.y) / 2 - (beta / 2) * dx };", "  const m = { x: (a.x + b.x) / 2 - (beta / 2) * dy, y: (a.y + b.y) / 2 + (beta / 2) * dx };", 'anvelopa',
   'mijlocul arcului de partea cealaltă a corzii')
 o('B21', A, "  const b2 = beta / (1 + Math.sqrt(1 + beta * beta));", "  const b2 = beta / 2;", 'anvelopa', 'bulge-ul jumătății aproximat cu β / 2')
-o('B22', A, "(laDreapta(p1, p0, p3) <= tol && laDreapta(p2, p0, p3) <= tol)", "(laDreapta(p1, p0, p3) <= 100 * tol && laDreapta(p2, p0, p3) <= 100 * tol)", 'anvelopa',
+o('B22', A, "(laCoarda(p1, p0, p3) <= tol && laCoarda(p2, p0, p3) <= tol)", "(laCoarda(p1, p0, p3) <= 100 * tol && laCoarda(p2, p0, p3) <= 100 * tol)", 'anvelopa',
   'cubica aplatizată de 100 de ori mai grosier')
-o('B23', A, "  return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;", "  return p;", 'anvelopa',
+o('B23', A, "  if (!tura) return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;", "  if (!tura) return p;", 'anvelopa',
   'ghidul scris de la dreapta la stânga nu se întoarce')
 o('B24', A, "  else [sus, jos] = mediaY(pa, lungimi(pa)) <= mediaY(pb, lungimi(pb)) ? [pb, pa] : [pa, pb];", "  else [sus, jos] = [pb, pa];", 'anvelopa',
   'jos și sus după ordinea alegerii, nu după media lui y')
@@ -93,7 +94,7 @@ o('B41', C, "  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celul
 o('B50', R, "    if (cai.length !== (o.fel === 'anvelopa' ? 2 : 1)) return { ok: false, fel: 'ghiduri' };", "    if (cai.length < 1) return { ok: false, fel: 'ghiduri' };", 'e2e',
   'anvelopa cu un singur ghid, trimisă')
 o('B51', R, "    imb = { ...o, contururi: a.contururi };", "    imb = { ...o, contururi: a.contururi.slice(0, 0) };", 'e2e', 'regiunea fără contururi')
-o('B52', P, "lipsaCai = cai !== undefined && deschise !== cai;", "lipsaCai = false;", 'e2e', 'butonul anvelopei pornit cu un singur ghid')
+o('B52', P, "lipsaCai = cai !== undefined && inchise + deschise !== cai;", "lipsaCai = false;", 'e2e', 'butonul anvelopei pornit cu un singur ghid')
 o('B53', P, "let tinute: Campuri = {\n  fel: 'oglinda', directie: 'stanga-dreapta', margine: 'tesita', unghi: '45',", "let tinute: Campuri = {\n  fel: 'oglinda', directie: 'stanga-dreapta', margine: 'tesita', unghi: '30',", 'e2e',
   'unghiul implicit al teșiturii, altul')
 
@@ -119,11 +120,11 @@ o('B69', P, "      if (!(Math.abs(h) <= INALTIME_IMBINARE_MAXIMA)) return", "   
 o('B70', P, "motiv: 'prop.relief.imb.unghi.motiv' };", "motiv: 'prop.relief.op.unghi.motiv' };", 'e2e', 'mesajul vechi al unghiului („sub 90°”, și pentru 0)')
 o('B71', RF, "fund = k === n ? -Infinity : -k * o.pas;", "fund = -Infinity;", 'taiat', 'finisarea taie toată adâncimea de la prima trecere')
 # 22.B↑-3: o tură întreagă (cercul deschis cu foarfeca, inelul cu capetele din cos / sin) și marja suprapunerii.
-o('B72', A, "  if (p.length > 2 && lung(a.x, a.y, z.x, z.y) <= inch && p.some((q) => lung(a.x, a.y, q.x, q.y) > 2 * inch)) {", "  if (false) {", 'anvelopa',
+o('B72', A, "  const tura = c.inchis ? p.length > 2 : p.length > 2 && lung(a.x, a.y, z.x, z.y) <= inch && departe;", "  const tura = c.inchis ? p.length > 2 : false;", 'anvelopa',
   'tura întreagă nerecunoscută: pe vector, cusătura cu normalele primei și ultimei laturi (suprapunerea în pană)')
-o('B73', A, "    p.push({ x: a.x, y: a.y });\n    return p;", "    return p;", 'anvelopa', 'tura întreagă fără capătul lipit de început')
-o('B74', A, "    p.push({ x: a.x, y: a.y });\n    return p;\n  }", "    p.push({ x: a.x, y: a.y });\n  }", 'anvelopa',
-  'tura întreagă cu sensul ales din zgomot (pliul inelului)')
+o('B73', A, "  p.push({ x: a.x, y: a.y });\n  return p.length > 2 ? p : null;", "  return p.length > 2 ? p : null;", 'anvelopa', 'tura întreagă fără capătul lipit de început')
+o('B74', A, "  p.push({ x: a.x, y: a.y });\n  return p.length > 2 ? p : null;", "  p.push({ x: a.x, y: a.y });\n  return p.length > 2 ? (p[1]!.x > p[p.length - 2]!.x ? p.reverse() : p) : null;", 'anvelopa',
+  'tura întreagă cu sensul ales după geometrie, nu cel desenat (pliul inelului)')
 o('B75', A, "inch = inchidere > tol ? inchidere : tol;", "inch = 0;", 'anvelopa', 'doar o tură închisă exact (zgomotul de rotunjire o lasă deschisă)')
 o('B76', A, "  const tura = inchisa(p);", "  const tura = false;", 'anvelopa',
   'pe vector, capetele unei ture întregi fără bisectoare')
@@ -135,11 +136,12 @@ o('B80', A, "const MARJA = 1e-6;", "const MARJA = 0;", 'anvelopa', 'fără marj�
 o('B81', A, "const MARJA = 1e-6;", "const MARJA = 0.2;", 'anvelopa', 'marja prea mare: suprapunerile de 0,05 mm nu se mai văd')
 # 22.B↑-4: capetele căii (vârfurile de lângă început, pragul turii, capetele fâșiei pe geometrie), garda punctelor nefinite,
 # ghidurile închise. B72–B76 mutate pe codul nou (lipirea cu pragul și cu vârfurile de lângă început scoase).
-o('B82', A, "    while (lipit(p[p.length - 1]!)) p.length--;\n", "", 'anvelopa', 'la capăt pleacă doar ultimul vârf: un vârf final dublat lasă o latură fără lungime')
-o('B83', A, "    if (m > 1) p.splice(1, m - 1);\n", "", 'anvelopa', 'vârfurile de după început, lipite de el, rămân')
+o('B82', A, "  while (p.length > m + 1 && (lipit(p[p.length - 1]!) || trecut(p[p.length - 1]!))) p.length--;", "  while (p.length > m + 1 && trecut(p[p.length - 1]!)) p.length--;", 'anvelopa',
+  'la capăt pleacă doar ultimul vârf: un vârf final dublat lasă o latură fără lungime')
+o('B83', A, "  if (m > 1) p.splice(1, m - 1);\n", "", 'anvelopa', 'vârfurile de după început, lipite de el, rămân')
 o('B84', A, "    if (!(Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(b.x) && Number.isFinite(b.y))) return { ok: false, motiv: MOTIV_PLIU };\n", "", 'anvelopa',
   'un punct nefinit al fâșiei (din depășire, la coordonatele uriașe; cele nefinite din cale le refuză întâi `finita`): patrulaterele lui se sar, rezultatul iese gol')
-o('B85', A, "  if (n >= 4 && !tura && seSuprapun(", "  if (false && seSuprapun(", 'anvelopa', 'capetele fâșiei doar pe celule: refuzul după locul centrelor')
+o('B85', A, "  if (cusatura === undefined && n >= 4 && !tura && seSuprapun(", "  if (false && seSuprapun(", 'anvelopa', 'capetele fâșiei doar pe celule: refuzul după locul centrelor')
 o('B86', A, "  const p = polilinie(cale, TOLERANTA_GHID, pragTura(g));", "  const p = polilinie(cale, TOLERANTA_GHID);", 'anvelopa',
   'pe vector, pragul turii înapoi la toleranța ghidului')
 o('B87', A, "  const inch = pragTura(g), pa =", "  const inch = TOLERANTA_GHID, pa =", 'anvelopa', 'la anvelopă, pragul turii înapoi la toleranța ghidului')
@@ -160,14 +162,46 @@ o('B96', A, "    if (s.tip === 'C' && !(Number.isFinite(s.c1.x) && Number.isFini
   'un punct de control nefinit trece (cubica coboară la adâncimea 24 a aplatizării)')
 o('B97', A, "    if (s.tip === 'A' && !Number.isFinite(s.bulge)) return false;\n", "", 'anvelopa', 'un bulge nefinit devine pe tăcute linie dreaptă')
 o('B98', A, "(g.celula / 2 > REZOLUTIE ? g.celula / 2 : REZOLUTIE)", "g.celula / 2", 'anvelopa', 'pragul turii sub golul închis de import, la celulele fine')
-o('B99', A, "motiv: d <= l / 2 ? MOTIV_CAPETE : MOTIV_SUPRAPUNERE", "motiv: MOTIV_SUPRAPUNERE", 'anvelopa', 'capetele aproape, fără motivul lor')
+o('B99', A, "motiv: d <= PRAG_INCHIDERE ? MOTIV_CAPETE : MOTIV_SUPRAPUNERE", "motiv: MOTIV_SUPRAPUNERE", 'anvelopa', 'capetele aproape, fără motivul lor')
 o('B100', A, "  for (const P of [a, b]) {", "  for (const P of [a]) {", 'anvelopa', 'R3: axele doar din primul poligon')
 o('B101', A, "      if (!(L > 0)) continue;", "      if (!(L > 1e-3)) continue;", 'anvelopa', 'R14: laturile sub 0,001 mm sărite la axe')
-o('B102', A, "  if (n >= 4 && !tura && seSuprapun(", "  if (n >= 5 && !tura && seSuprapun(", 'anvelopa', 'R4: capetele judecate abia de la patru patrulatere')
+o('B102', A, "  if (cusatura === undefined && n >= 4 && !tura && seSuprapun(", "  if (cusatura === undefined && n >= 5 && !tura && seSuprapun(", 'anvelopa', 'R4: capetele judecate abia de la patru patrulatere')
 o('B103', A, "  const tura = J0.x === Jn.x && J0.y === Jn.y && S0.x === Sn.x && S0.y === Sn.y;", "  const tura = J0.x === Jn.x && J0.y === Jn.y;", 'anvelopa',
   'R5: tura doar după J')
 o('B104', A, "  const inch = pragTura(g), pa =", "  const inch = g.celula, pa =", 'anvelopa', 'R13: la anvelopă, pragul turii o celulă')
-o('B105', A, "    while (lipit(p[m]!)) m++;", "    if (lipit(p[m]!)) m++;", 'anvelopa', 'R11: după început pleacă cel mult un vârf lipit')
+o('B105', A, "  while (m < p.length && lipit(p[m]!)) m++;", "  if (m < p.length && lipit(p[m]!)) m++;", 'anvelopa', 'R11: după început pleacă cel mult un vârf lipit')
+# ---- Felia 22.B↑-6 (recenzia lui 22.B↑-5): căile închise, treptele turii pe vector, capătul trecut, motivele, cubica ----
+o('B106', A, "  for (let i = 0; i < (c.inchis ? nv : nv - 1); i++) {", "  for (let i = 0; i < nv - 1; i++) {", 'anvelopa',
+  'calea închisă fără segmentul ultimului vârf: tura pierde ultima latură')
+o('B107', A, "  const tura = c.inchis ? p.length > 2 : p.length > 2 && lung(a.x, a.y, z.x, z.y) <= inch && departe;", "  const tura = !c.inchis && p.length > 2 && lung(a.x, a.y, z.x, z.y) <= inch && departe;", 'anvelopa',
+  'o cale închisă nu e tură (ca înainte de 22.B↑-6)')
+o('B108', R, "    if (c) out.push(c);", "    if (c && !c.inchis) out.push(c);", 'aplicatie', 'R1 al recenziei lui 22.B↑-5: aplicația trimite doar căile deschise (Închide, fundătură)')
+o('B109', A, " && lung(a.x, a.y, q.x, q.y) <= inch && (q.x - a.x) * tx + (q.y - a.y) * ty > 0;", " && false;", 'anvelopa',
+  'capătul dus peste început rămâne: latura întoarsă lângă cusătură')
+o('B110', A, "(q.x - a.x) * tx + (q.y - a.y) * ty > 0;", "(q.x - a.x) * tx + (q.y - a.y) * ty < 0;", 'anvelopa',
+  'pleacă vârfurile dinaintea începutului (geometria adevărată), nu cele trecute de el')
+o('B111', A, "rl = l ? peVector(v, g, k, l, proportii) : r;", "rl = r;", 'anvelopa', 'fără treapta liniei de închidere: pana golului goală')
+o('B112', A, "  const ro = peVector(v, g, k, d, proportii, true);\n  return ro.ok ? ro : r;", "  return r;", 'anvelopa',
+  'fără treapta căii deschise: banda cea mai lată se pliază (regresia față de main)')
+o('B113', A, "        if (l !== 0 && cusatura !== undefined && F.u[l > 0 ? l : -l]! <= cusatura && 1 - F.u[q]! <= cusatura) continue;\n", "", 'anvelopa',
+  'calea deschisă încercată cu regula suprapunerii și lângă cusătură: refuzul la întâmplare')
+o('B114', A, "deschisa ? h / Lt : undefined", "deschisa ? h / (20 * Lt) : undefined", 'anvelopa', 'fereastra cusăturii de 20 de ori mai îngustă')
+o('B115', A, "  if (cusatura === undefined && n >= 4 && !tura && seSuprapun(", "  if (n >= 4 && !tura && seSuprapun(", 'anvelopa',
+  'calea deschisă încercată cu testul axelor: capetele ei se suprapun, deci refuzul')
+o('B116', A, "motiv: d <= PRAG_INCHIDERE ? MOTIV_CAPETE", "motiv: d <= 2 * PRAG_INCHIDERE ? MOTIV_CAPETE", 'anvelopa',
+  'R3 al recenziei lui 22.B↑-5: „aproape” până la 2 mm, pe care „Închide” nu le închide')
+o('B117', A, "motiv: d <= PRAG_INCHIDERE ? MOTIV_CAPETE", "motiv: d <= PRAG_INCHIDERE / 2 ? MOTIV_CAPETE", 'anvelopa', 'R4: pragul motivului capetelor prea strâns')
+o('B118', A, "  return !r.ok && r.motiv === MOTIV_PLIU ? { ok: false, motiv: MOTIV_PLIU_VECTOR } : r;", "  return r;", 'anvelopa',
+  'pliul pe vector cu motivul general: fără latura scurtă de lângă colț, fără trepte')
+o('B119', A, "w = t < 0 ? 0 : t > 1 ? 1 : t;", "w = t;", 'anvelopa', 'cubica judecată la dreapta corzii: controalele coliniare dincolo de ea se pierd')
+o('B120', A, "  return { inchis: true, varfuri: [...v.slice(0, -1), { p: z.p, s: { tip: 'L' } }] };", "  return { inchis: true, varfuri: [...v] };", 'anvelopa',
+  'linia de închidere ia segmentul (nefolosit) al ultimului vârf: un arc peste gol')
+o('B121', A, "(g.celula / 2 > REZOLUTIE ? g.celula / 2 : REZOLUTIE)", "(g.celula / 2 > 2 * REZOLUTIE ? g.celula / 2 : 2 * REZOLUTIE)", 'anvelopa',
+  'R2 al recenziei lui 22.B↑-5: podeaua pragului 0,02 în loc de 0,01')
+o('B122', A, " && Number.isFinite(s.c2.x) && Number.isFinite(s.c2.y))) return false;", ")) return false;", 'anvelopa',
+  'R6 al recenziei lui 22.B↑-5: controlul c2 al cubicei neverificat (secunde și gigaocteți)')
+o('B123', A, "  while (p.length > m + 1 && (lipit(p[p.length - 1]!) || trecut(p[p.length - 1]!))) p.length--;", "  if (p.length > m + 1 && (lipit(p[p.length - 1]!) || trecut(p[p.length - 1]!))) p.length--;", 'anvelopa',
+  'R14 al recenziei lui 22.B↑-5: la capăt pleacă cel mult un vârf lipit')
 # R6 al recenziei lui 22.B↑-4 (tura cere un vârf mai departe de prag, nu de 2 · prag) e practic echivalent: diferă doar pe o cale
 # aflată toată la cel mult o celulă de început, iar pe ea orice bandă, cel puțin cât o celulă (cutia stratului), se pliază și
 # deschisă, și închisă.
@@ -175,6 +209,9 @@ o('B105', A, "    while (lipit(p[m]!)) m++;", "    if (lipit(p[m]!)) m++;", 'anv
 # care vine doar dintr-un punct nefinit (refuzat întâi de `finita`, 22.B↑-5) ori dintr-o depășire, prinsă de garda din `intinde`
 # (B84); n-are otrava ei. La fel condiția că tura se depărtează de început mai mult
 # de o celulă: o paza pentru căile mai mici decât o celulă, pe care nicio probă nu le folosește.
+# Ale recenziei lui 22.B↑-5: R1 (aplicația trimite doar căile deschise) e B108; R3, R4 sunt B116, B117; R17 (d din J0 și Sn)
+# și R18 (l doar din prima latură) nu mai au ancoră: pragul motivului capetelor e acum 1 mm, pe capetele căii; R14 (trei vârfuri
+# lipite) e B123; R2 (podeaua 0,01) e B121; R6 (controlul c2) e B122.
 # M4 (și patrulaterul vecin se judecă) și M6 (atingerea mută proprietarul celulei) ale recenziei lui 22.B↑-2 sunt practic
 # echivalente: două patrulatere vecine au aceeași latură (J[q + 1] S[q + 1]) și sunt convexe, de aceeași parte (altfel, pliul),
 # deci o celulă luată de amândouă stă pe latura comună, ne-strictă pentru amândouă; iar o celulă ne-strictă a unui patrulater B nu
