@@ -25490,5 +25490,5 @@ alarma falsă a regulii (c)); „Otrăvurile pe tot ce schimbi (poarta la 0 VOID
 perpendicularei, bisectoarea la vârf), refuzul urechilor sub D + 0,5 mm (lucrarea și fișa), confirmarea unei bucle fără
 urechi („Exportă oricum”, lucrarea, calculul, fereastra), motivul avertismentului (locul, lemnul, puntea), oracolul cu placa
 gros legată; ADR 0352 §3, §6 și „Implementarea (20.2↑a-4)”, limita 2D în ADR 0211 (felia propusă 11.3↑g). Probele întâi, pe
-codul de dinainte sau pe otrava care îl reface. Documentul rămâne v48. Otrăvurile: `test/otravuri/20.2.py` D69–D93, plus
+codul de dinainte sau pe otrava care îl reface. Documentul rămâne v48. Otrăvurile: `test/otravuri/20.2.py` D69–D94, plus
 șase mutate (11.3e J04, 16.A-b1 C14, 28.9g-3 U10, 28.9g-6 M07, 20.2 D50, D58).

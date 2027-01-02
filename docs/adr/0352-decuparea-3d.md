@@ -355,7 +355,7 @@ Gata pe 02.01.2027, pe aceeași ramură (cu `main` `b62300565` adus), din cele d
   (foaia strânsă în jurul piesei: fereastra cere confirmarea, Exportă oprit până la bifă, programul fără urechi). Căzute pe
   codul de dinainte: pieptenele, k17, k29 (partea peretelui); fanta de 11 mm și pieptenele (O1); cazul 26 (O8); U-ul de
   12,1 mm (R5); inelele (fundul de dinainte, D74); restul, pe otrăvuri.
-- **Otrăvurile** (`test/otravuri/20.2.py`, D69–D93, pe seturi strânse: „f”, „pu”, „g”, „g2”, „ex”, „og”, „u”, „e2e”): prinse
+- **Otrăvurile** (`test/otravuri/20.2.py`, D69–D94, pe seturi strânse: „f”, „pu”, „g”, „g2”, „ex”, „og”, „gr”, „u”, „e2e”): prinse
   toate, afară de D90 (O3: puntea căutată până la 1,5 R de palier), echivalentă: o celulă din banda urechii (la cel mult R
   de palierul sau de flancurile ei) care nu e la cel mult R de nicio poziție sub vârf (flancurile și drumul de jos, ale
   tuturor urechilor) e la cel mult R de palier, deci pragul `dP > R2` nu mai scoate nicio celulă. Păstrat ca pază. Locurile respinse la punte se numără într-un singur loc
