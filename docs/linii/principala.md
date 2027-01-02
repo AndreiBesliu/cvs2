@@ -166,6 +166,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 02.01.2027, dimineața (după unirea 381)
+
+- **În `main`:** unirile 374–381 (`62d816458`): 28.9↑g-6, 3.Bw-12, 21.E↑…-3, 28.1↑v-12…13, 28.9↑h…h-5, 3.Bv-3…4, 20.1↑l…l-3, 3.By-4…6. Pe test, `62d816458` (publica.yml 53276524766, verificat pe adresă).
+- **La recenzie:** 10.9↑g-14, 3.Bt-13 și 28.9↑g-7 (câte două recenzii), 22.B↑-5.
+- **La agenți și linii:** 3.Bu-14, 3.Bv-5, 3.Bw-13, 3.Bx-5, 3.By-7, 20.1↑l-4, 20.2↑a-3, 21.E↑-4, 22.A↑-4, 28.9↑h-6, 28.9↑s-6 și S2 (gata, după g-7), S3, 28.1↑v-14.
+- **La owner:** cheia `cvs2-github-actions` (expirată pe 01.01.2027); probele în aer (ADR 0153, 10.9↑g, 20.2↑a, 28.9↑g, S1–S5); 3MF-ul care blochează fila (3.By-7, în lucru); pornirea la ~124,7 / 125 kB.
+
 ## Starea pe 27.12.2026, noaptea (după unirea 373)
 
 - **În `main`:** 28.9↑g-1…g-5 (unirea 371), 10.9↑g-7…g-12 (unirea 372), 3.Bw-11 (unirea 373). Unirile 371–372 pe test (`2a1e9121515d`, verificat pe adresă); 373, în drum, cu serverul întâi.

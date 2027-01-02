@@ -2462,11 +2462,11 @@ nav button[aria-pressed='true'] {
 
 /*
  * Pe un ecran scund (telefonul culcat), titlul și formatele stau pe un singur rând, ca fișelor să le rămână locul (o treime
- * din fereastră): titlul se scurtează cu „…” dacă nu încape (rar: la 640 px încape întreg), cartonașele nu se rup.
+ * din fereastră): titlul se scurtează cu „…” dacă nu încape, iar cartonașele care nu mai încap lângă el trec dedesubt.
  */
 @media (max-height: 30rem) {
   .dx-cap {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--sp-2);
     padding-inline: var(--sp-3);
   }
@@ -2478,9 +2478,10 @@ nav button[aria-pressed='true'] {
     text-overflow: ellipsis;
   }
 
+  /* Când nu încap lângă titlu (densitatea mare, M13), trec pe rândul al doilea, întregi. */
   .dialog .dx-carduri.dx-formate {
-    flex: none;
-    flex-wrap: nowrap;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
 
   /*
@@ -2593,6 +2594,12 @@ nav button[aria-pressed='true'] {
   text-align: left;
   font-weight: 600;
   padding-bottom: var(--sp-1);
+}
+
+/* Greșeala dintr-un antet (numele stratului) e o frază, nu un titlu (M10). */
+.dx-laser th .eroare {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .dx-laser th,
@@ -3283,6 +3290,13 @@ nav button[aria-pressed='true'] {
   max-width: 100%;
 }
 
+/* Pe un rând îngust, o listă lungă se strânge în loc să iasă din fișă (M13): eticheta nu ține lățimea ei întreagă. */
+.dialog .dx-rand label {
+  min-width: 0;
+  max-width: 100%;
+  grid-template-columns: minmax(0, max-content);
+}
+
 .dialog .dx-rand input.numar-scula {
   max-width: 3.25rem;
 }
@@ -3420,6 +3434,28 @@ nav button[aria-pressed='true'] {
   display: inline-flex;
   align-items: center;
   min-height: var(--tinta);
+}
+
+/*
+ * Pe atingere (M12, decizia 6a): ținta aplicației și la densitatea normală (44 px; la cea mare, 56), pentru câmpuri, liste,
+ * bife și rezumatul „Setările mașinii ($$)”.
+ */
+@media (pointer: coarse) {
+  .dialog-export input[type='text'],
+  .dialog-export select {
+    min-height: var(--tinta);
+  }
+
+  .dialog-export label:has(> input[type='checkbox']),
+  .dialog-export label.alegere {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tinta);
+  }
+
+  .dialog-export .setari-masina > summary {
+    line-height: var(--tinta);
+  }
 }
 
 /* Pe un ecran îngust, lista trece deasupra, pe orizontală, iar explicația deasupra câmpurilor. */

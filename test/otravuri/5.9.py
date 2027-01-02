@@ -24,7 +24,7 @@ EC = 'src/app/ExportConectat.tsx'
 DE = 'src/ui/DialogExport.tsx'
 
 # Ordinea lucrării (ADR 0133 §2).
-o('R01', OT, '  if (!automata.some((t) => t.rang !== undefined)) return automata;', '  if (true) return automata;', 'ordine',
+o('R01', OT, '  if (!automata.some((t) => t.rang !== undefined)) return { taieturi: automata, nivel };', '  if (true) return { taieturi: automata, nivel };', 'ordine',
   'rangurile ignorate: mereu ordinea automată')
 o('R02', OT, 'const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INFINITY;', 'const loc = (t: Taietura): number => t.rang ?? -1;',
   'ordine', 'operațiile fără rang vin întâi, nu la capăt')
@@ -58,12 +58,13 @@ o('X03', OE, '  rez.splice(la, 0, x as string);', '  rez.splice(de, 0, x as stri
 o('X04', OE, '    const k = `${r.piesa}\\n${r.vcarve}`;', '    const k = r.vcarve;', 'ordine', 'V-carve-uri legate peste piese')
 o('X05', OE, '    if (p === undefined) primul.set(k, i + 1);', '    if (p === undefined) primul.set(k, i);', 'ordine', '„cu N” cu locul greșit')
 o('X06', OE, '    if (despartire !== null && !r.despartire) {', '    if (false) {', 'ordine', 'despărțirea întâi nu e un risc')
-o('X07', OE, '      if (!exterior.has(r.piesa)) exterior.set(r.piesa, loc);\n', '', 'ordine', 'exteriorul aceleiași piese nu e un risc')
-o('X08', OE, '      for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: r.piesa, loc }]);\n', '', 'ordine',
+# 28.9↑g-8 (02.01): X07, X08, X10, X11 mutate pe codul de azi (insulele, aceeași instanță în cuprinderi, punctul fiecărui contur).
+o('X07', OE, '      if (!insule.has(c) && !exterior.has(r.piesa)) exterior.set(r.piesa, loc);\n', '', 'ordine', 'exteriorul aceleiași piese nu e un risc')
+o('X08', OE, '      for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: cine, loc }]);\n', '', 'ordine',
   'exteriorul altei piese, care cuprinde rândul, nu e un risc')
 o('X09', OE, '      if (j !== undefined) { inca(j, loc); continue; }\n', '', 'ordine', 'mai multe riscuri pe aceeași piesă')
-o('X10', OR, 'if (x.piesa === r.piesa || gasite.has(x.cheie)', 'if (gasite.has(x.cheie)', 'ordine', 'cuprinderea numără și aceeași piesă')
-o('X11', OR, '        if (inRegiune(x.p, [c])) gasite.add(x.cheie);', '        if (inRegiune(x.p, r.contururi)) gasite.add(x.cheie);', 'ordine',
+o('X10', OR, 'y.piesa === r.piesa && (r.instanta === undefined || y.instanta === undefined)) continue;', 'false) continue;', 'ordine', 'cuprinderea numără și aceeași piesă')
+o('X11', OR, '        if (!inRegiune(x.p, [c])) continue;', '        if (!inRegiune(x.p, r.contururi)) continue;', 'ordine',
   'cuprinderea par-impar: ce stă într-o gaură nu e cuprins')
 o('X12', OR, '        if (!x || x.p.x > k.maxX) break;', '        if (!x || x.p.x > k.minX) break;', 'ordine', 'fâșia cutiei tăiată la stânga')
 # 28.9↑g-7 (27.12): mutată pe codul de azi (depășirea bugetului se spune, `laDepasire`).

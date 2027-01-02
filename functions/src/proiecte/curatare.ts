@@ -173,7 +173,8 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
     // Cerut ceva după instantaneu (un proiect în coș sau șters de tot, o urcare scoasă) ori rămas în `scoase`: marcajul rămâne,
     // pentru noaptea următoare.
     const rest = (marcaj.get('scoase') ?? []) as string[];
-    if (rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set(refCuratare(db, uid), { dupa: acum }, { merge: true });
+    // O listă lipsă se spune în Diagnoză în fiecare noapte până se rezolvă.
+    if (faraLista || rest.length > 0 || intreg(marcaj.get('cereri')) !== inst.cereri) tx.set(refCuratare(db, uid), { dupa: acum }, { merge: true });
     else if (urmatoare.length === 0) tx.delete(refCuratare(db, uid));
     else tx.set(refCuratare(db, uid), { dupa: Math.min(...urmatoare) }, { merge: true });
   });

@@ -20,26 +20,28 @@ DE = 'src/ui/DialogExport.tsx'
 GA = 'test/oracles/gauri.ts'
 
 # Ordinea lucrării (programul): piesele din găuri, întâi.
-o('S01', OT, "grupeazaPeScula(cuPieseleInainteaGaurilor(taieturiFoaie(doc, indexFoaie), grosime, (t) => clasaTaieturii(t) === CLASA_DESPARTIRE))",
-  "grupeazaPeScula(taieturiFoaie(doc, indexFoaie))", 'gauri', 'ordinea de dinainte: gaura ramei înaintea piesei din ea')
-o('S02', PG, "(laUrma(t) ? Number.POSITIVE_INFINITY : -(adancimi.get(t.instanta) ?? 0))",
-  "(laUrma(t) ? Number.POSITIVE_INFINITY : (adancimi.get(t.instanta) ?? 0))", 'gauri', 'cuibăririle sortate invers: piesele din găuri, la urmă')
-o('S03', PG, "const gaura = t.tip === 'profil' && t.latura === 'interior' && t.adancime >= grosime - EPS_FOAIE;",
-  "const gaura = t.tip === 'profil' && t.latura === 'interior' && t.adancime > grosime + EPS_FOAIE;", 'gauri',
+# 28.9↑g-8 (02.01): S01–S05, S07 și W02, mutate pe codul de azi (nivelul pe tăietură, pragul postului, gruparea pe niveluri).
+o('S01', OT, "  return { taieturi: grupeazaPeScula(taieturi, niveluri), nivel };\n}", "  return { taieturi: grupeazaPeScula(taieturiFoaie(doc, indexFoaie)), nivel };\n}",
+  'gauri', 'ordinea de dinainte: gaura ramei înaintea piesei din ea')
+o('S02', PG, ".sort((a, b) => b.k - a.k || a.i - b.i);", ".sort((a, b) => a.k - b.k || a.i - b.i);", 'gauri',
+  'cuibăririle sortate invers: piesele din găuri, la urmă')
+o('S03', PG, "t.latura === 'interior' && prinFoaie(t.adancime, grosime)) gauri.push(",
+  "t.latura === 'interior' && t.adancime > grosime + 1e-9) gauri.push(", 'gauri',
   'o gaură cât foaia nu mai e „prin foaie”')
-o('S04', PG, "const gaura = t.tip === 'profil' && t.latura === 'interior' && t.adancime >= grosime - EPS_FOAIE;",
-  "const gaura = t.tip === 'profil' && t.adancime >= grosime - EPS_FOAIE;", 'gauri',
+o('S04', PG, "t.tip === 'profil' && t.latura === 'interior' && prinFoaie(t.adancime, grosime)) gauri.push(",
+  "t.tip === 'profil' && prinFoaie(t.adancime, grosime)) gauri.push(", 'gauri',
   'și exteriorul unei piese e socotit gaură: piesa de lângă rama ei e mutată înaintea ei')
-o('S05', PG, "      if (g.t.instanta === instanta || p.x < g.cutie.minX", "      if (p.x < g.cutie.minX", 'gauri',
-  'o piesă e socotită în propria gaură: nivelurile se egalează')
+o('S05', PG, "      if (g.t.idLume === t.idLume || p.x < g.cutie.minX", "      if (p.x < g.cutie.minX", 'gauri',
+  'o gaură e socotită în ea însăși: nivelul ei crește cu unu, ca al piesei din ea')
 o('S06', PG, "p.x > g.cutie.maxX", "p.x > g.cutie.minX", 'gauri', 'cutia găurii tăiată la stânga: nicio piesă găsită în ea')
-o('S07', PG, "(laUrma(t) ? Number.POSITIVE_INFINITY : -(adancimi.get(t.instanta) ?? 0))", "(-(adancimi.get(t.instanta) ?? 0))", 'gauri',
+o('S07', PG, "(laUrma(t) ? Number.NEGATIVE_INFINITY : n[i] ?? 0)", "(n[i] ?? 0)", 'gauri',
   'despărțirile foii mutate și ele după cuibărire')
 o('S08', PG, "      if (ramas < 0) return { cuprinse, complet: false };", "      if (ramas < 0) return { cuprinse, complet: true };", 'gauri',
   'bugetul depășit, spus „complet”')
 o('W01', UF, "    if ([...incalcari(noua)].some((x) => !acum.has(x))) return { ok: false, motiv: 'unire-gaura' };", "", 'gauri',
   '„Unește cu freza lui” taie piesa din gaură după gaura ei')
-o('W02', UF, "(loc.get(k) ?? -1) > lg)", "(loc.get(k) ?? -1) < lg)", 'gauri', 'încălcarea socotită invers: unirea refuzată pe rama ei')
+o('W02', UF, "(loc.get(k) ?? -1) > (loc.get(kg) ?? Number.POSITIVE_INFINITY)", "(loc.get(k) ?? -1) < (loc.get(kg) ?? Number.POSITIVE_INFINITY)", 'gauri',
+  'încălcarea socotită invers: unirea refuzată pe rama ei')
 
 # Oracolul (poarta 15 și §8 amendat).
 o('O01', GA, "    if (adancimi.some((d) => d >= grosime - TOL_GROSIME)) rez.push(", "    if (adancimi.some((d) => d > grosime + TOL_GROSIME)) rez.push(", 'gauri',
@@ -75,7 +77,7 @@ o('M06', OE, "(afara === afaraAles && permise === null && maiBun(cost, costAles)
 o('D01', OE, "  while (j > i && reala[j] === j + 1) j--;\n", "", 'pur', 'conflictul spune toată coada foii, nu doar ce diferă')
 
 # Fereastra (e2e).
-o('E01', DE, "adancime !== null && adancime >= g - 1e-9;", "adancime !== null && adancime > g;", 'e2e',
+o('E01', DE, "adancime !== null && adancimePrinFoaie(adancime, g);", "adancime !== null && adancime > g;", 'e2e',
   'o gaură cât foaia nu e marcată „prin”: riscul ei nu se spune')
 o('E02', DE, "laAfisate(activaDin(pornire, date), date), foaieDeIn(date));", "laAfisate(automataFoii, date), foaieDeIn(date));", 'e2e',
   'foaia activă pe „Automată” intră în „Toate foile” cu ordinea ei singure: conflict fără nicio mutare')

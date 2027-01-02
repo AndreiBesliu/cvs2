@@ -19,6 +19,12 @@ export type RandOrdine = {
    * Tăiată, eliberează ce stă în ea (`inauntru`), deci un rând de acolo, tăiat după ea, e un risc.
    */
   readonly prin?: boolean;
+  /**
+   * Rândurile aceleiași instanțe a piesei cu toate punctele într-un contur închis al lui (felia 28.9↑g-8, `cuprinse`): într-o
+   * gaură prin foaie (`prin`), exteriorul unei insule din gaura propriei piese. Tăiat, exteriorul insulei desprinde doar insula,
+   * nu piesa.
+   */
+  readonly insule?: readonly string[];
 };
 
 /** Ordinea automată, completă: cea a lucrării (`automata`), apoi rândurile care n-au tăieturi pe foaie, în ordinea listei. */
@@ -122,8 +128,10 @@ export type RiscOrdine = {
  * Riscurile ordinii omului (ADR 0133 §3), câte unul pe piesa exteriorului și unul pe foaie:
  * - `exterior`: exteriorul unei piese vine înaintea altei operații (interior, linie, buzunar, V-carve, găurire) a aceleiași
  *   piese sau din interiorul ei (`inauntru`); piesa se poate desprinde înainte să fie gata;
- * - `gaura` (felia 28.9↑g-7): o gaură prin foaie a unei piese (`prin`) vine înaintea unei operații, oricare, a altei piese care
- *   stă în ea (`inauntru`); acea piesă se decupează dintr-o bucată deja eliberată;
+ * - `gaura` (felia 28.9↑g-7): o gaură prin foaie a unei piese (`prin`) vine înaintea unei operații, oricare, care stă în ea
+ *   (`inauntru`: a altei piese, sau a aceleiași, ca insula din gaură; felia 28.9↑g-8); acea piesă se decupează dintr-o bucată
+ *   deja eliberată. Exteriorul unei insule din gaura propriei piese (`insule` al găurii) nu e exteriorul piesei: desprinde doar
+ *   insula, deci e un risc doar înaintea rândurilor din interiorul insulei;
  * - `despartire`: o despărțire a foii vine înaintea unei operații care nu e despărțire.
  */
 export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, RandOrdine>): RiscOrdine[] {
@@ -142,6 +150,12 @@ export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, 
     const r = rez[j];
     if (r && r.b !== loc && !r.alte.includes(loc)) r.alte.push(loc);
   };
+  // Insulele (felia 28.9↑g-8): exteriorul unui rând stând tot în gaura prin foaie a aceleiași instanțe a piesei.
+  const insule = new Set<string>();
+  for (const r of randuri.values()) {
+    if (!r.prin) continue;
+    for (const k of r.insule ?? []) if (randuri.get(k)?.latura === 'exterior' && randuri.get(k)?.piesa === r.piesa) insule.add(k);
+  }
   ordine.forEach((c, i) => {
     const r = randuri.get(c);
     if (!r) return;
@@ -169,8 +183,10 @@ export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, 
       }
     }
     if (r.latura === 'exterior') {
-      if (!exterior.has(r.piesa)) exterior.set(r.piesa, loc);
-      for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: r.piesa, loc }]);
+      // Insula desprinde doar ce stă în ea: riscul ei e al ei (cheia rândului), nu al piesei.
+      const cine = insule.has(c) ? c : r.piesa;
+      if (!insule.has(c) && !exterior.has(r.piesa)) exterior.set(r.piesa, loc);
+      for (const k of r.inauntru ?? []) cuprinsDe.set(k, [...(cuprinsDe.get(k) ?? []), { piesa: cine, loc }]);
       return;
     }
     const aceeasi = exterior.get(r.piesa);
@@ -187,11 +203,13 @@ export function riscuri(ordine: readonly string[], randuri: ReadonlyMap<string, 
 /**
  * Ce diferă într-o ordine reală (`reala`: locurile din listă ale rândurilor, în ordinea în care se taie) față de listă (felia
  * 28.9↑g-7): cea mai scurtă bucată de la `de` la `pana` (locurile de la 1) în afara căreia fiecare rând e la locul lui, cu ordinea
- * ei. Textul conflictului spune doar bucata, nu toate rândurile foii.
+ * ei. Textul conflictului spune doar bucata, nu toate rândurile foii. Pe o ordine identică, nicio bucată (`de` și `pana` 0).
  */
 export function ceDifera(reala: readonly number[]): { readonly de: number; readonly pana: number; readonly ordine: readonly number[] } {
   let i = 0;
   while (i < reala.length && reala[i] === i + 1) i++;
+  // Identică (felia 28.9↑g-8): nicio bucată, nu una de la n + 1 la n.
+  if (i === reala.length) return { de: 0, pana: 0, ordine: [] };
   let j = reala.length - 1;
   while (j > i && reala[j] === j + 1) j--;
   return { de: i + 1, pana: j + 1, ordine: reala.slice(i, j + 1) };

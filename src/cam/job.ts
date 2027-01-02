@@ -9,7 +9,7 @@ import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMarg
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
 import { razaColtului } from '../model/creasta.ts';
 import { valoriVcarve, type Taietura } from '../model/lume.ts';
-import { ordineTaieturi } from '../model/ordineTaieturi.ts';
+import { ordineTaieturiCuNiveluri } from '../model/ordineTaieturi.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { MOTIV_PODEA_LA_FATA, podeaOperatiei, reliefElement } from './reliefElement.ts';
@@ -644,7 +644,9 @@ export function programDinDocument(
   // Cu bifa (ADR 0177): tăieturile scrise cât foaia, ca scrise grosime plus supracursă.
   if (prinFoaie) doc = cuTaieturiPrinFoaie(doc, supracursa);
   // Ordinea contractului, grupată pe sculă în fiecare clasă (ADR 0084), sau ordinea de mână a omului (ADR 0133).
-  const taieturi = ordineTaieturi(doc, 0);
+  // Piesele din găuri (felia 28.9↑g-8): peste bugetul cuprinderilor, ordinea nu le-a putut căuta pe toate; se spune la export.
+  let gauriIncomplete = false;
+  const { taieturi, nivel: nivelTaieturii } = ordineTaieturiCuNiveluri(doc, 0, () => { gauriIncomplete = true; });
   // Operațiile reliefului (degroșarea, ADR 0313; finisarea, ADR 0312) și locul lor în ordinea foii (`ordinePasi`, §7):
   // automat întâi, cât placa e întreagă, degroșarea înaintea finisării; cu ranguri, unde le-a pus omul. `finisariLa[k]` se fac
   // înaintea tăieturii k (la capăt, k = numărul tăieturilor).
@@ -810,6 +812,9 @@ export function programDinDocument(
   if (!regiune.ok) return { ok: false, motiv: regiune.motiv };
   const miscari: Miscare[] = [];
   const avertismente: string[] = [];
+  if (gauriIncomplete) {
+    avertismente.push('ordinea pieselor din găuri nu s-a putut socoti toată (găurile prin foaie au prea multe vârfuri de măsurat): o piesă dintr-o gaură poate ieși tăiată după gaură; verifică ordinea pe traseu sau pune-o de mână');
+  }
   // Banca de burghie (ADR 0309 §3–§5): găurile în centru cu un burghiu de diametrul lor (și cu capul deasupra feței la fund)
   // se fac cu banca, întâi, cât piesele sunt prinse de foaie; restul, cu freza rândului, ca până acum.
   const laBanca = new Set<number>();
@@ -1328,7 +1333,9 @@ export function programDinDocument(
     if (regim.drumScurt !== true || laBanca.has(it)) return null;
     const bun = t.tip === 'gaurire'
       || (t.tip === 'profil' && t.despartire !== true && t.incrucisari === undefined && operatieDe(t)?.directie !== 'scurt');
-    return bun ? `${t.instanta}\u0000${t.piesa}\u0000${t.operatie}` : null;
+    // Nivelul cuibăririi e în cheie (felia 28.9↑s-7): piesele unui rând de pe niveluri diferite (o gaură și o gaură din insula
+    // ei) nu se întorc una peste alta, deci piesa din gaură rămâne înaintea găurii (ADR 0133, precizarea din 02.01).
+    return bun ? `${t.instanta}\u0000${t.piesa}\u0000${t.operatie}\u0000${nivelTaieturii.get(t) ?? 0}` : null;
   };
   for (const [it, t] of taieturi.entries()) {
     incheie();

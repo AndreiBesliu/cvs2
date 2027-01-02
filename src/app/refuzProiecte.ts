@@ -19,6 +19,7 @@ const CHEI: Readonly<Record<RefuzProiecte, CheieSimpla>> = {
   intrerupta: 'proiecte.cont.refuz.intrerupta',
   'fisier-stricat': 'proiecte.cont.refuz.octeti',
   'lipsa-din-cont': 'proiecte.cont.refuz.lipsa',
+  'prea-multe-parti': 'proiecte.cont.refuz.parti',
 };
 
 export function refuzProiecte(e: unknown, nume: string, marime: (octeti: number) => string): TextRefuz | null {

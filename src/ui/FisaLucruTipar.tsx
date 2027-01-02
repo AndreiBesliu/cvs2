@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { numeFrezaAfisat } from './numeFreza.ts';
 import { t } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import { durata } from './durata.ts';
@@ -45,7 +46,7 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
     return () => { viu = false; window.removeEventListener('afterprint', gata); };
   }, []);
   const loc = limba === 'ro' ? 'ro-RO' : 'en-GB';
-  const n = new Intl.NumberFormat(loc, { maximumFractionDigits: 2, useGrouping: false });
+  const n = new Intl.NumberFormat(loc, { maximumFractionDigits: 3, useGrouping: false });
   const data = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
   const timp = (s: number): string => durata(s, limba);
   const ni = new Intl.NumberFormat(loc, { maximumFractionDigits: 4, useGrouping: false });
@@ -119,7 +120,7 @@ export function FisaLucruTipar({ pagini, origine, z0, masina, zSigur, limba, onG
                 <tbody>
                   {p.fisa.scule.map((s) => (
                     <tr key={s.numar}>
-                      <td>{s.nr}</td><td data-coloana="t">T{s.numar}</td><td>{s.nume}</td><td>{n.format(s.diametru)}</td><td data-coloana="timp">{timp(s.secunde)}</td>
+                      <td>{s.nr}</td><td data-coloana="t">T{s.numar}</td><td data-coloana="freza">{numeFrezaAfisat(s.nume)}</td><td>{n.format(s.diametru)}</td><td data-coloana="timp">{timp(s.secunde)}</td>
                     </tr>
                   ))}
                 </tbody>

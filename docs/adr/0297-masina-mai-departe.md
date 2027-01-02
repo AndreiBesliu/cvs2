@@ -288,3 +288,22 @@ Recenzia dublă a lui 28.9↑s-1 a găsit că programul nu-și spunea ordinea: p
   inch, față de cititorul independent cu arcele eșantionate la 0,25°; originea care mută cutia cu jumătate de foaie),
   `test/e2e/export.cutie.spec.ts` (colțul și centrul, cursa: X peste, Y egală, avertismentul doar pe X; fișa de lucru).
 - Otrăvurile: `test/otravuri/28.9s-2.py`.
+
+## Implementarea 28.9↑s-7 (02.01): S1 nu trece granița nivelurilor
+
+Cu nivelul cuibăririi pe tăietură (felia 28.9↑g-8, ADR 0133, precizarea din 02.01), piesele aceluiași rând (o operație într-o
+instanță) pot sta pe niveluri diferite. Cazul găsit la mutarea lui S1 peste g-8: o țintă cu gaura x prin foaie și, în insula ei,
+gaura z, tăiate de aceeași operație de interior; ordinea automată pune z înaintea lui x, iar când între ele nu stă altă tăietură
+(insula fără operație, sau tăiată înaintea lui z), S1 le ținea în același rând și, cu freza rămasă lângă x, tăia întâi x: z se
+tăia apoi într-un miez căzut. Poarta (invarianta 15) o spunea.
+
+- **Nivelul e în cheia rândului** (`randDrum`, `job.ts`): S1 reordonează doar piesele aceluiași rând de pe același nivel, deci
+  nu mută nicio tăietură peste granița nivelurilor. Pe un nivel, S1 reordonează ca înainte (gaura care cuprinde piesele are
+  nivelul mai mic, deci nu e pe același nivel cu ele).
+- **Nivelul vine din ordinea programului** (`ordineTaieturiCuNiveluri`, `src/model/ordineTaieturi.ts`): pe tăietură, nu pe loc,
+  deci și în „A mea” (rangurile mută tăieturile, nu nivelurile lor). Nimic nu se socotește a doua oară.
+- **Programul:** fără drumul scurt, octet cu octet ca înainte (`randDrum` nu ține nimic); cu el, aceleași programe acolo unde
+  piesele unui rând stau pe un singur nivel (cele 300 de documente ale probei pe proprietăți, grila auditului, poarta pe 40).
+- **Proba, întâi:** `test/unit/drumScurt.niveluri.test.ts` (ținta pe 8 locuri ale frezei, roșie pe `f298e2d95` la 0°; aceeași în
+  „A mea”, roșie; martorul: trei găuri din insulă, reordonate între ele, x după ele). **Otrăvurile:** `28.9s-7.py`; ancorele
+  mutate în `28.9g-7.py` (S01), `28.9g-8.py` (P08), `5.9.py` (R01).
